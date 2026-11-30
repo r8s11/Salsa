@@ -26,9 +26,12 @@ You need Owner or Manager access to this DJ listing.
    | Image link | A full `https://` link to a portrait you have the rights to use. This field takes a link, not a file upload. |
    | Website | Your website or professional contact page, as a complete web address. |
    | Instagram | Your handle or Instagram profile link. |
+   | Featured music | One public Spotify track, album, or playlist; SoundCloud track or set; Apple Music song, album, or playlist; or YouTube video. Use its share URL, not embed code. Clear the field to remove it. |
 
 3. Select **Save profile** and wait for **Saved.**
 4. Open your public profile and check the bio, portrait, and external links. Refresh the page if you still see the old information.
+
+Visitors can load the featured player or open the link directly on the provider. Nothing plays automatically.
 
 If the save button is disabled, check whether you changed a value or whether a save is still running. If a link is rejected, use the full web address rather than a bare domain.
 

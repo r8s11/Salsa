@@ -174,6 +174,34 @@ describe("EntityWorkspaceProfilePage", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Image link must be a full https:// link.");
   });
 
+  it("rejects unsupported DJ links and saves a canonical public URL", async () => {
+    const workspace = schoolWorkspace();
+    serve({ ...workspace, kind: "dj", offerings: null, entity: { ...workspace.entity, music_url: null } });
+    renderWorkspacePage(<EntityWorkspaceProfilePage kind="dj" />, "/host/djs/dj-1/profile", "/host/djs/:id/profile");
+    const music = await screen.findByLabelText("Featured music");
+    const save = screen.getByRole("button", { name: "Save profile" });
+    fireEvent.change(music, { target: { value: "https://example.com/music" } });
+    await userEvent.click(save);
+    expect(music).toHaveFocus();
+    expect(rpc).not.toHaveBeenCalledWith("entity_profile_save", expect.anything());
+    fireEvent.change(music, { target: { value: "https://youtu.be/abcdefghijk?si=tracking" } });
+    await userEvent.click(save);
+    expect(await screen.findByText("Saved.")).toBeVisible();
+    expect(rpc).toHaveBeenCalledWith("entity_profile_save", expect.objectContaining({
+      p_kind: "dj", p_payload: expect.objectContaining({ music_url: "https://www.youtube.com/watch?v=abcdefghijk" }),
+    }));
+  });
+
+  it("removes the featured player when the DJ clears the field", async () => {
+    const workspace = schoolWorkspace();
+    serve({ ...workspace, kind: "dj", offerings: null, entity: { ...workspace.entity, music_url: "https://soundcloud.com/dj-luna/friday" } });
+    renderWorkspacePage(<EntityWorkspaceProfilePage kind="dj" />, "/host/djs/dj-1/profile", "/host/djs/:id/profile");
+    fireEvent.change(await screen.findByLabelText("Featured music"), { target: { value: "" } });
+    await userEvent.click(screen.getByRole("button", { name: "Save profile" }));
+    expect(await screen.findByText("Saved.")).toBeVisible();
+    expect(rpc).toHaveBeenCalledWith("entity_profile_save", expect.objectContaining({ p_payload: expect.objectContaining({ music_url: "" }) }));
+  });
+
   it("keeps venue editors out of the profile form", async () => {
     serve(venueWorkspace({ role: "editor" }));
     renderProfile("venue");

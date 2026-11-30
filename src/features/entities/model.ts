@@ -27,6 +27,7 @@ export type PublicEntityRef = {
   address?: string | null;
   website?: string | null;
   instagram?: string | null;
+  music_url?: string | null;
   origin?: string | null;
   category?: string | null;
   event_date?: string | null;

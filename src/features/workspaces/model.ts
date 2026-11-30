@@ -152,6 +152,7 @@ export type DjProfile = {
   instagram: string | null;
   description: string | null;
   image_url: string | null;
+  music_url: string | null;
 };
 
 /** Fields entity_profile_save accepts per kind; name, slug, city and status stay admin-only. */
@@ -159,7 +160,7 @@ export type ProfilePatch = {
   school: Partial<Pick<SchoolProfile, "description" | "image_url" | "website" | "instagram" | "phone" | "address_line1" | "postal_code">>;
   venue: Partial<Pick<VenueProfile, "description" | "image_url" | "website" | "instagram" | "phone" | "address_line1" | "address_line2" | "postal_code">>;
   instructor: Partial<Pick<InstructorProfile, "description" | "image_url" | "website" | "instagram" | "organization">>;
-  dj: Partial<Pick<DjProfile, "description" | "image_url" | "website" | "instagram">>;
+  dj: Partial<Pick<DjProfile, "description" | "image_url" | "website" | "instagram" | "music_url">>;
 };
 
 export type ClassLevel = "all" | "beginner" | "improver" | "intermediate" | "advanced" | "open";

@@ -211,6 +211,7 @@ describe("EntityWorkspaceOverviewPage", () => {
         instagram: null,
         description: null,
         image_url: null,
+        music_url: null,
       },
     };
     serve(dj);

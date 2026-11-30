@@ -52,10 +52,14 @@ function useWorkspaceInvalidation(kind: ManagedKind, id: string) {
 
 export function useSaveProfile<K extends ManagedKind>(kind: K, id: string) {
   const refresh = useWorkspaceInvalidation(kind, id);
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (patch: ProfilePatch[K]) => saveEntityProfile(kind, id, patch),
     // Listing names feed the sidebar through the membership list.
-    onSuccess: () => refresh({ memberships: true }),
+    onSuccess: () => Promise.all([
+      refresh({ memberships: true }),
+      queryClient.invalidateQueries({ queryKey: ["public-entity-detail", kind] }),
+    ]),
   });
 }
 

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
+import { featuredMusic } from "../../entities/featuredMusic";
 import WorkspaceField from "../components/WorkspaceField";
 import WorkspaceFrame from "../components/WorkspaceFrame";
 import { errorMessage, useSaveProfile } from "../hooks/useEntityWorkspace";
@@ -62,6 +63,7 @@ const PROFILE_FIELDS: Record<ManagedKind, FieldSpec[]> = {
     IMAGE,
     WEBSITE,
     INSTAGRAM,
+    { key: "music_url", label: "Featured music", kind: "url", maxLength: 2048, hint: "Paste one public Spotify, SoundCloud, Apple Music, or YouTube link. Leave blank to remove the player." },
   ],
 };
 
@@ -117,9 +119,15 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const found: Record<string, string> = {};
+    const patch: Record<string, string> = {};
     for (const { key, label, kind: type, secureOnly } of fields) {
       const value = draft[key].trim();
-      if (type === "url" && value !== "" && !isWebLink(value, secureOnly)) {
+      patch[key] = value;
+      if (key === "music_url" && value) {
+        const music = featuredMusic(value);
+        if (music) patch[key] = music.href;
+        else found[key] = "Use a public music link from Spotify, SoundCloud, Apple Music, or YouTube, not a profile or embed code.";
+      } else if (type === "url" && value !== "" && !isWebLink(value, secureOnly)) {
         found[key] = `${label} must be a full link starting with https://`;
       }
     }
@@ -129,9 +137,11 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
       if (firstBad) event.currentTarget.querySelector<HTMLElement>(`[name="${firstBad.key}"]`)?.focus();
       return;
     }
-    const patch = Object.fromEntries(fields.map(({ key }) => [key, draft[key].trim()]));
     try {
       await save.mutateAsync(patch as ProfilePatch[typeof kind]);
+      if (patch.music_url !== undefined && patch.music_url !== draft.music_url) {
+        setDraft((current) => current.music_url === draft.music_url ? { ...current, music_url: patch.music_url } : current);
+      }
       setOutcome("saved");
     } catch {
       setOutcome("idle");

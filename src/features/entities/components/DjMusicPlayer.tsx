@@ -33,6 +33,7 @@ export function DjMusicPlayer({ links }: { links: readonly (string | null | unde
   return (
     <section className="dj-retro__panel dj-retro__music" aria-labelledby="dj-music">
       <h2 id="dj-music">On My Turntable</h2>
+      <div className="dj-retro__panel-body">
       {tracks.length > 1 && (
         <div className="dj-retro__records" role="group" aria-label="Choose a record">
           {tracks.map((track, index) => (
@@ -77,6 +78,7 @@ export function DjMusicPlayer({ links }: { links: readonly (string | null | unde
           Open on {current.provider} <ArrowUpRight size={14} aria-hidden="true" />
         </a>
       )}
+      </div>
     </section>
   );
 }

@@ -10,6 +10,7 @@ import { useDjUnsavedWarning } from "../hooks/useDjUnsavedWarning";
 import type { WorkspaceTopFriend } from "../model";
 import "./DjEditor.css";
 import WorkspaceField from "../components/WorkspaceField";
+import { ImagePositionPicker } from "../components/ImagePositionPicker";
 import WorkspaceFrame from "../components/WorkspaceFrame";
 import { errorMessage, useSaveProfile } from "../hooks/useEntityWorkspace";
 import {
@@ -29,7 +30,7 @@ type FieldSpec = {
   key: string;
   label: string;
   /** `lines`: one value per line; `commas`: a comma-separated list. Both save as arrays. */
-  kind?: "textarea" | "url" | "tel" | "lines" | "commas" | "email" | "photo" | "select";
+  kind?: "textarea" | "url" | "tel" | "lines" | "commas" | "email" | "photo" | "select" | "position";
   options?: Record<string,string>;
   hint?: string;
   secureOnly?: boolean;
@@ -37,6 +38,7 @@ type FieldSpec = {
 };
 
 const SOCIAL_PREFIX = "social_links.";
+const PHOTO_POSITION: Record<string, string> = { image_url: "image_position", cover_image_url: "cover_position" };
 const DJ_SECTIONS = [
   { label: "Identity", keys: ["display_name", "tagline", "personal_status", "description", "specialties", "influences", "interests"] },
   { label: "Photos", keys: ["image_url", "cover_image_url"] },
@@ -86,8 +88,11 @@ const PROFILE_FIELDS: Record<ManagedKind, FieldSpec[]> = {
     { key: "specialties", label: "Specialties", kind: "commas", hint: "Up to 8, separated by commas, like Salsa dura, Bachata, Timba." },
     { key: "influences", label: "Influences", kind: "textarea", maxLength: 1000, hint: "Who shaped your sound. Up to 1,000 characters." },
     { key: "interests", label: "Interests", kind: "textarea", maxLength: 1000, hint: "Anything else you want dancers to know. Up to 1,000 characters." },
-    { key: "image_url", label: "Profile photograph", kind: "photo" },
-    { key: "cover_image_url", label: "Cover photograph", kind: "photo" },
+    { key: "image_url", label: "Profile photograph", kind: "photo", hint: "After choosing a photo, drag it to frame your face in the square." },
+    { key: "cover_image_url", label: "Cover photograph", kind: "photo", hint: "Runs across the top of your page. Drag it to choose what stays in view; phones show a little more height than wide screens." },
+    // Framing for the two photos; edited through the photo fields, not shown as fields.
+    { key: "image_position", label: "Profile photograph position", kind: "position" },
+    { key: "cover_position", label: "Cover photograph position", kind: "position" },
     { key: "booking_email", label: "Public booking email", kind: "email", maxLength: 254, hint: "Optional. Anyone can use this address. We never fill it from your account." },
     WEBSITE,
     INSTAGRAM,
@@ -173,6 +178,8 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
       clearPhoto(key);
       staged.current.set(key,{photo,url});
       setField(key,url);
+      // A new photo starts centred; the owner frames it before saving.
+      setField(PHOTO_POSITION[key],"");
     } catch (error) { setUploadError(errorMessage(error)); }
     finally { setBusy(false); }
   }
@@ -295,7 +302,7 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
         <fieldset disabled={busy} className="ws-dj-fields">
         <form id="workspace-profile" className="ws-form" aria-label="Public profile" noValidate onSubmit={submit}>
           {kind === "dj" && <nav className="ws-dj-jumps" aria-label="Profile sections">
-            {DJ_SECTIONS.map(({ label }) => <a key={label} href={`#dj-section-${label.toLowerCase()}`} onClick={() => document.getElementById(`dj-section-${label.toLowerCase()}`)?.focus()}>{label}</a>)}
+            {[...DJ_SECTIONS.map(({ label }) => label), "Preview"].map((label) => <a key={label} href={`#dj-section-${label.toLowerCase()}`} onClick={() => document.getElementById(`dj-section-${label.toLowerCase()}`)?.focus()}>{label}</a>)}
           </nav>}
           {(kind === "dj" ? DJ_SECTIONS : [{ label: "", keys: fields.map((field) => field.key) }]).map(({ label, keys }) => {
             const Group = kind === "dj" ? "fieldset" : "div";
@@ -308,14 +315,15 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
                 label={label}
                 hint={hint}
                 error={errors[key] || undefined}
-                wide={type === "textarea" || type === "lines"}
+                wide={type === "textarea" || type === "lines" || type === "photo"}
               >
                 {(control) =>
                   type === "select" ? <select {...control} className="admin-select" name={key} value={draft[key]} onChange={e=>setField(key,e.target.value)}>
                     {Object.entries(options!).map(([value,title])=><option key={value} value={value}>{title}</option>)}
                   </select> : type === "photo" ? <>
                     <input {...control} name={key} type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const file=e.target.files?.[0]; e.target.value=""; if(file) void stagePhoto(key,file);}} />
-                    {draft[key] && <button className="desk__action" type="button" onClick={()=>{clearPhoto(key);setField(key,"");}}>Remove {label.toLowerCase()}</button>}
+                    {draft[key] && <ImagePositionPicker src={draft[key]} value={draft[PHOTO_POSITION[key]]} shape={key === "image_url" ? "portrait" : "cover"} label={label} onChange={value=>setField(PHOTO_POSITION[key],value)} />}
+                    {draft[key] && <button className="desk__action" type="button" onClick={()=>{clearPhoto(key);setField(key,"");setField(PHOTO_POSITION[key],"");}}>Remove {label.toLowerCase()}</button>}
                   </> : type === "textarea" || type === "lines" ? (
                     <textarea
                       {...control}

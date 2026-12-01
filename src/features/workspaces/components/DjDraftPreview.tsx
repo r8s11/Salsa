@@ -8,7 +8,7 @@ type Props = {workspace: Extract<EntityWorkspace,{kind:'dj'}>; draft:Record<stri
 export function DjDraftPreview({workspace,draft,picks}:Props) {
   const existing = useEntityDetail('dj',workspace.entity.slug).data;
   const list = (text:string, separator:string) => text.split(separator).map(s=>s.trim()).filter(Boolean);
-  return <section className="ws-dj-preview" aria-labelledby="ws-dj-preview-title">
+  return <section className="ws-dj-preview" id="dj-section-preview" tabIndex={-1} aria-labelledby="ws-dj-preview-title">
     <h2 id="ws-dj-preview-title">Live profile preview</h2>
     <DjProfileSurface preview detail={{
       entity:{...workspace.entity,kind:'dj',description:draft.description,image_url:draft.image_url,website:draft.website,instagram:draft.instagram,music_url:null},

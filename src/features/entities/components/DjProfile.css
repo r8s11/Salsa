@@ -76,6 +76,22 @@
   background: var(--surface);
 }
 
+/* Public page: the cover spans the whole window under the site header and fades into the
+   page, so the breadcrumb and panels rise onto its faded edge. */
+.dj-retro__cover--bleed {
+  --dj-cover-fade: clamp(4rem, 10vw, 8rem);
+  width: 100dvw;
+  max-width: none;
+  height: clamp(12rem, 34vw, 26rem);
+  margin: -0.5rem calc(50% - 50dvw) calc(-1 * var(--dj-cover-fade));
+  border: 0;
+  border-radius: 0;
+  background: none;
+  mask-image: linear-gradient(to bottom, black calc(100% - var(--dj-cover-fade) * 1.6), transparent);
+}
+.dj-retro__cover--bleed ~ .dj-retro__crumb,
+.dj-retro__cover--bleed ~ .dj-retro__columns { position: relative; }
+
 /* ---- Columns: profile on the left, the page on the right ---- */
 
 .dj-retro__columns,
@@ -87,16 +103,36 @@
 
 .dj-retro__columns > * { min-width: 0; }
 
+/* The first row pairs the identity panel with the turntable. Each spans two rows of the
+   columns grid as a subgrid, so both title bars share one row and their rules line up
+   whatever the DJ's name wraps to. */
 @container (min-width: 700px) {
-  .dj-retro__columns { display: flow-root; }
+  .dj-retro__columns {
+    grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: 0.875rem;
+    row-gap: 0;
+  }
   .dj-retro__identity,
-  .dj-retro__left { float: left; width: 19rem; }
-  .dj-retro__music,
-  .dj-retro__right { float: right; width: calc(100% - 19rem - 0.875rem); }
-  .dj-retro__left { clear: left; margin-top: 0.875rem; }
-  .dj-retro__right { clear: right; }
-  .dj-retro__music + .dj-retro__left + .dj-retro__right { margin-top: 0.875rem; }
+  .dj-retro__music {
+    grid-row: 1 / span 2;
+    grid-template-rows: auto 1fr;
+    grid-template-rows: subgrid;
+  }
+  .dj-retro__identity { grid-column: 1; }
+  .dj-retro__music { grid-column: 2; }
+  .dj-retro__left,
+  .dj-retro__right { grid-row: 3; margin-top: 0.875rem; }
+  .dj-retro__left { grid-column: 1; }
+  .dj-retro__right { grid-column: 2; }
+  /* No turntable: the page column starts beside the identity panel. */
+  .dj-retro__columns:not(:has(.dj-retro__music)) .dj-retro__right { grid-row: 1 / span 3; margin-top: 0; }
 }
+
+.dj-retro__panel-body { display: grid; gap: 0.75rem; align-content: start; min-width: 0; }
+/* Shared-row title bars centre their text when the neighbour's bar is taller. */
+.dj-retro__identity > .dj-retro__title,
+.dj-retro__music > h2 { display: flex; align-items: center; }
 
 /* ---- Panels: a title bar, then the content ---- */
 

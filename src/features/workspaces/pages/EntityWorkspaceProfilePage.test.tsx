@@ -180,6 +180,20 @@ describe("EntityWorkspaceProfilePage", () => {
     renderWorkspacePage(<EntityWorkspaceProfilePage kind="dj" />, "/host/djs/dj-1/profile", "/host/djs/:id/profile");
   }
 
+  it("frames the cover with the arrow keys and saves the position with the profile", async () => {
+    serveDj({ cover_image_url: "https://img.example/cover.jpg", cover_position: "50% 30%" });
+    const frame = await screen.findByLabelText(/Cover photograph framing/);
+    expect(frame.querySelector("img")).toHaveStyle({ objectPosition: "50% 30%" });
+    fireEvent.keyDown(frame, { key: "ArrowUp" });
+    expect(screen.getByText("Showing 50% across, 35% down")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Save profile" }));
+    expect(await screen.findByText("Saved.")).toBeVisible();
+    const payload = rpc.mock.calls.find(([fn]) => fn === "entity_profile_save")?.[1].p_payload;
+    expect(payload).toMatchObject({ cover_position: "50% 35%", image_position: "" });
+    fireEvent.click(screen.getByRole("button", { name: "Centre" }));
+    expect(screen.getByText("Centred")).toBeInTheDocument();
+  });
+
   it("groups DJ fields and moves focus from jump links to each section", async () => {
     serveDj({});
     await screen.findByRole("textbox", { name: "Stage display name" });

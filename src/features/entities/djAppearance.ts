@@ -8,4 +8,7 @@ export type DjPresentation = {
   display_name?: string | null;
   personal_status?: string | null;
   booking_email?: string | null;
+  /** CSS object-position for the portrait and the cover, "x% y%" in whole percents. */
+  image_position?: string | null;
+  cover_position?: string | null;
 } & { [K in keyof typeof DJ_APPEARANCE]?: keyof (typeof DJ_APPEARANCE)[K] };

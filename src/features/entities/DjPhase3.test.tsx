@@ -50,7 +50,7 @@ function renderRoute(element: ReactElement, path: string, pattern: string) {
   );
 }
 
-function mockDj(profile: Record<string, unknown>, entity = dj) {
+function mockDj(profile: Record<string, unknown>, entity: Record<string, unknown> = dj) {
   rpc.mockImplementation((name: string, args: { p_scope?: string; p_offset?: number }) => {
     if (name === "public_dj_performances") {
       return Promise.resolve({ data: args.p_scope === "upcoming" ? { scope: "upcoming", total: 2, limit: 8, offset: 0, items: [weekly, laNight] } : pastPage(args.p_offset ?? 0), error: null });
@@ -112,6 +112,15 @@ describe("DJ details", () => {
     renderRoute(<PublicEntityPage kind="dj" />, "/dj/dj-luz", "/dj/:slug");
     await screen.findByRole("heading", { name: "DJ Luz" });
     expect(screen.queryByRole("heading", { name: "Details" })).not.toBeInTheDocument();
+  });
+});
+
+describe("DJ photo framing", () => {
+  it("crops the cover and portrait where the owner framed them", async () => {
+    mockDj({ cover_image_url: "https://img.example/cover.jpg", cover_position: "40% 80%", image_position: "20% 10%" }, { ...dj, image_url: "https://img.example/me.jpg" });
+    renderRoute(<PublicEntityPage kind="dj" />, "/dj/dj-luz", "/dj/:slug");
+    expect(await screen.findByRole("img", { name: "Portrait of DJ Luz" })).toHaveStyle({ objectPosition: "20% 10%" });
+    expect(document.querySelector("img.dj-retro__cover--bleed")).toHaveStyle({ objectPosition: "40% 80%" });
   });
 });
 

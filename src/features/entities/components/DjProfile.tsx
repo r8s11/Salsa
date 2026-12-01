@@ -164,22 +164,25 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
   return (
     <article className="dj-retro" aria-labelledby="dj-profile-title" data-theme={extras?.theme}
       data-accent={extras?.accent} data-pattern={extras?.pattern} data-header={extras?.panel_header}>
+      {/* On the public page the cover runs edge to edge and fades into the page; the workspace preview keeps it in its column. */}
+      {cover && (
+        <img className={preview ? "dj-retro__cover" : "dj-retro__cover dj-retro__cover--bleed"} src={cover} alt=""
+          style={{ objectPosition: extras?.cover_position ?? undefined }} fetchPriority="high" onError={() => setFailedCover(cover)} />
+      )}
+
       {!preview && <nav className="dj-retro__crumb" aria-label="Breadcrumb">
         <Link to="/discover">Directory</Link>
         <span aria-hidden="true">/</span>
         <Link to="/djs">DJs</Link>
       </nav>}
 
-      {cover && (
-        <img className="dj-retro__cover" src={cover} alt="" fetchPriority="high" onError={() => setFailedCover(cover)} />
-      )}
-
       <div className="dj-retro__columns">
           <header className="dj-retro__panel dj-retro__identity">
             {preview ? <h2 id="dj-profile-title" className="dj-retro__title">{entity.name}</h2> : <h1 id="dj-profile-title" className="dj-retro__title">{entity.name}</h1>}
+            <div className="dj-retro__panel-body">
             <div className="dj-retro__who">
               {showPhoto && (
-                <img className="dj-retro__photo" src={entity.image_url ?? undefined} alt={`Portrait of ${entity.name}`} fetchPriority={cover ? undefined : "high"} onError={() => setFailedPhoto(entity.image_url)} />
+                <img className="dj-retro__photo" src={entity.image_url ?? undefined} alt={`Portrait of ${entity.name}`} style={{ objectPosition: extras?.image_position ?? undefined }} fetchPriority={cover ? undefined : "high"} onError={() => setFailedPhoto(entity.image_url)} />
               )}
               <div className="dj-retro__facts">
                 <p className="dj-retro__where">DJ{location ? ` · ${location}` : ""}</p>
@@ -197,6 +200,7 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
             {extras?.tagline && <p className="dj-retro__status">{extras.tagline}</p>}
             {extras?.personal_status && <p className="dj-retro__status"><strong>Status:</strong> {extras.personal_status}</p>}
             <NextUp slug={listing.slug} />
+            </div>
           </header>
           <DjMusicPlayer key={entity.id} links={musicLinks} />
 

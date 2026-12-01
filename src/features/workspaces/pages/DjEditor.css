@@ -17,3 +17,33 @@
   .ws-dj-preview { grid-column:2; grid-row:1 / span 2; position:sticky; top:1rem; max-height:80dvh; overflow:auto; }
   .ws-dj-fields > .ws-form__actions { grid-column:1 / -1; }
 }
+
+/* ---- Photo framing: drag the photo inside the crop the public page uses ---- */
+.ws-position { display:grid; gap:.5rem; margin-top:.25rem; }
+.ws-position__frame {
+  position:relative; overflow:clip; inline-size:100%; aspect-ratio:5 / 2;
+  border:1px solid var(--admin-border); border-radius:var(--admin-radius);
+  background:var(--admin-surface-secondary); cursor:grab; touch-action:none; user-select:none;
+}
+.ws-position--portrait .ws-position__frame { inline-size:min(100%, 12rem); aspect-ratio:1; }
+.ws-position__frame:active { cursor:grabbing; }
+.ws-position__frame:focus-visible { outline:2px solid var(--admin-brand-ring); outline-offset:2px; }
+.ws-position__frame img { display:block; inline-size:100%; block-size:100%; object-fit:cover; pointer-events:none; }
+.ws-position__bar { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; }
+.ws-position__status { margin:0; font-size:var(--desk-agate); color:var(--admin-text-secondary); font-variant-numeric:tabular-nums; }
+.ws-dj-editor input[type=file]::file-selector-button {
+  min-block-size:44px; margin-inline-end:.75rem; padding:0 1rem; border:1px solid var(--admin-border);
+  border-radius:var(--admin-radius); background:var(--admin-surface); color:var(--admin-text-primary); font:inherit; font-weight:600; cursor:pointer;
+}
+
+/* ---- Phones: most owners edit here. One column, roomy targets, 16px fields so iOS does not zoom. ---- */
+@container (max-width: 36rem) {
+  .ws-dj-editor .ws-form__grid { grid-template-columns:minmax(0, 1fr); }
+  .ws-dj-editor .ws-field :is(.admin-input, .admin-select, .admin-textarea) { font-size:max(1rem, 1em); }
+  .ws-dj-editor .ws-field :is(.admin-input, .admin-select), .ws-dj-editor .desk__action { min-block-size:44px; }
+  /* Section links stay in reach under the fixed admin top bar while the owner scrolls the long form. */
+  .ws-dj-jumps { position:sticky; top:var(--admin-header-h); z-index:3; margin-inline:-.25rem; padding:.25rem; background:var(--admin-background); border-bottom:1px solid var(--admin-border); }
+}
+@media (pointer: coarse) {
+  .ws-dj-editor .ws-field :is(.admin-input, .admin-select), .ws-dj-editor .desk__action { min-block-size:44px; }
+}

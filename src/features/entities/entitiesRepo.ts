@@ -1,5 +1,14 @@
 import { supabase } from "../../lib/supabase";
-import { entityHref, type EntityDetail, type PublicEntityKind, type PublicEntityRef, type PublicEventEntities } from "./model";
+import {
+  entityHref,
+  type DjDirectoryPage,
+  type DjPerformancePage,
+  type EntityDetail,
+  type PublicEntityKind,
+  type PublicEntityRef,
+  type PublicEventEntities,
+  type VenueResidentDj,
+} from "./model";
 
 export { entityHref };
 export type { EventSummary, PublicEntityKind, PublicEntityRef, PublicEventEntities } from "./model";
@@ -66,4 +75,40 @@ export async function fetchEventEntities(eventId: string): Promise<PublicEventEn
   const { data, error } = await supabase.rpc("public_event_entities", { p_event_id: eventId });
   if (error) throw new Error(error.message);
   return data as PublicEventEntities | null;
+}
+
+export async function fetchDjPerformances(slug: string, scope: "upcoming" | "past", limit: number, offset: number): Promise<DjPerformancePage | null> {
+  const { data, error } = await supabase.rpc("public_dj_performances", { p_slug: slug, p_scope: scope, p_limit: limit, p_offset: offset });
+  if (error) throw new Error(error.message);
+  return data as DjPerformancePage | null;
+}
+
+export type DjDirectoryParams = {
+  query: string;
+  metro: string;
+  borough: string;
+  genre: string;
+  upcoming: boolean;
+  claimed: "" | "claimed" | "unclaimed";
+};
+
+export async function fetchDjDirectory(params: DjDirectoryParams, limit: number, offset: number): Promise<DjDirectoryPage> {
+  const { data, error } = await supabase.rpc("public_dj_directory", {
+    p_query: params.query.trim().slice(0, 100),
+    p_metro: params.metro || null,
+    p_borough: params.metro === "new-york-city" && params.borough ? params.borough : null,
+    p_genre: params.genre || null,
+    p_upcoming: params.upcoming,
+    p_claimed: params.claimed === "" ? null : params.claimed === "claimed",
+    p_limit: safePageSize(limit),
+    p_offset: safeOffset(offset),
+  });
+  if (error) throw new Error(error.message);
+  return data as DjDirectoryPage;
+}
+
+export async function fetchVenueResidentDjs(slug: string): Promise<VenueResidentDj[]> {
+  const { data, error } = await supabase.rpc("public_venue_resident_djs", { p_slug: slug });
+  if (error) throw new Error(error.message);
+  return (data as VenueResidentDj[] | null) ?? [];
 }

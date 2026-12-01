@@ -206,28 +206,64 @@ function eventPage(event, data) {
   };
 }
 
+/** schema.org Person for a DJ: public profile facts and the approved nights they are linked to. */
+function djStructuredData(entity, profile, upcoming, path, name) {
+  const sameAs = [entity.website, entity.instagram, ...Object.values(profile?.social_links ?? {})].map(httpUrl).filter(Boolean);
+  const image = httpUrl(entity.image_url) ?? httpUrl(profile?.cover_image_url);
+  const description = text(profile?.tagline) || text(entity.description);
+  const performerIn = (Array.isArray(upcoming) ? upcoming : []).filter(usableEvent).slice(0, 10).map((event) => ({
+    "@type": "DanceEvent", name: event.title, startDate: event.event_date, url: `${CANONICAL_ORIGIN}${eventPath(event)}`,
+    ...(text(event.location) && { location: { "@type": "Place", name: text(event.location) } }),
+  }));
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name,
+    ...(name !== entity.name && { alternateName: entity.name }),
+    jobTitle: "DJ",
+    url: `${CANONICAL_ORIGIN}${path}`,
+    ...(image && { image }),
+    ...(description && { description }),
+    ...(sameAs.length && { sameAs: [...new Set(sameAs)] }),
+    ...(performerIn.length && { performerIn }),
+  };
+}
+
+function residencyItems(profile) {
+  return (Array.isArray(profile?.residencies) ? profile.residencies : [])
+    .filter((item) => entityPath(item?.venue) && text(item.venue.name))
+    .map((item) => `${refLink(item.venue)} · ${item.status === "ongoing" ? "Ongoing" : "Former"}${text(item.schedule_note) ? ` · ${escapeHtml(text(item.schedule_note))}` : ""} · ${item.verified ? "Verified by Salsa Segura" : "Reported by the DJ"}`);
+}
+
 function entityPage(route, detail, data) {
   const { entity, upcoming, past, related } = detail;
   const kind = ENTITY_KINDS[entity.kind];
   const website = httpUrl(entity.website);
   const where = locationLine(entity);
+  const dj = entity.kind === "dj" ? detail.dj_profile ?? null : null;
+  const name = text(dj?.display_name) || entity.name;
   const directory = routeMeta.directories.find((item) => item.kind === entity.kind);
   const items = (events, limit) => (Array.isArray(events) ? events : []).filter(usableEvent).slice(0, limit).map(eventItem);
   return {
     path: route.path,
-    title: entity.name,
+    title: entity.kind === "dj" ? `${name} · DJ${where ? ` in ${where}` : ""}` : entity.name,
     description: metaDescription(
-      entity.description,
-      `Find ${kind.label.toLowerCase()} information and related dance events on Salsa Segura.`,
+      text(dj?.tagline) || entity.description,
+      entity.kind === "dj"
+        ? `${name} is a salsa and bachata DJ${where ? ` in ${where}` : ""}. Upcoming performances, residencies and music on Salsa Segura.`
+        : `Find ${kind.label.toLowerCase()} information and related dance events on Salsa Segura.`,
     ),
-    image: httpUrl(entity.image_url),
+    image: httpUrl(entity.image_url) ?? httpUrl(dj?.cover_image_url),
+    ...(entity.kind === "dj" && { profileJsonLd: jsonLd(djStructuredData(entity, dj, upcoming, route.path, name)) }),
     body: pageMain(
-      entity.name,
+      name,
       `<p>${escapeHtml(kind.label)}${where ? ` · ${escapeHtml(where)}` : ""}</p>`,
+      text(dj?.tagline) ? `<p>${escapeHtml(text(dj.tagline))}</p>` : "",
       paragraphs(entity.description),
       website ? `<p><a href="${escapeHtml(website)}" rel="noopener noreferrer">Website</a></p>` : "",
-      section("Upcoming events", items(upcoming, LIST_LIMIT)),
-      section("Past events", items(past, PAST_LIMIT)),
+      section(entity.kind === "dj" ? "Upcoming performances" : "Upcoming events", items(upcoming, LIST_LIMIT)),
+      section(entity.kind === "dj" ? "Past performances" : "Past events", items(past, PAST_LIMIT)),
+      section("Residencies", residencyItems(dj)),
       section(
         "Related",
         (Array.isArray(related) ? related : [])
@@ -332,6 +368,10 @@ export function renderPage(template, page, titleSuffix) {
   if (page.eventJsonLd) {
     // Same id the app's event page uses, so a client render replaces this block instead of adding a second one.
     html = replaceOnce(html, /<\/head>/, `    <script type="application/ld+json" id="event-detail-data">${page.eventJsonLd}</script>\n  </head>`, "</head>");
+  }
+  if (page.profileJsonLd) {
+    // The app renders no DJ structured data, so this static block is the only copy.
+    html = replaceOnce(html, /<\/head>/, `    <script type="application/ld+json" id="dj-profile-data">${page.profileJsonLd}</script>\n  </head>`, "</head>");
   }
   html = replaceOnce(html, /<div id="app"><\/div>/, `<div id="app">${page.body}</div>`, "empty #app mount");
   // Keep the supplied no-JavaScript navigation/store content, but avoid a

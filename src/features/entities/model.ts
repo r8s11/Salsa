@@ -79,6 +79,64 @@ export type DjProfileExtras = DjPresentation & {
   social_links: Record<string, string>;
   music_links: string[];
   top_friends: TopFriend[];
+  /** Phase 3: absent until migration 20261201040000 is applied. */
+  claimed?: boolean;
+  booking_open?: boolean;
+  residencies?: DjResidency[];
+};
+
+/** A residency as the public sees it. `verified` means an administrator checked it. */
+export type DjResidency = {
+  id: string;
+  status: "ongoing" | "former";
+  schedule_note: string | null;
+  verified: boolean;
+  venue: PublicEntityRef;
+};
+
+/** One approved event a DJ is linked to through event_djs. */
+export type DjPerformance = {
+  id: string;
+  slug: string;
+  title: string;
+  /** First occurrence; weekly events repeat from here for the calendar's 12-week window. */
+  event_date: string;
+  recurrence: "weekly" | null;
+  event_types: string[];
+  image_url: string | null;
+  city: string;
+  city_name: string | null;
+  sublocation: string | null;
+  neighborhood: string | null;
+  location: string | null;
+  venue_time_zone: string | null;
+  venue: { name: string; slug: string; city: string | null } | null;
+};
+
+export type DjPerformancePage = {
+  scope: "upcoming" | "past";
+  total: number;
+  limit: number;
+  offset: number;
+  items: DjPerformance[];
+};
+
+export type DjDirectoryItem = PublicEntityRef & {
+  kind: "dj";
+  display_name: string | null;
+  claimed: boolean;
+  genres: string[];
+  next_gig: DjPerformance | null;
+};
+
+export type DjDirectoryPage = { total: number; limit: number; offset: number; items: DjDirectoryItem[] };
+
+/** A DJ who reports a residency at a venue, as the venue page lists them. */
+export type VenueResidentDj = PublicEntityRef & {
+  display_name: string | null;
+  status: "ongoing" | "former";
+  schedule_note: string | null;
+  verified: boolean;
 };
 
 export const TOP_FRIEND_LABELS: Record<TopFriendKind, string> = {

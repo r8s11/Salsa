@@ -1,5 +1,5 @@
-import { EntityDirectoryPage } from "../features/entities/components/EntityDirectoryPage";
+import DjDirectoryPage from "../features/entities/components/DjDirectoryPage";
 
 export default function Djs() {
-  return <EntityDirectoryPage kind="dj" />;
+  return <DjDirectoryPage />;
 }

@@ -1,6 +1,6 @@
 # DJs
 
-Maintain your DJ listing, help dancers find your music and links, and check the gigs associated with your profile. Last checked November 30, 2026.
+Maintain your DJ listing, help dancers find your music and links, list your residencies, take booking inquiries, and check the performances associated with your profile. Last checked December 1, 2026.
 
 Your DJ listing is separate from your personal Salsa Segura account. Editing your personal profile does not update the DJ page.
 
@@ -54,18 +54,20 @@ Your **Top 7** shows up to seven existing public profiles: DJs, artists, instruc
 
 Each pick links to its public page. Picks that stop being public disappear from your page. Editing the list and saving drops unavailable picks. You cannot add your own DJ profile.
 
-## Check your gigs and related places
+## Check your performances
 
-Your public profile can show:
+Your public profile shows:
 
-- **Upcoming gigs**, including the next listed gig.
-- **Past gigs**.
-- **Venues and residencies**, when those relationships are available.
+- **Upcoming performances**, with the next one under your name. Each row shows the event name, flyer, date and local time, venue, borough or city, and event category, and links to the event.
+- **Past performances**, newest first, a page at a time.
+- **Played at**: the venues and series of the events linked to you.
 - Dance styles associated with your listing.
 
-The workspace **Overview** also lists **Upcoming nights** linked to the profile. Open a night to inspect its public event details.
+A weekly event shows once, as **Every Thursday · next Thu, Dec 3**, for the same 12 weeks the calendar shows it. Times are the event's local time, not the visitor's.
 
-These sections depend on event links already recorded in Salsa Segura. They are not a diary you can add to directly from your DJ workspace. The venue/residency section is not a promise of a recurring booking schedule.
+These sections list approved events that link your DJ profile, and nothing else. When Salsa Segura links you to an approved event, it appears on your profile straight away; when the link is removed, it disappears. Mentioning a night in your bio does not add it.
+
+The workspace **Overview** also lists **Upcoming nights** linked to the profile. Open a night to inspect its public event details.
 
 ### Add or correct a gig association
 
@@ -76,13 +78,38 @@ These sections depend on event links already recorded in Salsa Segura. They are 
 5. To correct or remove a gig that is already linked, send Salsa Segura the public event link and your DJ-profile link.
 6. Check the result on the public DJ profile after the change is made.
 
-Salsa Segura reviews every request, and the event's organizer keeps control of the event. Mentioning a night in your bio is not the same as linking the event to your profile.
+Salsa Segura reviews every request, and the event's organizer keeps control of the event.
+
+## List your residencies
+
+A residency is a venue where you play regularly. Only the verified Owner or an administrator can edit residencies.
+
+1. Open the listing workspace and select **Residencies**.
+2. Under **Find a venue**, search for a venue already listed on Salsa Segura and select **Add**. If the venue is missing, ask for it from **Requests**.
+3. Set **Status** to **Ongoing** or **Former**, and optionally add **When**, such as `Thursdays`.
+4. Select **Save residencies**. Your public profile and the venue's page show them straight away.
+
+New residencies show as **Reported by** you. A Salsa Segura administrator can check one and mark it **Verified by Salsa Segura**; verified residencies are listed separately. Changing a verified residency's venue, status or schedule sends it back to reported.
+
+## Take booking inquiries
+
+**Book This DJ** lets organizers send you an inquiry from your public profile. Only the verified Owner can turn it on and read inquiries; managers and administrators cannot.
+
+1. Open the listing workspace and select **Bookings**.
+2. Select **Accept booking inquiries on my public profile**. Your profile then shows **Book This DJ** in **Contacting** and a booking form.
+3. Organizers give their name, email, organization, event date, location, event type and a message.
+4. Each inquiry arrives as an email to your account address and in **Bookings**. Reply to the email or select the sender's address to answer from your own email. Your account email is never shown on your profile.
+5. Use **Mark replied**, **Archive**, or **Delete** to keep the inbox tidy. Inquiries are deleted automatically after 12 months.
+
+Clear the checkbox to remove the form. Salsa Segura limits how often one sender can write, ignores automated submissions, and does not take part in bookings or payments.
+
+The optional **Public booking email** on the Profile page is separate: it is a public mailto link, and anyone can see it.
 
 ## Work with a manager
 
-If you are an Owner, use **Team** to add an existing Salsa Segura account. A Manager can update your DJ profile, music links, contact links and Top 7. Only an Owner can change the team. [Step-by-step team instructions](listing-access.md#add-a-teammate).
+If you are an Owner, use **Team** to add an existing Salsa Segura account. A Manager can send requests about your listing. Only the Owner or an administrator can edit the DJ profile, Top 7 and residencies, or change the team, and only the Owner reads booking inquiries. [Step-by-step team instructions](listing-access.md#add-a-teammate).
 
-Do not use Editor access when you expect someone to edit the DJ profile: Editors cannot change public profile fields. Claim approval does not grant organizer event access, and a DJ workspace is not a booking or payment system.
+Claim approval does not grant organizer event access, and a DJ workspace is not a payment system.
 
 If you also teach under a separate artist listing, that artist's active Owners and Managers may [publish artist-owned events and manage RSVPs](artists.md#create-and-publish-an-artist-event). DJ membership or being credited on an event does not grant that artist's private roster access.
 
@@ -90,7 +117,7 @@ If you also teach under a separate artist listing, that artist's active Owners a
 
 - Check that the portrait and cover load on your phone and are yours to use.
 - Open your website, Instagram, social and music links, and load each music player once.
-- Confirm that the upcoming gigs belong to you.
+- Confirm that the upcoming performances and residencies belong to you.
 - Send corrections with both the event and DJ-profile links, not just a flyer or a name.
 
 [All guides](README.md) · [Your personal account](dancers.md) · [Organizing your own events](organizers.md)

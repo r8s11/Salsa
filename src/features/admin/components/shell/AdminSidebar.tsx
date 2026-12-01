@@ -26,6 +26,7 @@ import {
   Pencil,
   MessageSquarePlus,
   UsersRound,
+  Inbox,
 } from "lucide-react";
 import { useId, useState, type ComponentType } from "react";
 import { useAuth } from "../../../../contexts/useAuth";
@@ -233,6 +234,8 @@ const WORKSPACE_SECTION_ICON: Record<WorkspaceSectionLink["key"], NavItem["icon"
   requests: MessageSquarePlus,
   team: UsersRound,
   events: CalendarDays,
+  residencies: MapPin,
+  bookings: Inbox,
 };
 
 /** One section per listing the caller manages; items follow the member's role. */

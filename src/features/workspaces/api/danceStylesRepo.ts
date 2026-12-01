@@ -1,6 +1,6 @@
 import { supabase } from "../../../lib/supabase";
 
-export type DanceStyleOption = { id: string; name: string };
+export type DanceStyleOption = { id: string; name: string; slug: string };
 
 /**
  * Active dance styles for the timetable's style picker. Read straight from
@@ -10,7 +10,7 @@ export type DanceStyleOption = { id: string; name: string };
 export async function fetchActiveDanceStyles(): Promise<DanceStyleOption[]> {
   const { data, error } = await supabase
     .from("taxonomy_terms")
-    .select("id, name")
+    .select("id, name, slug")
     .eq("category", "dance_style")
     .eq("status", "active")
     .order("display_order", { ascending: true })

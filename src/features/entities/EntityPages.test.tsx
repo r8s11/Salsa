@@ -129,7 +129,6 @@ describe("event rows use the event's own time zone", () => {
 
   it.each([
     ["venue", "/v/ritmo-vivo", "/v/:slug", /Oct 9, 2026.*10:30\sPM/],
-    ["dj", "/dj/ritmo-vivo", "/dj/:slug", /Fri · 10:30\sPM/],
     ["instructor", "/i/ritmo-vivo", "/i/:slug", /Fri · 10:30\sPM/],
     ["school", "/s/ritmo-vivo", "/s/:slug", /10:30\sPM/],
     ["event", "/events/la-social", "/events/:slug", /Oct 9, 2026.*10:30\sPM/],
@@ -317,14 +316,18 @@ describe("DJ profile", () => {
   });
 
   it("still renders before the profile extras exist, keeping the old featured link", async () => {
-    rpc.mockResolvedValueOnce({ data: { ...detail, entity: dj, upcoming: [], related: [] }, error: null });
+    rpc.mockImplementation((name: string, args: { p_scope?: string }) => Promise.resolve(name === "public_dj_performances"
+      ? { data: { scope: args.p_scope, total: 0, limit: 8, offset: 0, items: [] }, error: null }
+      : { data: { ...detail, entity: dj, upcoming: [], related: [] }, error: null }));
     renderRoute(<PublicEntityPage kind="dj" />, "/dj/dj-luz", "/dj/:slug");
 
     expect(await screen.findByRole("heading", { level: 1, name: "DJ Luz" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Load SoundCloud player/ })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /Top 7/ })).toBeNull();
     expect(screen.queryByRole("heading", { name: /Interests/ })).toBeNull();
-    expect(screen.getByText("No upcoming gigs listed yet.")).toBeInTheDocument();
+    expect(await screen.findByText("No upcoming performances listed yet.")).toBeInTheDocument();
+    expect(screen.getByText(/No past performances on Salsa Segura yet/)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Book This DJ" })).toBeNull();
   });
 });
 

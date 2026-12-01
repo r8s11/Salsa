@@ -37,7 +37,42 @@ export const WORKSPACE_SEGMENTS: Record<ManagedKind, string> = {
   dj: "djs",
 };
 
-export type WorkspaceSection = "timetable" | "privates" | "prices" | "profile" | "requests" | "team" | "events";
+export type WorkspaceSection = "timetable" | "privates" | "prices" | "profile" | "requests" | "team" | "events" | "residencies" | "bookings";
+
+/** A DJ residency as its owner edits it; `verified` is set only by an administrator. */
+export type WorkspaceResidency = {
+  id: string;
+  venue_id: string;
+  venue_name: string;
+  venue_slug: string;
+  venue_city: string | null;
+  venue_active: boolean;
+  status: "ongoing" | "former";
+  schedule_note: string | null;
+  verified: boolean;
+  verified_at: string | null;
+};
+
+export type ResidencyInput = { id?: string; venue_id: string; status: "ongoing" | "former"; schedule_note: string | null };
+
+export type BookingInquiryStatus = "new" | "replied" | "archived";
+
+/** A private booking inquiry, visible to the DJ's verified owner only. */
+export type BookingInquiry = {
+  id: string;
+  name: string;
+  email: string;
+  organization: string | null;
+  event_date: string;
+  event_location: string;
+  event_type: string;
+  message: string;
+  status: BookingInquiryStatus;
+  delivery: "pending" | "sent" | "failed";
+  created_at: string;
+};
+
+export type BookingInbox = { enabled: boolean; items: BookingInquiry[] };
 
 /** `/host/schools/:id`, `/host/schools/:id/timetable`, … */
 export function workspacePath(kind: ManagedKind, id: string, section?: WorkspaceSection): string {

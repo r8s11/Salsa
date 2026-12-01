@@ -8,6 +8,7 @@ import { InstructorProfile } from "../features/entities/components/InstructorPro
 import { DjProfile } from "../features/entities/components/DjProfile";
 import { SchoolProfile } from "../features/entities/components/SchoolProfile";
 import { EntityEditButton } from "../features/entities/components/EntityEditButton";
+import { EntityDjLinks } from "../features/entities/components/EntityDjLinks";
 import { entityExternalLinks } from "../features/entities/externalLinks";
 import { entityLocation, eventSummaryTimeZone, formatEventDate } from "../features/entities/format";
 import {
@@ -114,6 +115,8 @@ export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
 
   const { website, instagram } = entityExternalLinks(entity);
   const location = entityLocation(entity);
+  const linksDjs = kind === "venue" || kind === "organizer";
+  const related = linksDjs ? data.related.filter((item) => item.kind !== "dj") : data.related;
 
   return (
     <article className="public-entity-page" aria-labelledby="public-entity-title">
@@ -157,13 +160,15 @@ export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
           <EventList title="Upcoming" events={data.upcoming} />
           <EventList title="Past" events={data.past} />
         </div>
-        {data.related.length > 0 && (
-          <aside
-            className="public-entity-page__related"
-            aria-labelledby="public-entity-related-title"
-          >
-            <h2 id="public-entity-related-title">Related</h2>
-            <EntityLinks entities={data.related} />
+        {(related.length > 0 || linksDjs) && (
+          <aside className="public-entity-page__related" aria-label={`People and places linked to ${entity.name}`}>
+            {linksDjs && <EntityDjLinks kind={kind} slug={entity.slug} djs={data.related.filter((item) => item.kind === "dj")} />}
+            {related.length > 0 && (
+              <section aria-labelledby="public-entity-related-title">
+                <h2 id="public-entity-related-title">Related</h2>
+                <EntityLinks entities={related} />
+              </section>
+            )}
           </aside>
         )}
       </div>

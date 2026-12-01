@@ -147,7 +147,26 @@
   border: 1px solid var(--border);
   border-radius: 14px;
   background: var(--surface);
+  display: grid;
+  gap: 1.75rem;
+  align-content: start;
 }
+.public-entity-page__related:empty { display: none; }
+.public-entity-page__djs h3 {
+  margin: 0 0 0.25rem;
+  color: var(--tertiary);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+.public-entity-page__djs h3 + ul + h3 { margin-top: 1rem; }
+.public-entity-page__djs .public-entity-page__related-list span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: normal;
+  text-align: end;
+}
+.public-entity-page__djs .public-entity-page__related-list svg { color: var(--gold); }
 .public-entity-page__related-list a {
   display: flex;
   justify-content: space-between;

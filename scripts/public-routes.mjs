@@ -19,6 +19,7 @@ export const ENTITY_KINDS = {
   venue: { prefix: "v", label: "Venue" },
   school: { prefix: "s", label: "School" },
   instructor: { prefix: "i", label: "Instructor" },
+  artist: { prefix: "a", label: "Artist" },
   dj: { prefix: "dj", label: "DJ" },
   city: { prefix: "cities", label: "City" },
   style: { prefix: "styles", label: "Dance style" },

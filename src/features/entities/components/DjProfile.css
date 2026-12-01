@@ -357,7 +357,172 @@
 }
 .dj-retro .profile__nights li:last-child .profile__night { border-bottom: 0; }
 .dj-retro .profile__date { border-radius: 8px; }
-.dj-retro__past .profile__night { opacity: 0.8; }
+
+/* ---- Performances: date tile, the night, its flyer ---- */
+
+.dj-retro__count { color: var(--text-dim); font-weight: 700; font-variant-numeric: tabular-nums; }
+.dj-gigs { display: grid; }
+.dj-gig {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  margin-inline: calc(-0.5 * var(--dj-pad));
+  padding: 0.5rem calc(0.5 * var(--dj-pad));
+  border-bottom: 1px dotted var(--border-md);
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+.dj-gigs li:last-child .dj-gig { border-bottom: 0; }
+.dj-gig:hover { background: rgb(255 255 255 / 0.05); }
+.dj-gig:hover strong { color: var(--gold-light); }
+.dj-gig__copy { display: grid; gap: 0.1875rem; min-width: 0; }
+.dj-gig__copy strong { font-family: var(--font-display); font-size: 0.9375rem; font-weight: 700; line-height: 1.25; }
+.dj-gig__copy span { color: var(--text-muted); font-size: 0.8125rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.dj-gig__copy .dj-gig__types { color: var(--tertiary); font-weight: 600; }
+.dj-gig__flyer {
+  width: 3.5rem;
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--border-md);
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--surface-high);
+}
+.dj-retro__gigs--past .dj-gig { opacity: 0.85; }
+
+.dj-retro__button {
+  min-height: 44px;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--border-md);
+  border-radius: var(--radius);
+  background: var(--surface-high);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 160ms ease;
+}
+.dj-retro__button:hover:not(:disabled) { border-color: var(--gold); }
+.dj-retro__button:disabled { opacity: 0.45; cursor: not-allowed; }
+.dj-retro__empty .dj-retro__button { margin-top: 0.5rem; }
+.dj-retro__empty p { margin: 0; }
+
+.dj-retro__pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--text-dim);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dj-retro__claimed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  color: var(--gold);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.dj-retro__contact .dj-retro__contact-book { grid-column: 1 / -1; }
+.dj-retro__contact .dj-retro__contact-book a { border-color: transparent; background: var(--red-deep); color: #fff; font-weight: 800; }
+.dj-retro__contact .dj-retro__contact-book a:hover { border-color: var(--gold); color: #fff; }
+
+/* ---- Residencies: verified rows apart from the DJ's own report ---- */
+
+.dj-residencies__group { display: grid; gap: 0.375rem; }
+.dj-residencies__group + .dj-residencies__group { padding-top: 0.5rem; border-top: 1px dotted var(--border-md); }
+.dj-retro__residencies h3 { display: flex; align-items: center; gap: 0.3125rem; }
+.dj-residencies__group:first-of-type h3 svg { color: var(--gold); }
+.dj-residencies__note { margin: -0.25rem 0 0; color: var(--text-dim); font-size: 0.8125rem; }
+.dj-residency {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.375rem 0;
+  color: var(--text);
+  text-decoration: none;
+}
+.dj-residency:hover strong { color: var(--gold-light); }
+.dj-residency__copy { display: grid; gap: 0.125rem; min-width: 0; }
+.dj-residency__copy strong { font-family: var(--font-display); font-size: 0.9375rem; font-weight: 700; }
+.dj-residency__copy span { color: var(--text-muted); font-size: 0.8125rem; text-transform: capitalize; }
+.dj-residency__status {
+  flex: none;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--border-md);
+  border-radius: var(--radius-full);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.dj-residency__status[data-status="ongoing"] { border-color: var(--gold); color: var(--gold); }
+
+/* ---- Book This DJ ---- */
+
+.dj-book { container-type: inline-size; }
+.dj-book__form { display: grid; gap: 0.875rem; }
+.dj-book__intro,
+.dj-book__privacy { margin: 0; font-size: 0.875rem; line-height: 1.5; }
+.dj-book__intro { color: var(--text-muted); }
+.dj-book__privacy { color: var(--text-dim); font-size: 0.8125rem; }
+.dj-book__pair { display: grid; gap: 0.875rem; }
+@container (min-width: 30rem) { .dj-book__pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dj-book__field { display: grid; gap: 0.3125rem; align-content: start; }
+.dj-book__field label { color: var(--text); font-size: 0.875rem; font-weight: 700; }
+.dj-book__optional,
+.dj-book__hint { color: var(--text-dim); font-size: 0.8125rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+.dj-book__field :is(input, select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--border-lg);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  color-scheme: dark;
+  font: inherit;
+  font-size: max(1rem, 1em);
+  caret-color: var(--gold);
+}
+.dj-book__field textarea { min-height: 7.5rem; resize: vertical; line-height: 1.5; }
+.dj-book__field :is(input, select, textarea):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-color: var(--gold); }
+.dj-book__field :is(input, select, textarea):user-invalid { border-color: var(--red-error); }
+.dj-book__trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dj-book__error { margin: 0; color: var(--red-error-strong); font-size: 0.875rem; font-weight: 600; }
+.dj-book__sent { margin: 0; color: var(--text); font-size: 0.9375rem; line-height: 1.55; }
+.dj-book__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  justify-self: start;
+  min-height: 44px;
+  padding: 0.5rem 1.125rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--red-deep);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 160ms ease;
+}
+.dj-book__submit:hover:not(:disabled) { border-color: var(--gold); }
+.dj-book__submit:disabled { opacity: 0.6; cursor: progress; }
+.dj-book :is(.dj-book__sent, .dj-book__error):focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+/* Focus scrolls the outcome into view; keep it clear of the sticky site header. */
+.dj-book :is(.dj-book__sent, .dj-book__error) { scroll-margin-block: 7rem; }
 
 /* ---- On My Turntable: record picker, then a recessed deck ---- */
 
@@ -480,5 +645,8 @@
   .dj-retro__contact a,
   .dj-retro__copy button,
   .dj-retro__friend,
-  .dj-retro__styles .style-chip { transition: none; }
+  .dj-retro__styles .style-chip,
+  .dj-gig,
+  .dj-retro__button,
+  .dj-book__submit { transition: none; }
 }

@@ -1,6 +1,8 @@
 import { supabase } from "../../../lib/supabase";
 import type {
   AdminEntityClaim,
+  BookingInbox,
+  BookingInquiryStatus,
   ClaimRelationship,
   ClaimStatus,
   EntityClaim,
@@ -13,8 +15,10 @@ import type {
   PrivateOfferInput,
   ProfilePatch,
   PublicSchoolOfferings,
+  ResidencyInput,
   SchoolClassInput,
   WorkspaceMember,
+  WorkspaceResidency,
 } from "../model";
 import type { TopFriend } from "../../entities/model";
 
@@ -50,6 +54,31 @@ export function saveEntityProfile<K extends ManagedKind>(kind: K, id: string, pa
 /** Public listings by name, plus a public member only on an exact username. */
 export function searchDjTopFriends(djId: string, query: string): Promise<Omit<TopFriend, "position">[]> {
   return call<Omit<TopFriend, "position">[]>("dj_top_friend_search", { p_dj_id: djId, p_query: query });
+}
+
+export function fetchDjResidencies(djId: string): Promise<WorkspaceResidency[]> {
+  return call<WorkspaceResidency[]>("dj_workspace_residencies", { p_dj_id: djId });
+}
+
+/** Replaces the list; rows keep their id, and any owner change clears verification. */
+export function saveDjResidencies(djId: string, items: ResidencyInput[]): Promise<WorkspaceResidency[]> {
+  return call<WorkspaceResidency[]>("dj_residencies_save", { p_dj_id: djId, p_items: items });
+}
+
+export function reviewDjResidency(residencyId: string, verified: boolean, note: string | null): Promise<void> {
+  return call<void>("admin_dj_residency_review", { p_id: residencyId, p_verified: verified, p_note: note });
+}
+
+export function fetchDjBookingInbox(djId: string): Promise<BookingInbox> {
+  return call<BookingInbox>("dj_booking_inbox", { p_dj_id: djId });
+}
+
+export function saveDjBookingSettings(djId: string, enabled: boolean): Promise<void> {
+  return call<void>("dj_booking_settings_save", { p_dj_id: djId, p_enabled: enabled });
+}
+
+export function updateDjBookingInquiry(inquiryId: string, status: BookingInquiryStatus | null, remove = false): Promise<void> {
+  return call<void>("dj_booking_inquiry_update", { p_id: inquiryId, p_status: status, p_delete: remove });
 }
 
 type OfferingInput = { class: SchoolClassInput; private: PrivateOfferInput; plan: PricePlanInput };

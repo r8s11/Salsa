@@ -57,3 +57,11 @@ Recommended Actions:
 3. Admin shell styles leak into embedded public renderers (`header` reset, unclassed link color). Scope those resets to admin-owned components instead of per-surface overrides.
 4. Add the missing `admin_organizer_request_counts` migration or remove its callers; admin pages get 404 locally.
 5. Run an end-to-end photo upload against a local Edge runtime and Storage before deploying `dj-profile-photo`.
+
+## 2026-12-01 · impeccable detect (DJ profile Phase 3)
+
+Recommended Actions:
+- Fixed in Phase 3: new flyer and directory radii now use `--radius-sm`, `--radius` and `--radius-md`.
+- Open: DjProfile.css uses Georgia for the classic-vinyl and golden-era panel headings; add a serif to DESIGN.md typography or swap it for a documented face.
+- Open: pre-existing off-scale radii (10px, 11px, 14px) and type sizes in DjProfile.css, PublicEntityPage.css and workspace.css; map them to the DESIGN.md scale in a separate pass.
+- Open: after a Book This DJ inquiry is sent, the confirmation replaces the form; consider keeping the panel height stable so the page does not jump on phones.

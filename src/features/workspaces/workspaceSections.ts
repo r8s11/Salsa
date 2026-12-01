@@ -48,6 +48,13 @@ export function workspaceSections(
       { key: "requests", label: "Requests", to: workspacePath(kind, id, "requests") }
     );
   }
+  // DJ profile edits are Owner/admin only (Phase 2); booking inquiries belong to the owner alone.
+  if (kind === "dj" && (role === "owner" || role === "admin")) {
+    sections.push({ key: "residencies", label: "Residencies", to: workspacePath(kind, id, "residencies") });
+  }
+  if (kind === "dj" && role === "owner") {
+    sections.push({ key: "bookings", label: "Bookings", to: workspacePath(kind, id, "bookings") });
+  }
   if (canManageTeam(role)) {
     sections.push({ key: "team", label: "Team", to: workspacePath(kind, id, "team") });
   }

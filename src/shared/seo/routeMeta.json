@@ -97,10 +97,16 @@
       "description": "Browse approved instructors across Boston, New York, and other dance communities."
     },
     {
+      "path": "/artists",
+      "kind": "artist",
+      "title": "Artist directory",
+      "description": "Browse approved artists across Boston, New York, and other dance communities."
+    },
+    {
       "path": "/djs",
       "kind": "dj",
       "title": "DJ directory",
-      "description": "Browse approved DJs across Boston, New York, and other dance communities."
+      "description": "Find salsa and bachata DJs in New York, Boston, Miami, Orlando and beyond: upcoming performances, residencies and booking."
     },
     {
       "path": "/cities",

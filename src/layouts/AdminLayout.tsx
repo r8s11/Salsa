@@ -74,6 +74,8 @@ const WORKSPACE_SECTION_LABEL: Record<string, string> = {
   requests: "Requests",
   team: "Team",
   events: "Events",
+  residencies: "Residencies",
+  bookings: "Bookings",
 };
 
 function sectionLabelFor(pathname: string): string {

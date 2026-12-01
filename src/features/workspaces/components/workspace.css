@@ -517,8 +517,88 @@
   flex: 1 1 16rem;
 }
 
+/* ── DJ residencies and bookings ──────────────────────────── */
+.ws-residency__fields {
+  display: grid;
+  grid-template-columns: minmax(8rem, 0.6fr) minmax(0, 1fr);
+  gap: 8px var(--desk-gutter);
+  margin-top: 8px;
+}
+
+.ws-residency__review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ws-residency__review .ws-field {
+  flex: 1 1 16rem;
+}
+
+.ws-residencies .ws-form__actions,
+.ws-bookings section + section {
+  margin-top: var(--space-lg);
+}
+
+.ws-bookings h2 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  color: var(--admin-text-strong);
+}
+
+.ws-bookings__toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: var(--desk-agate);
+  font-weight: 600;
+  color: var(--admin-text-primary);
+}
+
+.ws-bookings__toggle input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--red);
+}
+
+.ws-inquiry__status {
+  font-size: var(--desk-label);
+  font-weight: 700;
+  color: var(--admin-text-secondary);
+}
+
+.ws-inquiry__message {
+  margin: 6px 0 0;
+  max-width: 65ch;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: var(--admin-text-primary);
+}
+
+.ws-bookings__archive {
+  margin-top: var(--space-md);
+}
+
+.ws-bookings__archive summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--admin-text-primary);
+}
+
 /* ── Adaptation ───────────────────────────────────────────── */
 @media (max-width: 639.98px) {
+  .ws-residency__fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .ws-form__grid {
     grid-template-columns: minmax(0, 1fr);
   }

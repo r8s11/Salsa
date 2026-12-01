@@ -99,6 +99,8 @@ const EntityWorkspaceRequestsPage = lazy(() => import("../features/workspaces/pa
 const SchoolTimetablePage = lazy(() => import("../features/workspaces/pages/SchoolTimetablePage"));
 const SchoolPrivatesPage = lazy(() => import("../features/workspaces/pages/SchoolPrivatesPage"));
 const SchoolPricesPage = lazy(() => import("../features/workspaces/pages/SchoolPricesPage"));
+const DjResidenciesPage = lazy(() => import("../features/workspaces/pages/DjResidenciesPage"));
+const DjBookingsPage = lazy(() => import("../features/workspaces/pages/DjBookingsPage"));
 const ArtistEventsPage = lazy(() => import("../features/artist-rsvp/pages/ArtistEventsPage"));
 const ArtistEventEditorPage = lazy(() => import("../features/artist-rsvp/pages/ArtistEventEditorPage"));
 const ArtistRsvpRosterPage = lazy(() => import("../features/artist-rsvp/pages/ArtistRsvpRosterPage"));
@@ -316,6 +318,8 @@ function App() {
               <Route path="schools/:id/timetable" element={<SchoolTimetablePage />} />
               <Route path="schools/:id/privates" element={<SchoolPrivatesPage />} />
               <Route path="schools/:id/prices" element={<SchoolPricesPage />} />
+              <Route path="djs/:id/residencies" element={<DjResidenciesPage />} />
+              <Route path="djs/:id/bookings" element={<DjBookingsPage />} />
               <Route path="instructors/:id/events" element={<ArtistEventsPage />} />
               <Route path="instructors/:id/events/new" element={<ArtistEventEditorPage />} />
               <Route path="instructors/:id/events/:eventId" element={<ArtistEventEditorPage />} />

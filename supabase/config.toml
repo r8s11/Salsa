@@ -514,3 +514,7 @@ verify_jwt = false
 [functions.dj-profile-photo]
 # PostgREST checks the caller's JWT and DJ ownership before any bytes are processed.
 verify_jwt = false
+
+[functions.dj-booking-inquiry]
+# Public form endpoint; bounded validation, spam traps, hashed abuse counters and a service-only RPC.
+verify_jwt = false

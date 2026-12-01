@@ -1,0 +1,106 @@
+/* DJ directory: filters in one surface, then roster cards with the next night on each. */
+
+.dj-directory__filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  align-items: end;
+  gap: 0.9rem 1rem;
+  margin-bottom: 2rem;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.dj-directory__filters > label,
+.dj-directory__claimed { display: grid; gap: 0.4rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.dj-directory__filters > label > span,
+.dj-directory__claimed legend { padding: 0; color: var(--text); font-size: 0.875rem; font-weight: 700; }
+.dj-directory__query { grid-column: 1 / -1; }
+.dj-directory__filters :is(input[type="search"], select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border-md);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  color-scheme: dark;
+  font: inherit;
+  font-size: max(1rem, 1em);
+}
+.dj-directory__filters input[type="search"]::placeholder { color: var(--text-dim-glass); }
+.dj-directory__claimed { grid-auto-flow: row; }
+.dj-directory__claimed label,
+.dj-directory__upcoming {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 32px;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.dj-directory__filters input:is([type="radio"], [type="checkbox"]) { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--red); }
+.dj-directory__filters button { min-height: 46px; white-space: nowrap; }
+.dj-directory__filters :is(input, select, button):focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+.dj-directory__total { margin: 0 0 1rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+.dj-directory__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dj-card {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: 0.875rem;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0.875rem;
+  border: 1px solid var(--border-md);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 160ms ease;
+}
+.dj-card:hover { border-color: var(--gold); }
+.dj-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.dj-card__photo {
+  display: grid;
+  place-items: center;
+  width: 5rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface-high);
+  color: var(--text-dim);
+}
+.dj-card__photo img { width: 100%; height: 100%; object-fit: cover; }
+.dj-card__copy { display: grid; gap: 0.25rem; align-content: start; min-width: 0; }
+.dj-card__name { margin: 0; font-family: var(--font-display); font-size: 1.125rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
+.dj-card:hover .dj-card__name { color: var(--gold-light); }
+.dj-card__aka,
+.dj-card__where { color: var(--text-muted); font-size: 0.875rem; }
+.dj-card__claimed { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--gold); font-size: 0.8125rem; font-weight: 700; }
+.dj-card__genres { color: var(--tertiary); font-size: 0.8125rem; font-weight: 600; }
+.dj-card__next {
+  display: grid;
+  gap: 0.125rem;
+  margin-top: 0.375rem;
+  padding-top: 0.5rem;
+  border-top: 1px dotted var(--border-md);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.dj-card__next strong { color: var(--text); font-weight: 700; }
+.dj-card__next span { color: var(--text-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .dj-card { transition: none; }
+}

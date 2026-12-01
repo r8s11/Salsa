@@ -1,38 +1,46 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Check, Copy, UserRound } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Check, Copy, UserRound } from "lucide-react";
 import { useDocumentMeta } from "../../../shared/seo/useDocumentMeta";
 import { canonicalUrl } from "../../../utils/seo";
 import { ENTITY_GLYPHS } from "../entityGlyphs";
 import { entityExternalLinks } from "../externalLinks";
-import { entityLocation, eventDateParts, eventSummaryTimeZone, formatEventDate } from "../format";
+import { entityLocation } from "../format";
+import { formatPerformanceWhen, performancePlace, performanceWhen } from "../djPerformances";
+import { useDjPerformances } from "../hooks/useDjPerformances";
 import {
   entityHref,
   profileMedia,
   TOP_FRIEND_LABELS,
   topFriendHref,
   type EntityDetail,
-  type EventSummary,
   type PublicEntityRef,
   type TopFriend,
 } from "../model";
 import { socialLinkList, type SocialLinks } from "../socialLinks";
 import { EntityClaimControl } from "../../workspaces/components/public/EntityClaimControl";
+import { DjBookingForm } from "./DjBookingForm";
 import { DjMusicPlayer } from "./DjMusicPlayer";
+import { DjPerformances } from "./DjPerformances";
+import { DjResidencies } from "./DjResidencies";
 import { ProfileMediaStrip } from "./ProfileMediaStrip";
-import { ProfileNext, ProfileNight } from "./ProfileShell";
+import { ProfileNext } from "./ProfileShell";
 import "./DjProfile.css";
 
-function GigRow({ event }: { event: EventSummary }) {
-  const zone = eventSummaryTimeZone(event);
-  const parts = eventDateParts(event.event_date, zone);
+/** The soonest upcoming performance, from the same canonical page the list reads. */
+function NextUp({ slug }: { slug: string }) {
+  const { data } = useDjPerformances(slug, "upcoming");
+  const next = data?.items.map((item) => ({ item, when: performanceWhen(item, "upcoming") })).find((entry) => entry.when);
+  if (!next?.when) return null;
+  const { day, month, line } = formatPerformanceWhen(next.when, "upcoming");
   return (
-    <ProfileNight
-      to={entityHref({ kind: "event", slug: event.slug })}
-      day={parts?.day}
-      month={parts?.month}
-      title={event.title}
-      meta={`${parts ? `${parts.weekday} · ${parts.time}` : formatEventDate(event.event_date, zone)}${event.location ? ` · ${event.location}` : ""}`}
+    <ProfileNext
+      to={entityHref({ kind: "event", slug: next.item.slug })}
+      day={day}
+      month={month}
+      label={`Next up · ${line}`}
+      title={next.item.title}
+      location={performancePlace(next.item)}
     />
   );
 }
@@ -45,7 +53,7 @@ function PlaceRow({ place }: { place: PublicEntityRef }) {
         <strong>{place.name}</strong>
         {where && <span>{where}</span>}
       </span>
-      <span className="profile__place-kind">{place.kind === "series" ? "Residency" : "Venue"}</span>
+      <span className="profile__place-kind">{place.kind === "series" ? "Series" : "Venue"}</span>
     </Link>
   );
 }
@@ -103,19 +111,24 @@ function ProfileUrl({ name, url }: { name: string; url: string }) {
 
 export function DjProfile({ detail }: { detail: EntityDetail }) {
   const { entity, dj_profile: extras } = detail;
+  const name = extras?.display_name || entity.name;
+  const where = entityLocation(entity);
   useDocumentMeta({
-    title: extras?.display_name || entity.name,
-    description: entity.description ?? extras?.tagline ?? `Upcoming gigs, residencies, and venues for ${entity.name} on Salsa Segura.`,
+    title: `${name} · DJ${where ? ` in ${where}` : ""}`,
+    description:
+      extras?.tagline ??
+      entity.description ??
+      `${name} is a salsa and bachata DJ${where ? ` in ${where}` : ""}. Upcoming performances, residencies and music on Salsa Segura.`,
     canonical: canonicalUrl(entityHref(entity)),
     robots: "index, follow",
-    image: entity.image_url,
+    image: entity.image_url ?? extras?.cover_image_url,
   });
   return <DjProfileSurface detail={detail} />;
 }
 
 /** The workspace preview shares the public renderer, without SEO or account controls. */
 export function DjProfileSurface({ detail, preview = false }: { detail: EntityDetail; preview?: boolean }) {
-  const { entity: listing, upcoming, past, related } = detail;
+  const { entity: listing, related } = detail;
   const extras = detail.dj_profile ?? null;
   const entity = extras?.display_name ? { ...listing, name: extras.display_name } : listing;
   const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
@@ -123,8 +136,9 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
   const { website, instagram } = entityExternalLinks(entity);
   const location = entityLocation(entity);
   const styles = related.filter((item) => item.kind === "style");
-  // Residencies (series) lead; venues follow. Both come from approved gigs, so no schedule is claimed.
+  // Series and venues from approved, linked events: where the DJ has played, not a claimed schedule.
   const places = [...related.filter((item) => item.kind === "series"), ...related.filter((item) => item.kind === "venue")];
+  const residencies = extras?.residencies ?? [];
   const specialties = extras?.specialties ?? [];
   const friends = extras?.top_friends ?? [];
   const musicLinks = extras?.music_links?.length ? extras.music_links : [entity.music_url];
@@ -135,7 +149,7 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
   ];
   const profileUrl = canonicalUrl(entityHref(entity));
 
-  const nextParts = upcoming[0] ? eventDateParts(upcoming[0].event_date, eventSummaryTimeZone(upcoming[0])) : undefined;
+  const bookingOpen = Boolean(extras?.booking_open) && !preview;
   const showPhoto = entity.image_url && entity.image_url !== failedPhoto;
   const cover = extras?.cover_image_url && extras.cover_image_url !== failedCover ? extras.cover_image_url : null;
 
@@ -162,6 +176,9 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
               )}
               <div className="dj-retro__facts">
                 <p className="dj-retro__where">DJ{location ? ` · ${location}` : ""}</p>
+                {extras?.claimed && (
+                  <p className="dj-retro__claimed"><BadgeCheck size={14} aria-hidden="true" /> Managed by the DJ</p>
+                )}
                 {specialties.length > 0 && (
                   <ul className="dj-retro__specialties" aria-label="Specialties">
                     {specialties.map((item) => <li key={item}>{item}</li>)}
@@ -171,23 +188,19 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
             </div>
             {extras?.tagline && <p className="dj-retro__status">{extras.tagline}</p>}
             {extras?.personal_status && <p className="dj-retro__status"><strong>Status:</strong> {extras.personal_status}</p>}
-            {upcoming[0] && (
-              <ProfileNext
-                to={entityHref({ kind: "event", slug: upcoming[0].slug })}
-                day={nextParts?.day}
-                month={nextParts?.month}
-                label={`Next up${nextParts ? ` · ${nextParts.weekday} ${nextParts.day} ${nextParts.month}, ${nextParts.time}` : ""}`}
-                title={upcoming[0].title}
-                location={upcoming[0].location}
-              />
-            )}
+            <NextUp slug={listing.slug} />
           </header>
 
           <section className="dj-retro__panel dj-retro__contact" aria-labelledby="dj-contact">
             <h2 id="dj-contact">Contacting {entity.name}</h2>
             <ul>
+              {bookingOpen && (
+                <li className="dj-retro__contact-book">
+                  <a href="#dj-book">Book This DJ</a>
+                </li>
+              )}
               <li>
-                <a href="#dj-upcoming">Upcoming gigs</a>
+                <a href="#dj-upcoming">Performances</a>
               </li>
               {extras?.booking_email && /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,63}$/.test(extras.booking_email) && (
                 <li><a href={`mailto:${extras.booking_email}`}>Booking email</a></li>
@@ -267,28 +280,19 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
 
           <ProfileMediaStrip items={profileMedia(detail)} label={`Photos from ${entity.name}'s nights`} />
 
-          <section className="dj-retro__panel" aria-labelledby="dj-upcoming-title" id="dj-upcoming">
-            <h2 id="dj-upcoming-title">Upcoming gigs</h2>
-            {upcoming.length === 0 ? (
-              <p className="dj-retro__empty">No upcoming gigs listed yet.</p>
-            ) : (
-              <ul className="profile__nights">{upcoming.map((event) => <li key={event.id}><GigRow event={event} /></li>)}</ul>
-            )}
-          </section>
+          <DjPerformances slug={listing.slug} scope="upcoming" name={entity.name} />
+          <DjPerformances slug={listing.slug} scope="past" name={entity.name} />
 
-          {past.length > 0 && (
-            <section className="dj-retro__panel dj-retro__past" aria-labelledby="dj-past">
-              <h2 id="dj-past">Past gigs</h2>
-              <ul className="profile__nights">{past.map((event) => <li key={event.id}><GigRow event={event} /></li>)}</ul>
-            </section>
-          )}
+          <DjResidencies residencies={residencies} name={entity.name} />
 
           {places.length > 0 && (
             <section className="dj-retro__panel" aria-labelledby="dj-places">
-              <h2 id="dj-places">Venues and residencies</h2>
+              <h2 id="dj-places">Played at</h2>
               <ul className="profile__places">{places.map((place) => <li key={`${place.kind}:${place.id}`}><PlaceRow place={place} /></li>)}</ul>
             </section>
           )}
+
+          {bookingOpen && <DjBookingForm slug={listing.slug} name={entity.name} />}
         </div>
       </div>
 

@@ -10,7 +10,7 @@ A venue listing and an organizer are different things. Access to your venue work
 2. Sign in and select **Claim this venue** on its public page.
 3. Choose **I own it**, **I manage it**, or **I work there**. Add details that help verify your connection.
 4. Select **Submit claim** and follow its review status under **Account → Listing claims**.
-5. After approval, use **Open your workspace**, or find the venue under **Your listings** on the [Host desk](https://www.salsasegura.com/host).
+5. After approval, use **Manage this listing** at the top of the venue's page. You can also find the venue under **Your listings** on your profile (**Me**) or on the [Host desk](https://www.salsasegura.com/host).
 
 [Listing access and teams](listing-access.md) explains the full claim process and team permissions. If the venue is missing, search the directory first, then use **Not listed? Request a listing** at the bottom of it and enter the correct name, city, and website. [How listing requests work](listing-access.md#request-a-missing-listing). If it is duplicated, [contact Salsa Segura](https://www.salsasegura.com/contact).
 

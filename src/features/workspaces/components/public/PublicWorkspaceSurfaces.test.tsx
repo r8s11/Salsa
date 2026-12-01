@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -34,6 +34,7 @@ type Handlers = {
   memberships?: EntityMembership[];
   claims?: EntityClaim[];
   claimSubmit?: { data: unknown; error: { message: string } | null };
+  hasOwner?: boolean;
 };
 
 function mockRpc(handlers: Handlers) {
@@ -44,6 +45,7 @@ function mockRpc(handlers: Handlers) {
       case "my_entity_memberships": return Promise.resolve({ data: handlers.memberships ?? [], error: null });
       case "my_entity_claims": return Promise.resolve({ data: handlers.claims ?? [], error: null });
       case "entity_claim_submit": return Promise.resolve(handlers.claimSubmit ?? { data: "claim-1", error: null });
+      case "entity_has_owner": return Promise.resolve({ data: handlers.hasOwner ?? false, error: null });
       default: return Promise.resolve({ data: null, error: null });
     }
   });
@@ -139,13 +141,38 @@ describe("claim control on public pages", () => {
     expect(await screen.findByText("Is this you?")).toBeInTheDocument();
   });
 
-  it("links members to their workspace", async () => {
+  it("moves the workspace link to the top for members", async () => {
     auth.user = { id: "user-1" };
     mockRpc({ memberships: [{ kind: "school", id: "school-1", name: "Ritmo Vivo", slug: "ritmo-vivo", status: "active", city: "boston", image_url: null, member_role: "owner" }] });
 
     renderPage();
 
-    expect(await screen.findByRole("link", { name: "Open your workspace" })).toHaveAttribute("href", "/host/schools/school-1");
+    expect(await screen.findByRole("link", { name: "Manage this listing" })).toHaveAttribute("href", "/host/schools/school-1");
+    expect(screen.queryByRole("button", { name: /claim this/i })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["signed-out visitors", null],
+    ["signed-in visitors", { id: "user-2" }],
+  ])("offers no claim to %s once the listing has an owner", async (_label, user) => {
+    auth.user = user;
+    mockRpc({ hasOwner: true });
+
+    renderPage();
+
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith("entity_has_owner", { p_kind: "school", p_id: "school-1" }));
+    await act(async () => {});
+    expect(screen.queryByText("Run this school?")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /claim this/i })).not.toBeInTheDocument();
+  });
+
+  it("keeps showing a pending claim after someone else becomes the owner", async () => {
+    auth.user = { id: "user-2" };
+    mockRpc({ hasOwner: true, claims: [{ id: "claim-1", kind: "school", entity_id: "school-1", name: "Ritmo Vivo", slug: "ritmo-vivo", relationship: "owner", status: "pending", review_note: null, created_at: "2026-10-01T00:00:00Z", reviewed_at: null, listing_status: "active", workspace_role: null }] });
+
+    renderPage();
+
+    expect(await screen.findByText("Your claim is waiting for review.")).toBeInTheDocument();
   });
 
   it("shows the waiting state for a pending claim", async () => {

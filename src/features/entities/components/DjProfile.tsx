@@ -18,6 +18,7 @@ import {
   type TopFriend,
 } from "../model";
 import { socialLinkList, type SocialLinks } from "../socialLinks";
+import { EntityEditButton } from "./EntityEditButton";
 import { EntityClaimControl } from "../../workspaces/components/public/EntityClaimControl";
 import { DjBookingForm } from "./DjBookingForm";
 import { DjMusicPlayer } from "./DjMusicPlayer";
@@ -179,6 +180,7 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
                 {extras?.claimed && (
                   <p className="dj-retro__claimed"><BadgeCheck size={14} aria-hidden="true" /> Managed by the DJ</p>
                 )}
+                {!preview && <EntityEditButton kind="dj" id={listing.id} />}
                 {specialties.length > 0 && (
                   <ul className="dj-retro__specialties" aria-label="Specialties">
                     {specialties.map((item) => <li key={item}>{item}</li>)}

@@ -31,22 +31,6 @@
   color: var(--gold-light);
 }
 
-.entity-claim-control__workspace-link {
-  display: inline-flex;
-  align-items: center;
-  font-weight: 600;
-  padding: 6px 14px;
-  background: var(--surface-high);
-  border: 1px solid var(--border-md);
-  border-radius: var(--radius-md);
-  text-decoration: none;
-}
-
-.entity-claim-control__workspace-link:hover {
-  background: var(--card-hover);
-  border-color: var(--gold);
-}
-
 .entity-claim-control__status {
   margin: 0;
   color: var(--tertiary);

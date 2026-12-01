@@ -1,6 +1,8 @@
 import { LayoutGrid } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { ENTITY_GLYPHS } from "../entityGlyphs";
 import { useState, type FormEvent } from "react";
+import { fetchEntityDirectory } from "../entitiesRepo";
 import { useMetros } from "../../metros/hooks/useMetros";
 import { NYC_SUBLOCATIONS } from "../../metros/model/sublocation";
 import type { DirectorySearch } from "../hooks/useEntityDirectory";
@@ -19,10 +21,27 @@ export function EntityDirectorySearch({ kind, initial, onSearch }: Props) {
   const [draftBorough, setDraftBorough] = useState(initial?.borough ?? "");
   const [draftKind, setDraftKind] = useState<PublicEntityKind | "">(kind ?? initial?.kind ?? "");
   const { metros } = useMetros();
+  // Discover hub only: a typed directory page keeps every metro. One single-row probe per
+  // metro, because the directory RPC has no per-city counts.
+  const selectedKind = kind ? "" : draftKind;
+  const { data: citiesWithKind } = useQuery({
+    queryKey: ["public-entity-directory-cities", selectedKind, metros.map((metro) => metro.slug)],
+    queryFn: async () => {
+      const hits = await Promise.all(
+        metros.map((metro) => fetchEntityDirectory({ kind: selectedKind || undefined, city: metro.slug, limit: 1, offset: 0 })),
+      );
+      return new Set(metros.filter((_, index) => hits[index].length > 0).map((metro) => metro.slug));
+    },
+    enabled: Boolean(selectedKind) && metros.length > 0,
+    staleTime: 5 * 60_000,
+  });
+  // Until the lookup answers (or if it fails), every metro stays available.
+  const cityOptions = selectedKind && citiesWithKind ? metros.filter((metro) => citiesWithKind.has(metro.slug)) : metros;
+  const city = metros.length === 0 || cityOptions.some((metro) => metro.slug === draftCity) ? draftCity : "";
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    onSearch({ query: draftQuery.trim(), city: draftCity, borough: draftKind === "school" && draftCity === "new-york-city" ? draftBorough : "", kind: draftKind || undefined });
+    onSearch({ query: draftQuery.trim(), city, borough: draftKind === "school" && city === "new-york-city" ? draftBorough : "", kind: draftKind || undefined });
   }
 
   return (
@@ -38,7 +57,7 @@ export function EntityDirectorySearch({ kind, initial, onSearch }: Props) {
         />
       </label>
       {!kind && (
-        <fieldset className="ss-kinds">
+        <fieldset className={draftKind ? "ss-kinds ss-kinds--compact" : "ss-kinds"}>
           <legend className="ss-sr">Type</legend>
           {[["", "All kinds"], ...PUBLIC_ENTITY_KINDS.map((entityKind) => [entityKind, ENTITY_LABELS[entityKind]])].map(([value, label]) => {
             const Glyph = value ? ENTITY_GLYPHS[value as PublicEntityKind] : LayoutGrid;
@@ -54,12 +73,12 @@ export function EntityDirectorySearch({ kind, initial, onSearch }: Props) {
       )}
       <label>
         <span>Metropolitan area</span>
-        <select aria-label="Metropolitan area" value={draftCity} onChange={(event) => { setDraftCity(event.target.value); setDraftBorough(""); }}>
+        <select aria-label="Metropolitan area" value={city} onChange={(event) => { setDraftCity(event.target.value); setDraftBorough(""); }}>
           <option value="">All cities</option>
-          {metros.map((metro) => <option key={metro.slug} value={metro.slug}>{metro.name}</option>)}
+          {cityOptions.map((metro) => <option key={metro.slug} value={metro.slug}>{metro.name}</option>)}
         </select>
       </label>
-      {(kind === "school" || (!kind && draftKind === "school")) && draftCity === "new-york-city" && (
+      {(kind === "school" || (!kind && draftKind === "school")) && city === "new-york-city" && (
         <label>
           <span>NYC borough</span>
           <select aria-label="NYC borough" value={draftBorough} onChange={(event) => setDraftBorough(event.target.value)}>

@@ -6,7 +6,7 @@ Maintain your school listing, weekly timetable, private lessons, and prices. Las
 
 1. Find the school in [Schools](https://www.salsasegura.com/schools) and open its public page.
 2. Sign in, then select **Claim this school**. Follow [listing access and teams](listing-access.md) to submit the claim and check its review status.
-3. After approval, select **Open your workspace**, or select the school under **Your listings** on the [Host desk](https://www.salsasegura.com/host).
+3. After approval, select **Manage this listing** at the top of the school's page. You can also select the school under **Your listings** on your profile (**Me**) or on the [Host desk](https://www.salsasegura.com/host).
 4. Check the sections available for your role.
 
 | Role | School profile | Timetable, Privates, Prices | Team |

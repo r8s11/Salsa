@@ -60,7 +60,7 @@ A pending claim does not grant editing access. Open **Account → Listing claims
 
 Claims appear newest first under **Waiting for review** and **Decided**. Approved and rejected claims show any reviewer's note as plain text. A newer waiting claim or accessible approval suppresses older actions for the same listing. If you already manage the listing, use its workspace instead of sending another claim.
 
-Approval normally grants Owner access if the listing has no active owner, or Manager access if it already has one. Selecting a relationship on the claim form is not a guarantee of a particular permission level.
+Each listing has one owner through claims. Once a claim is approved, the listing shows no claim button and accepts no new claims; ask the owner to add you from **Team**. A claim that was already waiting is still reviewed and grants Manager access at most. Selecting a relationship on the claim form is not a guarantee of a particular permission level.
 
 For DJs, an administrator must verify ownership through an independent channel. An existing owner's access is never transferred by approving another claim. An administrator can revoke access from **Workspace → Team** and must record a reason.
 
@@ -129,6 +129,7 @@ You can have 10 requests waiting for review at a time. Withdraw one or wait for 
 | What you see | What to do |
 | --- | --- |
 | No claim button while signed out | Use **Sign in** on the listing, then return to it. |
+| No claim button on a listing | The listing already has an owner. Ask the owner to add you to its team, or [contact Salsa Segura](https://www.salsasegura.com/contact) if the owner is wrong. |
 | A claim waiting for review | Open **Account → Listing claims** to check its status. |
 | No Profile or Requests section | Check your role. Editors cannot change the public profile or send requests. |
 | No Team section | Only Owners manage listing teams. Ask an Owner to make the change. |

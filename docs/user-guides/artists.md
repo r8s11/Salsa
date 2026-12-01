@@ -10,7 +10,7 @@ Salsa Segura uses **Artist** for this listing type in the workspace, while the d
 2. Open the profile and check that it represents you.
 3. Sign in and select **Claim this profile** near the bottom.
 4. Choose **This is me** or **I manage it**, add a useful verification message, and select **Submit claim**.
-5. Once approved, select **Open your workspace**, or find the Artist listing under **Your listings** on the [Host desk](https://www.salsasegura.com/host).
+5. Once approved, select **Manage this listing** at the top of your public page. You can also open the Artist listing under **Your listings** on your profile (**Me**) or on the [Host desk](https://www.salsasegura.com/host).
 
 [Listing access and teams](listing-access.md) explains pending/rejected claims and permissions. If you do not have a listing, search the directory first, then use **Not listed? Request a listing** at the bottom of it. Enter your professional name, city, and website, and say which schools or events you teach with under **Anything that helps us verify it**. [How listing requests work](listing-access.md#request-a-missing-listing).
 

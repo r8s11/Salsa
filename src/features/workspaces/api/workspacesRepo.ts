@@ -131,6 +131,11 @@ export function fetchMyEntityClaims(): Promise<EntityClaim[]> {
   return call<EntityClaim[]>("my_entity_claims");
 }
 
+/** Whether the listing has an approved owner; owned listings take no new claims. */
+export function fetchEntityHasOwner(kind: ManagedKind, id: string): Promise<boolean> {
+  return call<boolean>("entity_has_owner", { p_kind: kind, p_id: id });
+}
+
 /** `null` lists every claim regardless of status. */
 export function fetchAdminEntityClaims(status: ClaimStatus | null): Promise<AdminEntityClaim[]> {
   return call<AdminEntityClaim[]>("admin_entity_claims", { p_status: status });

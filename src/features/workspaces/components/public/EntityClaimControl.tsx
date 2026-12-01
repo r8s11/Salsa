@@ -3,10 +3,11 @@ import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../../../contexts/useAuth";
 import { setAuthReturnDestination } from "../../../../lib/authReturnDestination";
 import {
+  useEntityHasOwner,
   useMyEntityClaims,
   useMyEntityMemberships,
 } from "../../hooks/useMyEntityMemberships";
-import { type ManagedKind, workspacePath } from "../../model";
+import type { ManagedKind } from "../../model";
 import { EntityClaimDialog } from "./EntityClaimDialog";
 import { ContextHelp } from "../../../help/ContextHelp";
 import "./EntityClaimControl.css";
@@ -22,9 +23,14 @@ export function EntityClaimControl({ kind, entity }: EntityClaimControlProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { data: memberships, isPending: membershipsPending } = useMyEntityMemberships();
   const { data: claims, isPending: claimsPending } = useMyEntityClaims();
+  const { data: hasOwner, isPending: ownerPending } = useEntityHasOwner(kind, entity.id);
+
+  // Wait for the owner lookup so an owned listing never flashes a claim prompt.
+  if (ownerPending) return null;
 
   // 1. Signed out
   if (!user) {
+    if (hasOwner) return null;
     const promptText =
       kind === "instructor" || kind === "dj" ? "Is this you?" : `Run this ${kind}?`;
 
@@ -51,23 +57,8 @@ export function EntityClaimControl({ kind, entity }: EntityClaimControlProps) {
   // Wait for both lookups so a manager never sees a "claim" button flash first.
   if (membershipsPending || claimsPending) return null;
 
-  // 2. Signed in & Member
-  const isMember = memberships?.some(
-    (m) => m.kind === kind && m.id === entity.id,
-  );
-
-  if (isMember) {
-    return (
-      <div className="entity-claim-control" aria-label="Listing management">
-        <Link
-          to={workspacePath(kind, entity.id)}
-          className="entity-claim-control__link entity-claim-control__workspace-link"
-        >
-          Open your workspace
-        </Link>
-      </div>
-    );
-  }
+  // 2. Members reach the workspace from "Manage this listing" at the top of the page.
+  if (memberships?.some((m) => m.kind === kind && m.id === entity.id)) return null;
 
   // 3 & 4. Signed in claims check
   const entityClaims =
@@ -85,6 +76,9 @@ export function EntityClaimControl({ kind, entity }: EntityClaimControlProps) {
       </div>
     );
   }
+
+  // One owner per listing: once a claim is approved, nobody else can claim it.
+  if (hasOwner) return null;
 
   const rejectedClaim = entityClaims.find((c) => c.status === "rejected");
   const claimButtonLabel = `Claim this ${kind === "instructor" || kind === "dj" ? "profile" : kind}`;

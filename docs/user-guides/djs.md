@@ -9,7 +9,7 @@ Your DJ listing is separate from your personal Salsa Segura account. Editing you
 1. Find yourself in the [DJ directory](https://www.salsasegura.com/djs) and open your public profile.
 2. Sign in, then use **Claim this profile** near the bottom of the page.
 3. Explain how an administrator can confirm your authority through an independently known DJ channel. Do not send identity documents or passwords.
-4. After approval, select **Open your workspace**, or open the listing under **Your listings** on the [Host desk](https://www.salsasegura.com/host).
+4. After approval, select **Manage this listing** at the top of your public profile. You can also open the listing under **Your listings** on your profile (**Me**) or on the [Host desk](https://www.salsasegura.com/host).
 
 See [listing access and teams](listing-access.md) for pending or rejected claims and for giving a manager access. If no listing exists, search the directory first, then use **Not listed? Request a listing** at the bottom of it rather than claiming someone else's profile. [How listing requests work](listing-access.md#request-a-missing-listing).
 

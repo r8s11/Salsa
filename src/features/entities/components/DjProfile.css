@@ -148,6 +148,7 @@
 }
 
 .dj-retro__facts { display: grid; gap: 0.5rem; align-content: start; min-width: 0; }
+.dj-retro__facts > .ui-button { justify-self: start; }
 
 .dj-retro__where {
   margin: 0;

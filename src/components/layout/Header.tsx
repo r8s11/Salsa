@@ -22,6 +22,7 @@ import { resolveEventCreateDestination } from "../../lib/eventCreateDestination"
 import { useCart } from "../../features/shopify/cart/useCart";
 import { SHOP_NAV } from "../../features/shopify/collections";
 import { useAccessibleDialog } from "../../shared/a11y/useAccessibleDialog";
+import { useHostCapabilities } from "../../features/host/hooks/useHostCapabilities";
 import "./Header.css";
 
 const PRIMARY_LINKS = [
@@ -44,6 +45,8 @@ function Header() {
   const navigationRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const { user, isModerator, isAdmin, isOrganizer, signOut } = useAuth();
+  // Listing owners and managers reach /host too, not only the organizer role.
+  const { hasHostAccess } = useHostCapabilities();
   const { profile } = useOwnProfile(user?.id);
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -84,7 +87,7 @@ function Header() {
   // Labelled by which dashboard they open — the group heading already says
   // "Dashboard", so repeating the word in every item reads as a stutter.
   const dashboardLinks: ReadonlyArray<{ to: string; label: string }> = [
-    ...(isOrganizer ? [{ to: "/host", label: "Host" }] : []),
+    ...(hasHostAccess ? [{ to: "/host", label: "Host" }] : []),
     ...(isAdmin ? [{ to: "/admin", label: "Admin" }] : []),
     ...(!isAdmin && isModerator ? [{ to: "/admin", label: "Moderator" }] : []),
   ];

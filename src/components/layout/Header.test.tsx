@@ -25,6 +25,10 @@ vi.mock("../../features/metros/hooks/useMetros", () => ({
   useMetroName: vi.fn(),
 }));
 vi.mock("../../features/shopify/cart/useCart", () => ({ useCart: vi.fn() }));
+// The real hook queries memberships; these tests cover the role-based case only.
+vi.mock("../../features/host/hooks/useHostCapabilities", () => ({
+  useHostCapabilities: () => ({ hasHostAccess: vi.mocked(useAuth)().isOrganizer === true }),
+}));
 
 afterEach(() => vi.unstubAllGlobals());
 

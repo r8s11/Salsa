@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,7 +10,7 @@ import type { EntityDetail } from "./model";
 const rpc = vi.hoisted(() => vi.fn());
 vi.mock("../../lib/supabase", () => ({ supabase: { rpc } }));
 vi.mock("../metros/hooks/useMetros", () => ({
-  useMetros: () => ({ metros: [{ slug: "boston", name: "Boston" }], loading: false, error: null }),
+  useMetros: () => ({ metros: [{ slug: "boston", name: "Boston" }, { slug: "miami", name: "Miami" }], loading: false, error: null }),
   useActiveMetros: () => ({
     activeMetros: [{ slug: "boston", name: "Boston" }],
     loading: false,
@@ -394,6 +394,23 @@ describe("EntityDirectoryPage", () => {
     expect(await screen.findByRole("link", { name: /Ritmo Vivo/i })).toHaveAttribute("href", "/s/ritmo-vivo");
     fireEvent.click(screen.getByRole("button", { name: /back to every directory/i }));
     expect(await screen.findByText(/nothing is listed in the directory yet/i)).toBeInTheDocument();
+  });
+
+  it("narrows the city list to cities that have the chosen type", async () => {
+    rpc.mockImplementation((_name: string, args: { p_kind: string | null; p_city: string | null }) =>
+      Promise.resolve({ data: args.p_kind === "venue" && args.p_city === "boston" ? [detail.entity] : [], error: null }));
+
+    renderRoute(<EntityDirectoryPage />, "/discover", "*");
+
+    const cities = screen.getByRole("combobox", { name: /metropolitan area/i });
+    fireEvent.change(cities, { target: { value: "miami" } });
+    expect(within(cities).getByRole("option", { name: "Miami" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "Venue" }));
+
+    await waitFor(() => expect(within(cities).queryByRole("option", { name: "Miami" })).not.toBeInTheDocument());
+    expect(within(cities).getByRole("option", { name: "Boston" })).toBeInTheDocument();
+    // Miami had no venues, so the stale choice falls back to every city.
+    expect(cities).toHaveValue("");
   });
 
   it("advances through directory results with the next-page control", async () => {

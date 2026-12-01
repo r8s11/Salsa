@@ -16,6 +16,8 @@ import {
   profileStyleLabels,
   profileTagline,
 } from "../../features/account/model/publicProfile";
+import { useMyEntityMemberships } from "../../features/workspaces/hooks/useMyEntityMemberships";
+import { MANAGED_KIND_LABELS, workspacePath } from "../../features/workspaces/model";
 import { DANCE_STYLES } from "../../features/admin/model/eventsQuery";
 import { getEventTypes, type DatabaseEvent } from "../../features/events/model/types";
 import { eventTypeLabels } from "../../features/events/model/eventTypeDisplay";
@@ -77,6 +79,7 @@ export default function ProfilePage() {
   }, [allEvents]);
 
   const hostingNext = useMemo(() => profileHostingNext(approvedEvents ?? []), [approvedEvents]);
+  const { data: listings } = useMyEntityMemberships();
   const regularVenues = useMemo(() => profileRegularVenues(approvedEvents ?? []), [approvedEvents]);
   const styleLabels = useMemo(
     () => profileStyleLabels(profile?.dance_styles ?? [], DANCE_STYLES),
@@ -307,6 +310,33 @@ export default function ProfilePage() {
           </p>
         )}
       </section>
+
+      {!previewingEveryone && listings && listings.length > 0 && (
+        <section className="profile-hosting" aria-labelledby="profile-listings-heading">
+          <h2 id="profile-listings-heading" className="profile-subsection-title">
+            Your listings
+          </h2>
+          <div className="profile-hosting-list">
+            {listings.map((listing) => (
+              <Link
+                key={`${listing.kind}:${listing.id}`}
+                to={workspacePath(listing.kind, listing.id)}
+                className="profile-hosting-row"
+              >
+                <span className="profile-hosting-info">
+                  <span className="profile-submission-title">{listing.name}</span>
+                  <span className="profile-submission-meta">
+                    {MANAGED_KIND_LABELS[listing.kind]} · {listing.member_role}
+                  </span>
+                </span>
+                <span className="profile-hosting-cta">
+                  Manage <ArrowRight size={14} aria-hidden="true" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {hostingNext.length > 0 && (
         <section className="profile-hosting" aria-labelledby="profile-hosting-heading">

@@ -13,10 +13,12 @@ describe("EntityEditButton permissions", () => {
     state.isAdmin = role === "admin";
     state.memberships = [{ kind: "school", id: role === "unrelated" ? "other-school" : "school-1", member_role: role }];
     render(<MemoryRouter><EntityEditButton kind="school" id="school-1" /></MemoryRouter>);
-    if (["anonymous", "unrelated", "editor"].includes(role)) {
+    if (["anonymous", "unrelated"].includes(role)) {
       expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    } else if (role === "admin") {
+      expect(screen.getByRole("link", { name: "Edit school" })).toHaveAttribute("href", "/admin/schools/school-1");
     } else {
-      expect(screen.getByRole("link", { name: "Edit school" })).toHaveAttribute("href", role === "admin" ? "/admin/schools/school-1" : "/host/schools/school-1/profile");
+      expect(screen.getByRole("link", { name: "Manage this listing" })).toHaveAttribute("href", "/host/schools/school-1");
     }
   });
 });

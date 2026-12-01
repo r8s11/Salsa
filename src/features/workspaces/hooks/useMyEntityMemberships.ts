@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "../../../contexts/useAuth";
-import { fetchMyEntityClaims, fetchMyEntityMemberships } from "../api/workspacesRepo";
+import { fetchEntityHasOwner, fetchMyEntityClaims, fetchMyEntityMemberships } from "../api/workspacesRepo";
+import type { ManagedKind } from "../model";
 
 export const MY_ENTITY_MEMBERSHIPS_KEY = "my-entity-memberships";
 export const MY_ENTITY_CLAIMS_KEY = "my-entity-claims";
@@ -24,5 +25,14 @@ export function useMyEntityClaims() {
     queryFn: fetchMyEntityClaims,
     enabled: user !== null,
     staleTime: 30_000,
+  });
+}
+
+/** Public: an owned listing hides its claim prompt from everyone. */
+export function useEntityHasOwner(kind: ManagedKind, id: string) {
+  return useQuery({
+    queryKey: ["entity-has-owner", kind, id],
+    queryFn: () => fetchEntityHasOwner(kind, id),
+    staleTime: 60_000,
   });
 }

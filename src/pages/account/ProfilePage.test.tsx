@@ -22,6 +22,7 @@ const mocks = vi.hoisted(() => ({
     error: null as string | null,
     refetch: vi.fn(),
   },
+  listings: [] as { kind: string; id: string; name: string; member_role: string }[],
 }));
 
 vi.mock("../../contexts/useAuth", () => ({
@@ -34,6 +35,10 @@ vi.mock("../../features/account/hooks/useMySubmissions", () => ({
 
 vi.mock("../../features/account/hooks/useOwnProfile", () => ({
   useOwnProfile: () => mocks.ownProfile,
+}));
+
+vi.mock("../../features/workspaces/hooks/useMyEntityMemberships", () => ({
+  useMyEntityMemberships: () => ({ data: mocks.listings }),
 }));
 
 const bostonApproved: DatabaseEvent = {
@@ -111,6 +116,7 @@ describe("ProfilePage", () => {
     mocks.ownProfile.profile = null;
     mocks.ownProfile.isLoading = false;
     mocks.ownProfile.error = null;
+    mocks.listings = [];
   });
 
 
@@ -125,6 +131,20 @@ describe("ProfilePage", () => {
       "href",
       "/profile/edit?focus=photo"
     );
+  });
+
+  it("links each managed listing to its workspace", () => {
+    mocks.listings = [{ kind: "dj", id: "dj-1", name: "DJ Lumbre", member_role: "owner" }];
+    renderPage();
+
+    expect(screen.getByRole("heading", { name: "Your listings" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /DJ Lumbre/ })).toHaveAttribute("href", "/host/djs/dj-1");
+  });
+
+  it("hides the listings section from people who manage nothing", () => {
+    renderPage();
+
+    expect(screen.queryByRole("heading", { name: "Your listings" })).not.toBeInTheDocument();
   });
 
   it("shows stats derived from submissions", () => {

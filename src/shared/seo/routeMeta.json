@@ -70,55 +70,55 @@
       "path": "/series",
       "kind": "series",
       "title": "Series directory",
-      "description": "Browse approved series across Boston, New York, and other dance communities."
+      "description": "Find recurring salsa and bachata socials, classes, and live music in Salsa Segura’s city-by-city guide."
     },
     {
       "path": "/organizers",
       "kind": "organizer",
       "title": "Organizer directory",
-      "description": "Browse approved organizers across Boston, New York, and other dance communities."
+      "description": "Meet the organizers behind salsa and bachata nights in Salsa Segura’s city-by-city guide."
     },
     {
       "path": "/venues",
       "kind": "venue",
       "title": "Venue directory",
-      "description": "Browse approved venues across Boston, New York, and other dance communities."
+      "description": "Find venues hosting salsa and bachata socials, classes, and live music in Salsa Segura’s city-by-city guide."
     },
     {
       "path": "/schools",
       "kind": "school",
       "title": "School directory",
-      "description": "Browse approved schools across Boston, New York, and other dance communities."
+      "description": "Find dance schools that teach salsa and bachata in Salsa Segura’s city-by-city guide."
     },
     {
       "path": "/instructors",
       "kind": "instructor",
       "title": "Instructor directory",
-      "description": "Browse approved instructors across Boston, New York, and other dance communities."
+      "description": "Meet the instructors who teach salsa and bachata classes and workshops in Salsa Segura’s city-by-city guide."
     },
     {
       "path": "/artists",
       "kind": "artist",
       "title": "Artist directory",
-      "description": "Browse approved artists across Boston, New York, and other dance communities."
+      "description": "Discover the artists who teach and perform salsa and bachata in Salsa Segura’s city-by-city guide."
     },
     {
       "path": "/djs",
       "kind": "dj",
       "title": "DJ directory",
-      "description": "Find salsa and bachata DJs in New York, Boston, Miami, Orlando and beyond: upcoming performances, residencies and booking."
+      "description": "Find salsa and bachata DJs, see where they play next, and explore residencies and booking on Salsa Segura."
     },
     {
       "path": "/cities",
       "kind": "city",
       "title": "City directory",
-      "description": "Browse approved cities across Boston, New York, and other dance communities."
+      "description": "Explore the cities in Salsa Segura’s guide to salsa and bachata socials, classes, and live music."
     },
     {
       "path": "/styles",
       "kind": "style",
       "title": "Dance style directory",
-      "description": "Browse approved dance styles across Boston, New York, and other dance communities."
+      "description": "Explore dance styles and find related salsa and bachata events in Salsa Segura’s city-by-city guide."
     }
   ]
 }

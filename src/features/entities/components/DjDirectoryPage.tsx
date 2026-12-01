@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { BadgeCheck, UserRound } from "lucide-react";
+import routeMeta from "../../../shared/seo/routeMeta.json";
 import { useDocumentMeta } from "../../../shared/seo/useDocumentMeta";
 import { canonicalUrl } from "../../../utils/seo";
 import { useMetros } from "../../metros/hooks/useMetros";
@@ -73,7 +74,8 @@ export default function DjDirectoryPage() {
   const metroName = search.metro ? metroNames.get(search.metro) : null;
   useDocumentMeta({
     title: metroName ? `DJs in ${metroName}` : "DJ directory",
-    description: `Find salsa and bachata DJs${metroName ? ` in ${metroName}` : " in New York, Boston, Miami, Orlando and beyond"}: upcoming performances, residencies and booking.`,
+    description: routeMeta.directories.find((entry) => entry.kind === "dj")?.description
+      ?? "Explore salsa and bachata DJs on Salsa Segura.",
     canonical: canonicalUrl(search.metro ? `/djs?metro=${encodeURIComponent(search.metro)}` : "/djs"),
     robots: "index, follow",
   });

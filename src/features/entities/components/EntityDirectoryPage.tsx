@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import routeMeta from "../../../shared/seo/routeMeta.json";
 import { useDocumentMeta } from "../../../shared/seo/useDocumentMeta";
 import { canonicalUrl } from "../../../utils/seo";
 import { ENTITY_COLLECTIONS, ENTITY_DIRECTORY_PATHS, ENTITY_LABELS, type PublicEntityKind } from "../model";
@@ -23,9 +24,8 @@ export default function EntityDirectoryPage({ kind }: { kind?: PublicEntityKind 
   const sectionRef = useRef<HTMLElement>(null);
   useDocumentMeta({
     title: label,
-    description: kind
-      ? `Browse approved ${ENTITY_COLLECTIONS[kind]} across Boston, New York, and other dance communities.`
-      : "Search approved dance events, series, organizers, venues, schools, instructors, cities, and styles.",
+    description: routeMeta.directories.find((entry) => entry.path === path)?.description
+      ?? "Explore the people and places behind salsa and bachata on Salsa Segura.",
     canonical: canonicalUrl(path),
     robots: "index, follow",
   });

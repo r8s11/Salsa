@@ -1,8 +1,21 @@
+import "temporal-polyfill/global";
 import { Link } from "react-router-dom";
 import type { EntityDirectory } from "../hooks/useEntityDirectory";
 import { ENTITY_LABELS, entityHref, type PublicEntityRef } from "../model";
+import { eventSummaryTimeZone } from "../format";
 import { InstructorPortrait } from "./InstructorPortrait";
 import { NYC_SUBLOCATIONS, subLocationLabel } from "../../metros/model/sublocation";
+
+/** "Tue, Dec 1" in the event's own zone (metro), never the viewer's. */
+function eventDay(value: string, metro: string | null): string | null {
+  try {
+    return Temporal.Instant.from(value)
+      .toZonedDateTimeISO(eventSummaryTimeZone({ city: metro ?? "" }))
+      .toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  } catch {
+    return null;
+  }
+}
 
 export function InstructorCard({ entity, heading: Heading = "h2" }: { entity: PublicEntityRef; heading?: "h2" | "h3" }) {
   return (
@@ -21,7 +34,7 @@ export function EntityCard({ entity, heading: Heading = "h2" }: { entity: Public
       <span className="entity-directory__result-copy">
         <span className="entity-directory__result-kind">{ENTITY_LABELS[entity.kind]}</span>
         <Heading className="entity-directory__result-name">{entity.name}</Heading>
-        {entity.kind === "event" && entity.event_date && <span className="entity-directory__result-date">{new Date(entity.event_date).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</span>}
+        {entity.kind === "event" && entity.event_date && <span className="entity-directory__result-date">{eventDay(entity.event_date, entity.city)}</span>}
         {entity.kind === "school" && entity.borough && <span className="entity-directory__result-city">NYC · {subLocationLabel(entity.borough)}</span>}
         {entity.city && <span className="entity-directory__result-city">{entity.city.replace(/-/g, " ")}</span>}
         {entity.description && <span className="entity-directory__result-description">{entity.description}</span>}

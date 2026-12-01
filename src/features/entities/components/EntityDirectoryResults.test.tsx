@@ -22,7 +22,7 @@ const renderSections = (onSeeAll = vi.fn()) => render(
 
 describe("all-kinds directory search", () => {
   it("sections each kind, places first, so same-name listings and busy kinds stay apart", async () => {
-    const events = Array.from({ length: 7 }, (_, index) => ({ ...ref("event", "ABC Studio Social", `e${index}`), event_date: `2026-12-0${index + 1}T20:00:00` }));
+    const events = Array.from({ length: 7 }, (_, index) => ({ ...ref("event", "ABC Studio Social", `e${index}`), event_date: `2026-12-0${index + 1}T20:00:00Z` }));
     vi.mocked(fetchEntityDirectory).mockImplementation(async ({ kind }) => ({
       event: events,
       organizer: [ref("organizer", "ABC Studio", "o1")],

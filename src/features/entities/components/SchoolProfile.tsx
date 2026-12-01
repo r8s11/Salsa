@@ -1,5 +1,6 @@
 import "temporal-polyfill/global";
 import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import { entityExternalLinks } from "../externalLinks";
 import { eventSummaryTimeZone } from "../format";
 import { entityHref, profileMedia, type EntityDetail, type EventSummary, type PublicEntityRef } from "../model";
@@ -191,7 +192,9 @@ export function SchoolProfile({ detail }: { detail: EntityDetail }) {
               </ul>
             )}
             {upcoming.length > SIDE_LIMIT && (
-              <Link className="profile__card-link" to="/calendar">Full calendar →</Link>
+              <Link className="profile__card-link" to="/calendar">
+                Full calendar <ArrowRight size={16} aria-hidden="true" />
+              </Link>
             )}
           </section>
           {addressQuery && (

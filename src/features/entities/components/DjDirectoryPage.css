@@ -21,7 +21,7 @@
   min-height: 46px;
   padding: 0.65rem 0.8rem;
   border: 1px solid var(--border-md);
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--bg);
   color: var(--text);
   color-scheme: dark;
@@ -31,11 +31,11 @@
 .dj-directory__filters input[type="search"]::placeholder { color: var(--text-dim-glass); }
 .dj-directory__claimed { grid-auto-flow: row; }
 .dj-directory__claimed label,
-.dj-directory__upcoming {
+.dj-directory__filters > .dj-directory__upcoming {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 32px;
+  min-height: 44px;
   color: var(--text-muted);
   font-size: 0.9375rem;
   cursor: pointer;

@@ -12,7 +12,7 @@
   display: block;
   height: 210px;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: var(--surface);
 }
 
@@ -42,5 +42,5 @@ a.profile-media__tile:focus-visible { outline: 2px solid var(--gold); outline-of
     padding-bottom: 6px;
   }
   .profile-media li { flex: none; scroll-snap-align: start; }
-  .profile-media__tile { width: 148px; height: 186px; border-radius: 12px; }
+  .profile-media__tile { width: 148px; height: 186px; border-radius: var(--radius-md); }
 }

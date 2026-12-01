@@ -212,6 +212,7 @@
 .profile__card-link {
   display: inline-flex;
   align-items: center;
+  gap: 0.25rem;
   min-height: 44px;
   color: var(--gold);
   font-weight: 600;
@@ -252,7 +253,7 @@
   min-height: 3.25rem;
   padding-block: 0.4rem;
   border: 1px solid rgba(225, 29, 72, 0.35);
-  border-radius: 0.625rem;
+  border-radius: var(--radius-md);
   background: var(--red-dim);
   line-height: 1;
   font-variant-numeric: tabular-nums lining-nums;
@@ -271,7 +272,8 @@
 .profile__night-copy strong { font-family: var(--font-display); font-size: 0.9375rem; font-weight: 700; line-height: 1.25; }
 .profile__night-copy span { font-size: 0.8125rem; color: var(--text-dim); }
 
-.profile__past .profile__night { opacity: 0.8; }
+/* Past rows recede through the date tile only; dimming the whole row put the meta line under 4.5:1. */
+.profile__past .profile__date { opacity: 0.7; }
 
 /* The next night leads the door card as a solid rose link. */
 .profile__next {
@@ -323,7 +325,7 @@
   height: 100%;
   padding: 1.125rem 0.625rem 1rem;
   border: 1px solid var(--border);
-  border-radius: 1rem;
+  border-radius: var(--radius-lg);
   background: var(--surface);
   color: var(--text);
   text-align: center;
@@ -335,7 +337,7 @@
 .profile__person-initials {
   width: 4.75rem;
   height: 4.75rem;
-  border-radius: 9999px;
+  border-radius: var(--radius-full);
   object-fit: cover;
   background: var(--surface-high);
 }

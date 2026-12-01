@@ -175,7 +175,6 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
       )}
 
       <div className="dj-retro__columns">
-        <div className="dj-retro__left">
           <header className="dj-retro__panel dj-retro__identity">
             {preview ? <h2 id="dj-profile-title" className="dj-retro__title">{entity.name}</h2> : <h1 id="dj-profile-title" className="dj-retro__title">{entity.name}</h1>}
             <div className="dj-retro__who">
@@ -199,7 +198,9 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
             {extras?.personal_status && <p className="dj-retro__status"><strong>Status:</strong> {extras.personal_status}</p>}
             <NextUp slug={listing.slug} />
           </header>
+          <DjMusicPlayer key={entity.id} links={musicLinks} />
 
+          <div className="dj-retro__left">
           <section className="dj-retro__panel dj-retro__contact" aria-labelledby="dj-contact">
             <h2 id="dj-contact">Contacting {entity.name}</h2>
             <ul>
@@ -228,7 +229,6 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
         </div>
 
         <div className="dj-retro__right">
-          <DjMusicPlayer key={entity.id} links={musicLinks} />
 
           {(entity.description || styles.length > 0) && (
             <section className="dj-retro__panel dj-retro__about" aria-labelledby="dj-about">

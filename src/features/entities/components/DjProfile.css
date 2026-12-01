@@ -88,7 +88,14 @@
 .dj-retro__columns > * { min-width: 0; }
 
 @container (min-width: 700px) {
-  .dj-retro__columns { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); align-items: start; }
+  .dj-retro__columns { display: flow-root; }
+  .dj-retro__identity,
+  .dj-retro__left { float: left; width: 19rem; }
+  .dj-retro__music,
+  .dj-retro__right { float: right; width: calc(100% - 19rem - 0.875rem); }
+  .dj-retro__left { clear: left; margin-top: 0.875rem; }
+  .dj-retro__right { clear: right; }
+  .dj-retro__music + .dj-retro__left + .dj-retro__right { margin-top: 0.875rem; }
 }
 
 /* ---- Panels: a title bar, then the content ---- */

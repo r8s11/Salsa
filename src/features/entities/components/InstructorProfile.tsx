@@ -4,7 +4,7 @@ import { canonicalUrl } from "../../../utils/seo";
 import { entityExternalLinks } from "../externalLinks";
 import { entityLocation, eventDateParts, eventSummaryTimeZone, formatEventDate } from "../format";
 import { useMetros } from "../../metros/hooks/useMetros";
-import { ENTITY_LABELS, entityHref, profileMedia, type EntityDetail, type EventSummary } from "../model";
+import { ENTITY_LABELS, entityHref, profileMedia, type EntityDetail, type EventSummary, type PublicEntityRef } from "../model";
 import { EntityClaimControl } from "../../workspaces/components/public/EntityClaimControl";
 import { EntityEditButton } from "./EntityEditButton";
 import { ProfileLinks, ProfileNext, ProfileNight, ProfileShell, type ProfileLink } from "./ProfileShell";
@@ -20,6 +20,40 @@ function NightRow({ event }: { event: EventSummary }) {
       title={event.title}
       meta={`${parts ? `${parts.weekday} · ${parts.time}` : formatEventDate(event.event_date, zone)}${event.location ? ` · ${event.location}` : ""}`}
     />
+  );
+}
+
+const PAST_LIMIT = 6;
+
+/** Related items grouped by kind; dance styles are chips, as on the school page. */
+function RelatedGroups({ related }: { related: PublicEntityRef[] }) {
+  const kinds = [...new Set(related.map((item) => item.kind))];
+  return (
+    <>
+      {kinds.map((kind) => {
+        const items = related.filter((item) => item.kind === kind);
+        return (
+          <section key={kind} aria-label={ENTITY_LABELS[kind]}>
+            <h3>{ENTITY_LABELS[kind]}</h3>
+            {kind === "style" ? (
+              <ul className="profile__styles">
+                {items.map((item) => <li key={item.id}><Link className="style-chip" to={entityHref(item)}>{item.name}</Link></li>)}
+              </ul>
+            ) : (
+              <ul className="profile__places">
+                {items.map((item) => (
+                  <li key={item.id}>
+                    <Link className="profile__place" to={entityHref(item)}>
+                      <span className="profile__place-copy"><strong>{item.name}</strong></span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        );
+      })}
+    </>
   );
 }
 
@@ -84,16 +118,7 @@ export function InstructorProfile({ detail }: { detail: EntityDetail }) {
         related.length > 0 ? (
           <aside className="profile__card" aria-labelledby="instructor-related">
             <h2 id="instructor-related">Listed alongside</h2>
-            <ul className="profile__places">
-              {related.map((item) => (
-                <li key={`${item.kind}:${item.id}`}>
-                  <Link className="profile__place" to={entityHref(item)}>
-                    <span className="profile__place-copy"><strong>{item.name}</strong></span>
-                    <span className="profile__place-kind">{ENTITY_LABELS[item.kind]}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <RelatedGroups related={related} />
           </aside>
         ) : undefined
       }
@@ -101,7 +126,7 @@ export function InstructorProfile({ detail }: { detail: EntityDetail }) {
         past.length > 0 && (
           <section className="profile__past" aria-labelledby="instructor-past">
             <h2 id="instructor-past">Past nights</h2>
-            <ul className="profile__nights">{past.map((event) => <li key={event.id}><NightRow event={event} /></li>)}</ul>
+            <ul className="profile__nights">{past.slice(0, PAST_LIMIT).map((event) => <li key={event.id}><NightRow event={event} /></li>)}</ul>
           </section>
         )
       }

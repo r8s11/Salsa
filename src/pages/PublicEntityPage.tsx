@@ -160,7 +160,7 @@ export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
       <div className="public-entity-page__body">
         <div className="public-entity-page__event-groups">
           <EventList title="Upcoming" events={data.upcoming} />
-          <EventList title="Past" events={data.past} />
+          <EventList title="Past" events={kind === "venue" ? data.past.slice(0, 6) : data.past} />
         </div>
         {(related.length > 0 || linksDjs) && (
           <aside className="public-entity-page__related" aria-label={`People and places linked to ${entity.name}`}>

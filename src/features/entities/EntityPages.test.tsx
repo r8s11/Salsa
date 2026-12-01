@@ -65,6 +65,14 @@ describe("PublicEntityPage", () => {
     expect(screen.getByText(/no past events listed/i)).toBeInTheDocument();
   });
 
+  it("caps a venue's past events at 6", async () => {
+    const past = Array.from({ length: 9 }, (_, index) => ({ id: `past-${index}`, slug: `past-${index}`, title: `Past ${index + 1}`, event_date: "2026-05-10T02:00:00Z", city: "boston", location: null, image_url: null }));
+    rpc.mockResolvedValueOnce({ data: { ...detail, entity: { ...detail.entity, kind: "venue" }, past }, error: null });
+    renderRoute(<PublicEntityPage kind="venue" />, "/v/ritmo-vivo", "/v/:slug");
+    const section = (await screen.findByRole("heading", { name: "Past" })).closest("section")!;
+    expect(within(section).getAllByRole("link")).toHaveLength(6);
+  });
+
   it("shows a venue's description, photo and only its public contact fields", async () => {
     rpc.mockResolvedValueOnce({ data: { ...detail, entity: {
       ...detail.entity, kind: "venue", name: "Havana Club", description: "Latin nights since 1998",
@@ -270,6 +278,18 @@ describe("instructor surfaces", () => {
     renderRoute(<PublicEntityPage kind="instructor" />, "/i/ana-rivera", "/i/:slug");
 
     expect(await screen.findByText(/no upcoming classes or events listed yet/i)).toBeInTheDocument();
+  });
+
+  it("caps past nights at 6 and groups related items by kind with styles as chips", async () => {
+    const past = Array.from({ length: 9 }, (_, index) => ({ id: `past-${index}`, slug: `past-${index}`, title: `Past ${index + 1}`, event_date: "2026-05-10T02:00:00Z", city: "boston", location: null, image_url: null }));
+    const ref = (kind: string, id: string, name: string, slug: string) => ({ kind, id, name, slug, description: null, image_url: null, city: "boston" });
+    rpc.mockResolvedValueOnce({ data: { ...detail, entity: teacher, past, related: [ref("style", "s1", "Salsa On2", "salsa-on2"), ref("school", "sc1", "Ritmo Vivo", "ritmo-vivo"), ref("style", "s2", "Mambo", "mambo")] }, error: null });
+    renderRoute(<PublicEntityPage kind="instructor" />, "/i/ana-rivera", "/i/:slug");
+    const pastSection = (await screen.findByRole("heading", { name: "Past nights" })).closest("section")!;
+    expect(within(pastSection).getAllByRole("link")).toHaveLength(6);
+    const styles = screen.getByRole("region", { name: "Dance style" });
+    expect(within(styles).getAllByRole("link").map((link) => link.className)).toEqual(["style-chip", "style-chip"]);
+    expect(within(screen.getByRole("region", { name: "School" })).getByRole("link", { name: "Ritmo Vivo" })).toHaveAttribute("href", "/s/ritmo-vivo");
   });
 
   it("lists instructors as a roster linking to profiles", async () => {

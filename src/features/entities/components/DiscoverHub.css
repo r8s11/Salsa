@@ -50,6 +50,11 @@
   line-height: 0.95;
   text-wrap: balance;
 }
+/* A chosen search type shrinks the city headline so the filtered shelf leads. */
+.discover-scene__title--compact { font-size: clamp(2rem, 5vw, 3.25rem); }
+@media (prefers-reduced-motion: no-preference) {
+  .discover-scene__title { transition: font-size 320ms cubic-bezier(0.16, 1, 0.3, 1); }
+}
 .discover-scene__nights {
   display: inline-flex;
   align-items: center;

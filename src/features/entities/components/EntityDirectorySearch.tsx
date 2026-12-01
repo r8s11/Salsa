@@ -13,9 +13,11 @@ type Props = {
   /** Restores the fields when the form remounts after a search changed outside it. */
   initial?: DirectorySearch;
   onSearch: (search: DirectorySearch) => void;
+  /** Discover hub: fires as soon as a type chip is chosen, before Search. */
+  onKindChange?: (kind: PublicEntityKind | "") => void;
 };
 
-export function EntityDirectorySearch({ kind, initial, onSearch }: Props) {
+export function EntityDirectorySearch({ kind, initial, onSearch, onKindChange }: Props) {
   const [draftQuery, setDraftQuery] = useState(initial?.query ?? "");
   const [draftCity, setDraftCity] = useState(initial?.city ?? "");
   const [draftBorough, setDraftBorough] = useState(initial?.borough ?? "");
@@ -63,7 +65,7 @@ export function EntityDirectorySearch({ kind, initial, onSearch }: Props) {
             const Glyph = value ? ENTITY_GLYPHS[value as PublicEntityKind] : LayoutGrid;
             return (
               <label key={value} className="ss-chip" title={label}>
-                <input type="radio" name="entity-kind" value={value} checked={draftKind === value} onChange={() => setDraftKind(value as PublicEntityKind | "")} />
+                <input type="radio" name="entity-kind" value={value} checked={draftKind === value} onChange={() => { setDraftKind(value as PublicEntityKind | ""); onKindChange?.(value as PublicEntityKind | ""); }} />
                 <Glyph size={16} aria-hidden="true" />
                 <span>{label}</span>
               </label>

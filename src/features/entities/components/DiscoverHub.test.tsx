@@ -99,3 +99,16 @@ describe("Discover city choices", () => {
     expect(screen.getByRole("button", { name: "Every city" })).toHaveFocus();
   });
 });
+
+describe("Discover type focus", () => {
+  it("shows only the chosen kind under a smaller city headline", async () => {
+    vi.mocked(fetchEntityDirectory).mockImplementation(async ({ kind }) =>
+      kind === "school" ? [school] : kind === "venue" ? [{ ...school, kind: "venue" as const, id: "venue-1", slug: "boston-venue", name: "Boston Venue" }] : []);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    render(<QueryClientProvider client={client}><MemoryRouter><DiscoverHub focus="venue" /></MemoryRouter></QueryClientProvider>);
+    expect(await screen.findByRole("link", { name: /Boston Venue/ })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Schools" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Boston School/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Boston", level: 2 })).toHaveClass("discover-scene__title--compact");
+  });
+});

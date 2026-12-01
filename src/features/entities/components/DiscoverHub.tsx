@@ -8,7 +8,7 @@ import { useActiveMetros, useMetros } from "../../metros/hooks/useMetros";
 import { subLocationLabel } from "../../metros/model/sublocation";
 import { metroLabelFromSlug, resolveMetroSlug, type Metro } from "../../metros/model/metro";
 import { fetchEntityDirectory } from "../entitiesRepo";
-import { ENTITY_COLLECTIONS, ENTITY_DIRECTORY_PATHS, entityHref, type PublicEntityKind, type PublicEntityRef } from "../model";
+import { ENTITY_COLLECTIONS, ENTITY_DIRECTORY_PATHS, ENTITY_LABELS, entityHref, type PublicEntityKind, type PublicEntityRef } from "../model";
 import "./DiscoverHub.css";
 
 // One directory page per kind: the RPC's ceiling, enough to pick a city's share client-side.
@@ -133,7 +133,7 @@ type Layout = "schools" | "venues" | "artists" | "compact";
 const SKELETON_COUNT: Record<Layout, number> = { schools: 3, venues: 4, artists: 4, compact: 3 };
 
 type ChapterProps = {
-  kind: SceneKind;
+  kind: PublicEntityKind;
   eyebrow: string;
   title: string;
   note: string;
@@ -188,7 +188,8 @@ function Chapter({ kind, eyebrow, title, note, layout, limit, shelf, metroName, 
   );
 }
 
-export function DiscoverHub() {
+/** `focus`: the kind chosen in the search chips; the hub then shows only that kind. */
+export function DiscoverHub({ focus }: { focus?: PublicEntityKind }) {
   const { city, resolving, setCity } = useCity();
   const { metros } = useMetros();
   const activeCities = useActiveMetros();
@@ -211,6 +212,11 @@ export function DiscoverHub() {
 
   const everywhere = useQueries({ queries: EVERYWHERE_KINDS.map((kind) => directoryQuery(kind, null)) });
   const nearby = useQueries({ queries: metro ? SCENE_KINDS.map((kind) => directoryQuery(kind, metro)) : [] });
+  // A chosen kind without its own chapter (events, DJs, cities…) gets a plain list of its own.
+  const extraKind = focus && focus !== "style" && !SCENE_KINDS.includes(focus as SceneKind) ? focus : null;
+  const extraQueries = extraKind ? [directoryQuery(extraKind, null), ...(metro ? [directoryQuery(extraKind, metro)] : [])] : [];
+  const extra: DirectoryResult[] = useQueries({ queries: extraQueries });
+  const show = (kind: PublicEntityKind) => !focus || focus === kind;
 
   const settled = everywhere.every((query) => !query.isPending);
   if (settled && everywhere.every((query) => !query.error && (query.data?.length ?? 0) === 0)) {
@@ -239,7 +245,7 @@ export function DiscoverHub() {
       <section className="discover-scene" aria-labelledby="discover-scene-title">
         <header className="discover-scene__head">
           <p className="discover-scene__eyebrow">The scene in</p>
-          <h2 ref={sceneHeadingRef} tabIndex={-1} id="discover-scene-title" className="discover-scene__title" aria-live="polite">
+          <h2 ref={sceneHeadingRef} tabIndex={-1} id="discover-scene-title" className={focus ? "discover-scene__title discover-scene__title--compact" : "discover-scene__title"} aria-live="polite">
             {choosing ? "Finding your city…" : (metroName ?? "Every city")}
           </h2>
           {metro && metroName && (
@@ -272,51 +278,61 @@ export function DiscoverHub() {
           <p role="status">No cities have upcoming nights right now. You can still browse the directory.</p>
         ) : null}
 
-        <div className="discover-scene__chapters" key={choosing ? "choosing" : (metro ?? "everywhere")}>
-          <Chapter kind="school" eyebrow="Learn" title="Schools" note="Studios with classes, levels, and bootcamps." layout="schools" limit={6} shelf={shelves.school} {...shared}>
+        <div className="discover-scene__chapters" key={`${choosing ? "choosing" : (metro ?? "everywhere")}:${focus ?? "all"}`}>
+          {show("school") && <Chapter kind="school" eyebrow="Learn" title="Schools" note="Studios with classes, levels, and bootcamps." layout="schools" limit={6} shelf={shelves.school} {...shared}>
             {(entities) => (
               <ul className="discover-schools">
                 {entities.map((entity, index) => <li key={entity.id} style={stagger(index)}><SchoolCard entity={entity} /></li>)}
               </ul>
             )}
-          </Chapter>
+          </Chapter>}
 
-          <Chapter kind="venue" eyebrow="Dance" title="Venues" note="The rooms where the socials happen." layout="venues" limit={8} shelf={shelves.venue} {...shared}>
+          {show("venue") && <Chapter kind="venue" eyebrow="Dance" title="Venues" note="The rooms where the socials happen." layout="venues" limit={8} shelf={shelves.venue} {...shared}>
             {(entities) => (
               <ol className="discover-venues">
                 {entities.map((entity, index) => <li key={entity.id} style={stagger(index)}><VenueRow entity={entity} /></li>)}
               </ol>
             )}
-          </Chapter>
+          </Chapter>}
 
-          <Chapter kind="instructor" eyebrow="Meet" title="Artists" note="The teachers and performers behind the classes." layout="artists" limit={10} shelf={shelves.instructor} {...shared}>
+          {show("instructor") && <Chapter kind="instructor" eyebrow="Meet" title="Artists" note="The teachers and performers behind the classes." layout="artists" limit={10} shelf={shelves.instructor} {...shared}>
             {(entities) => (
               <ul className="discover-artists">
                 {entities.map((entity, index) => <li key={entity.id} style={stagger(index)}><ArtistCard entity={entity} /></li>)}
               </ul>
             )}
-          </Chapter>
+          </Chapter>}
 
-          <div className="discover-scene__hosts">
-            <Chapter kind="organizer" eyebrow="Host" title="Organizers" note="The people who put the nights on." layout="compact" limit={6} shelf={shelves.organizer} {...shared}>
+          {(show("organizer") || show("series")) && <div className="discover-scene__hosts">
+            {show("organizer") && <Chapter kind="organizer" eyebrow="Host" title="Organizers" note="The people who put the nights on." layout="compact" limit={6} shelf={shelves.organizer} {...shared}>
+              {(entities) => (
+                <ul className="discover-compact">
+                  {entities.map((entity) => <li key={entity.id}><CompactRow entity={entity} /></li>)}
+                </ul>
+              )}
+            </Chapter>}
+            {show("series") && <Chapter kind="series" eyebrow="Return" title="Series" note="Nights that come back." layout="compact" limit={6} shelf={shelves.series} {...shared}>
+              {(entities) => (
+                <ul className="discover-compact">
+                  {entities.map((entity) => <li key={entity.id}><CompactRow entity={entity} /></li>)}
+                </ul>
+              )}
+            </Chapter>}
+          </div>}
+
+          {extraKind && extra[0] && (
+            <Chapter kind={extraKind} eyebrow="Browse" title={ENTITY_LABELS[extraKind]} note={`Every listed ${ENTITY_COLLECTIONS[extraKind]}.`} layout="compact" limit={24} shelf={toShelf(extra[0], extra[1], metro, metros)} {...shared}>
               {(entities) => (
                 <ul className="discover-compact">
                   {entities.map((entity) => <li key={entity.id}><CompactRow entity={entity} /></li>)}
                 </ul>
               )}
             </Chapter>
-            <Chapter kind="series" eyebrow="Return" title="Series" note="Nights that come back." layout="compact" limit={6} shelf={shelves.series} {...shared}>
-              {(entities) => (
-                <ul className="discover-compact">
-                  {entities.map((entity) => <li key={entity.id}><CompactRow entity={entity} /></li>)}
-                </ul>
-              )}
-            </Chapter>
-          </div>
+          )}
         </div>
       </section>
 
-      {(styles.isPending || styles.error || (styles.data?.length ?? 0) > 0) && (
+      {show("style") && (styles.isPending || styles.error || (styles.data?.length ?? 0) > 0) && (
         <section className="discover-styles" aria-labelledby="discover-styles-title" aria-busy={styles.isPending}>
           <header className="discover-styles__head">
             <h2 id="discover-styles-title" className="discover-styles__title">Browse by style</h2>

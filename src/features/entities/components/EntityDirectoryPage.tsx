@@ -18,6 +18,8 @@ export default function EntityDirectoryPage({ kind }: { kind?: PublicEntityKind 
   const resultLabel = kind ? ENTITY_COLLECTIONS[kind] : "results";
   const directory = useEntityDirectory(kind);
   const [searchKey, setSearchKey] = useState(0);
+  // Discover hub: the chip chosen in the search form, applied before Search is pressed.
+  const [focusKind, setFocusKind] = useState<PublicEntityKind | "">("");
   const sectionRef = useRef<HTMLElement>(null);
   useDocumentMeta({
     title: label,
@@ -30,6 +32,7 @@ export default function EntityDirectoryPage({ kind }: { kind?: PublicEntityKind 
 
   function backToHub() {
     directory.clearSearch();
+    setFocusKind("");
     setSearchKey((key) => key + 1);
     requestAnimationFrame(() => sectionRef.current?.querySelector<HTMLInputElement>("input[type=search]")?.focus());
   }
@@ -63,7 +66,7 @@ export default function EntityDirectoryPage({ kind }: { kind?: PublicEntityKind 
           </>
         )}
       </header>
-      <EntityDirectorySearch key={searchKey} kind={kind} initial={directory.search} onSearch={directory.submitSearch} />
+      <EntityDirectorySearch key={searchKey} kind={kind} initial={directory.search} onSearch={directory.submitSearch} onKindChange={kind ? undefined : setFocusKind} />
       {directory.active ? (
         <>
           {!kind && (
@@ -76,7 +79,7 @@ export default function EntityDirectoryPage({ kind }: { kind?: PublicEntityKind 
             : <EntityDirectorySections label={label} search={directory.search} onSeeAll={seeAll} />}
         </>
       ) : (
-        <DiscoverHub />
+        <DiscoverHub focus={focusKind || undefined} />
       )}
       {kind && <p className="entity-directory__all"><Link to="/discover">Search every category</Link></p>}
       {(!kind || MANAGED_KINDS.some((managed) => managed === kind)) && (

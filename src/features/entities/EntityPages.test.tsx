@@ -203,6 +203,25 @@ describe("School profile", () => {
     expect(screen.getByRole("link", { name: "More dancing in Boston" })).toHaveAttribute("href", "/cities/boston");
   });
 
+  it.each([3, 4])("offers All events only beyond the three-class preview (%i classes)", async (count) => {
+    const upcoming = Array.from({ length: count }, (_, index) => ({
+      ...detail.upcoming[0],
+      id: `class-${index}`,
+      slug: `class-${index}`,
+      title: `Class ${index + 1}`,
+    }));
+    rpc.mockResolvedValueOnce({ data: { ...school, upcoming }, error: null });
+    renderRoute(<PublicEntityPage kind="school" />);
+
+    const classes = await screen.findByRole("region", { name: "Upcoming classes" });
+    expect(within(classes).getAllByRole("listitem")).toHaveLength(3);
+    if (count > 3) {
+      expect(within(classes).getByRole("link", { name: "All events" })).toHaveAttribute("href", "/calendar");
+    } else {
+      expect(within(classes).queryByRole("link", { name: "All events" })).not.toBeInTheDocument();
+    }
+  });
+
   it("reads honestly for a school with no address, links, or upcoming nights", async () => {
     const sparse: EntityDetail = {
       entity: { ...detail.entity, address: null, city: null, state_region: null, description: null },

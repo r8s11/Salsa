@@ -193,7 +193,7 @@ export function SchoolProfile({ detail }: { detail: EntityDetail }) {
             )}
             {upcoming.length > SIDE_LIMIT && (
               <Link className="profile__card-link" to="/calendar">
-                Full calendar <ArrowRight size={16} aria-hidden="true" />
+                All events <ArrowRight size={16} aria-hidden="true" />
               </Link>
             )}
           </section>

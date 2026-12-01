@@ -28,6 +28,14 @@
   font: inherit;
   font-size: max(1rem, 1em);
 }
+.dj-directory__filters select[name] {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: linear-gradient(45deg, transparent 50%, var(--text) 50%), linear-gradient(135deg, var(--text) 50%, transparent 50%);
+  background-position: calc(100% - 1.2rem) 50%, calc(100% - 0.85rem) 50%;
+  background-size: 0.35rem 0.35rem;
+  background-repeat: no-repeat;
+}
 .dj-directory__filters input[type="search"]::placeholder { color: var(--text-dim-glass); }
 .dj-directory__claimed { grid-auto-flow: row; }
 .dj-directory__claimed label,

@@ -1,6 +1,6 @@
 # DJs
 
-Maintain your DJ listing, help dancers find your links, and check the gigs associated with your profile. Last checked November 6, 2026.
+Maintain your DJ listing, help dancers find your music and links, and check the gigs associated with your profile. Last checked November 30, 2026.
 
 Your DJ listing is separate from your personal Salsa Segura account. Editing your personal profile does not update the DJ page.
 
@@ -22,20 +22,36 @@ You need Owner or Manager access to this DJ listing.
 
    | Field | What to enter |
    | --- | --- |
-   | Bio | Your DJ background, musical approach, and useful information for dancers or hosts. |
+   | Status | One line under your name, up to 140 characters, such as what you are playing next or that you are taking bookings. |
+   | About me | Your DJ background, musical approach, and useful information for dancers or hosts. It appears in your **Blurbs**. |
+   | Specialties | Up to 8 styles or skills, separated by commas, such as `Salsa dura, Bachata, Vinyl`. |
+   | Influences and Interests | Short free text, up to 1,000 characters each. Leave both empty to hide the **Interests** panel. |
    | Image link | A full `https://` link to a portrait you have the rights to use. This field takes a link, not a file upload. |
+   | Cover image link | A wide `https://` photo you have the rights to use. It runs across the top of your page. |
    | Website | Your website or professional contact page, as a complete web address. |
    | Instagram | Your handle or Instagram profile link. |
-   | Featured music | One public Spotify track, album, or playlist; SoundCloud track or set; Apple Music song, album, or playlist; or YouTube video. Use its share URL, not embed code. Clear the field to remove it. |
+   | On My Turntable | Up to 6 public links, one per line: Spotify tracks, albums or playlists; SoundCloud tracks or sets; Apple Music songs, albums or playlists; YouTube videos; Mixcloud shows; Bandcamp albums or tracks. Paste the page link, not embed code. The first line shows first. Clear the field to remove the panel. |
+   | Facebook, TikTok, YouTube, SoundCloud, Mixcloud, Spotify, Apple Music, Bandcamp | Your profile page on that site. Salsa Segura only accepts a profile link on the matching site. |
 
-3. Select **Save profile** and wait for **Saved.**
-4. Open your public profile and check the bio, portrait, and external links. Refresh the page if you still see the old information.
+3. Select **Save profile** and wait for **Saved.** Links are saved in a tidy form, without tracking codes.
+4. Open your public profile and check every panel. Refresh the page if you still see the old information.
 
-Visitors can load the featured player or open the link directly on the provider. Nothing plays automatically.
+Visitors choose a record in **On My Turntable**, then load its player or open the link on the provider. Nothing plays automatically. Bandcamp links always open on Bandcamp, because Bandcamp's player needs an album number that its page links do not include.
 
-If the save button is disabled, check whether you changed a value or whether a save is still running. If a link is rejected, use the full web address rather than a bare domain.
+If the save button is disabled, check whether you changed a value or whether a save is still running. If a link is rejected, the message names the field or line; use the full web address from the site's share button.
 
 Your name, city, public page address, and listing status are controlled by Salsa Segura. To correct the name, city, or page address, select **Request a change** on the Profile page, or open **Requests** and use **Ask for a change to name, city or page address**.
+
+## Pick your Top 7
+
+Your **Top 7** shows up to seven Salsa Segura profiles you want to point dancers to: DJs, artists, instructors, schools, organizers, venues, or members with a public profile. You need Owner or Manager access.
+
+1. On the **Profile** page, scroll to **Top 7**.
+2. Under **Find a profile**, search by name and select **Search**. To add a member, type their exact `@username`; members cannot be browsed.
+3. Select **Add at #N** to place the profile in the first open spot. Use the arrow buttons to move a pick up or down, or **Remove** to empty its spot. Spots keep their numbers, so a pick at #5 stays #5 even when #4 is empty.
+4. Select **Save Top 7**. Nothing changes on your public page until you save.
+
+Each pick links to that profile's public page. If a pick later stops being public (an archived listing, or a member who made their profile private), it disappears from your page and the workspace tells you which spot it held; the next save removes it. You cannot add your own DJ profile.
 
 ## Check your gigs and related places
 
@@ -63,7 +79,7 @@ Salsa Segura reviews every request, and the event's organizer keeps control of t
 
 ## Work with a manager
 
-If you are an Owner, use **Team** to add an existing Salsa Segura account. A Manager can update your DJ bio, image link, and contact links. Only an Owner can change the team. [Step-by-step team instructions](listing-access.md#add-a-teammate).
+If you are an Owner, use **Team** to add an existing Salsa Segura account. A Manager can update your DJ profile, music links, contact links and Top 7. Only an Owner can change the team. [Step-by-step team instructions](listing-access.md#add-a-teammate).
 
 Do not use Editor access when you expect someone to edit the DJ profile: Editors cannot change public profile fields. Claim approval does not grant organizer event access, and a DJ workspace is not a booking or payment system.
 
@@ -71,8 +87,8 @@ If you also teach under a separate artist listing, that artist's active Owners a
 
 ## Before sharing your page
 
-- Check that the portrait loads on your phone and is yours to use.
-- Open your website and Instagram links.
+- Check that the portrait and cover load on your phone and are yours to use.
+- Open your website, Instagram, social and music links, and load each music player once.
 - Confirm that the upcoming gigs belong to you.
 - Send corrections with both the event and DJ-profile links, not just a flyer or a name.
 

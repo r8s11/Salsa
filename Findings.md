@@ -19,3 +19,32 @@ Recommended Actions:
 - Use the merged DESIGN.md and its sidecar for current guidance. The full reference remains intact; doctor now reports document length only.
 - Reload the supported harness to pick up the installed design hook.
 - Keep the About mobile spacing change and the single shared VenueMapCard on school profiles. Do not ship live-preview scripts or unresolved Desk variants.
+
+## 2026-11-30 — Impeccable: DJ profile (soft-retro reference)
+
+Recommended actions:
+- Preserve the supplied rounded portrait, inset music deck, and fitted title-bar corners as DJ-local exceptions; the detector flagged their radii and shadow as advisory.
+- Before publishing, check the first DJ-supplied music link in its third-party player. The provider can restrict playback even for a valid URL.
+
+## 2026-11-30 — impeccable polish (onboarding page, src/pages/account/OnboardingPage)
+
+Recommended Actions:
+- Fixed: define `.onboarding-page__visually-hidden`; the native "Choose File" control and the loading status text were visible.
+- Fixed: username field stretches to full width on phones (column flex row used `align-items: flex-start`).
+- Fixed: photo picker is keyboard-reachable through the real file input; focus ring drawn on the visible label.
+- Fixed: Skip and Continue refresh the cached own profile before leaving, so RequireOnboarding no longer bounces back to /onboarding.
+- Fixed: the person's current username no longer reads as "taken".
+- Open (advisory): replace literal colors at OnboardingPage.css lines 50, 252, 253, 304 with DESIGN.md tokens.
+- Open: card declares both a border and a wide soft shadow; pick one elevation.
+- Open: `check_username_available` RPC counts the caller's own row; exclude `auth.uid()` server-side in a future migration.
+
+## 2026-11-30 — impeccable detect + critique pass: DJ profile Phase 1 (`/dj/:slug`, DJ workspace Profile)
+
+Recommended Actions
+1. [P2] Location line shows the metro slug in lower case ("DJ · new york city, NY, US"). `entityLocation()` passes `city` through raw; map metro slugs to metro names for DJ, instructor and venue pages.
+2. [P2] Mobile reading order puts "Contacting" and "profile link" panels before On My Turntable (about 1.5 screens down at 390px). Consider moving the turntable directly under the identity panel on narrow screens without breaking DOM/visual order (e.g. render it inside the left column below identity on < 761px).
+3. [P2] Desktop left column ends well above the right column. Fill only with real data (e.g. a "Details" table: based in, specialties, residencies) rather than placeholders.
+4. [P3] Record picker buttons in On My Turntable are 36px tall; raise to 44px on `(pointer: coarse)`.
+5. [P3] Legacy radii in DjProfile.css (11px panel heading, 10px photo/deck/iframe) sit outside the DESIGN.md radius scale; snap to `--radius` / `--radius-md` or document the soft-retro exceptions in DESIGN.md.
+6. [P3] Workspace Profile form for DJs is long (18 fields). Group into fieldsets (Profile, Music, Social links) with headings.
+7. [P3] Claim footer "Sign in" / "Help with signing in" links measure under 24px tall (pre-existing, shared EntityClaimControl).

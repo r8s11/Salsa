@@ -5,7 +5,9 @@ import {
   fetchEntityWorkspace,
   removeEntityMember,
   saveEntityProfile,
+  saveDjTopFriends,
   saveSchoolOffering,
+  searchDjTopFriends,
   updateEntityMember,
 } from "../api/workspacesRepo";
 import type {
@@ -17,6 +19,7 @@ import type {
   ProfilePatch,
   SchoolClassInput,
   WorkspaceMember,
+  TopFriendInput,
 } from "../model";
 import { MY_ENTITY_MEMBERSHIPS_KEY } from "./useMyEntityMemberships";
 
@@ -60,6 +63,24 @@ export function useSaveProfile<K extends ManagedKind>(kind: K, id: string) {
       refresh({ memberships: true }),
       queryClient.invalidateQueries({ queryKey: ["public-entity-detail", kind] }),
     ]),
+  });
+}
+
+export function useSaveTopFriends(djId: string) {
+  const refresh = useWorkspaceInvalidation("dj", djId);
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (items: TopFriendInput[]) => saveDjTopFriends(djId, items),
+    onSuccess: () => Promise.all([refresh(), queryClient.invalidateQueries({ queryKey: ["public-entity-detail", "dj"] })]),
+  });
+}
+
+export function useTopFriendSearch(djId: string, query: string) {
+  return useQuery({
+    queryKey: ["dj-top-friend-search", djId, query],
+    queryFn: () => searchDjTopFriends(djId, query),
+    enabled: query.length >= 2,
+    retry: false,
   });
 }
 

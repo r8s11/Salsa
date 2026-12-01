@@ -263,6 +263,71 @@ describe("instructor surfaces", () => {
   });
 });
 
+describe("DJ profile", () => {
+  const dj = {
+    ...detail.entity, kind: "dj" as const, id: "dj-1", name: "DJ Luz", slug: "dj-luz",
+    description: "Sets for dancers first.", instagram: "@djluz", website: "https://luz.example",
+    music_url: "https://soundcloud.com/dj-luz/friday",
+  };
+  const extras = {
+    tagline: "Booking spring dates",
+    cover_image_url: "https://img.example/cover.jpg",
+    specialties: ["Salsa dura", "Bachata"],
+    influences: "Eddie Palmieri",
+    interests: null,
+    social_links: { tiktok: "https://www.tiktok.com/@djluz", facebook: "https://evil.example/x" },
+    music_links: ["https://www.mixcloud.com/dj-luz/friday/", "https://soundcloud.com/dj-luz/friday"],
+    top_friends: [
+      { position: 2, kind: "artist", id: "artist-1", name: "Orquesta Clave", slug: "orquesta-clave", image_url: null },
+      { position: 7, kind: "member", name: "Marisol P", slug: "marisol", image_url: "https://img.example/m.jpg" },
+      { position: 1, kind: "venue", id: "venue-1", name: "Havana Room", slug: "havana-room", image_url: null },
+    ].sort((a, b) => a.position - b.position),
+  };
+
+  it("renders the soft-retro sections from real profile data only", async () => {
+    rpc.mockResolvedValueOnce({ data: { ...detail, entity: dj, dj_profile: extras }, error: null });
+    renderRoute(<PublicEntityPage kind="dj" />, "/dj/dj-luz", "/dj/:slug");
+
+    expect(await screen.findByRole("heading", { level: 1, name: "DJ Luz" })).toBeInTheDocument();
+    expect(document.querySelector("img.dj-retro__cover")).toHaveAttribute("src", "https://img.example/cover.jpg");
+    expect(screen.getByText("Booking spring dates")).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "Specialties" })).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Salsa dura", "Bachata"]);
+
+    const contact = screen.getByRole("heading", { name: "Contacting DJ Luz" }).closest("section")!;
+    expect(within(contact).getByRole("link", { name: "TikTok" })).toHaveAttribute("href", "https://www.tiktok.com/@djluz");
+    expect(within(contact).getByRole("link", { name: "Instagram" })).toHaveAttribute("href", "https://www.instagram.com/djluz/");
+    expect(within(contact).queryByRole("link", { name: "Facebook" })).toBeNull();
+    expect(screen.getByText(/\/dj\/dj-luz$/)).toBeInTheDocument();
+
+    expect(screen.getByRole("heading", { name: "On My Turntable" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Load Mixcloud player/ })).toBeInTheDocument();
+    expect(document.querySelector("iframe")).toBeNull();
+
+    expect(screen.getByRole("heading", { name: "DJ Luz’s Blurbs" })).toBeInTheDocument();
+    expect(screen.getByText("Eddie Palmieri")).toBeInTheDocument();
+    expect(screen.queryByText("Interests", { selector: "dt" })).toBeNull();
+
+    const top = within(screen.getByRole("heading", { name: "DJ Luz’s Top 7" }).closest("section")!).getAllByRole("link");
+    expect(top.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["#1Havana RoomVenue", "/v/havana-room"],
+      ["#2Orquesta ClaveArtist", "/a/orquesta-clave"],
+      ["#7Marisol PMember", "/u/marisol"],
+    ]);
+    expect(screen.queryByText(/views|friends|online/i)).toBeNull();
+  });
+
+  it("still renders before the profile extras exist, keeping the old featured link", async () => {
+    rpc.mockResolvedValueOnce({ data: { ...detail, entity: dj, upcoming: [], related: [] }, error: null });
+    renderRoute(<PublicEntityPage kind="dj" />, "/dj/dj-luz", "/dj/:slug");
+
+    expect(await screen.findByRole("heading", { level: 1, name: "DJ Luz" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Load SoundCloud player/ })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /Top 7/ })).toBeNull();
+    expect(screen.queryByRole("heading", { name: /Interests/ })).toBeNull();
+    expect(screen.getByText("No upcoming gigs listed yet.")).toBeInTheDocument();
+  });
+});
+
 describe("EntityDirectoryPage", () => {
   it("opens the main directory on a lineup of rows linking to each directory", async () => {
     rpc.mockImplementation((_name: string, args: { p_kind: string | null }) => {

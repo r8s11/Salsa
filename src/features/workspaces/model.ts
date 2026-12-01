@@ -5,6 +5,8 @@
  * are the source of truth for every permission named here.
  */
 
+import type { TopFriendKind } from "../entities/model";
+
 export type ManagedKind = "school" | "venue" | "instructor" | "dj";
 export const MANAGED_KINDS: readonly ManagedKind[] = ["school", "venue", "instructor", "dj"];
 
@@ -153,14 +155,41 @@ export type DjProfile = {
   description: string | null;
   image_url: string | null;
   music_url: string | null;
+  /** The fields below arrive once the DJ profile Phase 1 migration is applied. */
+  tagline?: string | null;
+  cover_image_url?: string | null;
+  specialties?: string[];
+  influences?: string | null;
+  interests?: string | null;
+  social_links?: Record<string, string>;
+  music_links?: string[];
+  top_friends?: WorkspaceTopFriend[];
 };
+
+/** A saved Top 7 pick as the team sees it; picks that stopped being public carry no detail. */
+export type WorkspaceTopFriend = {
+  position: number;
+  kind: TopFriendKind;
+  available: boolean;
+  id?: string;
+  name?: string;
+  slug?: string;
+  image_url?: string | null;
+};
+
+/** One Top 7 pick as dj_top_friends_save takes it: members by username, listings by id. */
+export type TopFriendInput = { position: number; kind: TopFriendKind; id?: string; username?: string };
 
 /** Fields entity_profile_save accepts per kind; name, slug, city and status stay admin-only. */
 export type ProfilePatch = {
   school: Partial<Pick<SchoolProfile, "description" | "image_url" | "website" | "instagram" | "phone" | "address_line1" | "postal_code">>;
   venue: Partial<Pick<VenueProfile, "description" | "image_url" | "website" | "instagram" | "phone" | "address_line1" | "address_line2" | "postal_code">>;
   instructor: Partial<Pick<InstructorProfile, "description" | "image_url" | "website" | "instagram" | "organization">>;
-  dj: Partial<Pick<DjProfile, "description" | "image_url" | "website" | "instagram" | "music_url">>;
+  dj: Partial<Pick<DjProfile, "description" | "image_url" | "website" | "instagram" | "music_url" | "tagline" | "cover_image_url" | "influences" | "interests">> & {
+    specialties?: string[];
+    social_links?: Record<string, string>;
+    music_links?: string[];
+  };
 };
 
 export type ClassLevel = "all" | "beginner" | "improver" | "intermediate" | "advanced" | "open";

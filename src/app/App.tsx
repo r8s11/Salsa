@@ -358,12 +358,14 @@ function App() {
               <Route path="v/:slug" element={<PublicEntityPage kind="venue" />} />
               <Route path="o/:slug" element={<PublicEntityPage kind="organizer" />} />
               <Route path="i/:slug" element={<PublicEntityPage kind="instructor" />} />
+              <Route path="a/:slug" element={<PublicEntityPage kind="artist" />} />
               <Route path="dj/:slug" element={<PublicEntityPage kind="dj" />} />
               <Route path="s/:slug" element={<PublicEntityPage kind="school" />} />
               <Route path="u/:username" element={<PublicMemberProfilePage />} />
               <Route path="discover" element={<EntityDirectoryPage />} />
               <Route path="series" element={<EntityDirectoryPage kind="series" />} />
               <Route path="organizers" element={<EntityDirectoryPage kind="organizer" />} />
+              <Route path="artists" element={<EntityDirectoryPage kind="artist" />} />
               <Route path="venues" element={<EntityDirectoryPage kind="venue" />} />
               <Route path="cities" element={<EntityDirectoryPage kind="city" />} />
               <Route path="styles" element={<EntityDirectoryPage kind="style" />} />

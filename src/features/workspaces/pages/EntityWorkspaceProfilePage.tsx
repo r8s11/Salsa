@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { featuredMusic } from "../../entities/featuredMusic";
+import { SOCIAL_NETWORKS, socialLink, type SocialNetwork } from "../../entities/socialLinks";
+import DjTopSevenEditor from "../components/DjTopSevenEditor";
 import WorkspaceField from "../components/WorkspaceField";
 import WorkspaceFrame from "../components/WorkspaceFrame";
 import { errorMessage, useSaveProfile } from "../hooks/useEntityWorkspace";
@@ -20,11 +22,14 @@ import { PUBLIC_PATH_PREFIX } from "../offeringForm";
 type FieldSpec = {
   key: string;
   label: string;
-  kind?: "textarea" | "url" | "tel";
+  /** `lines`: one value per line; `commas`: a comma-separated list. Both save as arrays. */
+  kind?: "textarea" | "url" | "tel" | "lines" | "commas";
   hint?: string;
   secureOnly?: boolean;
   maxLength?: number;
 };
+
+const SOCIAL_PREFIX = "social_links.";
 
 const WEBSITE: FieldSpec = { key: "website", label: "Website", kind: "url", hint: "Start with https://" };
 const INSTAGRAM: FieldSpec = { key: "instagram", label: "Instagram", hint: "A handle like @salsalab, or the profile link." };
@@ -59,18 +64,31 @@ const PROFILE_FIELDS: Record<ManagedKind, FieldSpec[]> = {
     { key: "organization", label: "Organization" },
   ],
   dj: [
-    { key: "description", label: "Bio", kind: "textarea" },
+    { key: "tagline", label: "Status", maxLength: 140, hint: "One line under your name, like “Booking spring weddings”. Up to 140 characters." },
+    { key: "description", label: "About me", kind: "textarea", hint: "Shown in your Blurbs." },
+    { key: "specialties", label: "Specialties", kind: "commas", hint: "Up to 8, separated by commas, like Salsa dura, Bachata, Timba." },
+    { key: "influences", label: "Influences", kind: "textarea", maxLength: 1000, hint: "Who shaped your sound. Up to 1,000 characters." },
+    { key: "interests", label: "Interests", kind: "textarea", maxLength: 1000, hint: "Anything else you want dancers to know. Up to 1,000 characters." },
     IMAGE,
+    { key: "cover_image_url", label: "Cover image link", kind: "url", secureOnly: true, maxLength: 2048, hint: "A wide https:// photo you have the rights to use. Shown across the top of your page." },
     WEBSITE,
     INSTAGRAM,
-    { key: "music_url", label: "Featured music", kind: "url", maxLength: 2048, hint: "Paste one public Spotify, SoundCloud, Apple Music, or YouTube link. Leave blank to remove the player." },
+    { key: "music_links", label: "On My Turntable", kind: "lines", hint: "Up to 6 public links, one per line, from Spotify, SoundCloud, Apple Music, YouTube, Mixcloud or Bandcamp. The first one shows first. Paste the page link, not embed code. Nothing plays until a visitor presses play." },
+    ...SOCIAL_NETWORKS.map(({ key, label, example }) => ({ key: `${SOCIAL_PREFIX}${key}`, label, kind: "url" as const, maxLength: 512, hint: `Your ${label} profile, like ${example}` })),
   ],
 };
 
 type ProfileEntity = SchoolProfile | VenueProfile | InstructorProfile | DjProfile;
 
 function readField(entity: ProfileEntity, key: string): string {
-  const value = (entity as Record<string, unknown>)[key];
+  const fields = entity as Record<string, unknown>;
+  if (key.startsWith(SOCIAL_PREFIX)) {
+    const links = fields.social_links as Record<string, string> | undefined;
+    return links?.[key.slice(SOCIAL_PREFIX.length)] ?? "";
+  }
+  // Before the turntable existed, a DJ had one featured link.
+  const value = key === "music_links" && !Array.isArray(fields.music_links) ? fields.music_url : fields[key];
+  if (Array.isArray(value)) return value.join(key === "specialties" ? ", " : "\n");
   return typeof value === "string" ? value : "";
 }
 
@@ -119,18 +137,47 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const found: Record<string, string> = {};
-    const patch: Record<string, string> = {};
+    const patch: Record<string, unknown> = {};
+    const normalized: Record<string, string> = {};
+    const social: Record<string, string> = {};
     for (const { key, label, kind: type, secureOnly } of fields) {
       const value = draft[key].trim();
-      patch[key] = value;
-      if (key === "music_url" && value) {
-        const music = featuredMusic(value);
-        if (music) patch[key] = music.href;
-        else found[key] = "Use a public music link from Spotify, SoundCloud, Apple Music, or YouTube, not a profile or embed code.";
-      } else if (type === "url" && value !== "" && !isWebLink(value, secureOnly)) {
-        found[key] = `${label} must be a full link starting with https://`;
+      if (key.startsWith(SOCIAL_PREFIX)) {
+        const network = key.slice(SOCIAL_PREFIX.length) as SocialNetwork;
+        const link = value ? socialLink(network, value) : null;
+        if (link) {
+          social[network] = link;
+          normalized[key] = link;
+        } else if (value) {
+          found[key] = `Use your ${label} profile link, like ${SOCIAL_NETWORKS.find((item) => item.key === network)?.example}.`;
+        }
+      } else if (type === "lines") {
+        const links = value.split("\n").map((line) => line.trim()).filter(Boolean).map((line) => featuredMusic(line));
+        const bad = links.findIndex((link) => !link);
+        const hrefs = links.flatMap((link) => (link ? [link.href] : []));
+        if (bad >= 0) found[key] = `Line ${bad + 1} is not a public Spotify, SoundCloud, Apple Music, YouTube, Mixcloud or Bandcamp link. Paste the page link, not embed code.`;
+        else if (hrefs.length > 6) found[key] = "Add up to 6 music links.";
+        else if (new Set(hrefs).size !== hrefs.length) found[key] = "Each music link can appear only once.";
+        else {
+          patch[key] = hrefs;
+          normalized[key] = hrefs.join("\n");
+        }
+      } else if (type === "commas") {
+        const items = value.split(",").map((item) => item.trim()).filter(Boolean);
+        if (items.length > 8 || items.some((item) => item.length > 40) || new Set(items.map((item) => item.toLowerCase())).size !== items.length) {
+          found[key] = "List up to 8 specialties, each 40 characters or fewer, without repeats.";
+        } else {
+          patch[key] = items;
+          normalized[key] = items.join(", ");
+        }
+      } else {
+        patch[key] = value;
+        if (type === "url" && value !== "" && !isWebLink(value, secureOnly)) {
+          found[key] = `${label} must be a full link starting with https://`;
+        }
       }
     }
+    if (fields.some(({ key }) => key.startsWith(SOCIAL_PREFIX))) patch.social_links = social;
     setErrors(found);
     if (Object.keys(found).length > 0) {
       const firstBad = fields.find(({ key }) => found[key]);
@@ -139,9 +186,12 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
     }
     try {
       await save.mutateAsync(patch as ProfilePatch[typeof kind]);
-      if (patch.music_url !== undefined && patch.music_url !== draft.music_url) {
-        setDraft((current) => current.music_url === draft.music_url ? { ...current, music_url: patch.music_url } : current);
-      }
+      // Show what was stored (canonical links, trimmed lists) unless the field changed meanwhile.
+      setDraft((current) => {
+        const next = { ...current };
+        for (const [key, value] of Object.entries(normalized)) if (current[key] === draft[key]) next[key] = value;
+        return next;
+      });
       setOutcome("saved");
     } catch {
       setOutcome("idle");
@@ -187,15 +237,15 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
                 label={label}
                 hint={hint}
                 error={errors[key] || undefined}
-                wide={type === "textarea"}
+                wide={type === "textarea" || type === "lines"}
               >
                 {(control) =>
-                  type === "textarea" ? (
+                  type === "textarea" || type === "lines" ? (
                     <textarea
                       {...control}
                       name={key}
                       className="admin-textarea"
-                      rows={5}
+                      rows={type === "lines" ? 4 : 5}
                       maxLength={maxLength}
                       value={draft[key]}
                       onChange={(event) => setField(key, event.target.value)}
@@ -236,6 +286,7 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
           </div>
         </form>
       )}
+      {editable && workspace.kind === "dj" && <DjTopSevenEditor dj={workspace.entity} />}
     </div>
   );
 }

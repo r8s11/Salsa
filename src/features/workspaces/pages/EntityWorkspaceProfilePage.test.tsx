@@ -174,32 +174,75 @@ describe("EntityWorkspaceProfilePage", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Image link must be a full https:// link.");
   });
 
-  it("rejects unsupported DJ links and saves a canonical public URL", async () => {
+  function serveDj(entity: Record<string, unknown>, overrides: Record<string, RpcResult> = {}) {
     const workspace = schoolWorkspace();
-    serve({ ...workspace, kind: "dj", offerings: null, entity: { ...workspace.entity, music_url: null } });
+    serve({ ...workspace, kind: "dj", offerings: null, entity: { ...workspace.entity, music_url: null, ...entity } } as EntityWorkspace, overrides);
     renderWorkspacePage(<EntityWorkspaceProfilePage kind="dj" />, "/host/djs/dj-1/profile", "/host/djs/:id/profile");
-    const music = await screen.findByLabelText("Featured music");
+  }
+
+  it("starts the turntable from the old featured link and saves canonical lists, never embed code", async () => {
+    serveDj({ music_url: "https://soundcloud.com/dj-luna/friday" });
+    const music = await screen.findByLabelText("On My Turntable");
+    expect(music).toHaveValue("https://soundcloud.com/dj-luna/friday");
     const save = screen.getByRole("button", { name: "Save profile" });
-    fireEvent.change(music, { target: { value: "https://example.com/music" } });
+
+    fireEvent.change(music, { target: { value: 'https://soundcloud.com/dj-luna/friday\n<iframe src="https://open.spotify.com/embed/track/x"></iframe>' } });
     await userEvent.click(save);
     expect(music).toHaveFocus();
+    expect(screen.getByText(/Line 2 is not a public Spotify/)).toBeInTheDocument();
     expect(rpc).not.toHaveBeenCalledWith("entity_profile_save", expect.anything());
-    fireEvent.change(music, { target: { value: "https://youtu.be/abcdefghijk?si=tracking" } });
+
+    fireEvent.change(music, { target: { value: "https://youtu.be/abcdefghijk?si=tracking\n\nhttps://mixcloud.com/dj-luna/friday-social\nhttps://dj-luna.bandcamp.com/album/dura" } });
+    fireEvent.change(screen.getByLabelText("Specialties"), { target: { value: " Salsa dura, Bachata ,, Timba" } });
+    fireEvent.change(screen.getByLabelText("TikTok"), { target: { value: "https://tiktok.com/@djluna?lang=en" } });
     await userEvent.click(save);
     expect(await screen.findByText("Saved.")).toBeVisible();
-    expect(rpc).toHaveBeenCalledWith("entity_profile_save", expect.objectContaining({
-      p_kind: "dj", p_payload: expect.objectContaining({ music_url: "https://www.youtube.com/watch?v=abcdefghijk" }),
-    }));
+    const payload = rpc.mock.calls.find(([fn]) => fn === "entity_profile_save")?.[1].p_payload;
+    expect(payload).toMatchObject({
+      music_links: ["https://www.youtube.com/watch?v=abcdefghijk", "https://www.mixcloud.com/dj-luna/friday-social/", "https://dj-luna.bandcamp.com/album/dura"],
+      specialties: ["Salsa dura", "Bachata", "Timba"],
+      social_links: { tiktok: "https://www.tiktok.com/@djluna" },
+    });
+    expect(payload).not.toHaveProperty("music_url");
+    expect(music).toHaveValue("https://www.youtube.com/watch?v=abcdefghijk\nhttps://www.mixcloud.com/dj-luna/friday-social/\nhttps://dj-luna.bandcamp.com/album/dura");
   });
 
-  it("removes the featured player when the DJ clears the field", async () => {
-    const workspace = schoolWorkspace();
-    serve({ ...workspace, kind: "dj", offerings: null, entity: { ...workspace.entity, music_url: "https://soundcloud.com/dj-luna/friday" } });
-    renderWorkspacePage(<EntityWorkspaceProfilePage kind="dj" />, "/host/djs/dj-1/profile", "/host/djs/:id/profile");
-    fireEvent.change(await screen.findByLabelText("Featured music"), { target: { value: "" } });
+  it("refuses a social link from the wrong site and clears the turntable with an empty list", async () => {
+    serveDj({ music_links: ["https://soundcloud.com/dj-luna/friday"], social_links: {} });
+    fireEvent.change(await screen.findByLabelText("Facebook"), { target: { value: "https://facebook.com.evil.example/djluna" } });
+    await userEvent.click(screen.getByRole("button", { name: "Save profile" }));
+    expect(screen.getByLabelText("Facebook")).toHaveFocus();
+    expect(screen.getByText(/Use your Facebook profile link/)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Facebook"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("On My Turntable"), { target: { value: "" } });
     await userEvent.click(screen.getByRole("button", { name: "Save profile" }));
     expect(await screen.findByText("Saved.")).toBeVisible();
-    expect(rpc).toHaveBeenCalledWith("entity_profile_save", expect.objectContaining({ p_payload: expect.objectContaining({ music_url: "" }) }));
+    expect(rpc).toHaveBeenCalledWith("entity_profile_save", expect.objectContaining({ p_payload: expect.objectContaining({ music_links: [], social_links: {} }) }));
+  });
+
+  it("edits the Top 7 by explicit position and drops picks that are no longer public", async () => {
+    const kiko = { kind: "dj", id: "dj-2", name: "Kiko Mambo", slug: "kiko", image_url: null };
+    const fan = { kind: "member", name: "Marisol P", slug: "marisol", image_url: null };
+    serveDj(
+      { top_friends: [{ position: 3, available: true, ...kiko }, { position: 5, kind: "venue", available: false }] },
+      { dj_top_friend_search: { data: [fan, kiko], error: null } },
+    );
+    expect(await screen.findByText(/no longer public \(#5\)/)).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText("Find a profile"), "@marisol");
+    await userEvent.click(screen.getByRole("button", { name: "Search" }));
+    expect(await screen.findByRole("button", { name: "In your Top 7" })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Add at #1" }));
+    await userEvent.click(screen.getByRole("button", { name: "Move Kiko Mambo up" }));
+    expect(screen.getByText("Kiko Mambo moved to #2.")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Save Top 7" }));
+    expect(await screen.findByText("Top 7 saved.")).toBeInTheDocument();
+    expect(rpc).toHaveBeenCalledWith("dj_top_friends_save", {
+      p_dj_id: "school-1",
+      p_items: [{ position: 1, kind: "member", username: "marisol" }, { position: 2, kind: "dj", id: "dj-2" }],
+    });
   });
 
   it("keeps venue editors out of the profile form", async () => {

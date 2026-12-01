@@ -15,7 +15,9 @@ import type {
   PublicSchoolOfferings,
   SchoolClassInput,
   WorkspaceMember,
+  TopFriendInput,
 } from "../model";
+import type { TopFriend } from "../../entities/model";
 
 /** The database refused the caller (42501): not a member, or the role is too low. */
 export class WorkspaceAccessError extends Error {
@@ -44,6 +46,15 @@ export function fetchEntityWorkspace(kind: ManagedKind, id: string): Promise<Ent
 
 export function saveEntityProfile<K extends ManagedKind>(kind: K, id: string, patch: ProfilePatch[K]): Promise<void> {
   return call<void>("entity_profile_save", { p_kind: kind, p_id: id, p_payload: patch });
+}
+
+export function saveDjTopFriends(djId: string, items: TopFriendInput[]): Promise<void> {
+  return call<void>("dj_top_friends_save", { p_dj_id: djId, p_items: items });
+}
+
+/** Public listings by name, plus a public member only on an exact username. */
+export function searchDjTopFriends(djId: string, query: string): Promise<Omit<TopFriend, "position">[]> {
+  return call<Omit<TopFriend, "position">[]>("dj_top_friend_search", { p_dj_id: djId, p_query: query });
 }
 
 type OfferingInput = { class: SchoolClassInput; private: PrivateOfferInput; plan: PricePlanInput };

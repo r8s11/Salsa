@@ -5,6 +5,7 @@ export const PUBLIC_ENTITY_KINDS = [
   "venue",
   "school",
   "instructor",
+  "artist",
   "dj",
   "city",
   "style",
@@ -50,7 +51,47 @@ export type EntityDetail = {
   upcoming: EventSummary[];
   past: EventSummary[];
   related: PublicEntityRef[];
+  /** DJ pages only; absent until the DJ profile migration is applied. */
+  dj_profile?: DjProfileExtras | null;
 };
+
+export const TOP_FRIEND_KINDS = ["dj", "artist", "instructor", "school", "organizer", "venue", "member"] as const;
+export type TopFriendKind = (typeof TOP_FRIEND_KINDS)[number];
+
+/** One Top 7 pick as the public page sees it. Members have no `id`; their slug is the username. */
+export type TopFriend = {
+  position: number;
+  kind: TopFriendKind;
+  id?: string;
+  name: string;
+  slug: string;
+  image_url: string | null;
+};
+
+export type DjProfileExtras = {
+  tagline: string | null;
+  cover_image_url: string | null;
+  specialties: string[];
+  influences: string | null;
+  interests: string | null;
+  social_links: Record<string, string>;
+  music_links: string[];
+  top_friends: TopFriend[];
+};
+
+export const TOP_FRIEND_LABELS: Record<TopFriendKind, string> = {
+  dj: "DJ",
+  artist: "Artist",
+  instructor: "Instructor",
+  school: "School",
+  organizer: "Organizer",
+  venue: "Venue",
+  member: "Member",
+};
+
+export function topFriendHref(friend: Pick<TopFriend, "kind" | "slug">): string {
+  return friend.kind === "member" ? `/u/${encodeURIComponent(friend.slug)}` : entityHref({ kind: friend.kind, slug: friend.slug });
+}
 
 export type PublicEventEntities = {
   venue: PublicEntityRef | null;
@@ -72,6 +113,7 @@ export const ENTITY_LABELS: Record<PublicEntityKind, string> = {
   venue: "Venue",
   school: "School",
   instructor: "Instructor",
+  artist: "Artist",
   dj: "DJ",
   city: "City",
   style: "Dance style",
@@ -84,6 +126,7 @@ const ENTITY_PATHS: Record<PublicEntityKind, string> = {
   venue: "/v",
   school: "/s",
   instructor: "/i",
+  artist: "/a",
   dj: "/dj",
   city: "/cities",
   style: "/styles",
@@ -119,6 +162,7 @@ export const ENTITY_DIRECTORY_PATHS: Record<PublicEntityKind, string> = {
   venue: "/venues",
   school: "/schools",
   instructor: "/instructors",
+  artist: "/artists",
   dj: "/djs",
   city: "/cities",
   style: "/styles",
@@ -131,6 +175,7 @@ export const ENTITY_COLLECTIONS: Record<PublicEntityKind, string> = {
   venue: "venues",
   school: "schools",
   instructor: "instructors",
+  artist: "artists",
   dj: "DJs",
   city: "cities",
   style: "dance styles",

@@ -246,3 +246,6 @@ marketing/video/
 # Local scratch output
 .superdesign/tmp/
 .vitest/
+
+*storybook.log
+storybook-static

@@ -20,6 +20,10 @@ These files are **snapshots**, not imports. The app never imports from `design/`
 |-----------|------------------|---------|----------|
 | [VenueMapCard](VenueMapCard/README.md) | `src/features/events/components/VenueMapCard.tsx` | Event detail sidebar, school profile | 2026-11-27 |
 
+Run `npm run storybook` and open **Salsa Segura → VenueMapCard** to preview the
+[live component](../../src/stories/VenueMapCard.stories.tsx) in its event detail and
+school profile configurations. Storybook does not load the reference snapshot.
+
 ## Adding a component
 
 1. Create `design/components/<Name>/` and copy the component, its CSS, and its test

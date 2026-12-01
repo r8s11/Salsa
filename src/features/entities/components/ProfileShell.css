@@ -272,8 +272,11 @@
 .profile__night-copy strong { font-family: var(--font-display); font-size: 0.9375rem; font-weight: 700; line-height: 1.25; }
 .profile__night-copy span { font-size: 0.8125rem; color: var(--text-dim); }
 
-/* Past rows recede through the date tile only; dimming the whole row put the meta line under 4.5:1. */
-.profile__past .profile__date { opacity: 0.7; }
+/* Recede the tile without dimming its text. */
+.profile__past .profile__date {
+  border-color: var(--border);
+  background: var(--surface);
+}
 
 /* The next night leads the door card as a solid rose link. */
 .profile__next {
@@ -294,7 +297,7 @@
 .profile__next-copy { display: grid; gap: 0.2rem; min-width: 0; }
 .profile__next-label { font-size: 0.8125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .profile__next-copy strong { font-family: var(--font-display); font-size: 1.0625rem; font-weight: 800; line-height: 1.2; }
-.profile__next-copy > span:last-child:not(.profile__next-label) { font-size: 0.875rem; color: rgba(255, 255, 255, 0.86); }
+.profile__next-copy > span:last-child:not(.profile__next-label) { font-size: 0.875rem; }
 
 
 .profile__places { display: grid; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }

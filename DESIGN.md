@@ -342,10 +342,13 @@ The [full design reference](.impeccable/design-full.md) preserves detailed rules
 - **Event types:** reuse the color families in [`calendarsConfig.ts`](src/features/events/model/calendarsConfig.ts). Keep a visible text label alongside color.
 - **Listings Desk:** use [`admin.css`](src/styles/admin.css) for operator surfaces and state colors. Reserve state colors for their named states.
 - **The Sleeve:** use the [poster palette](src/features/events/components/event-modal/ShareableEventPoster.css) for export artwork only. Keep its dark, cream, rose, and mustard fields out of app controls.
+- **Vinyl label gradient:** `--gradient-vinyl-label` in `src/styles/global.css`; shared by the About disc and home hero record.
 
 ## Typography
 
 Epilogue carries display type and interface labels; Be Vietnam Pro carries body copy. Barlow Condensed and Shrikhand serve the retail or poster roles listed in frontmatter. Great Vibes is reserved for the wordmark.
+
+- Map display headings to the nearest `display-lg` (72px), `display-md` (48px), or `headline-lg` (32px) typography step; do not invent intermediate ramps.
 
 ## Layout
 

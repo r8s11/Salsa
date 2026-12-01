@@ -151,7 +151,7 @@
       rgba(255, 255, 255, 0.022) 0deg 1.1deg,
       transparent 1.1deg 2.2deg
     ),
-    radial-gradient(circle closest-side at 40% 32%, #ef2c58 0%, #dc1b45 48%, #9c1035 100%);
+    var(--gradient-vinyl-label);
   mask-image: radial-gradient(circle closest-side, #000 0 33.9%, transparent 34.2%);
   -webkit-mask-image: radial-gradient(circle closest-side, #000 0 33.9%, transparent 34.2%);
 }

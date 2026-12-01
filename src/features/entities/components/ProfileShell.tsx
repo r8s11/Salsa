@@ -26,6 +26,7 @@ type Props = {
   media?: ProfileMedia[];
   main: ReactNode;
   side?: ReactNode;
+  past?: ReactNode;
   footer?: ReactNode;
 };
 
@@ -33,7 +34,7 @@ type Props = {
  * Shared frame for school, instructor and DJ pages. The entity's photo fills the
  * hero behind a scrim; the name sits on the left and the door card on the right.
  */
-export function ProfileShell({ variant, titleId, crumb, name, where, tagline, imageUrl, chips, adminSlot, note, door, media = [], main, side, footer }: Props) {
+export function ProfileShell({ variant, titleId, crumb, name, where, tagline, imageUrl, chips, adminSlot, note, door, media = [], main, side, past, footer }: Props) {
   const [photoFailed, setPhotoFailed] = useState(false);
   return (
     <article className={`profile profile--${variant}`} aria-labelledby={titleId}>
@@ -67,6 +68,7 @@ export function ProfileShell({ variant, titleId, crumb, name, where, tagline, im
       <div className="profile__body">
         <div className="profile__main">{main}</div>
         {side && <div className="profile__side">{side}</div>}
+        {past}
       </div>
 
       {footer && <footer className="profile__footer">{footer}</footer>}

@@ -48,16 +48,6 @@ export function EntityDirectorySearch({ kind, initial, onSearch, onKindChange }:
 
   return (
     <form className={kind ? "entity-directory__search" : "entity-directory__search entity-directory__search--typed"} role="search" onSubmit={submit}>
-      <label>
-        <span>Search</span>
-        <input
-          type="search"
-          aria-label="Search"
-          value={draftQuery}
-          onChange={(event) => setDraftQuery(event.target.value)}
-          placeholder="Name or description"
-        />
-      </label>
       {!kind && (
         <fieldset className={draftKind ? "ss-kinds ss-kinds--compact" : "ss-kinds"}>
           <legend className="ss-sr">Type</legend>
@@ -73,6 +63,16 @@ export function EntityDirectorySearch({ kind, initial, onSearch, onKindChange }:
           })}
         </fieldset>
       )}
+      <label>
+        <span>Search</span>
+        <input
+          type="search"
+          aria-label="Search"
+          value={draftQuery}
+          onChange={(event) => setDraftQuery(event.target.value)}
+          placeholder="Name or description"
+        />
+      </label>
       <label>
         <span>Metropolitan area</span>
         <select aria-label="Metropolitan area" value={city} onChange={(event) => { setDraftCity(event.target.value); setDraftBorough(""); }}>

@@ -162,18 +162,6 @@ export function SchoolProfile({ detail }: { detail: EntityDetail }) {
               </ul>
             </section>
           )}
-          {past.length > 0 && (
-            <section className="profile__past" aria-labelledby="school-past">
-              <h2 id="school-past">Past nights</h2>
-              <ul className="profile__nights">
-                {past.slice(0, PAST_LIMIT).map((event) => (
-                  <li key={event.id}>
-                    <NightRow event={event} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
         </>
       }
       side={
@@ -224,6 +212,20 @@ export function SchoolProfile({ detail }: { detail: EntityDetail }) {
             </aside>
           )}
         </>
+      }
+      past={
+        past.length > 0 && (
+          <section className="profile__past" aria-labelledby="school-past">
+            <h2 id="school-past">Past nights</h2>
+            <ul className="profile__nights">
+              {past.slice(0, PAST_LIMIT).map((event) => (
+                <li key={event.id}>
+                  <NightRow event={event} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
       }
       footer={
         <>

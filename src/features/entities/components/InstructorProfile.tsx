@@ -78,12 +78,6 @@ export function InstructorProfile({ detail }: { detail: EntityDetail }) {
               <ul className="profile__nights">{upcoming.map((event) => <li key={event.id}><NightRow event={event} /></li>)}</ul>
             )}
           </section>
-          {past.length > 0 && (
-            <section className="profile__past" aria-labelledby="instructor-past">
-              <h2 id="instructor-past">Past nights</h2>
-              <ul className="profile__nights">{past.map((event) => <li key={event.id}><NightRow event={event} /></li>)}</ul>
-            </section>
-          )}
         </>
       }
       side={
@@ -102,6 +96,14 @@ export function InstructorProfile({ detail }: { detail: EntityDetail }) {
             </ul>
           </aside>
         ) : undefined
+      }
+      past={
+        past.length > 0 && (
+          <section className="profile__past" aria-labelledby="instructor-past">
+            <h2 id="instructor-past">Past nights</h2>
+            <ul className="profile__nights">{past.map((event) => <li key={event.id}><NightRow event={event} /></li>)}</ul>
+          </section>
+        )
       }
       footer={<EntityClaimControl kind="instructor" entity={entity} />}
     />

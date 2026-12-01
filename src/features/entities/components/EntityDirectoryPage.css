@@ -53,7 +53,7 @@
 }
 .entity-directory__search button { min-height: 46px; white-space: nowrap; }
 
-/* Kind chips: a full-width row of glyph pills under the fields. */
+/* Kind chips: a full-width row of glyph pills before the fields. */
 @keyframes ss-glyph-pop {
   from { transform: scale(0.6) rotate(-14deg); opacity: 0.4; }
 }
@@ -61,7 +61,6 @@
   .entity-directory__search {
     grid-template-columns: minmax(14rem, 1.4fr) minmax(10rem, 0.6fr) minmax(10rem, 0.6fr) auto;
   }
-  .entity-directory__search .ss-kinds { grid-row: 2; }
 }
 .entity-directory__search .ss-kinds {
   grid-column: 1 / -1;
@@ -219,7 +218,7 @@
 @media (max-width: 680px) {
   .entity-directory__search,
   .entity-directory__search--typed { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .entity-directory__search label:first-child,
+  .entity-directory__search > label:first-of-type,
   .entity-directory__search button { grid-column: 1 / -1; }
   .entity-directory__grid { grid-template-columns: minmax(0, 1fr); }
   .entity-directory__roster { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 0.9rem; }

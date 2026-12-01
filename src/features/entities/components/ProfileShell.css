@@ -186,6 +186,12 @@
 .profile__side { display: grid; gap: clamp(2rem, 4.5vw, 3.5rem); min-width: 0; }
 .profile__side { gap: 1.5rem; align-content: start; }
 
+@media (min-width: 861px) {
+  .profile__body:has(> .profile__past) { grid-template-rows: min-content 1fr; }
+  .profile__body:has(> .profile__past) > .profile__side { grid-column: 2; grid-row: 1 / span 2; }
+  .profile__body > .profile__past { grid-column: 1; }
+}
+
 .profile h2 {
   margin: 0 0 1rem;
   font-family: var(--font-display);
@@ -370,10 +376,6 @@
     background: linear-gradient(0deg, rgb(11 19 38 / 0.9) 0%, rgb(11 19 38 / 0.5) 100%);
   }
   .profile__body { grid-template-columns: minmax(0, 1fr); }
-  /* Past events close the page on mobile: promote main's sections to body
-     grid items so .profile__past can sort after the side column. */
-  .profile__main { display: contents; }
-  .profile__past { order: 1; }
 }
 
 @media (max-width: 420px) {

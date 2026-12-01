@@ -9,7 +9,7 @@ import { EntityClaimControl } from "../../workspaces/components/public/EntityCla
 import { EntityEditButton } from "./EntityEditButton";
 import { ProfileLinks, ProfileNext, ProfileNight, ProfileShell, type ProfileLink } from "./ProfileShell";
 
-function NightRow({ event }: { event: EventSummary }) {
+export function NightRow({ event }: { event: EventSummary }) {
   const zone = eventSummaryTimeZone(event);
   const parts = eventDateParts(event.event_date, zone);
   return (
@@ -23,10 +23,10 @@ function NightRow({ event }: { event: EventSummary }) {
   );
 }
 
-const PAST_LIMIT = 6;
+export const PAST_LIMIT = 6;
 
 /** Related items grouped by kind; dance styles are chips, as on the school page. */
-function RelatedGroups({ related }: { related: PublicEntityRef[] }) {
+export function RelatedGroups({ related }: { related: PublicEntityRef[] }) {
   const kinds = [...new Set(related.map((item) => item.kind))];
   return (
     <>

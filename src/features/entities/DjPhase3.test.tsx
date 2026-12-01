@@ -240,7 +240,7 @@ describe("venue pages link their DJs", () => {
     expect(within(djs).getByRole("link", { name: /Luz/ })).toHaveTextContent("Resident DJ · Thursdays · verified");
     expect(within(djs).getByRole("link", { name: /DJ Sol/ })).toHaveAttribute("href", "/dj/dj-sol");
     expect(within(djs).queryAllByRole("link")).toHaveLength(2);
-    const related = screen.getByRole("heading", { name: "Related" }).closest("section")!;
+    const related = screen.getByRole("heading", { name: "Listed alongside" }).closest("aside")!;
     expect(within(related).queryByText(/DJ Sol|DJ Luz/)).toBeNull();
   });
 });

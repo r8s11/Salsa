@@ -60,16 +60,18 @@ describe("PublicEntityPage", () => {
 
     expect(await screen.findByRole("heading", { name: "Ritmo Vivo" })).toBeInTheDocument();
     expect(screen.getByText("Community dance school")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Salsa Night/ })).toHaveAttribute("href", "/events/salsa-night");
+    const upcoming = screen.getByRole("heading", { name: "Upcoming nights" }).closest("section")!;
+    expect(within(upcoming).getByRole("link", { name: /Salsa Night/ })).toHaveAttribute("href", "/events/salsa-night");
+    expect(screen.getByRole("link", { name: /Next up.*Salsa Night/ })).toHaveAttribute("href", "/events/salsa-night");
     expect(screen.getByRole("link", { name: /Salsa Circle/ })).toHaveAttribute("href", "/o/salsa-circle");
-    expect(screen.getByText(/no past events listed/i)).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Past nights" })).not.toBeInTheDocument();
   });
 
   it("caps a venue's past events at 6", async () => {
     const past = Array.from({ length: 9 }, (_, index) => ({ id: `past-${index}`, slug: `past-${index}`, title: `Past ${index + 1}`, event_date: "2026-05-10T02:00:00Z", city: "boston", location: null, image_url: null }));
     rpc.mockResolvedValueOnce({ data: { ...detail, entity: { ...detail.entity, kind: "venue" }, past }, error: null });
     renderRoute(<PublicEntityPage kind="venue" />, "/v/ritmo-vivo", "/v/:slug");
-    const section = (await screen.findByRole("heading", { name: "Past" })).closest("section")!;
+    const section = (await screen.findByRole("heading", { name: "Past nights" })).closest("section")!;
     expect(within(section).getAllByRole("link")).toHaveLength(6);
   });
 
@@ -82,7 +84,7 @@ describe("PublicEntityPage", () => {
     } }, error: null });
     renderRoute(<PublicEntityPage kind="venue" />, "/v/havana-club", "/v/:slug");
     expect(await screen.findByText("Latin nights since 1998")).toBeInTheDocument();
-    expect(document.querySelector("img.public-entity-page__hero")).toHaveAttribute("src", "https://img.example/club.jpg");
+    expect(document.querySelector("img.profile__photo")).toHaveAttribute("src", "https://img.example/club.jpg");
     expect(screen.getByText("5 Main St, Boston, MA, US")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Website" })).toHaveAttribute("href", "https://havana.example");
     expect(screen.getByRole("link", { name: "Instagram" })).toHaveAttribute("href", "https://www.instagram.com/havanaclub/");
@@ -93,8 +95,8 @@ describe("PublicEntityPage", () => {
     rpc.mockResolvedValueOnce({ data: { ...detail, entity: { ...detail.entity, kind: "venue", image_url: "https://img.example/gone.jpg" } }, error: null });
     renderRoute(<PublicEntityPage kind="venue" />, "/v/ritmo-vivo", "/v/:slug");
     expect(await screen.findByRole("heading", { name: "Ritmo Vivo" })).toBeInTheDocument();
-    fireEvent.error(document.querySelector("img.public-entity-page__hero")!);
-    expect(document.querySelector("img.public-entity-page__hero")).toBeNull();
+    fireEvent.error(document.querySelector("img.profile__photo")!);
+    expect(document.querySelector("img.profile__photo")).toBeNull();
     expect(screen.getByText("Community dance school")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Ritmo Vivo" })).toBeInTheDocument();
   });
@@ -136,7 +138,7 @@ describe("event rows use the event's own time zone", () => {
   };
 
   it.each([
-    ["venue", "/v/ritmo-vivo", "/v/:slug", /Oct 9, 2026.*10:30\sPM/],
+    ["venue", "/v/ritmo-vivo", "/v/:slug", /Fri · 10:30\sPM/],
     ["instructor", "/i/ritmo-vivo", "/i/:slug", /Fri · 10:30\sPM/],
     ["school", "/s/ritmo-vivo", "/s/:slug", /10:30\sPM/],
     ["event", "/events/la-social", "/events/:slug", /Oct 9, 2026.*10:30\sPM/],

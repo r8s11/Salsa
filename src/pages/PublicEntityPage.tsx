@@ -7,6 +7,7 @@ import { useEntityDetail } from "../features/entities/hooks/useEntityDetail";
 import { InstructorProfile } from "../features/entities/components/InstructorProfile";
 import { DjProfile } from "../features/entities/components/DjProfile";
 import { SchoolProfile } from "../features/entities/components/SchoolProfile";
+import { VenueProfile } from "../features/entities/components/VenueProfile";
 import { EntityEditButton } from "../features/entities/components/EntityEditButton";
 import { EntityDjLinks } from "../features/entities/components/EntityDjLinks";
 import { entityExternalLinks } from "../features/entities/externalLinks";
@@ -19,7 +20,6 @@ import {
   type PublicEntityKind,
   type PublicEntityRef,
 } from "../features/entities/model";
-import { EntityClaimControl } from "../features/workspaces/components/public/EntityClaimControl";
 import { Icon } from "@iconify/react";
 import arrowRightUp from "@iconify-icons/solar/arrow-right-up-bold-duotone";
 import "./PublicEntityPage.css";
@@ -114,10 +114,11 @@ export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
   if (kind === "school") return <SchoolProfile detail={data} />;
   if (kind === "instructor") return <InstructorProfile detail={data} />;
   if (kind === "dj") return <DjProfile detail={data} />;
+  if (kind === "venue") return <VenueProfile detail={data} />;
 
   const { website, instagram } = entityExternalLinks(entity);
   const location = entityLocation(entity, metros);
-  const linksDjs = kind === "venue" || kind === "organizer";
+  const linksDjs = kind === "organizer";
   const related = linksDjs ? data.related.filter((item) => item.kind !== "dj") : data.related;
 
   return (
@@ -160,7 +161,7 @@ export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
       <div className="public-entity-page__body">
         <div className="public-entity-page__event-groups">
           <EventList title="Upcoming" events={data.upcoming} />
-          <EventList title="Past" events={kind === "venue" ? data.past.slice(0, 6) : data.past} />
+          <EventList title="Past" events={data.past} />
         </div>
         {(related.length > 0 || linksDjs) && (
           <aside className="public-entity-page__related" aria-label={`People and places linked to ${entity.name}`}>
@@ -181,7 +182,6 @@ export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
           </span>
           <Icon icon={arrowRightUp} width={32} height={32} aria-hidden="true" />
         </Link>
-        {kind === "venue" && <EntityClaimControl kind={kind} entity={entity} />}
       </footer>
     </article>
   );

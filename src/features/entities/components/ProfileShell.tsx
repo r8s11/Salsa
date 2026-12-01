@@ -8,7 +8,7 @@ import "./ProfileShell.css";
 export type ProfileLink = { label: string; href: string };
 
 type Props = {
-  variant: "school" | "instructor" | "dj";
+  variant: "school" | "instructor" | "venue" | "dj";
   titleId: string;
   crumb: { label: string; to: string };
   name: string;

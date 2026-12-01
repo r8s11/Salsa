@@ -369,12 +369,15 @@
 .profile__more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--gold); }
 
 @media (max-width: 860px) {
-  .profile__hero { grid-template-columns: minmax(0, 1fr); }
+  /* Shorter on phones so the next night sits on the first screen. */
+  .profile__hero { grid-template-columns: minmax(0, 1fr); min-height: min(20rem, 50svh); }
   .profile__hero::before {
     background: var(--gradient-hero-scrim-narrow);
   }
   .profile__body { grid-template-columns: minmax(0, 1fr); }
 }
+.profile__lead { margin-top: 1rem; }
+@media (min-width: 861px) { .profile__lead { display: none; } }
 
 @media (max-width: 420px) {
   .profile__next { grid-template-columns: 3.25rem minmax(0, 1fr); }

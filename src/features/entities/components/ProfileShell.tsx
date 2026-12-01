@@ -20,6 +20,8 @@ type Props = {
   /** Rendered beside the name, e.g. the edit control. */
   adminSlot?: ReactNode;
   note?: ReactNode;
+  /** Phones only: shown in the hero so the next night is on the first screen. Hidden on desktop. */
+  lead?: ReactNode;
   /** The door card's contents: next night, address, links. Omit to give the hero one column. */
   door?: ReactNode;
   /** Photo tiles under the hero; the strip hides when there are none. */
@@ -34,7 +36,7 @@ type Props = {
  * Shared frame for school, instructor and DJ pages. The entity's photo fills the
  * hero behind a scrim; the name sits on the left and the door card on the right.
  */
-export function ProfileShell({ variant, titleId, crumb, name, where, tagline, imageUrl, chips, adminSlot, note, door, media = [], main, side, past, footer }: Props) {
+export function ProfileShell({ variant, titleId, crumb, name, where, tagline, imageUrl, chips, adminSlot, note, lead, door, media = [], main, side, past, footer }: Props) {
   const [photoFailed, setPhotoFailed] = useState(false);
   return (
     <article className={`profile profile--${variant}`} aria-labelledby={titleId}>
@@ -55,6 +57,7 @@ export function ProfileShell({ variant, titleId, crumb, name, where, tagline, im
           {tagline && <p className="profile__tagline">{tagline}</p>}
           {chips}
           {note && <p className="profile__note">{note}</p>}
+          {lead && <div className="profile__lead">{lead}</div>}
         </div>
         {door && (
           <aside className="profile__door" aria-label={`Visiting ${name}`}>

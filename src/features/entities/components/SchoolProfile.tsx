@@ -8,7 +8,7 @@ import { EntityClaimControl } from "../../workspaces/components/public/EntityCla
 import { SchoolOfferingsSection } from "../../workspaces/components/public/SchoolOfferingsSection";
 import { EntityEditButton } from "./EntityEditButton";
 import VenueMapCard from "../../events/components/VenueMapCard";
-import { ProfileLinks, ProfileNight, ProfileShell } from "./ProfileShell";
+import { ProfileLinks, ProfileNext, ProfileNight, ProfileShell } from "./ProfileShell";
 
 const PAST_LIMIT = 6;
 const SIDE_LIMIT = 3;
@@ -91,6 +91,8 @@ function RefList({ title, id, refs }: { title: string; id: string; refs: PublicE
 
 export function SchoolProfile({ detail }: { detail: EntityDetail }) {
   const { entity: school, upcoming, past, related } = detail;
+  const next = upcoming[0];
+  const nextDate = next ? nightDate(next) : null;
   const { website, instagram } = entityExternalLinks(school);
 
   const town = [school.city, school.state_region].filter(Boolean).join(", ");
@@ -118,6 +120,16 @@ export function SchoolProfile({ detail }: { detail: EntityDetail }) {
       imageUrl={school.image_url}
       media={profileMedia(detail)}
       adminSlot={<EntityEditButton kind="school" id={school.id} />}
+      lead={next && (
+        <ProfileNext
+          to={entityHref({ kind: "event", slug: next.slug })}
+          day={nextDate?.day}
+          month={nextDate?.month}
+          label={`Next class${nextDate ? ` · ${nextDate.when} · ${nextDate.time}` : ""}`}
+          title={next.title}
+          location={next.location}
+        />
+      )}
       main={
         <>
           {school.description && (

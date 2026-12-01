@@ -460,8 +460,8 @@ describe("EntityDirectoryPage", () => {
   });
 
   it("narrows the city list to cities that have the chosen type", async () => {
-    rpc.mockImplementation((_name: string, args: { p_kind: string | null; p_city: string | null }) =>
-      Promise.resolve({ data: args.p_kind === "venue" && args.p_city === "boston" ? [detail.entity] : [], error: null }));
+    rpc.mockImplementation((name: string, args: { p_kind: string | null; p_cities?: string[] }) =>
+      Promise.resolve({ data: name === "public_entity_directory_metros" ? (args.p_kind === "venue" ? ["boston"] : []) : [], error: null }));
 
     renderRoute(<EntityDirectoryPage />, "/discover", "*");
 
@@ -474,6 +474,10 @@ describe("EntityDirectoryPage", () => {
     expect(within(cities).getByRole("option", { name: "Boston" })).toBeInTheDocument();
     // Miami had no venues, so the stale choice falls back to every city.
     expect(cities).toHaveValue("");
+    // One request answers for every metro, instead of one probe per metro.
+    const probes = rpc.mock.calls.filter(([name]) => name === "public_entity_directory_metros");
+    expect(probes).toEqual([["public_entity_directory_metros", { p_kind: "venue", p_cities: ["boston", "miami"] }]]);
+    expect(rpc.mock.calls.filter(([name, args]) => name === "public_entity_directory" && args.p_limit === 1)).toHaveLength(0);
   });
 
   it("shows five type choices up front and keeps the rest behind More types", async () => {

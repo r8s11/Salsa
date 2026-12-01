@@ -2,7 +2,7 @@ import { LayoutGrid } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { ENTITY_GLYPHS } from "../entityGlyphs";
 import { useState, type FormEvent } from "react";
-import { fetchEntityDirectory } from "../entitiesRepo";
+import { fetchDirectoryMetros } from "../entitiesRepo";
 import { useMetros } from "../../metros/hooks/useMetros";
 import { NYC_SUBLOCATIONS } from "../../metros/model/sublocation";
 import type { DirectorySearch } from "../hooks/useEntityDirectory";
@@ -27,17 +27,12 @@ export function EntityDirectorySearch({ kind, initial, onSearch, onKindChange }:
   const [draftBorough, setDraftBorough] = useState(initial?.borough ?? "");
   const [draftKind, setDraftKind] = useState<PublicEntityKind | "">(kind ?? initial?.kind ?? "");
   const { metros } = useMetros();
-  // Discover hub only: a typed directory page keeps every metro. One single-row probe per
-  // metro, because the directory RPC has no per-city counts.
+  // Discover hub only: a typed directory page keeps every metro. One request answers which
+  // metros list the chosen kind.
   const selectedKind = kind ? "" : draftKind;
   const { data: citiesWithKind } = useQuery({
     queryKey: ["public-entity-directory-cities", selectedKind, metros.map((metro) => metro.slug)],
-    queryFn: async () => {
-      const hits = await Promise.all(
-        metros.map((metro) => fetchEntityDirectory({ kind: selectedKind || undefined, city: metro.slug, limit: 1, offset: 0 })),
-      );
-      return new Set(metros.filter((_, index) => hits[index].length > 0).map((metro) => metro.slug));
-    },
+    queryFn: () => fetchDirectoryMetros(selectedKind as PublicEntityKind, metros.map((metro) => metro.slug)),
     enabled: Boolean(selectedKind) && metros.length > 0,
     staleTime: 5 * 60_000,
   });

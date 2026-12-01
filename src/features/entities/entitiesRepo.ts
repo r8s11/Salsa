@@ -71,6 +71,13 @@ export async function fetchEntityDirectory(params: EntityDirectoryParams): Promi
   return (data as PublicEntityRef[] | null) ?? [];
 }
 
+/** The given metro slugs that list at least one entity of this kind, in one request. */
+export async function fetchDirectoryMetros(kind: PublicEntityKind, cities: string[]): Promise<Set<string>> {
+  const { data, error } = await supabase.rpc("public_entity_directory_metros", { p_kind: kind, p_cities: cities });
+  if (error) throw new Error(error.message);
+  return new Set((data as string[] | null) ?? []);
+}
+
 export async function fetchEventEntities(eventId: string): Promise<PublicEventEntities | null> {
   const { data, error } = await supabase.rpc("public_event_entities", { p_event_id: eventId });
   if (error) throw new Error(error.message);

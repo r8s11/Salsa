@@ -226,6 +226,18 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
           </section>
 
           <ProfileUrl name={entity.name} url={profileUrl} />
+          {(location || specialties.length > 0 || residencies.length > 0) && (
+            <section className="dj-retro__panel dj-retro__interests" aria-labelledby="dj-details">
+              <h2 id="dj-details">Details</h2>
+              <dl>
+                {location && <div><dt>Based in</dt><dd>{location}</dd></div>}
+                {specialties.length > 0 && <div><dt>Specialties</dt><dd>{specialties.join(", ")}</dd></div>}
+                {residencies.length > 0 && <div><dt>Residencies</dt><dd>{residencies.map((residency) => (
+                  <div key={residency.id}>{residency.venue.name} · {residency.status === "ongoing" ? "Ongoing" : "Former"} · {residency.verified ? "Verified by Salsa Segura" : `Reported by ${entity.name}`}</div>
+                ))}</dd></div>}
+              </dl>
+            </section>
+          )}
         </div>
 
         <div className="dj-retro__right">

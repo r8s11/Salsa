@@ -50,12 +50,12 @@ function renderRoute(element: ReactElement, path: string, pattern: string) {
   );
 }
 
-function mockDj(profile: Record<string, unknown>) {
+function mockDj(profile: Record<string, unknown>, entity = dj) {
   rpc.mockImplementation((name: string, args: { p_scope?: string; p_offset?: number }) => {
     if (name === "public_dj_performances") {
       return Promise.resolve({ data: args.p_scope === "upcoming" ? { scope: "upcoming", total: 2, limit: 8, offset: 0, items: [weekly, laNight] } : pastPage(args.p_offset ?? 0), error: null });
     }
-    return Promise.resolve({ data: { entity: dj, upcoming: [], past: [], related: [], dj_profile: { specialties: [], social_links: {}, music_links: [], top_friends: [], ...profile } }, error: null });
+    return Promise.resolve({ data: { entity, upcoming: [], past: [], related: [], dj_profile: { specialties: [], social_links: {}, music_links: [], top_friends: [], ...profile } }, error: null });
   });
 }
 
@@ -93,6 +93,25 @@ describe("DJ performances", () => {
     await within(past).findByText("Past night 9");
     expect(rpc).toHaveBeenCalledWith("public_dj_performances", { p_slug: "dj-luz", p_scope: "past", p_limit: 8, p_offset: 8 });
     expect(within(past).getByRole("button", { name: "Older" })).toBeDisabled();
+  });
+});
+
+describe("DJ details", () => {
+  it("shows available location, specialties and residency details", async () => {
+    mockDj({ specialties: ["Salsa"], residencies: [{ id: "r1", status: "ongoing", schedule_note: null, verified: false, venue: venueRef }] });
+    renderRoute(<PublicEntityPage kind="dj" />, "/dj/dj-luz", "/dj/:slug");
+    const panel = (await screen.findByRole("heading", { name: "Details" })).closest("section")!;
+    expect(panel).toHaveTextContent("Bronx");
+    expect(panel).toHaveTextContent("Salsa");
+    expect(panel).toHaveTextContent("Gold Room");
+    expect(panel).toHaveTextContent("Reported by DJ Luz");
+  });
+
+  it("omits the panel when no details exist", async () => {
+    mockDj({}, { ...dj, city: "", state_region: "", country: "" });
+    renderRoute(<PublicEntityPage kind="dj" />, "/dj/dj-luz", "/dj/:slug");
+    await screen.findByRole("heading", { name: "DJ Luz" });
+    expect(screen.queryByRole("heading", { name: "Details" })).not.toBeInTheDocument();
   });
 });
 

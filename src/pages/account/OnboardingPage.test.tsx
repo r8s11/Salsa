@@ -49,11 +49,15 @@ vi.mock("../../features/account/api/profileMedia", () => ({
     mocks.profileMedia.profileMediaErrorMessage(...args),
 }));
 
+const OWN_PROFILE_KEY = ["profile", "mine", "user-1"];
+
 function renderPage(initialPath = "/onboarding") {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
-  return render(
+  // The cached own profile that RequireOnboarding reads on the next page.
+  queryClient.setQueryData(OWN_PROFILE_KEY, makeProfile());
+  render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[initialPath]}>
         <Routes>
@@ -64,6 +68,7 @@ function renderPage(initialPath = "/onboarding") {
       </MemoryRouter>
     </QueryClientProvider>
   );
+  return queryClient;
 }
 
 function makeProfile(overrides: Record<string, unknown> = {}) {
@@ -133,13 +138,15 @@ describe("OnboardingPage", () => {
   // ── Skip ───────────────────────────────────────────────────────
 
   it("skip calls markOnboardingComplete and redirects", async () => {
-    renderPage();
+    const queryClient = renderPage();
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: /skip/i }));
     await waitFor(() => {
       expect(mocks.repo.markOnboardingComplete).toHaveBeenCalledTimes(1);
     });
     expect(screen.getByText("Profile destination")).toBeTruthy();
+    // Otherwise RequireOnboarding reads the stale profile and sends the person back.
+    expect(queryClient.getQueryState(OWN_PROFILE_KEY)?.isInvalidated).toBe(true);
   });
 
   it("skip does not write fallback display name", async () => {
@@ -227,7 +234,7 @@ describe("OnboardingPage", () => {
 
   it("continue saves profile and onboarding_completed_at via setOnboardingProfile", async () => {
     mocks.repo.checkUsernameAvailable.mockResolvedValue(true);
-    renderPage();
+    const queryClient = renderPage();
     const user = userEvent.setup();
 
     const displayNameInput = screen.getByLabelText(/display name/i);
@@ -260,6 +267,19 @@ describe("OnboardingPage", () => {
     });
     // After successful save, redirects.
     expect(screen.getByText("Profile destination")).toBeTruthy();
+    expect(queryClient.getQueryState(OWN_PROFILE_KEY)?.isInvalidated).toBe(true);
+  });
+
+  it("keeps the person's current username available without asking the server", async () => {
+    mocks.profile.profile = makeProfile({ username: "DJTest" });
+    mocks.repo.checkUsernameAvailable.mockResolvedValue(false);
+    renderPage();
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText(/username/i), "djtest");
+    await waitFor(() => {
+      expect(screen.getByText("djtest is available")).toBeTruthy();
+    });
+    expect(mocks.repo.checkUsernameAvailable).not.toHaveBeenCalled();
   });
 
   it("continue shows error on RPC failure", async () => {

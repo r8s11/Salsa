@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { posthog } from "../../shared/analytics/posthog";
 import { Camera } from "lucide-react";
 import { useAuth } from "../../contexts/useAuth";
@@ -52,6 +53,7 @@ export default function OnboardingPage() {
   const { user, loading: authLoading } = useAuth();
   const { profile, isLoading: profileLoading } = useOwnProfile(user?.id);
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const location = useLocation();
 
   const returnTo: string = (() => {
@@ -158,6 +160,12 @@ export default function OnboardingPage() {
       return;
     }
 
+    // The availability RPC counts every row, including this person's own.
+    if (profile?.username && trimmed.toLowerCase() === profile.username.toLowerCase()) {
+      setUsernameStatus({ state: "available" });
+      return;
+    }
+
     setUsernameStatus({ state: "checking" });
     usernameTimerRef.current = setTimeout(async () => {
       try {
@@ -229,6 +237,7 @@ export default function OnboardingPage() {
         avatar_url: avatarToSave,
       });
       posthog.capture("onboarding_completed", { completion_method: "profile_completed" });
+      await refreshOwnProfile();
       navigate(returnTo, { replace: true });
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -249,12 +258,18 @@ export default function OnboardingPage() {
     }
   };
 
+  // RequireOnboarding reads the cached profile. Refresh it before leaving, or
+  // the next page still sees onboarding as unfinished and sends the person back.
+  const refreshOwnProfile = () =>
+    queryClient.invalidateQueries({ queryKey: ["profile", "mine", user?.id] });
+
   const handleSkip = async () => {
     setSkipping(true);
     setError(null);
     try {
       await markOnboardingComplete();
       posthog.capture("onboarding_completed", { completion_method: "skipped" });
+      await refreshOwnProfile();
       navigate(returnTo, { replace: true });
     } catch {
       setError("Could not skip onboarding. Please try again.");
@@ -351,7 +366,7 @@ export default function OnboardingPage() {
               </span>
             )}
           </div>
-          <label className="onboarding-page__avatar-btn" tabIndex={0}>
+          <label className="onboarding-page__avatar-btn">
             <Camera size={14} aria-hidden="true" style={{ marginRight: 4, verticalAlign: -2 }} />
             {showAvatarPreview ? "Change photo" : "Add a photo"}
             <input

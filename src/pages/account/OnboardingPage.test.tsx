@@ -270,18 +270,6 @@ describe("OnboardingPage", () => {
     expect(queryClient.getQueryState(OWN_PROFILE_KEY)?.isInvalidated).toBe(true);
   });
 
-  it("keeps the person's current username available without asking the server", async () => {
-    mocks.profile.profile = makeProfile({ username: "DJTest" });
-    mocks.repo.checkUsernameAvailable.mockResolvedValue(false);
-    renderPage();
-    const user = userEvent.setup();
-    await user.type(screen.getByLabelText(/username/i), "djtest");
-    await waitFor(() => {
-      expect(screen.getByText("djtest is available")).toBeTruthy();
-    });
-    expect(mocks.repo.checkUsernameAvailable).not.toHaveBeenCalled();
-  });
-
   it("continue shows error on RPC failure", async () => {
     mocks.repo.setOnboardingProfile.mockRejectedValueOnce(
       new Error("That username is already taken.")

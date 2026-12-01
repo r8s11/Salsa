@@ -160,12 +160,6 @@ export default function OnboardingPage() {
       return;
     }
 
-    // The availability RPC counts every row, including this person's own.
-    if (profile?.username && trimmed.toLowerCase() === profile.username.toLowerCase()) {
-      setUsernameStatus({ state: "available" });
-      return;
-    }
-
     setUsernameStatus({ state: "checking" });
     usernameTimerRef.current = setTimeout(async () => {
       try {

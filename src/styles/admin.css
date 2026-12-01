@@ -217,7 +217,7 @@
    otherwise leaks into every <header> here (.admin-topbar,
    AdminPageHeader). Reset first; component selectors below carry higher
    specificity (two classes) so they still win where they set a value. */
-.admin-shell header {
+.admin-shell header:where(:not(.dj-retro *)) {
   position: static;
   top: auto;
   right: auto;
@@ -537,7 +537,7 @@
    belongs to Ritmo Vivo and reads wrong on a lit operator surface. Anchors
    without a component class take the desk's own brand voice instead.
    ---------------------------------------- */
-.admin-shell a:not([class]) {
+.admin-shell a:not([class]):where(:not(.dj-retro *)) {
   color: var(--admin-brand-text);
   text-decoration: underline;
   text-decoration-color: var(--admin-brand-ring);
@@ -547,7 +547,7 @@
     text-decoration-color 0.15s ease;
 }
 
-.admin-shell a:not([class]):hover {
+.admin-shell a:not([class]):where(:not(.dj-retro *)):hover {
   color: var(--admin-brand-text-hover);
   text-decoration-color: currentColor;
 }

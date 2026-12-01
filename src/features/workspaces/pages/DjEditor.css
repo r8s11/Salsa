@@ -10,9 +10,6 @@
 .ws-dj-editor .ws-dj-preview { min-width:0; }
 .ws-dj-editor .ws-dj-preview > h2 { margin:0 0 1rem; }
 .ws-dj-editor .dj-retro { padding:0; width:100%; }
-/* admin.css resets every <header> inside the admin shell; the preview's identity panel needs its public frame back. */
-.ws-dj-editor header.dj-retro__panel { padding:var(--dj-pad); border-bottom:1px solid var(--border-md); background:var(--surface); color:var(--text); }
-.ws-dj-editor .dj-retro__contact a:not([class]) { color:var(--gold); text-decoration:none; }
 .ws-dj-editor .ws-dj-fields > .ws-form__actions { position:sticky; bottom:0; z-index:2; background:var(--admin-surface); border-top:1px solid var(--admin-border-md); padding:.75rem; }
 @container (min-width: 58rem) {
   .ws-dj-fields { grid-template-columns:minmax(20rem,1fr) minmax(24rem,1.1fr); align-items:start; gap:1.25rem; }

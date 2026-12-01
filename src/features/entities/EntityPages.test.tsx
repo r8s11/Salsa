@@ -189,6 +189,9 @@ describe("School profile", () => {
     const classes = screen.getByRole("heading", { name: "Upcoming classes" }).closest("section")!;
     const next = within(classes).getByRole("link", { name: /Salsa Night.*Tonight · 10:00 PM/ });
     expect(next).toHaveAttribute("href", "/events/salsa-night");
+    // Phones lead with the next class inside the hero (hidden on desktop by CSS).
+    const hero = screen.getByRole("banner");
+    expect(within(hero).getByRole("link", { name: /Next class · Tonight · 10:00 PM.*Salsa Night/ })).toHaveAttribute("href", "/events/salsa-night");
     const location = screen.getByRole("region", { name: "Where" });
     expect(within(location).getByText("1 Main St")).toBeInTheDocument();
     const directions = within(location).getByRole("link", { name: "Get directions" });

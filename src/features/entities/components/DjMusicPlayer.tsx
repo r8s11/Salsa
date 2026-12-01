@@ -10,7 +10,7 @@ export function DjMusicPlayer({ url }: { url?: string | null }) {
     <section className="dj-retro__panel dj-retro__music" aria-labelledby="dj-music">
       <h2 id="dj-music">Featured music</h2>
       {loaded === music.embed ? (
-        <iframe src={music.embed} title={`${music.provider} music player`} width="480" height={music.provider === "Apple Music" ? 450 : 240}
+        <iframe src={music.embed} title={`${music.provider} music player`} width="480" height={music.provider === "Apple Music" ? 450 : music.provider === "Spotify" ? 352 : 240}
           allow="encrypted-media; fullscreen" referrerPolicy="strict-origin-when-cross-origin" />
       ) : (
         <button type="button" className="dj-retro__load" onClick={() => setLoaded(music.embed)}>

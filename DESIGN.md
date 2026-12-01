@@ -30,16 +30,25 @@ colors:
   red-error: "#ff8080"
   red-error-strong: "#ffb3b3"
   red-line: "rgba(196, 18, 48, 0.35)"
+  red-border: "rgba(225, 29, 72, 0.35)"
   surface-action: "#281b31"
   gold-dim: "rgba(233, 195, 73, 0.15)"
   tertiary-dim: "rgba(255, 182, 144, 0.15)"
+  tertiary-hover-soft: "rgba(255, 182, 144, 0.22)"
+  tertiary-hover: "rgba(255, 182, 144, 0.24)"
+  tertiary-hover-strong: "rgba(255, 182, 144, 0.28)"
   blue: "#7c93e9"
   blue-pale: "#9fb1f0"
   blue-mid: "#4a5aa8"
   blue-deep: "#2d3d82"
   text-dim-glass: "#c5a3a4"
+  text-bright: "#ffffff"
+  on-rose: "#ffffff"
   card: "rgba(255, 255, 255, 0.08)"
   card-hover: "rgba(255, 255, 255, 0.12)"
+  row-hover: "rgba(255, 255, 255, 0.05)"
+  row-hover-subtle: "rgba(255, 255, 255, 0.04)"
+  glass-on-accent: "rgba(255, 255, 255, 0.16)"
   border: "rgba(255, 255, 255, 0.1)"
   border-md: "rgba(255, 255, 255, 0.16)"
   border-lg: "rgba(255, 255, 255, 0.24)"
@@ -345,6 +354,10 @@ The [full design reference](.impeccable/design-full.md) preserves detailed rules
 - **Confirmation and focus:** `--success` (confirmation text) and `--gold-glow` (field focus ring) in `src/styles/global.css`.
 - **Form feedback:** use `--field-glass` for input fill, `--error-notice-fill` and `--error-notice-border` for error notices, and `--skeleton-highlight` and `--skeleton-base` for loading placeholders.
 - **Vinyl label gradient:** `--gradient-vinyl-label` in `src/styles/global.css`; shared by the About disc and home hero record.
+- **Hero scrims:** `--gradient-hero-scrim` (wide) and `--gradient-hero-scrim-narrow` (860px and below) in `src/styles/global.css` — `--bg` at four alphas over a profile photo. Keep them behind text, never over a control.
+- **White text:** `--text-bright` for the brightest text on dark grounds (section headings, date tiles, hovered rows) and `--on-rose` for text on `--red` or `--red-deep` (AA, 4.70:1 and 5.92:1). Both resolve to white; choose by the ground, not by taste.
+- **Hover tints:** step up from `--tertiary-dim` with `--tertiary-hover-soft` (0.22, artist tile), `--tertiary-hover` (0.24, pill) and `--tertiary-hover-strong` (0.28, dance-style chip). List rows use `--row-hover` (0.05) or `--row-hover-subtle` (0.04); a white layer over an accent card uses `--glass-on-accent` (0.16). The three tertiary strengths are preserved as designed — collapsing them is a visible change and needs an owner decision.
+- **Rose hairline:** `--red-border` (primary red at 35%) for a date tile on `--red-dim`. `--red-line` is the deep-red variant; do not substitute one for the other.
 
 ## Typography
 

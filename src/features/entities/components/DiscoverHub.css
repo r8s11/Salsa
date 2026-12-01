@@ -365,7 +365,7 @@
 }
 .discover-artist--text .discover-artist__name { font-size: 1.375rem; }
 .discover-artist--text .discover-artist__line { -webkit-line-clamp: 4; color: var(--text); }
-.discover-artist--text:hover { background: rgba(255, 182, 144, 0.22); }
+.discover-artist--text:hover { background: var(--tertiary-hover-soft); }
 
 /* ── Hosts: organizers and series side by side ──────────────────────── */
 
@@ -429,7 +429,7 @@
   text-decoration: none;
   transition: border-color 160ms ease, background-color 160ms ease;
 }
-.discover-pill:hover { border-color: var(--tertiary); background: rgba(255, 182, 144, 0.24); }
+.discover-pill:hover { border-color: var(--tertiary); background: var(--tertiary-hover); }
 
 /* ── Focus ──────────────────────────────────────────────────────────── */
 

@@ -65,12 +65,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(
-    90deg,
-    rgb(11 19 38 / 0.9) 0%,
-    rgb(11 19 38 / 0.54) 55%,
-    rgb(11 19 38 / 0.18) 100%
-  );
+  background: var(--gradient-hero-scrim);
 }
 
 .profile__photo {
@@ -133,7 +128,7 @@
   text-decoration: none;
   transition: background-color 160ms ease;
 }
-.profile__styles .style-chip:hover { background: rgba(255, 182, 144, 0.28); }
+.profile__styles .style-chip:hover { background: var(--tertiary-hover-strong); }
 
 /* The door card: where it is, and the next time to walk in. */
 .profile__door {
@@ -198,7 +193,7 @@
   font-size: clamp(1.5rem, 2.6vw, 2.125rem);
   font-weight: 900;
   letter-spacing: -0.02em;
-  color: #fff;
+  color: var(--text-bright);
 }
 .profile__side h2 { font-size: 1.5rem; }
 
@@ -250,7 +245,7 @@
   text-decoration: none;
   transition: background-color 160ms ease;
 }
-.profile__night:hover { background: rgba(255, 255, 255, 0.05); color: #fff; }
+.profile__night:hover { background: var(--row-hover); color: var(--text-bright); }
 
 .profile__date {
   display: grid;
@@ -258,13 +253,13 @@
   align-content: center;
   min-height: 3.25rem;
   padding-block: 0.4rem;
-  border: 1px solid rgba(225, 29, 72, 0.35);
+  border: 1px solid var(--red-border);
   border-radius: var(--radius-md);
   background: var(--red-dim);
   line-height: 1;
   font-variant-numeric: tabular-nums lining-nums;
 }
-.profile__date-day { font-family: var(--font-display); font-size: 1.375rem; font-weight: 900; color: #fff; }
+.profile__date-day { font-family: var(--font-display); font-size: 1.375rem; font-weight: 900; color: var(--text-bright); }
 .profile__date-month {
   margin-top: 0.3rem;
   font-size: 0.625rem;
@@ -293,13 +288,13 @@
   padding: 0.875rem;
   border-radius: var(--radius-md);
   background: var(--red);
-  color: #fff;
+  color: var(--on-rose);
   text-decoration: none;
   transition: background-color 200ms ease;
 }
-.profile__next:hover { background: var(--red-deep); color: #fff; }
-.profile__next .profile__date { border-color: transparent; background: rgba(255, 255, 255, 0.16); }
-.profile__next .profile__date-month { color: #fff; }
+.profile__next:hover { background: var(--red-deep); color: var(--on-rose); }
+.profile__next .profile__date { border-color: transparent; background: var(--glass-on-accent); }
+.profile__next .profile__date-month { color: var(--on-rose); }
 .profile__next-copy { display: grid; gap: 0.2rem; min-width: 0; }
 .profile__next-label { font-size: 0.8125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .profile__next-copy strong { font-family: var(--font-display); font-size: 1.0625rem; font-weight: 800; line-height: 1.2; }
@@ -318,7 +313,7 @@
   color: var(--text);
   text-decoration: none;
 }
-.profile__place:hover { background: rgba(255, 255, 255, 0.04); color: #fff; }
+.profile__place:hover { background: var(--row-hover-subtle); color: var(--text-bright); }
 .profile__place-copy { display: grid; gap: 0.15rem; min-width: 0; }
 .profile__place-copy strong { font-family: var(--font-display); font-size: 0.9375rem; font-weight: 800; }
 .profile__place-copy span { font-size: 0.8125rem; color: var(--text-dim); }
@@ -341,7 +336,7 @@
   text-decoration: none;
   transition: border-color 160ms ease;
 }
-.profile__person:hover { border-color: var(--red); color: #fff; }
+.profile__person:hover { border-color: var(--red); color: var(--text-bright); }
 .profile__person img,
 .profile__person-initials {
   width: 4.75rem;
@@ -373,7 +368,7 @@
 @media (max-width: 860px) {
   .profile__hero { grid-template-columns: minmax(0, 1fr); }
   .profile__hero::before {
-    background: linear-gradient(0deg, rgb(11 19 38 / 0.9) 0%, rgb(11 19 38 / 0.5) 100%);
+    background: var(--gradient-hero-scrim-narrow);
   }
   .profile__body { grid-template-columns: minmax(0, 1fr); }
 }

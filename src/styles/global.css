@@ -20,6 +20,12 @@
   --field-glass: rgba(255, 255, 255, 0.04);
   --skeleton-highlight: rgba(255, 255, 255, 0.06);
   --skeleton-base: rgba(255, 255, 255, 0.02);
+  /* Row hovers on dark grounds. Two strengths: dated rows take the stronger
+     one, plain list rows the subtler one. */
+  --row-hover: rgba(255, 255, 255, 0.05);
+  --row-hover-subtle: rgba(255, 255, 255, 0.04);
+  /* White glass layer over an accent card — the date badge on --red. */
+  --glass-on-accent: rgba(255, 255, 255, 0.16);
 
   /* Borders (glass) */
   --border: rgba(255, 255, 255, 0.1);
@@ -36,6 +42,9 @@
   --red-error: #ff8080;
   --red-error-strong: #ffb3b3;
   --red-line: rgba(196, 18, 48, 0.35);
+  /* Hairline of a date tile on --red-dim. --red-line is the deep-red variant;
+     the two are not interchangeable. */
+  --red-border: rgba(225, 29, 72, 0.35);
   --error-notice-fill: rgba(239, 68, 68, 0.08);
   --error-notice-border: rgba(239, 68, 68, 0.2);
   /* DESIGN.md primary: subtle top-down gloss. Stops hold white text at
@@ -43,6 +52,10 @@
      gloss top (#ff3d63) failed at 3.44:1 under the button label. */
   --gradient-primary: linear-gradient(180deg, #e11d48, #be0037);
   --gradient-vinyl-label: radial-gradient(circle closest-side at 40% 32%, #ef2c58 0%, #dc1b45 48%, #9c1035 100%);
+  /* Profile hero scrims: --bg at four alphas over the photo, so the name stays
+     legible. Wide heroes fade left to right; 860px and below, bottom to top. */
+  --gradient-hero-scrim: linear-gradient(90deg, rgb(11 19 38 / 0.9) 0%, rgb(11 19 38 / 0.54) 55%, rgb(11 19 38 / 0.18) 100%);
+  --gradient-hero-scrim-narrow: linear-gradient(0deg, rgb(11 19 38 / 0.9) 0%, rgb(11 19 38 / 0.5) 100%);
 
   /* Accent — Indigo (class events) */
   --blue: #7c93e9;
@@ -62,12 +75,19 @@
   /* Accent — Warm Orange (tertiary) */
   --tertiary: #ffb690;
   --tertiary-dim: rgba(255, 182, 144, 0.15);
+  /* Hover steps up from --tertiary-dim: artist tile, pill, dance-style chip.
+     Three strengths are in use today; collapsing them changes the rendering. */
+  --tertiary-hover-soft: rgba(255, 182, 144, 0.22);
+  --tertiary-hover: rgba(255, 182, 144, 0.24);
+  --tertiary-hover-strong: rgba(255, 182, 144, 0.28);
 
   /* Text */
   --text: #dae2fd;
   --text-muted: #e5bdbe;
   --text-dim: #ac8889;
   --text-dim-glass: #c5a3a4; /* AA-safe (5.98:1) on the .card glass composite */
+  --text-bright: #ffffff; /* brightest text on dark grounds: headings, date tiles, hovered rows */
+  --on-rose: #ffffff; /* AA foreground on --red and --red-deep (4.70:1 / 5.92:1) */
 
   /* Typography */
   --font-display: "Epilogue", "Helvetica Neue", sans-serif;

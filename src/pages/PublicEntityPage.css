@@ -11,7 +11,7 @@
   width: 100%;
   max-height: min(38rem, 62vw);
   object-fit: cover;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   margin-bottom: clamp(1.75rem, 4vw, 3rem);
   background: var(--surface);
 }
@@ -103,7 +103,7 @@
   gap: 1rem;
   min-height: 7rem;
   padding: 0.75rem;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--surface);
   text-decoration: none;
   transition:
@@ -118,7 +118,7 @@
 .public-entity-page__event img {
   width: 7rem;
   height: 5.5rem;
-  border-radius: 10px;
+  border-radius: var(--radius);
   object-fit: cover;
   background: var(--surface-high);
 }
@@ -132,11 +132,11 @@
 }
 .public-entity-page__event-copy strong {
   color: var(--text);
-  font-size: 1.05rem;
+  font-size: 1.125rem;
 }
 .public-entity-page__event-copy span {
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 }
 .public-entity-page__empty {
   color: var(--text-muted);
@@ -145,7 +145,7 @@
 .public-entity-page__related {
   padding: 1.25rem;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--surface);
   display: grid;
   gap: 1.75rem;

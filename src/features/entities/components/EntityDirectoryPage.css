@@ -181,7 +181,7 @@
 .entity-directory__result-copy { display: grid; align-content: center; gap: 0.35rem; min-width: 0; padding: 0.9rem; }
 .entity-directory__result-copy:only-child { grid-column: 1 / -1; }
 .entity-directory__result-kind { color: var(--gold); font-size: 0.78rem; font-weight: 700; }
-.entity-directory__result-name { margin: 0; color: var(--text); font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; line-height: 1.25; }
+.entity-directory__result-name { margin: 0; color: var(--text); font-family: var(--font-display); font-size: 1.125rem; font-weight: 700; line-height: 1.25; }
 .entity-directory__result-city,
 .entity-directory__result-description { color: var(--text-muted); font-size: 0.875rem; }
 .entity-directory__result-description { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
@@ -197,7 +197,7 @@
 .entity-directory__teacher .instructor-portrait { margin-bottom: 0.65rem; transition: border-color 160ms ease; }
 .entity-directory__teacher:hover .instructor-portrait { border-color: var(--tertiary); }
 .entity-directory__teacher:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: var(--radius-lg); }
-.entity-directory__teacher-name { margin: 0; font-family: var(--font-display); font-size: 1.1rem; font-weight: 800; line-height: 1.25; }
+.entity-directory__teacher-name { margin: 0; font-family: var(--font-display); font-size: 1.125rem; font-weight: 800; line-height: 1.25; }
 .entity-directory__teacher-city { color: var(--text-muted); font-size: 0.875rem; text-transform: capitalize; }
 .entity-directory__loading { margin: 0 0 1rem; color: var(--text-muted); }
 .entity-directory__skeleton { min-height: 8rem; border-radius: var(--radius-lg); background: var(--surface); }

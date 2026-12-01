@@ -379,6 +379,8 @@ Use the onboarding card's border as its only elevation cue. `--shadow-primary-re
 
 Use the radius scale in frontmatter. Reserve pill shapes for controls and chips, not page scaffolding.
 
+Profile body cards (`.profile__card`, `.profile__places`) use `--radius-lg`; `--radius-xl` is reserved for the hero. Snap entity and workspace corners to `--radius-sm`, `--radius` or `--radius-md` (and `--admin-radius` on admin surfaces) — never bare `px`.
+
 The DJ profile keeps four off-scale radii as documented local exceptions; see [DJ profile exceptions](#dj-profile-soft-retro-exceptions). They are not tokens: do not copy them to other surfaces, and do not "fix" them to the scale.
 
 ## DJ profile: soft-retro exceptions

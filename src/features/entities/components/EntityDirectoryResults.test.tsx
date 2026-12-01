@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { EntityDirectorySections } from "./EntityDirectorySections";
+import { EntityDirectoryResults } from "./EntityDirectoryResults";
+import type { EntityDirectory } from "../hooks/useEntityDirectory";
 import { fetchEntityDirectory } from "../entitiesRepo";
 import type { PublicEntityKind, PublicEntityRef } from "../model";
 
@@ -41,5 +43,16 @@ describe("all-kinds directory search", () => {
     expect(within(screen.getByRole("region", { name: "Venues" })).queryByRole("button")).not.toBeInTheDocument();
     within(eventSection).getByRole("button", { name: "See all events" }).click();
     expect(onSeeAll).toHaveBeenCalledWith("event");
+  });
+});
+
+describe("typed directory results", () => {
+  it("leaves out the kind label every card would repeat", () => {
+    const directory = {
+      search: { query: "", city: "boston", kind: "venue" }, entities: [ref("venue", "Gold Room", "v1"), ref("venue", "Club Azul", "v2")],
+      isPending: false, error: null, offset: 0, pageSize: 24, retry: vi.fn(), setOffset: vi.fn(),
+    } as unknown as EntityDirectory;
+    render(<MemoryRouter><EntityDirectoryResults label="Venues" resultLabel="venues" directory={directory} /></MemoryRouter>);
+    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(["Gold Roomboston", "Club Azulboston"]);
   });
 });

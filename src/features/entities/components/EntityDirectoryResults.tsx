@@ -27,12 +27,13 @@ export function InstructorCard({ entity, heading: Heading = "h2" }: { entity: Pu
   );
 }
 
-export function EntityCard({ entity, heading: Heading = "h2" }: { entity: PublicEntityRef; heading?: "h2" | "h3" }) {
+/** `showKind` off on typed directory pages, where every card is the same kind. */
+export function EntityCard({ entity, heading: Heading = "h2", showKind = true }: { entity: PublicEntityRef; heading?: "h2" | "h3"; showKind?: boolean }) {
   return (
     <Link className="entity-directory__result-link" to={entityHref(entity)}>
       {entity.image_url && <img src={entity.image_url} alt="" loading="lazy" />}
       <span className="entity-directory__result-copy">
-        <span className="entity-directory__result-kind">{ENTITY_LABELS[entity.kind]}</span>
+        {showKind && <span className="entity-directory__result-kind">{ENTITY_LABELS[entity.kind]}</span>}
         <Heading className="entity-directory__result-name">{entity.name}</Heading>
         {entity.kind === "event" && entity.event_date && <span className="entity-directory__result-date">{eventDay(entity.event_date, entity.city)}</span>}
         {entity.kind === "school" && entity.borough && <span className="entity-directory__result-city">NYC · {subLocationLabel(entity.borough)}</span>}
@@ -81,7 +82,7 @@ export function EntityDirectoryResults({ label, resultLabel, directory }: Props)
                 <section key={group.key} aria-label={group.label}>
                   <h2>{group.label}</h2>
                   <ul className="entity-directory__grid">
-                    {group.rows.map((entity) => <li key={entity.id}><EntityCard entity={entity} heading="h3" /></li>)}
+                    {group.rows.map((entity) => <li key={entity.id}><EntityCard entity={entity} heading="h3" showKind={false} /></li>)}
                   </ul>
                 </section>
               ))}
@@ -89,7 +90,7 @@ export function EntityDirectoryResults({ label, resultLabel, directory }: Props)
           ) : (
             <ul className={roster ? "entity-directory__roster" : "entity-directory__grid"}>
               {data.map((entity) => (
-                <li key={`${entity.kind}:${entity.id}`}>{roster ? <InstructorCard entity={entity} /> : <EntityCard entity={entity} />}</li>
+                <li key={`${entity.kind}:${entity.id}`}>{roster ? <InstructorCard entity={entity} /> : <EntityCard entity={entity} showKind={false} />}</li>
               ))}
             </ul>
           )}

@@ -106,6 +106,7 @@
   margin: 0.25rem 0 0;
   font-size: 1.125rem;
   line-height: 1.65;
+  text-wrap: pretty;
 }
 
 .profile__note {
@@ -229,6 +230,7 @@
   margin: 0;
   font-size: 1rem;
   line-height: 1.7;
+  text-wrap: pretty;
 }
 
 /* ---- Dated rows ---- */

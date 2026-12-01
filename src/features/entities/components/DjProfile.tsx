@@ -6,6 +6,7 @@ import { canonicalUrl } from "../../../utils/seo";
 import { ENTITY_GLYPHS } from "../entityGlyphs";
 import { entityExternalLinks } from "../externalLinks";
 import { entityLocation } from "../format";
+import { useMetros } from "../../metros/hooks/useMetros";
 import { formatPerformanceWhen, performancePlace, performanceWhen } from "../djPerformances";
 import { useDjPerformances } from "../hooks/useDjPerformances";
 import {
@@ -47,7 +48,11 @@ function NextUp({ slug }: { slug: string }) {
 }
 
 function PlaceRow({ place }: { place: PublicEntityRef }) {
-  const where = place.kind === "venue" ? entityLocation(place) : place.city?.replace(/-/g, " ");
+  const { metros } = useMetros();
+  const where =
+    place.kind === "venue"
+      ? entityLocation(place, metros)
+      : (metros.find((metro) => metro.slug === place.city)?.name ?? place.city?.replace(/-/g, " "));
   return (
     <Link className="profile__place" to={entityHref(place)}>
       <span className="profile__place-copy">
@@ -113,7 +118,8 @@ function ProfileUrl({ name, url }: { name: string; url: string }) {
 export function DjProfile({ detail }: { detail: EntityDetail }) {
   const { entity, dj_profile: extras } = detail;
   const name = extras?.display_name || entity.name;
-  const where = entityLocation(entity);
+  const { metros } = useMetros();
+  const where = entityLocation(entity, metros);
   useDocumentMeta({
     title: `${name} · DJ${where ? ` in ${where}` : ""}`,
     description:
@@ -135,7 +141,8 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
   const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
   const [failedCover, setFailedCover] = useState<string | null>(null);
   const { website, instagram } = entityExternalLinks(entity);
-  const location = entityLocation(entity);
+  const { metros } = useMetros();
+  const location = entityLocation(entity, metros);
   const styles = related.filter((item) => item.kind === "style");
   // Series and venues from approved, linked events: where the DJ has played, not a claimed schedule.
   const places = [...related.filter((item) => item.kind === "series"), ...related.filter((item) => item.kind === "venue")];

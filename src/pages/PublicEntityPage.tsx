@@ -11,6 +11,7 @@ import { EntityEditButton } from "../features/entities/components/EntityEditButt
 import { EntityDjLinks } from "../features/entities/components/EntityDjLinks";
 import { entityExternalLinks } from "../features/entities/externalLinks";
 import { entityLocation, eventSummaryTimeZone, formatEventDate } from "../features/entities/format";
+import { useMetros } from "../features/metros/hooks/useMetros";
 import {
   ENTITY_LABELS,
   entityHref,
@@ -72,6 +73,7 @@ function EntityLinks({ entities }: { entities: PublicEntityRef[] }) {
 export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
   const { slug = "" } = useParams<{ slug: string }>();
   const { data, isPending, error, refetch } = useEntityDetail(kind, slug);
+  const { metros } = useMetros();
   const entity = data?.entity;
   const [failedHero, setFailedHero] = useState<string | null>(null);
   useDocumentMeta({
@@ -114,7 +116,7 @@ export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
   if (kind === "dj") return <DjProfile detail={data} />;
 
   const { website, instagram } = entityExternalLinks(entity);
-  const location = entityLocation(entity);
+  const location = entityLocation(entity, metros);
   const linksDjs = kind === "venue" || kind === "organizer";
   const related = linksDjs ? data.related.filter((item) => item.kind !== "dj") : data.related;
 

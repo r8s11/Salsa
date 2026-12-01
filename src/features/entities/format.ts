@@ -31,8 +31,16 @@ export function formatEventDate(value: string, timeZone: string | null | undefin
   }
 }
 
-export function entityLocation(entity: Pick<PublicEntityRef, "address" | "city" | "state_region" | "country">): string {
-  return [entity.address, entity.city?.replace(/-/g, " "), entity.state_region, entity.country].filter(Boolean).join(", ");
+/**
+ * `city` is a metro slug on most listings: show the metro's name when it is one,
+ * and any other city text as written (only hyphens become spaces).
+ */
+export function entityLocation(
+  entity: Pick<PublicEntityRef, "address" | "city" | "state_region" | "country">,
+  metros: readonly { slug: string; name: string }[] = []
+): string {
+  const city = entity.city ? (metros.find((metro) => metro.slug === entity.city)?.name ?? entity.city.replace(/-/g, " ")) : null;
+  return [entity.address, city, entity.state_region, entity.country].filter(Boolean).join(", ");
 }
 
 export function eventDateParts(

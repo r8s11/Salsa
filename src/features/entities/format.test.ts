@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eventDateParts, eventSummaryTimeZone, formatEventDate } from "./format";
+import { entityLocation, eventDateParts, eventSummaryTimeZone, formatEventDate } from "./format";
 
 const LA = "America/Los_Angeles";
 const NY = "America/New_York";
@@ -72,5 +72,18 @@ describe("formatEventDate", () => {
 
   it("echoes an unreadable instant", () => {
     expect(formatEventDate("soon", LA)).toBe("soon");
+  });
+});
+
+describe("entityLocation", () => {
+  const metros = [{ slug: "new-york-city", name: "New York City" }];
+  const base = { address: null, state_region: "NY", country: "US" };
+
+  it("shows the metro's name when city is a metro slug", () => {
+    expect(entityLocation({ ...base, city: "new-york-city" }, metros)).toBe("New York City, NY, US");
+  });
+
+  it("leaves a plain city string unchanged", () => {
+    expect(entityLocation({ ...base, city: "Brooklyn" }, metros)).toBe("Brooklyn, NY, US");
   });
 });

@@ -3,6 +3,7 @@ import { useDocumentMeta } from "../../../shared/seo/useDocumentMeta";
 import { canonicalUrl } from "../../../utils/seo";
 import { entityExternalLinks } from "../externalLinks";
 import { entityLocation, eventDateParts, eventSummaryTimeZone, formatEventDate } from "../format";
+import { useMetros } from "../../metros/hooks/useMetros";
 import { ENTITY_LABELS, entityHref, profileMedia, type EntityDetail, type EventSummary } from "../model";
 import { EntityClaimControl } from "../../workspaces/components/public/EntityClaimControl";
 import { EntityEditButton } from "./EntityEditButton";
@@ -25,7 +26,8 @@ function NightRow({ event }: { event: EventSummary }) {
 export function InstructorProfile({ detail }: { detail: EntityDetail }) {
   const { entity, upcoming, past, related } = detail;
   const { website, instagram } = entityExternalLinks(entity);
-  const location = entityLocation(entity);
+  const { metros } = useMetros();
+  const location = entityLocation(entity, metros);
   useDocumentMeta({
     title: entity.name,
     description: entity.description ?? `Classes, workshops, and events with ${entity.name} on Salsa Segura.`,

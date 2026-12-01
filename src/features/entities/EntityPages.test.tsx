@@ -75,7 +75,7 @@ describe("PublicEntityPage", () => {
     renderRoute(<PublicEntityPage kind="venue" />, "/v/havana-club", "/v/:slug");
     expect(await screen.findByText("Latin nights since 1998")).toBeInTheDocument();
     expect(document.querySelector("img.public-entity-page__hero")).toHaveAttribute("src", "https://img.example/club.jpg");
-    expect(screen.getByText("5 Main St, boston, MA, US")).toBeInTheDocument();
+    expect(screen.getByText("5 Main St, Boston, MA, US")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Website" })).toHaveAttribute("href", "https://havana.example");
     expect(screen.getByRole("link", { name: "Instagram" })).toHaveAttribute("href", "https://www.instagram.com/havanaclub/");
     expect(screen.queryByText(/617-555-0100|02110|Suite 2/)).not.toBeInTheDocument();

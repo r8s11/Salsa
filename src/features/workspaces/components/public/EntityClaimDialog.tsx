@@ -25,7 +25,7 @@ const ORGANIZATION_RELATIONSHIPS: readonly ClaimRelationship[] = ["owner", "mana
 const CLAIM_PROMISE: Record<ManagedKind, string> = {
   instructor:
     "Verify this is your profile to edit your artist bio and see the upcoming nights linked to you.",
-  dj: "Verify this is your profile to edit your DJ bio and see the upcoming nights linked to you.",
+  dj: "Claim this existing listing to edit your DJ profile, music and Top 7. An administrator checks your affiliation before granting access.",
   school: "Submit a claim to manage this school's profile, timetable, private lessons, and prices.",
   venue:
     "Submit a claim to edit this venue's profile and see the upcoming nights linked to it. Approval does not give access to organizers' events.",
@@ -141,16 +141,17 @@ export function EntityClaimDialog({
 
             <div className="entity-claim-dialog__field">
               <label htmlFor={messageId} className="entity-claim-dialog__label">
-                Message (optional)
+                {kind === "dj" ? "How can we verify your affiliation?" : "Message (optional)"}
               </label>
               <textarea
                 id={messageId}
+                required={kind === "dj"}
                 className="entity-claim-dialog__textarea"
                 value={message}
                 onChange={(e) => setMessage(e.target.value.slice(0, 2000))}
                 maxLength={2000}
                 rows={4}
-                placeholder="Include details that can help our team verify your affiliation..."
+                placeholder={kind === "dj" ? "Point us to an official public channel where we can confirm. Do not include passwords or identity documents." : "Include details that can help our team verify your affiliation..."}
                 disabled={isSubmitting}
               />
               <span className="entity-claim-dialog__char-count">{message.length}/2000</span>

@@ -1,8 +1,14 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { featuredMusic } from "../../entities/featuredMusic";
 import { SOCIAL_NETWORKS, socialLink, type SocialNetwork } from "../../entities/socialLinks";
 import DjTopSevenEditor from "../components/DjTopSevenEditor";
+import { DjDraftPreview } from "../components/DjDraftPreview";
+import { DJ_APPEARANCE } from "../../entities/djAppearance";
+import { prepareDjPhoto, uploadDjPhoto } from "../api/djMedia";
+import { useDjUnsavedWarning } from "../hooks/useDjUnsavedWarning";
+import type { WorkspaceTopFriend } from "../model";
+import "./DjEditor.css";
 import WorkspaceField from "../components/WorkspaceField";
 import WorkspaceFrame from "../components/WorkspaceFrame";
 import { errorMessage, useSaveProfile } from "../hooks/useEntityWorkspace";
@@ -23,7 +29,8 @@ type FieldSpec = {
   key: string;
   label: string;
   /** `lines`: one value per line; `commas`: a comma-separated list. Both save as arrays. */
-  kind?: "textarea" | "url" | "tel" | "lines" | "commas";
+  kind?: "textarea" | "url" | "tel" | "lines" | "commas" | "email" | "photo" | "select";
+  options?: Record<string,string>;
   hint?: string;
   secureOnly?: boolean;
   maxLength?: number;
@@ -64,17 +71,24 @@ const PROFILE_FIELDS: Record<ManagedKind, FieldSpec[]> = {
     { key: "organization", label: "Organization" },
   ],
   dj: [
-    { key: "tagline", label: "Status", maxLength: 140, hint: "One line under your name, like “Booking spring weddings”. Up to 140 characters." },
+    { key: "display_name", label: "Stage display name", maxLength: 100, hint: "Leave blank to use your directory name. Your profile address stays the same." },
+    { key: "tagline", label: "Tagline", maxLength: 140 },
+    { key: "personal_status", label: "Personal status", maxLength: 140, hint: "A short update for visitors." },
     { key: "description", label: "About me", kind: "textarea", hint: "Shown in your Blurbs." },
     { key: "specialties", label: "Specialties", kind: "commas", hint: "Up to 8, separated by commas, like Salsa dura, Bachata, Timba." },
     { key: "influences", label: "Influences", kind: "textarea", maxLength: 1000, hint: "Who shaped your sound. Up to 1,000 characters." },
     { key: "interests", label: "Interests", kind: "textarea", maxLength: 1000, hint: "Anything else you want dancers to know. Up to 1,000 characters." },
-    IMAGE,
-    { key: "cover_image_url", label: "Cover image link", kind: "url", secureOnly: true, maxLength: 2048, hint: "A wide https:// photo you have the rights to use. Shown across the top of your page." },
+    { key: "image_url", label: "Profile photograph", kind: "photo" },
+    { key: "cover_image_url", label: "Cover photograph", kind: "photo" },
+    { key: "booking_email", label: "Public booking email", kind: "email", maxLength: 254, hint: "Optional. Anyone can use this address. We never fill it from your account." },
     WEBSITE,
     INSTAGRAM,
     { key: "music_links", label: "On My Turntable", kind: "lines", hint: "Up to 6 public links, one per line, from Spotify, SoundCloud, Apple Music, YouTube, Mixcloud or Bandcamp. The first one shows first. Paste the page link, not embed code. Nothing plays until a visitor presses play." },
     ...SOCIAL_NETWORKS.map(({ key, label, example }) => ({ key: `${SOCIAL_PREFIX}${key}`, label, kind: "url" as const, maxLength: 512, hint: `Your ${label} profile, like ${example}` })),
+    { key: "theme", label: "Profile theme", kind: "select", options: DJ_APPEARANCE.theme },
+    { key: "accent", label: "Accent color", kind: "select", options: DJ_APPEARANCE.accent },
+    { key: "pattern", label: "Background pattern", kind: "select", options: DJ_APPEARANCE.pattern },
+    { key: "panel_header", label: "Panel headers", kind: "select", options: DJ_APPEARANCE.panel_header },
   ],
 };
 
@@ -82,6 +96,7 @@ type ProfileEntity = SchoolProfile | VenueProfile | InstructorProfile | DjProfil
 
 function readField(entity: ProfileEntity, key: string): string {
   const fields = entity as Record<string, unknown>;
+  if (key in DJ_APPEARANCE && !fields[key]) return key === "theme" ? "original" : "preset";
   if (key.startsWith(SOCIAL_PREFIX)) {
     const links = fields.social_links as Record<string, string> | undefined;
     return links?.[key.slice(SOCIAL_PREFIX.length)] ?? "";
@@ -109,7 +124,7 @@ export default function EntityWorkspaceProfilePage({ kind }: ProfilePageProps) {
   const { id = "" } = useParams();
   return (
     <WorkspaceFrame kind={kind} id={id} section="Profile">
-      {(workspace) => <ProfileBody workspace={workspace} />}
+      {(workspace) => <ProfileBody key={`${workspace.kind}:${workspace.entity.id}:${workspace.role}`} workspace={workspace} />}
     </WorkspaceFrame>
   );
 }
@@ -117,7 +132,7 @@ export default function EntityWorkspaceProfilePage({ kind }: ProfilePageProps) {
 function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
   const { kind, entity, role } = workspace;
   const fields = PROFILE_FIELDS[kind];
-  const editable = canEditProfile(role);
+  const editable = kind === "dj" ? role === "owner" || role === "admin" : canEditProfile(role);
   const save = useSaveProfile(kind, entity.id);
 
   const saved = Object.fromEntries(fields.map(({ key }) => [key, readField(entity, key)]));
@@ -125,7 +140,38 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [outcome, setOutcome] = useState<"idle" | "saved">("idle");
 
-  const dirty = fields.some(({ key }) => draft[key].trim() !== saved[key].trim());
+  const [picks, setPicks] = useState<WorkspaceTopFriend[]>();
+  const [busy, setBusy] = useState(false);
+  const [uploadError, setUploadError] = useState("");
+  const staged = useRef(new Map<string,{photo:Blob;url:string}>());
+  useEffect(() => {
+    const images = staged.current;
+    return () => { for (const {url} of images.values()) URL.revokeObjectURL(url); };
+  }, []);
+  const dirty = picks !== undefined || fields.some(({ key }) => draft[key].trim() !== saved[key].trim());
+  useDjUnsavedWarning(kind === "dj" && dirty);
+
+  function clearPhoto(key:string) {
+    const image = staged.current.get(key);
+    if (image) URL.revokeObjectURL(image.url);
+    staged.current.delete(key);
+  }
+  async function stagePhoto(key:string, file:File) {
+    setBusy(true);
+    setUploadError("");
+    try {
+      const photo = await prepareDjPhoto(file);
+      const url = URL.createObjectURL(photo);
+      clearPhoto(key);
+      staged.current.set(key,{photo,url});
+      setField(key,url);
+    } catch (error) { setUploadError(errorMessage(error)); }
+    finally { setBusy(false); }
+  }
+  function cancel() {
+    for (const key of staged.current.keys()) clearPhoto(key);
+    setDraft(saved); setPicks(undefined); setErrors({}); setOutcome("idle"); setUploadError(""); save.reset();
+  }
 
   const setField = (key: string, value: string) => {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -136,6 +182,7 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (busy || !editable) return;
     const found: Record<string, string> = {};
     const patch: Record<string, unknown> = {};
     const normalized: Record<string, string> = {};
@@ -172,6 +219,7 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
         }
       } else {
         patch[key] = value;
+        if (type === "email" && value && !/^[A-Za-z0-9._%+'-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,63}$/.test(value)) found[key] = "Enter a booking email such as bookings@example.com, or leave it blank.";
         if (type === "url" && value !== "" && !isWebLink(value, secureOnly)) {
           found[key] = `${label} must be a full link starting with https://`;
         }
@@ -185,6 +233,12 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
       return;
     }
     try {
+      setBusy(true); setUploadError("");
+      if (picks) patch.top_friends = picks.map(p => p.kind === "member" ? {position:p.position,kind:p.kind,username:p.slug} : {position:p.position,kind:p.kind,id:p.id});
+      for (const [key,{photo}] of staged.current) {
+        normalized[key] = await uploadDjPhoto(entity.id,key === "image_url" ? "portrait" : "cover",photo);
+        patch[key] = normalized[key];
+      }
       await save.mutateAsync(patch as ProfilePatch[typeof kind]);
       // Show what was stored (canonical links, trimmed lists) unless the field changed meanwhile.
       setDraft((current) => {
@@ -192,16 +246,18 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
         for (const [key, value] of Object.entries(normalized)) if (current[key] === draft[key]) next[key] = value;
         return next;
       });
+      for (const key of staged.current.keys()) clearPhoto(key);
+      setPicks(undefined);
       setOutcome("saved");
-    } catch {
-      setOutcome("idle");
-    }
+    } catch (error) {
+      setUploadError(errorMessage(error)); setOutcome("idle");
+    } finally { setBusy(false); }
   };
 
   const publicPath = `${PUBLIC_PATH_PREFIX[kind]}/${entity.slug}`;
 
   return (
-    <div className="ws-body ws-body--measure">
+    <div className={`ws-body ${kind === "dj" ? "ws-dj-editor" : "ws-body--measure"}`}>
       <dl className="ws-identity">
         <dt>Name</dt>
         <dd>{entity.name}</dd>
@@ -225,13 +281,13 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
 
       {!editable ? (
         <p className="ws-note" role="status">
-          Editors keep the timetable, privates and prices up to date; only owners and managers
-          change the public profile.
+          {kind === "dj" ? "Only the verified owner or an administrator can edit this DJ profile." : "Editors keep the timetable, privates and prices up to date; only owners and managers change the public profile."}
         </p>
       ) : (
-        <form className="ws-form" aria-label="Public profile" noValidate onSubmit={submit}>
+        <fieldset disabled={busy} className="ws-dj-fields">
+        <form id="workspace-profile" className="ws-form" aria-label="Public profile" noValidate onSubmit={submit}>
           <div className="ws-form__grid">
-            {fields.map(({ key, label, kind: type, hint, maxLength }) => (
+            {fields.map(({ key, label, kind: type, hint, maxLength, options }) => (
               <WorkspaceField
                 key={key}
                 label={label}
@@ -240,7 +296,12 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
                 wide={type === "textarea" || type === "lines"}
               >
                 {(control) =>
-                  type === "textarea" || type === "lines" ? (
+                  type === "select" ? <select {...control} className="admin-select" name={key} value={draft[key]} onChange={e=>setField(key,e.target.value)}>
+                    {Object.entries(options!).map(([value,title])=><option key={value} value={value}>{title}</option>)}
+                  </select> : type === "photo" ? <>
+                    <input {...control} name={key} type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const file=e.target.files?.[0]; e.target.value=""; if(file) void stagePhoto(key,file);}} />
+                    {draft[key] && <button className="desk__action" type="button" onClick={()=>{clearPhoto(key);setField(key,"");}}>Remove {label.toLowerCase()}</button>}
+                  </> : type === "textarea" || type === "lines" ? (
                     <textarea
                       {...control}
                       name={key}
@@ -255,7 +316,7 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
                       {...control}
                       name={key}
                       className="admin-input"
-                      type={type === "url" ? "url" : type === "tel" ? "tel" : "text"}
+                      type={type === "url" || type === "tel" || type === "email" ? type : "text"}
                       maxLength={maxLength}
                       value={draft[key]}
                       onChange={(event) => setField(key, event.target.value)}
@@ -265,28 +326,34 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
               </WorkspaceField>
             ))}
           </div>
+        </form>
+        {workspace.kind === "dj" && <>
+          <DjTopSevenEditor dj={workspace.entity} picks={picks ?? workspace.entity.top_friends} onChange={value=>{setPicks(value);setOutcome("idle");}} />
+          <DjDraftPreview workspace={workspace} draft={draft} picks={picks ?? workspace.entity.top_friends} />
+        </>}
 
           <div className="ws-form__actions">
             <button
               type="submit"
+              form="workspace-profile"
               className="desk__action desk__action--primary"
-              disabled={save.isPending || !dirty}
+              disabled={busy || save.isPending || !dirty}
             >
-              {save.isPending ? "Saving…" : "Save profile"}
+              {busy || save.isPending ? "Saving…" : "Save profile"}
             </button>
-            {save.isError ? (
+            {kind === "dj" && <button type="button" className="desk__action" disabled={!dirty || busy} onClick={cancel}>Cancel changes</button>}
+            {save.isError || uploadError ? (
               <p className="ws-status ws-status--error" role="alert">
-                {errorMessage(save.error)}
+                {uploadError || errorMessage(save.error)}
               </p>
             ) : (
               <p className="ws-status" role="status">
-                {outcome === "saved" ? "Saved." : ""}
+                {outcome === "saved" ? "Saved." : kind === "dj" && dirty ? "Unsaved changes" : ""}
               </p>
             )}
           </div>
-        </form>
+        </fieldset>
       )}
-      {editable && workspace.kind === "dj" && <DjTopSevenEditor dj={workspace.entity} />}
     </div>
   );
 }

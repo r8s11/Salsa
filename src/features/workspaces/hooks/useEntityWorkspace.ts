@@ -5,7 +5,6 @@ import {
   fetchEntityWorkspace,
   removeEntityMember,
   saveEntityProfile,
-  saveDjTopFriends,
   saveSchoolOffering,
   searchDjTopFriends,
   updateEntityMember,
@@ -19,7 +18,6 @@ import type {
   ProfilePatch,
   SchoolClassInput,
   WorkspaceMember,
-  TopFriendInput,
 } from "../model";
 import { MY_ENTITY_MEMBERSHIPS_KEY } from "./useMyEntityMemberships";
 
@@ -63,15 +61,6 @@ export function useSaveProfile<K extends ManagedKind>(kind: K, id: string) {
       refresh({ memberships: true }),
       queryClient.invalidateQueries({ queryKey: ["public-entity-detail", kind] }),
     ]),
-  });
-}
-
-export function useSaveTopFriends(djId: string) {
-  const refresh = useWorkspaceInvalidation("dj", djId);
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (items: TopFriendInput[]) => saveDjTopFriends(djId, items),
-    onSuccess: () => Promise.all([refresh(), queryClient.invalidateQueries({ queryKey: ["public-entity-detail", "dj"] })]),
   });
 }
 
@@ -140,7 +129,7 @@ export function useChangeMemberRole(kind: ManagedKind, id: string) {
 export function useRemoveMember(kind: ManagedKind, id: string) {
   const refresh = useWorkspaceInvalidation(kind, id);
   return useMutation({
-    mutationFn: (member: Pick<WorkspaceMember, "user_id" | "member_role">) =>
+    mutationFn: (member: Pick<WorkspaceMember, "user_id" | "member_role"> & {reason?: string}) =>
       removeEntityMember(kind, id, member),
     onSuccess: () => refresh({ memberships: true }),
   });

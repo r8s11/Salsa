@@ -1,3 +1,5 @@
+import type { DjPresentation } from "./djAppearance";
+
 export const PUBLIC_ENTITY_KINDS = [
   "event",
   "series",
@@ -68,7 +70,7 @@ export type TopFriend = {
   image_url: string | null;
 };
 
-export type DjProfileExtras = {
+export type DjProfileExtras = DjPresentation & {
   tagline: string | null;
   cover_image_url: string | null;
   specialties: string[];

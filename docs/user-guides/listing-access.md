@@ -42,7 +42,7 @@ An approved request shows **Listing added** with a **Claim it** link. Approval a
 3. Under **Your relationship**, select the option that describes you:
    - Schools and venues: **I own it**, **I manage it**, or **I work there**.
    - Artists and DJs: **This is me** or **I manage it**.
-4. In **Message (optional)**, explain your connection and give details the team can use to verify it. The limit is 2,000 characters. Do not include passwords or private identity documents.
+4. Explain your connection and how the team can verify it. This is required for DJs and optional for other listings. Do not include passwords or private identity documents.
 5. Select **Submit claim**.
 6. Look for **Claim submitted** and **Your claim is waiting for review.**
 
@@ -62,6 +62,8 @@ Claims appear newest first under **Waiting for review** and **Decided**. Approve
 
 Approval normally grants Owner access if the listing has no active owner, or Manager access if it already has one. Selecting a relationship on the claim form is not a guarantee of a particular permission level.
 
+For DJs, an administrator must verify ownership through an independent channel. An existing owner's access is never transferred by approving another claim. An administrator can revoke access from **Workspace → Team** and must record a reason.
+
 ## Understand listing permissions
 
 These permissions apply to a school, venue, artist, or DJ listing—not to an organizer's events.
@@ -69,7 +71,7 @@ These permissions apply to a school, venue, artist, or DJ listing—not to an or
 | Task | Owner | Manager | Editor |
 | --- | --- | --- | --- |
 | View the listing workspace and its overview | Yes | Yes | Yes |
-| Change the listing's editable profile fields | Yes | Yes | No |
+| Change the listing's editable profile fields | Yes | Yes, except DJ profiles | No |
 | Maintain a school's timetable, private lessons, and prices | Yes | Yes | Yes |
 | Add people, change team roles, or remove people | Yes | No | No |
 | Ask for a change to the listing name, city, or public page address | Yes, under **Requests** | Yes, under **Requests** | No |
@@ -87,6 +89,7 @@ Only a listing Owner can do this.
 2. Open your listing's workspace, then **Team**.
 3. Under **Add someone**, enter their **Email**.
 4. Choose a **Role**. Use Manager for someone maintaining the public profile, or Editor for someone maintaining a school's offerings. Give Owner access only to someone who should also control team membership.
+   DJ ownership cannot be granted through **Team**. A new owner must submit a verified claim.
 5. Select **Add to team**.
 6. Check that the person appears in the team list. Ask them to sign in and open the listing or their Host desk.
 

@@ -69,6 +69,7 @@ export default function AdminEntityClaimsPage() {
   const [rowError, setRowError] = useState<{ id: string; message: string } | null>(null);
   const [rejecting, setRejecting] = useState<AdminEntityClaim | null>(null);
   const [rejectError, setRejectError] = useState<string | null>(null);
+  const [verifying, setVerifying] = useState<AdminEntityClaim | null>(null);
   const galleyRef = useRef<HTMLDivElement>(null);
 
   const changeView = (next: ClaimView) => {
@@ -83,10 +84,11 @@ export default function AdminEntityClaimsPage() {
     galleyRef.current?.focus();
   };
 
-  const approve = async (claim: AdminEntityClaim) => {
+  const approve = async (claim: AdminEntityClaim, note?: string) => {
     setRowError(null);
     try {
-      const result = await review({ claimId: claim.id, approve: true });
+      const result = await review({ claimId: claim.id, approve: true, note });
+      setVerifying(null);
       const role = result.member_role ? MEMBER_ROLE_LABELS[result.member_role].toLowerCase() : "member";
       settle(
         claim,
@@ -224,7 +226,7 @@ export default function AdminEntityClaimsPage() {
 
                       {isPending && claim.active_owner_count > 0 && (
                         <p className="desk__entry-flags">
-                          Already has an owner — approving makes them a manager
+                          {claim.kind === "dj" ? "Already has an owner — review ownership before approving another claim." : "Already has an owner — approving makes them a manager"}
                         </p>
                       )}
 
@@ -262,8 +264,8 @@ export default function AdminEntityClaimsPage() {
                             type="button"
                             className="desk__action desk__action--set"
                             aria-label={`Approve ${name}'s claim on ${claim.entity_name}`}
-                            disabled={busy}
-                            onClick={() => void approve(claim)}
+                            disabled={busy || (claim.kind === "dj" && claim.active_owner_count > 0)}
+                            onClick={() => { setRowError(null); if (claim.kind === "dj") setVerifying(claim); else void approve(claim); }}
                           >
                             Approve
                           </button>
@@ -290,6 +292,13 @@ export default function AdminEntityClaimsPage() {
         </div>
       </Desk>
 
+      {verifying && <AdminConfirmDialog
+        title={`Verify ownership of ${verifying.entity_name}`}
+        body="Confirm through an independently known DJ channel, not just a link supplied by the claimant. Record how you verified authority. The claimant can see your note; do not include private contact details."
+        confirmLabel="Grant ownership" busyLabel="Approving…" isBusy={isReviewing}
+        reasonField={{label: "Verification note", required: true}} error={rowError?.message}
+        onConfirm={note => void approve(verifying, note)} onCancel={() => setVerifying(null)}
+      />}
       {rejecting && (
         <AdminConfirmDialog
           title={`Reject ${claimantName(rejecting)}'s claim?`}

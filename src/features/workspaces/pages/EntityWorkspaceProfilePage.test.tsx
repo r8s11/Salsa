@@ -182,7 +182,7 @@ describe("EntityWorkspaceProfilePage", () => {
 
   it("starts the turntable from the old featured link and saves canonical lists, never embed code", async () => {
     serveDj({ music_url: "https://soundcloud.com/dj-luna/friday" });
-    const music = await screen.findByLabelText("On My Turntable");
+    const music = await screen.findByRole("textbox", { name: "On My Turntable" });
     expect(music).toHaveValue("https://soundcloud.com/dj-luna/friday");
     const save = screen.getByRole("button", { name: "Save profile" });
 
@@ -193,7 +193,7 @@ describe("EntityWorkspaceProfilePage", () => {
     expect(rpc).not.toHaveBeenCalledWith("entity_profile_save", expect.anything());
 
     fireEvent.change(music, { target: { value: "https://youtu.be/abcdefghijk?si=tracking\n\nhttps://mixcloud.com/dj-luna/friday-social\nhttps://dj-luna.bandcamp.com/album/dura" } });
-    fireEvent.change(screen.getByLabelText("Specialties"), { target: { value: " Salsa dura, Bachata ,, Timba" } });
+    fireEvent.change(screen.getByRole("textbox", {name:"Specialties"}), { target: { value: " Salsa dura, Bachata ,, Timba" } });
     fireEvent.change(screen.getByLabelText("TikTok"), { target: { value: "https://tiktok.com/@djluna?lang=en" } });
     await userEvent.click(save);
     expect(await screen.findByText("Saved.")).toBeVisible();
@@ -215,7 +215,7 @@ describe("EntityWorkspaceProfilePage", () => {
     expect(screen.getByText(/Use your Facebook profile link/)).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Facebook"), { target: { value: "" } });
-    fireEvent.change(screen.getByLabelText("On My Turntable"), { target: { value: "" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "On My Turntable" }), { target: { value: "" } });
     await userEvent.click(screen.getByRole("button", { name: "Save profile" }));
     expect(await screen.findByText("Saved.")).toBeVisible();
     expect(rpc).toHaveBeenCalledWith("entity_profile_save", expect.objectContaining({ p_payload: expect.objectContaining({ music_links: [], social_links: {} }) }));
@@ -237,12 +237,24 @@ describe("EntityWorkspaceProfilePage", () => {
     await userEvent.click(screen.getByRole("button", { name: "Move Kiko Mambo up" }));
     expect(screen.getByText("Kiko Mambo moved to #2.")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Save Top 7" }));
-    expect(await screen.findByText("Top 7 saved.")).toBeInTheDocument();
-    expect(rpc).toHaveBeenCalledWith("dj_top_friends_save", {
-      p_dj_id: "school-1",
-      p_items: [{ position: 1, kind: "member", username: "marisol" }, { position: 2, kind: "dj", id: "dj-2" }],
-    });
+    fireEvent.change(screen.getByLabelText("Stage display name"), {target:{value:"DJ Sol"}});
+    expect(screen.getByRole("heading",{name:"DJ Sol",level:2})).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Save profile" }));
+    expect(await screen.findByText("Saved.")).toBeInTheDocument();
+    expect(rpc).toHaveBeenCalledWith("entity_profile_save", expect.objectContaining({
+      p_payload: expect.objectContaining({ display_name:"DJ Sol", top_friends: [{ position: 1, kind: "member", username: "marisol" }, { position: 2, kind: "dj", id: "dj-2" }] }),
+    }));
+  });
+
+  it("previews and cancels personalization without publishing it", async () => {
+    serveDj({display_name:"DJ Luna",theme:"original"});
+    fireEvent.change(await screen.findByLabelText("Stage display name"), {target:{value:"New name"}});
+    await userEvent.selectOptions(screen.getByLabelText("Profile theme"),"underground");
+    const title = screen.getByRole("heading",{name:"New name",level:2});
+    expect(title.closest("article")).toHaveAttribute("data-theme","underground");
+    await userEvent.click(screen.getByRole("button",{name:"Cancel changes"}));
+    expect(screen.getByRole("heading",{name:"DJ Luna",level:2}).closest("article")).toHaveAttribute("data-theme","original");
+    expect(rpc).not.toHaveBeenCalledWith("entity_profile_save",expect.anything());
   });
 
   it("keeps venue editors out of the profile form", async () => {

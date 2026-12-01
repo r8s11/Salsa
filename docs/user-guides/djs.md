@@ -8,32 +8,33 @@ Your DJ listing is separate from your personal Salsa Segura account. Editing you
 
 1. Find yourself in the [DJ directory](https://www.salsasegura.com/djs) and open your public profile.
 2. Sign in, then use **Claim this profile** near the bottom of the page.
-3. Choose **This is me** or **I manage it**, add a useful verification message, and select **Submit claim**.
+3. Explain how an administrator can confirm your authority through an independently known DJ channel. Do not send identity documents or passwords.
 4. After approval, select **Open your workspace**, or open the listing under **Your listings** on the [Host desk](https://www.salsasegura.com/host).
 
 See [listing access and teams](listing-access.md) for pending or rejected claims and for giving a manager access. If no listing exists, search the directory first, then use **Not listed? Request a listing** at the bottom of it rather than claiming someone else's profile. [How listing requests work](listing-access.md#request-a-missing-listing).
 
 ## Update your DJ profile
 
-You need Owner or Manager access to this DJ listing.
+Only the verified Owner or a platform administrator can edit a DJ profile.
 
 1. Open the listing workspace and select **Profile**.
 2. Update the fields you need:
 
    | Field | What to enter |
    | --- | --- |
-   | Status | One line under your name, up to 140 characters, such as what you are playing next or that you are taking bookings. |
+   | Stage display name, Tagline, Personal status | Choose a public stage name and two short lines. Your directory name and URL stay unchanged. |
    | About me | Your DJ background, musical approach, and useful information for dancers or hosts. It appears in your **Blurbs**. |
    | Specialties | Up to 8 styles or skills, separated by commas, such as `Salsa dura, Bachata, Vinyl`. |
    | Influences and Interests | Short free text, up to 1,000 characters each. Leave both empty to hide the **Interests** panel. |
-   | Image link | A full `https://` link to a portrait you have the rights to use. This field takes a link, not a file upload. |
-   | Cover image link | A wide `https://` photo you have the rights to use. It runs across the top of your page. |
+   | Profile and cover photographs | Choose a JPEG, PNG or WebP you have rights to publish, up to 8 MiB. Preview or remove it before saving. |
+   | Public booking email | Optional address for booking inquiries. It is public and never taken from your login. Clear it to remove the link. |
+   | Profile appearance | Choose a theme, accent, background pattern and panel header. No custom markup or CSS is accepted. |
    | Website | Your website or professional contact page, as a complete web address. |
    | Instagram | Your handle or Instagram profile link. |
    | On My Turntable | Up to 6 public links, one per line: Spotify tracks, albums or playlists; SoundCloud tracks or sets; Apple Music songs, albums or playlists; YouTube videos; Mixcloud shows; Bandcamp albums or tracks. Paste the page link, not embed code. The first line shows first. Clear the field to remove the panel. |
    | Facebook, TikTok, YouTube, SoundCloud, Mixcloud, Spotify, Apple Music, Bandcamp | Your profile page on that site. Salsa Segura only accepts a profile link on the matching site. |
 
-3. Select **Save profile** and wait for **Saved.** Links are saved in a tidy form, without tracking codes.
+3. Inspect **Live profile preview**. Select **Save profile** to publish all edits together, or **Cancel changes** to discard them.
 4. Open your public profile and check every panel. Refresh the page if you still see the old information.
 
 Visitors choose a record in **On My Turntable**, then load its player or open the link on the provider. Nothing plays automatically. Bandcamp links always open on Bandcamp, because Bandcamp's player needs an album number that its page links do not include.
@@ -44,14 +45,14 @@ Your name, city, public page address, and listing status are controlled by Salsa
 
 ## Pick your Top 7
 
-Your **Top 7** shows up to seven Salsa Segura profiles you want to point dancers to: DJs, artists, instructors, schools, organizers, venues, or members with a public profile. You need Owner or Manager access.
+Your **Top 7** shows up to seven existing public profiles: DJs, artists, instructors, schools, organizers, venues or members. Editing requires Owner or administrator access.
 
 1. On the **Profile** page, scroll to **Top 7**.
 2. Under **Find a profile**, search by name and select **Search**. To add a member, type their exact `@username`; members cannot be browsed.
 3. Select **Add at #N** to place the profile in the first open spot. Use the arrow buttons to move a pick up or down, or **Remove** to empty its spot. Spots keep their numbers, so a pick at #5 stays #5 even when #4 is empty.
-4. Select **Save Top 7**. Nothing changes on your public page until you save.
+4. Check the order in **Live profile preview**, then select **Save profile**. Picks are saved together with your other changes.
 
-Each pick links to that profile's public page. If a pick later stops being public (an archived listing, or a member who made their profile private), it disappears from your page and the workspace tells you which spot it held; the next save removes it. You cannot add your own DJ profile.
+Each pick links to its public page. Picks that stop being public disappear from your page. Editing the list and saving drops unavailable picks. You cannot add your own DJ profile.
 
 ## Check your gigs and related places
 

@@ -48,3 +48,12 @@ Recommended Actions
 5. [P3] Legacy radii in DjProfile.css (11px panel heading, 10px photo/deck/iframe) sit outside the DESIGN.md radius scale; snap to `--radius` / `--radius-md` or document the soft-retro exceptions in DESIGN.md.
 6. [P3] Workspace Profile form for DJs is long (18 fields). Group into fieldsets (Profile, Music, Social links) with headings.
 7. [P3] Claim footer "Sign in" / "Help with signing in" links measure under 24px tall (pre-existing, shared EntityClaimControl).
+
+## 2026-12-01 — DJ profile Phase 2 (impeccable fallback review; launcher unavailable)
+
+Recommended Actions:
+1. Group the long DJ profile form into labelled sections (Identity, Photos, Music, Links, Appearance) with jump links for mobile.
+2. Replace the confirm()-based in-app leave warning with an in-app dialog once the router uses a data router (`useBlocker`).
+3. Admin shell styles leak into embedded public renderers (`header` reset, unclassed link color). Scope those resets to admin-owned components instead of per-surface overrides.
+4. Add the missing `admin_organizer_request_counts` migration or remove its callers; admin pages get 404 locally.
+5. Run an end-to-end photo upload against a local Edge runtime and Storage before deploying `dj-profile-photo`.

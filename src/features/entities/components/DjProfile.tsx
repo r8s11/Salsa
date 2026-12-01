@@ -102,8 +102,22 @@ function ProfileUrl({ name, url }: { name: string; url: string }) {
 }
 
 export function DjProfile({ detail }: { detail: EntityDetail }) {
-  const { entity, upcoming, past, related } = detail;
+  const { entity, dj_profile: extras } = detail;
+  useDocumentMeta({
+    title: extras?.display_name || entity.name,
+    description: entity.description ?? extras?.tagline ?? `Upcoming gigs, residencies, and venues for ${entity.name} on Salsa Segura.`,
+    canonical: canonicalUrl(entityHref(entity)),
+    robots: "index, follow",
+    image: entity.image_url,
+  });
+  return <DjProfileSurface detail={detail} />;
+}
+
+/** The workspace preview shares the public renderer, without SEO or account controls. */
+export function DjProfileSurface({ detail, preview = false }: { detail: EntityDetail; preview?: boolean }) {
+  const { entity: listing, upcoming, past, related } = detail;
   const extras = detail.dj_profile ?? null;
+  const entity = extras?.display_name ? { ...listing, name: extras.display_name } : listing;
   const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
   const [failedCover, setFailedCover] = useState<string | null>(null);
   const { website, instagram } = entityExternalLinks(entity);
@@ -121,24 +135,18 @@ export function DjProfile({ detail }: { detail: EntityDetail }) {
   ];
   const profileUrl = canonicalUrl(entityHref(entity));
 
-  useDocumentMeta({
-    title: entity.name,
-    description: entity.description ?? extras?.tagline ?? `Upcoming gigs, residencies, and venues for ${entity.name} on Salsa Segura.`,
-    canonical: profileUrl,
-    robots: "index, follow",
-    image: entity.image_url,
-  });
   const nextParts = upcoming[0] ? eventDateParts(upcoming[0].event_date, eventSummaryTimeZone(upcoming[0])) : undefined;
   const showPhoto = entity.image_url && entity.image_url !== failedPhoto;
   const cover = extras?.cover_image_url && extras.cover_image_url !== failedCover ? extras.cover_image_url : null;
 
   return (
-    <article className="dj-retro" aria-labelledby="dj-profile-title">
-      <nav className="dj-retro__crumb" aria-label="Breadcrumb">
+    <article className="dj-retro" aria-labelledby="dj-profile-title" data-theme={extras?.theme}
+      data-accent={extras?.accent} data-pattern={extras?.pattern} data-header={extras?.panel_header}>
+      {!preview && <nav className="dj-retro__crumb" aria-label="Breadcrumb">
         <Link to="/discover">Directory</Link>
         <span aria-hidden="true">/</span>
         <Link to="/djs">DJs</Link>
-      </nav>
+      </nav>}
 
       {cover && (
         <img className="dj-retro__cover" src={cover} alt="" fetchPriority="high" onError={() => setFailedCover(cover)} />
@@ -147,7 +155,7 @@ export function DjProfile({ detail }: { detail: EntityDetail }) {
       <div className="dj-retro__columns">
         <div className="dj-retro__left">
           <header className="dj-retro__panel dj-retro__identity">
-            <h1 id="dj-profile-title">{entity.name}</h1>
+            {preview ? <h2 id="dj-profile-title" className="dj-retro__title">{entity.name}</h2> : <h1 id="dj-profile-title" className="dj-retro__title">{entity.name}</h1>}
             <div className="dj-retro__who">
               {showPhoto && (
                 <img className="dj-retro__photo" src={entity.image_url ?? undefined} alt={`Portrait of ${entity.name}`} fetchPriority={cover ? undefined : "high"} onError={() => setFailedPhoto(entity.image_url)} />
@@ -161,11 +169,8 @@ export function DjProfile({ detail }: { detail: EntityDetail }) {
                 )}
               </div>
             </div>
-            {extras?.tagline && (
-              <p className="dj-retro__status">
-                <strong>Status:</strong> {extras.tagline}
-              </p>
-            )}
+            {extras?.tagline && <p className="dj-retro__status">{extras.tagline}</p>}
+            {extras?.personal_status && <p className="dj-retro__status"><strong>Status:</strong> {extras.personal_status}</p>}
             {upcoming[0] && (
               <ProfileNext
                 to={entityHref({ kind: "event", slug: upcoming[0].slug })}
@@ -184,6 +189,9 @@ export function DjProfile({ detail }: { detail: EntityDetail }) {
               <li>
                 <a href="#dj-upcoming">Upcoming gigs</a>
               </li>
+              {extras?.booking_email && /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,63}$/.test(extras.booking_email) && (
+                <li><a href={`mailto:${extras.booking_email}`}>Booking email</a></li>
+              )}
               {contacts.map((link) => (
                 <li key={link.label}>
                   <a href={link.href} target="_blank" rel="noopener noreferrer">
@@ -284,9 +292,9 @@ export function DjProfile({ detail }: { detail: EntityDetail }) {
         </div>
       </div>
 
-      <footer className="dj-retro__footer">
-        <EntityClaimControl kind="dj" entity={entity} />
-      </footer>
+      {!preview && <footer className="dj-retro__footer">
+        <EntityClaimControl kind="dj" entity={listing} />
+      </footer>}
     </article>
   );
 }

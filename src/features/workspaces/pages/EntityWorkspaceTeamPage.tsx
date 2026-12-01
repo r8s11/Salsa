@@ -38,6 +38,7 @@ function memberName(member: WorkspaceMember): string {
 function TeamBody({ workspace }: { workspace: EntityWorkspace }) {
   const { kind, entity, members, role } = workspace;
   const editable = canManageTeam(role);
+  const roles = kind === "dj" ? ROLES.filter(value => value !== "owner") : ROLES;
   const addMember = useAddMember(kind, entity.id);
   const changeRole = useChangeMemberRole(kind, entity.id);
   const removeMember = useRemoveMember(kind, entity.id);
@@ -79,10 +80,10 @@ function TeamBody({ workspace }: { workspace: EntityWorkspace }) {
     }
   };
 
-  const confirmRemove = async () => {
+  const confirmRemove = async (reason?: string) => {
     if (!removing) return;
     try {
-      await removeMember.mutateAsync(removing);
+      await removeMember.mutateAsync({ ...removing, reason });
       setRemoving(null);
     } catch {
       // Rendered inside the dialog from removeMember.error.
@@ -111,9 +112,9 @@ function TeamBody({ workspace }: { workspace: EntityWorkspace }) {
                 <p className="ws-member__name">{memberName(member)}</p>
                 {member.display_name?.trim() && <p className="ws-member__email">{member.email}</p>}
               </div>
-              {editable ? (
+              {editable && (kind !== "dj" || member.member_role !== "owner" || role === "admin") ? (
                 <>
-                  <select
+                  {kind === "dj" && member.member_role === "owner" ? <span>Owner</span> : <select
                     className="admin-select ws-member__role-select"
                     aria-label={`Role for ${memberName(member)}`}
                     value={member.member_role}
@@ -122,12 +123,12 @@ function TeamBody({ workspace }: { workspace: EntityWorkspace }) {
                       void changeMemberRole(member, event.target.value as EntityMemberRole)
                     }
                   >
-                    {ROLES.map((value) => (
+                    {roles.map((value) => (
                       <option key={value} value={value}>
                         {MEMBER_ROLE_LABELS[value]}
                       </option>
                     ))}
-                  </select>
+                  </select>}
                   <button
                     type="button"
                     className="desk__action"
@@ -184,7 +185,7 @@ function TeamBody({ workspace }: { workspace: EntityWorkspace }) {
                     value={newRole}
                     onChange={(event) => setNewRole(event.target.value as EntityMemberRole)}
                   >
-                    {ROLES.map((value) => (
+                    {roles.map((value) => (
                       <option key={value} value={value}>
                         {MEMBER_ROLE_LABELS[value]}
                       </option>
@@ -217,12 +218,13 @@ function TeamBody({ workspace }: { workspace: EntityWorkspace }) {
       {removing && (
         <AdminConfirmDialog
           title={`Remove ${memberName(removing)}?`}
-          body={`${memberName(removing)} will lose access to this listing’s workspace. You can add them back later.`}
+          body={kind === "dj" && removing.member_role === "owner" ? "This immediately revokes DJ editing access. A new ownership grant requires another verified claim." : `${memberName(removing)} will lose access to this listing’s workspace. You can add them back later.`}
+          reasonField={kind === "dj" && removing.member_role === "owner" ? { label: "Revocation reason", required: true } : undefined}
           confirmLabel="Remove from team"
           busyLabel="Removing…"
           isBusy={removeMember.isPending}
           error={removeMember.isError ? errorMessage(removeMember.error) : null}
-          onConfirm={() => void confirmRemove()}
+          onConfirm={(reason) => void confirmRemove(reason)}
           onCancel={() => setRemoving(null)}
         />
       )}

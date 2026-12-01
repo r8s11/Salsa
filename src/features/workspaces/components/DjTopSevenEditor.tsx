@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { TOP_FRIEND_LABELS, topFriendHref, type TopFriend } from "../../entities/model";
-import { errorMessage, useSaveTopFriends, useTopFriendSearch } from "../hooks/useEntityWorkspace";
-import type { DjProfile, TopFriendInput, WorkspaceTopFriend } from "../model";
+import { errorMessage, useTopFriendSearch } from "../hooks/useEntityWorkspace";
+import type { DjProfile, WorkspaceTopFriend } from "../model";
 import WorkspaceField from "./WorkspaceField";
 
 const POSITIONS = [1, 2, 3, 4, 5, 6, 7] as const;
@@ -24,23 +24,14 @@ function slotsFrom(saved: WorkspaceTopFriend[] | undefined): Slots {
 
 const sameFriend = (a: Candidate, b: Candidate) => a.kind === b.kind && (a.kind === "member" ? a.slug.toLowerCase() === b.slug.toLowerCase() : a.id === b.id);
 
-function toInput(slots: Slots): TopFriendInput[] {
-  return POSITIONS.flatMap((position) => {
-    const pick = slots[position];
-    if (!pick) return [];
-    return [pick.kind === "member" ? { position, kind: pick.kind, username: pick.slug } : { position, kind: pick.kind, id: pick.id }];
-  });
-}
 
 /**
  * The Top 7 on a DJ's public page: seven numbered spots, each an existing
  * public profile. Spots keep their number, so a pick at #5 stays #5 even when
  * earlier spots are empty. Nothing changes publicly until Save.
  */
-export default function DjTopSevenEditor({ dj }: { dj: DjProfile }) {
-  const save = useSaveTopFriends(dj.id);
-  const [slots, setSlots] = useState<Slots>(() => slotsFrom(dj.top_friends));
-  const [dirty, setDirty] = useState(false);
+export default function DjTopSevenEditor({ dj, picks, onChange }: { dj: DjProfile; picks: WorkspaceTopFriend[] | undefined; onChange: (picks: WorkspaceTopFriend[]) => void }) {
+  const slots = slotsFrom(picks);
   const [announcement, setAnnouncement] = useState("");
   const [query, setQuery] = useState("");
   const [submitted, setSubmitted] = useState("");
@@ -49,10 +40,8 @@ export default function DjTopSevenEditor({ dj }: { dj: DjProfile }) {
   const openSpot = POSITIONS.find((position) => !slots[position]);
 
   const change = (next: Slots, message: string) => {
-    setSlots(next);
-    setDirty(true);
+    onChange(POSITIONS.flatMap(position => next[position] ? [{ ...next[position]!, position, available: true }] : []));
     setAnnouncement(message);
-    save.reset();
   };
 
   const move = (position: number, delta: -1 | 1) => {
@@ -78,15 +67,6 @@ export default function DjTopSevenEditor({ dj }: { dj: DjProfile }) {
     setSubmitted(query.trim());
   };
 
-  const persist = async () => {
-    try {
-      await save.mutateAsync(toInput(slots));
-      setDirty(false);
-      setAnnouncement("Top 7 saved.");
-    } catch {
-      // The server's words render below the button.
-    }
-  };
 
   const results = (search.data ?? []).filter((result) => !(result.kind === "dj" && result.id === dj.id));
 
@@ -177,16 +157,7 @@ export default function DjTopSevenEditor({ dj }: { dj: DjProfile }) {
         </div>
       )}
 
-      <div className="ws-form__actions">
-        <button type="button" className="desk__action desk__action--primary" disabled={save.isPending || (!dirty && unavailable.length === 0)} onClick={() => void persist()}>
-          {save.isPending ? "Saving…" : "Save Top 7"}
-        </button>
-        {save.isError ? (
-          <p className="ws-status ws-status--error" role="alert">{errorMessage(save.error)}</p>
-        ) : (
-          <p className="ws-status" role="status">{announcement}</p>
-        )}
-      </div>
+      <p className="ws-status" role="status">{announcement}</p>
     </section>
   );
 }

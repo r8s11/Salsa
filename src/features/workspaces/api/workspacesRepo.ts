@@ -15,7 +15,6 @@ import type {
   PublicSchoolOfferings,
   SchoolClassInput,
   WorkspaceMember,
-  TopFriendInput,
 } from "../model";
 import type { TopFriend } from "../../entities/model";
 
@@ -46,10 +45,6 @@ export function fetchEntityWorkspace(kind: ManagedKind, id: string): Promise<Ent
 
 export function saveEntityProfile<K extends ManagedKind>(kind: K, id: string, patch: ProfilePatch[K]): Promise<void> {
   return call<void>("entity_profile_save", { p_kind: kind, p_id: id, p_payload: patch });
-}
-
-export function saveDjTopFriends(djId: string, items: TopFriendInput[]): Promise<void> {
-  return call<void>("dj_top_friends_save", { p_dj_id: djId, p_items: items });
 }
 
 /** Public listings by name, plus a public member only on an exact username. */
@@ -86,7 +81,10 @@ export function updateEntityMember(kind: ManagedKind, id: string, userId: string
   return call<void>("entity_member_update", { p_kind: kind, p_id: id, p_user_id: userId, p_role: role, p_remove: false });
 }
 
-export function removeEntityMember(kind: ManagedKind, id: string, member: Pick<WorkspaceMember, "user_id" | "member_role">): Promise<void> {
+export function removeEntityMember(kind: ManagedKind, id: string, member: Pick<WorkspaceMember, "user_id" | "member_role"> & {reason?: string}): Promise<void> {
+  if (kind === "dj" && member.member_role === "owner") {
+    return call<void>("admin_revoke_dj_owner", {p_id: id, p_user_id: member.user_id, p_reason: member.reason});
+  }
   return call<void>("entity_member_update", {
     p_kind: kind,
     p_id: id,

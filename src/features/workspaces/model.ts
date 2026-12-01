@@ -6,6 +6,7 @@
  */
 
 import type { TopFriendKind } from "../entities/model";
+import type { DjPresentation } from "../entities/djAppearance";
 
 export type ManagedKind = "school" | "venue" | "instructor" | "dj";
 export const MANAGED_KINDS: readonly ManagedKind[] = ["school", "venue", "instructor", "dj"];
@@ -142,7 +143,7 @@ export type InstructorProfile = {
   image_url: string | null;
 };
 
-export type DjProfile = {
+export type DjProfile = DjPresentation & {
   id: string;
   name: string;
   slug: string;
@@ -185,7 +186,8 @@ export type ProfilePatch = {
   school: Partial<Pick<SchoolProfile, "description" | "image_url" | "website" | "instagram" | "phone" | "address_line1" | "postal_code">>;
   venue: Partial<Pick<VenueProfile, "description" | "image_url" | "website" | "instagram" | "phone" | "address_line1" | "address_line2" | "postal_code">>;
   instructor: Partial<Pick<InstructorProfile, "description" | "image_url" | "website" | "instagram" | "organization">>;
-  dj: Partial<Pick<DjProfile, "description" | "image_url" | "website" | "instagram" | "music_url" | "tagline" | "cover_image_url" | "influences" | "interests">> & {
+  dj: DjPresentation & Partial<Pick<DjProfile, "description" | "image_url" | "website" | "instagram" | "music_url" | "tagline" | "cover_image_url" | "influences" | "interests">> & {
+    top_friends?: TopFriendInput[];
     specialties?: string[];
     social_links?: Record<string, string>;
     music_links?: string[];

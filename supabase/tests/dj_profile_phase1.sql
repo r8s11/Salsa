@@ -74,7 +74,8 @@ begin
  update public.djs set music_url=sc where id=legacy;
  perform dp_test.ok((select music_links=array[sc] and description='Old bio' and website='https://legacy.example' from public.djs where id=legacy),'legacy music_url write keeps one slot and other fields');
 
- -- profile fields: owners and managers save, editors and strangers cannot
+ -- Existing image URLs remain valid when unchanged; new photos go through the processor.
+ update public.djs set cover_image_url='https://img.example/cover.jpg' where id=dj;
  perform dp_test.run(owner_u,dp_test.save(dj,jsonb_build_object(
    'tagline','  Pumped for Friday  ','cover_image_url','https://img.example/cover.jpg',
    'specialties',jsonb_build_array('Salsa dura',' Bachata ','','Mambo'),
@@ -83,8 +84,9 @@ begin
    'music_links',jsonb_build_array(mx,sp,bc))));
  perform dp_test.ok((select tagline='Pumped for Friday' and specialties=array['Salsa dura','Bachata','Mambo'] and social_links=jsonb_build_object('facebook','https://www.facebook.com/dj.luz.nyc','tiktok','https://www.tiktok.com/@djluz','mixcloud','https://www.mixcloud.com/dj-luz/')
    and music_links=array[mx,sp,bc] and music_url=mx and description='About me' from public.djs where id=dj),'owner save normalizes and keeps other fields');
- perform dp_test.run(manager_u,dp_test.save(dj,'{"tagline":"Booking spring dates"}'));
- perform dp_test.ok((select tagline='Booking spring dates' and music_links=array[mx,sp,bc] from public.djs where id=dj),'manager partial save');
+ perform dp_test.fails(manager_u,dp_test.save(dj,'{"tagline":"Not allowed"}'),'42501');
+ perform dp_test.fails(manager_u,dp_test.top7(dj,'[]'),'42501');
+ perform dp_test.run(owner_u,dp_test.save(dj,'{"tagline":"Booking spring dates"}'));
  perform dp_test.fails(editor_u,dp_test.save(dj,'{"tagline":"x"}'),'42501');
  perform dp_test.fails(stranger,dp_test.save(dj,'{"tagline":"x"}'),'42501');
  perform dp_test.fails(null,dp_test.save(dj,'{"tagline":"x"}'),'42501');
@@ -149,8 +151,8 @@ begin
    and d->'dj_profile'->'specialties'=jsonb_build_array('Salsa dura','Bachata','Mambo'),'public profile extras');
  perform dp_test.ok(d->'entity'->>'music_url'=mx,'public ref keeps music_url as first link');
 
- perform dp_test.run(manager_u,dp_test.top7(dj,jsonb_build_array(jsonb_build_object('position',3,'kind','artist','id',artist),jsonb_build_object('position',7,'kind','dj','id',other_dj))));
- perform dp_test.ok(dp_test.positions(dp_test.detail('dj-luz-'||tag))=array[3,7],'empty positions allowed; manager replaces whole list');
+ perform dp_test.run(owner_u,dp_test.top7(dj,jsonb_build_array(jsonb_build_object('position',3,'kind','artist','id',artist),jsonb_build_object('position',7,'kind','dj','id',other_dj))));
+ perform dp_test.ok(dp_test.positions(dp_test.detail('dj-luz-'||tag))=array[3,7],'empty positions allowed; owner replaces whole list');
 
  -- refusals keep the saved list
  perform dp_test.fails(owner_u,dp_test.top7(dj,jsonb_build_array(jsonb_build_object('position',1,'kind','dj','id',other_dj),jsonb_build_object('position',2,'kind','dj','id',other_dj))),'23505','Each position and each profile can appear only once in your Top 7.');

@@ -68,17 +68,16 @@ begin
 
  -- existing, pre-migration rows and ordinary saves stay null/unchanged
  perform dm_test.ok((select music_url is null from public.djs where id=dj),'new column defaults null');
- perform dm_test.run(manager_u,dm_test.save('dj',dj,'{"description":"Edited"}'));
+ perform dm_test.fails(manager_u,dm_test.save('dj',dj,'{"description":"Edited"}'),'42501');
+ perform dm_test.run(owner_u,dm_test.save('dj',dj,'{"description":"Edited"}'));
  perform dm_test.ok((select music_url is null and description='Edited' from public.djs where id=dj),'omitted music_url untouched');
  row:=dm_test.run(manager_u,format('select public.entity_workspace(%L,%L)','dj',dj))->'entity';
  perform dm_test.ok(row ? 'music_url' and row->'music_url'='null'::jsonb,'workspace returns explicit null');
 
  -- every supported shape saves, round-trips, and is returned by workspace and public detail
  foreach u in array good loop
-  foreach who in array array[owner_u,manager_u] loop
-   perform dm_test.run(who,dm_test.save('dj',dj,jsonb_build_object('music_url',u)));
-   perform dm_test.ok((select music_url=u from public.djs where id=dj),'saved '||u);
-  end loop;
+  perform dm_test.run(owner_u,dm_test.save('dj',dj,jsonb_build_object('music_url',u)));
+  perform dm_test.ok((select music_url=u from public.djs where id=dj),'saved '||u);
   row:=dm_test.run(editor_u,format('select public.entity_workspace(%L,%L)','dj',dj))->'entity';
   perform dm_test.ok(row->>'music_url'=u,'workspace shows '||u);
   row:=dm_test.run(null,format('select public.public_entity_detail(%L,%L)','dj','dm-'||tag),'anon')->'entity';
@@ -87,16 +86,16 @@ begin
  perform dm_test.ok(not exists(select 1 from unnest(good) g where not public.dj_music_url_is_valid(g)),'validator accepts good');
 
  -- every unsupported shape is refused by the RPC (22023) and the table constraint, leaving the last good value
- perform dm_test.run(manager_u,dm_test.save('dj',dj,jsonb_build_object('music_url',sp)));
+ perform dm_test.run(owner_u,dm_test.save('dj',dj,jsonb_build_object('music_url',sp)));
  foreach u in array bad loop
-  perform dm_test.fails(manager_u,dm_test.save('dj',dj,jsonb_build_object('music_url',u)),'22023',msg);
+  perform dm_test.fails(owner_u,dm_test.save('dj',dj,jsonb_build_object('music_url',u)),'22023',msg);
   begin update public.djs set music_url=u where id=dj; raise exception 'constraint did not reject %',u;
   exception when check_violation then null; end;
  end loop;
  perform dm_test.ok((select music_url=sp from public.djs where id=dj),'refused values leave stored value');
- perform dm_test.fails(manager_u,dm_test.save('dj',dj,'{"music_url":5}'),'22023',msg);
- perform dm_test.fails(manager_u,dm_test.save('dj',dj,'{"music_url":true}'),'22023',msg);
- perform dm_test.fails(manager_u,dm_test.save('dj',dj,'{"music_url":["x"]}'),'22023',msg);
+ perform dm_test.fails(owner_u,dm_test.save('dj',dj,'{"music_url":5}'),'22023',msg);
+ perform dm_test.fails(owner_u,dm_test.save('dj',dj,'{"music_url":true}'),'22023',msg);
+ perform dm_test.fails(owner_u,dm_test.save('dj',dj,'{"music_url":["x"]}'),'22023',msg);
  perform dm_test.ok((select max(char_length(x)) from unnest(bad) x)>2048,'oversize case exercised');
  -- 2048 boundary: valid shape padded exactly to the limit passes, one more fails
  perform dm_test.ok(public.dj_music_url_is_valid('https://soundcloud.com/x/'||repeat('a',2048-25)),'2048 accepted');
@@ -104,13 +103,13 @@ begin
 
  -- clearing: empty, whitespace-only and JSON null clear; absent key does not
  foreach u in array array['""','"   "','null'] loop
-  perform dm_test.run(manager_u,dm_test.save('dj',dj,'{"description":"Keep"}'));
-  perform dm_test.run(manager_u,dm_test.save('dj',dj,jsonb_build_object('music_url',sp)));
-  perform dm_test.run(manager_u,dm_test.save('dj',dj,('{"music_url":'||u||'}')::jsonb));
+  perform dm_test.run(owner_u,dm_test.save('dj',dj,'{"description":"Keep"}'));
+  perform dm_test.run(owner_u,dm_test.save('dj',dj,jsonb_build_object('music_url',sp)));
+  perform dm_test.run(owner_u,dm_test.save('dj',dj,('{"music_url":'||u||'}')::jsonb));
   perform dm_test.ok((select music_url is null and description='Keep' from public.djs where id=dj),'clear with '||u);
  end loop;
- perform dm_test.run(manager_u,dm_test.save('dj',dj,jsonb_build_object('music_url',sp,'website','https://dj.example/new')));
- perform dm_test.run(manager_u,dm_test.save('dj',dj,'{"website":"https://dj.example/other"}'));
+ perform dm_test.run(owner_u,dm_test.save('dj',dj,jsonb_build_object('music_url',sp,'website','https://dj.example/new')));
+ perform dm_test.run(owner_u,dm_test.save('dj',dj,'{"website":"https://dj.example/other"}'));
  perform dm_test.ok((select music_url=sp and website='https://dj.example/other' from public.djs where id=dj),'other saves keep music_url');
 
  -- authorization unchanged

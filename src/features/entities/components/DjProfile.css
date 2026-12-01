@@ -544,6 +544,11 @@
 .dj-retro__records button:hover { border-color: var(--gold); }
 .dj-retro__records button[aria-pressed="true"] { border-color: var(--red); background: var(--red-deep); color: #fff; }
 
+/* Touch targets: the picker buttons are 36px on fine pointers, 44px on touch. */
+@media (pointer: coarse) {
+  .dj-retro__records button { min-height: 44px; }
+}
+
 .dj-retro__music .dj-retro__load {
   display: flex;
   align-items: center;

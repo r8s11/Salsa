@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { isAuthPKCECodeVerifierMissingError } from "@supabase/supabase-js";
 import { supabase } from "../../../lib/supabase";
 import { useAuth } from "../../../contexts/useAuth";
 import { roleFromUser } from "../../../contexts/authContextObject";
@@ -14,7 +15,7 @@ import Button from "../../../components/ui/Button";
 import ButtonLink from "../../../components/ui/ButtonLink";
 import "./AuthCallback.css";
 
-type CallbackError = AuthIntentKind | "invalid";
+type CallbackError = AuthIntentKind | "invalid" | "browser";
 
 const ERROR_COPY: Record<CallbackError, { heading: string; message: string }> = {
   signup: {
@@ -39,6 +40,11 @@ const ERROR_COPY: Record<CallbackError, { heading: string; message: string }> = 
   invalid: {
     heading: "We couldn't complete your sign-in",
     message: "This authentication link is invalid or incomplete. Please try again or sign in.",
+  },
+  browser: {
+    heading: "Open this link in the browser you used",
+    message:
+      "For your security, this link only works in the browser where you requested it. Open it there, or sign in and request a new email from this browser.",
   },
 };
 
@@ -120,7 +126,10 @@ export default function AuthCallback() {
           const { data, error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
           if (exchangeError) {
             console.warn("Code exchange failed:", exchangeError.message);
-            fail(null);
+            // The PKCE verifier lives only in the requesting browser. auth-js
+            // also deletes it when a stale stored session fails to refresh
+            // (refresh_token_not_found), so the person needs a fresh link.
+            fail(isAuthPKCECodeVerifierMissingError(exchangeError) ? "browser" : null);
             return;
           }
           // The public AuthTokenResponse type omits `redirectType`, but the

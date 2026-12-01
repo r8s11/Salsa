@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import type { AuthError, Session, User } from "@supabase/supabase-js";
+import { AuthPKCECodeVerifierMissingError, type AuthError, type Session, type User } from "@supabase/supabase-js";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -114,6 +114,21 @@ describe("AuthCallback", () => {
     await waitFor(() => expect(screen.getByText("Profile Page")).toBeInTheDocument());
     expect(screen.queryByText(/couldn't complete/i)).not.toBeInTheDocument();
     expect(supabase.auth.exchangeCodeForSession).toHaveBeenCalledWith("abc123");
+  });
+
+  it("tells the person to use the requesting browser when its PKCE verifier is missing", async () => {
+    setAuthIntent("recovery", "person@example.com");
+    vi.mocked(supabase.auth.exchangeCodeForSession).mockResolvedValue({
+      data: { user: null, session: null },
+      error: new AuthPKCECodeVerifierMissingError(),
+    } as never);
+
+    renderCallback("/auth/callback?code=abc123");
+
+    expect(
+      await screen.findByRole("heading", { name: "Open this link in the browser you used" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to sign in" })).toHaveAttribute("href", "/signin");
   });
 
   it("navigates an organizer session to /host", async () => {

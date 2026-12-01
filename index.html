@@ -2,6 +2,27 @@
 <html lang="en">
   <head>
     <script>
+      // Signup confirmation links carry a single-use token. Move it out of the
+      // address bar before analytics or any third-party script can read the URL.
+      (function () {
+        try {
+          if (location.pathname !== "/auth/confirm") return;
+          var params = new URLSearchParams(location.search);
+          if (!params.get("token_hash")) params = new URLSearchParams(location.hash.slice(1));
+          if (!params.get("token_hash")) return;
+          sessionStorage.setItem(
+            "salsasegura-auth-confirm-link",
+            JSON.stringify({
+              token_hash: params.get("token_hash"),
+              type: params.get("type"),
+              next: params.get("next"),
+            })
+          );
+          history.replaceState(null, "", "/auth/confirm");
+        } catch (e) {}
+      })();
+    </script>
+    <script>
       (function () {
         try {
           var stored = localStorage.getItem("admin-theme");

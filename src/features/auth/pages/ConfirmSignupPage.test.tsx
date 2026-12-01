@@ -1,19 +1,20 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi, beforeEach, type Mock } from "vitest";
 import type { User } from "@supabase/supabase-js";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import ConfirmSignupPage from "./ConfirmSignupPage";
 import { supabase } from "../../../lib/supabase";
 import { useAuth } from "../../../contexts/useAuth";
+import type { AuthContextValue } from "../../../contexts/authContextObject";
 import { setAuthIntent } from "../../../lib/authIntent";
 import { setAuthReturnDestination } from "../../../lib/authReturnDestination";
+import { CONFIRM_LINK_STORAGE_KEY } from "../../../lib/authConfirmLink";
 
 vi.mock("../../../lib/supabase", () => ({
   supabase: {
     auth: {
       verifyOtp: vi.fn(),
-      getSession: vi.fn(),
     },
   },
 }));
@@ -26,9 +27,27 @@ function userWithRole(role: string | null): User {
   return { id: "u1", app_metadata: role ? { role } : {} } as unknown as User;
 }
 
+function verifiedAs(role: string | null) {
+  vi.mocked(supabase.auth.verifyOtp).mockResolvedValue({
+    data: { session: { user: userWithRole(role) }, user: userWithRole(role) },
+    error: null,
+  } as never);
+}
+
+const spentToken = {
+  data: { session: null, user: null },
+  error: { message: "Email link is invalid or has expired", name: "AuthApiError", status: 403 },
+} as never;
+
+function CurrentUrl() {
+  const location = useLocation();
+  return <span data-testid="url">{location.pathname + location.search + location.hash}</span>;
+}
+
 function renderPage(initialEntry: string, extraRoutes: { path: string; text: string }[] = []) {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
+      <CurrentUrl />
       <Routes>
         <Route path="/auth/confirm" element={<ConfirmSignupPage />} />
         <Route path="/signin" element={<div>Sign In Page</div>} />
@@ -40,17 +59,14 @@ function renderPage(initialEntry: string, extraRoutes: { path: string; text: str
   );
 }
 
+let resendConfirmation: Mock;
+
 describe("ConfirmSignupPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(supabase.auth.verifyOtp).mockResolvedValue({
-      data: { session: null, user: null },
-      error: null,
-    } as never);
-    vi.mocked(supabase.auth.getSession).mockResolvedValue({
-      data: { session: null },
-      error: null,
-    } as never);
+    window.sessionStorage.clear();
+    vi.mocked(supabase.auth.verifyOtp).mockResolvedValue(spentToken);
+    resendConfirmation = vi.fn().mockResolvedValue({ error: null });
     vi.mocked(useAuth).mockReturnValue({
       user: null,
       session: null,
@@ -60,177 +76,192 @@ describe("ConfirmSignupPage", () => {
       isModerator: false,
       isOrganizer: false,
       signInWithPassword: vi.fn(),
-      resendConfirmation: vi.fn().mockResolvedValue({ error: null }),
+      resendConfirmation,
       requestPasswordReset: vi.fn(),
       updateEmail: vi.fn(),
       signUp: vi.fn(),
       signOut: vi.fn(),
       clearDeletedAccount: vi.fn(),
-    });
+    } as unknown as AuthContextValue);
   });
 
-  it("never calls verifyOtp on mount — a plain GET must not consume the token", async () => {
-    renderPage("/auth/confirm?token_hash=abc123&type=signup");
+  it("never calls verifyOtp on load, so a scanner's GET cannot consume the token", async () => {
+    renderPage("/auth/confirm#token_hash=abc123&type=signup");
     expect(await screen.findByRole("button", { name: "Confirm email" })).toBeInTheDocument();
     expect(supabase.auth.verifyOtp).not.toHaveBeenCalled();
   });
 
-  it("shows an invalid-link error and no confirm button when token_hash is missing", async () => {
-    renderPage("/auth/confirm?type=signup");
-    expect(
-      await screen.findByRole("heading", { name: "Invalid confirmation link" })
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Confirm email" })).not.toBeInTheDocument();
-    expect(supabase.auth.verifyOtp).not.toHaveBeenCalled();
-  });
-
-  it("shows an invalid-link error when type is not signup", async () => {
-    renderPage("/auth/confirm?token_hash=abc123&type=recovery");
-    expect(
-      await screen.findByRole("heading", { name: "Invalid confirmation link" })
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Confirm email" })).not.toBeInTheDocument();
-  });
-
-  it("calls verifyOtp with the token_hash (never a raw token) only after an explicit click", async () => {
+  it("removes the token from the address bar while keeping the link usable", async () => {
     const user = userEvent.setup();
-    vi.mocked(supabase.auth.verifyOtp).mockResolvedValue({
-      data: { session: {}, user: null },
-      error: null,
-    } as never);
-    vi.mocked(supabase.auth.getSession).mockResolvedValue({
-      data: { session: { user: userWithRole(null) } },
-      error: null,
-    } as never);
-    renderPage("/auth/confirm?token_hash=abc123&type=signup", [
-      { path: "/profile", text: "Profile Page" },
+    verifiedAs(null);
+    renderPage("/auth/confirm?token_hash=abc123&type=signup&next=%2Fcalendar", [
+      { path: "/calendar", text: "Calendar Page" },
     ]);
+    await waitFor(() => expect(screen.getByTestId("url")).toHaveTextContent(/^\/auth\/confirm$/));
 
-    const button = await screen.findByRole("button", { name: "Confirm email" });
-    expect(supabase.auth.verifyOtp).not.toHaveBeenCalled();
-    await user.click(button);
-
-    await waitFor(() => expect(supabase.auth.verifyOtp).toHaveBeenCalledTimes(1));
+    await user.click(screen.getByRole("button", { name: "Confirm email" }));
     expect(supabase.auth.verifyOtp).toHaveBeenCalledWith({ token_hash: "abc123", type: "signup" });
-    expect(await screen.findByText("Profile Page")).toBeInTheDocument();
+    await user.click(await screen.findByRole("link", { name: "Continue" }));
+    expect(await screen.findByText("Calendar Page")).toBeInTheDocument();
   });
 
-  it("routes an organizer to /host and an admin to /admin after confirming", async () => {
+  it("uses the link that index.html moved into session storage", async () => {
     const user = userEvent.setup();
-    vi.mocked(supabase.auth.verifyOtp).mockResolvedValue({
-      data: { session: {}, user: null },
-      error: null,
-    } as never);
-    vi.mocked(supabase.auth.getSession).mockResolvedValue({
-      data: { session: { user: userWithRole("organizer") } },
-      error: null,
-    } as never);
-    renderPage("/auth/confirm?token_hash=abc123&type=signup", [
-      { path: "/host", text: "Host Page" },
-    ]);
+    verifiedAs(null);
+    window.sessionStorage.setItem(
+      CONFIRM_LINK_STORAGE_KEY,
+      JSON.stringify({ token_hash: "stored-hash", type: "signup", next: null })
+    );
+    renderPage("/auth/confirm");
+
     await user.click(await screen.findByRole("button", { name: "Confirm email" }));
-    expect(await screen.findByText("Host Page")).toBeInTheDocument();
+    expect(supabase.auth.verifyOtp).toHaveBeenCalledWith({
+      token_hash: "stored-hash",
+      type: "signup",
+    });
+    expect(await screen.findByRole("heading", { name: "Email confirmed" })).toBeInTheDocument();
+    expect(window.sessionStorage.getItem(CONFIRM_LINK_STORAGE_KEY)).toBeNull();
   });
 
-  it("honors a safe ?next= destination over the role default", async () => {
+  it("sends one verification request when Confirm email is clicked repeatedly", async () => {
     const user = userEvent.setup();
-    vi.mocked(supabase.auth.verifyOtp).mockResolvedValue({
-      data: { session: {}, user: null },
-      error: null,
-    } as never);
-    vi.mocked(supabase.auth.getSession).mockResolvedValue({
-      data: { session: { user: userWithRole(null) } },
-      error: null,
-    } as never);
-    renderPage("/auth/confirm?token_hash=abc123&type=signup&next=%2Fabout", [
-      { path: "/about", text: "About Page" },
-    ]);
+    const pending = Promise.withResolvers<unknown>();
+    vi.mocked(supabase.auth.verifyOtp).mockReturnValue(pending.promise as never);
+    renderPage("/auth/confirm#token_hash=abc123&type=signup");
+    const button = await screen.findByRole("button", { name: "Confirm email" });
+
+    await user.dblClick(button);
+    await user.click(button);
+    expect(screen.getByRole("button", { name: "Confirming…" })).toBeDisabled();
+    pending.resolve({ data: { session: { user: userWithRole(null) } }, error: null });
+
+    expect(await screen.findByRole("heading", { name: "Email confirmed" })).toBeInTheDocument();
+    expect(supabase.auth.verifyOtp).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["missing token", "/auth/confirm#type=signup"],
+    ["another action type", "/auth/confirm#token_hash=abc123&type=recovery"],
+  ])("rejects a link with %s without a confirm button", async (_case, url) => {
+    renderPage(url);
+    expect(
+      await screen.findByRole("heading", { name: "Invalid confirmation link" })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Confirm email" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Continue to sign in" })).toHaveAttribute(
+      "href",
+      "/signin"
+    );
+    expect(supabase.auth.verifyOtp).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["an organizer", "organizer", "/host", "Host Page"],
+    ["an admin", "admin", "/admin", "Admin Page"],
+    ["a dancer", null, "/profile", "Profile Page"],
+  ])("continues %s to their home after confirming", async (_who, role, path, text) => {
+    const user = userEvent.setup();
+    verifiedAs(role);
+    renderPage("/auth/confirm#token_hash=abc123&type=signup", [{ path, text }]);
     await user.click(await screen.findByRole("button", { name: "Confirm email" }));
-    expect(await screen.findByText("About Page")).toBeInTheDocument();
+    await user.click(await screen.findByRole("link", { name: "Continue" }));
+    expect(await screen.findByText(text)).toBeInTheDocument();
   });
 
-  it("ignores an unsafe external ?next= and falls back to the role default", async () => {
+  it("ignores an unapproved next destination", async () => {
     const user = userEvent.setup();
-    vi.mocked(supabase.auth.verifyOtp).mockResolvedValue({
-      data: { session: {}, user: null },
-      error: null,
-    } as never);
-    vi.mocked(supabase.auth.getSession).mockResolvedValue({
-      data: { session: { user: userWithRole(null) } },
-      error: null,
-    } as never);
-    renderPage("/auth/confirm?token_hash=abc123&type=signup&next=https%3A%2F%2Fevil.com", [
+    verifiedAs(null);
+    renderPage("/auth/confirm#token_hash=abc123&type=signup&next=%2F%5Cevil.example", [
       { path: "/profile", text: "Profile Page" },
     ]);
     await user.click(await screen.findByRole("button", { name: "Confirm email" }));
-    expect(await screen.findByText("Profile Page")).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Continue" })).toHaveAttribute(
+      "href",
+      "/profile"
+    );
   });
 
-  it("prefers a stored auth-return destination over ?next= and the role default", async () => {
+  it("prefers a stored auth-return destination over next and the role default", async () => {
     const user = userEvent.setup();
     setAuthReturnDestination("/founders/accept");
-    vi.mocked(supabase.auth.verifyOtp).mockResolvedValue({
-      data: { session: {}, user: null },
-      error: null,
-    } as never);
-    vi.mocked(supabase.auth.getSession).mockResolvedValue({
-      data: { session: { user: userWithRole(null) } },
-      error: null,
-    } as never);
-    renderPage("/auth/confirm?token_hash=abc123&type=signup&next=%2Fabout", [
-      { path: "/founders/accept", text: "Founder Acceptance Page" },
-    ]);
+    verifiedAs(null);
+    renderPage("/auth/confirm#token_hash=abc123&type=signup&next=%2Fabout");
     await user.click(await screen.findByRole("button", { name: "Confirm email" }));
-    expect(await screen.findByText("Founder Acceptance Page")).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Continue" })).toHaveAttribute(
+      "href",
+      "/founders/accept"
+    );
   });
 
-  it("shows an expired/invalid-link error when verifyOtp fails, with a resend action", async () => {
+  it("sends a confirmed user without a session to sign in", async () => {
+    const user = userEvent.setup();
+    vi.mocked(supabase.auth.verifyOtp).mockResolvedValue({
+      data: { session: null, user: userWithRole(null) },
+      error: null,
+    } as never);
+    renderPage("/auth/confirm#token_hash=abc123&type=signup");
+    await user.click(await screen.findByRole("button", { name: "Confirm email" }));
+    expect(await screen.findByRole("link", { name: "Continue to sign in" })).toHaveAttribute(
+      "href",
+      "/signin"
+    );
+  });
+
+  it("shows recovery options for an expired or already-used link", async () => {
     const user = userEvent.setup();
     setAuthIntent("signup", "person@example.com");
-    vi.mocked(supabase.auth.verifyOtp).mockResolvedValue({
-      data: { session: null, user: null },
-      error: { message: "Token has expired or is invalid", name: "AuthApiError", status: 403 },
-    } as never);
-    renderPage("/auth/confirm?token_hash=abc123&type=signup");
+    renderPage("/auth/confirm#token_hash=abc123&type=signup");
     await user.click(await screen.findByRole("button", { name: "Confirm email" }));
 
     expect(
       await screen.findByRole("heading", { name: "We couldn't confirm your email" })
     ).toBeInTheDocument();
-    expect(screen.getByRole("alert")).toHaveTextContent(/invalid or has already been used/i);
-    expect(screen.getByRole("button", { name: "Resend confirmation email" })).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(/already been used/i);
+    expect(screen.getByLabelText("Email")).toHaveValue("person@example.com");
+    expect(screen.getByRole("link", { name: "Continue to sign in" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Resend confirmation email" }));
+    expect(resendConfirmation).toHaveBeenCalledWith("person@example.com");
+    expect(await screen.findByRole("status")).toHaveTextContent(/a new link is on its way/i);
   });
 
-  it("reusing an already-confirmed link fails on the second click, as expected", async () => {
+  it("lets someone on another device request a new link by typing their email", async () => {
     const user = userEvent.setup();
-    vi.mocked(supabase.auth.verifyOtp)
-      .mockResolvedValueOnce({ data: { session: {}, user: null }, error: null } as never)
-      .mockResolvedValueOnce({
-        data: { session: null, user: null },
-        error: { message: "Token has expired or is invalid", name: "AuthApiError", status: 403 },
-      } as never);
-    vi.mocked(supabase.auth.getSession).mockResolvedValue({
-      data: { session: { user: userWithRole(null) } },
-      error: null,
-    } as never);
-    const { unmount } = renderPage("/auth/confirm?token_hash=abc123&type=signup", [
-      { path: "/profile", text: "Profile Page" },
-    ]);
-    await user.click(await screen.findByRole("button", { name: "Confirm email" }));
-    await screen.findByText("Profile Page");
-    unmount();
+    renderPage("/auth/confirm#type=signup");
+    await user.click(await screen.findByRole("button", { name: "Resend confirmation email" }));
+    expect(screen.getByLabelText("Email")).toHaveFocus();
+    expect(resendConfirmation).not.toHaveBeenCalled();
 
-    renderPage("/auth/confirm?token_hash=abc123&type=signup");
-    await user.click(await screen.findByRole("button", { name: "Confirm email" }));
-    expect(
-      await screen.findByRole("heading", { name: "We couldn't confirm your email" })
-    ).toBeInTheDocument();
-    expect(supabase.auth.verifyOtp).toHaveBeenCalledTimes(2);
+    await user.type(screen.getByLabelText("Email"), "  new@example.com ");
+    await user.click(screen.getByRole("button", { name: "Resend confirmation email" }));
+    expect(resendConfirmation).toHaveBeenCalledWith("new@example.com");
   });
 
-  it("never renders the raw token_hash value anywhere in the confirmation UI copy", async () => {
-    renderPage("/auth/confirm?token_hash=super-secret-token-value&type=signup");
+  it("gives the same answer for a confirmed or unknown address", async () => {
+    const user = userEvent.setup();
+    resendConfirmation.mockResolvedValue({
+      error: Object.assign(new Error("Email already confirmed"), { status: 400 }),
+    });
+    renderPage("/auth/confirm#type=signup");
+    await user.type(await screen.findByLabelText("Email"), "done@example.com");
+    await user.click(screen.getByRole("button", { name: "Resend confirmation email" }));
+    expect(await screen.findByRole("status")).toHaveTextContent(/a new link is on its way/i);
+  });
+
+  it("reports a rate-limited resend so the person can retry later", async () => {
+    const user = userEvent.setup();
+    resendConfirmation.mockResolvedValue({
+      error: Object.assign(new Error("Too many requests"), { status: 429 }),
+    });
+    renderPage("/auth/confirm#type=signup");
+    await user.type(await screen.findByLabelText("Email"), "busy@example.com");
+    await user.click(screen.getByRole("button", { name: "Resend confirmation email" }));
+    expect(await screen.findByText(/try again in a few minutes/i)).toBeInTheDocument();
+  });
+
+  it("never shows the token in the page", async () => {
+    renderPage("/auth/confirm#token_hash=super-secret-token-value&type=signup");
     await screen.findByRole("button", { name: "Confirm email" });
-    expect(screen.queryByText(/super-secret-token-value/)).not.toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent("super-secret-token-value");
   });
 });

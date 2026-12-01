@@ -214,8 +214,9 @@ Deno.test(
     assertStringIncludes(sent[0].html, "<!DOCTYPE html>");
     assertStringIncludes(
       sent[0].html,
-      "https://app.example/auth/confirm?token_hash=hash%2B%2F%3D&amp;type=signup"
+      "https://app.example/auth/confirm#token_hash=hash%2B%2F%3D&amp;type=signup"
     );
+    assertEquals(sent[0].html.includes("?token_hash="), false);
     assertEquals(sent[0].html.includes("/auth/v1/verify"), false);
   }
 );
@@ -241,6 +242,18 @@ Deno.test("omits next from the signup confirm link when redirect_to carries none
     signedRequest({
       token_hash: "hash",
       redirect_to: "https://app.example/auth/callback",
+      email_action_type: "signup",
+    })
+  );
+  assertEquals(sent[0].html.includes("next="), false);
+});
+
+Deno.test("drops an off-site next destination from the signup confirm link", async () => {
+  const { deps, sent } = dependencies();
+  await createSendAuthEmailHandler(deps)(
+    signedRequest({
+      token_hash: "hash",
+      redirect_to: "https://app.example/auth/callback?next=%2F%2Fevil.example",
       email_action_type: "signup",
     })
   );

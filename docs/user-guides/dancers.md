@@ -56,7 +56,7 @@ School pages can show **Weekly classes**, **Private lessons**, and **Prices**. A
 2. To use email, enter your email address. The password field appears after you start entering an email.
 3. Enter your password, then select **Sign In**. The eye control changes password visibility; it does not reset your password.
 4. To create an account, select **Sign up**, enter your email, password, and confirmation, then select **Sign Up**. Passwords must be at least six characters; use a strong, unique password.
-5. If the app asks you to confirm your email, check that inbox and follow the confirmation link. Use the resend option when offered.
+5. If the app asks you to confirm your email, open the confirmation email and select its link, then select **Confirm email** on the page that opens. The link works once and in any browser. If it has expired or was already used, enter your email on that page to get a new link, or select **Continue to sign in** if you already confirmed.
 6. If **Set up your profile** appears, complete the required display name, available username, and city. Usernames use 3–24 letters, numbers, or underscores. Add the optional photo and bio if you want, then finish setup.
 
 Google or Facebook sign-in may also appear when enabled. Select the provider and finish its sign-in process. If it refuses access or is unavailable, use your email sign-in or [contact Salsa Segura](https://www.salsasegura.com/contact).

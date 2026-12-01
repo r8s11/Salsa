@@ -54,6 +54,15 @@ describe("isSafeInternalPath", () => {
     ["", false],
     ["relative/path", false],
     ["\\\\evil.com", false],
+    ["/\\evil.com", false],
+    ["/calendar?event=abc", true],
+    ["/founders/accept", true],
+    ["/", true],
+    ["/auth/confirm", false],
+    ["/signin", false],
+    ["/not-a-route", false],
+    ["/constructor", false],
+    ["/profile\nLocation: evil", false],
   ];
 
   it.each(cases)("isSafeInternalPath(%p) === %p", (value, expected) => {

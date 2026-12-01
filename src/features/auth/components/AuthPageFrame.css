@@ -1,0 +1,34 @@
+.auth-frame {
+  display: grid;
+  width: min(100%, 30rem);
+  align-self: center;
+  justify-self: center;
+  padding-block: var(--space-xl);
+}
+
+.auth-frame .auth-card {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.auth-frame .auth-card h1 {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.auth-frame .auth-card > p:not([class]) {
+  margin: 0;
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+
+.auth-frame .auth-form {
+  display: grid;
+  gap: var(--space-sm);
+}

@@ -24,15 +24,65 @@ export function resolveCallbackDestination(role: UserRole | null, next: unknown)
   return resolveAuthorizedDestination(role);
 }
 
+// First path segments that may receive a post-authentication redirect. Auth
+// routes (/auth/*, /signin) and unknown sections fall back to the role default.
+const APPROVED_SECTIONS: Record<string, true> = {
+  about: true,
+  account: true,
+  admin: true,
+  calendar: true,
+  cities: true,
+  "community-voice": true,
+  contact: true,
+  "data-deletion": true,
+  discover: true,
+  dj: true,
+  djs: true,
+  e: true,
+  events: true,
+  founders: true,
+  help: true,
+  host: true,
+  i: true,
+  instructors: true,
+  itineraries: true,
+  lessons: true,
+  o: true,
+  onboarding: true,
+  organizers: true,
+  privacy: true,
+  profile: true,
+  s: true,
+  schools: true,
+  series: true,
+  shop: true,
+  styles: true,
+  submit: true,
+  u: true,
+  v: true,
+  venues: true,
+};
+
+const APP_ORIGIN = "https://app.invalid";
+
 export function isSafeInternalPath(value: unknown): value is string {
-  if (typeof value !== "string" || value.length === 0) {
+  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) {
     return false;
   }
-  if (!value.startsWith("/") || value.startsWith("//") || value.startsWith("\\\\")) {
+  // Browsers treat a backslash as a slash ("/\evil.com" leaves the site), and
+  // URL parsing silently drops tabs and newlines, so reject both outright.
+  if (/[\\\s]/.test(value) || value.includes("://")) {
     return false;
   }
-  if (value.includes("://")) {
+  let url: URL;
+  try {
+    url = new URL(value, APP_ORIGIN);
+  } catch {
     return false;
   }
-  return true;
+  if (url.origin !== APP_ORIGIN) {
+    return false;
+  }
+  const section = url.pathname.split("/")[1];
+  return section === "" || Object.prototype.hasOwnProperty.call(APPROVED_SECTIONS, section);
 }

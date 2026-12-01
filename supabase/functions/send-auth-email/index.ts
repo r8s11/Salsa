@@ -119,17 +119,19 @@ function verifyLink(
 // GET endpoint — enterprise link scanners (e.g. Microsoft Safe Links) prefetch
 // it and silently consume the token before the recipient clicks. Instead the
 // CTA lands on our own /auth/confirm page, which requires an explicit click
-// before calling verifyOtp(). See src/components/Auth/ConfirmSignupPage.tsx.
+// before calling verifyOtp(). See src/features/auth/pages/ConfirmSignupPage.tsx.
+// The token travels in the fragment, so it never reaches a server log, proxy,
+// or Referer header.
 function confirmSignupLink(siteUrl: string, tokenHash: string, redirectTo: string): string {
   const url = new URL("/auth/confirm", siteUrl);
-  url.searchParams.set("token_hash", tokenHash);
-  url.searchParams.set("type", "signup");
+  const params = new URLSearchParams({ token_hash: tokenHash, type: "signup" });
   try {
     const next = new URL(redirectTo).searchParams.get("next");
-    if (next) url.searchParams.set("next", next);
+    if (next?.startsWith("/") && !next.startsWith("//")) params.set("next", next);
   } catch {
     // redirect_to isn't a URL — nothing to forward.
   }
+  url.hash = params.toString();
   return url.toString();
 }
 

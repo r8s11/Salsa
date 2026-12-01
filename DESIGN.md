@@ -342,6 +342,8 @@ The [full design reference](.impeccable/design-full.md) preserves detailed rules
 - **Event types:** reuse the color families in [`calendarsConfig.ts`](src/features/events/model/calendarsConfig.ts). Keep a visible text label alongside color.
 - **Listings Desk:** use [`admin.css`](src/styles/admin.css) for operator surfaces and state colors. Reserve state colors for their named states.
 - **The Sleeve:** use the [poster palette](src/features/events/components/event-modal/ShareableEventPoster.css) for export artwork only. Keep its dark, cream, rose, and mustard fields out of app controls.
+- **Confirmation and focus:** `--success` (confirmation text) and `--gold-glow` (field focus ring) in `src/styles/global.css`.
+- **Form feedback:** use `--field-glass` for input fill, `--error-notice-fill` and `--error-notice-border` for error notices, and `--skeleton-highlight` and `--skeleton-base` for loading placeholders.
 - **Vinyl label gradient:** `--gradient-vinyl-label` in `src/styles/global.css`; shared by the About disc and home hero record.
 
 ## Typography
@@ -357,6 +359,7 @@ Public discovery keeps city context visible. On narrow screens and coarse pointe
 ## Elevation & Depth
 
 Ritmo Vivo may use tonal layers and restrained glass. The Desk uses rules and flat surfaces, not stacked cards. The Sleeve prints flat without shadows.
+Use the onboarding card's border as its only elevation cue. `--shadow-primary-rest` is for the primary action, not the card.
 
 ## Shapes
 

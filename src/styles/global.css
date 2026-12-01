@@ -17,6 +17,9 @@
   --surface-action: #281b31;
   --card: rgba(255, 255, 255, 0.08);
   --card-hover: rgba(255, 255, 255, 0.12);
+  --field-glass: rgba(255, 255, 255, 0.04);
+  --skeleton-highlight: rgba(255, 255, 255, 0.06);
+  --skeleton-base: rgba(255, 255, 255, 0.02);
 
   /* Borders (glass) */
   --border: rgba(255, 255, 255, 0.1);
@@ -33,6 +36,8 @@
   --red-error: #ff8080;
   --red-error-strong: #ffb3b3;
   --red-line: rgba(196, 18, 48, 0.35);
+  --error-notice-fill: rgba(239, 68, 68, 0.08);
+  --error-notice-border: rgba(239, 68, 68, 0.2);
   /* DESIGN.md primary: subtle top-down gloss. Stops hold white text at
      AA (4.70:1 at the lightest stop #e11d48, 5.92:1 at #be0037) — the old
      gloss top (#ff3d63) failed at 3.44:1 under the button label. */
@@ -50,6 +55,8 @@
   --gold: #e9c349;
   --gold-light: #ffe088;
   --gold-dim: rgba(233, 195, 73, 0.15);
+  --gold-glow: rgba(233, 195, 73, 0.25); /* focus ring on gold-bordered fields */
+  --success: #34d399; /* confirmation text on dark grounds; AA on --surface */
   --on-gold: #3c2f00; /* AA-safe (7.74:1) foreground for var(--gold) background */
 
   /* Accent — Warm Orange (tertiary) */
@@ -92,6 +99,7 @@
   /* Glass & glow */
   --glass-blur: 12px;
   --glow-primary: 0 0 24px rgba(225, 29, 72, 0.3);
+  --shadow-primary-rest: 0 2px 8px rgba(168, 38, 57, 0.35);
 
   /* Spacing (4px base scale) */
   --space-xs: 4px;

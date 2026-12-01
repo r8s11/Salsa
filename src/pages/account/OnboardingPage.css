@@ -47,7 +47,6 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: var(--space-lg);
-  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.25);
 }
 
 /* ── Avatar ── */
@@ -150,7 +149,7 @@
 }
 
 .onboarding-page__username-status--available {
-  color: #34d399;
+  color: var(--success);
 }
 
 .onboarding-page__username-status--taken {
@@ -188,7 +187,7 @@
   font-family: var(--font-body);
   font-size: 1rem;
   color: var(--text);
-  background: var(--surface-container-low, rgba(255, 255, 255, 0.04));
+  background: var(--field-glass);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   outline: none;
@@ -200,7 +199,7 @@
 
 .onboarding-page__input:focus-visible {
   border-color: var(--gold);
-  box-shadow: 0 0 0 2px rgba(233, 195, 73, 0.25);
+  box-shadow: 0 0 0 2px var(--gold-glow);
 }
 
 .onboarding-page__input[aria-invalid="true"] {
@@ -213,7 +212,7 @@
   font-family: var(--font-body);
   font-size: 1rem;
   color: var(--text);
-  background: var(--surface-container-low, rgba(255, 255, 255, 0.04));
+  background: var(--field-glass);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   outline: none;
@@ -227,7 +226,7 @@
 
 .onboarding-page__textarea:focus-visible {
   border-color: var(--gold);
-  box-shadow: 0 0 0 2px rgba(233, 195, 73, 0.25);
+  box-shadow: 0 0 0 2px var(--gold-glow);
 }
 
 .onboarding-page__hint {
@@ -249,8 +248,8 @@
 .onboarding-page__notice {
   font-size: 0.875rem;
   color: var(--red-bright);
-  background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  background: var(--error-notice-fill);
+  border: 1px solid var(--error-notice-border);
   border-radius: var(--radius-md);
   padding: var(--space-sm) var(--space-md);
   margin-bottom: var(--space-md);
@@ -301,7 +300,7 @@
   flex: 1;
   color: var(--bg);
   background: linear-gradient(135deg, var(--red-bright), var(--red));
-  box-shadow: 0 2px 8px rgba(168, 38, 57, 0.35);
+  box-shadow: var(--shadow-primary-rest);
 }
 
 .onboarding-page__btn--primary:hover:not(:disabled) {
@@ -344,9 +343,9 @@
   border-radius: var(--radius-md);
   background: linear-gradient(
     90deg,
-    var(--surface-container-high, rgba(255, 255, 255, 0.06)) 25%,
-    var(--surface-container-lowest, rgba(255, 255, 255, 0.02)) 50%,
-    var(--surface-container-high, rgba(255, 255, 255, 0.06)) 75%
+    var(--skeleton-highlight) 25%,
+    var(--skeleton-base) 50%,
+    var(--skeleton-highlight) 75%
   );
   background-size: 200% 100%;
   animation: onboarding-skeleton-pulse 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;

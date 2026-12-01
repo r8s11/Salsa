@@ -19,6 +19,8 @@ export function DjBookingForm({ slug, name }: { slug: string; name: string }) {
   const [fields, setFields] = useState(EMPTY);
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [sentHeight, setSentHeight] = useState<number>();
+  const panel = useRef<HTMLElement>(null);
   const openedAt = useRef(0);
   const status = useRef<HTMLParagraphElement>(null);
   useEffect(() => { openedAt.current = Date.now(); }, []);
@@ -39,6 +41,7 @@ export function DjBookingForm({ slug, name }: { slug: string; name: string }) {
     setError(null);
     try {
       await submitDjBookingInquiry({ ...fields, event_type: fields.event_type, dj_slug: slug, elapsed_ms: Date.now() - openedAt.current });
+      setSentHeight(panel.current?.getBoundingClientRect().height);
       setState("sent");
       setFields(EMPTY);
     } catch (failure) {
@@ -48,7 +51,7 @@ export function DjBookingForm({ slug, name }: { slug: string; name: string }) {
   }
 
   return (
-    <section className="dj-retro__panel dj-book" aria-labelledby={`${id}-title`} id="dj-book">
+    <section ref={panel} className="dj-retro__panel dj-book" aria-labelledby={`${id}-title`} id="dj-book" style={sentHeight ? { minHeight: sentHeight, boxSizing: "border-box" } : undefined}>
       <h2 id={`${id}-title`}>Book {name}</h2>
       {state === "sent" ? (
         <p ref={status} className="dj-book__sent" role="status" tabIndex={-1}>

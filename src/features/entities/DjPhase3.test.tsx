@@ -152,6 +152,8 @@ describe("Book This DJ", () => {
     renderRoute(<PublicEntityPage kind="dj" />, "/dj/dj-luz", "/dj/:slug");
     expect(await screen.findByRole("link", { name: "Book This DJ" })).toHaveAttribute("href", "#dj-book");
     const form = screen.getByRole("form", { name: "Book DJ Luz" });
+    const panel = form.closest("section")!;
+    vi.spyOn(panel, "getBoundingClientRect").mockReturnValue({ height: 900 } as DOMRect);
     // The trap field exists for scripts but is hidden from people and assistive technology.
     expect(form.querySelector('input[name="website"]')?.closest("[aria-hidden='true']")).not.toBeNull();
     fireEvent.change(within(form).getByLabelText("Your name"), { target: { value: "Ana Ruiz" } });
@@ -163,6 +165,8 @@ describe("Book This DJ", () => {
     vi.setSystemTime(new Date("2026-12-01T17:00:30Z"));
     fireEvent.submit(form);
     expect(await screen.findByText(/Inquiry sent\. DJ Luz gets it by email/)).toBeInTheDocument();
+    expect(panel).toHaveStyle({ minHeight: "900px" });
+    expect(screen.getByText(/Inquiry sent\. DJ Luz gets it by email/)).toHaveFocus();
     const body = invoke.mock.calls[0][1].body;
     expect(invoke.mock.calls[0][0]).toBe("dj-booking-inquiry");
     expect(body).toMatchObject({ dj_slug: "dj-luz", name: "Ana Ruiz", email: "ana@example.test", event_type: "social", website: "" });

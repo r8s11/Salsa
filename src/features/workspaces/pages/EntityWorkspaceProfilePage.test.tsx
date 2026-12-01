@@ -180,6 +180,16 @@ describe("EntityWorkspaceProfilePage", () => {
     renderWorkspacePage(<EntityWorkspaceProfilePage kind="dj" />, "/host/djs/dj-1/profile", "/host/djs/:id/profile");
   }
 
+  it("groups DJ fields and moves focus from jump links to each section", async () => {
+    serveDj({});
+    await screen.findByRole("textbox", { name: "Stage display name" });
+    for (const name of ["Identity", "Photos", "Music", "Links", "Appearance"]) {
+      const section = screen.getByRole("group", { name });
+      fireEvent.click(screen.getByRole("link", { name }));
+      expect(section).toHaveFocus();
+    }
+  });
+
   it("starts the turntable from the old featured link and saves canonical lists, never embed code", async () => {
     serveDj({ music_url: "https://soundcloud.com/dj-luna/friday" });
     const music = await screen.findByRole("textbox", { name: "On My Turntable" });

@@ -1,4 +1,9 @@
 .ws-dj-fields { display:grid; gap:1rem; min-width:0; padding:0; margin:0; border:none; }
+.ws-dj-section { min-width:0; padding:0; margin:0; border:0; scroll-margin-top:5rem; }
+.ws-dj-section legend { font-weight:700; margin-bottom:0.75rem; color:var(--admin-text-primary); }
+.ws-dj-jumps { display:flex; flex-wrap:wrap; gap:0.5rem; }
+.ws-dj-jumps a { display:inline-flex; align-items:center; min-height:44px; padding:0 0.75rem; color:var(--admin-brand-text); }
+@media (min-width: 761px) { .ws-dj-jumps { display:none; } }
 .ws-dj-editor { container-type:inline-size; }
 .ws-dj-editor :is(input,select,textarea) { max-width:100%; min-width:0; }
 .ws-dj-editor input[type=file] { display:block; font:inherit; }

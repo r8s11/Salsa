@@ -37,6 +37,14 @@ type FieldSpec = {
 };
 
 const SOCIAL_PREFIX = "social_links.";
+const DJ_SECTIONS = [
+  { label: "Identity", keys: ["display_name", "tagline", "personal_status", "description", "specialties", "influences", "interests"] },
+  { label: "Photos", keys: ["image_url", "cover_image_url"] },
+  { label: "Music", keys: ["music_links"] },
+  { label: "Links", keys: ["booking_email", "website", "instagram", ...SOCIAL_NETWORKS.map(({ key }) => `${SOCIAL_PREFIX}${key}`)] },
+  { label: "Appearance", keys: ["theme", "accent", "pattern", "panel_header"] },
+];
+
 
 const WEBSITE: FieldSpec = { key: "website", label: "Website", kind: "url", hint: "Start with https://" };
 const INSTAGRAM: FieldSpec = { key: "instagram", label: "Instagram", hint: "A handle like @salsalab, or the profile link." };
@@ -286,8 +294,15 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
       ) : (
         <fieldset disabled={busy} className="ws-dj-fields">
         <form id="workspace-profile" className="ws-form" aria-label="Public profile" noValidate onSubmit={submit}>
-          <div className="ws-form__grid">
-            {fields.map(({ key, label, kind: type, hint, maxLength, options }) => (
+          {kind === "dj" && <nav className="ws-dj-jumps" aria-label="Profile sections">
+            {DJ_SECTIONS.map(({ label }) => <a key={label} href={`#dj-section-${label.toLowerCase()}`} onClick={() => document.getElementById(`dj-section-${label.toLowerCase()}`)?.focus()}>{label}</a>)}
+          </nav>}
+          {(kind === "dj" ? DJ_SECTIONS : [{ label: "", keys: fields.map((field) => field.key) }]).map(({ label, keys }) => {
+            const Group = kind === "dj" ? "fieldset" : "div";
+            return <Group key={label} className={kind === "dj" ? "ws-dj-section" : undefined} id={label ? `dj-section-${label.toLowerCase()}` : undefined} tabIndex={label ? -1 : undefined}>
+              {label && <legend>{label}</legend>}
+              <div className="ws-form__grid">
+            {fields.filter(({ key }) => keys.includes(key)).map(({ key, label, kind: type, hint, maxLength, options }) => (
               <WorkspaceField
                 key={key}
                 label={label}
@@ -325,7 +340,9 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
                 }
               </WorkspaceField>
             ))}
-          </div>
+              </div>
+            </Group>;
+          })}
         </form>
         {workspace.kind === "dj" && <>
           <DjTopSevenEditor dj={workspace.entity} picks={picks ?? workspace.entity.top_friends} onChange={value=>{setPicks(value);setOutcome("idle");}} />

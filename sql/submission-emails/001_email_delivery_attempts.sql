@@ -286,7 +286,7 @@ comment on function public.complete_submission_email_attempt(uuid, text, text, t
 -- but NOT function EXECUTE ACLs, so revoking the default PUBLIC grant would
 -- lock the Edge Function out too — the explicit grant below is required.
 -- Same pattern as public.account_deletion_blocker() in
--- 20260830000000_account_deletion_storage_check.sql.
+-- 20260829235959_account_deletion_storage_check.sql.
 
 revoke all on function public.claim_submission_email_attempt(uuid, text, text, interval)
   from public, anon, authenticated;

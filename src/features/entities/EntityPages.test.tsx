@@ -332,6 +332,25 @@ describe("DJ profile", () => {
 });
 
 describe("EntityDirectoryPage", () => {
+  it.each([
+    ["/venues", "boston"],
+    ["/venues?city=miami", "miami"],
+    ["/venues?city=", ""],
+  ])("applies the metro default or URL override at %s", async (path, expectedCity) => {
+    scene.city = "boston";
+    rpc.mockResolvedValue({ data: [], error: null });
+    renderRoute(<EntityDirectoryPage kind="venue" />, path, "*");
+
+    const metro = screen.getByRole("combobox", { name: "Metropolitan area" });
+    expect(metro).toHaveValue(expectedCity);
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith("public_entity_directory", expect.objectContaining({ p_city: expectedCity || null })));
+
+    fireEvent.change(metro, { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    expect(screen.getByRole("combobox", { name: "Metropolitan area" })).toHaveValue("");
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith("public_entity_directory", expect.objectContaining({ p_city: null })));
+  });
+
   it("opens the main directory on a lineup of rows linking to each directory", async () => {
     rpc.mockImplementation((_name: string, args: { p_kind: string | null }) => {
       if (args.p_kind === "venue") return Promise.resolve({ data: [{ ...detail.entity, kind: "venue", id: "venue-1", name: "Club Café", slug: "club-cafe" }], error: null });

@@ -66,7 +66,7 @@ export default function EntityDirectoryPage({ kind }: { kind?: PublicEntityKind 
           </>
         )}
       </header>
-      <EntityDirectorySearch key={searchKey} kind={kind} initial={directory.search} onSearch={directory.submitSearch} onKindChange={kind ? undefined : setFocusKind} />
+      <EntityDirectorySearch key={`${searchKey}:${directory.defaultCity}`} kind={kind} initial={directory.search} onSearch={directory.submitSearch} onKindChange={kind ? undefined : setFocusKind} />
       {directory.active ? (
         <>
           {!kind && (

@@ -20,6 +20,9 @@
 }
 
 .entity-claim-control__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   color: var(--gold);
   text-decoration: underline;
   text-underline-offset: 3px;

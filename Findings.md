@@ -31,3 +31,7 @@ The impeccable polish run and the critique + audit run on `src/features/entities
 ## 2026-12-01 — Session 9 larger record picker on touch
 
 - **The On My Turntable picker cannot be rendered from prod data.** `DjMusicPlayer` only draws `.dj-retro__records` when `tracks.length > 1`, and no prod DJ has two recognized music links (only `djsegura`, a single Spotify playlist); the LAN dev DB that had multi-record DJs is down. The 44px touch target is therefore verified by coarse-pointer emulation (Chromium + iPhone 13: `matchMedia('(pointer: coarse)')` true, CSSOM rule = 44px) rather than a rendered box. When the LAN database returns, re-measure a multi-record DJ page at a touch viewport to close the loop.
+
+## 2026-12-01 — Session 10 taller claim footer links
+
+- **Claim/help links use a 24px target, not the 44px house pattern.** The brief asked for "at least 24px" on secondary inline text links (the WCAG 2.5.8 minimum); `--` 44px remains for primary controls. Both `.entity-claim-control__link` and `.context-help a` now use `inline-flex` + `min-height: 24px` with font-size/line-height untouched, so text layout is unchanged. If a future audit wants these at 44px, that is a visible change to the footer/help rhythm and needs its own session.

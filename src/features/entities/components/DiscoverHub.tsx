@@ -295,7 +295,7 @@ export function DiscoverHub({ focus }: { focus?: PublicEntityKind }) {
             )}
           </Chapter>}
 
-          {show("instructor") && <Chapter kind="instructor" eyebrow="Meet" title="Artists" note="The teachers and performers behind the classes." layout="artists" limit={10} shelf={shelves.instructor} {...shared}>
+          {show("instructor") && <Chapter kind="instructor" eyebrow="Meet" title="Instructors" note="The teachers and performers behind the classes." layout="artists" limit={10} shelf={shelves.instructor} {...shared}>
             {(entities) => (
               <ul className="discover-artists">
                 {entities.map((entity, index) => <li key={entity.id} style={stagger(index)}><ArtistCard entity={entity} /></li>)}

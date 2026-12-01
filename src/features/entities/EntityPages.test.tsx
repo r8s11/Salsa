@@ -402,7 +402,7 @@ describe("EntityDirectoryPage", () => {
     expect(await screen.findByRole("link", { name: /Club Café/ })).toHaveAttribute("href", "/v/club-cafe");
     expect(screen.getByRole("link", { name: /all venues/i })).toHaveAttribute("href", "/venues");
     expect(await screen.findByText(/couldn’t load schools/i)).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Artists" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Instructors" })).not.toBeInTheDocument();
     expect(rpc).not.toHaveBeenCalledWith("public_entity_directory", expect.objectContaining({ p_kind: null }));
   });
 
@@ -469,6 +469,17 @@ describe("EntityDirectoryPage", () => {
     expect(within(cities).getByRole("option", { name: "Boston" })).toBeInTheDocument();
     // Miami had no venues, so the stale choice falls back to every city.
     expect(cities).toHaveValue("");
+  });
+
+  it("shows five type choices up front and keeps the rest behind More types", async () => {
+    renderRoute(<EntityDirectoryPage />, "/discover", "*");
+    const types = screen.getByRole("group", { name: "Type" });
+    const more = types.querySelector("details")!;
+    const upFront = within(types).getAllByRole("radio").filter((radio) => !more.contains(radio));
+    expect(upFront.map((radio) => radio.closest("label")!.textContent)).toEqual(["All kinds", "Event", "School", "Venue", "Instructor"]);
+    expect(more).not.toHaveAttribute("open");
+    fireEvent.click(within(more).getByRole("radio", { name: "DJ" }));
+    expect(more).toHaveAttribute("open");
   });
 
   it("advances through directory results with the next-page control", async () => {

@@ -60,7 +60,7 @@ export default function EntityDirectoryPage({ kind }: { kind?: PublicEntityKind 
           <>
             <h1 id="entity-directory-title">Who makes the night<span className="entity-directory__dot" aria-hidden="true">.</span></h1>
             <p>
-              Schools to learn at, rooms to dance in, and the artists who teach and perform in your city.
+              Schools to learn at, rooms to dance in, and the instructors who teach and perform in your city.
               Looking for tonight? <Link to="/calendar">Open the calendar</Link>.
             </p>
           </>

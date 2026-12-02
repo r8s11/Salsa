@@ -90,6 +90,31 @@ export type DjFollowersPage = {
   items: DjFollower[];
 };
 
+/** One guestbook comment as the public page sees it. Private authors read "A member" with a null slug. */
+export type DjGuestbookComment = {
+  id: string;
+  mine: boolean;
+  body: string;
+  created_at: string;
+  edited_at: string | null;
+  author: { kind: "member"; name: string; slug: string | null; image_url: string | null };
+};
+
+export type DjGuestbookPage = {
+  requires_approval: boolean;
+  total: number;
+  items: DjGuestbookComment[];
+};
+
+/** dj_guestbook_post's answer: a blocked member gets received with stored false. */
+export type DjGuestbookPostResult = {
+  status: "received" | "rate_limited";
+  stored?: boolean;
+  comment_id?: string;
+  comment_status?: "pending" | "visible";
+  retry_after?: number;
+};
+
 export type DjProfileExtras = DjPresentation & {
   tagline: string | null;
   cover_image_url: string | null;

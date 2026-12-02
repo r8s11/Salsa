@@ -52,6 +52,7 @@ function renderRoute(element: ReactElement, path: string, pattern: string) {
 
 function mockDj(profile: Record<string, unknown>, entity: Record<string, unknown> = dj) {
   rpc.mockImplementation((name: string, args: { p_scope?: string; p_offset?: number }) => {
+    if (name === "public_dj_guestbook") return Promise.resolve({ data: null, error: null });
     if (name === "public_dj_performances") {
       return Promise.resolve({ data: args.p_scope === "upcoming" ? { scope: "upcoming", total: 2, limit: 8, offset: 0, items: [weekly, laNight] } : pastPage(args.p_offset ?? 0), error: null });
     }

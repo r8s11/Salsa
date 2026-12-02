@@ -81,6 +81,24 @@ export function updateDjBookingInquiry(inquiryId: string, status: BookingInquiry
   return call<void>("dj_booking_inquiry_update", { p_id: inquiryId, p_status: status, p_delete: remove });
 }
 
+export type DjGuestbookQueue = {
+  enabled: boolean;
+  requires_approval: boolean;
+  items: { id: string; body: string; status: "pending" | "visible" | "hidden"; author_name: string | null; author_username: string | null }[];
+};
+
+export function fetchDjGuestbookQueue(djId: string): Promise<DjGuestbookQueue> {
+  return call("dj_guestbook_queue", { p_dj_id: djId });
+}
+
+export function saveDjGuestbookSettings(djId: string, enabled: boolean, requiresApproval: boolean): Promise<void> {
+  return call("dj_guestbook_settings_save", { p_dj_id: djId, p_enabled: enabled, p_requires_approval: requiresApproval });
+}
+
+export function moderateDjGuestbook(commentId: string, action: "approve" | "hide" | "delete"): Promise<void> {
+  return call("dj_guestbook_moderate", { p_comment_id: commentId, p_action: action });
+}
+
 type OfferingInput = { class: SchoolClassInput; private: PrivateOfferInput; plan: PricePlanInput };
 
 /** Creates when `offeringId` is null; returns the saved offering's id. */

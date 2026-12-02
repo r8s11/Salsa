@@ -28,6 +28,7 @@ import { socialLinkList, type SocialLinks } from "../socialLinks";
 import { EntityEditButton } from "./EntityEditButton";
 import { EntityClaimControl } from "../../workspaces/components/public/EntityClaimControl";
 import { DjBookingForm } from "./DjBookingForm";
+import { DjGuestbook } from "./DjGuestbook";
 import { DjMusicPlayer } from "./DjMusicPlayer";
 import { DjPerformances } from "./DjPerformances";
 import { DjResidencies } from "./DjResidencies";
@@ -469,6 +470,7 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
               </ol>
             </section>
           )}
+          {!preview && <DjGuestbook djId={listing.id} slug={listing.slug} name={entity.name} />}
 
           <ProfileMediaStrip items={profileMedia(detail)} label={`Photos from ${entity.name}'s nights`} />
 

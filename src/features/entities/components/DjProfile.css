@@ -536,6 +536,21 @@
 
 /* ---- Book This DJ ---- */
 
+.dj-guestbook__form, .dj-guestbook__list { display: grid; gap: var(--space-sm); }
+.dj-guestbook__list { list-style: none; margin: 0; padding: 0; }
+.dj-guestbook__label { font-weight: 700; color: var(--text); }
+.dj-guestbook__input { width: 100%; min-height: 7.5rem; padding: var(--space-sm); border: 1px solid var(--border-lg); border-radius: var(--radius); background: var(--bg); color: var(--text); font: inherit; resize: vertical; }
+.dj-guestbook__input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.dj-guestbook__form-row, .dj-guestbook__meta, .dj-guestbook__own-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-sm); }
+.dj-guestbook__meta, .dj-guestbook__body, .dj-guestbook__own-actions, .dj-guestbook__signin, .dj-guestbook__notice, .dj-guestbook__error { margin: 0; }
+.dj-guestbook__comment { display: grid; gap: var(--space-sm); border-top: 1px solid var(--border-md); padding-top: var(--space-sm); }
+.dj-guestbook__body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.dj-guestbook__avatar { width: 2rem; height: 2rem; border-radius: var(--radius); object-fit: cover; }
+.dj-guestbook__avatar--glyph { display: grid; place-items: center; background: var(--surface-high); }
+.dj-guestbook__author { color: var(--gold); }
+.dj-guestbook__hint, .dj-guestbook__meta time { color: var(--text-dim); }
+.dj-guestbook__error { color: var(--red-error-strong); }
+
 .dj-book { container-type: inline-size; }
 .dj-book__form { display: grid; gap: 0.875rem; }
 .dj-book__intro,

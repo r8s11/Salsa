@@ -3,6 +3,8 @@ import {
   entityHref,
   type DjFollowersPage,
   type DjFollowState,
+  type DjGuestbookPage,
+  type DjGuestbookPostResult,
   type DjDirectoryPage,
   type DjPerformancePage,
   type EntityDetail,
@@ -143,5 +145,22 @@ export async function setDjFollow(djId: string, follow: boolean): Promise<void> 
 /** The member-side "Block" is a mute: it hides this DJ's notifications and guestbook from them. */
 export async function setDjMute(djId: string, muted: boolean): Promise<void> {
   const { error } = await supabase.rpc(muted ? "member_mute_dj" : "member_unmute_dj", { p_dj_id: djId });
+  if (error) throw new Error(error.message);
+}
+
+export async function fetchDjGuestbook(slug: string, limit: number, offset: number): Promise<DjGuestbookPage | null> {
+  const { data, error } = await supabase.rpc("public_dj_guestbook", { p_slug: slug, p_limit: limit, p_offset: offset });
+  if (error) throw new Error(error.message);
+  return data as DjGuestbookPage | null;
+}
+
+export async function postDjGuestbookComment(djId: string, body: string): Promise<DjGuestbookPostResult> {
+  const { data, error } = await supabase.rpc("dj_guestbook_post", { p_dj_id: djId, p_body: body });
+  if (error) throw new Error(error.message);
+  return data as DjGuestbookPostResult;
+}
+
+export async function deleteOwnDjGuestbookComment(commentId: string): Promise<void> {
+  const { error } = await supabase.rpc("dj_guestbook_delete_own", { p_comment_id: commentId });
   if (error) throw new Error(error.message);
 }

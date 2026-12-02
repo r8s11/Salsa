@@ -236,6 +236,7 @@ const WORKSPACE_SECTION_ICON: Record<WorkspaceSectionLink["key"], NavItem["icon"
   events: CalendarDays,
   residencies: MapPin,
   bookings: Inbox,
+  guestbook: MessageSquarePlus,
 };
 
 /** One section per listing the caller manages; items follow the member's role. */

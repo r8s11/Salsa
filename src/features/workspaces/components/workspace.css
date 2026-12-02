@@ -684,6 +684,8 @@
     min-height: 44px;
   }
 }
+.ws-guestbook .ws-row__actions button { min-height: 44px; }
+
 
 @media (prefers-reduced-motion: reduce) {
   .ws * {

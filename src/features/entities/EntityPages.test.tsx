@@ -362,7 +362,9 @@ describe("DJ profile", () => {
   it("still renders before the profile extras exist, keeping the old featured link", async () => {
     rpc.mockImplementation((name: string, args: { p_scope?: string }) => Promise.resolve(name === "public_dj_performances"
       ? { data: { scope: args.p_scope, total: 0, limit: 8, offset: 0, items: [] }, error: null }
-      : { data: { ...detail, entity: dj, upcoming: [], related: [] }, error: null }));
+      : name === "public_dj_guestbook"
+        ? { data: null, error: null }
+        : { data: { ...detail, entity: dj, upcoming: [], related: [] }, error: null }));
     renderRoute(<PublicEntityPage kind="dj" />, "/dj/dj-luz", "/dj/:slug");
 
     expect(await screen.findByRole("heading", { level: 1, name: "DJ Luz" })).toBeInTheDocument();

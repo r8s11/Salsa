@@ -184,17 +184,18 @@ describe("claim control on public pages", () => {
     expect(await screen.findByText("Your claim is waiting for review.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "See all your claims" })).toHaveAttribute("href", "/account/claims");
     expect(screen.queryByRole("button", { name: /claim this/i })).not.toBeInTheDocument();
-    expect(screen.getByText("A pending claim does not grant editing access.")).toBeInTheDocument();
+    expect(screen.getByText(/does not grant editing access.*check listing claims/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "What happens after a claim" })).toHaveAttribute("href", "/help/listing-access#after-review");
   });
 
-  it("shows a rejection note and allows a new claim", async () => {
+  it("allows a new claim without displaying a rejected claim's note", async () => {
     auth.user = { id: "user-1" };
     mockRpc({ claims: [{ id: "claim-1", kind: "school", entity_id: "school-1", name: "Ritmo Vivo", slug: "ritmo-vivo", relationship: "owner", status: "rejected", review_note: "Could not verify ownership", created_at: "2026-10-01T00:00:00Z", reviewed_at: "2026-10-02T00:00:00Z", listing_status: "active", workspace_role: null }] });
 
     renderPage();
 
-    expect(await screen.findByText(/could not verify ownership/i)).toBeInTheDocument();
+    expect(await screen.findByText(/update your explanation/i)).toBeInTheDocument();
+    expect(screen.queryByText(/could not verify ownership/i)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "See all your claims" })).toHaveAttribute("href", "/account/claims");
     expect(screen.getByRole("button", { name: "Claim this school" })).toBeInTheDocument();
   });

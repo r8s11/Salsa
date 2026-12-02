@@ -19,18 +19,19 @@ beforeEach(() => {
 function show(client = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
  return render(<QueryClientProvider client={client}><MemoryRouter><MyClaimsPage /></MemoryRouter></QueryClientProvider>);
 }
-it("groups returned claims and renders literal long decision notes", async () => {
+it("groups returned claims without displaying reviewer notes", async () => {
  const note = "<b>x</b>" + "z".repeat(1992);
  claims = [claim(), claim({ id: "c2", entity_id: "s2", name: "Casa", slug: "casa", status: "rejected", review_note: note }), claim({ id: "c3", name: "Withdrawn school", status: "withdrawn", review_note: "Never display" })];
  show();
  expect(screen.getByRole("status")).toBeInTheDocument();
  expect(await screen.findByRole("heading", { name: "Decided" })).toBeInTheDocument();
  expect(screen.getByRole("heading", { name: "Waiting for review" })).toBeInTheDocument();
- expect(screen.getByText(note)).toBeInTheDocument();
+ expect(screen.queryByText(note)).not.toBeInTheDocument();
  expect(screen.queryByText("Never display")).not.toBeInTheDocument();
  expect(screen.getAllByRole("listitem")).toHaveLength(3);
  expect(screen.getByRole("link", { name: "Casa" })).toHaveAttribute("href", "/s/casa");
- expect(screen.getByRole("link", { name: "View listing to claim again" })).toHaveAttribute("href", "/s/casa");
+ expect(screen.getAllByRole("link", { name: "View listing" })).toHaveLength(1);
+ expect(screen.getByRole("link", { name: "View listing" })).toHaveAttribute("href", "/s/casa");
  expect(document.body.textContent).not.toMatch(/email|within|business day|hours/i);
 });
 it("waits for refreshed membership before offering workspace access", async () => {

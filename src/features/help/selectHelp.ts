@@ -34,9 +34,9 @@ export function selectHelp(context:HelpContext):HelpItem[] {
     case 'claim':
       switch(context.claim) {
         case 'signed-out': return [{topic:'account-sign-in',message:'Sign in first; a claim is tied to your personal account.'}];
-        case 'none': return [{topic:'claim-listing'}];
-        case 'pending': return [{topic:'claim-review',message:'A pending claim does not grant editing access.'}];
-        case 'rejected': return [{topic:'claim-review',message:'Read the review note, then correct your explanation before claiming again.'}];
+        case 'none': return [{topic:'claim-listing',message:'A claim asks for permission to manage this existing listing. It does not create a new listing.'}];
+        case 'pending': return [{topic:'claim-review',message:'A pending claim does not grant editing access. Check Listing claims in your account for the decision.'}];
+        case 'rejected': return [{topic:'claim-review',message:'If you still represent this listing, update your explanation before submitting a new claim.'}];
       }
       break;
     case 'submit':

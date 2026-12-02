@@ -71,12 +71,18 @@ export default function ListingRequestStatusList({
                     Sent {submittedOn(request.created_at)}
                   </p>
                   {request.details && <p className="lrq-status__details">{request.details}</p>}
-                  {request.status === "rejected" && request.review_note && (
-                    <p className="lrq-status__details">Note: {request.review_note}</p>
+                  {request.status === "pending" && (
+                    <p className="lrq-status__details">Check back here for a decision. Sending a request does not grant access.</p>
+                  )}
+                  {request.status === "rejected" && request.request_type === "missing_listing" && (
+                    <p className="lrq-status__details">If the listing is still missing, correct the details and send a new request.</p>
+                  )}
+                  {request.status === "rejected" && request.request_type !== "missing_listing" && (
+                    <p className="lrq-status__details">No change was made. If you still manage the listing and have corrected details, you can send a new request from its workspace.</p>
                   )}
                   {claimPath && (
                     <p className="lrq-status__details">
-                      The listing is in the directory. <Link to={claimPath}>Claim it</Link> to manage it.
+                      <Link to={claimPath}>View listing</Link>. To manage it, submit a separate claim if the listing offers that option.
                     </p>
                   )}
                 </div>

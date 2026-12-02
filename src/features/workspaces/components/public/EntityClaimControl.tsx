@@ -90,11 +90,6 @@ export function EntityClaimControl({ kind, entity }: EntityClaimControlProps) {
           <p className="entity-claim-control__rejected-title">
             Your previous claim was rejected.
           </p>
-          {rejectedClaim.review_note && (
-            <p className="entity-claim-control__review-note">
-              Note: {rejectedClaim.review_note}
-            </p>
-          )}
           <button
             type="button"
             className="ui-button ui-button--secondary entity-claim-control__claim-btn"

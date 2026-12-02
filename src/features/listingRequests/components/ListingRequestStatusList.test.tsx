@@ -45,15 +45,16 @@ describe("ListingRequestStatusList", () => {
     expect(within(await row(/Club Tropical/)).getByText("Not approved")).toBeInTheDocument();
   });
 
-  it("shows the reviewer's note on a rejected request and no note otherwise", async () => {
+  it("gives applicants a next step without displaying reviewer notes", async () => {
     mockRequests([
       listingRequest({ id: "r1", review_note: "internal triage" }),
       listingRequest({ id: "r3", proposed_name: "Club Tropical", status: "rejected", review_note: "It closed in 2024." }),
     ]);
     renderList();
 
-    expect(within(await row(/Club Tropical/)).getByText("Note: It closed in 2024.")).toBeInTheDocument();
-    expect(within(await row(/Casa Habana/)).queryByText(/Note:/)).not.toBeInTheDocument();
+    expect(await screen.findByText(/correct the details and send a new request/i)).toBeInTheDocument();
+    expect(screen.getByText(/does not grant access/i)).toBeInTheDocument();
+    expect(screen.queryByText(/internal triage|closed in 2024/)).not.toBeInTheDocument();
   });
 
   it("offers Withdraw only on pending requests and calls listing_request_withdraw", async () => {
@@ -80,7 +81,7 @@ describe("ListingRequestStatusList", () => {
     renderList();
 
     expect(within(await row(/Casa Habana/)).getByText("Listing added")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Claim it" })).toHaveAttribute("href", "/v/casa-habana");
+    expect(screen.getByRole("link", { name: "View listing" })).toHaveAttribute("href", "/v/casa-habana");
   });
 
   it("renders request text as plain text", async () => {

@@ -13,7 +13,7 @@ const root=resolve(import.meta.dirname,'../..');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K102'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K102','K103'];
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
 const bin=execFileSync('pg_config',['--bindir'],{encoding:'utf8'}).trim();
@@ -484,6 +484,54 @@ const checks={
   assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and grantee in ('PUBLIC','anon') and routine_name in ('instructor_teaching_manage','instructor_offer_save','instructor_offer_delete','instructor_hours_save','instructor_intake_set','admin_instructor_controller_set','instructor_offer_json','instructor_hours_json','instructor_intake_effective')"),'0');
   assert.equal(sql("select array_to_string(array_agg(column_name::text order by ordinal_position),',') from information_schema.columns where table_schema='public' and table_name='public_instructors'"),'kind,id,name,slug,description,image_url,city,state_region,country,address,website,instagram,metro_slug');
  },
+ async K103(){
+  const salsa=sql("select id from public.taxonomy_terms where category='dance_style' and slug='salsa'");
+  const teacher=(name,city,zone,intake=null)=>{
+   const id=sql(`insert into public.instructors(name,slug,status,city) values(${q(name)},${q(name.toLowerCase().replaceAll(' ','-'))},'active',${city===null?'null':q(city)}) returning id;`);
+   if(zone)sql(`insert into public.instructor_teaching(instructor_id,time_zone,intake) values(${q(id)},${q(zone)},${q(intake??'off')});`);
+   if(intake)sql(`update public.instructors set controller_user_id=${q(users.owner.id)} where id=${q(id)};`);
+   return id;};
+  const offer=(id,o)=>{const oid=sql(`insert into public.instructor_offers(instructor_id,service,audience,delivery,levels,metro_slug) values(${q(id)},${q(o.service??'private_lesson')},${q(o.audience??'private')},${q(o.delivery??'in_person')},${q(`{${o.levels.join(',')}}`)},${o.metro===null?'null':q(o.metro??'boston')}) returning id;`);sql(`insert into public.instructor_offer_styles(offer_id,term_id) values(${q(oid)},${q(salsa)});`);};
+  const hours=(id,rows)=>{for(const [d,s,e] of rows)sql(`insert into public.instructor_hours(instructor_id,weekday,starts_at,ends_at) values(${q(id)},${d},${q(s)},${q(e)});`);};
+  // A: private advanced + group beginner (must not match private beginner).
+  const a=teacher('K103 Adv','boston','America/New_York');offer(a,{levels:['advanced']});offer(a,{service:'group_class',audience:'group',levels:['beginner']});hours(a,[[2,'18:00','21:00']]);
+  // B: private beginner, split Tuesday windows, verified and accepting.
+  const b=teacher('K103 Beg','boston','America/New_York','open');offer(b,{levels:['beginner']});hours(b,[[2,'10:00','12:00'],[2,'18:00','20:00']]);
+  // C: private beginner, no hours. D: private beginner, paused. E: same offer but in New York.
+  const c=teacher('K103 Nohours','boston',null);offer(c,{levels:['beginner']});
+  const d=teacher('K103 Paused','boston','America/New_York','paused');offer(d,{levels:['beginner']});hours(d,[[2,'18:00','20:00']]);
+  const e=teacher('K103 Elsewhere','new-york-city','America/New_York');offer(e,{levels:['beginner'],metro:null});hours(e,[[2,'18:00','20:00']]);
+  // F: virtual beginner lessons in London time, for DST.
+  const f=teacher('K103 London',null,'Europe/London');offer(f,{levels:['all_levels'],delivery:'virtual',metro:null});hours(f,[[2,'17:00','18:00']]);
+  const find=async(args)=>(await rpc('public_instructor_search',null,{p_query:'K103',...args})).map(r=>r.name);
+  const beginner={p_city:'boston',p_audience:'private',p_level:'beginner',p_style:'salsa'};
+  // Exact combination on one offer: A's group-beginner + private-advanced does not count; E is another city.
+  assert.deepEqual(await find(beginner),['K103 Beg','K103 Nohours','K103 Paused']);
+  assert.deepEqual(await find({p_city:'boston',p_audience:'group',p_level:'beginner'}),['K103 Adv']);
+  // Removing only the city brings E (and F's all-levels virtual offer, ranked below exact levels).
+  assert.deepEqual(await find({p_audience:'private',p_level:'beginner',p_style:'salsa'}),['K103 Beg','K103 Elsewhere','K103 Nohours','K103 Paused','K103 London']);
+  // Time: unknown hours never match; paused stays listed; split windows each count.
+  const tue='2027-03-16';
+  assert.deepEqual(await find({...beginner,p_date:tue,p_time:'18:30',p_zone:'America/New_York'}),['K103 Beg','K103 Paused']);
+  assert.deepEqual(await find({...beginner,p_date:tue,p_time:'11:00',p_zone:'America/New_York'}),['K103 Beg']);
+  assert.deepEqual(await find({...beginner,p_date:tue,p_time:'15:00',p_zone:'America/New_York'}),[]);
+  assert.deepEqual(await find({...beginner,p_date:tue}),['K103 Beg','K103 Paused']);
+  assert.deepEqual(await find({...beginner,p_date:'2027-03-17'}),[]);
+  // Accepting inquiries: only the verified, open listing.
+  assert.deepEqual(await find({...beginner,p_accepting:true}),['K103 Beg']);
+  // DST: 13:30 New York is 17:30 London on Mar 16 (US moved, UK not) but 18:30 on Mar 30.
+  const london={p_query:'K103 London',p_level:'beginner',p_delivery:'virtual',p_time:'13:30',p_zone:'America/New_York'};
+  assert.deepEqual((await rpc('public_instructor_search',null,{...london,p_date:'2027-03-16'})).map(r=>r.name),['K103 London']);
+  assert.deepEqual((await rpc('public_instructor_search',null,{...london,p_date:'2027-03-30'})).map(r=>r.name),[]);
+  // Stable pagination after filters: no gaps or repeats.
+  const pages=[];for(let o=0;o<3;o++)pages.push(...await find({...beginner,p_limit:1,p_offset:o}));
+  assert.deepEqual(pages,['K103 Beg','K103 Nohours','K103 Paused']);
+  // No matches is an empty list; bad input is an error, not zero results.
+  assert.deepEqual(await find({...beginner,p_city:'chicago'}),[]);
+  for(const bad of [{p_level:'expert'},{p_time:'18:00'},{p_date:tue,p_time:'18:00',p_zone:'Mars/Base'},{p_limit:500}])assert.equal((await http('rpc/public_instructor_search',null,{p_query:'K103',...bad})).ok,false);
+  const row=(await rpc('public_instructor_search',null,{p_query:'K103 Beg'}))[0];assert.equal(row.intake,'open');assert.equal(row.kind,'instructor');assert.ok(!('controller_user_id' in row));
+  assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and routine_name='public_instructor_search' and grantee='PUBLIC'"),'0');
+ },
  async R6(){const e=await rpc('organizer_create_event',users.organizer,{p_organizer_id:organizer,p_payload:{title:'Organizer draft',event_type:'social',city:'boston',event_date:base.event_date},p_publish:false});await denied('organizer_publish_event',users.organizer,{p_event_id:e,p_ack:{}});await rpc('organizer_publish_event',users.organizer,{p_event_id:e,p_ack:ack});assert.equal(sql(`select publication_ack_by from public.events where id=${q(e)}`),users.organizer.id);assert.equal((await http('events',jwt(users.organizer),{title:'Forged',event_type:'social',city:'boston',event_date:base.event_date,status:'pending',source_type:'artist',submitter_id:users.organizer.id})).ok,false);}
 };
 async function browserStack(){
@@ -504,6 +552,13 @@ async function browserStack(){
  // Session 55: a second DJ, managed by the editor member, joins an existing night.
  const secondDj=sql("insert into public.djs(name,slug,status) values('DJ Second','dj-second','active') returning id;");
  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('dj',${q(secondDj)},${q(users.editor.id)},'owner','active');`);
+ // Instructor discovery (session 103): Ari teaches private advanced + group beginner; Bea private beginner in Boston; Nia the same in New York.
+ const salsaTerm=sql("select id from public.taxonomy_terms where category='dance_style' and slug='salsa'");
+ for(const [id,name,city,offers] of [[artist,null,null,[['private','advanced'],['group','beginner']]],[null,'Bea Beginner','boston',[['private','beginner']]],[null,'Nia Nueva','new-york-city',[['private','beginner']]]]){
+  const teacherId=id??sql(`insert into public.instructors(name,slug,status,city) values(${q(name)},${q(name.toLowerCase().replace(' ','-'))},'active',${q(city)}) returning id;`);
+  sql(`insert into public.instructor_teaching(instructor_id,time_zone) values(${q(teacherId)},'America/New_York') on conflict do nothing; insert into public.instructor_hours(instructor_id,weekday,starts_at,ends_at) values(${q(teacherId)},2,'18:00','20:00');`);
+  for(const [audience,level] of offers){const offerId=sql(`insert into public.instructor_offers(instructor_id,service,audience,delivery,levels,metro_slug) values(${q(teacherId)},${q(audience==='group'?'group_class':'private_lesson')},${q(audience)},'in_person',${q(`{${level}}`)},null) returning id;`);sql(`insert into public.instructor_offer_styles(offer_id,term_id) values(${q(offerId)},${q(salsaTerm)});`);}
+ }
  const session=u=>({access_token:jwt(u),refresh_token:`local-fixture-${u.id}`,expires_in:86400,expires_at:Math.floor(Date.now()/1000)+86400,token_type:'bearer',user:{id:u.id,email:u.email,aud:'authenticated',role:'authenticated',app_metadata:{role:u.platform,provider:'email',providers:['email']},user_metadata:{display_name:'Fixture User'},created_at:'2026-11-15T00:00:00Z',email_confirmed_at:'2026-11-15T00:00:00Z'}});
  const sessions=Object.fromEntries(Object.entries(users).map(([key,u])=>[key,session(u)]));
  const fixture={artist,organizer,dj,secondDj,events:{paid,free,closed,waiting,orgDraft,memberNight},sessions};

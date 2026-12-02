@@ -1,6 +1,9 @@
 import "temporal-polyfill/global";
 import { Link } from "react-router-dom";
-import type { EntityDirectory } from "../hooks/useEntityDirectory";
+import type { DirectorySearch, EntityDirectory, TeachingCriterion } from "../hooks/useEntityDirectory";
+import { useDanceStyleOptions } from "../../workspaces/hooks/useDanceStyleOptions";
+import { useMetros } from "../../metros/hooks/useMetros";
+import { AUDIENCE_LABELS, LEVEL_LABELS, SERVICE_LABELS, hasTeachingCriteria } from "../teaching";
 import { ENTITY_LABELS, entityHref, type PublicEntityRef } from "../model";
 import { eventSummaryTimeZone } from "../format";
 import { InstructorPortrait } from "./InstructorPortrait";
@@ -50,6 +53,53 @@ type Props = {
   directory: EntityDirectory;
 };
 
+/** Each active instructor criterion, in words, for the no-match state. */
+function criteriaLabels(search: DirectorySearch, styleName: (slug: string) => string, metroName: (slug: string) => string) {
+  const teaching = search.teaching ?? {};
+  const rows: { key: TeachingCriterion; label: string }[] = [];
+  if (search.query) rows.push({ key: "query", label: `Name: ${search.query}` });
+  if (search.city) rows.push({ key: "city", label: `City: ${metroName(search.city)}` });
+  if (teaching.service) rows.push({ key: "service", label: `Lesson: ${SERVICE_LABELS[teaching.service]}` });
+  if (teaching.style) rows.push({ key: "style", label: `Style: ${styleName(teaching.style)}` });
+  if (teaching.level) rows.push({ key: "level", label: `Level: ${LEVEL_LABELS[teaching.level]}` });
+  if (teaching.audience) rows.push({ key: "audience", label: AUDIENCE_LABELS[teaching.audience] });
+  if (teaching.delivery) rows.push({ key: "delivery", label: teaching.delivery === "virtual" ? "Virtual" : "In person" });
+  if (teaching.date) rows.push({ key: "date", label: `When: ${teaching.date}${teaching.time ? ` at ${teaching.time}` : ""}` });
+  if (teaching.accepting) rows.push({ key: "accepting", label: "Accepting new inquiries" });
+  return rows;
+}
+
+/** No instructor fits every criterion: say which ones are set and let each be removed on its own. */
+function ActiveCriteria({ directory }: { directory: EntityDirectory }) {
+  const styles = useDanceStyleOptions();
+  const { metros } = useMetros();
+  const rows = criteriaLabels(
+    directory.search,
+    (slug) => styles.data?.find((style) => style.slug === slug)?.name ?? slug,
+    (slug) => metros.find((metro) => metro.slug === slug)?.name ?? slug,
+  );
+  return (
+    <div className="entity-directory__state entity-directory__nomatch">
+      <p>No instructors match every choice. Remove one to see more; the others stay.</p>
+      <ul className="entity-directory__criteria" aria-label="Your choices">
+        {rows.map(({ key, label }) => (
+          <li key={key}>
+            <span>{label}</span>
+            <button type="button" className="ui-button ui-button--secondary" aria-label={`Remove ${label}`} onClick={(event) => {
+              // The button leaves with its criterion; keep keyboard focus on the results.
+              const results = event.currentTarget.closest<HTMLElement>(".entity-directory__results");
+              directory.removeCriterion(key);
+              requestAnimationFrame(() => results?.focus());
+            }}>
+              Remove
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function EntityDirectoryResults({ label, resultLabel, directory }: Props) {
   const { entities: data, isPending, error, offset, pageSize, retry, setOffset } = directory;
   const roster = data.length > 0 && data.every((entity) => entity.kind === "instructor");
@@ -59,7 +109,7 @@ export function EntityDirectoryResults({ label, resultLabel, directory }: Props)
        { key: "unassigned", label: "Borough not assigned", rows: data.filter((entity) => !entity.borough) }].filter((group) => group.rows.length > 0)
     : [];
   return (
-    <section className="entity-directory__results" aria-label={label} aria-live="polite" aria-busy={isPending}>
+    <section className="entity-directory__results" aria-label={label} aria-live="polite" aria-busy={isPending} tabIndex={-1}>
       {isPending ? (
         <>
           <p className="entity-directory__loading" role="status">Loading {resultLabel}…</p>
@@ -73,7 +123,11 @@ export function EntityDirectoryResults({ label, resultLabel, directory }: Props)
           <button type="button" className="ui-button ui-button--secondary" onClick={retry}>Try again</button>
         </div>
       ) : data.length === 0 ? (
-        <p className="entity-directory__state">No {resultLabel} found. Try another name or city.</p>
+        directory.search.kind === "instructor" && hasTeachingCriteria(directory.search.teaching) ? (
+          <ActiveCriteria directory={directory} />
+        ) : (
+          <p className="entity-directory__state">No {resultLabel} found. Try another name or city.</p>
+        )
       ) : (
         <>
           {groupNYCSchools ? (

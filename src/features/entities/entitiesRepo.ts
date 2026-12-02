@@ -14,7 +14,8 @@ import {
   type PublicEventEntities,
   type VenueResidentDj,
 } from "./model";
-import type { PublicTeaching } from "./teaching";
+import { hasTeachingCriteria, type PublicTeaching, type TeachingCriteria } from "./teaching";
+import { metroTimeZone } from "../../shared/utils/timezone";
 
 export { entityHref };
 export type { EventSummary, PublicEntityKind, PublicEntityRef, PublicEventEntities } from "./model";
@@ -26,6 +27,7 @@ export type EntityDirectoryParams = {
   borough?: string;
   limit?: number;
   offset?: number;
+  teaching?: TeachingCriteria;
 };
 
 function safePageSize(value: number | undefined): number {
@@ -55,6 +57,27 @@ export async function fetchInstructorTeaching(slug: string): Promise<PublicTeach
 }
 
 export async function fetchEntityDirectory(params: EntityDirectoryParams): Promise<PublicEntityRef[]> {
+  if (params.kind === "instructor" && hasTeachingCriteria(params.teaching)) {
+    const teaching = params.teaching ?? {};
+    const { data, error } = await supabase.rpc("public_instructor_search", {
+      p_query: params.query?.trim() || null,
+      p_city: params.city || null,
+      p_service: teaching.service ?? null,
+      p_style: teaching.style ?? null,
+      p_level: teaching.level ?? null,
+      p_audience: teaching.audience ?? null,
+      p_delivery: teaching.delivery ?? null,
+      p_accepting: teaching.accepting ?? false,
+      p_date: teaching.date ?? null,
+      p_time: teaching.date ? teaching.time ?? null : null,
+      // A time is read in the searched metro's zone, never the device's offset.
+      p_zone: metroTimeZone(params.city) ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+      p_limit: safePageSize(params.limit),
+      p_offset: safeOffset(params.offset),
+    });
+    if (error) throw new Error(error.message);
+    return (data as PublicEntityRef[] | null) ?? [];
+  }
   if (params.kind === "school" && params.borough) {
     // The public school projection explicitly separates metro and physical borough.
     // Query the read-only allowlisted view instead of filtering a paginated cross-kind RPC client-side.

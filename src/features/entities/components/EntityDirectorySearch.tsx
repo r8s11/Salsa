@@ -7,6 +7,18 @@ import { useMetros } from "../../metros/hooks/useMetros";
 import { NYC_SUBLOCATIONS } from "../../metros/model/sublocation";
 import type { DirectorySearch } from "../hooks/useEntityDirectory";
 import { ENTITY_LABELS, PUBLIC_ENTITY_KINDS, type PublicEntityKind } from "../model";
+import { useDanceStyleOptions } from "../../workspaces/hooks/useDanceStyleOptions";
+import {
+  AUDIENCE_LABELS,
+  LEVEL_LABELS,
+  SERVICE_LABELS,
+  TEACHING_LEVELS,
+  TEACHING_SERVICES,
+  type TeachingAudience,
+  type TeachingCriteria,
+  type TeachingLevel,
+  type TeachingService,
+} from "../teaching";
 
 /** The most-searched types; the rest sit behind "More types" so they don't fill a phone screen. */
 const PRIMARY_KINDS: (PublicEntityKind | "")[] = ["", "event", "school", "venue", "instructor"];
@@ -26,6 +38,10 @@ export function EntityDirectorySearch({ kind, initial, onSearch, onKindChange }:
   const [draftCity, setDraftCity] = useState(initial?.city ?? "");
   const [draftBorough, setDraftBorough] = useState(initial?.borough ?? "");
   const [draftKind, setDraftKind] = useState<PublicEntityKind | "">(kind ?? initial?.kind ?? "");
+  const [teaching, setTeaching] = useState<TeachingCriteria>(initial?.teaching ?? {});
+  const setCriterion = <K extends keyof TeachingCriteria>(key: K, value: TeachingCriteria[K]) =>
+    setTeaching((current) => ({ ...current, [key]: value || undefined }));
+  const styles = useDanceStyleOptions();
   const { metros } = useMetros();
   // Discover hub only: a typed directory page keeps every metro. One request answers which
   // metros list the chosen kind.
@@ -42,7 +58,10 @@ export function EntityDirectorySearch({ kind, initial, onSearch, onKindChange }:
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    onSearch({ query: draftQuery.trim(), city, borough: draftKind === "school" && city === "new-york-city" ? draftBorough : "", kind: draftKind || undefined });
+    onSearch({
+      query: draftQuery.trim(), city, borough: draftKind === "school" && city === "new-york-city" ? draftBorough : "", kind: draftKind || undefined,
+      ...(kind === "instructor" ? { teaching: { ...teaching, time: teaching.date ? teaching.time : undefined } } : {}),
+    });
   }
 
   function chip(value: PublicEntityKind | "") {
@@ -95,6 +114,62 @@ export function EntityDirectorySearch({ kind, initial, onSearch, onKindChange }:
             {NYC_SUBLOCATIONS.map((borough) => <option key={borough.slug} value={borough.slug}>{borough.name}</option>)}
           </select>
         </label>
+      )}
+      {kind === "instructor" && (
+        <fieldset className="entity-directory__lesson">
+          <legend>Lesson fit</legend>
+          <label>
+            <span>Lesson</span>
+            <select name="service" value={teaching.service ?? ""} onChange={(event) => setCriterion("service", event.target.value as TeachingService)}>
+              <option value="">Any lesson</option>
+              {TEACHING_SERVICES.map((service) => <option key={service} value={service}>{SERVICE_LABELS[service]}</option>)}
+            </select>
+          </label>
+          <label>
+            <span>Style</span>
+            <select name="style" value={teaching.style ?? ""} onChange={(event) => setCriterion("style", event.target.value)}>
+              <option value="">Any style</option>
+              {(styles.data ?? []).map((style) => <option key={style.id} value={style.slug}>{style.name}</option>)}
+            </select>
+          </label>
+          <label>
+            <span>Level</span>
+            <select name="level" value={teaching.level ?? ""} onChange={(event) => setCriterion("level", event.target.value as TeachingLevel)}>
+              <option value="">Any level</option>
+              {TEACHING_LEVELS.map((level) => <option key={level} value={level}>{LEVEL_LABELS[level]}</option>)}
+            </select>
+          </label>
+          <label>
+            <span>Private or group</span>
+            <select name="lesson" value={teaching.audience ?? ""} onChange={(event) => setCriterion("audience", event.target.value as TeachingAudience)}>
+              <option value="">Either</option>
+              <option value="private">{AUDIENCE_LABELS.private}</option>
+              <option value="group">{AUDIENCE_LABELS.group}</option>
+            </select>
+          </label>
+          <label>
+            <span>Format</span>
+            <select name="format" value={teaching.delivery ?? ""} onChange={(event) => setCriterion("delivery", event.target.value as TeachingCriteria["delivery"])}>
+              <option value="">Any format</option>
+              <option value="in_person">In person</option>
+              <option value="virtual">Virtual</option>
+            </select>
+          </label>
+          <label>
+            <span>Date</span>
+            <input type="date" name="date" value={teaching.date ?? ""} onChange={(event) => setCriterion("date", event.target.value)} />
+          </label>
+          <label>
+            <span>Time</span>
+            <input type="time" name="time" value={teaching.time ?? ""} disabled={!teaching.date} aria-describedby="lesson-time-hint"
+              onChange={(event) => setCriterion("time", event.target.value)} />
+            <small id="lesson-time-hint">Pick a date first. Matched against usual hours, not booked slots.</small>
+          </label>
+          <label className="entity-directory__check">
+            <input type="checkbox" name="accepting" checked={teaching.accepting ?? false} onChange={(event) => setCriterion("accepting", event.target.checked)} />
+            <span>Accepting new inquiries</span>
+          </label>
+        </fieldset>
       )}
       <button type="submit" className="ui-button ui-button--primary">Search</button>
     </form>

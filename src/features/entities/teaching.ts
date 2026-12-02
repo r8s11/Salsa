@@ -139,3 +139,22 @@ export const INTAKE_LABELS: Record<TeachingIntake, string> = {
   paused: "New inquiries paused",
   off: "Not taking inquiries on Salsa Segura yet",
 };
+
+/** Lesson-fit criteria on the instructor directory. Every set field is a requirement. */
+export type TeachingCriteria = {
+  service?: TeachingService;
+  /** Dance-style slug; matches the style or one of its substyles. */
+  style?: string;
+  level?: TeachingLevel;
+  audience?: TeachingAudience;
+  delivery?: "in_person" | "virtual";
+  accepting?: boolean;
+  /** "YYYY-MM-DD", read in the searched metro's time zone. */
+  date?: string;
+  /** "HH:MM"; only with a date. */
+  time?: string;
+};
+
+export function hasTeachingCriteria(teaching: TeachingCriteria | undefined): boolean {
+  return Boolean(teaching && Object.values(teaching).some(Boolean));
+}

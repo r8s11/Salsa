@@ -159,7 +159,6 @@ export default function AdminActivityToolbar({
         views={ACTIVITY_VIEWS}
         active={view}
         counts={counts as Record<ActivityView, number>}
-        panelId="activity-panel"
         ariaLabel="Activity views"
         selectId="activity-view-select"
         selectLabel="Filter activity by"

@@ -5,6 +5,12 @@ import { vi } from "vitest";
 // Keep this test-only; individual tests can assert or override the mock.
 window.scrollTo = vi.fn();
 
+// jsdom does not implement element scrolling either; AdminViewTabs keeps the
+// selected tab in view with scrollIntoView. No-op keeps effects mount-safe.
+if (typeof Element.prototype.scrollIntoView !== "function") {
+  Element.prototype.scrollIntoView = vi.fn();
+}
+
 // jsdom 28 + Node >=25 leaves window.localStorage/sessionStorage undefined
 // (Node's experimental webstorage requires --localstorage-file). Component
 // code reads/writes localStorage on mount (CityContext, AdminLayout), so the

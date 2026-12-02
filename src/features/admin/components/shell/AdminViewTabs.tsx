@@ -1,11 +1,10 @@
-import { useRef, type KeyboardEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent } from "react";
 import "./AdminViewTabs.css";
 
 interface AdminViewTabsProps<V extends string> {
   views: { view: V; label: string }[];
   active: V;
   counts: Record<V, number>;
-  panelId: string;
   ariaLabel: string;
   selectId: string;
   selectLabel: string;
@@ -16,13 +15,20 @@ export default function AdminViewTabs<V extends string>({
   views,
   active,
   counts,
-  panelId,
   ariaLabel,
   selectId,
   selectLabel,
   onChange,
 }: AdminViewTabsProps<V>) {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // Keep the selected tab reachable when the row scrolls (Modern Web Guidance: tabs).
+  useEffect(() => {
+    const list = listRef.current;
+    const selected = list?.querySelector<HTMLElement>('[aria-selected="true"]');
+    selected?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [active]);
 
   const focusTab = (index: number) => {
     const count = views.length;
@@ -49,7 +55,7 @@ export default function AdminViewTabs<V extends string>({
 
   return (
     <>
-      <div className="admin-view-tabs" role="tablist" aria-label={ariaLabel}>
+      <div ref={listRef} className="admin-view-tabs" role="tablist" aria-label={ariaLabel}>
         {views.map(({ view, label }, index) => {
           const isActive = view === active;
           const count = counts[view];
@@ -60,13 +66,12 @@ export default function AdminViewTabs<V extends string>({
               role="tab"
               id={`admin-view-tab-${view}`}
               aria-selected={isActive}
-              aria-controls={panelId}
               aria-label={`${label} ${count}`}
               tabIndex={isActive ? 0 : -1}
               ref={(el) => {
                 tabRefs.current[index] = el;
               }}
-              className={`admin-view-tabs__tab${isActive ? " admin-view-tabs__tab--active" : ""}${count === 0 ? " admin-view-tabs__tab--empty" : ""}`}
+              className={`admin-view-tabs__tab${count === 0 ? " admin-view-tabs__tab--empty" : ""}`}
               onClick={() => onChange(view)}
               onKeyDown={(event) => handleKeyDown(event, index)}
             >

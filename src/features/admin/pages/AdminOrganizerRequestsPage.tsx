@@ -187,7 +187,6 @@ export default function AdminOrganizerRequestsPage() {
             views={REQUEST_VIEWS}
             active={view}
             counts={counts}
-            panelId="admin-organizer-requests-tabpanel"
             ariaLabel="Request views"
             selectId="admin-organizer-requests-view-select"
             selectLabel="Request view"
@@ -238,7 +237,6 @@ export default function AdminOrganizerRequestsPage() {
 
           <div
             className="admin-card admin-organizer-requests-page__table-card"
-            id="admin-organizer-requests-tabpanel"
             role="tabpanel"
             aria-labelledby={`admin-view-tab-${view}`}
           >

@@ -121,7 +121,6 @@ export default function AdminTagsPage() {
             views={TAXONOMY_VIEWS}
             active={urlFilters.view}
             counts={counts}
-            panelId="admin-taxonomy-tabpanel"
             ariaLabel="Taxonomy views"
             selectId="admin-taxonomy-view-select"
             selectLabel="Taxonomy view"
@@ -138,9 +137,9 @@ export default function AdminTagsPage() {
 
           <div
             className="admin-card admin-tags-page__table-card"
-            id="admin-taxonomy-tabpanel"
-            role="region"
-            aria-label="Taxonomy terms"
+            id="admin-taxonomy-panel"
+            role="tabpanel"
+            aria-labelledby={`admin-view-tab-${urlFilters.view}`}
           >
             {isLoading ? (
               <div className="admin-tags-page__skeleton" aria-busy="true">

@@ -214,9 +214,9 @@ export default function AdminVenuesPage() {
 
           <div
             className="admin-card admin-venues-page__table-card"
-            id="admin-venues-tabpanel"
-            role="region"
-            aria-label="Venue list"
+            id="admin-venues-panel"
+            role="tabpanel"
+            aria-labelledby={`admin-view-tab-${view}`}
           >
             {isLoading ? (
               <div className="admin-venues-page__skeleton" aria-busy="true">

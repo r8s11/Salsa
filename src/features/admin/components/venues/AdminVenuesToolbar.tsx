@@ -124,7 +124,6 @@ export default function AdminVenuesToolbar({
         views={VENUE_VIEWS}
         active={view}
         counts={counts}
-        panelId="venues-panel"
         ariaLabel="Venue views"
         selectId="venues-view-select"
         selectLabel="Filter venues by"

@@ -131,7 +131,6 @@ export default function AdminEntityClaimsPage() {
         views={CLAIM_VIEWS}
         active={view}
         counts={counts}
-        panelId="admin-entity-claims-tabpanel"
         ariaLabel="Claim views"
         selectId="admin-entity-claims-view-select"
         selectLabel="Claim view"
@@ -140,7 +139,6 @@ export default function AdminEntityClaimsPage() {
 
       <Desk>
         <div
-          id="admin-entity-claims-tabpanel"
           role="tabpanel"
           aria-labelledby={`admin-view-tab-${view}`}
           className="admin-entity-claims__galley"

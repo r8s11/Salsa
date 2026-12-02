@@ -24,7 +24,6 @@ export default function AdminThemeOptions({ name }: { name: string }) {
             value={value}
             checked={theme === value}
             onChange={() => setTheme(value)}
-            aria-label={label}
           />
           {label}
         </label>

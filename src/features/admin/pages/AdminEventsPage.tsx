@@ -864,7 +864,6 @@ export default function AdminEventsPage() {
             views={EVENT_VIEWS}
             active={view}
             counts={counts}
-            panelId="admin-events-tabpanel"
             ariaLabel="Event views"
             selectId="admin-view-tabs-select"
             selectLabel="Event view"
@@ -920,7 +919,6 @@ export default function AdminEventsPage() {
 
           <div
             className="admin-card admin-events-page__table-card"
-            id="admin-events-tabpanel"
             role="tabpanel"
             aria-labelledby={`admin-view-tab-${view}`}
           >

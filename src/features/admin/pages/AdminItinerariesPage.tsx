@@ -39,7 +39,7 @@ const VIEWS: { view: ItineraryStatus; label: string }[] = [
   { view: "archived", label: "Archived" },
 ];
 
-const PANEL_ID = "admin-itineraries-tabpanel";
+const PANEL_ID = "admin-itineraries-panel";
 
 const ITINERARIES_LIST: ListDefinition<ItineraryStatus, null, null> = {
   view: enumParam(
@@ -227,7 +227,6 @@ export default function AdminItinerariesPage() {
         views={VIEWS}
         active={view}
         counts={counts}
-        panelId={PANEL_ID}
         ariaLabel="Itinerary views"
         selectId="admin-itineraries-view-select"
         selectLabel="Itinerary view"

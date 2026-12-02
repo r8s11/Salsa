@@ -131,7 +131,6 @@ export default function AdminListingRequestsPage() {
         views={REQUEST_VIEWS}
         active={view}
         counts={counts}
-        panelId="admin-listing-requests-tabpanel"
         ariaLabel="Request views"
         selectId="admin-listing-requests-view-select"
         selectLabel="Request view"
@@ -143,7 +142,6 @@ export default function AdminListingRequestsPage() {
 
       <Desk>
         <div
-          id="admin-listing-requests-tabpanel"
           role="tabpanel"
           aria-labelledby={`admin-view-tab-${view}`}
           className="admin-listing-requests__galley"

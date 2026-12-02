@@ -205,9 +205,9 @@ export default function AdminActivityPage() {
 
           <div
             className="admin-card admin-activity-page__table-card"
-            id="admin-activity-tabpanel"
-            role="region"
-            aria-label="Activity list"
+            id="admin-activity-panel"
+            role="tabpanel"
+            aria-labelledby={`admin-view-tab-${activeView}`}
           >
             {isLoading ? (
               <div className="admin-activity-page__skeleton" aria-busy="true">

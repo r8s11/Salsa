@@ -157,7 +157,6 @@ export default function AdminSubmissionsPage() {
             views={SUBMISSION_VIEWS}
             active={view}
             counts={counts}
-            panelId="admin-submissions-tabpanel"
             ariaLabel="Submission review queue"
             selectId="admin-submissions-view-select"
             selectLabel="Submission review queue"
@@ -171,7 +170,6 @@ export default function AdminSubmissionsPage() {
 
           <div
             className="admin-card admin-submissions-page__table-card"
-            id="admin-submissions-tabpanel"
             role="tabpanel"
             aria-labelledby={`admin-view-tab-${view}`}
           >

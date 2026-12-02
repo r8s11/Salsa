@@ -285,7 +285,6 @@ export default function AdminUsersPage() {
             views={USER_VIEWS}
             active={view}
             counts={counts}
-            panelId="admin-users-tabpanel"
             ariaLabel="User views"
             selectId="admin-users-view-select"
             selectLabel="User view"
@@ -336,7 +335,6 @@ export default function AdminUsersPage() {
 
           <div
             className="admin-card admin-users-page__table-card"
-            id="admin-users-tabpanel"
             role="tabpanel"
             aria-labelledby={`admin-view-tab-${view}`}
           >

@@ -33,6 +33,7 @@ function setup(overrides: Partial<DigestWorkerDependencies> = {}) {
       city: "chicago",
       venueName: null,
       path: "/events/dance",
+      followedDj: true,
     }],
     prepare: async (_id, _week, _token, email) => email,
     allowed: async () => true,
@@ -87,6 +88,7 @@ Deno.test("scheduler ignores relay input and uses event zone and deterministic p
   };
   assert.equal(delivery.email.to, "member@example.test");
   assert.match(delivery.email.text, /5:00 PM PST/);
+  assert.match(delivery.email.text, /Dance \(DJ you follow\)/);
   assert.equal(delivery.key, "digest:member:2026-11-09");
   assert.deepEqual(t.finished, ["sent"]);
 });

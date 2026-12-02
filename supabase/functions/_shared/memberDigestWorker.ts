@@ -30,6 +30,7 @@ export interface DigestSourceEvent {
   city: string;
   venueName: string | null;
   path: string;
+  followedDj?: boolean;
 }
 export interface DigestWorkerDependencies {
   secret: string;
@@ -43,6 +44,7 @@ export interface DigestWorkerDependencies {
     city: string,
     from: string,
     to: string,
+    profileId: string,
   ) => Promise<DigestSourceEvent[]>;
   prepare: (
     id: string,
@@ -108,7 +110,7 @@ export function createMemberDigestWorker(deps: DigestWorkerDependencies) {
           if (!claim) continue;
           let message = claim.message;
           if (!message) {
-            const events = await deps.events(claim.city, claim.from, claim.to);
+            const events = await deps.events(claim.city, claim.from, claim.to, id);
             if (events.length === 0) {
               if (
                 !await deps.finish(id, week, claim.token, "suppressed", null)

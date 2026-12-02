@@ -5,6 +5,7 @@ export interface DigestEvent {
   timeZone: string | null;
   venueName: string | null;
   path: string;
+  followedDj?: boolean;
 }
 export function memberDigestEmail(
   input: {
@@ -49,17 +50,20 @@ export function memberDigestEmail(
       ", " + part("hour") + ":" + part("minute") + " " + part("dayPeriod") +
       " " + part("timeZoneName");
     return {
-      label: event.title + " — " + time +
+      label: event.title + (event.followedDj ? " (DJ you follow)" : "") + " — " + time +
         (event.venueName ? " — " + event.venueName : ""),
       url: url.href,
     };
   });
-  const heading = "This week in " + input.metroName + ": " + events.length +
+  const followed = events.some((event) => event.followedDj);
+  const heading = (followed ? "Your week of dance" : "This week in " + input.metroName) + ": " + events.length +
     " " + (events.length === 1 ? "event" : "events");
   const parts = {
     platformName: "Salsa Segura",
     heading,
-    paragraphs: ["Upcoming events in your city over the next seven days."],
+    paragraphs: [followed
+      ? "Upcoming events in your city and nights with DJs you follow over the next seven days."
+      : "Upcoming events in your city over the next seven days."],
     links,
     cta: { label: "Unsubscribe from the weekly digest", url: unsubscribe.href },
     footerLines: [

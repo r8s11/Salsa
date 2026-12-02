@@ -42,11 +42,12 @@ export function runtimeDependencies(): DigestWorkerDependencies {
         p_profile_id: id,
         p_week_start: week,
       }),
-    events: (city, from, to) =>
-      rpc<DigestSourceEvent[]>("member_digest_events", {
+    events: (city, from, to, profileId) =>
+      rpc<DigestSourceEvent[]>("member_digest_events_for_member", {
         p_city: city,
         p_from: from,
         p_to: to,
+        p_profile_id: profileId,
       }),
     prepare: (id, week, token, message) =>
       rpc<DigestMessage | null>("member_digest_prepare", {

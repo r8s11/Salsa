@@ -80,3 +80,80 @@ export const eventCreditHref = (credit: Pick<EventLineupCredit, "kind" | "slug">
   };
   return credit.kind && credit.slug ? `${paths[credit.kind]}/${credit.slug}` : null;
 };
+
+/** A private self-request for a lineup role, with its decision status. */
+export interface MyCreditRequest {
+  id: string;
+  event_id: string;
+  event_title: string;
+  event_date: string;
+  role: CreditRole;
+  listing_kind: CreditListingKind | null;
+  listing_id: string | null;
+  status: "pending" | "approved" | "declined" | "withdrawn";
+  created_at: string;
+}
+
+/** A pending request as the poster or an editor sees it. */
+export interface EventCreditRequest {
+  id: string;
+  role: CreditRole;
+  listing_kind: CreditListingKind | null;
+  listing_id: string | null;
+  listing_name: string;
+  listing_slug: string | null;
+  requested_by: string;
+  requester_name: string | null;
+  note: string | null;
+  created_at: string;
+}
+
+/**
+ * Ask for a role on someone else's event for a listing you represent.
+ * 'invited' means a poster invitation was waiting and the credit is now public.
+ */
+export async function requestEventCredit(
+  eventId: string,
+  role: CreditRole,
+  listing: { kind: CreditListingKind; id: string } | null,
+  note: string | null
+): Promise<"requested" | "invited" | "already_listed" | "removed"> {
+  const { data, error } = await supabase.rpc("event_credit_request", {
+    p_event_id: eventId,
+    p_role: role,
+    p_listing_kind: listing?.kind ?? null,
+    p_listing_id: listing?.id ?? null,
+    p_note: note,
+  });
+  if (error) throw new Error(error.message);
+  return data as "requested" | "invited" | "already_listed" | "removed";
+}
+
+export async function fetchMyCreditRequests(): Promise<MyCreditRequest[]> {
+  const { data, error } = await supabase.rpc("my_event_credit_requests");
+  if (error) throw new Error(error.message);
+  return (data ?? []) as MyCreditRequest[];
+}
+
+export async function withdrawCreditRequest(requestId: string): Promise<void> {
+  const { error } = await supabase.rpc("event_credit_request_withdraw", { p_request_id: requestId });
+  if (error) throw new Error(error.message);
+}
+
+export async function fetchEventCreditRequests(eventId: string): Promise<EventCreditRequest[]> {
+  const { data, error } = await supabase.rpc("event_credit_requests_for_event", { p_event_id: eventId });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as EventCreditRequest[];
+}
+
+export async function decideCreditRequest(
+  requestId: string,
+  approve: boolean
+): Promise<"approved" | "declined" | "blocked" | "already_decided"> {
+  const { data, error } = await supabase.rpc("event_credit_request_decide", {
+    p_request_id: requestId,
+    p_approve: approve,
+  });
+  if (error) throw new Error(error.message);
+  return data as "approved" | "declined" | "blocked" | "already_decided";
+}

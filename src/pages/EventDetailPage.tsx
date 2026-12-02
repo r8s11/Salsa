@@ -26,6 +26,7 @@ import { selectRelatedEvents } from "../features/events/model/relatedEvents";
 import { EVENT_TYPE_LABELS, getEventTypes } from "../features/events/model/types";
 import EventEntityLinks from "../features/events/components/EventEntityLinks";
 import EventLineup from "../features/events/components/EventLineup";
+import PersonalCreditRequest from "../features/events/components/PersonalCreditRequest";
 import { entityHref } from "../features/entities/model";
 import { useMetroName } from "../features/metros/hooks/useMetros";
 import {
@@ -331,6 +332,7 @@ export default function EventDetailPage() {
         </div>
         <EventEntityLinks entities={event.public_entities} />
         <EventLineup eventId={event.id} />
+        <PersonalCreditRequest eventId={event.id} />
 
         <nav className="event-page__tabs" aria-label="Sections" role="tablist">
           <button

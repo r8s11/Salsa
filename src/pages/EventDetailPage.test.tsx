@@ -14,6 +14,7 @@ import EventDetailPage from "./EventDetailPage";
 import { posthog } from "../shared/analytics/posthog";
 
 vi.mock("../shared/analytics/posthog", () => ({ posthog: { capture: vi.fn() } }));
+vi.mock("../contexts/useAuth", () => ({ useAuth: () => ({ user: null }) }));
 
 vi.mock("../features/events/api/eventsRepo", () => ({
   fetchApprovedEventById: vi.fn(),

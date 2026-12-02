@@ -13,7 +13,7 @@ const root=resolve(import.meta.dirname,'../..');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54'];
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
 const bin=execFileSync('pg_config',['--bindir'],{encoding:'utf8'}).trim();
@@ -328,6 +328,112 @@ const checks={
   for(const table of ['event_credits','event_credit_removals','event_credit_invites'])assert.equal((await http(table,jwt(poster))).ok,false);
   assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and grantee in ('PUBLIC','anon') and routine_name like 'event_credit%'"),'0');
   assert.equal((await http('rpc/event_credit_add',null,{p_event_id:event,p_role:'dj',p_listing_kind:null,p_listing_id:null,p_display_name:'Anon'})).ok,false);
+ },
+ // Session 54: private self-requests; poster and editors decide; crossed actions leave one credit.
+ async K54(){
+  const member=k=>({id:randomUUID(),email:`${k}@fixture.example`,platform:'user'});
+  const poster=member('k54-poster'),helper=member('k54-editor'),djRep=member('k54-dj'),stranger=member('k54-stranger');
+  for(const [u,name] of [[poster,'k54poster'],[helper,'k54editor'],[djRep,'k54dj'],[stranger,'k54stranger']])sql(`insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data) values(${q(u.id)},${q(u.email)},now(),'{"role":"user"}','{"display_name":"K54 Member"}'); update public.profiles set onboarding_completed_at=now(),username=${q(name)} where id=${q(u.id)};`);
+  const djId=sql("insert into public.djs(name,slug,status) values('DJ Request','dj-request-k54','active') returning id;");
+  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('dj',${q(djId)},${q(djRep.id)},'owner','active');`);
+  const night={title:'Request night',event_type:'social',city:'boston',event_date:base.event_date,publication_ack:ack};
+  const event=await rpc('member_publish_event',poster,{p_request_id:randomUUID(),p_payload:night});
+  const other=await rpc('member_publish_event',poster,{p_request_id:randomUUID(),p_payload:{...night,title:'Other request night'}});
+  await rpc('event_editor_grant',poster,{p_event_id:event,p_username:'k54editor'});
+  const request=(u,e,role,note=null)=>rpc('event_credit_request',u,{p_event_id:e,p_role:role,p_listing_kind:'dj',p_listing_id:djId,p_note:note});
+  const lineup=e=>rpc('public_event_lineup',null,{p_event_id:e});
+  // A self-request needs representation, stays private, and is one per role.
+  await denied('event_credit_request',stranger,{p_event_id:event,p_role:'dj',p_listing_kind:'dj',p_listing_id:djId,p_note:null});
+  await denied('event_credit_request',poster,{p_event_id:event,p_role:'dj',p_listing_kind:'dj',p_listing_id:djId,p_note:null});
+  assert.equal(await request(djRep,event,'dj','Playing the late set'),'requested');
+  assert.equal(await request(djRep,event,'dj'),'requested');
+  assert.equal(sql(`select count(*) from public.event_credit_requests where event_id=${q(event)} and status='pending'`),'1');
+  assert.equal((await http('event_credit_requests',jwt(djRep))).ok,false);
+  assert.deepEqual(await lineup(event),[]);
+  assert.deepEqual(await rpc('my_event_credit_requests',stranger,{}),[]);
+  assert.equal((await rpc('my_event_credit_requests',djRep,{}))[0].status,'pending');
+  // Only the poster or an editor sees the queue and decides; an unrelated organizer cannot.
+  await denied('event_credit_requests_for_event',users.organizer,{p_event_id:event});
+  await denied('event_credit_requests_for_event',stranger,{p_event_id:event});
+  const queue=await rpc('event_credit_requests_for_event',poster,{p_event_id:event});
+  assert.equal(queue.length,1);assert.equal(queue[0].listing_name,'DJ Request');assert.equal(queue[0].note,'Playing the late set');
+  for(const key of ['requested_by','requester_name'])assert.ok(Object.hasOwn(queue[0],key));
+  const rid=queue[0].id;
+  await denied('event_credit_request_decide',users.organizer,{p_request_id:rid,p_approve:true});
+  await denied('event_credit_request_decide',stranger,{p_request_id:rid,p_approve:true});
+  await denied('event_credit_request_decide',poster,{p_request_id:rid,p_approve:null});
+  assert.equal(sql(`select status from public.event_credit_requests where id=${q(rid)}`),'pending');
+  // Concurrent approvals serialize and leave one credit.
+  const approvals=await Promise.all([
+    rpc('event_credit_request_decide',helper,{p_request_id:rid,p_approve:true}),
+    rpc('event_credit_request_decide',poster,{p_request_id:rid,p_approve:true})
+  ]);
+  assert.deepEqual(approvals.sort(),['already_decided','approved']);
+  assert.equal(await rpc('event_credit_add',poster,{p_event_id:event,p_role:'dj',p_listing_kind:'dj',p_listing_id:djId,p_display_name:null}),'listed');
+  assert.equal(sql(`select count(*) from public.event_djs where event_id=${q(event)} and dj_id=${q(djId)}`),'1');
+  assert.deepEqual((await lineup(event)).map(x=>[x.name,x.accepted]),[['DJ Request',true]]);
+  // The credit grants no editing.
+  await denied('member_update_event',djRep,{p_event_id:event,p_payload:night});
+  // Decline on another night; the requester can ask again.
+  assert.equal(await request(djRep,other,'dj'),'requested');
+  const rid2=(await rpc('event_credit_requests_for_event',poster,{p_event_id:other}))[0].id;
+  assert.equal(await rpc('event_credit_request_decide',poster,{p_request_id:rid2,p_approve:false}),'declined');
+  assert.deepEqual(await lineup(other),[]);
+  assert.equal(await request(djRep,other,'dj'),'requested');
+  // Crossed actions: a pending request plus the poster's invitation is one credit, approved.
+  assert.equal(await rpc('event_credit_add',poster,{p_event_id:other,p_role:'dj',p_listing_kind:'dj',p_listing_id:djId,p_display_name:null}),'listed');
+  assert.equal(sql(`select count(*) from public.event_djs where event_id=${q(other)} and dj_id=${q(djId)}`),'1');
+  assert.equal(sql(`select count(*) from public.event_credit_requests where event_id=${q(other)} and status='pending'`),'0');
+  assert.deepEqual((await lineup(other)).map(x=>[x.name,x.accepted]),[['DJ Request',true]]);
+  // Concurrent invite and request must converge without duplicates or deadlocks.
+  const racing=await rpc('member_publish_event',poster,{p_request_id:randomUUID(),p_payload:{...night,title:'Race night'}});
+  await Promise.all([
+    request(djRep,racing,'dj'),
+    rpc('event_credit_add',poster,{p_event_id:racing,p_role:'dj',p_listing_kind:'dj',p_listing_id:djId,p_display_name:null})
+  ]);
+  assert.equal(sql(`select count(*) from public.event_djs where event_id=${q(racing)} and dj_id=${q(djId)}`),'1');
+  assert.equal(sql(`select count(*) from public.event_credit_requests where event_id=${q(racing)} and status='pending'`),'0');
+  // A new self-request after removal stays private until the poster approves.
+  const third=await rpc('member_publish_event',poster,{p_request_id:randomUUID(),p_payload:{...night,title:'Third night'}});
+  await rpc('event_credit_remove_self',djRep,{p_event_id:third,p_listing_kind:'dj',p_listing_id:djId});
+  assert.equal(await request(djRep,third,'dj'),'requested');
+  assert.deepEqual(await lineup(third),[]);
+  const rid3=(await rpc('event_credit_requests_for_event',poster,{p_event_id:third}))[0].id;
+  assert.equal(await rpc('event_credit_request_decide',poster,{p_request_id:rid3,p_approve:true}),'approved');
+  assert.deepEqual((await lineup(third)).map(x=>x.name),['DJ Request']);
+  // A request made before a subsequent removal must not restore the listing.
+  assert.equal(await request(djRep,third,'musician'),'requested');
+  const rid4=(await rpc('event_credit_requests_for_event',poster,{p_event_id:third}))[0].id;
+  await rpc('event_credit_remove_self',djRep,{p_event_id:third,p_listing_kind:'dj',p_listing_id:djId});
+  assert.equal(await rpc('event_credit_request_decide',poster,{p_request_id:rid4,p_approve:true}),'blocked');
+  assert.deepEqual(await lineup(third),[]);
+  assert.equal(await request(djRep,third,'dj'),'requested');
+  assert.equal(await rpc('event_credit_add',poster,{p_event_id:third,p_role:'dj',p_listing_kind:'dj',p_listing_id:djId,p_display_name:null}),'listed');
+  assert.deepEqual((await lineup(third)).map(x=>x.name),['DJ Request']);
+  // Withdraw one's own pending request; nobody else can.
+  assert.equal(await request(djRep,other,'musician'),'requested');
+  const rid5=(await rpc('event_credit_requests_for_event',poster,{p_event_id:other}))[0].id;
+  await rpc('event_credit_request_withdraw',stranger,{p_request_id:rid5});
+  assert.equal(sql(`select status from public.event_credit_requests where id=${q(rid5)}`),'pending');
+  await rpc('event_credit_request_withdraw',djRep,{p_request_id:rid5});
+  assert.equal(sql(`select status from public.event_credit_requests where id=${q(rid5)}`),'withdrawn');
+  const personal={p_event_id:other,p_role:'dance_performer',p_listing_kind:null,p_listing_id:null,p_note:null};
+  assert.equal(await rpc('event_credit_request',stranger,personal),'requested');
+  assert.equal(await rpc('event_credit_request',stranger,personal),'requested');
+  const personalQueue=await rpc('event_credit_requests_for_event',poster,{p_event_id:other});
+  assert.equal(personalQueue.length,1);
+  assert.equal(personalQueue[0].listing_name,'K54 Member');
+  assert.equal(await rpc('event_credit_request_decide',poster,{p_request_id:personalQueue[0].id,p_approve:true}),'approved');
+  assert.ok((await lineup(other)).some(x=>x.name==='K54 Member'&&x.kind===null&&x.slug===null));
+  // Equal display names belong to different people, not one deduplicated identity.
+  assert.equal(await rpc('event_credit_request',djRep,personal),'requested');
+  const secondPersonal=(await rpc('event_credit_requests_for_event',poster,{p_event_id:other}))[0];
+  assert.equal(await rpc('event_credit_request_decide',poster,{p_request_id:secondPersonal.id,p_approve:true}),'approved');
+  assert.equal((await lineup(other)).filter(x=>x.name==='K54 Member'&&x.role==='dance_performer').length,2);
+  await rpc('event_credit_add',poster,{p_event_id:other,p_role:'dance_performer',p_listing_kind:null,p_listing_id:null,p_display_name:'K54 Member'});
+  await rpc('event_credit_withdraw',poster,{p_event_id:other,p_role:'dance_performer',p_listing_kind:null,p_listing_id:null,p_display_name:'K54 Member'});
+  assert.equal((await lineup(other)).filter(x=>x.name==='K54 Member'&&x.role==='dance_performer').length,2);
+  assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and grantee in ('PUBLIC','anon') and routine_name like 'event_credit_request%'"),'0');
  },
  async R6(){const e=await rpc('organizer_create_event',users.organizer,{p_organizer_id:organizer,p_payload:{title:'Organizer draft',event_type:'social',city:'boston',event_date:base.event_date},p_publish:false});await denied('organizer_publish_event',users.organizer,{p_event_id:e,p_ack:{}});await rpc('organizer_publish_event',users.organizer,{p_event_id:e,p_ack:ack});assert.equal(sql(`select publication_ack_by from public.events where id=${q(e)}`),users.organizer.id);assert.equal((await http('events',jwt(users.organizer),{title:'Forged',event_type:'social',city:'boston',event_date:base.event_date,status:'pending',source_type:'artist',submitter_id:users.organizer.id})).ok,false);}
 };

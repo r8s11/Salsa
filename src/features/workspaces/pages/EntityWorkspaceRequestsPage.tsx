@@ -4,6 +4,7 @@ import ListingRequestStatusList from "../../listingRequests/components/ListingRe
 import ProfileChangeRequestForm from "../../listingRequests/components/ProfileChangeRequestForm";
 import { isEventLinkKind } from "../../listingRequests/model";
 import WorkspaceFrame from "../components/WorkspaceFrame";
+import EventJoinRequests from "../components/EventJoinRequests";
 import { MANAGED_KIND_LABELS, canEditProfile, type EntityWorkspace, type ManagedKind } from "../model";
 
 type RequestsPageProps = { kind: ManagedKind };
@@ -40,6 +41,9 @@ function RequestsBody({ workspace }: { workspace: EntityWorkspace }) {
           Events at your {MANAGED_KIND_LABELS[kind].toLowerCase()} are managed by their organizers. Ask the organizer, or
           contact them from the event page.
         </p>
+      )}
+      {(kind === "dj" || kind === "instructor") && (
+        <EventJoinRequests kind={kind} listingId={entity.id} />
       )}
       <ProfileChangeRequestForm kind={kind} entityId={entity.id} />
       <ListingRequestStatusList

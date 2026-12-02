@@ -37,6 +37,7 @@ import { normalizeSubLocation } from "../features/metros/model/sublocation";
 import { useMySubmissions } from "../features/account/hooks/useMySubmissions";
 import { useMySharedEvents } from "../features/host/hooks/useMySharedEvents";
 import EventEditorsPanel from "../features/host/components/EventEditorsPanel";
+import EventCreditRequestsPanel from "../features/events/components/EventCreditRequestsPanel";
 import "../styles/forms.css";
 import "./UserEventEditPage.css";
 import Button from "../components/ui/Button";
@@ -527,6 +528,7 @@ export default function UserEventEditPage() {
           </form>
         )}
         {isPublished && <EventEditorsPanel eventId={editingEvent.id} />}
+        {(isPublished || isShared) && <EventCreditRequestsPanel eventId={editingEvent.id} />}
         {showWithdrawConfirm && canWithdraw && (
           <WithdrawConfirmDialog
             title={editingEvent.title}

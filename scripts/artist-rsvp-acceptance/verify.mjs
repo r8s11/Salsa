@@ -13,7 +13,7 @@ const root=resolve(import.meta.dirname,'../..');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K102'];
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
 const bin=execFileSync('pg_config',['--bindir'],{encoding:'utf8'}).trim();
@@ -434,6 +434,55 @@ const checks={
   await rpc('event_credit_withdraw',poster,{p_event_id:other,p_role:'dance_performer',p_listing_kind:null,p_listing_id:null,p_display_name:'K54 Member'});
   assert.equal((await lineup(other)).filter(x=>x.name==='K54 Member'&&x.role==='dance_performer').length,2);
   assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and grantee in ('PUBLIC','anon') and routine_name like 'event_credit_request%'"),'0');
+ },
+ async K102(){
+  const teach=()=>rpc('public_instructor_teaching',null,{p_slug:'ari-rivera'});
+  const salsa=sql("select id from public.taxonomy_terms where category='dance_style' and slug='salsa'");
+  // Nothing set: no offers, hours not listed, intake off. Unknown is not closed-for-good or free.
+  assert.deepEqual(await teach(),{offers:[],hours:[],time_zone:null,intake:'off'});
+  const offer={service:'private_lesson',audience:'private',delivery:'in_person',levels:['beginner'],style_ids:[salsa],metro_slug:'boston'};
+  const unpriced=await rpc('instructor_offer_save',users.owner,{p_instructor_id:artist,p_offer_id:null,p_payload:offer});
+  let pub=(await teach()).offers;assert.equal(pub.length,1);assert.equal(pub[0].price_cents,null);assert.equal(pub[0].price_currency,null);assert.deepEqual(pub[0].levels,['beginner']);assert.equal(pub[0].styles[0].slug,'salsa');
+  await rpc('instructor_offer_save',users.editor,{p_instructor_id:artist,p_offer_id:null,p_payload:{...offer,service:'group_class',audience:'group',levels:['advanced','beginner','advanced'],price_cents:2500,price_currency:'usd',price_unit:'per_person',private_price_cents:1800,private_notes:'Studio rate'}});
+  pub=(await teach()).offers;assert.equal(pub[1].price_cents,2500);assert.equal(pub[1].price_currency,'USD');assert.deepEqual(pub[1].levels,['beginner','advanced']);
+  assert.ok(pub.every(o=>!('private_price_cents' in o)&&!('private_notes' in o)),'public read omits private pricing');
+  const team=await rpc('instructor_teaching_manage',users.manager,{p_instructor_id:artist});assert.equal(team.offers[1].private_price_cents,1800);assert.equal(team.has_controller,false);
+  // Half a price, a bad level or a foreign style fails.
+  for(const bad of [{price_cents:100},{levels:['expert']},{style_ids:[randomUUID()]},{service:'karaoke'},{metro_slug:'atlantis'}])await denied('instructor_offer_save',users.owner,{p_instructor_id:artist,p_offer_id:null,p_payload:{...offer,...bad}});
+  // An unrelated listing's owner and anon cannot touch this listing.
+  await denied('instructor_offer_save',users.unrelated,{p_instructor_id:artist,p_offer_id:unpriced,p_payload:offer});
+  await denied('instructor_offer_delete',users.unrelated,{p_instructor_id:artist,p_offer_id:unpriced});
+  await denied('instructor_hours_save',users.unrelated,{p_instructor_id:artist,p_time_zone:'America/New_York',p_windows:[]});
+  await denied('instructor_teaching_manage',users.unrelated,{p_instructor_id:artist});
+  assert.equal((await http('rpc/instructor_teaching_manage',null,{p_instructor_id:artist})).ok,false);
+  assert.equal((await http('instructor_offers',jwt(users.owner))).ok,false);
+  assert.equal((await http('instructor_hours',null)).ok,false);
+  // Two Monday windows round-trip separately; an overnight Sunday window splits into Monday.
+  const week=[{weekday:1,start:'10:00',end:'12:00'},{weekday:1,start:'18:00',end:'21:30'},{weekday:7,start:'22:00',end:'01:00'}];
+  await rpc('instructor_hours_save',users.owner,{p_instructor_id:artist,p_time_zone:'America/New_York',p_windows:week});
+  const saved=await teach();assert.equal(saved.time_zone,'America/New_York');
+  assert.deepEqual(saved.hours,[{weekday:1,start:'00:00',end:'01:00'},{weekday:1,start:'10:00',end:'12:00'},{weekday:1,start:'18:00',end:'21:30'},{weekday:7,start:'22:00',end:'24:00'}]);
+  // Invalid windows fail atomically: the saved week stays.
+  for(const [zone,windows] of [['America/New_York',[...week,{weekday:1,start:'11:00',end:'13:00'}]],['America/New_York',[{weekday:2,start:'09:00',end:'09:00'}]],['Mars/Olympus',[{weekday:2,start:'09:00',end:'10:00'}]],['EST',[{weekday:2,start:'09:00',end:'10:00'}]],[null,[{weekday:2,start:'09:00',end:'10:00'}]],['America/New_York',[{weekday:8,start:'09:00',end:'10:00'}]],['America/New_York',[{weekday:2,start:'9am',end:'10:00'}]]])
+   await denied('instructor_hours_save',users.owner,{p_instructor_id:artist,p_time_zone:zone,p_windows:windows});
+  assert.deepEqual((await teach()).hours,saved.hours);
+  // Unclaimed (no verified controller): nobody on the team can open intake.
+  for(const u of [users.owner,users.manager])await denied('instructor_intake_set',u,{p_instructor_id:artist,p_intake:'open'});
+  await denied('admin_instructor_controller_set',users.owner,{p_instructor_id:artist,p_user_id:users.owner.id});
+  await rpc('admin_instructor_controller_set',users.admin,{p_instructor_id:artist,p_user_id:users.owner.id});
+  await denied('instructor_intake_set',users.manager,{p_instructor_id:artist,p_intake:'open'});
+  await denied('instructor_intake_set',users.admin,{p_instructor_id:artist,p_intake:'open'});
+  assert.equal(await rpc('instructor_intake_set',users.owner,{p_instructor_id:artist,p_intake:'open'}),'open');
+  assert.equal((await teach()).intake,'open');assert.equal((await rpc('instructor_teaching_manage',users.owner,{p_instructor_id:artist})).is_controller,true);
+  assert.equal(await rpc('instructor_intake_set',users.admin,{p_instructor_id:artist,p_intake:'paused'}),'paused');
+  await rpc('instructor_intake_set',users.owner,{p_instructor_id:artist,p_intake:'open'});
+  // Removing the controller closes intake.
+  await rpc('admin_instructor_controller_set',users.admin,{p_instructor_id:artist,p_user_id:null});
+  assert.equal((await teach()).intake,'off');
+  await rpc('instructor_offer_delete',users.owner,{p_instructor_id:artist,p_offer_id:unpriced});
+  assert.equal((await teach()).offers.length,1);
+  assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and grantee in ('PUBLIC','anon') and routine_name in ('instructor_teaching_manage','instructor_offer_save','instructor_offer_delete','instructor_hours_save','instructor_intake_set','admin_instructor_controller_set','instructor_offer_json','instructor_hours_json','instructor_intake_effective')"),'0');
+  assert.equal(sql("select array_to_string(array_agg(column_name::text order by ordinal_position),',') from information_schema.columns where table_schema='public' and table_name='public_instructors'"),'kind,id,name,slug,description,image_url,city,state_region,country,address,website,instagram,metro_slug');
  },
  async R6(){const e=await rpc('organizer_create_event',users.organizer,{p_organizer_id:organizer,p_payload:{title:'Organizer draft',event_type:'social',city:'boston',event_date:base.event_date},p_publish:false});await denied('organizer_publish_event',users.organizer,{p_event_id:e,p_ack:{}});await rpc('organizer_publish_event',users.organizer,{p_event_id:e,p_ack:ack});assert.equal(sql(`select publication_ack_by from public.events where id=${q(e)}`),users.organizer.id);assert.equal((await http('events',jwt(users.organizer),{title:'Forged',event_type:'social',city:'boston',event_date:base.event_date,status:'pending',source_type:'artist',submitter_id:users.organizer.id})).ok,false);}
 };

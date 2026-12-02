@@ -14,6 +14,7 @@ import {
   type PublicEventEntities,
   type VenueResidentDj,
 } from "./model";
+import type { PublicTeaching } from "./teaching";
 
 export { entityHref };
 export type { EventSummary, PublicEntityKind, PublicEntityRef, PublicEventEntities } from "./model";
@@ -44,6 +45,13 @@ export async function fetchEntityDetail(kind: PublicEntityKind, slug: string): P
   });
   if (error) throw new Error(error.message);
   return data as EntityDetail | null;
+}
+
+/** Offers, usual hours and intake on /i/:slug. Null when the listing is not public. */
+export async function fetchInstructorTeaching(slug: string): Promise<PublicTeaching | null> {
+  const { data, error } = await supabase.rpc("public_instructor_teaching", { p_slug: slug });
+  if (error) throw new Error(error.message);
+  return (data as PublicTeaching | null) ?? null;
 }
 
 export async function fetchEntityDirectory(params: EntityDirectoryParams): Promise<PublicEntityRef[]> {

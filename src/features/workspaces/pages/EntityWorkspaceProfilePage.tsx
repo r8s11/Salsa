@@ -12,6 +12,7 @@ import "./DjEditor.css";
 import WorkspaceField from "../components/WorkspaceField";
 import { ImagePositionPicker } from "../components/ImagePositionPicker";
 import WorkspaceFrame from "../components/WorkspaceFrame";
+import InstructorTeachingEditor from "../components/InstructorTeachingEditor";
 import { errorMessage, useSaveProfile } from "../hooks/useEntityWorkspace";
 import {
   canEditProfile,
@@ -443,6 +444,7 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
           </div>
         </fieldset>
       )}
+      {kind === "instructor" && <InstructorTeachingEditor instructorId={entity.id} role={role} />}
     </div>
   );
 }

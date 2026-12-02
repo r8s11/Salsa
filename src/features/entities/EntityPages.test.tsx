@@ -297,6 +297,63 @@ describe("instructor surfaces", () => {
     expect(within(screen.getByRole("region", { name: "School" })).getByRole("link", { name: "Ritmo Vivo" })).toHaveAttribute("href", "/s/ritmo-vivo");
   });
 
+  it("shows offers, intake and usual hours, keeping unknown price and hours unknown", async () => {
+    const offer = {
+      id: "o1", service: "private_lesson", title: null, description: null, audience: "private", delivery: "in_person",
+      levels: ["beginner"], metro_slug: "boston", metro_name: "Boston", price_cents: null, price_currency: null,
+      price_unit: null, position: 0, styles: [{ id: "s1", name: "Salsa", slug: "salsa" }],
+    };
+    rpc.mockImplementation((name: string) =>
+      Promise.resolve(
+        name === "public_instructor_teaching"
+          ? { data: { offers: [offer, { ...offer, id: "o2", service: "group_class", audience: "group", price_cents: 2500, price_currency: "USD", price_unit: "per_person" }], hours: [], time_zone: null, intake: "off" }, error: null }
+          : { data: { ...detail, entity: teacher }, error: null },
+      ),
+    );
+    renderRoute(<PublicEntityPage kind="instructor" />, "/i/ana-rivera", "/i/:slug");
+
+    const lessons = (await screen.findByRole("heading", { name: "Lessons" })).closest("section")!;
+    expect(within(lessons).getByRole("heading", { name: "Private lessons" })).toBeInTheDocument();
+    expect(within(lessons).getByText("Private · In person · Beginner · Boston")).toBeInTheDocument();
+    expect(within(lessons).getByText("Price not listed")).toBeInTheDocument();
+    expect(within(lessons).getByText("$25 per person")).toBeInTheDocument();
+    expect(within(lessons).getByText("Usual hours not listed.")).toBeInTheDocument();
+    expect(within(lessons).getByText("Not taking inquiries on Salsa Segura yet")).toBeInTheDocument();
+    expect(within(lessons).queryByRole("button")).toBeNull();
+    expect(within(lessons).queryByRole("link")).toBeNull();
+  });
+
+  it("lists two windows on one day with the IANA zone", async () => {
+    rpc.mockImplementation((name: string) =>
+      Promise.resolve(
+        name === "public_instructor_teaching"
+          ? { data: { offers: [], hours: [{ weekday: 1, start: "18:00", end: "21:30" }, { weekday: 1, start: "10:00", end: "12:00" }, { weekday: 7, start: "22:00", end: "24:00" }], time_zone: "America/New_York", intake: "paused" }, error: null }
+          : { data: { ...detail, entity: teacher }, error: null },
+      ),
+    );
+    renderRoute(<PublicEntityPage kind="instructor" />, "/i/ana-rivera", "/i/:slug");
+
+    const lessons = (await screen.findByRole("heading", { name: "Lessons" })).closest("section")!;
+    expect(within(lessons).getByText("10:00 AM – 12:00 PM, 6:00 PM – 9:30 PM")).toBeInTheDocument();
+    expect(within(lessons).getByText("10:00 PM – midnight")).toBeInTheDocument();
+    expect(within(lessons).getByText(/Times in America\/New York/)).toBeInTheDocument();
+    expect(within(lessons).getByText("New inquiries paused")).toBeInTheDocument();
+  });
+
+  it("renders no lessons section when nothing is set", async () => {
+    rpc.mockImplementation((name: string) =>
+      Promise.resolve(
+        name === "public_instructor_teaching"
+          ? { data: { offers: [], hours: [], time_zone: null, intake: "off" }, error: null }
+          : { data: { ...detail, entity: teacher }, error: null },
+      ),
+    );
+    renderRoute(<PublicEntityPage kind="instructor" />, "/i/ana-rivera", "/i/:slug");
+
+    expect(await screen.findByRole("heading", { name: "Teaching next" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Lessons" })).toBeNull();
+  });
+
   it("lists instructors as a roster linking to profiles", async () => {
     rpc.mockResolvedValueOnce({ data: [teacher], error: null });
 

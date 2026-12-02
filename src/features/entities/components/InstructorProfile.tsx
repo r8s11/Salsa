@@ -8,6 +8,7 @@ import { ENTITY_LABELS, entityHref, profileMedia, type EntityDetail, type EventS
 import { EntityClaimControl } from "../../workspaces/components/public/EntityClaimControl";
 import { EntityEditButton } from "./EntityEditButton";
 import { ProfileLinks, ProfileNext, ProfileNight, ProfileShell, type ProfileLink } from "./ProfileShell";
+import { InstructorTeaching } from "./InstructorTeaching";
 
 export function NightRow({ event }: { event: EventSummary }) {
   const zone = eventSummaryTimeZone(event);
@@ -104,6 +105,7 @@ export function InstructorProfile({ detail }: { detail: EntityDetail }) {
       note={entity.origin === "flyer" ? "Added from an event flyer after review. Details have not been independently verified." : null}
       main={
         <>
+          <InstructorTeaching slug={entity.slug} />
           <section aria-labelledby="instructor-upcoming">
             <h2 id="instructor-upcoming">Teaching next</h2>
             {upcoming.length === 0 ? (

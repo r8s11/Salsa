@@ -11,6 +11,8 @@ import type {
   EntityMembership,
   EntityWorkspace,
   ManagedKind,
+  InstructorTeachingManage,
+  TeachingOfferInput,
   OfferingType,
   PricePlanInput,
   PrivateOfferInput,
@@ -22,6 +24,7 @@ import type {
   WorkspaceResidency,
 } from "../model";
 import type { TopFriend } from "../../entities/model";
+import type { TeachingIntake, TeachingWindow } from "../../entities/teaching";
 
 /** The database refused the caller (42501): not a member, or the role is too low. */
 export class WorkspaceAccessError extends Error {
@@ -179,4 +182,27 @@ export function reviewEntityClaim(claimId: string, approve: boolean, note: strin
 
 export function fetchAdminEntityMembers(kind: ManagedKind, id: string): Promise<WorkspaceMember[]> {
   return call<WorkspaceMember[]>("admin_entity_members", { p_kind: kind, p_id: id });
+}
+
+export function fetchInstructorTeaching(instructorId: string): Promise<InstructorTeachingManage> {
+  return call<InstructorTeachingManage>("instructor_teaching_manage", { p_instructor_id: instructorId });
+}
+
+/** Creates when `offerId` is null; returns the offer id. */
+export function saveInstructorOffer(instructorId: string, offerId: string | null, input: TeachingOfferInput): Promise<string> {
+  return call<string>("instructor_offer_save", { p_instructor_id: instructorId, p_offer_id: offerId, p_payload: input });
+}
+
+export function deleteInstructorOffer(instructorId: string, offerId: string): Promise<void> {
+  return call<void>("instructor_offer_delete", { p_instructor_id: instructorId, p_offer_id: offerId });
+}
+
+/** Replaces the whole week; an end at or before the start crosses midnight. */
+export function saveInstructorHours(instructorId: string, timeZone: string | null, windows: TeachingWindow[]): Promise<TeachingWindow[]> {
+  return call<TeachingWindow[]>("instructor_hours_save", { p_instructor_id: instructorId, p_time_zone: timeZone, p_windows: windows });
+}
+
+/** Only the verified instructor opens intake; returns what students now see. */
+export function setInstructorIntake(instructorId: string, intake: TeachingIntake): Promise<TeachingIntake> {
+  return call<TeachingIntake>("instructor_intake_set", { p_instructor_id: instructorId, p_intake: intake });
 }

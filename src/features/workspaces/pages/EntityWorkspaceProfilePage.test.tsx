@@ -7,6 +7,12 @@ import type { EntityWorkspace } from "../model";
 
 const rpc = vi.hoisted(() => vi.fn());
 vi.mock("../../../lib/supabase", () => ({ supabase: { rpc } }));
+vi.mock("../../metros/hooks/useMetros", () => ({
+  useMetros: () => ({ metros: [{ slug: "boston", name: "Boston" }], loading: false, error: null }),
+}));
+vi.mock("../hooks/useDanceStyleOptions", () => ({
+  useDanceStyleOptions: () => ({ data: [{ id: "style-salsa", name: "Salsa", slug: "salsa" }], isError: false }),
+}));
 
 type RpcResult = { data: unknown; error: { message: string; code?: string } | null };
 
@@ -318,5 +324,79 @@ describe("EntityWorkspaceProfilePage", () => {
     renderProfile("venue");
     expect(await screen.findByText(/only owners and managers change the public profile/)).toBeInTheDocument();
     expect(screen.queryByRole("form", { name: "Public profile" })).not.toBeInTheDocument();
+  });
+});
+
+describe("instructor lessons editor", () => {
+  const instructor: Extract<EntityWorkspace, { kind: "instructor" }> = {
+    kind: "instructor", role: "owner", members: [], upcoming: [], offerings: null,
+    entity: {
+      id: "instructor-1", name: "Ana Rivera", slug: "ana-rivera", status: "active", city: "boston", state_region: "MA",
+      country: "US", organization: null, website: null, instagram: null, description: null, image_url: null,
+    },
+  };
+  const teaching = (extra: Record<string, unknown> = {}) => ({
+    data: { offers: [], hours: [], time_zone: null, intake: "off", intake_effective: "off", has_controller: false, is_controller: false, ...extra },
+    error: null,
+  });
+
+  it("keeps intake closed on an unverified listing and saves an unpriced offer as unpriced", async () => {
+    const user = userEvent.setup();
+    serve(instructor, { instructor_teaching_manage: teaching(), instructor_offer_save: { data: "offer-1", error: null } });
+    renderProfile("instructor");
+
+    expect(await screen.findByText(/stay off until Salsa Segura verifies/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Accept new inquiries" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Add offer" }));
+    await user.click(screen.getByRole("checkbox", { name: "Beginner" }));
+    await user.click(screen.getByRole("checkbox", { name: "Salsa" }));
+    await user.click(screen.getByRole("button", { name: "Add offer" }));
+
+    expect(rpc).toHaveBeenCalledWith("instructor_offer_save", {
+      p_instructor_id: "instructor-1",
+      p_offer_id: null,
+      p_payload: expect.objectContaining({ service: "private_lesson", levels: ["beginner"], style_ids: ["style-salsa"], price_cents: null, price_currency: null, price_unit: null }),
+    });
+  });
+
+  it("refuses a price without what it covers before calling the database", async () => {
+    const user = userEvent.setup();
+    serve(instructor, { instructor_teaching_manage: teaching() });
+    renderProfile("instructor");
+
+    await user.click(await screen.findByRole("button", { name: "Add offer" }));
+    await user.type(screen.getByLabelText("Public price"), "40");
+    await user.click(screen.getByRole("button", { name: "Add offer" }));
+
+    expect(screen.getByText("Choose what the price covers.")).toBeInTheDocument();
+    expect(rpc).not.toHaveBeenCalledWith("instructor_offer_save", expect.anything());
+  });
+
+  it("saves two Monday windows in one call with the zone", async () => {
+    const user = userEvent.setup();
+    serve(instructor, {
+      instructor_teaching_manage: teaching({ hours: [{ weekday: 1, start: "10:00", end: "12:00" }], time_zone: "America/New_York" }),
+      instructor_hours_save: { data: [], error: null },
+    });
+    renderProfile("instructor");
+
+    await user.click(await screen.findByRole("button", { name: "Add window" }));
+    await user.click(screen.getByRole("button", { name: "Save hours" }));
+
+    expect(rpc).toHaveBeenCalledWith("instructor_hours_save", {
+      p_instructor_id: "instructor-1",
+      p_time_zone: "America/New_York",
+      p_windows: [{ weekday: 1, start: "10:00", end: "12:00" }, { weekday: 1, start: "18:00", end: "20:00" }],
+    });
+  });
+
+  it("lets only the verified instructor accept inquiries", async () => {
+    const user = userEvent.setup();
+    serve(instructor, { instructor_teaching_manage: teaching({ has_controller: true, is_controller: true }), instructor_intake_set: { data: "open", error: null } });
+    renderProfile("instructor");
+
+    await user.click(await screen.findByRole("button", { name: "Accept new inquiries" }));
+    expect(rpc).toHaveBeenCalledWith("instructor_intake_set", { p_instructor_id: "instructor-1", p_intake: "open" });
   });
 });

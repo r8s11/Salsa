@@ -7,6 +7,16 @@
 
 import type { TopFriendKind } from "../entities/model";
 import type { DjPresentation } from "../entities/djAppearance";
+import type {
+  PriceUnit,
+  TeachingAudience,
+  TeachingDelivery,
+  TeachingIntake,
+  TeachingLevel,
+  TeachingOffer,
+  TeachingService,
+  TeachingWindow,
+} from "../entities/teaching";
 
 export type ManagedKind = "school" | "venue" | "instructor" | "dj";
 export const MANAGED_KINDS: readonly ManagedKind[] = ["school", "venue", "instructor", "dj"];
@@ -383,6 +393,41 @@ export type AdminEntityClaim = {
   reviewed_at: string | null;
   created_at: string;
   active_owner_count: number;
+};
+
+/** An instructor's offer as the listing team sees it, private pricing included. */
+export type ManagedTeachingOffer = TeachingOffer & {
+  private_price_cents: number | null;
+  private_notes: string | null;
+};
+
+/** instructor_teaching_manage: offers, usual hours and intake for the listing team. */
+export type InstructorTeachingManage = {
+  offers: ManagedTeachingOffer[];
+  hours: TeachingWindow[];
+  time_zone: string | null;
+  /** Stored setting; `intake_effective` is what students see. */
+  intake: TeachingIntake;
+  intake_effective: TeachingIntake;
+  has_controller: boolean;
+  is_controller: boolean;
+};
+
+/** instructor_offer_save payload. Leave the public price fields all empty or all set. */
+export type TeachingOfferInput = {
+  service: TeachingService;
+  title: string | null;
+  description: string | null;
+  audience: TeachingAudience;
+  delivery: TeachingDelivery;
+  levels: TeachingLevel[];
+  style_ids: string[];
+  metro_slug: string | null;
+  price_cents: number | null;
+  price_currency: string | null;
+  price_unit: PriceUnit | null;
+  private_price_cents: number | null;
+  private_notes: string | null;
 };
 
 const USD_WHOLE = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });

@@ -72,6 +72,12 @@ export default function WorkspaceFrame({ kind, id, section, children }: Workspac
 
   const { entity, role } = workspace;
   const live = entity.status === "active";
+  const awaitingReview = entity.status === "needs_review";
+  const status = live
+    ? "Published"
+    : awaitingReview
+      ? "Awaiting review"
+      : entity.status === "archived" ? "Archived" : "Not public";
 
   return (
     <Desk>
@@ -83,8 +89,8 @@ export default function WorkspaceFrame({ kind, id, section, children }: Workspac
           <h1 className="ws-masthead__name">{entity.name}</h1>
           <p className="ws-masthead__line">
             <span className="ws-masthead__status">
-              <MarginMark state={live ? "set" : "unset"} />
-              {live ? "Published" : "Awaiting review"}
+              <MarginMark state={live ? "set" : awaitingReview ? "unset" : "standing"} />
+              {status}
             </span>
             <span className="ws-masthead__sep" aria-hidden>
               ·
@@ -110,7 +116,9 @@ export default function WorkspaceFrame({ kind, id, section, children }: Workspac
             </NavLink>
           ))}
         </nav>
-        <ContextHelp context={{ surface: "workspace", kind, role, published: live }} />
+        {(live || awaitingReview) && (
+          <ContextHelp context={{ surface: "workspace", kind, role, published: live }} />
+        )}
 
         {children(workspace)}
       </div>

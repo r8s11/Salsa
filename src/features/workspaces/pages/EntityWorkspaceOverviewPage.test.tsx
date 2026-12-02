@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import EntityWorkspaceOverviewPage from "./EntityWorkspaceOverviewPage";
 import { member, pricePlan, privateOffer, renderWorkspacePage, schoolClass, schoolWorkspace } from "./workspaceTestKit";
 import type { EntityWorkspace } from "../model";
+import WorkspaceFrame from "../components/WorkspaceFrame";
 
 const rpc = vi.hoisted(() => vi.fn());
 vi.mock("../../../lib/supabase", () => ({ supabase: { rpc } }));
@@ -41,7 +42,7 @@ describe("EntityWorkspaceOverviewPage", () => {
     expect(screen.getByText(/Your role is Manager, so Team is not shown/)).toBeInTheDocument();
   });
 
-  it("links a venue and an artist to their own public pages", async () => {
+  it("links a venue to its public page and profile settings", async () => {
     const venue: EntityWorkspace = {
       kind: "venue",
       role: "owner",
@@ -71,6 +72,7 @@ describe("EntityWorkspaceOverviewPage", () => {
 
     expect(await screen.findByRole("link", { name: /View public page/ })).toHaveAttribute("href", "/v/havana-club");
     expect(screen.getByRole("link", { name: "Venue workspace guide" })).toHaveAttribute("href", "/help/venues");
+    expect(screen.getByRole("link", { name: "Open profile settings" })).toHaveAttribute("href", "/host/venues/venue-1/profile");
     // Venues carry no timetable.
     expect(screen.queryByText("The week's timetable")).not.toBeInTheDocument();
   });
@@ -82,6 +84,34 @@ describe("EntityWorkspaceOverviewPage", () => {
 
     expect(await screen.findByText("Awaiting review")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /View public page/ })).not.toBeInTheDocument();
+  });
+
+  it("does not offer a public page or lead action for an archived listing", async () => {
+    const workspace = schoolWorkspace({ role: "admin" });
+    serve({ ...workspace, entity: { ...workspace.entity, status: "archived" } });
+    renderWorkspacePage(<EntityWorkspaceOverviewPage kind="school" />, "/host/schools/school-1", "/host/schools/:id");
+
+    expect(await screen.findByText("Archived")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /View public page|Open timetable/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/awaiting review/i)).not.toBeInTheDocument();
+  });
+
+  it.each(["owner", "manager", "editor"] as const)("keeps the %s oriented on a listing subpage", async (role) => {
+    serve(schoolWorkspace({ role }));
+    renderWorkspacePage(
+      <WorkspaceFrame kind="school" id="school-1" section="Timetable">{() => null}</WorkspaceFrame>,
+      "/host/schools/school-1/timetable",
+      "/host/schools/:id/timetable"
+    );
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Salsa Academy" })).toBeInTheDocument();
+    expect(screen.getByText("School · Timetable")).toBeInTheDocument();
+    expect(screen.getByText(`Your role: ${role[0].toUpperCase()}${role.slice(1)}`)).toBeInTheDocument();
+    const nav = within(screen.getByRole("navigation", { name: "Listing pages" }));
+    expect(nav.getByRole("link", { name: "Timetable" })).toHaveAttribute("aria-current", "page");
+    const overview = nav.getByRole("link", { name: "Overview" });
+    expect(overview).toHaveAttribute("href", "/host/schools/school-1");
+    expect(overview).not.toHaveAttribute("aria-current");
   });
 
   it("sets a school's standing figures and a seven-division week", async () => {
@@ -159,22 +189,28 @@ describe("EntityWorkspaceOverviewPage", () => {
     renderWorkspacePage(<EntityWorkspaceOverviewPage kind="school" />, "/host/schools/school-1", "/host/schools/:id");
     expect(await screen.findByRole("link", { name: "School workspace guide" })).toHaveAttribute("href", "/help/schools");
     const help = screen.getByRole("complementary", { name: "Help for this page" });
+    expect(screen.getByRole("link", { name: "Open timetable" })).toHaveAttribute("href", "/host/schools/school-1/timetable");
     expect(within(help).queryByText(/Profile, Requests and Team are not shown/)!==null).toBe(role==="editor");
     expect(within(help).queryByText(/Only an Owner/)).not.toBeInTheDocument();
   });
 
-  it("links an instructor workspace to the artist guide", async () => {
+  it.each([
+    ["owner", "active", "Manage artist events", "/host/instructors/instructor-1/events"],
+    ["manager", "active", "Manage artist events", "/host/instructors/instructor-1/events"],
+    ["manager", "needs_review", "Open profile settings", "/host/instructors/instructor-1/profile"],
+    ["editor", "needs_review", "View linked nights", "#workspace-upcoming"],
+  ] as const)("gives the artist %s the right action when %s", async (role, status, label, href) => {
     const instructor: EntityWorkspace = {
       kind: "instructor",
-      role: "owner",
-      members: [member("owner")],
+      role,
+      members: [member(role)],
       upcoming: [],
       offerings: null,
       entity: {
         id: "instructor-1",
         name: "Carla Reyes",
         slug: "carla-reyes",
-        status: "active",
+        status,
         city: "boston",
         state_region: null,
         country: null,
@@ -188,15 +224,22 @@ describe("EntityWorkspaceOverviewPage", () => {
     serve(instructor);
     renderWorkspacePage(<EntityWorkspaceOverviewPage kind="instructor" />, "/host/instructors/instructor-1", "/host/instructors/:id");
 
-    expect(await screen.findByRole("link", { name: /View public page/ })).toHaveAttribute("href", "/i/carla-reyes");
+    expect(await screen.findByRole("link", { name: label })).toHaveAttribute("href", href);
+    if (status !== "active") {
+      expect(screen.queryByRole("link", { name: /View public page|Manage artist events/ })).not.toBeInTheDocument();
+    }
     expect(screen.getByRole("link", { name: "Artist workspace guide" })).toHaveAttribute("href", "/help/artists");
   });
 
-  it("links a dj workspace to the DJ guide", async () => {
+  it.each([
+    ["owner", "Manage residencies", "/host/djs/dj-1/residencies"],
+    ["manager", "View linked nights", "#workspace-upcoming"],
+    ["editor", "View linked nights", "#workspace-upcoming"],
+  ] as const)("gives the DJ %s an available action and a guide", async (role, label, href) => {
     const dj: EntityWorkspace = {
       kind: "dj",
-      role: "owner",
-      members: [member("owner")],
+      role,
+      members: [member(role)],
       upcoming: [],
       offerings: null,
       entity: {
@@ -219,5 +262,9 @@ describe("EntityWorkspaceOverviewPage", () => {
 
     expect(await screen.findByRole("link", { name: /View public page/ })).toHaveAttribute("href", "/dj/dj-ray");
     expect(screen.getByRole("link", { name: "DJ workspace guide" })).toHaveAttribute("href", "/help/djs");
+    expect(screen.getByRole("link", { name: label })).toHaveAttribute("href", href);
+    if (role !== "owner") {
+      expect(screen.queryByRole("link", { name: /Manage residencies|Open profile settings/ })).not.toBeInTheDocument();
+    }
   });
 });

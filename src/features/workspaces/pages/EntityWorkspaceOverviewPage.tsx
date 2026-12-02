@@ -12,6 +12,7 @@ import {
   type Weekday,
 } from "../model";
 import { formatTimeRange } from "../offeringForm";
+import { workspaceSections } from "../workspaceSections";
 
 const WEEKDAYS: readonly Weekday[] = [1, 2, 3, 4, 5, 6, 7];
 
@@ -27,8 +28,33 @@ export default function EntityWorkspaceOverviewPage({ kind }: OverviewProps) {
 }
 
 function OverviewBody({ workspace }: { workspace: EntityWorkspace }) {
-  const { kind, entity, members, upcoming, offerings } = workspace;
+  const { kind, entity, role, members, upcoming, offerings } = workspace;
   const id = entity.id;
+  const sections = workspaceSections(kind, id, role);
+  const preferred = {
+    school: "timetable",
+    venue: "profile",
+    instructor: entity.status === "active" ? "events" : "profile",
+    dj: role === "owner" ? "residencies" : "profile",
+  } as const;
+  // DJ managers can view Profile in the navigation, but cannot edit it.
+  const canOpenProfile = kind !== "dj" || role === "owner" || role === "admin";
+  const first = sections.find(({ key }) =>
+    key === preferred[kind] && (key !== "profile" || canOpenProfile)) ??
+    (canOpenProfile ? sections.find(({ key }) => key === "profile") : undefined);
+  const firstAction = entity.status !== "archived" && (
+    <div className="ws-body">
+      {first ? (
+        <Link className="desk__action desk__action--set" to={first.to}>
+          {first.key === "timetable" ? "Open timetable" :
+            first.key === "events" ? "Manage artist events" :
+            first.key === "residencies" ? "Manage residencies" : "Open profile settings"}
+        </Link>
+      ) : (
+        <a className="desk__action" href="#workspace-upcoming">View linked nights</a>
+      )}
+    </div>
+  );
 
   const nights: DeskListing[] = upcoming.map((event) => ({
     id: event.id,
@@ -56,11 +82,14 @@ function OverviewBody({ workspace }: { workspace: EntityWorkspace }) {
   if (offerings === null) {
     return (
       <>
+        {firstAction}
         <ul className="desk__counts ws-figures">
           <Figure value={members.length} label={members.length === 1 ? "team member" : "team members"} />
           <Figure value={nights.length} label={nights.length === 1 ? "night ahead" : "nights ahead"} />
         </ul>
-        <div className="ws-body ws-body--measure">{upcomingNights}</div>
+        <div id="workspace-upcoming" tabIndex={-1} className="ws-body ws-body--measure">
+          {upcomingNights}
+        </div>
       </>
     );
   }
@@ -71,6 +100,7 @@ function OverviewBody({ workspace }: { workspace: EntityWorkspace }) {
 
   return (
     <>
+      {firstAction}
       <ul className="desk__counts ws-figures">
         <Figure
           value={activeClasses.length}
@@ -90,7 +120,7 @@ function OverviewBody({ workspace }: { workspace: EntityWorkspace }) {
         <Figure
           value={members.length}
           label={members.length === 1 ? "team member" : "team members"}
-          to={workspace.role === "owner" || workspace.role === "admin" ? workspacePath(kind, id, "team") : undefined}
+          to={role === "owner" || role === "admin" ? workspacePath(kind, id, "team") : undefined}
         />
       </ul>
 

@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import { useId, type ReactNode, type Ref } from "react";
 import { Link } from "react-router-dom";
 import { CircleCheck, ImageOff } from "lucide-react";
 import MarginMark from "./MarginMark";
@@ -82,7 +82,8 @@ export function DeskMeasure({
   link?: { to: string; label: string };
   children: ReactNode;
 }) {
-  const headingId = `desk-measure-${title.replace(/\W+/g, "-").toLowerCase()}`;
+  // useId, not the title: two measures can share a title (host listings).
+  const headingId = useId();
   return (
     <section className="desk__measure" aria-labelledby={headingId}>
       <div className="desk__measure-head">
@@ -162,7 +163,11 @@ export function DeskEntry({
               {listing.title}
             </button>
           ) : listing.to ? (
-            <Link to={listing.to}>{listing.title}</Link>
+            // A classed link: the admin shell's unclassed-anchor rule would
+            // paint every title in brand rose, the Tonight state colour.
+            <Link className="desk__entry-link" to={listing.to}>
+              {listing.title}
+            </Link>
           ) : (
             listing.title
           )}
@@ -328,6 +333,8 @@ export function DeskSkeleton({ rows = 3 }: { rows?: number }) {
       {Array.from({ length: rows }, (_, index) => (
         <span key={index} className="desk__skeleton" />
       ))}
+      {/* Last, so the bars keep their :nth-child widths. */}
+      <span className="admin-visually-hidden">Loading…</span>
     </div>
   );
 }

@@ -131,10 +131,8 @@ export default function Galley({
             >
               {isOpen && (
                 <div className="desk__detail">
-                  {data.flyerUrl ? (
+                  {data.flyerUrl && (
                     <img className="desk__detail-flyer" src={data.flyerUrl} alt="" />
-                  ) : (
-                    <span />
                   )}
 
                   <div className="desk__detail-body">

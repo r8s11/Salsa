@@ -63,12 +63,6 @@
   color: #fff;
 }
 
-.desk :focus-visible {
-  outline: 2px solid var(--admin-brand-ring);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
-}
-
 /* ── Standing rule ────────────────────────────────────────
    The masthead of the desk: today's date, and only the
    counts that represent work left to do. */
@@ -521,6 +515,12 @@ a.desk__count:hover .desk__count-figure {
   min-width: 0;
 }
 
+/* No flyer: the body takes the whole detail instead of hanging off an
+   empty 132px column. */
+.desk__detail-body:first-child {
+  grid-column: 1 / -1;
+}
+
 .desk__detail-text {
   margin: 0 0 8px;
   color: var(--admin-text-secondary);
@@ -560,6 +560,13 @@ a.desk__count:hover .desk__count-figure {
   animation: deskLeaveKilled 0.42s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
+/* The row closes from its natural height where keyword interpolation
+   exists; elsewhere it drops at the midpoint, as max-height did. */
+.desk__entry[data-leaving] {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+}
+
 .desk__entry[data-arriving="true"] {
   animation: deskArrive 0.5s cubic-bezier(0.22, 0.9, 0.3, 1);
 }
@@ -567,6 +574,7 @@ a.desk__count:hover .desk__count-figure {
 @keyframes deskLeaveSet {
   0% {
     opacity: 1;
+    block-size: auto;
   }
   35% {
     opacity: 1;
@@ -575,7 +583,7 @@ a.desk__count:hover .desk__count-figure {
   100% {
     opacity: 0;
     transform: translateX(28px);
-    max-height: 0;
+    block-size: 0;
     padding-top: 0;
     padding-bottom: 0;
   }
@@ -584,13 +592,14 @@ a.desk__count:hover .desk__count-figure {
 @keyframes deskLeaveKilled {
   0% {
     opacity: 1;
+    block-size: auto;
   }
   30% {
     opacity: 0.75;
   }
   100% {
     opacity: 0;
-    max-height: 0;
+    block-size: 0;
     padding-top: 0;
     padding-bottom: 0;
   }
@@ -658,6 +667,14 @@ a.desk__count:hover .desk__count-figure {
 @keyframes deskShimmer {
   to {
     background-position: -200% 0;
+  }
+}
+
+/* Forced colors drop the gradient, which would leave the skeleton blank. */
+@media (forced-colors: active) {
+  .desk__skeleton {
+    forced-color-adjust: none;
+    background: GrayText;
   }
 }
 
@@ -810,6 +827,26 @@ a.desk__count:hover .desk__count-figure {
 
   .desk__entry-title a,
   .desk__entry-open {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* Phones and coarse pointers: rule counts and measure links get 44px
+   targets. A count stays a grid so its figure and label keep one baseline
+   inside the taller box; flex centring would float the label above it. */
+@media (max-width: 639.98px), (pointer: coarse) {
+  .desk__count {
+    display: inline-grid;
+    grid-auto-flow: column;
+    justify-content: start;
+    align-items: baseline;
+    align-content: center;
+    min-height: 44px;
+  }
+
+  .desk__measure-link {
     display: inline-flex;
     align-items: center;
     min-height: 44px;

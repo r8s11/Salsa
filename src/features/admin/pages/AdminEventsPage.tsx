@@ -10,7 +10,8 @@ import {
   uploadEventFlyer,
   validateEventFlyer,
 } from "../../events/api/eventFlyers";
-import { takeDownEvent, updateEventFlyer } from "../../events/api/eventsRepo";
+import { takeDownEvent, updateEventFlyer, updateEventFlyers } from "../../events/api/eventsRepo";
+import { eventFlyerList, flyerInUseElsewhere } from "../../events/model/eventFlyers";
 import { useCity } from "../../../contexts/useCity";
 import { useMetros, useMetroName } from "../../metros/hooks/useMetros";
 import { usePlatformSettings } from "../hooks/usePlatformSettings";
@@ -681,10 +682,11 @@ export default function AdminEventsPage() {
       });
       uploadedFlyerUrl = uploaded.url;
 
-      await updateEventFlyer(event.id, uploaded.url);
+      // Replace only the primary; secondary flyers keep their order.
+      await updateEventFlyers(event.id, [uploaded.url, ...eventFlyerList(event).slice(1)]);
 
-      // DB updated — now best-effort delete the old object
-      if (previousFlyerUrl) {
+      // DB updated — now best-effort delete the old object unless another event still shows it
+      if (previousFlyerUrl && !flyerInUseElsewhere(previousFlyerUrl, event.id, events)) {
         try {
           await removeEventFlyer(previousFlyerUrl);
         } catch {
@@ -724,7 +726,7 @@ export default function AdminEventsPage() {
     try {
       await updateEventFlyer(event.id, null);
       // DB cleared — now best-effort delete the old object
-      if (event.image_url) {
+      if (event.image_url && !flyerInUseElsewhere(event.image_url, event.id, events)) {
         try {
           await removeEventFlyer(event.image_url);
         } catch {

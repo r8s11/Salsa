@@ -16,8 +16,9 @@ const { uploadEventFlyer, removeEventFlyer, validateEventFlyer } = vi.hoisted(()
   removeEventFlyer: vi.fn(),
   validateEventFlyer: vi.fn(),
 }));
-const { updateEventFlyer, takeDownEvent } = vi.hoisted(() => ({
+const { updateEventFlyer, updateEventFlyers, takeDownEvent } = vi.hoisted(() => ({
   updateEventFlyer: vi.fn(),
+  updateEventFlyers: vi.fn(),
   takeDownEvent: vi.fn(),
 }));
 
@@ -31,6 +32,7 @@ vi.mock("../../events/api/eventFlyers", () => ({
 vi.mock("../../events/api/eventsRepo", async (importOriginal) => ({
   ...(await importOriginal()),
   updateEventFlyer,
+  updateEventFlyers,
   takeDownEvent,
 }));
 vi.mock("../../flyer-extraction/client", () => ({ extractEventFromFlyer }));
@@ -671,6 +673,7 @@ describe("AdminEventsPage", () => {
     beforeEach(() => {
       validateEventFlyer.mockReturnValue(null);
       updateEventFlyer.mockReset().mockResolvedValue(undefined);
+      updateEventFlyers.mockReset().mockResolvedValue(undefined);
       uploadEventFlyer.mockReset();
       removeEventFlyer.mockReset().mockResolvedValue(undefined);
     });
@@ -736,10 +739,9 @@ describe("AdminEventsPage", () => {
           ownerId: "11111111-1111-4111-8111-111111111111",
           eventId: "event-noflyer",
         });
-        expect(updateEventFlyer).toHaveBeenCalledWith(
-          "event-noflyer",
-          "https://storage.example.com/new.jpg"
-        );
+        expect(updateEventFlyers).toHaveBeenCalledWith("event-noflyer", [
+          "https://storage.example.com/new.jpg",
+        ]);
         expect(refetch).toHaveBeenCalled();
       });
     });
@@ -771,10 +773,9 @@ describe("AdminEventsPage", () => {
           ownerId: "11111111-1111-4111-8111-111111111111",
           eventId: "event-flyer-a",
         });
-        expect(updateEventFlyer).toHaveBeenCalledWith(
-          "event-flyer-a",
-          "https://storage.example.com/new-b.jpg"
-        );
+        expect(updateEventFlyers).toHaveBeenCalledWith("event-flyer-a", [
+          "https://storage.example.com/new-b.jpg",
+        ]);
         expect(removeEventFlyer).toHaveBeenCalledWith("https://storage.example.com/flyer-a.jpg");
         expect(refetch).toHaveBeenCalled();
       });
@@ -787,7 +788,7 @@ describe("AdminEventsPage", () => {
         path: "admin/event-flyer-a/new-b.jpg",
         url: "https://storage.example.com/new-b.jpg",
       });
-      updateEventFlyer.mockRejectedValue(new Error("row not found"));
+      updateEventFlyers.mockRejectedValue(new Error("row not found"));
 
       const menu = await openRowMenu(user, "Flyer A Social");
       await user.click(within(menu).getByRole("menuitem", { name: "Replace flyer" }));
@@ -819,7 +820,7 @@ describe("AdminEventsPage", () => {
       await user.upload(input, file);
 
       await waitFor(() => {
-        expect(updateEventFlyer).not.toHaveBeenCalled();
+        expect(updateEventFlyers).not.toHaveBeenCalled();
       });
     });
 
@@ -877,7 +878,7 @@ describe("AdminEventsPage", () => {
 
       await waitFor(() => {
         expect(uploadEventFlyer).not.toHaveBeenCalled();
-        expect(updateEventFlyer).not.toHaveBeenCalled();
+        expect(updateEventFlyers).not.toHaveBeenCalled();
       });
     });
 
@@ -911,6 +912,39 @@ describe("AdminEventsPage", () => {
           eventId: "event-noflyer",
         });
       });
+    });
+
+    it("replace flyer keeps secondary flyers in order and spares an image another event shows", async () => {
+      const user = userEvent.setup();
+      const multi: DatabaseEvent = {
+        ...flyerAEvent,
+        image_urls: ["https://storage.example.com/flyer-a.jpg", "https://storage.example.com/second.jpg"],
+      };
+      const duplicate: DatabaseEvent = {
+        ...flyerAEvent,
+        id: "event-flyer-a-copy",
+        title: "Flyer A Copy",
+      };
+      const refetch = vi.fn();
+      vi.mocked(useAdminEvents).mockReturnValue({ ...defaultState, events: [multi, duplicate], refetch });
+      renderPage();
+      uploadEventFlyer.mockResolvedValue({
+        path: "admin/event-flyer-a/new-b.jpg",
+        url: "https://storage.example.com/new-b.jpg",
+      });
+
+      // The multi-flyer title link reads "Flyer A Social+1", so open the row menu by its button.
+      await user.click(screen.getAllByRole("button", { name: "Actions for Flyer A Social" })[0]);
+      await user.click(within(screen.getByRole("menu")).getByRole("menuitem", { name: "Replace flyer" }));
+      const input = document.querySelector('input[type="file"][hidden]') as HTMLInputElement;
+      await user.upload(input, new File(["img"], "flyer-b.jpg", { type: "image/jpeg" }));
+
+      await waitFor(() => expect(refetch).toHaveBeenCalled());
+      expect(updateEventFlyers).toHaveBeenCalledWith("event-flyer-a", [
+        "https://storage.example.com/new-b.jpg",
+        "https://storage.example.com/second.jpg",
+      ]);
+      expect(removeEventFlyer).not.toHaveBeenCalled();
     });
   });
 

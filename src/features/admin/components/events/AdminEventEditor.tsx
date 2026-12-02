@@ -61,7 +61,11 @@ import {
 } from "../../../entity-matching/entityReviewState";
 import type { ExtractedEvent, FlyerExtractionStatus } from "../../../flyer-extraction/types";
 import { useMetros } from "../../../metros/hooks/useMetros";
-import { eventFlyerList, MAX_FLYERS_PER_EVENT } from "../../../events/model/eventFlyers";
+import {
+  eventFlyerList,
+  flyerInUseElsewhere,
+  MAX_FLYERS_PER_EVENT,
+} from "../../../events/model/eventFlyers";
 import { removeEventFlyer, uploadEventFlyer } from "../../../events/api/eventFlyers";
 
 import "./AdminEventEditor.css";
@@ -508,7 +512,10 @@ export default function AdminEventEditor({
           }
         }
         for (const url of eventFlyerList(initial)) {
-          if (!snapshot.image_urls?.includes(url)) {
+          if (
+            !snapshot.image_urls?.includes(url) &&
+            !flyerInUseElsewhere(url, result.id, seriesEvents, selectedSeries?.image_url)
+          ) {
             void removeEventFlyer(url).catch(() => undefined);
           }
         }

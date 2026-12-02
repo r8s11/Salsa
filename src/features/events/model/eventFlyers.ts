@@ -34,3 +34,16 @@ export function flyerPayload(urls: readonly string[]): {
   const list = normalizeFlyerUrls(urls);
   return { image_url: list[0] ?? null, image_urls: list.length ? list : null };
 }
+
+/** True when the series or another event row still shows `url`, so its stored object must stay. */
+export function flyerInUseElsewhere(
+  url: string,
+  eventId: string | null | undefined,
+  events: readonly (FlyerSource & { id: string })[],
+  seriesImageUrl?: string | null
+): boolean {
+  return (
+    seriesImageUrl?.trim() === url ||
+    events.some((event) => event.id !== eventId && eventFlyerList(event).includes(url))
+  );
+}

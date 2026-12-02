@@ -35,6 +35,8 @@ import { validateSubmitForm } from "../features/submit-event/model/validation";
 import { normalizeNeighborhood } from "../features/metros/model/neighborhood";
 import { normalizeSubLocation } from "../features/metros/model/sublocation";
 import { useMySubmissions } from "../features/account/hooks/useMySubmissions";
+import { useMySharedEvents } from "../features/host/hooks/useMySharedEvents";
+import EventEditorsPanel from "../features/host/components/EventEditorsPanel";
 import "../styles/forms.css";
 import "./UserEventEditPage.css";
 import Button from "../components/ui/Button";
@@ -135,13 +137,21 @@ export default function UserEventEditPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { submissions, approvedEvents, isLoading, error: loadError } = useMySubmissions(user?.id);
-  // A member edits their own pending or rejected submission, or a published event they posted.
+  const sharedQuery = useMySharedEvents(user?.id);
+  const sharedEvents = sharedQuery.data ?? [];
+  // A member edits their own pending or rejected submission, a published event
+  // they posted, or a published event whose poster made them an editor.
   const editingEvent =
     submissions?.find((candidate) => candidate.id === eventId) ??
     approvedEvents.find(
       (candidate) => candidate.id === eventId && isOwnPublishedEvent(candidate, user?.id)
     ) ??
+    sharedEvents.find((candidate) => candidate.id === eventId && candidate.status === "approved") ??
     null;
+  const isShared =
+    !!editingEvent &&
+    !isOwnPublishedEvent(editingEvent, user?.id) &&
+    sharedEvents.some((candidate) => candidate.id === editingEvent.id);
   // Organizers return to their Host workspace; everyone else keeps the
   // existing community Profile destination.
   const returnPath = isOrganizer ? "/host/events" : "/profile";
@@ -216,23 +226,24 @@ export default function UserEventEditPage() {
   };
 
   useEffect(() => {
-    if (!isLoading && eventId && submissions && !editingEvent) navigate(returnPath);
-  }, [editingEvent, eventId, isLoading, navigate, submissions, returnPath]);
+    if (!isLoading && !sharedQuery.isPending && eventId && submissions && !editingEvent)
+      navigate(returnPath);
+  }, [editingEvent, eventId, isLoading, navigate, submissions, returnPath, sharedQuery.isPending]);
 
   useEffect(() => {
-    if (editingEvent && !isEditableEvent(editingEvent, user?.id)) navigate(returnPath);
-  }, [editingEvent, navigate, returnPath, user?.id]);
+    if (editingEvent && !isEditableEvent(editingEvent, user?.id, isShared)) navigate(returnPath);
+  }, [editingEvent, isShared, navigate, returnPath, user?.id]);
 
   // Only warns once the event has loaded and the Host/submitter has
   // unsaved input — never before data loads, never on a clean form.
   useEffect(() => {
-    if (!isEditableEvent(editingEvent, user?.id) || !isDirty) return;
+    if (!isEditableEvent(editingEvent, user?.id, isShared) || !isDirty) return;
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault();
     };
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [editingEvent, isDirty, user?.id]);
+  }, [editingEvent, isDirty, isShared, user?.id]);
 
   const saveMutation = useMutation({
     mutationFn: async ({
@@ -242,7 +253,7 @@ export default function UserEventEditPage() {
       event: DatabaseEvent;
       payload: UserEventUpdatePayload;
     }) => {
-      if (isOwnPublishedEvent(event, user?.id)) {
+      if (isOwnPublishedEvent(event, user?.id) || isShared) {
         await memberUpdateEvent(event.id, payload);
         return;
       }
@@ -256,6 +267,7 @@ export default function UserEventEditPage() {
       queryClient.invalidateQueries({ queryKey: ["submissions", "mine", user?.id] });
       queryClient.invalidateQueries({ queryKey: ["event-submissions", "mine", user?.id] });
       queryClient.invalidateQueries({ queryKey: ["approved-events", "mine", user?.id] });
+      queryClient.invalidateQueries({ queryKey: ["shared-events", "mine", user?.id] });
     },
   });
   const withdrawMutation = useMutation({
@@ -329,7 +341,13 @@ export default function UserEventEditPage() {
       await saveMutation.mutateAsync({ event: editingEvent, payload });
     } catch (error) {
       await Promise.allSettled(uploadedFlyerUrls.map((url) => removeEventFlyer(url)));
-      setSaveError(error instanceof Error ? error.message : "Unknown error");
+      const message = error instanceof Error ? error.message : "Unknown error";
+      // The server reads a revoked editor's save as a missing event.
+      setSaveError(
+        isShared && message === "Event not found"
+          ? "The poster removed your edit access, so these changes were not saved."
+          : message
+      );
       return;
     } finally {
       setIsSaving(false);
@@ -379,7 +397,7 @@ export default function UserEventEditPage() {
     navigate("/signin");
     return null;
   }
-  if (isLoading || !submissions)
+  if (isLoading || !submissions || sharedQuery.isPending)
     return (
       <main className="user-edit-page">
         <div className="container user-edit-page__content">
@@ -401,7 +419,7 @@ export default function UserEventEditPage() {
       </main>
     );
 
-  const isEditable = isEditableEvent(editingEvent, user?.id);
+  const isEditable = isEditableEvent(editingEvent, user?.id, isShared);
   const isPublished = isOwnPublishedEvent(editingEvent, user?.id);
   const canWithdraw = editingEvent.status === "pending";
   const organizerCopy = ORGANIZER_STATUS_COPY[editingEvent.status];
@@ -409,7 +427,7 @@ export default function UserEventEditPage() {
     <main className="user-edit-page">
       <div className="container user-edit-page__content">
         <header className="user-edit-page__header">
-          {isOrganizer ? (
+          {isOrganizer && !isShared ? (
             <>
               <span className="user-edit-page__eyebrow">Host · Edit Event</span>
               <div className="user-edit-page__title-row">
@@ -428,9 +446,11 @@ export default function UserEventEditPage() {
               <span className="user-edit-page__eyebrow">◆ Community</span>
               <h1>Edit event</h1>
               <p>
-                {isPublished
-                  ? "Update your event details. Changes appear on the public calendar as soon as you save."
-                  : "Update your event details. Changes stay in review until they are ready for the public calendar."}
+                {isShared
+                  ? "The poster added you as an editor. Changes appear on the public calendar as soon as you save. Only the poster can add or remove editors."
+                  : isPublished
+                    ? "Update your event details. Changes appear on the public calendar as soon as you save."
+                    : "Update your event details. Changes stay in review until they are ready for the public calendar."}
               </p>
             </>
           )}
@@ -506,6 +526,7 @@ export default function UserEventEditPage() {
             </div>
           </form>
         )}
+        {isPublished && <EventEditorsPanel eventId={editingEvent.id} />}
         {showWithdrawConfirm && canWithdraw && (
           <WithdrawConfirmDialog
             title={editingEvent.title}
@@ -524,11 +545,16 @@ function isOwnPublishedEvent(event: DatabaseEvent | null, userId: string | undef
   return !!userId && event?.status === "approved" && event.posted_by === userId;
 }
 
-function isEditableEvent(event: DatabaseEvent | null, userId: string | undefined): boolean {
+function isEditableEvent(
+  event: DatabaseEvent | null,
+  userId: string | undefined,
+  shared: boolean
+): boolean {
   return (
     event?.status === "pending" ||
     event?.status === "rejected" ||
-    isOwnPublishedEvent(event, userId)
+    isOwnPublishedEvent(event, userId) ||
+    (shared && event?.status === "approved")
   );
 }
 

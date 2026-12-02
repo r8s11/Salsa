@@ -8,6 +8,7 @@ import UserEventEditPage from "./UserEventEditPage";
 
 const mocks = vi.hoisted(() => ({
   useMySubmissions: vi.fn(),
+  useMySharedEvents: vi.fn(),
   memberUpdateEvent: vi.fn(),
   updateEventForUser: vi.fn(),
   deleteEventForUser: vi.fn(),
@@ -23,6 +24,12 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("../features/account/hooks/useMySubmissions", () => ({
   useMySubmissions: mocks.useMySubmissions,
+}));
+vi.mock("../features/host/hooks/useMySharedEvents", () => ({
+  useMySharedEvents: mocks.useMySharedEvents,
+}));
+vi.mock("../features/host/components/EventEditorsPanel", () => ({
+  default: ({ eventId }: { eventId: string }) => <section>Editors for {eventId}</section>,
 }));
 vi.mock("../features/metros/hooks/useMetros", () => import("../test/mockMetros"));
 vi.mock("../features/events/api/eventsRepo", () => ({
@@ -142,6 +149,7 @@ function renderPage() {
 beforeEach(() => {
   vi.resetAllMocks();
   mocks.auth.isOrganizer = false;
+  mocks.useMySharedEvents.mockReturnValue({ data: [], isPending: false });
 });
 describe("UserEventEditPage save flow", () => {
   it("calls updateEventForUser with event id and transformed payload on legacy event save", async () => {
@@ -569,6 +577,7 @@ describe("UserEventEditPage save flow", () => {
     expect(mocks.memberUpdateEvent.mock.calls[0][0]).toBe("pending-event-id");
     expect(mocks.memberUpdateEvent.mock.calls[0][1]).toMatchObject({ title: "Late set" });
     expect(mocks.updateEventForUser).not.toHaveBeenCalled();
+    expect(screen.getByText("Editors for pending-event-id")).toBeInTheDocument();
   });
 
   it("does not open a published event someone else posted", async () => {

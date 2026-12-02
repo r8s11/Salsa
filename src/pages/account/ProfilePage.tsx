@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { ContextHelp } from "../../features/help/ContextHelp";
 import { useAuth } from "../../contexts/useAuth";
 import { useMySubmissions } from "../../features/account/hooks/useMySubmissions";
+import { useMySharedEvents } from "../../features/host/hooks/useMySharedEvents";
 import { useOwnProfile } from "../../features/account/hooks/useOwnProfile";
 import {
   resolveIdentity,
@@ -57,6 +58,7 @@ type StatsAudience = "you" | "everyone";
 export default function ProfilePage() {
   const { user, role } = useAuth();
   const { submissions, approvedEvents, isLoading, error, refetch } = useMySubmissions(user?.id);
+  const sharedEvents = useMySharedEvents(user?.id).data ?? [];
   const { profile } = useOwnProfile(user?.id);
   // The exact photo URL whose <img> raised onError; a new URL retries.
   const [failedPhotoUrl, setFailedPhotoUrl] = useState<string | null>(null);
@@ -450,6 +452,43 @@ export default function ProfilePage() {
           </div>
         )}
       </section>
+
+      {sharedEvents.length > 0 && (
+        <section className="profile-submissions" aria-labelledby="shared-events-heading">
+          <div className="profile-submissions-header">
+            <h2 id="shared-events-heading" className="profile-subsection-title">
+              Events you can edit
+            </h2>
+          </div>
+          <div className="profile-submissions-list">
+            {sharedEvents.map((event) => (
+              <div key={event.id} className="profile-submission-row">
+                <div className="profile-submission-date-block">
+                  <span className="profile-submission-day">{formatEventDay(event.event_date)}</span>
+                  <span className="profile-submission-month">
+                    {formatEventMonth(event.event_date)}
+                  </span>
+                </div>
+                <div className="profile-submission-info">
+                  <h3 className="profile-submission-title">{event.title}</h3>
+                  <p className="profile-submission-meta">
+                    {formatEventWeekday(event.event_date)}, {formatEventDate(event.event_date)} ·{" "}
+                    {formatEventTime(event)}
+                    {event.location ? ` · ${event.location}` : ""}
+                  </p>
+                </div>
+                <div className="profile-submission-right">
+                  <div className="profile-submission-links">
+                    <Link to={`/profile/edit/${event.id}`} className="profile-submission-link">
+                      Edit
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </main>
   );
 }

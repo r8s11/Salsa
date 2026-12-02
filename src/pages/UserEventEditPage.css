@@ -84,7 +84,8 @@
   background: var(--surface);
 }
 
-.user-edit-page__flyer {
+.user-edit-page__flyer,
+.user-edit-page__editors {
   display: grid;
   gap: 16px;
   padding: 1.4rem;
@@ -93,7 +94,8 @@
   background: var(--surface);
 }
 
-.user-edit-page__flyer h2 {
+.user-edit-page__flyer h2,
+.user-edit-page__editors h2 {
   margin: 0;
   color: var(--tertiary);
   font-family: var(--font-display);
@@ -103,12 +105,87 @@
   text-transform: uppercase;
 }
 
-.user-edit-page__flyer > div > p {
+.user-edit-page__flyer > div > p,
+.user-edit-page__editors > div > p {
   margin: 7px 0 0;
   color: var(--text-dim);
   font-family: var(--font-body);
   font-size: 0.8125rem;
   line-height: 1.5;
+}
+
+/* ── Editors (poster only; separate from any lineup credit) ── */
+.user-edit-page__editors {
+  margin-top: 40px;
+}
+
+.user-edit-page__editors-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.user-edit-page__editors-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.user-edit-page__editor-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+}
+
+.user-edit-page__editor-handle {
+  color: var(--text-muted);
+}
+
+.user-edit-page__editors-note {
+  margin: 0;
+  color: var(--text-dim);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.user-edit-page__editors-form {
+  max-width: none;
+  margin: 0;
+}
+
+.user-edit-page__editors-form .user-edit-page__editors-note {
+  margin-top: 8px;
+}
+
+.user-edit-page__editors-row {
+  display: flex;
+  gap: 12px;
+}
+
+/* Beats the shared .submit-form input rule; 1rem keeps iOS from zooming. */
+.submit-form .form-group .user-edit-page__editors-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 1rem;
+}
+
+.user-edit-page__editors-error {
+  margin: 0;
+  color: var(--red-bright);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+}
+
+.user-edit-page__editors .user-edit-page__success {
+  margin: 0;
 }
 
 .user-edit-page__status,
@@ -210,8 +287,13 @@
   }
 
   .user-edit-page__form fieldset,
-  .user-edit-page__flyer {
+  .user-edit-page__flyer,
+  .user-edit-page__editors {
     padding: 1.2rem;
+  }
+
+  .user-edit-page__editors-row {
+    flex-direction: column;
   }
 
   .user-edit-page__actions {

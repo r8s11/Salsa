@@ -13,7 +13,7 @@ const root=resolve(import.meta.dirname,'../..');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52'];
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
 const bin=execFileSync('pg_config',['--bindir'],{encoding:'utf8'}).trim();
@@ -215,6 +215,56 @@ const checks={
   assert.ok(guest.ok,JSON.stringify(guest.data));
   assert.equal(sql(`select status||':'||(approved_event_id is null) from public.event_submissions where id=${q(guestId)}`),'pending:true');
   assert.equal(sql("select count(*) from public.events where title='Guest suggestion'"),'0');
+ },
+ // Session 52: only the poster grants and revokes event editors; revocation holds on writes.
+ async K52(){
+  const member=k=>({id:randomUUID(),email:`${k}@fixture.example`,platform:'user'});
+  const poster=member('k52-poster'),helper=member('k52-editor'),other=member('k52-other');
+  for(const [u,name] of [[poster,'k52poster'],[helper,'k52editor'],[other,'k52other']])sql(`insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data) values(${q(u.id)},${q(u.email)},now(),'{"role":"user"}','{"display_name":"K52 Member"}'); update public.profiles set onboarding_completed_at=now(),username=${q(name)} where id=${q(u.id)};`);
+  const night={title:'Saturday salsa',event_type:'social',city:'boston',event_date:base.event_date,dance_styles:['salsa'],publication_ack:ack};
+  const event=await rpc('member_publish_event',poster,{p_request_id:randomUUID(),p_payload:night});
+  const another=await rpc('member_publish_event',poster,{p_request_id:randomUUID(),p_payload:{...night,title:'Sunday bachata'}});
+  // No grant, no edit.
+  await denied('member_update_event',helper,{p_event_id:event,p_payload:night});
+  // The poster grants by username (leading @ and any case); a repeat is idempotent.
+  assert.equal(await rpc('event_editor_grant',poster,{p_event_id:event,p_username:'@K52Editor'}),helper.id);
+  assert.equal(await rpc('event_editor_grant',poster,{p_event_id:event,p_username:'k52editor'}),helper.id);
+  assert.deepEqual((await rpc('event_editors_list',poster,{p_event_id:event})).map(x=>[x.user_id,x.username]),[[helper.id,'k52editor']]);
+  await denied('event_editor_grant',poster,{p_event_id:event,p_username:'k52poster'});
+  await denied('event_editor_grant',poster,{p_event_id:event,p_username:'nobody_here'});
+  // The editor changes the time; the public calendar shows it and authorship stays.
+  const later='2099-12-05T23:30:00Z';
+  await rpc('member_update_event',helper,{p_event_id:event,p_payload:{...night,event_date:later,event_time:'18:30'}});
+  assert.equal(new Date((await http(`public_events?id=eq.${event}`,null)).data[0].event_date).toISOString(),new Date(later).toISOString());
+  assert.equal(sql(`select posted_by from public.events where id=${q(event)}`),poster.id);
+  // The editor's shared list carries the form fields, not the poster's private ones.
+  const shared=await rpc('member_shared_events',helper,{});
+  assert.deepEqual(shared.map(x=>x.id),[event]);
+  for(const key of ['submitter_email','submitter_name','submitter_id','posted_by','post_request_id','publication_ack_by'])assert.equal(Object.hasOwn(shared[0],key),false);
+  assert.deepEqual(shared[0].event_taxonomy_terms.map(x=>x.taxonomy_terms.slug),sql(`select coalesce(string_agg(t.slug,','),'') from public.event_taxonomy_terms ett join public.taxonomy_terms t on t.id=ett.taxonomy_term_id where ett.event_id=${q(event)}`).split(',').filter(Boolean));
+  // The editor cannot delegate, revoke, list grants or edit another night.
+  await denied('event_editor_grant',helper,{p_event_id:event,p_username:'k52other'});
+  await denied('event_editor_revoke',helper,{p_event_id:event,p_user_id:helper.id});
+  await denied('event_editors_list',helper,{p_event_id:event});
+  await denied('member_update_event',helper,{p_event_id:another,p_payload:{...night,title:'Hijacked'}});
+  assert.equal(sql(`select title from public.events where id=${q(another)}`),'Sunday bachata');
+  // Grants are not readable or writable directly.
+  assert.equal((await http('event_editors',jwt(helper))).ok,false);
+  assert.equal((await http('event_editors',jwt(other),{event_id:event,user_id:other.id})).ok,false);
+  // An edit grant gives no private artist RSVP access.
+  const workshop=await create();
+  for(const e of [event,workshop])await denied('artist_rsvp_list',helper,{p_event_id:e});
+  // Revocation holds on the next write, whatever the open form still shows.
+  await rpc('event_editor_revoke',poster,{p_event_id:event,p_user_id:helper.id});
+  await denied('member_update_event',helper,{p_event_id:event,p_payload:{...night,title:'Stale form'}});
+  assert.equal(sql(`select title from public.events where id=${q(event)}`),'Saturday salsa');
+  assert.deepEqual(await rpc('member_shared_events',helper,{}),[]);
+  assert.deepEqual(await rpc('event_editors_list',poster,{p_event_id:event}),[]);
+  assert.equal(sql(`select count(*) from public.audit_logs where entity_id=${q(event)} and action in ('event.editor_granted','event.editor_revoked')`),'2');
+  await rpc('member_update_event',poster,{p_event_id:event,p_payload:{...night,title:'Saturday salsa, poster edit'}});
+  // Nothing is executable by PUBLIC or anon.
+  assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and grantee in ('PUBLIC','anon') and routine_name in ('event_editors_list','event_editor_grant','event_editor_revoke','member_shared_events','member_update_event','event_editor_require_poster')"),'0');
+  assert.equal((await http('rpc/event_editor_grant',null,{p_event_id:event,p_username:'k52other'})).ok,false);
  },
  async R6(){const e=await rpc('organizer_create_event',users.organizer,{p_organizer_id:organizer,p_payload:{title:'Organizer draft',event_type:'social',city:'boston',event_date:base.event_date},p_publish:false});await denied('organizer_publish_event',users.organizer,{p_event_id:e,p_ack:{}});await rpc('organizer_publish_event',users.organizer,{p_event_id:e,p_ack:ack});assert.equal(sql(`select publication_ack_by from public.events where id=${q(e)}`),users.organizer.id);assert.equal((await http('events',jwt(users.organizer),{title:'Forged',event_type:'social',city:'boston',event_date:base.event_date,status:'pending',source_type:'artist',submitter_id:users.organizer.id})).ok,false);}
 };

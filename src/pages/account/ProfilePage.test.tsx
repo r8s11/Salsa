@@ -41,6 +41,10 @@ vi.mock("../../features/workspaces/hooks/useMyEntityMemberships", () => ({
   useMyEntityMemberships: () => ({ data: mocks.listings }),
 }));
 
+vi.mock("../../features/host/hooks/useMySharedEvents", () => ({
+  useMySharedEvents: () => ({ data: mocks.shared }),
+}));
+
 const bostonApproved: DatabaseEvent = {
   id: "boston-approved",
   title: "Boston Social",
@@ -117,6 +121,7 @@ describe("ProfilePage", () => {
     mocks.ownProfile.isLoading = false;
     mocks.ownProfile.error = null;
     mocks.listings = [];
+    mocks.shared = [];
   });
 
 

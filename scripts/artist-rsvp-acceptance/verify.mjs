@@ -13,7 +13,7 @@ const root=resolve(import.meta.dirname,'../..');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53'];
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
 const bin=execFileSync('pg_config',['--bindir'],{encoding:'utf8'}).trim();
@@ -265,6 +265,69 @@ const checks={
   // Nothing is executable by PUBLIC or anon.
   assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and grantee in ('PUBLIC','anon') and routine_name in ('event_editors_list','event_editor_grant','event_editor_revoke','member_shared_events','member_update_event','event_editor_require_poster')"),'0');
   assert.equal((await http('rpc/event_editor_grant',null,{p_event_id:event,p_username:'k52other'})).ok,false);
+ },
+ // Session 53: public lineup credits; only a representative removes one, and only their consent restores it.
+ async K53(){
+  const member=k=>({id:randomUUID(),email:`${k}@fixture.example`,platform:'user'});
+  const poster=member('k53-poster'),helper=member('k53-editor'),djRep=member('k53-dj'),stranger=member('k53-stranger');
+  for(const [u,name] of [[poster,'k53poster'],[helper,'k53editor'],[djRep,'k53dj'],[stranger,'k53stranger']])sql(`insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data) values(${q(u.id)},${q(u.email)},now(),'{"role":"user"}','{"display_name":"K53 Member"}'); update public.profiles set onboarding_completed_at=now(),username=${q(name)} where id=${q(u.id)};`);
+  const djId=sql("insert into public.djs(name,slug,status) values('DJ Consent','dj-consent-k53','active') returning id;");
+  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('dj',${q(djId)},${q(djRep.id)},'owner','active');`);
+  // The same person's artist record, linked to the DJ listing.
+  const djArtist=sql(`insert into public.artists(name,slug,roles,status,dj_id) values('Consent Live','consent-live-k53','{dance_performer}','active',${q(djId)}) returning id;`);
+  const night={title:'Lineup night',event_type:'social',city:'boston',event_date:base.event_date,publication_ack:ack};
+  const publish=t=>rpc('member_publish_event',poster,{p_request_id:randomUUID(),p_payload:{...night,title:t}});
+  const event=await publish('Lineup night'),other=await publish('Other night');
+  await rpc('event_editor_grant',poster,{p_event_id:event,p_username:'k53editor'});
+  const add=(u,e,role,kind,id,name=null)=>rpc('event_credit_add',u,{p_event_id:e,p_role:role,p_listing_kind:kind,p_listing_id:id,p_display_name:name});
+  const lineup=e=>rpc('public_event_lineup',null,{p_event_id:e});
+  const removeArgs={p_event_id:event,p_listing_kind:'dj',p_listing_id:djId};
+  // A first invitation is public at once and does not claim acceptance.
+  assert.equal(await add(poster,event,'dj','dj',djId),'listed');
+  assert.equal(await add(helper,event,'musician',null,null,'Maria Live'),'listed');
+  assert.equal(await add(poster,other,'dj','dj',djId),'listed');
+  await denied('event_credit_add',stranger,{p_event_id:event,p_role:'dj',p_listing_kind:null,p_listing_id:null,p_display_name:'Gatecrasher'});
+  let l=await lineup(event);
+  assert.deepEqual(l.map(x=>[x.role,x.name,x.kind,x.accepted]),[['dj','DJ Consent','dj',false],['musician','Maria Live',null,false]]);
+  for(const x of l)assert.deepEqual(Object.keys(x).sort(),['accepted','kind','name','role','slug']);
+  // The DJ credit reuses the one event_djs performance row.
+  assert.equal(sql(`select count(*) from public.event_djs where event_id=${q(event)} and dj_id=${q(djId)}`),'1');
+  assert.equal(sql(`select count(*) from public.event_credits where event_id=${q(event)} and listing_id=${q(djId)}`),'0');
+  // Only the claimed representative removes the credit; never by name.
+  for(const u of [poster,helper,stranger])await denied('event_credit_remove_self',u,removeArgs);
+  await rpc('event_credit_remove_self',djRep,removeArgs);
+  assert.deepEqual((await lineup(event)).map(x=>x.name),['Maria Live']);
+  assert.deepEqual((await lineup(other)).map(x=>[x.name,x.accepted]),[['DJ Consent',false]]);
+  // Neither editor, role change, linked profile, admin link, import nor retry restores it.
+  assert.equal(await add(helper,event,'dj','dj',djId),'invited');
+  assert.equal(await add(poster,event,'musician','dj',djId),'invited');
+  assert.equal(await add(poster,event,'dance_performer','artist',djArtist),'invited');
+  assert.equal(await add(poster,event,'dj','dj',djId),'invited');
+  await rpc('admin_dj_set_event',users.admin,{p_dj_id:djId,p_event_id:event,p_linked:true});
+  sql(`insert into public.event_djs(event_id,dj_id) values(${q(event)},${q(djId)}); insert into public.event_artists(event_id,artist_id) values(${q(event)},${q(djArtist)}); insert into public.event_credits(event_id,role,listing_kind,listing_id) values(${q(event)},'organizer','dj',${q(djId)});`);
+  assert.deepEqual((await lineup(event)).map(x=>x.name),['Maria Live']);
+  assert.equal(sql(`select count(*) from public.event_credit_invites where event_id=${q(event)}`),'3');
+  // The fresh invitation stays private until the representative consents.
+  assert.equal((await http('event_credit_invites',jwt(djRep))).ok,false);
+  assert.deepEqual(await rpc('my_event_credit_invites',stranger,{}),[]);
+  assert.deepEqual((await rpc('my_event_credit_invites',djRep,{})).map(x=>x.role).sort(),['dance_performer','dj','musician']);
+  await denied('event_credit_accept_invite',poster,removeArgs);
+  await rpc('event_credit_accept_invite',djRep,removeArgs);
+  const restored=(await lineup(event)).map(x=>[x.role,x.name,x.accepted]);
+  assert.deepEqual(restored[0],['dj','DJ Consent',true]);
+  assert.deepEqual(restored.slice(1).map(String).sort(),[['dance_performer','Consent Live',true],['musician','DJ Consent',true],['musician','Maria Live',false]].map(String).sort());
+  assert.equal(sql(`select count(*) from public.event_credit_removals where event_id=${q(event)}`),'0');
+  // A name-only credit reaches a listing only through an audited moderator reconciliation.
+  const nameOnly=sql(`select id from public.event_credits where event_id=${q(event)} and display_name='Maria Live'`);
+  const maria=sql("insert into public.artists(name,slug,roles,status) values('Maria Live','maria-live-k53','{musician}','active') returning id;");
+  for(const u of [poster,helper])await denied('event_credit_reconcile',u,{p_credit_id:nameOnly,p_listing_kind:'artist',p_listing_id:maria});
+  await rpc('event_credit_reconcile',users.admin,{p_credit_id:nameOnly,p_listing_kind:'artist',p_listing_id:maria});
+  assert.ok((await lineup(event)).some(x=>x.name==='Maria Live'&&x.kind==='artist'&&x.slug==='maria-live-k53'));
+  assert.equal(sql(`select count(*) from public.audit_logs where entity_id=${q(event)} and action='event.credit_reconciled'`),'1');
+  // Grants, removals and pending invitations are not public or directly reachable.
+  for(const table of ['event_credits','event_credit_removals','event_credit_invites'])assert.equal((await http(table,jwt(poster))).ok,false);
+  assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and grantee in ('PUBLIC','anon') and routine_name like 'event_credit%'"),'0');
+  assert.equal((await http('rpc/event_credit_add',null,{p_event_id:event,p_role:'dj',p_listing_kind:null,p_listing_id:null,p_display_name:'Anon'})).ok,false);
  },
  async R6(){const e=await rpc('organizer_create_event',users.organizer,{p_organizer_id:organizer,p_payload:{title:'Organizer draft',event_type:'social',city:'boston',event_date:base.event_date},p_publish:false});await denied('organizer_publish_event',users.organizer,{p_event_id:e,p_ack:{}});await rpc('organizer_publish_event',users.organizer,{p_event_id:e,p_ack:ack});assert.equal(sql(`select publication_ack_by from public.events where id=${q(e)}`),users.organizer.id);assert.equal((await http('events',jwt(users.organizer),{title:'Forged',event_type:'social',city:'boston',event_date:base.event_date,status:'pending',source_type:'artist',submitter_id:users.organizer.id})).ok,false);}
 };

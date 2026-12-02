@@ -27,6 +27,7 @@ import type { ScheduleXEvent } from "../../../../types/events";
 import { Link } from "react-router-dom";
 import { entityHref } from "../../../entities/model";
 import EventEntityLinks from "../EventEntityLinks";
+import EventLineup from "../EventLineup";
 import { downloadIcs, mapsUrl, googleCalendarUrl } from "../../../../utils/ics";
 import { getUpcomingSeriesDates } from "../../../../utils/series";
 import { useShareablePoster } from "../../../calendar/hooks/useShareablePoster";
@@ -685,6 +686,7 @@ function EventModalDialog({ event, onClose }: { event: ScheduleXEvent; onClose: 
         {renderFeedback("utilities")}
 
         <EventEntityLinks entities={event.publicEntities} omit={["venue", "style"]} onNavigate={onClose} />
+        <EventLineup eventId={String(event.id)} />
 
         {hasDetails && (
           <section className="night-details" aria-labelledby="night-details-title">

@@ -50,3 +50,28 @@
   outline-offset: 4px;
   border-radius: 2px;
 }
+
+/* ── Lineup: roles are visible text, not a screen-reader-only kind label ── */
+.event-lineup__title {
+  margin: 0 0 0.25rem;
+  color: var(--text-muted, currentColor);
+  font-family: var(--font-ui);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.event-lineup__list {
+  list-style: none;
+  padding: 0;
+}
+.event-lineup__role {
+  color: var(--text-muted, currentColor);
+}
+.event-lineup__name-only {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 24px;
+  overflow-wrap: anywhere;
+}

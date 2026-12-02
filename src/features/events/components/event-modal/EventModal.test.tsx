@@ -38,6 +38,9 @@ vi.mock("../../api/eventsRepo", () => ({
   recordEventTouch: vi.fn(),
 }));
 
+// The lineup loads through TanStack Query; these tests render without a client.
+vi.mock("../../hooks/useEventLineup", () => ({ useEventLineup: () => ({ data: [] }) }));
+
 const render = (ui: ReactElement) => rtlRender(ui, { wrapper: MemoryRouter });
 
 const baseEvent: ScheduleXEvent = {

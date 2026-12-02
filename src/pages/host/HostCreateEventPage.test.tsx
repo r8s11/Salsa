@@ -27,7 +27,8 @@ vi.mock("../../features/host/api/organizerAccessRepo", () => ({
   updateOrganizerEvent: mocks.updateOrganizerEvent,
   OrganizerAccessError: class OrganizerAccessError extends Error {},
 }));
-vi.mock("../../features/events/api/eventFlyers", () => ({
+vi.mock("../../features/events/api/eventFlyers", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../features/events/api/eventFlyers")>()),
   uploadEventFlyers: mocks.uploadEventFlyers,
   removeEventFlyer: mocks.removeEventFlyer,
   validateEventFlyer: () => null,

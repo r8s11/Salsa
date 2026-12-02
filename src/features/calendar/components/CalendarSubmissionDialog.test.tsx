@@ -33,7 +33,8 @@ vi.mock("../../metros/hooks/useMetros", () => import("../../../test/mockMetros")
 vi.mock("../../submit-event/api/submissionNotification", () => ({
   notifySubmissionReceived: vi.fn(),
 }));
-vi.mock("../../events/api/eventFlyers", () => ({
+vi.mock("../../events/api/eventFlyers", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../events/api/eventFlyers")>()),
   uploadEventFlyer: vi.fn(),
   removeEventFlyer: vi.fn(),
 }));

@@ -41,14 +41,26 @@ export type NotificationPrefs = Partial<Record<NotificationPrefKey, boolean>>;
 export type NotificationPrefKey = (typeof NOTIFICATION_PREFS)[number]["key"];
 
 /**
- * Optional member email: opt-in only. send-member-digest honors this value.
- * Keep "Not sending yet" until deployed delivery/unsubscribe verification.
+ * Optional member email: opt-in only. send-member-digest honors weekly_digest;
+ * dj-notification-emails honors the two DJ-owner keys (they only ever email a
+ * DJ page's verified owner). Keep "Not sending yet" until each sender's deployed
+ * delivery is verified.
  * Submission decisions and account/security emails are separate, transactional.
  */
 export const NOTIFICATION_PREFS = [
   {
     key: "weekly_digest",
     label: "Weekly digest of what's on",
+    default: false,
+  },
+  {
+    key: "email_dj_followers",
+    label: "New followers on a DJ page I own",
+    default: false,
+  },
+  {
+    key: "email_dj_comments",
+    label: "New comments on a DJ page I own",
     default: false,
   },
 ] as const;

@@ -86,7 +86,7 @@ The editor provides these privacy switches:
 
 Both switches start on. On your own profile, use **Everyone** under **Your numbers** to preview what visitors see.
 
-The only optional notification is **Weekly digest of what's on**, off by default. It is still marked **Not sending yet**: you can save a choice for launch, but no weekly-delivery schedule is promised yet. The city-event and submission-update switches were removed. Submission emails go to the address you entered on that submission; account and security messages go to your account email. Once delivery launches, a digest's unsubscribe link will affect only that optional email.
+The optional notification for every member is **Weekly digest of what's on**, off by default. DJ page owners also see two [DJ email switches](djs.md#follower-and-comment-emails). Each is still marked **Not sending yet**: you can save a choice for launch, but no delivery schedule is promised yet. The city-event and submission-update switches were removed. Submission emails go to the address you entered on that submission; account and security messages go to your account email. Once delivery launches, a digest's unsubscribe link will affect only that optional email.
 
 The personal profile page shows your own account and submission activity. It is not the workspace for your business or artist listing; use [listing access](listing-access.md) for that.
 

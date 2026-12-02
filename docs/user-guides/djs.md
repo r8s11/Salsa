@@ -105,6 +105,15 @@ Clear the checkbox to remove the form. Salsa Segura limits how often one sender 
 
 The optional **Public booking email** on the Profile page is separate: it is a public mailto link, and anyone can see it.
 
+## Follower and comment emails
+
+As the verified Owner, you can ask for an email when someone follows your DJ page or leaves a guestbook comment. Both are off by default.
+
+1. Open **Edit profile** from your personal profile.
+2. Under **Notifications**, switch on **New followers on a DJ page I own**, **New comments on a DJ page I own**, or both, then select **Save Changes**.
+
+Follower emails are grouped: you get at most one for each day's new followers until you read it. A comment email says when the comment is waiting for your approval. Followers and commenters with a private profile are shown as **A member**. Switching a setting off stops emails that have not gone out yet. Both switches are still marked **Not sending yet**: your choice is saved, but these emails have not launched.
+
 ## Work with a manager
 
 If you are an Owner, use **Team** to add an existing Salsa Segura account. A Manager can send requests about your listing. Only the Owner or an administrator can edit the DJ profile, Top 7 and residencies, or change the team, and only the Owner reads booking inquiries. [Step-by-step team instructions](listing-access.md#add-a-teammate).

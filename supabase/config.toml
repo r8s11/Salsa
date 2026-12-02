@@ -518,3 +518,7 @@ verify_jwt = false
 [functions.dj-booking-inquiry]
 # Public form endpoint; bounded validation, spam traps, hashed abuse counters and a service-only RPC.
 verify_jwt = false
+
+[functions.dj-notification-emails]
+# Scheduler-only; dedicated x-dj-notification-scheduler-secret is the sole invocation authority.
+verify_jwt = false

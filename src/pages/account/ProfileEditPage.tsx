@@ -803,9 +803,10 @@ export default function ProfileEditPage() {
               NOTIFICATIONS
             </h2>
             <p id={notificationsHelpId} className="profile-edit-page__hint">
-              This email isn't being sent yet. Your choice is saved and applies when it launches.
-              Emails about an event you submit always go to the address on that submission,
-              and account and security emails always go to your account email.
+              These emails aren't being sent yet. Your choices are saved and apply when they
+              launch. DJ page emails go only to the page's verified owner. Emails about an event
+              you submit always go to the address on that submission, and account and security
+              emails always go to your account email.
             </p>
             <div className="profile-edit-page__toggles">
               {NOTIFICATION_PREFS.map((pref) => {

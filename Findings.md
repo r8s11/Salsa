@@ -87,3 +87,8 @@ Recommended Actions:
 3. `src/styles/admin.css` `--admin-brand-ring` (50–60% rose) composites to ~2.3:1 on white and ~2.0:1 on dark — below the 3:1 non-text minimum; still used by `.admin-input/.admin-select/.admin-textarea:focus-visible`.
 4. `src/components/desk/desk.css` mobile `.desk__rule` pads `env(safe-area-inset-top)` though it sits under the topbar, not the screen edge; harmless today only because `index.html` lacks `viewport-fit=cover`.
 5. `src/components/desk/desk.css` `.desk__entry-flags` wears `--desk-unset` for "No venue/No flyer" on published rows; confirm missing data counts as Unset work under the State-Only Rule, or give flags a neutral ink.
+
+## 2026-12-02 · session 25 (Email preferences)
+
+1. `src/pages/account/ProfileEditPage.css` `.profile-edit-page__switch` renders 42×24px on phones and desktop (measured in a harness at 390 and 1280); only the switch is the control, so the notification and privacy toggles miss the 44px touch-target rule. Enlarge the hit area (padding or a label-wide button) without changing the drawn switch.
+2. The DJ follower/comment emails need `20261201160000_notifications.sql` and `20261201170000_dj_notification_emails.sql` applied, the `dj-notification-emails` function deployed with `DJ_NOTIFICATION_SCHEDULER_SECRET`, and `supabase/manual/dj-notification-email-scheduler.sql` run with `-v activate=true` after a live send check. Until then the switches correctly say "Not sending yet".

@@ -248,15 +248,18 @@ describe("ProfileEditPage", () => {
     expect(screen.getByRole("button", { name: "Save Changes" })).toBeDisabled();
   });
 
-  it("offers only an opt-in digest and discloses its unavailable delivery", async () => {
+  it("offers opt-in digest and DJ owner emails and discloses their unavailable delivery", async () => {
     mocks.profile.profile = baseProfile();
     renderPage();
     const section = await screen.findByRole("region", { name: "NOTIFICATIONS" });
     const switches = within(section).getAllByRole("switch");
-    expect(switches).toHaveLength(1);
-    expect(switches[0]).toHaveAccessibleName("Weekly digest of what's on");
-    expect(switches[0]).toHaveAttribute("aria-checked", "false");
-    expect(within(section).getByText("Not sending yet")).toBeVisible();
+    expect(switches.map((s) => s.getAttribute("aria-label"))).toEqual([
+      "Weekly digest of what's on",
+      "New followers on a DJ page I own",
+      "New comments on a DJ page I own",
+    ]);
+    for (const s of switches) expect(s).toHaveAttribute("aria-checked", "false");
+    expect(within(section).getAllByText("Not sending yet")).toHaveLength(3);
   });
 
   it("saves the notification and privacy toggles the owner flipped", async () => {
@@ -276,6 +279,25 @@ describe("ProfileEditPage", () => {
     const [patch] = mocks.update.update.mock.calls[0];
     expect(patch.stats_public).toBe(false);
     expect(patch.notification_prefs).toEqual({ new_events_in_city: true, weekly_digest: true });
+  });
+
+  it("saves each DJ email toggle as its own key and leaves the others untouched", async () => {
+    mocks.profile.profile = baseProfile({ notification_prefs: { weekly_digest: true, email_dj_comments: true } });
+    mocks.update.update.mockResolvedValue(baseProfile());
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole("switch", { name: "New followers on a DJ page I own" }));
+    await user.click(screen.getByRole("switch", { name: "New comments on a DJ page I own" }));
+    await user.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    await waitFor(() => expect(mocks.update.update).toHaveBeenCalled());
+    const [patch] = mocks.update.update.mock.calls[0];
+    expect(patch.notification_prefs).toEqual({
+      weekly_digest: true,
+      email_dj_followers: true,
+      email_dj_comments: false,
+    });
   });
 
   it("saves profile fields without overwriting untouched consent or protected identity", async () => {

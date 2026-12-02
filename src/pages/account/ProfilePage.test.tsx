@@ -23,6 +23,13 @@ const mocks = vi.hoisted(() => ({
     refetch: vi.fn(),
   },
   listings: [] as { kind: string; id: string; name: string; member_role: string }[],
+  shared: [] as {
+    id: string;
+    title: string;
+    event_date: string;
+    event_time: string | null;
+    location: string | null;
+  }[],
 }));
 
 vi.mock("../../contexts/useAuth", () => ({
@@ -124,7 +131,6 @@ describe("ProfilePage", () => {
     mocks.shared = [];
   });
 
-
   it("offers in-place photo and cover editing on your own profile", () => {
     renderPage();
 
@@ -143,7 +149,10 @@ describe("ProfilePage", () => {
     renderPage();
 
     expect(screen.getByRole("heading", { name: "Your listings" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /DJ Lumbre/ })).toHaveAttribute("href", "/host/djs/dj-1");
+    expect(screen.getByRole("link", { name: /DJ Lumbre/ })).toHaveAttribute(
+      "href",
+      "/host/djs/dj-1"
+    );
   });
 
   it("hides the listings section from people who manage nothing", () => {
@@ -191,6 +200,27 @@ describe("ProfilePage", () => {
     expect(editLinks).toHaveLength(2);
     expect(editLinks[0].closest("a")).toHaveAttribute("href", "/profile/edit/pending");
     expect(editLinks[1].closest("a")).toHaveAttribute("href", "/profile/edit/rejected");
+  });
+
+  it("lists events the member edits for their posters", () => {
+    mocks.shared = [
+      {
+        id: "shared-night",
+        title: "Shared Salsa",
+        event_date: "2026-08-22T23:00:00Z",
+        event_time: null,
+        location: "Studio 5",
+      },
+    ];
+    renderPage();
+
+    const section = screen
+      .getByRole("heading", { name: "Events you can edit" })
+      .closest("section")!;
+    expect(section).toHaveTextContent("Shared Salsa");
+    expect(
+      screen.getAllByText("Edit").map((link) => link.closest("a")?.getAttribute("href"))
+    ).toContain("/profile/edit/shared-night");
   });
 
   it("shows loading state", () => {

@@ -278,6 +278,8 @@ async function browserStack(){
  // A night published by an ordinary member (session 50), editable only by them.
  sql(`update auth.users set email_confirmed_at=now() where id=${q(users.unrelated.id)};`);
  const memberNight=await rpc('member_publish_event',users.unrelated,{p_request_id:randomUUID(),p_payload:{title:'Member salsa night',event_type:'social',city:'boston',event_date:base.event_date,publication_ack:ack}});
+ // Session 52: the fixture "editor" member can be granted edit access by username.
+ sql(`update auth.users set email_confirmed_at=now() where id=${q(users.editor.id)}; update public.profiles set username='fixture_editor' where id=${q(users.editor.id)};`);
  // A DJ listing that member manages (session 51 workspace entry point).
  const dj=sql("insert into public.djs(name,slug,status) values('DJ Fixture','dj-fixture','active') returning id;");
  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('dj',${q(dj)},${q(users.unrelated.id)},'owner','active');`);

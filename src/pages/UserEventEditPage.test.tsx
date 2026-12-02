@@ -390,10 +390,11 @@ describe("UserEventEditPage save flow", () => {
 
     await screen.findByDisplayValue("Pending Event");
     const list = screen.getByRole("list", { name: "Flyer list" });
-    expect(within(list).getAllByRole("listitem").map((item) => item.firstChild?.textContent)).toEqual([
-      flyerA,
-      flyerB,
-    ]);
+    expect(
+      within(list)
+        .getAllByRole("listitem")
+        .map((item) => item.firstChild?.textContent)
+    ).toEqual([flyerA, flyerB]);
     addFiles(pngFile("n.png"));
     fireEvent.click(screen.getByRole("button", { name: "Move flyer 3 earlier" }));
     fireEvent.click(screen.getByRole("button", { name: "Move flyer 2 earlier" }));
@@ -578,6 +579,42 @@ describe("UserEventEditPage save flow", () => {
     expect(mocks.memberUpdateEvent.mock.calls[0][1]).toMatchObject({ title: "Late set" });
     expect(mocks.updateEventForUser).not.toHaveBeenCalled();
     expect(screen.getByText("Editors for pending-event-id")).toBeInTheDocument();
+  });
+
+  it("lets a granted editor save, and reports a save refused after revocation", async () => {
+    const shared: DatabaseEvent = { ...pendingEvent, status: "approved", submitter_id: null };
+    mocks.useMySubmissions.mockReturnValue({
+      submissions: [],
+      approvedEvents: [],
+      isLoading: false,
+      error: null,
+    });
+    mocks.useMySharedEvents.mockReturnValue({ data: [shared], isPending: false });
+    mocks.memberUpdateEvent
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error("Event not found"));
+
+    renderPage();
+
+    expect(await screen.findByText(/The poster added you as an editor/)).toBeVisible();
+    expect(screen.queryByText(/Editors for/)).not.toBeInTheDocument();
+    fireEvent.change(screen.getByDisplayValue("Pending Event"), {
+      target: { value: "Later start" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Save changes/i }));
+    await waitFor(() => expect(mocks.memberUpdateEvent).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText("Changes saved.")).toBeInTheDocument();
+
+    // The poster revokes access while this form stays open; the next save fails.
+    fireEvent.change(screen.getByDisplayValue("Later start"), { target: { value: "Stale form" } });
+    fireEvent.click(screen.getByRole("button", { name: /Save changes/i }));
+    expect(
+      await screen.findByText(
+        "The poster removed your edit access, so these changes were not saved."
+      )
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Changes saved.")).not.toBeInTheDocument();
+    expect(mocks.updateEventForUser).not.toHaveBeenCalled();
   });
 
   it("does not open a published event someone else posted", async () => {

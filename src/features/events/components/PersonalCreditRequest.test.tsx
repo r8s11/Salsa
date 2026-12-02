@@ -25,4 +25,17 @@ describe("personal lineup request", () => {
     const { container } = render(<PersonalCreditRequest eventId="event-1" />);
     expect(container).toBeEmptyDOMElement();
   });
+  it("distinguishes crossed and post-removal consent responses", async () => {
+    mocks.user = { id: "member" };
+    mocks.request.mockResolvedValueOnce("invited").mockResolvedValueOnce("removed");
+
+    const { unmount } = render(<PersonalCreditRequest eventId="event-1" />);
+    fireEvent.click(screen.getByRole("button", { name: "Request a role" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("now on the lineup");
+    unmount();
+
+    render(<PersonalCreditRequest eventId="event-1" />);
+    fireEvent.click(screen.getByRole("button", { name: "Request a role" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Consent is required");
+  });
 });

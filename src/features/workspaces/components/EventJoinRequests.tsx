@@ -4,10 +4,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CREDIT_ROLES,
   CREDIT_ROLE_LABELS,
+  acceptCreditInvite,
+  declineCreditInvite,
+  fetchMyCreditInvites,
   fetchMyCreditRequests,
+  removeMyEventCredit,
   requestEventCredit,
   withdrawCreditRequest,
   type CreditRole,
+  type CreditListingKind,
 } from "../../events/api/eventCreditsRepo";
 import { fetchApprovedEventById } from "../../events/api/eventsRepo";
 import { errorMessage } from "../hooks/useEntityWorkspace";
@@ -43,8 +48,13 @@ export default function EventJoinRequests({ kind, listingId }: { kind: "dj" | "i
     queryKey: ["event-credit-requests", "mine"],
     queryFn: fetchMyCreditRequests,
   });
+  const invites = useQuery({
+    queryKey: ["event-credit-invites", "mine"],
+    queryFn: fetchMyCreditInvites,
+  });
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["event-credit-requests", "mine"] });
+    queryClient.invalidateQueries({ queryKey: ["event-credit-invites", "mine"] });
     queryClient.invalidateQueries({ queryKey: ["event-lineup"] });
   };
   const ask = useMutation({
@@ -53,6 +63,21 @@ export default function EventJoinRequests({ kind, listingId }: { kind: "dj" | "i
     onSuccess: invalidate,
   });
   const withdraw = useMutation({ mutationFn: withdrawCreditRequest, onSuccess: invalidate });
+  const accept = useMutation({
+    mutationFn: (invite: { event_id: string; listing_kind: CreditListingKind; listing_id: string }) =>
+      acceptCreditInvite(invite.event_id, { kind: invite.listing_kind, id: invite.listing_id }),
+    onSuccess: invalidate,
+  });
+  const decline = useMutation({
+    mutationFn: (invite: { event_id: string; listing_kind: CreditListingKind; listing_id: string }) =>
+      declineCreditInvite(invite.event_id, { kind: invite.listing_kind, id: invite.listing_id }),
+    onSuccess: invalidate,
+  });
+  const remove = useMutation({
+    mutationFn: (eventId: string) =>
+      removeMyEventCredit(eventId, { kind: listingKind, id: listingId }),
+    onSuccess: invalidate,
+  });
 
   const eventKeyFromRef = (value: string) => {
     const trimmed = value.trim();
@@ -158,6 +183,70 @@ export default function EventJoinRequests({ kind, listingId }: { kind: "dj" | "i
         </p>
       )}
 
+      <h2 className="lrq-status__heading">Private invitations</h2>
+      {invites.isPending ? (
+        <p className="lrq-status__note" role="status">Loading invitations…</p>
+      ) : invites.isError ? (
+        <p className="lrq-status__alert" role="alert">{errorMessage(invites.error)}</p>
+      ) : (
+        (() => {
+          const mineInvites = (invites.data ?? []).filter(
+            (invite) => invite.listing_kind === listingKind && invite.listing_id === listingId
+          );
+          if (mineInvites.length === 0) return <p className="lrq-status__note">No pending invitations.</p>;
+          return (
+            <ul className="lrq-status__list">
+              {mineInvites.map((invite) => (
+                <li key={`${invite.event_id}:${invite.role}`} className="lrq-status__row">
+                  <div className="lrq-status__main">
+                    <p className="lrq-status__headline">
+                      {CREDIT_ROLE_LABELS[invite.role]} · {invite.event_title}
+                    </p>
+                    <p className="lrq-status__meta">After this invitation was removed, consent is required before it returns.</p>
+                  </div>
+                  <div className="lrq-status__main">
+                    <button
+                      type="button"
+                      className="desk__action"
+                      disabled={accept.isPending || decline.isPending}
+                      onClick={async () => {
+                        setError(null);
+                        setStatus(null);
+                        try {
+                          await accept.mutateAsync(invite);
+                          setStatus("Invitation accepted. The credit is on the public lineup.");
+                        } catch (cause) {
+                          setError(errorMessage(cause));
+                        }
+                      }}
+                    >
+                      Accept
+                    </button>
+                    <button
+                      type="button"
+                      className="desk__action"
+                      disabled={accept.isPending || decline.isPending}
+                      onClick={async () => {
+                        setError(null);
+                        setStatus(null);
+                        try {
+                          await decline.mutateAsync(invite);
+                          setStatus("Invitation declined.");
+                        } catch (cause) {
+                          setError(errorMessage(cause));
+                        }
+                      }}
+                    >
+                      Decline
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          );
+        })()
+      )}
+
       {mine.isPending ? (
         <p className="lrq-status__note" role="status">
           Loading your requests…
@@ -190,6 +279,25 @@ export default function EventJoinRequests({ kind, listingId }: { kind: "dj" | "i
                     disabled={withdraw.isPending}
                   >
                     Withdraw
+                  </button>
+                )}
+                {request.status === "approved" && (
+                  <button
+                    type="button"
+                    className="desk__action"
+                    disabled={remove.isPending}
+                    onClick={async () => {
+                      setError(null);
+                      setStatus(null);
+                      try {
+                        await remove.mutateAsync(request.event_id);
+                        setStatus("Your credit was removed from this night. A new invitation requires your consent.");
+                      } catch (cause) {
+                        setError(errorMessage(cause));
+                      }
+                    }}
+                  >
+                    Remove credit
                   </button>
                 )}
               </div>

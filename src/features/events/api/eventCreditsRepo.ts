@@ -135,6 +135,58 @@ export async function fetchMyCreditRequests(): Promise<MyCreditRequest[]> {
   return (data ?? []) as MyCreditRequest[];
 }
 
+export interface MyCreditInvite {
+  event_id: string;
+  event_title: string;
+  event_date: string;
+  role: CreditRole;
+  listing_kind: CreditListingKind;
+  listing_id: string;
+  invited_at: string;
+}
+
+export async function fetchMyCreditInvites(): Promise<MyCreditInvite[]> {
+  const { data, error } = await supabase.rpc("my_event_credit_invites");
+  if (error) throw new Error(error.message);
+  return (data ?? []) as MyCreditInvite[];
+}
+
+export async function acceptCreditInvite(
+  eventId: string,
+  listing: { kind: CreditListingKind; id: string }
+): Promise<void> {
+  const { error } = await supabase.rpc("event_credit_accept_invite", {
+    p_event_id: eventId,
+    p_listing_kind: listing.kind,
+    p_listing_id: listing.id,
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function declineCreditInvite(
+  eventId: string,
+  listing: { kind: CreditListingKind; id: string }
+): Promise<void> {
+  const { error } = await supabase.rpc("event_credit_decline_invite", {
+    p_event_id: eventId,
+    p_listing_kind: listing.kind,
+    p_listing_id: listing.id,
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function removeMyEventCredit(
+  eventId: string,
+  listing: { kind: CreditListingKind; id: string }
+): Promise<void> {
+  const { error } = await supabase.rpc("event_credit_remove_self", {
+    p_event_id: eventId,
+    p_listing_kind: listing.kind,
+    p_listing_id: listing.id,
+  });
+  if (error) throw new Error(error.message);
+}
+
 export async function withdrawCreditRequest(requestId: string): Promise<void> {
   const { error } = await supabase.rpc("event_credit_request_withdraw", { p_request_id: requestId });
   if (error) throw new Error(error.message);

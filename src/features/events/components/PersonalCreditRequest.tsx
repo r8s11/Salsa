@@ -19,8 +19,16 @@ export default function PersonalCreditRequest({ eventId }: { eventId: string }) 
     setError("");
     setPending(true);
     try {
-      await requestEventCredit(eventId, role, null, null);
-      setMessage("Request sent. It stays private until the poster or an editor approves it.");
+      const result = await requestEventCredit(eventId, role, null, null);
+      setMessage(
+        result === "invited"
+          ? "The poster already invited this role, so it is now on the lineup."
+          : result === "already_listed"
+            ? "You are already on this night's lineup in that role."
+            : result === "removed"
+              ? "Consent is required before this role can return after removal."
+              : "Request sent. It stays private until the poster or an editor approves it."
+      );
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not send your request.");
     } finally {

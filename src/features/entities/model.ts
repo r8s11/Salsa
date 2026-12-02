@@ -128,6 +128,9 @@ export type DjProfileExtras = DjPresentation & {
   claimed?: boolean;
   booking_open?: boolean;
   residencies?: DjResidency[];
+  member_since?: string | null;
+  /** Linked approved past events, capped at the highest badge threshold (100). */
+  past_nights_count?: number;
 };
 
 /** A residency as the public sees it. `verified` means an administrator checked it. */

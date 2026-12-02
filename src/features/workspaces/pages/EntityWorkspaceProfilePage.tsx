@@ -4,7 +4,7 @@ import { featuredMusic } from "../../entities/featuredMusic";
 import { SOCIAL_NETWORKS, socialLink, type SocialNetwork } from "../../entities/socialLinks";
 import DjTopSevenEditor from "../components/DjTopSevenEditor";
 import { DjDraftPreview } from "../components/DjDraftPreview";
-import { DJ_APPEARANCE } from "../../entities/djAppearance";
+import { DJ_APPEARANCE, type DjFavoriteRecord } from "../../entities/djAppearance";
 import { prepareDjPhoto, uploadDjPhoto } from "../api/djMedia";
 import { useDjUnsavedWarning } from "../hooks/useDjUnsavedWarning";
 import type { WorkspaceTopFriend } from "../model";
@@ -42,7 +42,7 @@ const PHOTO_POSITION: Record<string, string> = { image_url: "image_position", co
 const DJ_SECTIONS = [
   { label: "Identity", keys: ["display_name", "tagline", "personal_status", "description", "specialties", "influences", "interests"] },
   { label: "Photos", keys: ["image_url", "cover_image_url"] },
-  { label: "Music", keys: ["music_links"] },
+  { label: "Music", keys: ["music_links", "currently_listening", "musical_mood"] },
   { label: "Links", keys: ["booking_email", "website", "instagram", ...SOCIAL_NETWORKS.map(({ key }) => `${SOCIAL_PREFIX}${key}`)] },
   { label: "Appearance", keys: ["theme", "accent", "pattern", "panel_header"] },
 ];
@@ -97,6 +97,8 @@ const PROFILE_FIELDS: Record<ManagedKind, FieldSpec[]> = {
     WEBSITE,
     INSTAGRAM,
     { key: "music_links", label: "On My Turntable", kind: "lines", hint: "Up to 6 public links, one per line, from Spotify, SoundCloud, Apple Music, YouTube, Mixcloud or Bandcamp. The first one shows first. Paste the page link, not embed code. Nothing plays until a visitor presses play." },
+    { key: "currently_listening", label: "Currently listening", maxLength: 80 },
+    { key: "musical_mood", label: "Musical mood", maxLength: 40 },
     ...SOCIAL_NETWORKS.map(({ key, label, example }) => ({ key: `${SOCIAL_PREFIX}${key}`, label, kind: "url" as const, maxLength: 512, hint: `Your ${label} profile, like ${example}` })),
     { key: "theme", label: "Profile theme", kind: "select", options: DJ_APPEARANCE.theme },
     { key: "accent", label: "Accent color", kind: "select", options: DJ_APPEARANCE.accent },
@@ -154,6 +156,11 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
   const [outcome, setOutcome] = useState<"idle" | "saved">("idle");
 
   const [picks, setPicks] = useState<WorkspaceTopFriend[]>();
+  const [favoriteRecords, setFavoriteRecords] = useState<DjFavoriteRecord[]>();
+  const [visitCounter, setVisitCounter] = useState<boolean>();
+  const savedRecords = workspace.kind === "dj" ? workspace.entity.favorite_records : undefined;
+  const savedVisitCounter = workspace.kind === "dj" && workspace.entity.show_visit_counter === true;
+  const records = favoriteRecords ?? savedRecords ?? [];
   const [busy, setBusy] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const staged = useRef(new Map<string,{photo:Blob;url:string}>());
@@ -161,7 +168,9 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
     const images = staged.current;
     return () => { for (const {url} of images.values()) URL.revokeObjectURL(url); };
   }, []);
-  const dirty = picks !== undefined || fields.some(({ key }) => draft[key].trim() !== saved[key].trim());
+  const dirty = picks !== undefined || favoriteRecords !== undefined ||
+    (visitCounter ?? savedVisitCounter) !== savedVisitCounter ||
+    fields.some(({ key }) => draft[key].trim() !== saved[key].trim());
   useDjUnsavedWarning(kind === "dj" && dirty);
 
   function clearPhoto(key:string) {
@@ -185,6 +194,8 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
   }
   function cancel() {
     for (const key of staged.current.keys()) clearPhoto(key);
+    setFavoriteRecords(undefined);
+    setVisitCounter(undefined);
     setDraft(saved); setPicks(undefined); setErrors({}); setOutcome("idle"); setUploadError(""); save.reset();
   }
 
@@ -194,6 +205,13 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
     setOutcome("idle");
     save.reset();
   };
+
+  function changeRecords(next: DjFavoriteRecord[]) {
+    setFavoriteRecords(next);
+    setErrors({});
+    setOutcome("idle");
+    save.reset();
+  }
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -241,10 +259,24 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
       }
     }
     if (fields.some(({ key }) => key.startsWith(SOCIAL_PREFIX))) patch.social_links = social;
+    if (kind === "dj") {
+      if (visitCounter !== undefined) patch.show_visit_counter = visitCounter;
+      if (favoriteRecords) patch.favorite_records = favoriteRecords.map((record, index) => {
+        const title = record.title.trim();
+        const artist = record.artist.trim();
+        const url = record.url?.trim();
+        if (!title) found[`record-${index}-title`] = "Enter a title.";
+        if (!artist) found[`record-${index}-artist`] = "Enter an artist.";
+        if (url && (!/^https:\/\//i.test(url) || !isWebLink(url, true))) {
+          found[`record-${index}-url`] = "Enter a full HTTPS link, or leave it blank.";
+        }
+        return { title, artist, ...(url ? { url } : {}) };
+      });
+    }
     setErrors(found);
     if (Object.keys(found).length > 0) {
-      const firstBad = fields.find(({ key }) => found[key]);
-      if (firstBad) event.currentTarget.querySelector<HTMLElement>(`[name="${firstBad.key}"]`)?.focus();
+      const firstBad = fields.find(({ key }) => found[key])?.key ?? Object.keys(found)[0];
+      event.currentTarget.querySelector<HTMLElement>(`[name="${firstBad}"]`)?.focus();
       return;
     }
     try {
@@ -263,6 +295,8 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
       });
       for (const key of staged.current.keys()) clearPhoto(key);
       setPicks(undefined);
+      setFavoriteRecords(undefined);
+      setVisitCounter(undefined);
       setOutcome("saved");
     } catch (error) {
       setUploadError(errorMessage(error)); setOutcome("idle");
@@ -348,13 +382,43 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
                 }
               </WorkspaceField>
             ))}
+            {label === "Music" && (
+              <fieldset className="ws-field--wide ws-dj-records">
+                <legend>Favorite records</legend>
+                {records.map((record, index) => (
+                  <div className="ws-form__grid" key={index}>
+                    {(["title", "artist", "url"] as const).map((key) => {
+                      const name = `record-${index}-${key}`;
+                      return <WorkspaceField key={key} label={`Record ${index + 1} ${key === "url" ? "link" : key}`}
+                        hint={key === "url" ? "Optional HTTPS link." : undefined} error={errors[name]}>
+                        {(control) => <input {...control} className="admin-input" name={name}
+                          type={key === "url" ? "url" : "text"} maxLength={key === "url" ? 2048 : 80}
+                          value={record[key] ?? ""} onChange={(event) => changeRecords(records.map((item, i) =>
+                            i === index ? { ...item, [key]: event.target.value } : item))} />}
+                      </WorkspaceField>;
+                    })}
+                    <button type="button" className="desk__action"
+                      onClick={() => changeRecords(records.filter((_, i) => i !== index))}>Remove record {index + 1}</button>
+                  </div>
+                ))}
+                <button type="button" className="desk__action" disabled={records.length >= 10}
+                  onClick={() => changeRecords([...records, { title: "", artist: "" }])}>Add record</button>
+              </fieldset>
+            )}
+            {label === "Appearance" && (
+              <label className="ws-dj-counter ws-field--wide">
+                <input type="checkbox" checked={visitCounter ?? savedVisitCounter}
+                  onChange={(event) => { setVisitCounter(event.target.checked); setOutcome("idle"); save.reset(); }} />
+                Show visit counter
+              </label>
+            )}
               </div>
             </Group>;
           })}
         </form>
         {workspace.kind === "dj" && <>
           <DjTopSevenEditor dj={workspace.entity} picks={picks ?? workspace.entity.top_friends} onChange={value=>{setPicks(value);setOutcome("idle");}} />
-          <DjDraftPreview workspace={workspace} draft={draft} picks={picks ?? workspace.entity.top_friends} />
+          <DjDraftPreview workspace={workspace} draft={draft} picks={picks ?? workspace.entity.top_friends} records={records} />
         </>}
 
           <div className="ws-form__actions">

@@ -125,6 +125,42 @@ describe("DJ photo framing", () => {
   });
 });
 
+describe("DJ profile details", () => {
+  it.each([0, 9, 10, 49, 50, 99, 100])("shows only the highest earned milestone for %i nights", async (nights) => {
+    mockDj({ past_nights_count: nights });
+    renderRoute(<PublicEntityPage kind="dj" />, "/dj/dj-luz", "/dj/:slug");
+    await screen.findByRole("heading", { level: 1, name: "DJ Luz" });
+    const milestone = nights >= 100 ? 100 : nights >= 50 ? 50 : nights >= 10 ? 10 : 0;
+    const badges = screen.queryAllByText(/Played \d+\+ nights/);
+    expect(badges.map((badge) => badge.textContent)).toEqual(milestone ? [`Played ${milestone}+ nights`] : []);
+    expect(screen.queryByText("Verified DJ")).not.toBeInTheDocument();
+    expect(screen.queryByText("Member since")).not.toBeInTheDocument();
+  });
+
+  it("shows verified ownership and only current verified residency badges", async () => {
+    mockDj({
+      claimed: true,
+      member_since: "2026-06-15",
+      currently_listening: "Siembra",
+      musical_mood: "Salsa dura",
+      favorite_records: [{ title: "Celia & Johnny", artist: "Celia Cruz and Johnny Pacheco", url: "https://example.com/record" }],
+      residencies: [
+        { id: "r1", status: "ongoing", verified: true, venue: venueRef },
+        { id: "r2", status: "former", verified: true, venue: { ...venueRef, name: "Club Azul" } },
+        { id: "r3", status: "ongoing", verified: false, venue: { ...venueRef, name: "Casa Roja" } },
+      ],
+    });
+    renderRoute(<PublicEntityPage kind="dj" />, "/dj/dj-luz", "/dj/:slug");
+    expect(await screen.findByText("Verified DJ")).toBeVisible();
+    expect(screen.getByText("Resident at Gold Room")).toBeVisible();
+    expect(screen.queryByText("Resident at Club Azul")).not.toBeInTheDocument();
+    expect(screen.queryByText("Resident at Casa Roja")).not.toBeInTheDocument();
+    expect(screen.getByText("Member since").nextElementSibling?.querySelector("time")).toHaveAttribute("datetime", "2026-06-15");
+    expect(screen.getByText("Siembra")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Celia & Johnny" })).toHaveAttribute("href", "https://example.com/record");
+  });
+});
+
 describe("DJ residencies", () => {
   it("keeps verified residencies apart from the DJ's own report and links each venue", async () => {
     mockDj({
@@ -142,7 +178,7 @@ describe("DJ residencies", () => {
     const reported = within(panel).getByRole("heading", { name: "Reported by DJ Luz" }).parentElement!;
     expect(within(reported).getByRole("link")).toHaveAttribute("href", "/v/club-azul");
     expect(within(reported).getByText("Former")).toBeInTheDocument();
-    expect(screen.getByText("Managed by the DJ")).toBeInTheDocument();
+    expect(screen.getByText("Verified DJ")).toBeInTheDocument();
   });
 });
 

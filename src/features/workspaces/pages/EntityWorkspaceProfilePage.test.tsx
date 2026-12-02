@@ -180,6 +180,34 @@ describe("EntityWorkspaceProfilePage", () => {
     renderWorkspacePage(<EntityWorkspaceProfilePage kind="dj" />, "/host/djs/dj-1/profile", "/host/djs/:id/profile");
   }
 
+  it("saves the DJ's music details and explicitly enables the visit counter", async () => {
+    serveDj({});
+    fireEvent.change(await screen.findByLabelText("Currently listening"), { target: { value: "Siembra" } });
+    fireEvent.change(screen.getByLabelText("Musical mood"), { target: { value: "Salsa dura" } });
+    const counter = screen.getByRole("checkbox", { name: "Show visit counter" });
+    expect(counter).not.toBeChecked();
+    await userEvent.click(counter);
+    await userEvent.click(screen.getByRole("button", { name: "Add record" }));
+    fireEvent.change(screen.getByLabelText("Record 1 title"), { target: { value: "Siembra" } });
+    fireEvent.change(screen.getByLabelText("Record 1 artist"), { target: { value: "Willie Colón and Rubén Blades" } });
+    const recordLink = screen.getByLabelText("Record 1 link");
+    fireEvent.change(recordLink, { target: { value: "http://example.com/siembra" } });
+    await userEvent.click(screen.getByRole("button", { name: "Save profile" }));
+    expect(recordLink).toHaveFocus();
+    expect(recordLink).toHaveAccessibleDescription("Enter a full HTTPS link, or leave it blank.");
+    fireEvent.change(recordLink, { target: { value: "https://example.com/siembra" } });
+    await userEvent.click(screen.getByRole("button", { name: "Save profile" }));
+    expect(await screen.findByText("Saved.")).toBeVisible();
+    expect(rpc).toHaveBeenCalledWith("entity_profile_save", expect.objectContaining({
+      p_payload: expect.objectContaining({
+        currently_listening: "Siembra",
+        musical_mood: "Salsa dura",
+        show_visit_counter: true,
+        favorite_records: [{ title: "Siembra", artist: "Willie Colón and Rubén Blades", url: "https://example.com/siembra" }],
+      }),
+    }));
+  });
+
   it("frames the cover with the arrow keys and saves the position with the profile", async () => {
     serveDj({ cover_image_url: "https://img.example/cover.jpg", cover_position: "50% 30%" });
     const frame = await screen.findByLabelText(/Cover photograph framing/);

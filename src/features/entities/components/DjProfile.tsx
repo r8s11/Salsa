@@ -315,6 +315,11 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
   const places = [...related.filter((item) => item.kind === "series"), ...related.filter((item) => item.kind === "venue")];
   const residencies = extras?.residencies ?? [];
   const specialties = extras?.specialties ?? [];
+  const currentResidencies = residencies.filter(({ status, verified }) => status === "ongoing" && verified);
+  const nights = extras?.past_nights_count ?? 0;
+  const milestone = nights >= 100 ? 100 : nights >= 50 ? 50 : nights >= 10 ? 10 : null;
+  const memberSince = extras?.member_since;
+  const records = (extras?.favorite_records ?? []).filter(({ title, artist }) => title.trim() && artist.trim());
   const friends = extras?.top_friends ?? [];
   const musicLinks = extras?.music_links?.length ? extras.music_links : [entity.music_url];
   const contacts = [
@@ -355,7 +360,7 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
               <div className="dj-retro__facts">
                 <p className="dj-retro__where">DJ{location ? ` · ${location}` : ""}</p>
                 {extras?.claimed && (
-                  <p className="dj-retro__claimed"><BadgeCheck size={14} aria-hidden="true" /> Managed by the DJ</p>
+                  <p className="dj-retro__claimed"><BadgeCheck size={14} aria-hidden="true" /> Verified DJ</p>
                 )}
                 {!preview && <EntityEditButton kind="dj" id={listing.id} />}
                 {specialties.length > 0 && (
@@ -400,12 +405,38 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
 
           <ProfileUrl name={entity.name} url={profileUrl} />
           {community && <DjFollowersPanel slug={listing.slug} name={entity.name} />}
-          {(location || specialties.length > 0 || residencies.length > 0) && (
+          {(location || specialties.length > 0 || residencies.length > 0 || memberSince ||
+            milestone || extras?.currently_listening || extras?.musical_mood || records.length > 0) && (
             <section className="dj-retro__panel dj-retro__interests" aria-labelledby="dj-details">
               <h2 id="dj-details">Details</h2>
+              {(currentResidencies.length > 0 || milestone) && (
+                <ul className="dj-retro__specialties" aria-label="DJ badges">
+                  {currentResidencies.map(({ id, venue }) => <li key={id}>Resident at {venue.name}</li>)}
+                  {milestone && <li>Played {milestone}+ nights</li>}
+                </ul>
+              )}
               <dl>
                 {location && <div><dt>Based in</dt><dd>{location}</dd></div>}
                 {specialties.length > 0 && <div><dt>Specialties</dt><dd>{specialties.join(", ")}</dd></div>}
+                {memberSince && <div><dt>Member since</dt><dd>
+                  <time dateTime={memberSince}>{new Intl.DateTimeFormat("en-US", {
+                    dateStyle: "medium", timeZone: "UTC",
+                  }).format(new Date(memberSince))}</time>
+                </dd></div>}
+                {extras?.currently_listening && <div><dt>Currently listening</dt><dd>{extras.currently_listening}</dd></div>}
+                {extras?.musical_mood && <div><dt>Musical mood</dt><dd>{extras.musical_mood}</dd></div>}
+                {records.length > 0 && <div><dt>Favorite records</dt><dd>
+                  <ul className="dj-retro__records">
+                    {records.map(({ title, artist, url }, index) => (
+                      <li key={index}>
+                        {url && /^https:\/\//i.test(url)
+                          ? <a href={url} target="_blank" rel="noopener noreferrer">{title}</a>
+                          : <strong>{title}</strong>}
+                        <span>{artist}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </dd></div>}
                 {residencies.length > 0 && <div><dt>Residencies</dt><dd>{residencies.map((residency) => (
                   <div key={residency.id}>{residency.venue.name} · {residency.status === "ongoing" ? "Ongoing" : "Former"} · {residency.verified ? "Verified by Salsa Segura" : `Reported by ${entity.name}`}</div>
                 ))}</dd></div>}

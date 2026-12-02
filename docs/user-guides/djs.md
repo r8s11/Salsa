@@ -32,12 +32,16 @@ Only the verified Owner or a platform administrator can edit a DJ profile.
    | Website | Your website or professional contact page, as a complete web address. |
    | Instagram | Your handle or Instagram profile link. |
    | On My Turntable | Up to 6 public links, one per line: Spotify tracks, albums or playlists; SoundCloud tracks or sets; Apple Music songs, albums or playlists; YouTube videos; Mixcloud shows; Bandcamp albums or tracks. Paste the page link, not embed code. The first line shows first. Clear the field to remove the panel. |
+   | Currently listening, Musical mood, Favorite records | Optional details for your public profile. Add up to 10 records with a title, artist and optional HTTPS link. |
+   | Show visit counter | Off by default. This saves your choice; visit counts are not available yet. |
    | Facebook, TikTok, YouTube, SoundCloud, Mixcloud, Spotify, Apple Music, Bandcamp | Your profile page on that site. Salsa Segura only accepts a profile link on the matching site. |
 
 3. Inspect **Live profile preview**. Select **Save profile** to publish all edits together, or **Cancel changes** to discard them.
 4. Open your public profile and check every panel. Refresh the page if you still see the old information.
 
 Visitors choose a record in **On My Turntable**, then load its player or open the link on the provider. Nothing plays automatically. Bandcamp links always open on Bandcamp, because Bandcamp's player needs an album number that its page links do not include.
+
+Your public profile shows **Verified DJ** when it has a verified owner. **Member since** uses that owner's claim approval date, when available. Current verified residencies and milestones of 10, 50, or 100 linked past nights earn badges automatically.
 
 If the save button is disabled, check whether you changed a value or whether a save is still running. If a link is rejected, the message names the field or line; use the full web address from the site's share button.
 

@@ -350,7 +350,17 @@
 }
 .dj-retro__interests dl > div:last-child { border-bottom: 0; }
 .dj-retro__interests dt { color: var(--tertiary); font-size: 0.875rem; font-weight: 700; }
-.dj-retro__interests dd { margin: 0; font-size: 0.9375rem; line-height: 1.55; white-space: pre-line; }
+.dj-retro__interests dd { margin: 0; font-size: 0.9375rem; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+
+.dj-retro__records { display: grid; gap: var(--space-sm); margin: 0; padding: 0; list-style: none; }
+.dj-retro__records span { display: block; }
+.dj-retro__records a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: underline;
+}
 
 /* ---- Top 7 ---- */
 

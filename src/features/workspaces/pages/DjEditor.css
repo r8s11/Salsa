@@ -18,6 +18,11 @@
   .ws-dj-fields > .ws-form__actions { grid-column:1 / -1; }
 }
 
+.ws-dj-records { min-width: 0; margin: 0; padding: var(--space-md); border: 1px solid var(--admin-border); }
+.ws-dj-records > .ws-form__grid { margin-bottom: var(--space-md); }
+.ws-dj-records .desk__action { min-height: 44px; align-self: start; justify-self: start; }
+.ws-dj-counter { display: flex; align-items: center; gap: var(--space-sm); min-height: 44px; cursor: pointer; }
+
 /* ---- Photo framing: drag the photo inside the crop the public page uses ---- */
 .ws-position { display:grid; gap:.5rem; margin-top:.25rem; }
 .ws-position__frame {

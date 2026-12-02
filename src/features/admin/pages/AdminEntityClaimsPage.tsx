@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Desk, DeskEmpty, DeskError, DeskSkeleton } from "../../../components/desk/Desk";
 import MarginMark from "../../../components/desk/MarginMark";
 import type { DeskState } from "../../../components/desk/deskModel";
@@ -60,7 +60,8 @@ function claimantName(claim: AdminEntityClaim): string {
 }
 
 export default function AdminEntityClaimsPage() {
-  const [view, setView] = useState<ClaimView>("pending");
+  const [params, setParams] = useSearchParams();
+  const view = CLAIM_VIEWS.find((option) => option.view === params.get("view"))?.view ?? "pending";
   const { claims, counts, isLoading, error, refetch, review, isReviewing } =
     useAdminEntityClaims(view);
 
@@ -73,7 +74,7 @@ export default function AdminEntityClaimsPage() {
   const galleyRef = useRef<HTMLDivElement>(null);
 
   const changeView = (next: ClaimView) => {
-    setView(next);
+    setParams({ view: next }, { replace: true });
     setLeaving(null);
     setRowError(null);
   };
@@ -150,11 +151,7 @@ export default function AdminEntityClaimsPage() {
           ) : error ? (
             <DeskError message="We couldn't load listing claims." onRetry={() => void refetch()} />
           ) : claims.length === 0 ? (
-            view === "pending" ? (
-              <DeskEmpty>{EMPTY_COPY.pending}</DeskEmpty>
-            ) : (
-              <p className="desk__empty">{EMPTY_COPY[view]}</p>
-            )
+            <DeskEmpty>{EMPTY_COPY[view]}</DeskEmpty>
           ) : (
             <ul className="desk__list">
               {claims.map((claim) => {
@@ -250,7 +247,7 @@ export default function AdminEntityClaimsPage() {
                         </p>
                       )}
 
-                      {rowError?.id === claim.id && (
+                      {!verifying && rowError?.id === claim.id && (
                         <p className="admin-entity-claims__error" role="alert">
                           {rowError.message}
                         </p>
@@ -263,7 +260,7 @@ export default function AdminEntityClaimsPage() {
                             className="desk__action desk__action--set"
                             aria-label={`Approve ${name}'s claim on ${claim.entity_name}`}
                             disabled={busy || (claim.kind === "dj" && claim.active_owner_count > 0)}
-                            onClick={() => { setRowError(null); if (claim.kind === "dj") setVerifying(claim); else void approve(claim); }}
+                            onClick={() => { setRowError(null); setVerifying(claim); }}
                           >
                             Approve
                           </button>
@@ -291,16 +288,21 @@ export default function AdminEntityClaimsPage() {
       </Desk>
 
       {verifying && <AdminConfirmDialog
-        title={`Verify ownership of ${verifying.entity_name}`}
-        body="Confirm through an independently known DJ channel, not just a link supplied by the claimant. Record how you verified authority. The claimant can see your note; do not include private contact details."
-        confirmLabel="Grant ownership" busyLabel="Approving…" isBusy={isReviewing}
-        reasonField={{label: "Verification note", required: true}} error={rowError?.message}
+        title={`Approve ${claimantName(verifying)}'s claim on ${verifying.entity_name}?`}
+        body={verifying.kind === "dj"
+          ? "Confirm through an independently known DJ channel. Record how you verified authority without including private contact details."
+          : `Confirm that ${claimantName(verifying)} should manage ${verifying.entity_name}.`}
+        confirmLabel={verifying.kind === "dj" ? "Grant ownership" : "Approve claim"}
+        busyLabel="Approving…" isBusy={isReviewing}
+        tone="neutral" initialFocus="cancel"
+        reasonField={verifying.kind === "dj" ? { label: "Verification note", required: true } : undefined}
+        error={rowError?.message}
         onConfirm={note => void approve(verifying, note)} onCancel={() => setVerifying(null)}
       />}
       {rejecting && (
         <AdminConfirmDialog
           title={`Reject ${claimantName(rejecting)}'s claim?`}
-          body={`They will not be able to manage ${rejecting.entity_name}. The claimant will see this note. It appears on their claims page and on the listing; keep it factual.`}
+          body={`This claim will not grant access to manage ${rejecting.entity_name}. Keep any note factual.`}
           confirmLabel="Reject claim"
           busyLabel="Rejecting…"
           isBusy={isReviewing}

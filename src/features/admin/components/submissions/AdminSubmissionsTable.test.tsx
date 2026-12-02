@@ -63,12 +63,8 @@ describe("AdminSubmissionsTable", () => {
 
     const rows = screen.getAllByRole("row");
     const firstRow = rows[1];
-    const actionMenu = within(firstRow).getByRole("button", { name: /actions for social dance/i });
-
-    await user.click(actionMenu);
-    await user.click(screen.getByRole("menuitem", { name: /approve/i }));
-
-    expect(onAction).toHaveBeenCalledWith("approve", submissions[0]);
+    await user.click(within(firstRow).getByRole("button", { name: "Review Social Dance" }));
+    expect(onAction).toHaveBeenCalledWith("view", submissions[0]);
   });
 
   it("renders error message if provided", () => {

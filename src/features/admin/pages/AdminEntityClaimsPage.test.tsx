@@ -105,11 +105,15 @@ describe("AdminEntityClaimsPage", () => {
     expect(rpc).toHaveBeenCalledWith("admin_entity_claims", { p_status: null });
   });
 
-  it("approves without a dialog and the row leaves the pending galley", async () => {
+  it("opens the exact claim without writing, then approves once and returns to the same queue", async () => {
     const user = userEvent.setup();
     renderPage();
 
     await user.click(await screen.findByRole("button", { name: "Approve Ana Reyes's claim on Ritmo Vivo Dance" }));
+    const dialog = screen.getByRole("dialog", { name: /Ana Reyes.*Ritmo Vivo Dance/ });
+    expect(rpc.mock.calls.filter(([name]) => name === "admin_review_entity_claim")).toHaveLength(0);
+    await user.click(within(dialog).getByRole("button", { name: "Approve claim" }));
+    expect(rpc.mock.calls.filter(([name]) => name === "admin_review_entity_claim")).toHaveLength(1);
 
     expect(rpc).toHaveBeenCalledWith("admin_review_entity_claim", {
       p_claim_id: "claim-1",
@@ -202,8 +206,11 @@ describe("AdminEntityClaimsPage", () => {
     );
 
     await user.click(screen.getByRole("button", { name: "Approve Ana Reyes's claim on Ritmo Vivo Dance" }));
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Approve claim" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("This claim was already decided.");
+    const dialog = screen.getByRole("dialog");
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("This claim was already decided.");
+    expect(within(dialog).getByRole("button", { name: "Approve claim" })).toBeEnabled();
     expect(screen.getByRole("heading", { name: "Ritmo Vivo Dance" })).toBeInTheDocument();
   });
 

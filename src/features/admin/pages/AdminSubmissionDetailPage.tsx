@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { posthog } from "../../../shared/analytics/posthog";
-import { useParams, useNavigate } from "react-router-dom";
+import { useLocation, useParams, useNavigate } from "react-router-dom";
 import { CalendarDays, Clock3, FileText, MapPin, UserRound } from "lucide-react";
 import { useActiveTaxonomyTerms } from "../hooks/useAdminTaxonomy";
 import { useAdminSubmissions } from "../hooks/useAdminSubmissionList";
@@ -42,6 +42,8 @@ function formatEventDate(value: string | null): string | null {
 export default function AdminSubmissionDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const returnToQueue = () => navigate("/admin/submissions", { state, replace: true });
   const [taxonomyTermIds, setTaxonomyTermIds] = useState<string[]>([]);
   const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
   const {
@@ -123,7 +125,7 @@ export default function AdminSubmissionDetailPage() {
             taxonomy_term_count: taxonomyTermIds.length,
             entity_review_updated: Boolean(reviewEdit),
           });
-          navigate("/admin/submissions");
+          returnToQueue();
         },
       }
     );
@@ -147,7 +149,7 @@ export default function AdminSubmissionDetailPage() {
             city: typeof submission.submitted_data.city === "string" ? submission.submitted_data.city : null,
             rejection_reason: reason,
           });
-          navigate("/admin/submissions");
+          returnToQueue();
         },
       }
     );
@@ -158,7 +160,7 @@ export default function AdminSubmissionDetailPage() {
       <header className="admin-submission-detail-page__header">
         <button
           type="button"
-          onClick={() => navigate("/admin/submissions")}
+          onClick={returnToQueue}
           className="admin-btn admin-btn--ghost"
         >
           &larr; Back to Submissions
@@ -354,7 +356,7 @@ export default function AdminSubmissionDetailPage() {
           </div>
         )}
 
-        {(approveError || updateError) && (
+        {!rejectDialogOpen && (approveError || updateError) && (
           <p className="admin-submission-detail-page__error" role="alert">
             {approveError instanceof Error
               ? approveError.message
@@ -393,6 +395,7 @@ export default function AdminSubmissionDetailPage() {
           submissionId={submission.id}
           submissionLabel={title}
           isBusy={isUpdating}
+          error={updateError?.message || (updateError ? "Rejection failed." : null)}
           onConfirm={reject}
           onCancel={() => setRejectDialogOpen(false)}
         />

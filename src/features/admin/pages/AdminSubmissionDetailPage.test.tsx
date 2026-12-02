@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import type { EventSubmission } from "../model/submissions";
 import * as useAdminSubmissions from "../hooks/useAdminSubmissionList";
@@ -43,6 +43,11 @@ const mockSubmission: EventSubmission = {
   updated_at: "2026-08-13T10:00:00Z",
 };
 
+function FilteredQueue() {
+  const { state } = useLocation();
+  return <h1>{state?.view}: {state?.filters?.submitter_name}</h1>;
+}
+
 describe("AdminSubmissionDetailPage", () => {
   it("renders submission details", async () => {
     vi.mocked(useActiveTaxonomyTerms).mockReturnValue({ terms: [], isLoading: false, error: null, retry: vi.fn() });
@@ -72,7 +77,7 @@ describe("AdminSubmissionDetailPage", () => {
   });
 
   it("maps raw styles to selected canonical terms only during approval", async () => {
-    const approveSubmissionWithTaxonomy = vi.fn();
+    const approveSubmissionWithTaxonomy = vi.fn((_values, options) => options.onSuccess());
     vi.mocked(useAdminSubmissions.useAdminSubmissions).mockReturnValue({
       submissions: [
         {
@@ -110,9 +115,10 @@ describe("AdminSubmissionDetailPage", () => {
       retry: vi.fn(),
     });
     render(
-      <MemoryRouter initialEntries={["/admin/submissions/sub-1"]}>
+      <MemoryRouter initialEntries={[{ pathname: "/admin/submissions/sub-1", state: { view: "all", filters: { submitter_name: "Test User" } } }]}>
         <Routes>
           <Route path="/admin/submissions/:id" element={<AdminSubmissionDetailPage />} />
+          <Route path="/admin/submissions" element={<FilteredQueue />} />
         </Routes>
       </MemoryRouter>
     );
@@ -123,6 +129,7 @@ describe("AdminSubmissionDetailPage", () => {
       { submissionId: "sub-1", taxonomyTermIds: ["salsa-on2-id"] },
       expect.anything()
     );
+    expect(await screen.findByRole("heading", { name: "all: Test User" })).toBeInTheDocument();
   });
 
   it("opens the reject dialog and submits rejection via updateSubmission", async () => {

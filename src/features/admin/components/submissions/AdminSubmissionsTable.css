@@ -150,6 +150,10 @@
   white-space: nowrap;
 }
 
+.desk .admin-submissions-table__actions .desk__action {
+  min-height: 44px;
+}
+
 @media (max-width: 767.98px) {
   .admin-submissions-table {
     display: block;
@@ -210,9 +214,13 @@
   }
 
   .admin-submissions-table__actions {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: start;
+    grid-column: 1 / -1;
+    width: auto;
+    text-align: left;
+  }
+
+  .desk .admin-submissions-table__actions .desk__action {
+    width: auto;
   }
 
   .admin-submissions-table__event {

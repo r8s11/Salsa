@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import { CalendarDays, Clock, MapPin, User, Mail } from "lucide-react";
 import { type EventSubmission } from "../../model/submissions";
 import { resolveEventFlyer } from "../../../events/components/event-modal/eventModalImage";
@@ -8,7 +7,7 @@ import "./AdminSubmissionsTable.css";
 
 import "../common/AdminTables.css";
 
-export type SubmissionRowAction = "approve" | "reject" | "view" | "edit";
+export type SubmissionRowAction = "reject" | "view";
 
 interface AdminSubmissionsTableProps {
   submissions: EventSubmission[];
@@ -95,17 +94,6 @@ export default function AdminSubmissionsTable({
   error,
   isLoading = false,
 }: AdminSubmissionsTableProps) {
-  const actionItemsBySubmissionId = useMemo(() => {
-    const map = new Map<string, Array<{ id: string; label: string; onSelect: () => void }>>();
-    for (const sub of submissions) {
-      map.set(sub.id, [
-        { id: "view", label: "View Details", onSelect: () => onAction("view", sub) },
-        { id: "approve", label: "Approve", onSelect: () => onAction("approve", sub) },
-        { id: "reject", label: "Reject", onSelect: () => onAction("reject", sub) },
-      ]);
-    }
-    return map;
-  }, [submissions, onAction]);
 
   if (isLoading) {
     return (
@@ -179,9 +167,17 @@ export default function AdminSubmissionsTable({
                 </div>
               </td>
               <td className="admin-submissions-table__actions">
+                <button
+                  type="button"
+                  className="desk__action desk__action--set"
+                  aria-label={`Review ${submission.submitted_data?.title || "submission"}`}
+                  onClick={() => onAction("view", submission)}
+                >
+                  Review
+                </button>
                 <AdminActionMenu
                   label={`Actions for ${submission.submitted_data?.title || "submission"}`}
-                  items={actionItemsBySubmissionId.get(submission.id)!}
+                  items={[{ id: "reject", label: "Reject", onSelect: () => onAction("reject", submission) }]}
                 />
               </td>
             </tr>

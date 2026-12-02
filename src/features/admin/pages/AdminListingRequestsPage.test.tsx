@@ -92,10 +92,12 @@ describe("AdminListingRequestsPage", () => {
   });
 
   it("approves an event link and calls admin_review_listing_request with the note", async () => {
-    renderPage();
+    renderPage("/admin/requests?view=all");
     await userEvent.click(await screen.findByRole("button", { name: `Approve: ${LINK}` }));
 
     const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveAccessibleName(`Approve: ${LINK}`);
+    expect(rpc.mock.calls.filter(([name]) => name === "admin_review_listing_request")).toHaveLength(0);
     expect(within(dialog).getByText("This adds the event to the profile. It does not change the event or its organizer's access.")).toBeInTheDocument();
     await userEvent.type(within(dialog).getByLabelText("Note (optional)"), "On the flyer");
     await userEvent.click(within(dialog).getByRole("button", { name: "Approve request" }));
@@ -109,6 +111,8 @@ describe("AdminListingRequestsPage", () => {
       }),
     );
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByRole("tab", { name: /All/ })).toHaveAttribute("aria-selected", "true");
+    expect(rpc.mock.calls.filter(([name]) => name === "admin_review_listing_request")).toHaveLength(1);
     await userEvent.click(screen.getByRole("tab", { name: /Approved/ }));
     expect(within(await row(LINK)).getByText("Event linked")).toBeInTheDocument();
   });

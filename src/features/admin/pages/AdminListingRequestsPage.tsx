@@ -69,9 +69,9 @@ function scopeFromQuery(params: URLSearchParams): ListingRequestScope | null {
 type Decision = { request: AdminListingRequest; approve: boolean };
 
 export default function AdminListingRequestsPage() {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const scope = scopeFromQuery(params);
-  const [view, setView] = useState<ListingRequestView>("pending");
+  const view = REQUEST_VIEWS.find((option) => option.view === params.get("view"))?.view ?? "pending";
   const { requests, counts, isLoading, error, refetch, review, isReviewing } = useAdminListingRequests(view, scope);
 
   const [announcement, setAnnouncement] = useState("");
@@ -135,7 +135,11 @@ export default function AdminListingRequestsPage() {
         selectId="admin-listing-requests-view-select"
         selectLabel="Request view"
         onChange={(next) => {
-          setView(next);
+          setParams((current) => {
+            const nextParams = new URLSearchParams(current);
+            nextParams.set("view", next);
+            return nextParams;
+          }, { replace: true });
           setNeedsListing(null);
         }}
       />
@@ -153,11 +157,7 @@ export default function AdminListingRequestsPage() {
           ) : error ? (
             <DeskError message="We couldn't load listing requests." onRetry={() => void refetch()} />
           ) : requests.length === 0 ? (
-            view === "pending" ? (
-              <DeskEmpty>{EMPTY_COPY.pending}</DeskEmpty>
-            ) : (
-              <p className="desk__empty">{EMPTY_COPY[view]}</p>
-            )
+            <DeskEmpty>{EMPTY_COPY[view]}</DeskEmpty>
           ) : (
             <ul className="desk__list">
               {requests.map((request) => {
@@ -320,11 +320,12 @@ export default function AdminListingRequestsPage() {
           body={
             deciding.approve
               ? APPROVE_BODY[deciding.request.request_type]
-              : "The requester will see this as Not approved, with any note you add below."
+              : "The requester will see this as Not approved. Keep any note factual."
           }
           confirmLabel={deciding.approve ? "Approve request" : "Reject request"}
           busyLabel={deciding.approve ? "Approving…" : "Rejecting…"}
           tone={deciding.approve ? "neutral" : "danger"}
+          initialFocus="cancel"
           isBusy={isReviewing}
           reasonField={{
             label: "Note (optional)",

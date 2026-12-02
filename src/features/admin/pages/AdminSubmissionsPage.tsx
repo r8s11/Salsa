@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { SlidersHorizontal } from "lucide-react";
+import { Desk, DeskEmpty, DeskError, DeskSkeleton } from "../../../components/desk/Desk";
 import AdminPageHeader from "../components/shell/AdminPageHeader";
 import AdminViewTabs from "../components/shell/AdminViewTabs";
 import AdminSubmissionsTable, {
@@ -11,7 +12,7 @@ import AdminSubmissionsFilterDrawer, {
 } from "../components/submissions/AdminSubmissionsFilterDrawer";
 import AdminRejectSubmissionDialog from "../components/submissions/AdminRejectSubmissionDialog";
 import { useAdminSubmissions } from "../hooks/useAdminSubmissionList";
-import { type EventSubmission } from "../model/submissions";
+import type { EventSubmission } from "../model/submissions";
 import { notifySubmissionRejected } from "../../submit-event/api/submissionNotification";
 import "./AdminSubmissionsPage.css";
 
@@ -23,6 +24,7 @@ const SUBMISSION_VIEWS: { view: SubmissionView; label: string }[] = [
   { view: "needs_information", label: "Needs Information" },
   { view: "all", label: "All" },
 ];
+
 
 /**
  * Supabase rejects with a PostgrestError, which is a plain object rather than
@@ -43,11 +45,9 @@ export default function AdminSubmissionsPage() {
   const { submissions, isLoading, error, updateSubmission, isUpdating, updateError } =
     useAdminSubmissions();
   const [rejectingSubmission, setRejectingSubmission] = useState<EventSubmission | null>(null);
-  const [filters, setFilters] = useState<SubmissionFilters>({
-    status: null,
-    submitter_name: null,
-  });
-  const [view, setView] = useState<SubmissionView>("pending");
+  const { pathname, search, state } = useLocation();
+  const { view = "pending", filters = { status: null, submitter_name: null } } =
+    (state as { view?: SubmissionView; filters?: SubmissionFilters } | null) ?? {};
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const counts: Record<SubmissionView, number> = {
@@ -69,23 +69,18 @@ export default function AdminSubmissionsPage() {
   const activeFilterCount =
     Number(Boolean(filters.status)) + Number(Boolean(filters.submitter_name));
 
-  const handleViewChange = (nextView: SubmissionView) => {
-    setView(nextView);
-    if (nextView !== "all" && filters.status) {
-      setFilters({ ...filters, status: null });
-    }
+  const updateQueue = (nextView: SubmissionView, nextFilters: SubmissionFilters) => {
+    navigate({ pathname, search }, { replace: true, state: { view: nextView, filters: nextFilters } });
   };
-
-  const handleFiltersChange = (nextFilters: SubmissionFilters) => {
-    setFilters(nextFilters);
-    if (nextFilters.status) setView("all");
-  };
+  const handleViewChange = (nextView: SubmissionView) =>
+    updateQueue(nextView, { ...filters, status: nextView === "all" ? filters.status : null });
+  const handleFiltersChange = (nextFilters: SubmissionFilters) =>
+    updateQueue(nextFilters.status ? "all" : view, nextFilters);
 
   const handleAction = (action: SubmissionRowAction, submission: EventSubmission) => {
     switch (action) {
-      case "approve":
       case "view":
-        navigate(`/admin/submissions/${submission.id}`);
+        navigate(`/admin/submissions/${submission.id}`, { state: { view, filters } });
         break;
       case "reject":
         setRejectingSubmission(submission);
@@ -116,14 +111,13 @@ export default function AdminSubmissionsPage() {
     );
   };
 
-  const emptyMessage =
-    view === "pending"
+  const emptyMessage = activeFilterCount > 0 || view === "all"
+    ? "No submissions match these filters."
+    : view === "pending"
       ? "No submissions are waiting to be reviewed."
       : view === "in_review"
         ? "No submissions are currently in review."
-        : view === "needs_information"
-          ? "No submissions are waiting for more information."
-          : "No submissions match these filters.";
+        : "No submissions are waiting for more information.";
 
   return (
     <div className="admin-submissions-page">
@@ -146,9 +140,7 @@ export default function AdminSubmissionsPage() {
       />
 
       {error && (
-        <div className="admin-banner admin-banner--error" role="alert">
-          Submissions could not be loaded. Try refreshing the page.
-        </div>
+        <Desk><DeskError message="Submissions could not be loaded. Try refreshing the page." /></Desk>
       )}
 
       {!error && (
@@ -163,23 +155,21 @@ export default function AdminSubmissionsPage() {
             onChange={handleViewChange}
           />
 
-          <p className="admin-submissions-page__result-count" role="status">
+          {!isLoading && <p className="admin-submissions-page__result-count" role="status">
             {filteredSubmissions.length} submission
             {filteredSubmissions.length === 1 ? "" : "s"}
-          </p>
+          </p>}
 
-          <div
+          <Desk><div
             className="admin-card admin-submissions-page__table-card"
             role="tabpanel"
             aria-labelledby={`admin-view-tab-${view}`}
           >
             {isLoading ? (
-              <div className="admin-submissions-page__loading" aria-busy="true">
-                <p role="status">Loading submissions…</p>
-              </div>
+              <DeskSkeleton rows={4} />
             ) : filteredSubmissions.length === 0 ? (
               <div className="admin-submissions-page__empty">
-                <h2>{emptyMessage}</h2>
+                <DeskEmpty>{emptyMessage}</DeskEmpty>
                 {activeFilterCount > 0 && (
                   <button
                     type="button"
@@ -198,7 +188,7 @@ export default function AdminSubmissionsPage() {
                 error={rejectingSubmission ? null : rejectionErrorMessage(updateError)}
               />
             )}
-          </div>
+          </div></Desk>
         </>
       )}
 

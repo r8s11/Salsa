@@ -1,7 +1,7 @@
 import { render, screen, within, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useNavigate } from "react-router-dom";
 import AdminSubmissionsPage from "./AdminSubmissionsPage";
 import { useAdminSubmissions } from "../hooks/useAdminSubmissionList";
 import { notifySubmissionRejected } from "../../submit-event/api/submissionNotification";
@@ -11,6 +11,11 @@ vi.mock("../hooks/useAdminSubmissionList");
 vi.mock("../../submit-event/api/submissionNotification", () => ({
   notifySubmissionRejected: vi.fn().mockResolvedValue(undefined),
 }));
+
+function ReviewDestination() {
+  const navigate = useNavigate();
+  return <><h1>Submission detail</h1><button onClick={() => navigate(-1)}>Browser back</button></>;
+}
 
 const pendingSubmission: EventSubmission = {
   id: "submission-pending",
@@ -102,18 +107,26 @@ describe("AdminSubmissionsPage", () => {
     expect(screen.queryByText("Pending Social")).not.toBeInTheDocument();
   });
 
-  it("navigates View Details to the submission detail route", async () => {
+  it("opens the selected submission without writing and retains the queue on browser back", async () => {
     render(
       <MemoryRouter initialEntries={["/admin/submissions"]}>
         <Routes>
           <Route path="/admin/submissions" element={<AdminSubmissionsPage />} />
-          <Route path="/admin/submissions/:id" element={<h1>Submission detail</h1>} />
+          <Route path="/admin/submissions/submission-review" element={<ReviewDestination />} />
         </Routes>
       </MemoryRouter>
     );
-    await userEvent.click(screen.getByRole("button", { name: /Actions for Pending Social/i }));
-    await userEvent.click(screen.getByRole("menuitem", { name: "View Details" }));
+    await userEvent.click(screen.getByRole("tab", { name: /In Review 1/i }));
+    await userEvent.click(screen.getByRole("button", { name: "Filters" }));
+    await userEvent.selectOptions(screen.getByLabelText("Submitter"), "Review Dancer");
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await userEvent.click(screen.getByRole("button", { name: "Review Review Workshop" }));
     expect(screen.getByRole("heading", { name: "Submission detail" })).toBeVisible();
+    expect(useAdminSubmissions().updateSubmission).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Browser back" }));
+    expect(screen.getByRole("tab", { name: /In Review 1/i })).toHaveAttribute("aria-selected", "true");
+    await userEvent.click(screen.getByRole("button", { name: /^Filters/i }));
+    expect(screen.getByLabelText("Submitter")).toHaveValue("Review Dancer");
   });
 
   it("opens the structured reject dialog instead of mutating directly, and cancelling does not mutate", async () => {

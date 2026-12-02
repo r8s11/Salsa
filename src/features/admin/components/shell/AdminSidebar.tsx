@@ -130,6 +130,7 @@ const ADMIN_NAV_SECTIONS: { title: string; roles: UserRole[]; items: AdminNavIte
         to: LISTING_CLAIMS_PATH,
         roles: ["admin"],
       },
+      { label: "Content Reports", icon: MessageSquarePlus, to: "/admin/reports", roles: ["admin"] },
       {
         label: "Listing Requests",
         icon: MessageSquarePlus,

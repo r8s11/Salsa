@@ -29,6 +29,7 @@ import { EntityEditButton } from "./EntityEditButton";
 import { EntityClaimControl } from "../../workspaces/components/public/EntityClaimControl";
 import { DjBookingForm } from "./DjBookingForm";
 import { DjGuestbook } from "./DjGuestbook";
+import { ReportContent } from "./ReportContent";
 import { DjMusicPlayer } from "./DjMusicPlayer";
 import { DjPerformances } from "./DjPerformances";
 import { DjResidencies } from "./DjResidencies";
@@ -126,7 +127,7 @@ function ProfileUrl({ name, url }: { name: string; url: string }) {
  * Follow, share and block actions for the contact panel (design section 3).
  * A blocked member reads `can_follow: false` and gets the same controls as an
  * owner (share only): nothing reveals the block. Block is the member-side mute
- * (design section 5). Report stays hidden until the reports session wires it.
+ * (design section 5).
  */
 function DjContactActions({ djId, name, url }: { djId: string; name: string; url: string }) {
   const { user } = useAuth();
@@ -212,6 +213,7 @@ function DjContactActions({ djId, name, url }: { djId: string; name: string; url
           <Share2 size={14} aria-hidden="true" /> Share profile
         </button>
       </li>
+      {user && <li><ReportContent kind="dj" id={djId} /></li>}
       {user && state?.can_follow && !managesPage && (
         <li>
           <button type="button" disabled={busy !== null} aria-pressed={state.muted} onClick={() => void toggle("mute")}>

@@ -11,13 +11,15 @@ import {
   postDjGuestbookComment,
 } from "../entitiesRepo";
 import type { DjGuestbookComment } from "../model";
+import { ReportContent } from "./ReportContent";
 
 const PAGE_SIZE = 20;
 const MAX_BODY = 1000;
 
-function CommentRow({ comment, canDelete, busy, onDelete }: {
+function CommentRow({ comment, canDelete, canReport, busy, onDelete }: {
   comment: DjGuestbookComment;
   canDelete: boolean;
+  canReport: boolean;
   busy: boolean;
   onDelete: () => void;
 }) {
@@ -28,7 +30,7 @@ function CommentRow({ comment, canDelete, busy, onDelete }: {
     <span className="dj-guestbook__author dj-guestbook__author--private">{comment.author.name}</span>
   );
   return (
-    <li className="dj-guestbook__comment">
+    <li className="dj-guestbook__comment" id={`guestbook-comment-${comment.id}`}>
       <p className="dj-guestbook__meta">
         {comment.author.image_url ? (
           <img className="dj-guestbook__avatar" src={comment.author.image_url} alt="" loading="lazy" />
@@ -52,6 +54,7 @@ function CommentRow({ comment, canDelete, busy, onDelete }: {
           )}
         </p>
       )}
+      {canReport && <ReportContent kind="comment" id={comment.id} />}
     </li>
   );
 }
@@ -176,6 +179,7 @@ export function DjGuestbook({ djId, slug, name }: { djId: string; slug: string; 
                 key={comment.id}
                 comment={comment}
                 canDelete={Boolean(user && comment.mine)}
+                canReport={Boolean(user)}
                 busy={remove.isPending}
                 onDelete={() => remove.mutate(comment.id)}
               />

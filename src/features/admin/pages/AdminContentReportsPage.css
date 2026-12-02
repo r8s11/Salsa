@@ -1,0 +1,2 @@
+.admin-content-reports .ws-row__actions button { min-height: 44px; }
+.admin-content-reports .ws-row__body a { display: inline-flex; align-items: center; min-height: 44px; color: var(--admin-brand-text); }

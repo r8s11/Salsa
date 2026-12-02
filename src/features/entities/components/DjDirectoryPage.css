@@ -52,6 +52,19 @@
 .dj-directory__filters button { min-height: 46px; white-space: nowrap; }
 .dj-directory__filters :is(input, select, button):focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
+/* Wide screens: the Profile radios sit in one row across two columns, so the
+   fieldset matches the selects' height instead of leaving an empty band above
+   them. Submit takes the last column of the next row; DOM and focus order stay. */
+@media (min-width: 1024px) {
+  .dj-directory__claimed {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-lg);
+    grid-column: span 2;
+  }
+  .dj-directory__filters button { grid-column: -2 / -1; }
+}
+
 .dj-directory__total { margin: 0 0 1rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
 .dj-directory__grid {

@@ -9,6 +9,7 @@ import { useAccessibleDialog } from "../shared/a11y/useAccessibleDialog";
 import type { DatabaseEvent } from "../features/events/model/types";
 import {
   deleteEventForUser,
+  memberUpdateEvent,
   updateEventForUser,
   type UserEventUpdatePayload,
 } from "../features/events/api/eventsRepo";
@@ -90,6 +91,10 @@ const ORGANIZER_STATUS_COPY: Partial<
     heading: "Revise event submission",
     description: "Review the feedback, update the event, and save your changes.",
   },
+  approved: {
+    heading: "Edit published event",
+    description: "Changes appear on the public calendar as soon as you save.",
+  },
 };
 
 function statusLabel(status: DatabaseEvent["status"]): string {
@@ -129,8 +134,14 @@ export default function UserEventEditPage() {
   const { eventId } = useParams<{ eventId: string }>();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { submissions, isLoading, error: loadError } = useMySubmissions(user?.id);
-  const editingEvent = submissions?.find((candidate) => candidate.id === eventId) ?? null;
+  const { submissions, approvedEvents, isLoading, error: loadError } = useMySubmissions(user?.id);
+  // A member edits their own pending or rejected submission, or a published event they posted.
+  const editingEvent =
+    submissions?.find((candidate) => candidate.id === eventId) ??
+    approvedEvents.find(
+      (candidate) => candidate.id === eventId && isOwnPublishedEvent(candidate, user?.id)
+    ) ??
+    null;
   // Organizers return to their Host workspace; everyone else keeps the
   // existing community Profile destination.
   const returnPath = isOrganizer ? "/host/events" : "/profile";
@@ -209,20 +220,19 @@ export default function UserEventEditPage() {
   }, [editingEvent, eventId, isLoading, navigate, submissions, returnPath]);
 
   useEffect(() => {
-    if (editingEvent && editingEvent.status !== "pending" && editingEvent.status !== "rejected")
-      navigate(returnPath);
-  }, [editingEvent, navigate, returnPath]);
+    if (editingEvent && !isEditableEvent(editingEvent, user?.id)) navigate(returnPath);
+  }, [editingEvent, navigate, returnPath, user?.id]);
 
   // Only warns once the event has loaded and the Host/submitter has
   // unsaved input — never before data loads, never on a clean form.
   useEffect(() => {
-    if (!isEditableStatus(editingEvent) || !isDirty) return;
+    if (!isEditableEvent(editingEvent, user?.id) || !isDirty) return;
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault();
     };
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [editingEvent, isDirty]);
+  }, [editingEvent, isDirty, user?.id]);
 
   const saveMutation = useMutation({
     mutationFn: async ({
@@ -232,6 +242,10 @@ export default function UserEventEditPage() {
       event: DatabaseEvent;
       payload: UserEventUpdatePayload;
     }) => {
+      if (isOwnPublishedEvent(event, user?.id)) {
+        await memberUpdateEvent(event.id, payload);
+        return;
+      }
       if (event.submission_id) {
         await updateOwnEventSubmission(event.submission_id, submissionEditedData(payload));
         return;
@@ -387,7 +401,8 @@ export default function UserEventEditPage() {
       </main>
     );
 
-  const isEditable = editingEvent.status === "pending" || editingEvent.status === "rejected";
+  const isEditable = isEditableEvent(editingEvent, user?.id);
+  const isPublished = isOwnPublishedEvent(editingEvent, user?.id);
   const canWithdraw = editingEvent.status === "pending";
   const organizerCopy = ORGANIZER_STATUS_COPY[editingEvent.status];
   return (
@@ -413,8 +428,9 @@ export default function UserEventEditPage() {
               <span className="user-edit-page__eyebrow">◆ Community</span>
               <h1>Edit event</h1>
               <p>
-                Update your event details. Changes stay in review until they are ready for the
-                public calendar.
+                {isPublished
+                  ? "Update your event details. Changes appear on the public calendar as soon as you save."
+                  : "Update your event details. Changes stay in review until they are ready for the public calendar."}
               </p>
             </>
           )}
@@ -504,8 +520,16 @@ export default function UserEventEditPage() {
   );
 }
 
-function isEditableStatus(event: DatabaseEvent | null): boolean {
-  return event?.status === "pending" || event?.status === "rejected";
+function isOwnPublishedEvent(event: DatabaseEvent | null, userId: string | undefined): boolean {
+  return !!userId && event?.status === "approved" && event.posted_by === userId;
+}
+
+function isEditableEvent(event: DatabaseEvent | null, userId: string | undefined): boolean {
+  return (
+    event?.status === "pending" ||
+    event?.status === "rejected" ||
+    isOwnPublishedEvent(event, userId)
+  );
 }
 
 interface WithdrawConfirmDialogProps {

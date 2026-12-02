@@ -8,6 +8,7 @@ import UserEventEditPage from "./UserEventEditPage";
 
 const mocks = vi.hoisted(() => ({
   useMySubmissions: vi.fn(),
+  memberUpdateEvent: vi.fn(),
   updateEventForUser: vi.fn(),
   deleteEventForUser: vi.fn(),
   updateOwnEventSubmission: vi.fn(),
@@ -26,6 +27,7 @@ vi.mock("../features/account/hooks/useMySubmissions", () => ({
 vi.mock("../features/metros/hooks/useMetros", () => import("../test/mockMetros"));
 vi.mock("../features/events/api/eventsRepo", () => ({
   updateEventForUser: mocks.updateEventForUser,
+  memberUpdateEvent: mocks.memberUpdateEvent,
   deleteEventForUser: mocks.deleteEventForUser,
 }));
 vi.mock("../features/admin/api/submissionsRepo", () => ({
@@ -542,6 +544,44 @@ describe("UserEventEditPage save flow", () => {
 
     expect(await screen.findByText("Profile page")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Save changes/i })).not.toBeInTheDocument();
+  });
+
+  it("saves a published event the member posted through the server-checked update", async () => {
+    const posted: DatabaseEvent = { ...pendingEvent, status: "approved", posted_by: "user-1" };
+    mocks.useMySubmissions.mockReturnValue({
+      submissions: [],
+      approvedEvents: [posted],
+      isLoading: false,
+      error: null,
+    });
+    mocks.memberUpdateEvent.mockResolvedValueOnce(undefined);
+
+    renderPage();
+
+    expect(
+      await screen.findByText(/appear on the public calendar as soon as you save/)
+    ).toBeVisible();
+    expect(screen.queryByRole("button", { name: /Withdraw/i })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByDisplayValue("Pending Event"), { target: { value: "Late set" } });
+    fireEvent.click(screen.getByRole("button", { name: /Save changes/i }));
+
+    await waitFor(() => expect(mocks.memberUpdateEvent).toHaveBeenCalledTimes(1));
+    expect(mocks.memberUpdateEvent.mock.calls[0][0]).toBe("pending-event-id");
+    expect(mocks.memberUpdateEvent.mock.calls[0][1]).toMatchObject({ title: "Late set" });
+    expect(mocks.updateEventForUser).not.toHaveBeenCalled();
+  });
+
+  it("does not open a published event someone else posted", async () => {
+    mocks.useMySubmissions.mockReturnValue({
+      submissions: [],
+      approvedEvents: [{ ...pendingEvent, status: "approved", posted_by: "someone-else" }],
+      isLoading: false,
+      error: null,
+    });
+
+    renderPage();
+
+    expect(await screen.findByText("Profile page")).toBeInTheDocument();
   });
 });
 

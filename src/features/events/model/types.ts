@@ -59,6 +59,8 @@ export interface DatabaseEvent {
   submitter_name?: string | null;
   submitter_email?: string | null;
   submitter_id?: string | null;
+  /** Member who published the event through member_publish_event; server-set. */
+  posted_by?: string | null;
   status: "draft" | "pending" | "approved" | "rejected" | "cancelled" | "archived";
   source_type: "admin" | "user_submission" | "organizer" | "moderator" | "imported" | "artist";
   /** Legacy slug storage retained while taxonomy terms are progressively backfilled. */

@@ -13,7 +13,7 @@ const root=resolve(import.meta.dirname,'../..');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50'];
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
 const bin=execFileSync('pg_config',['--bindir'],{encoding:'utf8'}).trim();
@@ -166,6 +166,56 @@ const checks={
   const expired=due[1];sql(`update public.artist_rsvp_notifications set first_attempt_at=now()-interval '23 hours',attempts=1 where id=${q(expired)}`);assert.equal(await rpc('artist_rsvp_notification_claim',service,{p_id:expired}),null);
   await rpc('artist_rsvp_notifications_due',service,{p_limit:20});assert.equal(sql(`select status from public.artist_rsvp_notifications where id=${q(expired)}`),'failed');
  },
+ // Session 50: any registered member publishes and edits only their own event.
+ async K50(){
+  const member=k=>({id:randomUUID(),email:`${k}@fixture.example`,platform:'user'});
+  const dj=member('k50-dj'),dancer=member('k50-dancer'),unconfirmed=member('k50-unconfirmed');
+  for(const u of [dj,dancer,unconfirmed])sql(`insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data) values(${q(u.id)},${q(u.email)},${u===unconfirmed?'null':'now()'},'{"role":"user"}','{"display_name":"K50 Member"}'); update public.profiles set onboarding_completed_at=now() where id=${q(u.id)};`);
+  const djListing=sql("insert into public.djs(name,slug) values('DJ Fixture','dj-fixture-k50') returning id;");
+  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('dj',${q(djListing)},${q(dj.id)},'owner','active');`);
+  assert.equal(sql(`select count(*) from public.organizer_members where user_id in (${q(dj.id)},${q(dancer.id)})`),'0');
+  const night={title:'Friday salsa night',event_type:'social',city:'boston',event_date:base.event_date,dance_styles:['salsa'],publication_ack:ack};
+  const publish=(u,payload,request=randomUUID())=>rpc('member_publish_event',u,{p_request_id:request,p_payload:payload});
+  const row=e=>JSON.parse(sql(`select row_to_json(x) from (select title,status,source_type,posted_by,submitter_id,publication_ack_by from public.events where id=${q(e)}) x`));
+  const isPublic=async e=>(await http(`public_events?id=eq.${e}`,null)).data.length===1;
+  // A DJ without organizer membership and a non-DJ both publish; anon reads both immediately.
+  const request=randomUUID();const djNight=await publish(dj,night,request);
+  const dancerNight=await publish(dancer,{...night,title:'Bachata social'});
+  for(const e of [djNight,dancerNight])assert.ok(await isPublic(e));
+  assert.deepEqual(row(djNight),{title:'Friday salsa night',status:'approved',source_type:'user_submission',posted_by:dj.id,submitter_id:dj.id,publication_ack_by:dj.id});
+  // A retry returns the same event and creates nothing.
+  assert.equal(await publish(dj,{...night,title:'Retried title'},request),djNight);
+  assert.equal(sql(`select count(*) from public.events where posted_by=${q(dj.id)}`),'1');
+  // Authorship and status come from the server, not the payload.
+  const forged=await publish(dancer,{...night,title:'Forged',posted_by:dj.id,submitter_id:dj.id,status:'pending',source_type:'moderator'});
+  assert.deepEqual(row(forged),{title:'Forged',status:'approved',source_type:'user_submission',posted_by:dancer.id,submitter_id:dancer.id,publication_ack_by:dancer.id});
+  assert.equal((await http('events',jwt(dancer),{title:'Direct',event_type:'social',city:'boston',event_date:base.event_date,status:'pending',source_type:'user_submission',submitter_id:dancer.id,posted_by:dj.id})).ok,false);
+  // Acknowledgement, a signed-in active account and a confirmed email are still required.
+  await denied('member_publish_event',dancer,{p_request_id:randomUUID(),p_payload:{...night,publication_ack:{}}});
+  assert.equal((await http('rpc/member_publish_event',null,{p_request_id:randomUUID(),p_payload:night})).ok,false);
+  await denied('member_publish_event',unconfirmed,{p_request_id:randomUUID(),p_payload:night});
+  sql(`update auth.users set email_confirmed_at=now() where id=${q(users.inactive.id)};`);
+  await denied('member_publish_event',users.inactive,{p_request_id:randomUUID(),p_payload:night});
+  await denied('member_publish_event',dancer,{p_request_id:randomUUID(),p_payload:{...night,recurrence:'weekly'}});
+  // The poster edits; a stranger cannot, by RPC or direct update.
+  await rpc('member_update_event',dj,{p_event_id:djNight,p_payload:{...night,title:'Friday salsa night, late set'}});
+  assert.equal((await http(`public_events?id=eq.${djNight}`,null)).data[0].title,'Friday salsa night, late set');
+  await denied('member_update_event',dancer,{p_event_id:djNight,p_payload:{...night,title:'Hijacked'}});
+  await http(`events?id=eq.${djNight}`,jwt(dancer),{title:'Hijacked'},'PATCH');
+  assert.equal(row(djNight).title,'Friday salsa night, late set');
+  // After a takedown the poster cannot edit or republish it.
+  await rpc('admin_take_down_event',users.admin,{p_event_id:djNight,p_reason:'Fixture takedown'});
+  await denied('member_update_event',dj,{p_event_id:djNight,p_payload:night});
+  await http(`events?id=eq.${djNight}`,jwt(dj),{status:'approved'},'PATCH');
+  assert.equal(await publish(dj,night,request),djNight);
+  assert.equal(row(djNight).status,'archived');assert.equal(await isPublic(djNight),false);
+  // Guest suggestions stay pending and private (the /submit guest insert).
+  const guestId=randomUUID();
+  const guest=await http('event_submissions',null,{id:guestId,submitter_id:null,submitter_email:'guest@fixture.example',submitter_name:'Guest',status:'pending',submitted_data:{title:'Guest suggestion',event_type:'social',city:'boston',event_date:base.event_date}});
+  assert.ok(guest.ok,JSON.stringify(guest.data));
+  assert.equal(sql(`select status||':'||(approved_event_id is null) from public.event_submissions where id=${q(guestId)}`),'pending:true');
+  assert.equal(sql("select count(*) from public.events where title='Guest suggestion'"),'0');
+ },
  async R6(){const e=await rpc('organizer_create_event',users.organizer,{p_organizer_id:organizer,p_payload:{title:'Organizer draft',event_type:'social',city:'boston',event_date:base.event_date},p_publish:false});await denied('organizer_publish_event',users.organizer,{p_event_id:e,p_ack:{}});await rpc('organizer_publish_event',users.organizer,{p_event_id:e,p_ack:ack});assert.equal(sql(`select publication_ack_by from public.events where id=${q(e)}`),users.organizer.id);assert.equal((await http('events',jwt(users.organizer),{title:'Forged',event_type:'social',city:'boston',event_date:base.event_date,status:'pending',source_type:'artist',submitter_id:users.organizer.id})).ok,false);}
 };
 async function browserStack(){
@@ -175,9 +225,12 @@ async function browserStack(){
  const waiting=await create({title:'Waiting room workshop',rsvp_limit:1});await submit(waiting,'main@fixture.example');await submit(waiting,'waiting@fixture.example');await update((await roster(waiting)).rows.find(r=>r.placement==='main_list'),{confirmed:true});
  sql(`update public.artist_rsvp_notifications set status='failed',failure='ambiguous' where event_id=${q(waiting)} and kind='acceptance';`);
  const orgDraft=await rpc('organizer_create_event',users.organizer,{p_organizer_id:organizer,p_payload:{title:'Organizer draft for checklist',event_type:'social',city:'boston',event_date:base.event_date},p_publish:false});
+ // A night published by an ordinary member (session 50), editable only by them.
+ sql(`update auth.users set email_confirmed_at=now() where id=${q(users.unrelated.id)};`);
+ const memberNight=await rpc('member_publish_event',users.unrelated,{p_request_id:randomUUID(),p_payload:{title:'Member salsa night',event_type:'social',city:'boston',event_date:base.event_date,publication_ack:ack}});
  const session=u=>({access_token:jwt(u),refresh_token:`local-fixture-${u.id}`,expires_in:86400,expires_at:Math.floor(Date.now()/1000)+86400,token_type:'bearer',user:{id:u.id,email:u.email,aud:'authenticated',role:'authenticated',app_metadata:{role:u.platform,provider:'email',providers:['email']},user_metadata:{display_name:'Fixture User'},created_at:'2026-11-15T00:00:00Z',email_confirmed_at:'2026-11-15T00:00:00Z'}});
  const sessions=Object.fromEntries(Object.entries(users).map(([key,u])=>[key,session(u)]));
- const fixture={artist,organizer,events:{paid,free,closed,waiting,orgDraft},sessions};
+ const fixture={artist,organizer,events:{paid,free,closed,waiting,orgDraft,memberNight},sessions};
  const guestPort=await port();
  gateway=createHttpServer(async(request,response)=>{
   const origin=request.headers.origin;

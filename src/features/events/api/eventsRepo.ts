@@ -359,6 +359,18 @@ export async function updateEventForUser(
   if (error) throw new Error(error.message);
 }
 
+/** Updates the facts of a published event the signed-in member posted; the server checks authorship. */
+export async function memberUpdateEvent(
+  id: string,
+  payload: UserEventUpdatePayload
+): Promise<void> {
+  const { error } = await supabase.rpc("member_update_event", {
+    p_event_id: id,
+    p_payload: payload,
+  });
+  if (error) throw new Error(error.message);
+}
+
 export async function deleteEvent(id: string): Promise<void> {
   const { error } = await supabase.from("events").delete().eq("id", id);
 

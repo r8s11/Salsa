@@ -13,7 +13,7 @@ const root=resolve(import.meta.dirname,'../..');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K102','K103'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K102','K103','K104'];
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
 const bin=execFileSync('pg_config',['--bindir'],{encoding:'utf8'}).trim();
@@ -531,6 +531,111 @@ const checks={
   for(const bad of [{p_level:'expert'},{p_time:'18:00'},{p_date:tue,p_time:'18:00',p_zone:'Mars/Base'},{p_limit:500}])assert.equal((await http('rpc/public_instructor_search',null,{p_query:'K103',...bad})).ok,false);
   const row=(await rpc('public_instructor_search',null,{p_query:'K103 Beg'}))[0];assert.equal(row.intake,'open');assert.equal(row.kind,'instructor');assert.ok(!('controller_user_id' in row));
   assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and routine_name='public_instructor_search' and grantee='PUBLIC'"),'0');
+ },
+ async K104(){
+  const member=k=>({id:randomUUID(),email:`${k}@fixture.example`,platform:'user'});
+  const [A,B,M,S,C,R,A2]=['a','b','m','s','c','r','a2'].map(k=>member(`k104-${k}`));
+  for(const u of [A,B,M,S,C,R,A2])sql(`insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data) values(${q(u.id)},${q(u.email)},now(),'{"role":"user"}','{"display_name":"K104"}'); update public.profiles set onboarding_completed_at=now() where id=${q(u.id)};`);
+  const listing=(slug,owners,controller,intake='open',status='active')=>{
+   const id=sql(`insert into public.instructors(name,slug,status,city,controller_user_id) values(${q(`Teacher ${slug}`)},${q(slug)},${q(status)},'boston',${controller?q(controller.id):'null'}) returning id;`);
+   for(const [u,role] of owners)sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('instructor',${q(id)},${q(u.id)},${q(role)},'active');`);
+   sql(`insert into public.instructor_teaching(instructor_id,intake,time_zone) values(${q(id)},${q(intake)},'America/New_York');`);return id;};
+  const X=listing('k104-x',[[A,'owner'],[M,'manager']],A),Y=listing('k104-y',[[B,'owner']],B);
+  listing('k104-paused',[[A,'owner']],A,'paused');listing('k104-unclaimed',[[A,'owner']],null);listing('k104-archived',[[A,'owner']],A,'open','archived');listing('k104-two',[[A,'owner'],[A2,'owner']],A);
+  const school=sql("insert into public.schools(name,slug,status,city) values('K104 School','k104-school','active','boston') returning id;");
+  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('school',${q(school)},${q(S.id)},'manager','active');`);
+  const outputs=[];const call=async(name,user,args,fail=false)=>{const r=await http(`rpc/${name}`,typeof user==='string'?user:user?jwt(user):null,args);if(!fail)assert.ok(r.ok,`${name}: ${JSON.stringify(r.data)}`);outputs.push(JSON.stringify(r.data));return r;};
+  const ok=async(name,user,args)=>(await call(name,user,args)).data;
+  const code=async(name,user,args)=>(await call(name,user,args,true)).data?.code;
+  const form={p_slug:'k104-x',p_name:'Guest Dancer',p_email:null,p_service:'private_lesson',p_style_id:null,p_level:'beginner',p_participants:1,p_preferred_date:null,p_preferred_time:null,p_time_zone:null,p_format:'virtual',p_location:null,p_budget_note:null,p_details:null,p_offer_id:null,p_user_id:null};
+  const reset=()=>sql('delete from public.instructor_inquiry_abuse_counters;');
+  let n=0;const submit=(extra={})=>{n++;const email=extra.p_email??`guest-${n}@fixture.example`;return ok('instructor_inquiry_submit',service,{...form,p_email:email,p_ip_key:hash(`ip-${n}`),p_email_key:hash(String(email).toLowerCase()),...extra});};
+  const fresh=async(extra={})=>{reset();const r=await submit(extra);assert.equal(r.status,'received');return r.inquiry_id;};
+  const count=(t,w='true')=>sql(`select count(*) from public.${t} where ${w}`);
+  // 1. No table access; grants.
+  for(const t of ['instructor_inquiries','instructor_inquiry_messages','instructor_inquiry_events','instructor_inquiry_abuse_counters'])for(const tok of [jwt(C),null])assert.equal((await http(t,tok)).ok,false,t);
+  assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and grantee in ('PUBLIC','anon') and (routine_name like 'instructor_inquir%' or routine_name like 'my_instructor_inquir%')"),'0');
+  assert.equal(sql("select string_agg(grantee::text,',' order by grantee) from information_schema.routine_privileges where routine_schema='public' and routine_name='instructor_inquiry_submit' and grantee<>'postgres'"),'service_role');
+  assert.notEqual((await http('rpc/instructor_inquiry_submit',jwt(C),{...form,p_email:'x@fixture.example',p_ip_key:hash('x'),p_email_key:hash('x')})).ok,true);
+  // 2. Guest submit, details message, 24-hour duplicate.
+  reset();const g=await submit({p_email:'Guest-Repeat@Fixture.example',p_details:'Hello, I would like a lesson.'});
+  assert.equal(g.status,'received');assert.equal(g.instructor_slug,'k104-x');
+  assert.equal(sql(`select status||'|'||guest_email||'|'||coalesce(requester_user_id::text,'-') from public.instructor_inquiries where id=${q(g.inquiry_id)}`),'new|guest-repeat@fixture.example|-');
+  assert.equal(sql(`select string_agg(coalesce(from_status,'null')||'>'||to_status,',') from public.instructor_inquiry_events where inquiry_id=${q(g.inquiry_id)}`),'null>new');
+  assert.equal(count('instructor_inquiry_messages',`inquiry_id=${q(g.inquiry_id)}`),'1');
+  const again=await submit({p_email:'guest-repeat@fixture.example'});assert.equal(again.status,'received');assert.equal(again.deliver,false);
+  assert.equal(count('instructor_inquiries',`instructor_id=${q(X)} and email_key=${q(hash('guest-repeat@fixture.example'))}`),'1');
+  // 3. Member submit.
+  reset();const mine=await submit({p_user_id:R.id,p_email:null,p_email_key:hash(R.email),p_name:'Rita Requester'});
+  assert.equal(sql(`select requester_user_id||'|'||coalesce(guest_email,'-') from public.instructor_inquiries where id=${q(mine.inquiry_id)}`),`${R.id}|-`);
+  assert.deepEqual((await ok('my_instructor_inquiries',R,{})).map(x=>x.id),[mine.inquiry_id]);
+  assert.deepEqual(await ok('my_instructor_inquiries',C,{}),[]);
+  // 4. Rate limit by ip_key; counters hold hashes only.
+  reset();let last;for(let i=0;i<6;i++){const e=`burst-${i}@fixture.example`;last=await ok('instructor_inquiry_submit',service,{...form,p_slug:'k104-y',p_email:e,p_ip_key:hash('one-ip'),p_email_key:hash(e)});}
+  assert.equal(last.status,'rate_limited');assert.ok(last.retry_after>0);
+  assert.equal(count('instructor_inquiry_abuse_counters',"key<>'site' and key !~ '^[0-9a-f]{64}$'"),'0');
+  // 5. Unavailable listings store nothing.
+  for(const slug of ['k104-paused','k104-unclaimed','k104-archived','k104-two','k104-missing']){reset();const before=count('instructor_inquiries');assert.equal((await submit({p_slug:slug})).status,'unavailable',slug);assert.equal(count('instructor_inquiries'),before);}
+  // 6. Invalid input.
+  reset();for(const bad of [{p_email:'not-an-email'},{p_name:'x'.repeat(121)},{p_participants:0},{p_preferred_date:'2027-01-01',p_preferred_time:'18:00'},{p_preferred_time:'18:00',p_time_zone:'Mars/Base'},{p_format:'in_person',p_location:null},{p_details:'x'.repeat(2001)},{p_details:'see https://a.example https://b.example www.c.example'},{p_email:null}])
+   assert.equal(await code('instructor_inquiry_submit',service,{...form,p_email:'v@fixture.example',p_ip_key:hash('v'),p_email_key:hash('v'),...bad}),'22023',JSON.stringify(bad));
+  // 7. Only A reaches X's inquiries; everyone else sees the same not-found.
+  const target=await fresh({p_details:'First message'});
+  assert.ok((await ok('instructor_inquiry_inbox',A,{p_instructor_id:X})).some(x=>x.id===target));
+  const missing=randomUUID();const notFound=async(name,user,args)=>{const r=await call(name,user,args,true);assert.equal(r.data?.code,'P0002',name);assert.equal(r.data?.message,'Inquiry not found.');};
+  for(const u of [B,M,S,C,users.admin]){
+   for(const id of [target,missing]){await notFound('instructor_inquiry_read',u,{p_inquiry_id:id});await notFound('instructor_inquiry_reply',u,{p_inquiry_id:id,p_body:'Hi'});await notFound('instructor_inquiry_set_status',u,{p_inquiry_id:id,p_status:'declined'});await notFound('my_instructor_inquiry',u,{p_inquiry_id:id});}
+   await notFound('instructor_inquiry_inbox',u,{p_instructor_id:X});}
+  assert.equal(sql(`select status from public.instructor_inquiries where id=${q(target)}`),'new');
+  // 8. First provider read marks viewed once; requester reads change nothing.
+  await ok('my_instructor_inquiry',R,{p_inquiry_id:mine.inquiry_id});assert.equal(sql(`select status from public.instructor_inquiries where id=${q(mine.inquiry_id)}`),'new');
+  assert.equal((await ok('instructor_inquiry_read',A,{p_inquiry_id:target})).status,'viewed');
+  const viewedAt=sql(`select viewed_at from public.instructor_inquiries where id=${q(target)}`);
+  await ok('instructor_inquiry_read',A,{p_inquiry_id:target});assert.equal(sql(`select viewed_at from public.instructor_inquiries where id=${q(target)}`),viewedAt);
+  // 9. First reply responds; later replies never regress.
+  let t=await ok('instructor_inquiry_reply',A,{p_inquiry_id:target,p_body:'Happy to help.'});assert.equal(t.status,'responded');assert.ok(t.first_response_at);
+  assert.equal(t.messages[0].author,'Guest Dancer');assert.equal(t.messages.at(-1).author,'Teacher k104-x');assert.equal(t.messages.at(-1).mine,true);
+  const firstResponse=t.first_response_at;await ok('instructor_inquiry_reply',A,{p_inquiry_id:target,p_body:'One more thing.'});
+  assert.equal(sql(`select status from public.instructor_inquiries where id=${q(target)}`),'responded');
+  const mt=await ok('instructor_inquiry_reply',A,{p_inquiry_id:mine.inquiry_id,p_body:'Hi Rita'});assert.equal(mt.status,'responded');
+  const rv=await ok('my_instructor_inquiry_reply',R,{p_inquiry_id:mine.inquiry_id,p_body:'Thanks!'});assert.equal(rv.status,'responded');assert.equal(rv.messages[0].author,'Teacher k104-x');assert.equal(rv.messages[0].mine,false);
+  // 10. Matrix.
+  const fromNew=await fresh();assert.equal(await code('instructor_inquiry_set_status',A,{p_inquiry_id:fromNew,p_status:'accepted'}),'55000');
+  assert.equal(await code('instructor_inquiry_set_status',A,{p_inquiry_id:target,p_status:'completed'}),'55000');
+  assert.equal((await ok('instructor_inquiry_set_status',A,{p_inquiry_id:target,p_status:'accepted'})).status,'accepted');
+  await ok('instructor_inquiry_reply',A,{p_inquiry_id:target,p_body:'See you then.'});assert.equal(sql(`select first_response_at = ${q(firstResponse)}::timestamptz and status='accepted' from public.instructor_inquiries where id=${q(target)}`),'t');
+  assert.equal((await ok('instructor_inquiry_set_status',A,{p_inquiry_id:target,p_status:'completed'})).status,'completed');
+  assert.equal(await code('instructor_inquiry_reply',A,{p_inquiry_id:target,p_body:'Late'}),'55000');
+  // Requester cancels from new, viewed, responded and accepted (member-owned inquiries on separate listings per day).
+  const memberInquiry=async(prep)=>{sql(`update public.instructor_inquiries set created_at=now()-interval '2 days' where requester_user_id=${q(R.id)}`);reset();const id=(await submit({p_user_id:R.id,p_email:null,p_email_key:hash(R.email),p_name:'Rita Requester'})).inquiry_id;for(const step of prep)await step(id);return id;};
+  const view=id=>ok('instructor_inquiry_read',A,{p_inquiry_id:id}),reply=id=>ok('instructor_inquiry_reply',A,{p_inquiry_id:id,p_body:'Reply'}),accept=id=>ok('instructor_inquiry_set_status',A,{p_inquiry_id:id,p_status:'accepted'});
+  let completedByR;
+  for(const prep of [[],[view],[reply],[reply,accept]]){const id=await memberInquiry(prep);assert.equal((await ok('my_instructor_inquiry_cancel',R,{p_inquiry_id:id})).status,'cancelled');assert.equal(await code('my_instructor_inquiry_reply',R,{p_inquiry_id:id,p_body:'Wait'}),'55000');}
+  completedByR=await memberInquiry([reply,accept]);await ok('instructor_inquiry_set_status',A,{p_inquiry_id:completedByR,p_status:'completed'});
+  assert.equal(await code('my_instructor_inquiry_cancel',R,{p_inquiry_id:completedByR}),'55000');
+  const declined=await fresh();await reply(declined);await ok('instructor_inquiry_set_status',A,{p_inquiry_id:declined,p_status:'declined'});assert.equal(await code('instructor_inquiry_reply',A,{p_inquiry_id:declined,p_body:'More'}),'55000');
+  // 12. Concurrent decline (A) and cancel (R) on a responded inquiry: one winner, the loser gets 55000.
+  const race=await memberInquiry([reply]);
+  const [d1,d2]=await Promise.all([http('rpc/instructor_inquiry_set_status',jwt(A),{p_inquiry_id:race,p_status:'declined'}),http('rpc/my_instructor_inquiry_cancel',jwt(R),{p_inquiry_id:race})]);
+  assert.equal([d1,d2].filter(r=>r.ok).length,1);assert.equal([d1,d2].find(r=>!r.ok).data.code,'55000');
+  // 11. Every inquiry's events form one linear chain with actor side and role.
+  assert.equal(sql(`select count(*) from (select inquiry_id, from_status, lag(to_status) over (partition by inquiry_id order by seq) prev, row_number() over (partition by inquiry_id order by seq) rn from public.instructor_inquiry_events) e where (rn=1 and from_status is not null) or (rn>1 and from_status is distinct from prev)`),'0');
+  assert.equal(sql(`select string_agg(to_status||':'||actor_side||'/'||actor_role,',' order by seq) from public.instructor_inquiry_events where inquiry_id=${q(target)}`),'new:system/system,viewed:provider/instructor,responded:provider/instructor,accepted:provider/instructor,completed:provider/instructor');
+  // 13. client_key dedupe, thread cap, hourly cap.
+  const dup=await fresh();const key=randomUUID();for(let i=0;i<2;i++)await ok('instructor_inquiry_reply',A,{p_inquiry_id:dup,p_body:'Once only',p_client_key:key});
+  assert.equal(count('instructor_inquiry_messages',`inquiry_id=${q(dup)}`),'1');
+  sql(`insert into public.instructor_inquiry_messages(inquiry_id,author_side,author_role,body,created_at) select ${q(dup)},'provider','instructor','old',now()-interval '3 hours' from generate_series(1,99);`);
+  assert.equal(await code('instructor_inquiry_reply',A,{p_inquiry_id:dup,p_body:'101st'}),'22023');
+  const hourly=await fresh();sql(`insert into public.instructor_inquiry_messages(inquiry_id,author_side,author_role,body) select ${q(hourly)},'provider','instructor','recent' from generate_series(1,20);`);
+  assert.equal(await code('instructor_inquiry_reply',A,{p_inquiry_id:hourly,p_body:'21st'}),'22023');
+  // 14. Deleting the requester keeps the thread for the instructor.
+  sql(`delete from auth.users where id=${q(R.id)};`);
+  assert.equal(sql(`select count(*) from public.instructor_inquiries where id=${q(mine.inquiry_id)} and requester_user_id is null`),'1');
+  assert.equal((await ok('instructor_inquiry_read',A,{p_inquiry_id:mine.inquiry_id})).messages.length,2);
+  // 15. No output ever carries an email address.
+  assert.ok(outputs.every(o=>!o.includes('@')),'no email in RPC output');
+  // Public projection unchanged.
+  assert.equal(sql("select array_to_string(array_agg(column_name::text order by ordinal_position),',') from information_schema.columns where table_schema='public' and table_name='public_instructors'"),'kind,id,name,slug,description,image_url,city,state_region,country,address,website,instagram,metro_slug');
  },
  async R6(){const e=await rpc('organizer_create_event',users.organizer,{p_organizer_id:organizer,p_payload:{title:'Organizer draft',event_type:'social',city:'boston',event_date:base.event_date},p_publish:false});await denied('organizer_publish_event',users.organizer,{p_event_id:e,p_ack:{}});await rpc('organizer_publish_event',users.organizer,{p_event_id:e,p_ack:ack});assert.equal(sql(`select publication_ack_by from public.events where id=${q(e)}`),users.organizer.id);assert.equal((await http('events',jwt(users.organizer),{title:'Forged',event_type:'social',city:'boston',event_date:base.event_date,status:'pending',source_type:'artist',submitter_id:users.organizer.id})).ok,false);}
 };

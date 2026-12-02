@@ -5,6 +5,8 @@ import WorkspaceFrame from "../components/WorkspaceFrame";
 import { errorMessage } from "../hooks/useEntityWorkspace";
 import { fetchDjGuestbookQueue, moderateDjGuestbook, saveDjGuestbookSettings } from "../api/workspacesRepo";
 
+const STATUS_LABELS = { pending: "Pending", visible: "Visible", hidden: "Hidden" } as const;
+
 export default function DjGuestbookPage() {
   const { id = "" } = useParams();
   return <WorkspaceFrame kind="dj" id={id} section="Guestbook">{() => <GuestbookBody id={id} />}</WorkspaceFrame>;
@@ -42,8 +44,11 @@ function GuestbookBody({ id }: { id: string }) {
     <section aria-labelledby="ws-guestbook-comments">
       <h2 id="ws-guestbook-comments">Comments</h2>
       {items.length === 0 ? <p className="ws-note">No comments yet.</p> : <ul className="ws-list">{items.map((item) => <li key={item.id} className="ws-row ws-inquiry">
-        <span className="ws-row__mark" aria-hidden="true">•</span>
-        <div className="ws-row__body"><p className="ws-row__time">{item.status}</p><p className="ws-row__title">{item.author_name ?? "A member"}{item.author_username ? ` · @${item.author_username}` : ""}</p><p className="ws-inquiry__message">{item.body}</p></div>
+        <div className="ws-row__body">
+          <p className="ws-inquiry__status">{STATUS_LABELS[item.status]}</p>
+          <p className="ws-row__title">{item.author_name ?? "A member"}{item.author_username ? ` · @${item.author_username}` : ""}</p>
+          <p className="ws-inquiry__message">{item.body}</p>
+        </div>
         <div className="ws-row__actions">
           {item.status !== "visible" && <button type="button" className="desk__action" disabled={busy} onClick={() => moderate.mutate({ comment: item.id, action: "approve" })}>Approve</button>}
           {item.status !== "hidden" && <button type="button" className="desk__action" disabled={busy} onClick={() => moderate.mutate({ comment: item.id, action: "hide" })}>Hide</button>}

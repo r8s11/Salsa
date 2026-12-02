@@ -1,12 +1,16 @@
-.claim-inbox { width: min(100%, 52rem); margin: 0 auto; padding: 2rem 1rem 4rem; }
+.claim-inbox { width: min(100%, 52rem); margin: 0 auto; padding: 1rem 1rem 4rem; }
 .claim-inbox h1, .claim-inbox h2, .claim-inbox h3 { text-wrap: balance; }
 .claim-inbox p { text-wrap: pretty; }
 .claim-inbox > a, .claim-inbox h3 a { color: var(--gold); text-underline-offset: 3px; }
+.claim-inbox > a { display: inline-flex; align-items: center; min-height: 44px; }
+.claim-inbox h3 a { display: inline-flex; align-items: center; min-height: 44px; }
 .claim-inbox section { margin-top: 2rem; }
-.claim-inbox__list { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.claim-inbox section > h2 { margin-bottom: var(--space-sm); }
+.claim-inbox__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-md); }
 .claim-inbox__item { min-width: 0; padding: 1.25rem; background: var(--surface-high); border: 1px solid var(--border); border-radius: var(--radius-md); overflow-wrap: anywhere; }
 .claim-inbox__item h3 { margin-top: 0; }
 .claim-inbox__meta { color: var(--text-dim); font-size: .875rem; font-variant-numeric: tabular-nums; }
-.claim-inbox__state { font-weight: 600; }
-.claim-inbox__note { white-space: pre-wrap; overflow-wrap: anywhere; border-top: 1px solid var(--border); padding-top: 1rem; }
+.claim-inbox__state { margin-top: var(--space-sm); font-weight: 600; }
+.claim-inbox__note { margin-top: var(--space-md); white-space: pre-wrap; overflow-wrap: anywhere; border-top: 1px solid var(--border); padding-top: var(--space-md); }
+.claim-inbox__item .ui-button { margin-top: var(--space-md); }
 .claim-inbox .ui-button { max-width: 100%; white-space: normal; }

@@ -29,15 +29,15 @@ function InquiryRow({ inquiry, busy, onStatus, onDelete }: { inquiry: BookingInq
   const subject = `Re: ${TYPE_LABELS.get(inquiry.event_type) ?? "Booking"} on ${inquiry.event_date}`;
   return (
     <li className={`ws-row ws-inquiry${inquiry.status === "archived" ? " ws-row--paused" : ""}`}>
-      <span className="ws-row__mark ws-inquiry__status">{STATUS_LABELS[inquiry.status]}</span>
       <div className="ws-row__body">
+        <p className="ws-inquiry__status">{STATUS_LABELS[inquiry.status]}</p>
         <p className="ws-row__time">{eventDay(inquiry.event_date)} · {TYPE_LABELS.get(inquiry.event_type) ?? inquiry.event_type}</p>
         <p className="ws-row__title">{inquiry.name}{inquiry.organization ? ` · ${inquiry.organization}` : ""}</p>
-        <p className="ws-row__meta">
+        <p className="ws-row__meta ws-inquiry__meta">
           <a href={`mailto:${inquiry.email}?subject=${encodeURIComponent(subject)}`}>{inquiry.email}</a>
-          <span className="ws-row__sep">·</span>{inquiry.event_location}
-          <span className="ws-row__sep">·</span>Received {new Date(inquiry.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-          {inquiry.delivery === "failed" && <><span className="ws-row__sep">·</span>Email notice failed</>}
+          <span>{inquiry.event_location}</span>
+          <span>Received {new Date(inquiry.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>
+          {inquiry.delivery === "failed" && <span>Email notice failed</span>}
         </p>
         <p className="ws-inquiry__message">{inquiry.message}</p>
       </div>
@@ -107,7 +107,9 @@ function BookingsBody({ workspace }: { workspace: EntityWorkspace }) {
         </p>
         <label className="ws-bookings__toggle">
           <input type="checkbox" checked={enabled} disabled={settings.isPending} onChange={(event) => settings.mutate(event.target.checked)} />
-          Accept booking inquiries on <a href={publicEntityPath("dj", workspace.entity.slug)} target="_blank" rel="noopener noreferrer">my public profile</a>
+          <span>
+            Accept booking inquiries on <a href={publicEntityPath("dj", workspace.entity.slug)} target="_blank" rel="noopener noreferrer">my public profile</a>
+          </span>
         </label>
       </section>
 

@@ -560,16 +560,35 @@
 }
 
 .ws-bookings__toggle input {
+  flex: none;
   width: 18px;
   height: 18px;
   margin: 0;
-  accent-color: var(--red);
+  accent-color: var(--admin-brand);
+}
+
+.ws-inquiry {
+  grid-template-columns: minmax(0, 1fr) fit-content(45%);
+  padding-block: var(--space-md);
 }
 
 .ws-inquiry__status {
-  font-size: var(--desk-label);
+  margin: 0 0 var(--space-xs);
+  font-size: var(--desk-agate);
   font-weight: 700;
   color: var(--admin-text-secondary);
+}
+
+.ws-inquiry__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-sm);
+}
+
+.ws-inquiry__meta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 .ws-inquiry__message {
@@ -585,9 +604,8 @@
 }
 
 .ws-bookings__archive summary {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
+  min-block-size: 44px;
+  align-content: center;
   cursor: pointer;
   font-weight: 700;
   color: var(--admin-text-primary);
@@ -617,6 +635,11 @@
     min-height: 96px;
   }
 
+  .ws-field :is(.admin-input, .admin-select, .admin-textarea),
+  .ws-member__role-select {
+    font-size: max(1rem, 1em);
+  }
+
   .ws-row {
     grid-template-columns: var(--desk-margin-w) minmax(0, 1fr);
   }
@@ -627,10 +650,17 @@
     margin-top: 8px;
   }
 
+  .ws-inquiry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ws-inquiry .ws-row__actions {
+    grid-column: 1;
+  }
+
   .ws-row__actions .desk__action {
     width: auto;
     flex: 1 1 4.5rem;
-    min-height: 44px;
   }
 
   .ws-row__actions .ws-row__move {
@@ -642,22 +672,20 @@
   }
 
   .ws-member {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-sm);
   }
 
-  .ws-member .desk__action,
+  .ws-member > :first-child {
+    grid-column: 1 / -1;
+  }
+
   .ws-member .ws-member__role-select {
-    width: 100%;
+    min-width: 0;
   }
 
   .ws-division-head .desk__action {
     width: auto;
-    min-height: 44px;
-  }
-
-  .ws-sections__link {
-    min-height: 44px;
   }
 
   .ws-identity {
@@ -674,18 +702,18 @@
   }
 }
 
-@media (pointer: coarse) {
-  .ws-sections__link {
-    min-height: 44px;
-  }
-
-  .ws-field .admin-input,
-  .ws-field .admin-select {
+@media (max-width: 639.98px), (pointer: coarse) {
+  .ws-sections__link,
+  .ws-body .desk__action,
+  .ws-body .ws-member__role-select,
+  .ws-field :is(.admin-input, .admin-select) {
     min-height: 44px;
   }
 }
-.ws-guestbook .ws-row__actions button { min-height: 44px; }
 
+.ws-guestbook .ws-row__actions button {
+  min-height: 44px;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .ws * {

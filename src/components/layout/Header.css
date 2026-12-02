@@ -745,6 +745,26 @@ a.logo:hover .ss-logo__wordmark-accent {
   }
 }
 
+/* A signed-in bar also carries the notification bell. Below 640px the wordmark
+   alone carries the brand (as on the smallest phones), and a long city name
+   ellipsizes instead of pushing the menu button onto a second row. */
+@media (max-width: 639.98px) {
+  .site-header nav:has(.notification-bell) a.logo .ss-logo__mark {
+    display: none;
+  }
+  .site-header nav:has(.notification-bell) .metro-explorer--compact {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+}
+
+/* Below 375px the mark is already gone; a tighter gap keeps the bell row whole. */
+@media (max-width: 374.98px) {
+  .site-header nav:has(.notification-bell) {
+    gap: var(--space-xs);
+  }
+}
+
 .account-disclosure summary:hover,
 .account-disclosure[open] summary {
   border-color: var(--red-bright);

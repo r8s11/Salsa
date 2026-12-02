@@ -1,0 +1,187 @@
+.notification-bell {
+  position: relative;
+  margin-left: var(--space-sm);
+}
+
+.notification-bell__trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--text-muted);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  transition:
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.notification-bell__trigger:hover,
+.notification-bell__trigger[aria-expanded="true"] {
+  color: var(--text);
+  border-color: var(--red-bright);
+  background: var(--surface-action);
+}
+
+.notification-bell__trigger:focus-visible,
+.notification-bell__mark-all:focus-visible,
+.notification-bell__row:focus-visible {
+  outline: 2px solid var(--red-bright);
+  outline-offset: 2px;
+}
+
+.notification-bell__badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--space-xs);
+  color: var(--on-rose);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  background: var(--red-deep);
+  border-radius: var(--radius-full);
+}
+
+.notification-bell__panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 1;
+  display: grid;
+  align-content: start;
+  width: min(360px, calc(100vw - 32px));
+  max-height: calc(100dvh - 88px - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-lg) transparent;
+  background: var(--surface);
+  border: 1px solid var(--border-md);
+  border-radius: var(--radius-lg);
+}
+
+.notification-bell__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--border);
+}
+
+.notification-bell__head h2 {
+  margin: 0;
+  color: var(--text-bright);
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.notification-bell__mark-all {
+  min-height: 44px;
+  padding: 0 var(--space-sm);
+  color: var(--gold);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.notification-bell__mark-all:hover:not([aria-disabled="true"]) {
+  color: var(--gold-light);
+  background: var(--gold-dim);
+}
+
+.notification-bell__mark-all[aria-disabled="true"] {
+  color: var(--text-dim);
+  cursor: default;
+}
+
+.notification-bell__status {
+  margin: 0;
+  padding: var(--space-md);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+}
+
+.notification-bell__list {
+  display: grid;
+  margin: 0;
+  padding: var(--space-xs);
+  list-style: none;
+}
+
+.notification-bell__row {
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-md);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+a.notification-bell__row:hover {
+  color: var(--text);
+  background: var(--row-hover);
+}
+
+/* Unread is marked by the rule and weight, not by color alone. */
+.notification-bell__item[data-unread="true"] .notification-bell__row {
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--red-bright);
+}
+
+.notification-bell__time {
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+/* Below 1024px the bell sits beside the hamburger, away from the edge, so the
+   panel hangs from the bar's right edge instead of the button (metro pattern). */
+@media (max-width: 1023.98px) {
+  .site-header .notification-bell {
+    position: static;
+    margin-left: 0;
+    margin-right: var(--space-xs);
+  }
+
+  .site-header .notification-bell__panel {
+    top: calc(100% + var(--space-sm));
+    right: var(--space-md);
+  }
+}
+
+/* The phone bar's flex gap already spaces the bell. */
+@media (max-width: 639.98px) {
+  .site-header .notification-bell {
+    margin-right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification-bell__trigger {
+    transition: none;
+  }
+}

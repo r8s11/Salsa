@@ -15,6 +15,8 @@ import type { CartState } from "../../features/shopify/cart/CartContext";
 import { SHOP_NAV } from "../../features/shopify/collections";
 import type { RankedMetro } from "../../features/metros/model/metro";
 import Header from "./Header";
+import { useNotificationBell } from "../../features/notifications/hooks/useNotificationBell";
+import type { AppNotification } from "../../features/notifications/model/notification";
 import { mockActiveLocationQuery } from "../../test/mockMetros";
 
 vi.mock("../../contexts/useAuth", () => ({ useAuth: vi.fn() }));
@@ -29,6 +31,35 @@ vi.mock("../../features/shopify/cart/useCart", () => ({ useCart: vi.fn() }));
 vi.mock("../../features/host/hooks/useHostCapabilities", () => ({
   useHostCapabilities: () => ({ hasHostAccess: vi.mocked(useAuth)().isOrganizer === true }),
 }));
+vi.mock("../../features/notifications/hooks/useNotificationBell", () => ({ useNotificationBell: vi.fn() }));
+
+const markAllRead = vi.fn();
+const markRead = vi.fn();
+
+function mockBell(unreadCount = 0, items: AppNotification[] = []) {
+  vi.mocked(useNotificationBell).mockReturnValue({
+    unreadCount,
+    items,
+    isLoading: false,
+    isError: false,
+    marking: false,
+    markAllRead,
+    markRead,
+  });
+}
+
+const notification = (overrides: Partial<AppNotification>): AppNotification => ({
+  id: "n1",
+  type: "dj_new_follower",
+  count: 1,
+  subject_id: null,
+  created_at: new Date().toISOString(),
+  read_at: null,
+  awaiting_approval: false,
+  dj: { id: "dj-1", slug: "dj-nova", name: "DJ Nova" },
+  actor: null,
+  ...overrides,
+});
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -44,6 +75,9 @@ function mockCart(totalQuantity?: number) {
 }
 
 beforeEach(() => {
+  markAllRead.mockClear();
+  markRead.mockClear();
+  mockBell();
   setCartOpen.mockClear();
   mockCart();
 });
@@ -181,6 +215,104 @@ describe("Header", () => {
     expect(screen.getAllByRole("link", { name: "Contact" })).toHaveLength(1);
     expect(screen.queryByRole("link", { name: "Events" })).not.toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: "Sign In" })[0]).toHaveAttribute("href", "/signin");
+  });
+
+  it("shows no notification bell to a signed-out visitor", () => {
+    vi.mocked(useAuth).mockReturnValue(defaultAuth());
+    mockCityValue("boston");
+
+    renderHeader();
+
+    expect(screen.queryByRole("button", { name: /^Notifications/ })).not.toBeInTheDocument();
+  });
+
+  it("badges the bell with the unread count and caps the badge at 9+", () => {
+    vi.mocked(useAuth).mockReturnValue(defaultAuth({ user: { id: "member" } as User }));
+    mockCityValue("boston");
+    mockBell(3);
+
+    const { unmount } = renderHeader();
+    const bell = screen.getByRole("button", { name: "Notifications, 3 unread" });
+    expect(bell).toHaveTextContent("3");
+    expect(bell).toHaveAttribute("aria-expanded", "false");
+    unmount();
+
+    mockBell(12);
+    renderHeader();
+    expect(screen.getByRole("button", { name: "Notifications, 12 unread" })).toHaveTextContent("9+");
+  });
+
+  it("lists notifications with links to their subject and marks one read on open", async () => {
+    const user = userEvent.setup();
+    vi.mocked(useAuth).mockReturnValue(defaultAuth({ user: { id: "member" } as User }));
+    mockCityValue("boston");
+    mockBell(2, [
+      notification({ id: "f", count: 3 }),
+      notification({ id: "c", type: "dj_guestbook_comment", awaiting_approval: true, actor: { name: "Ana", slug: "ana" } }),
+      notification({ id: "b", type: "dj_booking_inquiry", read_at: "2026-11-30T00:00:00Z" }),
+      notification({ id: "gone", type: "dj_booking_inquiry", dj: null, read_at: "2026-11-30T00:00:00Z" }),
+    ]);
+
+    renderHeader();
+    await user.click(screen.getByRole("button", { name: "Notifications, 2 unread" }));
+
+    const panel = screen.getByRole("region", { name: "Notifications" });
+    expect(within(panel).getByRole("link", { name: /3 new followers on DJ Nova/ })).toHaveAttribute("href", "/dj/dj-nova#dj-followers");
+    expect(within(panel).getByRole("link", { name: /Unread: Ana left a comment on DJ Nova\. It is waiting for your approval\./ })).toHaveAttribute("href", "/host/djs/dj-1/guestbook");
+    expect(within(panel).getByRole("link", { name: /^New booking inquiry for DJ Nova/ })).toHaveAttribute("href", "/host/djs/dj-1/bookings");
+    // An archived DJ page leaves the row as plain text with nowhere to go.
+    expect(within(panel).getByText("New booking inquiry for your DJ page")).toBeInTheDocument();
+    expect(within(panel).getAllByRole("link")).toHaveLength(3);
+
+    await user.click(within(panel).getByRole("link", { name: /3 new followers/ }));
+    expect(markRead).toHaveBeenCalledWith("f");
+    expect(screen.queryByRole("region", { name: "Notifications" })).not.toBeInTheDocument();
+  });
+
+  it("marks all read, and disables the action with nothing unread", async () => {
+    const user = userEvent.setup();
+    vi.mocked(useAuth).mockReturnValue(defaultAuth({ user: { id: "member" } as User }));
+    mockCityValue("boston");
+    mockBell(1, [notification({ id: "f" })]);
+
+    const { unmount } = renderHeader();
+    await user.click(screen.getByRole("button", { name: "Notifications, 1 unread" }));
+    await user.click(screen.getByRole("button", { name: "Mark all read" }));
+    expect(markAllRead).toHaveBeenCalledTimes(1);
+    unmount();
+
+    mockBell(0, []);
+    renderHeader();
+    await user.click(screen.getByRole("button", { name: "Notifications" }));
+    const markAll = screen.getByRole("button", { name: "Mark all read" });
+    expect(markAll).toHaveAttribute("aria-disabled", "true");
+    await user.click(markAll);
+    expect(markAllRead).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Nothing here yet.")).toBeInTheDocument();
+  });
+
+  it("keeps the bell panel and the mobile drawer from being open together, and closes the panel with Escape", async () => {
+    const user = userEvent.setup();
+    vi.mocked(useAuth).mockReturnValue(defaultAuth({ user: { id: "member" } as User }));
+    mockCityValue("boston");
+    mockBell(1, [notification({ id: "f" })]);
+
+    renderHeader();
+    const bell = screen.getByRole("button", { name: "Notifications, 1 unread" });
+    await user.click(screen.getByRole("button", { name: "Open menu" }));
+    await user.click(bell);
+    expect(bell).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Open menu" })).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(screen.getByRole("button", { name: "Open menu" }));
+    expect(bell).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(screen.getByRole("button", { name: "Close menu" }));
+    await user.click(bell);
+    screen.getByRole("button", { name: "Mark all read" }).focus();
+    await user.keyboard("{Escape}");
+    expect(bell).toHaveAttribute("aria-expanded", "false");
+    expect(bell).toHaveFocus();
   });
 
 

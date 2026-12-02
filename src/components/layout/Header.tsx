@@ -24,6 +24,7 @@ import { useCart } from "../../features/shopify/cart/useCart";
 import { SHOP_NAV } from "../../features/shopify/collections";
 import { useAccessibleDialog } from "../../shared/a11y/useAccessibleDialog";
 import { useHostCapabilities } from "../../features/host/hooks/useHostCapabilities";
+import NotificationBell from "../../features/notifications/components/NotificationBell";
 import "./Header.css";
 
 const PRIMARY_LINKS = [
@@ -60,14 +61,16 @@ function Header() {
   const shopOpenedBy = useRef<"pointer" | "keyboard">("pointer");
   const focusFirstShopItem = useRef(false);
   const [shopOpen, setShopOpen] = useState(false);
+  const [bellOpen, setBellOpen] = useState(false);
   // The drawer's Shop group starts collapsed, except inside the shop where it
   // shows the current collection.
   const [mobileShopOpen, setMobileShopOpen] = useState(pathname.startsWith("/shop"));
   const [shopPath, setShopPath] = useState(pathname);
   if (shopPath !== pathname) {
-    // Route change dismisses the panel (adjusting state during render, not an effect).
+    // Route change dismisses the panels (adjusting state during render, not an effect).
     setShopPath(pathname);
     setShopOpen(false);
+    setBellOpen(false);
     setMobileShopOpen(pathname.startsWith("/shop"));
   }
   const identity = resolveIdentity({
@@ -97,6 +100,15 @@ function Header() {
     setMobileOpen(false);
     accountDisclosure.current?.removeAttribute("open");
   }, []);
+
+  // One open surface at a time: the bell panel and the drawer both hang from the bar.
+  const changeBellOpen = useCallback(
+    (open: boolean) => {
+      if (open) closeNavigation();
+      setBellOpen(open);
+    },
+    [closeNavigation],
+  );
 
   useEscapeKey(() => {
     const wasAccountOpen = accountDisclosure.current?.open;
@@ -463,6 +475,8 @@ function Header() {
           )}
         </div>
 
+        {user && <NotificationBell userId={user.id} open={bellOpen} onOpenChange={changeBellOpen} />}
+
         {user && (
           <details ref={accountDisclosure} className="account-disclosure">
             <summary aria-label="Open account menu">
@@ -570,7 +584,10 @@ function Header() {
           ref={menuButtonRef}
           type="button"
           className={`hamburger ${mobileOpen ? "active" : ""}`}
-          onClick={() => setMobileOpen((open) => !open)}
+          onClick={() => {
+            setBellOpen(false);
+            setMobileOpen((open) => !open);
+          }}
           aria-controls="site-navigation"
           aria-expanded={mobileOpen}
           aria-label={mobileOpen ? "Close menu" : "Open menu"}

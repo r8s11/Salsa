@@ -119,6 +119,7 @@ export default function HostDashboard() {
 
   return (
     <Desk>
+      <div className="host-desk">
       <DeskRule
         date={today.toLocaleDateString("en-US", {
           weekday: "long",
@@ -256,6 +257,7 @@ export default function HostDashboard() {
           )}
         </section>
       )}
+      </div>
     </Desk>
   );
 }

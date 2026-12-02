@@ -74,8 +74,8 @@ export default function DjTopSevenEditor({ dj, picks, onChange }: { dj: DjProfil
     <section className="ws-top7" aria-labelledby="ws-top7-title">
       <h2 id="ws-top7-title">Top 7</h2>
       <p className="ws-note">
-        Pick up to seven Salsa Segura profiles: DJs, artists, instructors, schools, organizers, venues, or members
-        with a public profile. They show on your page in this order.
+        Pick up to seven: DJs, venues, or members who follow you and have a public profile. They show on your page in
+        this order. Picks of other kinds you added earlier stay until you remove them.
       </p>
       {unavailable.length > 0 && (
         <p className="ws-note" role="status">
@@ -118,24 +118,26 @@ export default function DjTopSevenEditor({ dj, picks, onChange }: { dj: DjProfil
       </ol>
 
       <form className="ws-top7__search" role="search" onSubmit={runSearch}>
-        <WorkspaceField label="Find a profile" hint="Search by name, or type a member’s exact @username.">
+        <WorkspaceField label="Find a profile" hint="Search DJs and venues by name. Your followers are listed below; type to filter them by name or @username.">
           {(control) => (
             <input {...control} className="admin-input" type="search" value={query} maxLength={80} onChange={(event) => setQuery(event.target.value)} />
           )}
         </WorkspaceField>
-        <button type="submit" className="desk__action" disabled={query.trim().length < 2}>
+        <button type="submit" className="desk__action" disabled={query.trim().length === 1}>
           Search
         </button>
       </form>
 
-      {submitted.length >= 2 && (
+      {submitted.length !== 1 && (
         <div className="ws-top7__results" aria-live="polite">
           {search.isPending ? (
             <p className="ws-note">Searching…</p>
           ) : search.isError ? (
             <p className="ws-status ws-status--error" role="alert">{errorMessage(search.error)}</p>
           ) : results.length === 0 ? (
-            <p className="ws-note">No public profiles match “{submitted}”.</p>
+            <p className="ws-note">
+              {submitted ? `No DJs, venues or followers match “${submitted}”.` : "No members with a public profile follow you yet."}
+            </p>
           ) : (
             <ul>
               {results.map((result) => {
@@ -144,7 +146,7 @@ export default function DjTopSevenEditor({ dj, picks, onChange }: { dj: DjProfil
                   <li key={`${result.kind}:${result.id ?? result.slug}`}>
                     <span className="ws-top7__pick">
                       <strong>{result.name}</strong>
-                      <span>{TOP_FRIEND_LABELS[result.kind]}{result.kind === "member" ? ` · @${result.slug}` : ""}</span>
+                      <span>{result.kind === "member" ? `Follower · @${result.slug}` : TOP_FRIEND_LABELS[result.kind]}</span>
                     </span>
                     <button type="button" className="desk__action" disabled={already || !openSpot} onClick={() => add(result)}>
                       {already ? "In your Top 7" : openSpot ? `Add at #${openSpot}` : "Top 7 is full"}

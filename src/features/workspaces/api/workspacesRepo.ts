@@ -51,7 +51,7 @@ export function saveEntityProfile<K extends ManagedKind>(kind: K, id: string, pa
   return call<void>("entity_profile_save", { p_kind: kind, p_id: id, p_payload: patch });
 }
 
-/** Public listings by name, plus a public member only on an exact username. */
+/** DJ pages and venues by name, plus the DJ's public followers; an empty query lists followers only. */
 export function searchDjTopFriends(djId: string, query: string): Promise<Omit<TopFriend, "position">[]> {
   return call<Omit<TopFriend, "position">[]>("dj_top_friend_search", { p_dj_id: djId, p_query: query });
 }

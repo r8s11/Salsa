@@ -245,7 +245,7 @@ describe("EntityWorkspaceProfilePage", () => {
     expect(rpc).toHaveBeenCalledWith("entity_profile_save", expect.objectContaining({ p_payload: expect.objectContaining({ music_links: [], social_links: {} }) }));
   });
 
-  it("edits the Top 7 by explicit position and drops picks that are no longer public", async () => {
+  it("edits the Top 7 by explicit position, lists followers to pick, and drops picks that are no longer public", async () => {
     const kiko = { kind: "dj", id: "dj-2", name: "Kiko Mambo", slug: "kiko", image_url: null };
     const fan = { kind: "member", name: "Marisol P", slug: "marisol", image_url: null };
     serveDj(
@@ -254,8 +254,12 @@ describe("EntityWorkspaceProfilePage", () => {
     );
     expect(await screen.findByText(/no longer public \(#5\)/)).toBeInTheDocument();
 
-    await userEvent.type(screen.getByLabelText("Find a profile"), "@marisol");
+    // Followers are listed before any search: no exact username needed.
+    expect(await screen.findByText("Follower · @marisol")).toBeInTheDocument();
+    expect(rpc).toHaveBeenCalledWith("dj_top_friend_search", expect.objectContaining({ p_query: "" }));
+    await userEvent.type(screen.getByLabelText("Find a profile"), "mari");
     await userEvent.click(screen.getByRole("button", { name: "Search" }));
+    expect(rpc).toHaveBeenCalledWith("dj_top_friend_search", expect.objectContaining({ p_query: "mari" }));
     expect(await screen.findByRole("button", { name: "In your Top 7" })).toBeDisabled();
     await userEvent.click(screen.getByRole("button", { name: "Add at #1" }));
     await userEvent.click(screen.getByRole("button", { name: "Move Kiko Mambo up" }));

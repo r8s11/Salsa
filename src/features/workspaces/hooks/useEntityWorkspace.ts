@@ -68,7 +68,8 @@ export function useTopFriendSearch(djId: string, query: string) {
   return useQuery({
     queryKey: ["dj-top-friend-search", djId, query],
     queryFn: () => searchDjTopFriends(djId, query),
-    enabled: query.length >= 2,
+    // An empty query lists the DJ's followers; one character is too short to search.
+    enabled: query.length !== 1,
     retry: false,
   });
 }

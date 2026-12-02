@@ -259,6 +259,7 @@ describe("instructor surfaces", () => {
   const teacher = {
     ...detail.entity, kind: "instructor" as const, id: "instructor-1", name: "Ana Rivera", slug: "ana-rivera",
     description: "On2 teacher", instagram: "@anarivera", website: "https://ana.example",
+    specialties: ["instructor", "musician", "dance_performer"],
   };
 
   it("renders a photo-led profile with links, the next night in the door, and nights", async () => {
@@ -267,6 +268,9 @@ describe("instructor surfaces", () => {
     renderRoute(<PublicEntityPage kind="instructor" />, "/i/ana-rivera", "/i/:slug");
 
     expect(await screen.findByRole("heading", { level: 1, name: "Ana Rivera" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Artist specialties" })).toBeInTheDocument();
+    expect(screen.getByText("Musician")).toBeInTheDocument();
+    expect(screen.getByText("Dance performer")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Instagram" })).toHaveAttribute("href", "https://www.instagram.com/anarivera/");
     expect(screen.getByRole("link", { name: "Website" })).toHaveAttribute("href", "https://ana.example");
     expect(screen.getByRole("heading", { name: "Teaching next" })).toBeInTheDocument();

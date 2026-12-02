@@ -60,6 +60,9 @@ export function RelatedGroups({ related }: { related: PublicEntityRef[] }) {
 
 export function InstructorProfile({ detail }: { detail: EntityDetail }) {
   const { entity, upcoming, past, related } = detail;
+  const specialties = (entity.specialties ?? []).filter((specialty) =>
+    specialty === "instructor" || specialty === "musician" || specialty === "dance_performer"
+  );
   const { website, instagram } = entityExternalLinks(entity);
   const { metros } = useMetros();
   const location = entityLocation(entity, metros);
@@ -106,6 +109,22 @@ export function InstructorProfile({ detail }: { detail: EntityDetail }) {
       main={
         <>
           <InstructorTeaching slug={entity.slug} />
+          {specialties.length > 0 && (
+            <section aria-labelledby="instructor-specialties">
+              <h2 id="instructor-specialties">Artist specialties</h2>
+              <ul className="profile__styles">
+                {specialties.map((specialty) => (
+                  <li key={specialty}>
+                    {specialty === "instructor"
+                      ? "Instructor"
+                      : specialty === "musician"
+                        ? "Musician"
+                        : "Dance performer"}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <section aria-labelledby="instructor-upcoming">
             <h2 id="instructor-upcoming">Teaching next</h2>
             {upcoming.length === 0 ? (

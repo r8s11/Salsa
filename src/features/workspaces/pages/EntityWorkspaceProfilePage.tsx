@@ -76,6 +76,7 @@ const PROFILE_FIELDS: Record<ManagedKind, FieldSpec[]> = {
   ],
   instructor: [
     { key: "description", label: "Bio", kind: "textarea" },
+    { key: "specialties", label: "Artist specialties", kind: "commas", hint: "Choose Instructor, Musician and Dance performer. Separate with commas." },
     IMAGE,
     WEBSITE,
     INSTAGRAM,
@@ -245,7 +246,23 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
         }
       } else if (type === "commas") {
         const items = value.split(",").map((item) => item.trim()).filter(Boolean);
-        if (items.length > 8 || items.some((item) => item.length > 40) || new Set(items.map((item) => item.toLowerCase())).size !== items.length) {
+        if (key === "specialties" && kind === "instructor") {
+          const allowed = new Set(["instructor", "musician", "dance_performer", "Instructor", "Musician", "Dance performer"]);
+          const specialtyKeys = items.map((item) => ({
+            "Instructor": "instructor",
+            "Musician": "musician",
+            "Dance performer": "dance_performer",
+          } as Record<string,string>)[item] ?? item);
+          if (items.length > 3 || items.some((item) => !allowed.has(item)) || new Set(specialtyKeys).size !== specialtyKeys.length) {
+            found[key] = "Choose only Instructor, Musician or Dance performer, with no repeats.";
+          } else {
+            const specialties = specialtyKeys.includes("instructor") ? specialtyKeys : [...specialtyKeys, "instructor"];
+            patch[key] = specialties;
+            normalized[key] = specialties.map((item) =>
+              item === "musician" ? "Musician" : item === "dance_performer" ? "Dance performer" : "Instructor"
+            ).join(", ");
+          }
+        } else if (items.length > 8 || items.some((item) => item.length > 40) || new Set(items.map((item) => item.toLowerCase())).size !== items.length) {
           found[key] = "List up to 8 specialties, each 40 characters or fewer, without repeats.";
         } else {
           patch[key] = items;

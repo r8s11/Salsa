@@ -333,11 +333,31 @@ describe("instructor lessons editor", () => {
     entity: {
       id: "instructor-1", name: "Ana Rivera", slug: "ana-rivera", status: "active", city: "boston", state_region: "MA",
       country: "US", organization: null, website: null, instagram: null, description: null, image_url: null,
+      specialties: ["instructor"],
     },
   };
   const teaching = (extra: Record<string, unknown> = {}) => ({
     data: { offers: [], hours: [], time_zone: null, intake: "off", intake_effective: "off", has_controller: false, is_controller: false, ...extra },
     error: null,
+  });
+
+  it("saves multiple artist specialties and keeps Instructor in the canonical list", async () => {
+    const user = userEvent.setup();
+    serve(instructor, { instructor_teaching_manage: teaching() });
+    renderProfile("instructor");
+
+    const specialties = await screen.findByLabelText("Artist specialties");
+    await user.clear(specialties);
+    await user.type(specialties, "Musician, Dance performer");
+    await user.click(screen.getByRole("button", { name: "Save profile" }));
+
+    expect(rpc).toHaveBeenCalledWith("entity_profile_save", {
+      p_kind: "instructor",
+      p_id: "instructor-1",
+      p_payload: expect.objectContaining({
+        specialties: ["musician", "dance_performer", "instructor"],
+      }),
+    });
   });
 
   it("keeps intake closed on an unverified listing and saves an unpriced offer as unpriced", async () => {

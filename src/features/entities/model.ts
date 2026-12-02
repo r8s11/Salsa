@@ -22,6 +22,7 @@ export type PublicEntityRef = {
   slug: string;
   description: string | null;
   image_url: string | null;
+  specialties?: string[];
   city: string | null;
   metro_slug?: string | null;
   borough?: string | null;

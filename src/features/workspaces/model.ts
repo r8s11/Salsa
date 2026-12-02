@@ -198,6 +198,7 @@ export type InstructorProfile = {
   instagram: string | null;
   description: string | null;
   image_url: string | null;
+  specialties?: string[];
 };
 
 export type DjProfile = DjPresentation & {
@@ -242,7 +243,9 @@ export type TopFriendInput = { position: number; kind: TopFriendKind; id?: strin
 export type ProfilePatch = {
   school: Partial<Pick<SchoolProfile, "description" | "image_url" | "website" | "instagram" | "phone" | "address_line1" | "postal_code">>;
   venue: Partial<Pick<VenueProfile, "description" | "image_url" | "website" | "instagram" | "phone" | "address_line1" | "address_line2" | "postal_code">>;
-  instructor: Partial<Pick<InstructorProfile, "description" | "image_url" | "website" | "instagram" | "organization">>;
+  instructor: Partial<Pick<InstructorProfile, "description" | "image_url" | "website" | "instagram" | "organization">> & {
+    specialties?: string[];
+  };
   dj: DjPresentation & Partial<Pick<DjProfile, "description" | "image_url" | "website" | "instagram" | "music_url" | "tagline" | "cover_image_url" | "influences" | "interests">> & {
     top_friends?: TopFriendInput[];
     specialties?: string[];

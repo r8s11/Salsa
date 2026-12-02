@@ -78,6 +78,12 @@ export default function SuccessCard({ onReset, trackPath = null, links = null, o
             <Button onClick={onReset}>Submit Another Event</Button>
             <p className="success-card__track">
               <Link to={`/events/${outcome.eventId}`}>View your event</Link>
+              {outcome.editable && (
+                <>
+                  {" · "}
+                  <Link to={`/profile/edit/${outcome.eventId}`}>Edit your event</Link>
+                </>
+              )}
             </p>
           </div>
         </div>

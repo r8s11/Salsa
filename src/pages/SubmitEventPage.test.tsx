@@ -8,8 +8,9 @@ const { useSubmissionAccess } = vi.hoisted(() => ({ useSubmissionAccess: vi.fn()
 const { useAuth } = vi.hoisted(() => ({ useAuth: vi.fn() }));
 const { useOwnProfile } = vi.hoisted(() => ({ useOwnProfile: vi.fn() }));
 const { useAutoPublishEligibility } = vi.hoisted(() => ({ useAutoPublishEligibility: vi.fn() }));
+const { memberPublishEvent } = vi.hoisted(() => ({ memberPublishEvent: vi.fn() }));
 
-vi.mock("../features/events/api/eventsRepo", () => ({}));
+vi.mock("../features/events/api/eventsRepo", () => ({ memberPublishEvent }));
 vi.mock("../features/metros/hooks/useMetros", () => import("../test/mockMetros"));
 
 vi.mock("../features/admin/api/submissionsRepo", () => ({
@@ -41,6 +42,16 @@ const renderSubmitEventPage = () =>
 
 const chooseEventType = (name: "Social" | "Class" | "Workshop" | "Live Music" | "Concert") =>
   fireEvent.click(screen.getByRole("button", { name }));
+
+// A signed-in member publishes a single event ("Publish event"); guests and
+// reviewed posts still see "Submit Event".
+const submitButton = () => screen.getByRole("button", { name: /Publish event|Submit Event/i });
+const tickResponsibilities = () => {
+  const checklist = screen.getByRole("group", { name: "Before you publish" });
+  within(checklist)
+    .getAllByRole("checkbox")
+    .forEach((box) => fireEvent.click(box));
+};
 
 describe("SubmitEventPage", () => {
   beforeEach(() => {
@@ -131,8 +142,8 @@ describe("SubmitEventPage", () => {
     expect(screen.queryByRole("button", { name: /Submit Event/i })).not.toBeInTheDocument();
   });
 
-  it("submits the form successfully and displays success card", async () => {
-    vi.mocked(submissionsRepo.createSubmission).mockResolvedValueOnce("submission-id");
+  it("publishes a member's event and displays the published card with view and edit links", async () => {
+    memberPublishEvent.mockResolvedValueOnce("11111111-2222-4333-8444-555555555555");
 
     renderSubmitEventPage();
 
@@ -144,51 +155,50 @@ describe("SubmitEventPage", () => {
       target: { value: "2026-08-15" },
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /Submit Event/i }));
+    tickResponsibilities();
+    fireEvent.click(submitButton());
 
-    await waitFor(() => {
-      expect(submissionsRepo.createSubmission).toHaveBeenCalledTimes(1);
-    });
-
-    expect(submissionsRepo.createSubmission).toHaveBeenCalledWith(
+    await waitFor(() => expect(memberPublishEvent).toHaveBeenCalledTimes(1));
+    expect(memberPublishEvent).toHaveBeenCalledWith(
+      expect.any(String),
       expect.objectContaining({
         title: "Saturday Bachata Night",
         event_type: "social",
         event_date: "2026-08-15T04:00:00Z",
         city: "boston",
-      }),
-      undefined
+      })
     );
-
-    expect(await screen.findByText(/Event Submitted!/i)).toBeInTheDocument();
-  });
-
-  it("publishes straight away for an eligible member and links to the live event", async () => {
-    vi.mocked(useAutoPublishEligibility).mockReturnValue({ willPublish: true, blockReason: null });
-    vi.mocked(submissionsRepo.createSubmission).mockResolvedValueOnce("submission-id");
-    vi.mocked(submissionsRepo.publishOwnSubmission).mockResolvedValueOnce({
-      published: true,
-      eventId: "11111111-2222-4333-8444-555555555555",
-    });
-
-    renderSubmitEventPage();
-    expect(screen.getByText(/goes live on the calendar as soon as you submit it/i)).toBeInTheDocument();
-
-    fireEvent.change(screen.getByLabelText(/Event Title \*/i), {
-      target: { value: "Saturday Bachata Night" },
-    });
-    chooseEventType("Social");
-    fireEvent.change(screen.getByLabelText(/Date \*/i), { target: { value: "2026-08-15" } });
-    fireEvent.click(screen.getByRole("button", { name: /Submit Event/i }));
+    expect(submissionsRepo.createSubmission).not.toHaveBeenCalled();
 
     expect(await screen.findByText(/Event Published!/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /View your event/i })).toHaveAttribute(
       "href",
       "/events/11111111-2222-4333-8444-555555555555"
     );
+    expect(screen.getByRole("link", { name: /Edit your event/i })).toHaveAttribute(
+      "href",
+      "/profile/edit/11111111-2222-4333-8444-555555555555"
+    );
   });
 
-  it("explains why an eligible-looking member's event still went to review", async () => {
+  it("tells a signed-in member their single event goes live and asks for the checklist first", async () => {
+    renderSubmitEventPage();
+    expect(screen.getByText(/goes live on the calendar as soon as you publish it/i)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/Event Title \*/i), {
+      target: { value: "Saturday Bachata Night" },
+    });
+    chooseEventType("Social");
+    fireEvent.change(screen.getByLabelText(/Date \*/i), { target: { value: "2026-08-15" } });
+    fireEvent.click(submitButton());
+
+    expect(
+      await screen.findByText(/Complete all three responsibility acknowledgements before publishing/i)
+    ).toBeInTheDocument();
+    expect(memberPublishEvent).not.toHaveBeenCalled();
+  });
+
+  it("explains why a repeating member event still went to review", async () => {
     vi.mocked(useAutoPublishEligibility).mockReturnValue({ willPublish: true, blockReason: null });
     vi.mocked(submissionsRepo.createSubmission).mockResolvedValueOnce("submission-id");
     vi.mocked(submissionsRepo.publishOwnSubmission).mockResolvedValueOnce({
@@ -202,14 +212,17 @@ describe("SubmitEventPage", () => {
     });
     chooseEventType("Social");
     fireEvent.change(screen.getByLabelText(/Date \*/i), { target: { value: "2026-08-15" } });
-    fireEvent.click(screen.getByRole("button", { name: /Submit Event/i }));
+    // Repeating events stay on the reviewed submission path.
+    fireEvent.click(screen.getByLabelText("Repeats weekly"));
+    fireEvent.click(submitButton());
 
     expect(await screen.findByText(/Event Submitted!/i)).toBeInTheDocument();
     expect(screen.getByText(/reached today's limit/i)).toBeInTheDocument();
+    expect(memberPublishEvent).not.toHaveBeenCalled();
   });
 
   it("submits every selected type and keeps the first as the primary", async () => {
-    vi.mocked(submissionsRepo.createSubmission).mockResolvedValueOnce("submission-id");
+    memberPublishEvent.mockResolvedValueOnce("event-1");
 
     renderSubmitEventPage();
 
@@ -225,15 +238,16 @@ describe("SubmitEventPage", () => {
       "aria-pressed",
       "true"
     );
-    fireEvent.click(screen.getByRole("button", { name: /Submit Event/i }));
+    tickResponsibilities();
+    fireEvent.click(submitButton());
 
-    await waitFor(() => expect(submissionsRepo.createSubmission).toHaveBeenCalledTimes(1));
-    expect(submissionsRepo.createSubmission).toHaveBeenCalledWith(
+    await waitFor(() => expect(memberPublishEvent).toHaveBeenCalledTimes(1));
+    expect(memberPublishEvent).toHaveBeenCalledWith(
+      expect.any(String),
       expect.objectContaining({
         event_type: "concert",
         event_types: ["concert", "live_music"],
-      }),
-      undefined
+      })
     );
   });
 
@@ -244,14 +258,14 @@ describe("SubmitEventPage", () => {
     chooseEventType("Class");
     chooseEventType("Class");
     fireEvent.change(screen.getByLabelText(/Date \*/i), { target: { value: "2026-08-15" } });
-    fireEvent.click(screen.getByRole("button", { name: /Submit Event/i }));
+    fireEvent.click(submitButton());
 
     expect(await screen.findAllByText("Choose an event type.")).not.toHaveLength(0);
-    expect(submissionsRepo.createSubmission).not.toHaveBeenCalled();
+    expect(memberPublishEvent).not.toHaveBeenCalled();
   });
 
   it("persists a supplied start time as its New York instant", async () => {
-    vi.mocked(submissionsRepo.createSubmission).mockResolvedValueOnce("submission-id");
+    memberPublishEvent.mockResolvedValueOnce("event-1");
 
     renderSubmitEventPage();
 
@@ -266,15 +280,16 @@ describe("SubmitEventPage", () => {
       target: { value: "20:00" },
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /Submit Event/i }));
+    tickResponsibilities();
+    fireEvent.click(submitButton());
 
     await waitFor(() => {
-      expect(submissionsRepo.createSubmission).toHaveBeenCalledWith(
+      expect(memberPublishEvent).toHaveBeenCalledWith(
+        expect.any(String),
         expect.objectContaining({
           event_date: "2026-08-18T00:00:00Z",
           event_time: "20:00",
-        }),
-        undefined
+        })
       );
     });
   });
@@ -284,7 +299,7 @@ describe("SubmitEventPage", () => {
   it("reports every missing required field at once on an empty submit, including event type and city", async () => {
     renderSubmitEventPage();
 
-    fireEvent.click(screen.getByRole("button", { name: /Submit Event/i }));
+    fireEvent.click(submitButton());
 
     const summary = await screen.findByText("Please fix the following:");
     const summaryContainer = summary.closest("#submit-error-summary") as HTMLElement;
@@ -309,7 +324,7 @@ describe("SubmitEventPage", () => {
   it("focuses and re-focuses the error summary on each failed validation submit", async () => {
     renderSubmitEventPage();
 
-    fireEvent.click(screen.getByRole("button", { name: /Submit Event/i }));
+    fireEvent.click(submitButton());
     const summary = (await screen.findByText("Please fix the following:")).closest(
       "#submit-error-summary"
     ) as HTMLElement;
@@ -317,14 +332,14 @@ describe("SubmitEventPage", () => {
 
     // Fix nothing, submit again — same errors, but the summary must refocus.
     (summary as HTMLElement).blur();
-    fireEvent.click(screen.getByRole("button", { name: /Submit Event/i }));
+    fireEvent.click(submitButton());
     await waitFor(() => expect(summary).toHaveFocus());
   });
 
   it("clears a field's error and aria-invalid as soon as its value changes", async () => {
     renderSubmitEventPage();
 
-    fireEvent.click(screen.getByRole("button", { name: /Submit Event/i }));
+    fireEvent.click(submitButton());
     await screen.findByText("Please fix the following:");
 
     const titleInput = screen.getByLabelText(/Event Title \*/i);
@@ -337,7 +352,7 @@ describe("SubmitEventPage", () => {
   });
 
   it("shows safe, actionable copy (never raw provider text) on a rejected submit, and focuses the summary", async () => {
-    vi.mocked(submissionsRepo.createSubmission).mockRejectedValueOnce(
+    memberPublishEvent.mockRejectedValueOnce(
       new Error("duplicate key value violates unique constraint")
     );
 
@@ -351,7 +366,8 @@ describe("SubmitEventPage", () => {
       target: { value: "2026-08-20" },
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /Submit Event/i }));
+    tickResponsibilities();
+    fireEvent.click(submitButton());
 
     await waitFor(() =>
       expect(document.getElementById("submit-error-summary")).toBeInTheDocument()
@@ -369,7 +385,7 @@ describe("SubmitEventPage", () => {
 
   it("keeps submit disabled while a submission is in flight", async () => {
     let resolveSubmit!: (id: string) => void;
-    vi.mocked(submissionsRepo.createSubmission).mockReturnValueOnce(
+    memberPublishEvent.mockReturnValueOnce(
       new Promise((resolve) => {
         resolveSubmit = resolve;
       })
@@ -383,16 +399,17 @@ describe("SubmitEventPage", () => {
     chooseEventType("Social");
     fireEvent.change(screen.getByLabelText(/Date \*/i), { target: { value: "2026-08-20" } });
 
-    const submitButton = screen.getByRole("button", { name: /Submit Event/i });
-    fireEvent.click(submitButton);
+    tickResponsibilities();
+    const button = submitButton();
+    fireEvent.click(button);
 
-    await waitFor(() => expect(submitButton).toBeDisabled());
-    resolveSubmit("submission-id");
-    await screen.findByText(/Event Submitted!/i);
+    await waitFor(() => expect(button).toBeDisabled());
+    resolveSubmit("event-1");
+    await screen.findByText(/Event Published!/i);
   });
 
   it("allows resetting the form from success card to submit another event", async () => {
-    vi.mocked(submissionsRepo.createSubmission).mockResolvedValueOnce("submission-id");
+    memberPublishEvent.mockResolvedValueOnce("event-1");
 
     renderSubmitEventPage();
 
@@ -404,7 +421,8 @@ describe("SubmitEventPage", () => {
       target: { value: "2026-08-25" },
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /Submit Event/i }));
+    tickResponsibilities();
+    fireEvent.click(submitButton());
 
     const resetButton = await screen.findByRole("button", {
       name: /Submit Another Event/i,
@@ -415,7 +433,7 @@ describe("SubmitEventPage", () => {
     expect((screen.getByLabelText(/Event Title \*/i) as HTMLInputElement).value).toBe("");
   });
 
-  it("shows the Host workspace heading and a truthful review notice for an approved organizer", () => {
+  it("shows the Host workspace heading and that a single event publishes straight away for an organizer", () => {
     vi.mocked(useAuth).mockReturnValue({
       user: { id: "host-1", email: "host@example.com" },
       session: null,
@@ -435,12 +453,13 @@ describe("SubmitEventPage", () => {
     expect(screen.getByText("Host · Create Event")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Create a new event" })).toBeInTheDocument();
     expect(
-      screen.getByText(/goes through moderation review before it appears on the calendar/i)
+      screen.getByText(/goes live on the calendar as soon as you publish it/i)
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Submit for review" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Publish event" })).toBeInTheDocument();
   });
 
-  it("keeps the public submission heading and button label for a non-organizer visitor", () => {
+  it("keeps the public submission heading and button label for a signed-out visitor", () => {
+    vi.mocked(useAuth).mockReturnValue({ ...vi.mocked(useAuth)(), user: null });
     renderSubmitEventPage();
 
     expect(screen.queryByText("Host · Create Event")).not.toBeInTheDocument();
@@ -462,7 +481,7 @@ describe("SubmitEventPage", () => {
       signUp: vi.fn(),
       signOut: vi.fn(),
     });
-    vi.mocked(submissionsRepo.createSubmission).mockRejectedValueOnce(new Error("Network error"));
+    memberPublishEvent.mockRejectedValueOnce(new Error("Network error"));
 
     renderSubmitEventPage();
 
@@ -472,7 +491,8 @@ describe("SubmitEventPage", () => {
     chooseEventType("Social");
     fireEvent.change(screen.getByLabelText(/Date \*/i), { target: { value: "2026-09-01" } });
 
-    fireEvent.click(screen.getByRole("button", { name: "Submit for review" }));
+    tickResponsibilities();
+    fireEvent.click(screen.getByRole("button", { name: "Publish event" }));
 
     // "Network error" reads as a network-shaped failure to `publicErrorMessage`
     // (the audit's own regex for "the request never reached the service"), so

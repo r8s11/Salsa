@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { act, render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { act, render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import * as submissionsRepo from "../features/admin/api/submissionsRepo";
 import { MemoryRouter } from "react-router-dom";
@@ -24,6 +24,8 @@ const mockEntityReview = vi.hoisted(() => ({
 }));
 
 vi.mock("../features/entity-matching/entityReviewClient", () => mockEntityReview);
+const { memberPublishEvent } = vi.hoisted(() => ({ memberPublishEvent: vi.fn() }));
+vi.mock("../features/events/api/eventsRepo", () => ({ memberPublishEvent }));
 vi.mock("../features/metros/hooks/useMetros", () => import("../test/mockMetros"));
 
 vi.mock("../contexts/useAuth", () => ({ useAuth: () => ({ user: mockAuth.user }) }));
@@ -106,7 +108,7 @@ describe("SubmitEventPage flyer (Phase 1)", () => {
     renderPage();
     // The canonical form is present without a flyer chosen.
     expect(screen.getByLabelText(/Event Title \*/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Submit Event/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Publish event/i })).toBeInTheDocument();
   });
 
   it("reveals Extract Event Details only after the flyer is PERSISTED, not merely selected", async () => {
@@ -220,9 +222,9 @@ describe("SubmitEventPage flyer (Phase 1)", () => {
     expect(screen.getByLabelText(/Event Title \*/i)).toHaveValue("");
   });
 
-  it("persists the uploaded flyer URL into submitted_data on submit — one upload only", async () => {
+  it("publishes the uploaded flyer URL with a member's event — one upload only", async () => {
     const user = userEvent.setup();
-    vi.mocked(submissionsRepo.createSubmission).mockResolvedValueOnce("submission-id");
+    memberPublishEvent.mockResolvedValueOnce("event-1");
 
     renderPage();
 
@@ -240,16 +242,23 @@ describe("SubmitEventPage flyer (Phase 1)", () => {
       target: { value: "2026-09-04" },
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /Submit Event/i }));
+    const checklist = screen.getByRole("group", { name: "Before you publish" });
+    within(checklist)
+      .getAllByRole("checkbox")
+      .forEach((box) => fireEvent.click(box));
+    fireEvent.click(screen.getByRole("button", { name: /Publish event/i }));
 
     await waitFor(() => {
-      expect(submissionsRepo.createSubmission).toHaveBeenCalledTimes(1);
+      expect(memberPublishEvent).toHaveBeenCalledTimes(1);
     });
 
-    const [, extra] = vi.mocked(submissionsRepo.createSubmission).mock.calls[0];
-    expect(extra).toEqual({ image_url: FLYER_URL, image_urls: [FLYER_URL] });
+    expect(memberPublishEvent.mock.calls[0][1]).toMatchObject({
+      image_url: FLYER_URL,
+      image_urls: [FLYER_URL],
+    });
     expect(mockEventFlyers.uploadEventFlyer).toHaveBeenCalledTimes(1);
-    expect(await screen.findByText(/Event Submitted!/i)).toBeInTheDocument();
+    expect(submissionsRepo.createSubmission).not.toHaveBeenCalled();
+    expect(await screen.findByText(/Event Published!/i)).toBeInTheDocument();
   });
 
   it("shows an upload failure with a Try Again affordance and never claims ready", async () => {

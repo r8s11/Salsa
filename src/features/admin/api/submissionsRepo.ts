@@ -104,7 +104,8 @@ export type AutoPublishBlockReason =
  * a follow-up status read arrived, so the outcome must not be claimed.
  */
 export type PublishOwnSubmissionResult =
-  | { published: true; eventId: string }
+  /** `editable`: posted through member publication, so the poster can edit it. */
+  | { published: true; eventId: string; editable?: boolean }
   | { published: false; reason: AutoPublishBlockReason }
   | { published: "unconfirmed" };
 

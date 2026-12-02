@@ -228,9 +228,12 @@ async function browserStack(){
  // A night published by an ordinary member (session 50), editable only by them.
  sql(`update auth.users set email_confirmed_at=now() where id=${q(users.unrelated.id)};`);
  const memberNight=await rpc('member_publish_event',users.unrelated,{p_request_id:randomUUID(),p_payload:{title:'Member salsa night',event_type:'social',city:'boston',event_date:base.event_date,publication_ack:ack}});
+ // A DJ listing that member manages (session 51 workspace entry point).
+ const dj=sql("insert into public.djs(name,slug,status) values('DJ Fixture','dj-fixture','active') returning id;");
+ sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('dj',${q(dj)},${q(users.unrelated.id)},'owner','active');`);
  const session=u=>({access_token:jwt(u),refresh_token:`local-fixture-${u.id}`,expires_in:86400,expires_at:Math.floor(Date.now()/1000)+86400,token_type:'bearer',user:{id:u.id,email:u.email,aud:'authenticated',role:'authenticated',app_metadata:{role:u.platform,provider:'email',providers:['email']},user_metadata:{display_name:'Fixture User'},created_at:'2026-11-15T00:00:00Z',email_confirmed_at:'2026-11-15T00:00:00Z'}});
  const sessions=Object.fromEntries(Object.entries(users).map(([key,u])=>[key,session(u)]));
- const fixture={artist,organizer,events:{paid,free,closed,waiting,orgDraft,memberNight},sessions};
+ const fixture={artist,organizer,dj,events:{paid,free,closed,waiting,orgDraft,memberNight},sessions};
  const guestPort=await port();
  gateway=createHttpServer(async(request,response)=>{
   const origin=request.headers.origin;

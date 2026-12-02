@@ -371,6 +371,22 @@ export async function memberUpdateEvent(
   if (error) throw new Error(error.message);
 }
 
+/**
+ * Publishes an event as the signed-in member. Reusing `requestId` after a
+ * lost response returns the same event instead of creating another.
+ */
+export async function memberPublishEvent(
+  requestId: string,
+  payload: Record<string, unknown>
+): Promise<string> {
+  const { data, error } = await supabase.rpc("member_publish_event", {
+    p_request_id: requestId,
+    p_payload: payload,
+  });
+  if (error) throw new Error(error.message);
+  return data as string;
+}
+
 export async function deleteEvent(id: string): Promise<void> {
   const { error } = await supabase.from("events").delete().eq("id", id);
 

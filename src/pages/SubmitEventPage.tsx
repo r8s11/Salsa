@@ -12,6 +12,7 @@ import EntityReviewSection from "../features/entity-matching/EntityReviewSection
 import EntityLinkSummary from "../features/entity-matching/EntityLinkSummary";
 import { EntityFieldAssist } from "../features/entity-matching/EntityMatchAssist";
 import SuccessCard from "../features/submit-event/components/SuccessCard";
+import EventResponsibilityChecklist from "../features/events/components/EventResponsibilityChecklist";
 import { useSubmissionAccess } from "../features/submit-event/hooks/useSubmissionAccess";
 import { useAutoPublishEligibility } from "../features/submit-event/hooks/useAutoPublishEligibility";
 import { useSubmitEventForm } from "../features/submit-event/hooks/useSubmitEventForm";
@@ -88,6 +89,9 @@ export default function SubmitEventPage() {
     venuePrefill,
     handleExtractFlyer,
     dismissExtractionError,
+    publishesNow,
+    acknowledgement,
+    setAcknowledgement,
   } = useSubmitEventForm(authenticatedSubmitterName);
   const submissionAccess = useSubmissionAccess(Boolean(user));
   const { willPublish } = useAutoPublishEligibility(Boolean(user));
@@ -148,11 +152,9 @@ export default function SubmitEventPage() {
             {isOrganizer ? "Create a new event" : "Submit an Event"}
           </h1>
           <p className="submit-event__intro">
-            {willPublish
-              ? "Add the details dancers need to find and attend your event. Because you're signed in, a single event goes live on the calendar as soon as you submit it; repeating events are reviewed first."
-              : isOrganizer
-                ? "Add the details dancers need to discover and attend your event. It goes through moderation review before it appears on the calendar."
-                : "Know about a salsa, bachata, or dance event near you? Share it with the community! All submissions are reviewed before appearing on the calendar."}
+            {user
+              ? "Add the details dancers need to find and attend your event. Because you're signed in, a single event goes live on the calendar as soon as you publish it, and you can edit it afterwards. Repeating events, and events you link to listed venues or people, are reviewed first."
+              : "Know about a salsa, bachata, or dance event near you? Share it with the community! All submissions are reviewed before appearing on the calendar."}
           </p>
         </header>
         {!submissionAccess.isLoading && !submissionAccess.error && (
@@ -321,17 +323,24 @@ export default function SubmitEventPage() {
                     typedVenue={form.location}
                     addable
                     disabled={isSubmitting}
-                    intro={
-                      willPublish
-                        ? "Everything listed here is sent with your event. Your event publishes straight away without these links; a moderator can add them afterwards."
-                        : "Everything listed here is sent with your event. Listed records are linked once a moderator approves it; anything new is checked first."
-                    }
+                    intro="Everything listed here is sent with your event. Keeping any of these sends it to a moderator first, who links listed records and checks anything new. Remove them to publish straight away."
                   />
                 )}
               </div>
+              {publishesNow && (
+                <EventResponsibilityChecklist
+                  value={acknowledgement}
+                  onChange={setAcknowledgement}
+                  disabled={isSubmitting}
+                />
+              )}
               <div className="submit-form__bar">
                 <Button type="submit" block loading={isSubmitting} loadingLabel="Submitting...">
-                  {isOrganizer && !willPublish ? "Submit for review" : "Submit Event"}
+                  {publishesNow
+                    ? "Publish event"
+                    : isOrganizer && !willPublish
+                      ? "Submit for review"
+                      : "Submit Event"}
                 </Button>
               </div>
             </form>

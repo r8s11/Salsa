@@ -36,6 +36,8 @@ vi.mock("../../admin/api/submissionsRepo", () => ({
   publishOwnSubmission: vi.fn(),
   readOwnSubmissionOutcome: vi.fn(),
 }));
+const mockMemberPublish = vi.hoisted(() => ({ memberPublishEvent: vi.fn() }));
+vi.mock("../../events/api/eventsRepo", () => mockMemberPublish);
 vi.mock("../../metros/hooks/useMetros", () => import("../../../test/mockMetros"));
 
 vi.mock("../api/submissionNotification", () => ({
@@ -93,6 +95,22 @@ const extractionFixture = {
   details: [],
 };
 
+// Most tests below cover the reviewed submission path. A signed-in member's
+// single event now publishes directly ("member publication" below), so a
+// signed-in draft here is marked weekly, which keeps it on the reviewed path.
+function renderReviewedForm() {
+  const rendered = renderHook(() => useSubmitEventForm());
+  if (mockAuth.user) act(() => rendered.result.current.update("recurrence", "weekly"));
+  return rendered;
+}
+
+const fullAck = {
+  admission_payments: true,
+  signup_counts: true,
+  guest_notices: true,
+  version: "2026-11-14",
+} as const;
+
 describe("useSubmitEventForm", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -110,10 +128,106 @@ describe("useSubmitEventForm", () => {
       instructors: [],
       school: null,
     });
+    mockMemberPublish.memberPublishEvent.mockResolvedValue("event-1");
+  });
+
+  describe("member publication", () => {
+    const submit = { preventDefault: () => {} } as unknown as FormEvent;
+    const fillSingleEvent = async (result: { current: ReturnType<typeof useSubmitEventForm> }) => {
+      await act(async () => {
+        result.current.update("title", "Friday Social");
+        result.current.update("event_type", "social");
+        result.current.update("event_date", "2026-08-20");
+      });
+    };
+
+    it("does not publish a signed-in single event until all three acknowledgements are given", async () => {
+      const { result } = renderHook(() => useSubmitEventForm());
+      await fillSingleEvent(result);
+      expect(result.current.publishesNow).toBe(true);
+
+      await act(async () => {
+        await result.current.handleSubmit(submit);
+      });
+
+      expect(mockMemberPublish.memberPublishEvent).not.toHaveBeenCalled();
+      expect(createSubmission).not.toHaveBeenCalled();
+      expect(result.current.serverError).toBe(
+        "Complete all three responsibility acknowledgements before publishing."
+      );
+    });
+
+    it("publishes straight away as the member, editable, without a moderation submission", async () => {
+      const { result } = renderHook(() => useSubmitEventForm());
+      await fillSingleEvent(result);
+      await act(async () => result.current.setAcknowledgement(fullAck));
+      await act(async () => {
+        await result.current.handleSubmit(submit);
+      });
+
+      expect(mockMemberPublish.memberPublishEvent).toHaveBeenCalledWith(
+        expect.any(String),
+        expect.objectContaining({ title: "Friday Social", publication_ack: fullAck })
+      );
+      const payload = mockMemberPublish.memberPublishEvent.mock.calls[0][1];
+      for (const key of ["submitter_id", "submitter_email", "submitter_name", "entity_review"])
+        expect(payload).not.toHaveProperty(key);
+      expect(result.current.publishOutcome).toEqual({
+        published: true,
+        eventId: "event-1",
+        editable: true,
+      });
+      expect(createSubmission).not.toHaveBeenCalled();
+      expect(notifySubmissionReceived).not.toHaveBeenCalled();
+    });
+
+    it("retries a failed publish with the same request id and keeps the uploaded flyer", async () => {
+      mockMemberPublish.memberPublishEvent
+        .mockRejectedValueOnce(new Error("network down"))
+        .mockResolvedValueOnce("event-1");
+      const { result } = renderHook(() => useSubmitEventForm());
+      await act(async () => {
+        result.current.handleFlyersAdd([pngFile()]);
+      });
+      await fillSingleEvent(result);
+      await act(async () => result.current.setAcknowledgement(fullAck));
+      await act(async () => {
+        await result.current.handleSubmit(submit);
+      });
+      expect(result.current.isSubmitted).toBe(false);
+      expect(mockEventFlyers.removeEventFlyer).not.toHaveBeenCalled();
+
+      await act(async () => {
+        await result.current.handleSubmit(submit);
+      });
+
+      const [first, second] = mockMemberPublish.memberPublishEvent.mock.calls;
+      expect(second[0]).toBe(first[0]);
+      expect(second[1]).toMatchObject({ image_urls: [flyerUrl] });
+      expect(result.current.publishOutcome).toMatchObject({ published: true, eventId: "event-1" });
+    });
+
+    it("keeps a guest's post as a pending submission", async () => {
+      mockAuth.user = null;
+      const { result } = renderHook(() => useSubmitEventForm());
+      await fillSingleEvent(result);
+      await act(async () => {
+        result.current.update("submitter_name", "Guest");
+        result.current.update("submitter_email", "guest@example.com");
+      });
+      expect(result.current.publishesNow).toBe(false);
+      await act(async () => {
+        await result.current.handleSubmit(submit);
+      });
+
+      expect(createSubmission).toHaveBeenCalledTimes(1);
+      expect(mockMemberPublish.memberPublishEvent).not.toHaveBeenCalled();
+      expect(publishOwnSubmission).not.toHaveBeenCalled();
+    });
   });
 
   it("submits dance_styles as an empty array when nothing is selected", async () => {
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
 
     await act(async () => {
       result.current.update("title", "Test Event");
@@ -139,7 +253,7 @@ describe("useSubmitEventForm", () => {
   });
 
   it("submits every selected type with the first selection as primary", async () => {
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
 
     await act(async () => {
       result.current.update("title", "Test Event");
@@ -170,7 +284,7 @@ describe("useSubmitEventForm", () => {
     const submitEvent = { preventDefault: () => {} } as unknown as FormEvent;
 
     it("starts on All NYC and submits an explicit null borough by default", async () => {
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       expect(result.current.form.sublocation).toBe("");
 
       await act(async () => {
@@ -189,7 +303,7 @@ describe("useSubmitEventForm", () => {
     });
 
     it("submits the selected borough for a New York City event", async () => {
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
 
       await act(async () => {
         result.current.update("title", "Test Event");
@@ -209,7 +323,7 @@ describe("useSubmitEventForm", () => {
     });
 
     it("resets the borough after a successful submission", async () => {
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
 
       await act(async () => {
         result.current.update("title", "Test Event");
@@ -226,7 +340,7 @@ describe("useSubmitEventForm", () => {
     });
 
     it("blocks submit and reports the borough when it does not belong to the city", async () => {
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
 
       await act(async () => {
         result.current.update("title", "Test Event");
@@ -246,7 +360,7 @@ describe("useSubmitEventForm", () => {
   });
 
   it("blocks submit and reports the event type when the selection is emptied", async () => {
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
 
     await act(async () => {
       result.current.update("title", "Test Event");
@@ -269,7 +383,7 @@ describe("useSubmitEventForm", () => {
 
   it("allows public submissions without an authenticated user object", async () => {
     mockAuth.user = null;
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
 
     await act(async () => {
       result.current.update("title", "Public Event");
@@ -302,7 +416,7 @@ describe("useSubmitEventForm", () => {
   describe("signed-in self-publish", () => {
     // Renders the hook, optionally adds a flyer or guest contact, then submits a valid event.
     const renderAndSubmit = async (options: { flyer?: boolean; guest?: boolean } = {}) => {
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       if (options.flyer) {
         await act(async () => {
           result.current.handleFlyersAdd([pngFile()]);
@@ -381,7 +495,7 @@ describe("useSubmitEventForm", () => {
   });
 
   it("uploads the flyer as soon as it is chosen (persist-before-ready)", async () => {
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
 
     await act(async () => {
       result.current.handleFlyersAdd([pngFile()]);
@@ -400,7 +514,7 @@ describe("useSubmitEventForm", () => {
   });
 
   it("never uploads a second time at submit — it reuses the persisted URL", async () => {
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
 
     await act(async () => {
       result.current.handleFlyersAdd([pngFile()]);
@@ -432,7 +546,7 @@ describe("useSubmitEventForm", () => {
         resolveUpload = resolve;
       })
     );
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
 
     await act(async () => {
       result.current.handleFlyersAdd([pngFile()]);
@@ -464,7 +578,7 @@ describe("useSubmitEventForm", () => {
   it("ignores a second handleSubmit call while the first is still in flight", async () => {
     const { promise: submitBlock, resolve: resolveSubmit } = Promise.withResolvers<string>();
     vi.mocked(createSubmission).mockReturnValueOnce(submitBlock);
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
 
     await act(async () => {
       result.current.update("title", "Test Event");
@@ -501,7 +615,7 @@ describe("useSubmitEventForm", () => {
     mockEventFlyers.uploadEventFlyer.mockReturnValueOnce(uploadBlock);
     const { promise: submitBlock, resolve: resolveSubmit } = Promise.withResolvers<string>();
     vi.mocked(createSubmission).mockReturnValueOnce(submitBlock);
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
 
     await act(async () => {
       result.current.handleFlyersAdd([pngFile()]);
@@ -547,7 +661,7 @@ describe("useSubmitEventForm", () => {
 
   it("shows an upload-error state with a retry path that re-uploads the same file", async () => {
     mockEventFlyers.uploadEventFlyer.mockRejectedValueOnce(new Error("storage down"));
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
 
     await act(async () => {
       result.current.handleFlyersAdd([pngFile()]);
@@ -569,7 +683,7 @@ describe("useSubmitEventForm", () => {
 
   it("allows submission without a flyer when the upload fails (no false ready)", async () => {
     mockEventFlyers.uploadEventFlyer.mockRejectedValueOnce(new Error("storage down"));
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
 
     await act(async () => {
       result.current.handleFlyersAdd([pngFile()]);
@@ -593,7 +707,7 @@ describe("useSubmitEventForm", () => {
   });
 
   it("adds flyers without replacing or cleaning existing objects", async () => {
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
 
     await act(async () => {
       result.current.handleFlyersAdd([pngFile()]);
@@ -604,7 +718,7 @@ describe("useSubmitEventForm", () => {
     expect(mockEventFlyers.removeEventFlyer).not.toHaveBeenCalled();
   });
   it("caps additions at five flyers", async () => {
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
     await act(async () => {
       result.current.handleFlyersAdd(Array.from({ length: 6 }, () => pngFile()));
     });
@@ -620,7 +734,7 @@ describe("useSubmitEventForm", () => {
       path: `path-${index}`,
       url: `https://project.supabase.co/${++index}.png`,
     }));
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
     await act(async () => {
       result.current.handleFlyersAdd([pngFile(), pngFile(), pngFile()]);
     });
@@ -656,7 +770,7 @@ describe("useSubmitEventForm", () => {
 
   it("cleans up the persisted flyer when a submission fails", async () => {
     vi.mocked(createSubmission).mockRejectedValueOnce(new Error("db down"));
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
 
     await act(async () => {
       result.current.handleFlyersAdd([pngFile()]);
@@ -679,7 +793,7 @@ describe("useSubmitEventForm", () => {
   it("uploads an anonymous flyer's persisted URL with the submission", async () => {
     mockAuth.user = null;
     const file = pngFile();
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
 
     await act(async () => {
       result.current.handleFlyersAdd([file]);
@@ -713,7 +827,7 @@ describe("useSubmitEventForm", () => {
   });
 
   it("removes an uploaded flyer on explicit remove", async () => {
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
 
     await act(async () => {
       result.current.handleFlyersAdd([pngFile()]);
@@ -736,7 +850,7 @@ describe("useSubmitEventForm", () => {
   // form. Updates first, re-render, then submit.
 
   it("requests the submitter confirmation + moderator notification after a successful submission", async () => {
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
 
     await act(async () => {
       result.current.update("title", "Notified Event");
@@ -755,7 +869,7 @@ describe("useSubmitEventForm", () => {
 
   it("does not request any email when the submission itself failed", async () => {
     vi.mocked(createSubmission).mockRejectedValueOnce(new Error("db down"));
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
 
     await act(async () => {
       result.current.update("title", "Doomed Event");
@@ -773,7 +887,7 @@ describe("useSubmitEventForm", () => {
     // Database state is the source of truth: a mail failure must never
     // surface as a submission failure.
     vi.mocked(notifySubmissionReceived).mockRejectedValueOnce(new Error("resend down"));
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
 
     await act(async () => {
       result.current.update("title", "Resilient Event");
@@ -793,7 +907,7 @@ describe("useSubmitEventForm", () => {
 
   it("rejects an anonymous submission with no submitter name, before touching the database", async () => {
     mockAuth.user = null;
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
 
     await act(async () => {
       result.current.update("title", "Anon Event");
@@ -812,7 +926,7 @@ describe("useSubmitEventForm", () => {
 
   it("rejects an anonymous submission with a malformed submitter email", async () => {
     mockAuth.user = null;
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
 
     await act(async () => {
       result.current.update("title", "Anon Event");
@@ -831,7 +945,7 @@ describe("useSubmitEventForm", () => {
 
   it("accepts an anonymous submission that carries name and email", async () => {
     mockAuth.user = null;
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
 
     await act(async () => {
       result.current.update("title", "Anon Event");
@@ -857,7 +971,7 @@ describe("useSubmitEventForm", () => {
   });
 
   it("leaves submitter contact optional for an authenticated submitter", async () => {
-    const { result } = renderHook(() => useSubmitEventForm());
+    const { result } = renderReviewedForm();
 
     await act(async () => {
       result.current.update("title", "Signed-in Event");
@@ -881,7 +995,7 @@ describe("useSubmitEventForm", () => {
 
     it("extracts against the persisted flyer URL and stores the result", async () => {
       mockFlyerExtraction.extractEventFromFlyer.mockResolvedValue(extractionFixture);
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
 
       await act(async () => {
         result.current.handleFlyersAdd([pngFile()]);
@@ -903,7 +1017,7 @@ describe("useSubmitEventForm", () => {
         path: `path-${index}`,
         url: `https://project.supabase.co/${++index}.png`,
       }));
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.handleFlyersAdd([pngFile(), pngFile()]);
       });
@@ -926,7 +1040,7 @@ describe("useSubmitEventForm", () => {
           venueItem({ state: "MATCHED", decision: "existing", selected_id: CANONICAL.id })
         )
       );
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.handleFlyersAdd([pngFile()]);
       });
@@ -953,7 +1067,7 @@ describe("useSubmitEventForm", () => {
         instructors: [{ name: "Ana Rivera" }],
         school: null,
       });
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.handleFlyersAdd([pngFile()]);
       });
@@ -971,7 +1085,7 @@ describe("useSubmitEventForm", () => {
     it("keeps raw flyer values for a possible match the user has not chosen", async () => {
       mockFlyerExtraction.extractEventFromFlyer.mockResolvedValue(extractionFixture);
       mockReconciliation.reconcileEntities.mockResolvedValue(reviewWithVenue(venueItem()));
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.handleFlyersAdd([pngFile()]);
       });
@@ -993,7 +1107,7 @@ describe("useSubmitEventForm", () => {
           venueItem({ state: "MATCHED", decision: "existing", selected_id: CANONICAL.id })
         )
       );
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.handleFlyersAdd([pngFile()]);
         result.current.update("location", "My Own Hall");
@@ -1015,7 +1129,7 @@ describe("useSubmitEventForm", () => {
           venueItem({ state: "MATCHED", decision: "existing", selected_id: CANONICAL.id })
         )
       );
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.handleFlyersAdd([pngFile()]);
       });
@@ -1053,7 +1167,7 @@ describe("useSubmitEventForm", () => {
     it("falls back to an unresolved review when matching is unavailable", async () => {
       mockFlyerExtraction.extractEventFromFlyer.mockResolvedValue(extractionFixture);
       mockReconciliation.reconcileEntities.mockRejectedValue(new Error("We couldn't check."));
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.handleFlyersAdd([pngFile()]);
       });
@@ -1081,7 +1195,7 @@ describe("useSubmitEventForm", () => {
         instructors: [],
         school: null,
       });
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.handleFlyersAdd([pngFile()]);
       });
@@ -1096,7 +1210,7 @@ describe("useSubmitEventForm", () => {
     it("keeps the person's decision and edits when the flyer is analysed again", async () => {
       mockFlyerExtraction.extractEventFromFlyer.mockResolvedValue(extractionFixture);
       mockReconciliation.reconcileEntities.mockResolvedValue(reviewWithVenue(venueItem()));
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.handleFlyersAdd([pngFile()]);
       });
@@ -1124,7 +1238,7 @@ describe("useSubmitEventForm", () => {
       mockFlyerExtraction.extractEventFromFlyer.mockResolvedValue(extractionFixture);
       const pending = Promise.withResolvers<EntityReview>();
       mockReconciliation.reconcileEntities.mockReturnValue(pending.promise);
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.handleFlyersAdd([pngFile()]);
       });
@@ -1153,7 +1267,7 @@ describe("useSubmitEventForm", () => {
     it("drops an untouched review with its flyer but keeps one the person decided", async () => {
       mockFlyerExtraction.extractEventFromFlyer.mockResolvedValue(extractionFixture);
       mockReconciliation.reconcileEntities.mockResolvedValue(reviewWithVenue(venueItem()));
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.handleFlyersAdd([pngFile()]);
       });
@@ -1186,7 +1300,7 @@ describe("useSubmitEventForm", () => {
     it("passes the reviewed entities through to the submission", async () => {
       mockFlyerExtraction.extractEventFromFlyer.mockResolvedValue(extractionFixture);
       mockReconciliation.reconcileEntities.mockResolvedValue(reviewWithVenue(venueItem()));
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.handleFlyersAdd([pngFile()]);
       });
@@ -1220,7 +1334,7 @@ describe("useSubmitEventForm", () => {
         ...extractionFixture,
         city: "Miami",
       });
-      const first = renderHook(() => useSubmitEventForm());
+      const first = renderReviewedForm();
       await act(async () => {
         first.result.current.handleFlyersAdd([pngFile()]);
       });
@@ -1229,7 +1343,7 @@ describe("useSubmitEventForm", () => {
       });
       expect(first.result.current.form.city).toBe("miami");
 
-      const second = renderHook(() => useSubmitEventForm());
+      const second = renderReviewedForm();
       await act(async () => {
         second.result.current.update("city", "new-york-city");
         second.result.current.handleFlyersAdd([pngFile()]);
@@ -1241,7 +1355,7 @@ describe("useSubmitEventForm", () => {
     });
 
     it("does nothing before a flyer is persisted", async () => {
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
 
       await act(async () => {
         result.current.handleExtractFlyer();
@@ -1255,7 +1369,7 @@ describe("useSubmitEventForm", () => {
       mockFlyerExtraction.extractEventFromFlyer.mockRejectedValueOnce(
         new Error("We couldn't read this flyer. Please try again.")
       );
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.handleFlyersAdd([pngFile()]);
       });
@@ -1285,7 +1399,7 @@ describe("useSubmitEventForm", () => {
           resolveExtraction = resolve;
         })
       );
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.handleFlyersAdd([pngFile()]);
       });
@@ -1307,7 +1421,7 @@ describe("useSubmitEventForm", () => {
 
     it("clears the extraction result when the flyer is replaced", async () => {
       mockFlyerExtraction.extractEventFromFlyer.mockResolvedValue(extractionFixture);
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.handleFlyersAdd([pngFile()]);
       });
@@ -1331,7 +1445,7 @@ describe("useSubmitEventForm", () => {
 
     it("clears the extraction result when the flyer is removed", async () => {
       mockFlyerExtraction.extractEventFromFlyer.mockResolvedValue(extractionFixture);
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.handleFlyersAdd([pngFile()]);
       });
@@ -1357,7 +1471,7 @@ describe("useSubmitEventForm", () => {
           resolveFirst = resolve;
         })
       );
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.handleFlyersAdd([pngFile()]);
       });
@@ -1388,7 +1502,7 @@ describe("useSubmitEventForm", () => {
 
     it("fills only empty fields from a successful extraction", async () => {
       mockFlyerExtraction.extractEventFromFlyer.mockResolvedValue(extractionFixture);
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
 
       await act(async () => {
         result.current.handleFlyersAdd([pngFile()]);
@@ -1408,7 +1522,7 @@ describe("useSubmitEventForm", () => {
 
     it("never overwrites a manually typed value that was already non-empty", async () => {
       mockFlyerExtraction.extractEventFromFlyer.mockResolvedValue(extractionFixture);
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
 
       await act(async () => {
         result.current.update("title", "My Own Title");
@@ -1432,7 +1546,7 @@ describe("useSubmitEventForm", () => {
         ...extractionFixture,
         city: "Providence, RI",
       });
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
 
       await act(async () => {
         result.current.update("city", "new-york-city");
@@ -1451,7 +1565,7 @@ describe("useSubmitEventForm", () => {
 
     it("retrying extraction does not overwrite a field the user edited after the first prefill", async () => {
       mockFlyerExtraction.extractEventFromFlyer.mockResolvedValue(extractionFixture);
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.handleFlyersAdd([pngFile()]);
       });
@@ -1478,7 +1592,7 @@ describe("useSubmitEventForm", () => {
           resolveFirst = resolve;
         })
       );
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.handleFlyersAdd([pngFile()]);
       });
@@ -1510,7 +1624,7 @@ describe("useSubmitEventForm", () => {
 
     it("leaves the form untouched on extraction failure", async () => {
       mockFlyerExtraction.extractEventFromFlyer.mockRejectedValueOnce(new Error("read failed"));
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.update("title", "Kept On Failure");
       });
@@ -1528,7 +1642,7 @@ describe("useSubmitEventForm", () => {
 
     it("dismissing a failed extraction clears the error without touching the flyer", async () => {
       mockFlyerExtraction.extractEventFromFlyer.mockRejectedValueOnce(new Error("read failed"));
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.handleFlyersAdd([pngFile()]);
       });
@@ -1551,7 +1665,7 @@ describe("useSubmitEventForm", () => {
     const LISTED = { id: CANONICAL.id, name: "Canonical Club", address: "1 Main" };
 
     it("fills an empty address from the listing and reports it", async () => {
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.update("location", "canonical");
       });
@@ -1575,7 +1689,7 @@ describe("useSubmitEventForm", () => {
     });
 
     it("never replaces an address the person typed; the listing's is offered instead", async () => {
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.update("location", "Canonical");
         result.current.update("address", "Back entrance, 3 Side St");
@@ -1596,7 +1710,7 @@ describe("useSubmitEventForm", () => {
     });
 
     it("undo puts back what was typed and unlinks, but keeps edits made since", async () => {
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.update("location", "canonical");
       });
@@ -1617,7 +1731,7 @@ describe("useSubmitEventForm", () => {
     });
 
     it("submits exactly the linked review and keeps it for the success screen", async () => {
-      const { result } = renderHook(() => useSubmitEventForm());
+      const { result } = renderReviewedForm();
       await act(async () => {
         result.current.update("title", "Linked night");
         result.current.update("event_type", "social");

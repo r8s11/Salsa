@@ -10,6 +10,12 @@ import {
 } from "../../admin/api/submissionsRepo";
 import { uploadEventFlyer, removeEventFlyer } from "../../events/api/eventFlyers";
 import { MAX_FLYERS_PER_EVENT, flyerPayload } from "../../events/model/eventFlyers";
+import { memberPublishEvent } from "../../events/api/eventsRepo";
+import {
+  emptyEventResponsibilityAck,
+  hasEventResponsibilityAck,
+  type EventResponsibilityAck,
+} from "../../events/model/eventResponsibility";
 import { useCity } from "../../../contexts/useCity";
 import { useMetros } from "../../metros/hooks/useMetros";
 import { useAuth } from "../../../contexts/useAuth";
@@ -128,6 +134,18 @@ export function useSubmitEventForm(authenticatedSubmitterName: string | null = n
   // Bumped on every failed submit attempt (validation or server) so
   // `FormErrorSummary` re-focuses even when the error text is unchanged.
   const [failedAttempt, setFailedAttempt] = useState(0);
+  // Signed-in members publish their own single events straight away (member
+  // publication). Repeating events and events that keep links to listed
+  // records still go through the reviewed submission path.
+  const [acknowledgement, setAcknowledgement] = useState<EventResponsibilityAck>(
+    emptyEventResponsibilityAck
+  );
+  // One id per post: a retry after a lost response returns the same event.
+  const postRequestId = useRef(crypto.randomUUID());
+  const keepsLinks = form.entity_review
+    ? listReviewEntries(form.entity_review).some(({ item }) => item.decision !== "removed")
+    : false;
+  const publishesNow = Boolean(user) && !form.recurrence && !keepsLinks;
 
   // ── Flyers: persist-before-ready, ordered, up to MAX_FLYERS_PER_EVENT ──
   // Each flyer is uploaded to Supabase Storage as soon as it is chosen — an
@@ -536,6 +554,11 @@ export function useSubmitEventForm(authenticatedSubmitterName: string | null = n
       setFailedAttempt((attempt) => attempt + 1);
       return;
     }
+    if (publishesNow && !hasEventResponsibilityAck(acknowledgement)) {
+      setServerError("Complete all three responsibility acknowledgements before publishing.");
+      setFailedAttempt((attempt) => attempt + 1);
+      return;
+    }
     if (submittingRef.current) return;
     submittingRef.current = true;
     setFieldErrors({});
@@ -548,11 +571,48 @@ export function useSubmitEventForm(authenticatedSubmitterName: string | null = n
     const flyerUrls = persistedFlyerUrls(flyersRef.current);
 
     setIsSubmitting(true);
+    const clearDraft = () => {
+      setIsSubmitted(true);
+      setForm(buildSubmitDraft(defaultCity ?? ""));
+      setVenueLink(null);
+      flyerUploads.current.clear();
+      commitFlyers([]);
+      lastCandidatesRef.current = null;
+      cityChosenRef.current = false;
+      resetExtraction();
+    };
     try {
       const submission = draftToSubmission(
         form,
         user ? { id: user.id, email: user.email ?? null, name: authenticatedSubmitterName } : null
       );
+      if (publishesNow) {
+        // Authorship comes from the session on the server, never the payload.
+        const {
+          submitter_id: _id,
+          submitter_email: _email,
+          submitter_name: _name,
+          entity_review: _review,
+          ...facts
+        } = submission;
+        const eventId = await memberPublishEvent(postRequestId.current, {
+          ...facts,
+          ...(flyerUrls.length ? flyerPayload(flyerUrls) : {}),
+          publication_ack: acknowledgement,
+        });
+        postRequestId.current = crypto.randomUUID();
+        posthog.capture("event_published", {
+          event_id: eventId,
+          city: form.city,
+          event_type: form.event_type,
+          flyer_count: flyerUrls.length,
+        });
+        setSubmittedReview(null);
+        setPublishOutcome({ published: true, eventId, editable: true });
+        setAcknowledgement(emptyEventResponsibilityAck());
+        clearDraft();
+        return;
+      }
       const submissionId = await createSubmission(
         submission,
         // Persist the uploaded flyer URL into submitted_data so the approval
@@ -596,14 +656,7 @@ export function useSubmitEventForm(authenticatedSubmitterName: string | null = n
       posthogSubmissionLogger.submitted(logAttributes);
       setSubmittedReview(submission.entity_review ?? null);
       setPublishOutcome(outcome);
-      setIsSubmitted(true);
-      setForm(buildSubmitDraft(defaultCity ?? ""));
-      setVenueLink(null);
-      flyerUploads.current.clear();
-      commitFlyers([]);
-      lastCandidatesRef.current = null;
-      cityChosenRef.current = false;
-      resetExtraction();
+      clearDraft();
     } catch (err) {
       posthogSubmissionLogger.failed({
         has_flyer: flyerUrls.length > 0,
@@ -617,8 +670,9 @@ export function useSubmitEventForm(authenticatedSubmitterName: string | null = n
       );
       setFailedAttempt((attempt) => attempt + 1);
       // Clean up a flyer that was uploaded but whose submission failed, so we
-      // don't leave an orphaned object.
-      if (flyerUrls.length > 0) {
+      // don't leave an orphaned object. A member post keeps them: its retry
+      // reuses the request id and may return an event already showing them.
+      if (flyerUrls.length > 0 && !publishesNow) {
         await Promise.allSettled(flyerUrls.map((url) => removeEventFlyer(url)));
         commitFlyers(flyersRef.current.filter((item) => !item.url));
       }
@@ -677,5 +731,8 @@ export function useSubmitEventForm(authenticatedSubmitterName: string | null = n
     venuePrefill,
     handleExtractFlyer,
     dismissExtractionError,
+    publishesNow,
+    acknowledgement,
+    setAcknowledgement,
   };
 }

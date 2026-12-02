@@ -1,5 +1,6 @@
 import type { UserEvent } from "@testing-library/user-event";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import CalendarSubmissionDialog from "./CalendarSubmissionDialog";
@@ -48,9 +49,12 @@ vi.mock("../../entity-matching/entityReviewClient", () => ({
 vi.mock("../../../contexts/useCity", () => ({
   useCity: () => ({ city: "boston" }),
 }));
+const mockAuth = vi.hoisted(() => ({ user: null as { id: string; email: string } | null }));
 vi.mock("../../../contexts/useAuth", () => ({
-  useAuth: () => ({ user: null, isOrganizer: false }),
+  useAuth: () => ({ user: mockAuth.user, isOrganizer: false }),
 }));
+const { memberPublishEvent } = vi.hoisted(() => ({ memberPublishEvent: vi.fn() }));
+vi.mock("../../events/api/eventsRepo", () => ({ memberPublishEvent }));
 vi.mock("../../account/hooks/useOwnProfile", () => ({
   useOwnProfile: () => ({ profile: null }),
 }));
@@ -72,6 +76,41 @@ async function fillRequiredFields(user: UserEvent) {
 describe("CalendarSubmissionDialog", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockAuth.user = null;
+  });
+
+  it("publishes a signed-in member's event and links to view and edit it", async () => {
+    mockAuth.user = { id: "member-1", email: "member@example.com" };
+    vi.mocked(useSubmissionAccess).mockReturnValue({
+      isLoading: false,
+      canSubmit: true,
+      error: null,
+      refetch: vi.fn(),
+    });
+    memberPublishEvent.mockResolvedValueOnce("event-9");
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <CalendarSubmissionDialog open onOpenChange={vi.fn()} />
+      </MemoryRouter>
+    );
+
+    await act(async () => {
+      await user.type(screen.getByLabelText("Event Title *"), "Member Social");
+      await user.click(screen.getByRole("button", { name: "Social" }));
+      await user.type(document.getElementById("event-date") as HTMLInputElement, "2026-08-20");
+      for (const box of within(screen.getByRole("group", { name: "Before you publish" })).getAllByRole("checkbox"))
+        await user.click(box);
+      await user.click(screen.getByRole("button", { name: "Publish Event" }));
+    });
+
+    expect(await screen.findByText("Event Published")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View your event" })).toHaveAttribute("href", "/events/event-9");
+    expect(screen.getByRole("link", { name: "Edit your event" })).toHaveAttribute(
+      "href",
+      "/profile/edit/event-9"
+    );
+    expect(createSubmission).not.toHaveBeenCalled();
   });
 
   it("locks the event form fields while a submission is in flight, before the network call resolves", async () => {

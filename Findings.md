@@ -92,3 +92,10 @@ Recommended Actions:
 
 1. `src/pages/account/ProfileEditPage.css` `.profile-edit-page__switch` renders 42×24px on phones and desktop (measured in a harness at 390 and 1280); only the switch is the control, so the notification and privacy toggles miss the 44px touch-target rule. Enlarge the hit area (padding or a label-wide button) without changing the drawn switch.
 2. The DJ follower/comment emails need `20261201160000_notifications.sql` and `20261201170000_dj_notification_emails.sql` applied, the `dj-notification-emails` function deployed with `DJ_NOTIFICATION_SCHEDULER_SECRET`, and `supabase/manual/dj-notification-email-scheduler.sql` run with `-v activate=true` after a live send check. Until then the switches correctly say "Not sending yet".
+
+## 2026-12-02 — phases session 51 (shared posting) follow-ups
+
+- Production `supabase_migrations.schema_migrations` has no rows for `20261201060000`–`20261201210000` (16 DJ migrations), although their tables and functions exist in production. A future migration push would try to re-run them. Compare each against production and insert only the missing history rows.
+- Member posts that keep entity links (venue, organizer, artist, school) still go to moderator review, by owner choice, until lineup credits land (sessions 52–53). Revisit once credits exist.
+- "Post a night" and other `desk__action` links are 34px tall at desktop widths; check the desk action style against the 44px touch-target rule.
+- The calendar dialog's flyer hint still says the poster is created "once it's approved", which reads wrong for members whose single events publish straight away.

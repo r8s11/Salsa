@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { CheckCircle2, Loader2, Lock, X, XCircle } from "lucide-react";
+import { Link } from "react-router-dom";
 import Button from "../../../components/ui/Button";
+import EventResponsibilityChecklist from "../../events/components/EventResponsibilityChecklist";
 import { useAuth } from "../../../contexts/useAuth";
 import { useOwnProfile } from "../../account/hooks/useOwnProfile";
 import { resolveIdentity } from "../../account/model/account";
@@ -75,6 +77,10 @@ function CalendarSubmissionContent({
     handleFlyerRemove,
     entityReview,
     setEntityReview,
+    publishOutcome,
+    publishesNow,
+    acknowledgement,
+    setAcknowledgement,
   } = useSubmitEventForm(authenticatedSubmitterName);
 
   const submissionAccess = useSubmissionAccess(Boolean(user));
@@ -93,11 +99,12 @@ function CalendarSubmissionContent({
       <div className="calendar-sub-dialog__header">
         <div className="calendar-sub-dialog__titles">
           <Dialog.Title className="calendar-sub-dialog__title">
-            {isOrganizer ? "Create a New Event" : "Submit an Event"}
+            {user ? "Post an Event" : "Submit an Event"}
           </Dialog.Title>
           <Dialog.Description id="calendar-sub-dialog-desc" className="calendar-sub-dialog__desc">
-            Share a dance event. No account needed. A moderator reviews each submission before it
-            appears on the calendar.
+            {user
+              ? "A single event goes live on the calendar as soon as you publish it, and you can edit it afterwards. Repeating events are reviewed first."
+              : "Share a dance event. No account needed. A moderator reviews each submission before it appears on the calendar."}
           </Dialog.Description>
         </div>
         <Dialog.Close asChild>
@@ -153,6 +160,31 @@ function CalendarSubmissionContent({
           <Button variant="secondary" onClick={onClose}>
             Close
           </Button>
+        </div>
+      ) : isSubmitted && publishOutcome?.published === true ? (
+        <div className="calendar-sub-dialog__success-card" role="status">
+          <div className="calendar-sub-dialog__success-icon">
+            <CheckCircle2 size={36} aria-hidden="true" />
+          </div>
+          <h3 className="calendar-sub-dialog__success-title">Event Published</h3>
+          <p className="calendar-sub-dialog__success-body">
+            Your event is live on the calendar.{" "}
+            <Link to={`/events/${publishOutcome.eventId}`}>View your event</Link>
+            {publishOutcome.editable && (
+              <>
+                {" · "}
+                <Link to={`/profile/edit/${publishOutcome.eventId}`}>Edit your event</Link>
+              </>
+            )}
+          </p>
+          <div className="calendar-sub-dialog__success-actions">
+            <Button variant="primary" onClick={onClose}>
+              Done
+            </Button>
+            <Button variant="secondary" onClick={resetSubmitted}>
+              Post Another Event
+            </Button>
+          </div>
         </div>
       ) : isSubmitted ? (
         <div className="calendar-sub-dialog__success-card" role="status">
@@ -229,6 +261,13 @@ function CalendarSubmissionContent({
                 errors={fieldErrors}
               />
             </fieldset>
+            {publishesNow && (
+              <EventResponsibilityChecklist
+                value={acknowledgement}
+                onChange={setAcknowledgement}
+                disabled={isSubmitting}
+              />
+            )}
           </div>
 
           <footer className="calendar-sub-dialog__footer">
@@ -241,7 +280,7 @@ function CalendarSubmissionContent({
               loading={isSubmitting}
               loadingLabel="Submitting…"
             >
-              {isOrganizer ? "Submit for Review" : "Submit Event"}
+              {publishesNow ? "Publish Event" : isOrganizer ? "Submit for Review" : "Submit Event"}
             </Button>
           </footer>
         </form>

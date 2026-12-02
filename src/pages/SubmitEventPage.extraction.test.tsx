@@ -62,6 +62,8 @@ vi.mock("../features/events/api/eventFlyers", async (importOriginal) => ({
 }));
 vi.mock("../features/flyer-extraction/client", () => mockFlyerExtraction);
 vi.mock("../features/entity-matching/entityReviewClient", () => mockEntityReview);
+const { memberPublishEvent } = vi.hoisted(() => ({ memberPublishEvent: vi.fn() }));
+vi.mock("../features/events/api/eventsRepo", () => ({ memberPublishEvent }));
 
 const FLYER_URL =
   "https://project.supabase.co/storage/v1/object/public/event-flyers/test-user-id/submission-abc/havana.png";
@@ -673,9 +675,9 @@ describe("SubmitEventPage flyer extraction (Phase 3)", () => {
       expect(await screen.findByText(/Event Submitted!/i)).toBeInTheDocument();
     });
 
-    it("omits entity_review from the submission when the flyer produced no entities", async () => {
+    it("publishes a member's event straight away when the flyer produced no entities", async () => {
       const user = userEvent.setup();
-      vi.mocked(submissionsRepo.createSubmission).mockResolvedValueOnce("submission-id");
+      memberPublishEvent.mockResolvedValueOnce("event-1");
       mockFlyerExtraction.extractEventFromFlyer.mockResolvedValueOnce(FULL_EXTRACTION);
       renderPage();
       await uploadFlyer(user);
@@ -683,14 +685,15 @@ describe("SubmitEventPage flyer extraction (Phase 3)", () => {
       await screen.findByText(/Flyer analyzed/i);
       expect(screen.queryByRole("heading", { name: REVIEW_HEADING })).not.toBeInTheDocument();
 
-      await user.click(screen.getByRole("button", { name: "Submit Event" }));
+      const checklist = screen.getByRole("group", { name: "Before you publish" });
+      for (const box of within(checklist).getAllByRole("checkbox")) await user.click(box);
+      await user.click(screen.getByRole("button", { name: "Publish event" }));
 
       await waitFor(() => {
-        expect(submissionsRepo.createSubmission).toHaveBeenCalledTimes(1);
+        expect(memberPublishEvent).toHaveBeenCalledTimes(1);
       });
-      expect(vi.mocked(submissionsRepo.createSubmission).mock.calls[0][0]).not.toHaveProperty(
-        "entity_review"
-      );
+      expect(memberPublishEvent.mock.calls[0][1]).not.toHaveProperty("entity_review");
+      expect(submissionsRepo.createSubmission).not.toHaveBeenCalled();
     });
   });
 

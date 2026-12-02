@@ -107,6 +107,15 @@ export default function WorkspaceFrame({ kind, id, section, children }: Workspac
               </>
             )}
           </p>
+          {kind === "dj" && (
+            // Posts as the signed-in member through the shared form; the DJ is
+            // never added to the lineup from its name.
+            <p className="ws-masthead__line">
+              <Link to="/submit" className="desk__action">
+                Post a night
+              </Link>
+            </p>
+          )}
         </header>
 
         <nav className="ws-sections" aria-label="Listing pages">

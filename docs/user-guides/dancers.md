@@ -97,10 +97,10 @@ The personal profile page shows your own account and submission activity. It is 
 3. If you are signed in, use **Extract Event Details** when offered. Check every extracted date, city, time, price, and name before submitting; automatic extraction can be wrong.
 4. Complete the event fields and fix any highlighted errors. Choose the correct event types and dance styles. If you select multiple event types, the first is the primary type.
 5. Review any suggested venue, organizer, artist, or school matches. A suggested match is not a claim of ownership.
-6. Select **Submit Event**, or **Submit for review** if that is the label shown for your account.
-7. Wait for the confirmation. **Event Published!** means your event is already live; use **View your event** to check it. **Event Submitted!** means it is waiting for review, and the confirmation says why when it could not go live straight away.
+6. If you are signed in and the event happens once, tick the three statements under **Before you publish**, then select **Publish event**. Otherwise select **Submit Event**, or **Submit for review** if that is the label shown for your account.
+7. Wait for the confirmation. **Event Published!** means your event is already live; use **View your event** to check it and **Edit your event** to change it later. **Event Submitted!** means it is waiting for review, and the confirmation says why when it could not go live straight away.
 
-If you are signed in with a confirmed email, a single event goes live as soon as you submit it, up to 3 events in 24 hours. Repeating events, events dated in the past, and anything over the limit are reviewed first. Venue, organizer, artist, and school matches are not linked to an event that goes live straight away; a moderator can add them later and can remove an event that breaks the rules.
+If you are signed in with a confirmed email, a single event goes live as soon as you publish it, and you can keep editing it. Repeating events, events dated in the past, and events you link to listed venues, organizers, artists, or schools are reviewed first, so a moderator can check the links. Remove the links if you want the event to go live straight away. A moderator can still remove an event that breaks the rules, and you cannot republish an event they removed.
 
 You may be able to submit as a guest when submissions are open. Guest submissions are always reviewed. Guests supply contact details, but signing in before submitting makes it possible to track submissions from the same account.
 

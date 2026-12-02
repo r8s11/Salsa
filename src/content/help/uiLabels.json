@@ -25,9 +25,9 @@
     "anchor": "suggest-an-event",
     "route": "/submit",
     "state": "signed-in dancer while submissions are open",
-    "control": { "role": "button", "name": "Submit Event" },
-    "action": "complete the event title, type and date, then select Submit Event",
-    "instruction": "Submit Event"
+    "control": { "role": "button", "name": "Publish event" },
+    "action": "complete the event title, type and date, tick the three statements under Before you publish, then select Publish event",
+    "instruction": "Publish event"
   },
   {
     "id": "claim-relationship",

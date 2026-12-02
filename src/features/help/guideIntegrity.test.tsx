@@ -656,7 +656,9 @@ const runs: Record<string, Run> = {
   'submit-event': {
     render() {
       h.hooks.useAuth.mockReturnValue(authValue({ user: { id: 'test-user-id', email: 'test@example.com' } }));
-      h.createSubmission.mockResolvedValue('submission-id');
+      h.rpc.mockImplementation(async (name: string) =>
+        name === 'member_publish_event' ? { data: 'event-1', error: null } : { data: null, error: null }
+      );
       render(
         withQuery(
           <MemoryRouter initialEntries={['/submit']}>
@@ -672,9 +674,12 @@ const runs: Record<string, Run> = {
       fireEvent.change(screen.getByLabelText(/Event Title \*/i), { target: { value: 'Saturday Bachata Night' } });
       fireEvent.click(screen.getByRole('button', { name: 'Social' }));
       fireEvent.change(screen.getByLabelText(/Date \*/i), { target: { value: '2026-08-15' } });
+      const checklist = screen.getByRole('group', { name: 'Before you publish' });
+      for (const box of within(checklist).getAllByRole('checkbox')) await user.click(box);
       await user.click(locate());
-      await waitFor(() => expect(h.createSubmission).toHaveBeenCalledTimes(1));
-      expect(await screen.findByText(/Event Submitted!/i)).toBeInTheDocument();
+      await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('member_publish_event', expect.anything()));
+      expect(h.createSubmission).not.toHaveBeenCalled();
+      expect(await screen.findByText(/Event Published!/i)).toBeInTheDocument();
     },
   },
   'claim-relationship': {

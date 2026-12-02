@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -178,6 +178,48 @@ describe("DJ profile details", () => {
     expect(screen.getByText("Member since").nextElementSibling?.querySelector("time")).toHaveAttribute("datetime", "2026-06-15");
     expect(screen.getByText("Siembra")).toBeVisible();
     expect(screen.getByRole("link", { name: "Celia & Johnny" })).toHaveAttribute("href", "https://example.com/record");
+  });
+});
+
+describe("DJ visit counter", () => {
+  function mockCount(count: number | null, error: { message: string } | null = null) {
+    const impl = rpc.getMockImplementation()!;
+    rpc.mockImplementation((name: string, args: Record<string, unknown>) =>
+      name === "dj_visit_count" ? Promise.resolve({ data: count, error }) : impl(name, args),
+    );
+  }
+
+  it("shows the approximate tally only when the owner opted in", async () => {
+    mockDj({ show_visit_counter: true });
+    mockCount(1234);
+    const { unmount } = renderRoute(<PublicEntityPage kind="dj" />, "/dj/dj-luz", "/dj/:slug");
+    expect(await screen.findByText("1,234")).toBeInTheDocument();
+    expect(screen.getByText(/unique visitors per day, approximate/)).toBeInTheDocument();
+    expect(rpc.mock.calls.some(([name, args]) => name === "dj_visit_count" && args.p_slug === "dj-luz")).toBe(true);
+    unmount();
+    rpc.mockReset();
+    mockDj({});
+    mockCount(1234);
+    renderRoute(<PublicEntityPage kind="dj" />, "/dj/dj-luz", "/dj/:slug");
+    await screen.findByRole("heading", { level: 1, name: "DJ Luz" });
+    expect(screen.queryByText(/unique visitors per day/)).not.toBeInTheDocument();
+    expect(rpc.mock.calls.some(([name]) => name === "dj_visit_count")).toBe(false);
+  });
+
+  it("stays hidden for a hidden listing and keeps a real zero", async () => {
+    mockDj({ show_visit_counter: true });
+    mockCount(null);
+    const { unmount } = renderRoute(<PublicEntityPage kind="dj" />, "/dj/dj-luz", "/dj/:slug");
+    await screen.findByRole("heading", { level: 1, name: "DJ Luz" });
+    await waitFor(() => expect(rpc.mock.calls.some(([name]) => name === "dj_visit_count")).toBe(true));
+    expect(screen.queryByText(/unique visitors per day/)).not.toBeInTheDocument();
+    unmount();
+    rpc.mockReset();
+    mockDj({ show_visit_counter: true });
+    mockCount(0);
+    renderRoute(<PublicEntityPage kind="dj" />, "/dj/dj-luz", "/dj/:slug");
+    expect(await screen.findByText("0")).toBeInTheDocument();
+    expect(screen.getByText(/unique visitors per day, approximate/)).toBeInTheDocument();
   });
 });
 

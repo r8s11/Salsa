@@ -187,3 +187,10 @@ export async function trackDj(slug: string, metric: "visit" | "music_play" | "sh
     // Metrics must not interfere with the action.
   }
 }
+
+/** The public visit tally; null for a hidden or inactive listing, or a failed read. */
+export async function fetchDjVisitCount(slug: string): Promise<number | null> {
+  const { data, error } = await supabase.rpc("dj_visit_count", { p_slug: slug });
+  if (error || data === null || data === undefined) return null;
+  return Number(data);
+}

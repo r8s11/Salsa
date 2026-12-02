@@ -103,6 +103,7 @@ const SchoolPricesPage = lazy(() => import("../features/workspaces/pages/SchoolP
 const DjResidenciesPage = lazy(() => import("../features/workspaces/pages/DjResidenciesPage"));
 const DjBookingsPage = lazy(() => import("../features/workspaces/pages/DjBookingsPage"));
 const DjGuestbookPage = lazy(() => import("../features/workspaces/pages/DjGuestbookPage"));
+const DjStatsPage = lazy(() => import("../features/workspaces/pages/DjStatsPage"));
 const ArtistEventsPage = lazy(() => import("../features/artist-rsvp/pages/ArtistEventsPage"));
 const ArtistEventEditorPage = lazy(() => import("../features/artist-rsvp/pages/ArtistEventEditorPage"));
 const ArtistRsvpRosterPage = lazy(() => import("../features/artist-rsvp/pages/ArtistRsvpRosterPage"));
@@ -324,6 +325,7 @@ function App() {
               <Route path="djs/:id/residencies" element={<DjResidenciesPage />} />
               <Route path="djs/:id/bookings" element={<DjBookingsPage />} />
               <Route path="djs/:id/guestbook" element={<DjGuestbookPage />} />
+              <Route path="djs/:id/stats" element={<DjStatsPage />} />
               <Route path="instructors/:id/events" element={<ArtistEventsPage />} />
               <Route path="instructors/:id/events/new" element={<ArtistEventEditorPage />} />
               <Route path="instructors/:id/events/:eventId" element={<ArtistEventEditorPage />} />

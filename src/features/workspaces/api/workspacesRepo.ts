@@ -5,6 +5,7 @@ import type {
   BookingInquiryStatus,
   ClaimRelationship,
   ClaimStatus,
+  DjStats,
   EntityClaim,
   EntityMemberRole,
   EntityMembership,
@@ -97,6 +98,11 @@ export function saveDjGuestbookSettings(djId: string, enabled: boolean, requires
 
 export function moderateDjGuestbook(commentId: string, action: "approve" | "hide" | "delete"): Promise<void> {
   return call("dj_guestbook_moderate", { p_comment_id: commentId, p_action: action });
+}
+
+/** Owner-only engagement totals; the RPC refuses anyone but the verified owner. */
+export function fetchDjStats(djId: string): Promise<DjStats> {
+  return call<DjStats>("dj_stats", { p_dj_id: djId });
 }
 
 type OfferingInput = { class: SchoolClassInput; private: PrivateOfferInput; plan: PricePlanInput };

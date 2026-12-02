@@ -37,7 +37,7 @@ export const WORKSPACE_SEGMENTS: Record<ManagedKind, string> = {
   dj: "djs",
 };
 
-export type WorkspaceSection = "timetable" | "privates" | "prices" | "profile" | "requests" | "team" | "events" | "residencies" | "bookings" | "guestbook";
+export type WorkspaceSection = "timetable" | "privates" | "prices" | "profile" | "requests" | "team" | "events" | "residencies" | "bookings" | "guestbook" | "stats";
 
 /** A DJ residency as its owner edits it; `verified` is set only by an administrator. */
 export type WorkspaceResidency = {
@@ -73,6 +73,18 @@ export type BookingInquiry = {
 };
 
 export type BookingInbox = { enabled: boolean; items: BookingInquiry[] };
+
+/** One window's engagement totals from dj_metric_daily; zeros are real zeros. */
+export type DjMetricTotals = { visit: number; music_play: number; share: number; event_click: number };
+
+/** The owner's Stats page read. `tracking_since` is null until the first metric is recorded. */
+export type DjStats = {
+  tracking_since: string | null;
+  days_7: DjMetricTotals;
+  days_30: DjMetricTotals;
+  followers: number;
+  inquiries: number;
+};
 
 /** `/host/schools/:id`, `/host/schools/:id/timetable`, … */
 export function workspacePath(kind: ManagedKind, id: string, section?: WorkspaceSection): string {

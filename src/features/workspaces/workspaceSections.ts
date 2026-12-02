@@ -55,6 +55,7 @@ export function workspaceSections(
   if (kind === "dj" && role === "owner") {
     sections.push({ key: "bookings", label: "Bookings", to: workspacePath(kind, id, "bookings") });
     sections.push({ key: "guestbook", label: "Guestbook", to: workspacePath(kind, id, "guestbook") });
+    sections.push({ key: "stats", label: "Stats", to: workspacePath(kind, id, "stats") });
   }
   if (canManageTeam(role)) {
     sections.push({ key: "team", label: "Team", to: workspacePath(kind, id, "team") });

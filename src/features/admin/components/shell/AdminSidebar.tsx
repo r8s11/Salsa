@@ -27,6 +27,7 @@ import {
   MessageSquarePlus,
   UsersRound,
   Inbox,
+  ChartColumn,
 } from "lucide-react";
 import { useId, useState, type ComponentType } from "react";
 import { useAuth } from "../../../../contexts/useAuth";
@@ -238,6 +239,7 @@ const WORKSPACE_SECTION_ICON: Record<WorkspaceSectionLink["key"], NavItem["icon"
   residencies: MapPin,
   bookings: Inbox,
   guestbook: MessageSquarePlus,
+  stats: ChartColumn,
 };
 
 /** One section per listing the caller manages; items follow the member's role. */

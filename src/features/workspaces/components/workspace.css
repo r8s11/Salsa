@@ -567,6 +567,41 @@
   accent-color: var(--admin-brand);
 }
 
+/* Stats: two totals per row on phones, four across once there is room. */
+.ws-stats section + section {
+  margin-top: var(--space-lg);
+}
+
+.ws-stats__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+  margin: var(--space-md) 0 0;
+}
+
+.ws-stats__grid dt {
+  font-size: var(--desk-label);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--admin-text-secondary);
+}
+
+.ws-stats__grid dd {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--admin-text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 640px) {
+  .ws-stats__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 .ws-inquiry {
   grid-template-columns: minmax(0, 1fr) fit-content(45%);
   padding-block: var(--space-md);

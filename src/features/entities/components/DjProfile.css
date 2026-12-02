@@ -508,6 +508,20 @@
   font-weight: 700;
 }
 
+.dj-retro__visits {
+  margin: 0;
+  color: var(--tertiary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.dj-retro__visits-count {
+  color: var(--gold);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
 .dj-retro__contact .dj-retro__contact-book { grid-column: 1 / -1; }
 .dj-retro__contact .dj-retro__contact-book a { border-color: transparent; background: var(--red-deep); color: #fff; font-weight: 800; }
 .dj-retro__contact .dj-retro__contact-book a:hover { border-color: var(--gold); color: #fff; }

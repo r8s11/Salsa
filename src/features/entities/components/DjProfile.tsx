@@ -13,7 +13,7 @@ import { entityLocation } from "../format";
 import { useMetros } from "../../metros/hooks/useMetros";
 import { formatPerformanceWhen, performancePlace, performanceWhen } from "../djPerformances";
 import { useDjPerformances } from "../hooks/useDjPerformances";
-import { fetchDjFollowers, fetchMyDjFollowState, setDjFollow, setDjMute, trackDj } from "../entitiesRepo";
+import { fetchDjFollowers, fetchDjVisitCount, fetchMyDjFollowState, setDjFollow, setDjMute, trackDj } from "../entitiesRepo";
 import {
   entityHref,
   profileMedia,
@@ -286,6 +286,21 @@ function DjFollowersPanel({ slug, name }: { slug: string; name: string }) {
   );
 }
 
+/** The owner opted in with `show_visit_counter`; hidden listings and failed reads show nothing. */
+function DjVisitCounter({ slug }: { slug: string }) {
+  const { data } = useQuery({
+    queryKey: ["dj-visit-count", slug],
+    queryFn: () => fetchDjVisitCount(slug),
+    enabled: Boolean(slug),
+  });
+  if (data === null || data === undefined) return null;
+  return (
+    <p className="dj-retro__visits">
+      <span className="dj-retro__visits-count">{data.toLocaleString("en-US")}</span> {data === 1 ? "visit" : "visits"} · unique visitors per day, approximate
+    </p>
+  );
+}
+
 export function DjProfile({ detail }: { detail: EntityDetail }) {
   const { entity, dj_profile: extras } = detail;
   const name = extras?.display_name || entity.name;
@@ -374,6 +389,7 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
                 {extras?.claimed && (
                   <p className="dj-retro__claimed"><BadgeCheck size={14} aria-hidden="true" /> Verified DJ</p>
                 )}
+                {!preview && extras?.show_visit_counter === true && <DjVisitCounter slug={listing.slug} />}
                 {!preview && <EntityEditButton kind="dj" id={listing.id} />}
                 {specialties.length > 0 && (
                   <ul className="dj-retro__specialties" aria-label="Specialties">

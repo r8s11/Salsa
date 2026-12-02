@@ -55,6 +55,7 @@ vi.mock("../../../contexts/useAuth", () => ({
 }));
 const { memberPublishEvent } = vi.hoisted(() => ({ memberPublishEvent: vi.fn() }));
 vi.mock("../../events/api/eventsRepo", () => ({ memberPublishEvent }));
+vi.mock("../../submit-event/hooks/useExistingNights", () => ({ useExistingNights: () => ({ status: "idle" }) }));
 vi.mock("../../account/hooks/useOwnProfile", () => ({
   useOwnProfile: () => ({ profile: null }),
 }));

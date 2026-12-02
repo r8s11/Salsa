@@ -26,6 +26,7 @@ const mockEntityReview = vi.hoisted(() => ({
 vi.mock("../features/entity-matching/entityReviewClient", () => mockEntityReview);
 const { memberPublishEvent } = vi.hoisted(() => ({ memberPublishEvent: vi.fn() }));
 vi.mock("../features/events/api/eventsRepo", () => ({ memberPublishEvent }));
+vi.mock("../features/submit-event/hooks/useExistingNights", () => ({ useExistingNights: () => ({ status: "idle" }) }));
 vi.mock("../features/metros/hooks/useMetros", () => import("../test/mockMetros"));
 
 vi.mock("../contexts/useAuth", () => ({ useAuth: () => ({ user: mockAuth.user }) }));

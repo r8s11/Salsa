@@ -64,6 +64,7 @@ vi.mock("../features/flyer-extraction/client", () => mockFlyerExtraction);
 vi.mock("../features/entity-matching/entityReviewClient", () => mockEntityReview);
 const { memberPublishEvent } = vi.hoisted(() => ({ memberPublishEvent: vi.fn() }));
 vi.mock("../features/events/api/eventsRepo", () => ({ memberPublishEvent }));
+vi.mock("../features/submit-event/hooks/useExistingNights", () => ({ useExistingNights: () => ({ status: "idle" }) }));
 
 const FLYER_URL =
   "https://project.supabase.co/storage/v1/object/public/event-flyers/test-user-id/submission-abc/havana.png";

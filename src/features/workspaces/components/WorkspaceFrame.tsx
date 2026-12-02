@@ -109,9 +109,10 @@ export default function WorkspaceFrame({ kind, id, section, children }: Workspac
           </p>
           {kind === "dj" && (
             // Posts as the signed-in member through the shared form; the DJ is
-            // never added to the lineup from its name.
+            // never added to the lineup from its name. `dj` only routes a
+            // matched existing night to this listing's request form.
             <p className="ws-masthead__line">
-              <Link to="/submit" className="desk__action">
+              <Link to={`/submit?dj=${encodeURIComponent(id)}`} className="desk__action">
                 Post a night
               </Link>
             </p>

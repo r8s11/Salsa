@@ -11,6 +11,7 @@ import EventForm, { CAPABILITIES } from "../../events/components/EventForm";
 import EventFlyersField from "../../events/components/EventFlyersField";
 import EntityReviewSection from "../../entity-matching/EntityReviewSection";
 import { useSubmissionAccess } from "../../submit-event/hooks/useSubmissionAccess";
+import ExistingNightMatches from "../../submit-event/components/ExistingNightMatches";
 import { useSubmitEventForm } from "../../submit-event/hooks/useSubmitEventForm";
 import type { SubmitFieldName } from "../../submit-event/model/validation";
 import FormErrorSummary from "../../../shared/forms/FormErrorSummary";
@@ -261,6 +262,7 @@ function CalendarSubmissionContent({
                 errors={fieldErrors}
               />
             </fieldset>
+            <ExistingNightMatches draft={form} signedIn={Boolean(user)} />
             {publishesNow && (
               <EventResponsibilityChecklist
                 value={acknowledgement}

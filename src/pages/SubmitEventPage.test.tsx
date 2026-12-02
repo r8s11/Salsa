@@ -11,6 +11,7 @@ const { useAutoPublishEligibility } = vi.hoisted(() => ({ useAutoPublishEligibil
 const { memberPublishEvent } = vi.hoisted(() => ({ memberPublishEvent: vi.fn() }));
 
 vi.mock("../features/events/api/eventsRepo", () => ({ memberPublishEvent }));
+vi.mock("../features/submit-event/hooks/useExistingNights", () => ({ useExistingNights: () => ({ status: "idle" }) }));
 vi.mock("../features/metros/hooks/useMetros", () => import("../test/mockMetros"));
 
 vi.mock("../features/admin/api/submissionsRepo", () => ({

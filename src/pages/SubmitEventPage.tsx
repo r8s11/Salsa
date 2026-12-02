@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { Sparkles, XCircle } from "lucide-react";
 import { useAuth } from "../contexts/useAuth";
 import { ADMIN_EVENT_CREATE_PATH } from "../lib/eventCreateDestination";
@@ -16,6 +16,8 @@ import EventResponsibilityChecklist from "../features/events/components/EventRes
 import { useSubmissionAccess } from "../features/submit-event/hooks/useSubmissionAccess";
 import { useAutoPublishEligibility } from "../features/submit-event/hooks/useAutoPublishEligibility";
 import { useSubmitEventForm } from "../features/submit-event/hooks/useSubmitEventForm";
+import ExistingNightMatches from "../features/submit-event/components/ExistingNightMatches";
+import { workspacePath } from "../features/workspaces/model";
 import type { SubmitFieldName } from "../features/submit-event/model/validation";
 import FormErrorSummary from "../shared/forms/FormErrorSummary";
 import Button from "../components/ui/Button";
@@ -97,6 +99,10 @@ export default function SubmitEventPage() {
   const { willPublish } = useAutoPublishEligibility(Boolean(user));
   const [pristineForm] = useState(form);
   const isDirty = JSON.stringify(form) !== JSON.stringify(pristineForm);
+  // From a DJ workspace's "Post a night": a matched night opens that listing's
+  // request form. The workspace and the server still check who manages it.
+  const [searchParams] = useSearchParams();
+  const fromDj = searchParams.get("dj");
 
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -312,6 +318,15 @@ export default function SubmitEventPage() {
                               onAcceptKept={acceptVenueValue}
                             />
                           )
+                      : undefined
+                  }
+                />
+                <ExistingNightMatches
+                  draft={form}
+                  signedIn={Boolean(user)}
+                  requestHref={
+                    fromDj && user
+                      ? (event) => `${workspacePath("dj", fromDj, "requests")}?event=${encodeURIComponent(event.id)}`
                       : undefined
                   }
                 />

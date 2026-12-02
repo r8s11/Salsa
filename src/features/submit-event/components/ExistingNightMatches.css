@@ -1,0 +1,72 @@
+.existing-nights {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--border-md);
+  border-radius: var(--radius-sm);
+  background: var(--gold-dim);
+}
+
+.existing-nights__heading {
+  margin: 0;
+  color: var(--text-bright);
+  font: 600 1rem var(--font-body);
+}
+
+.existing-nights__note {
+  margin: 0;
+  color: var(--text-muted);
+  font: 400 0.85rem/1.5 var(--font-body);
+}
+
+.existing-nights--error {
+  justify-items: start;
+}
+
+.existing-nights__list {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.existing-nights__item {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-sm) 0;
+  border-top: 1px solid var(--border);
+}
+
+.existing-nights__title {
+  margin: 0;
+  color: var(--text);
+  font: 600 0.95rem var(--font-body);
+}
+
+.existing-nights__meta,
+.existing-nights__why {
+  margin: 0;
+  color: var(--text-muted);
+  font: 400 0.85rem var(--font-body);
+}
+
+.existing-nights__why {
+  color: var(--gold-light);
+}
+
+.existing-nights__open {
+  justify-self: start;
+  text-decoration: none;
+}
+
+.existing-nights__link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold-light);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

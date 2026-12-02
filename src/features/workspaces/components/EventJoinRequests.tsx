@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CREDIT_ROLES,
@@ -31,7 +31,9 @@ export default function EventJoinRequests({ kind, listingId }: { kind: "dj" | "i
   const noteFieldId = useId();
   const queryClient = useQueryClient();
   const listingKind = kind;
-  const [eventRef, setEventRef] = useState("");
+  // "Post a night" sends a matched existing night here as ?event=<id>.
+  const [searchParams] = useSearchParams();
+  const [eventRef, setEventRef] = useState(() => searchParams.get("event") ?? "");
   const [role, setRole] = useState<CreditRole>(kind === "dj" ? "dj" : "instructor");
   const [note, setNote] = useState("");
   const [status, setStatus] = useState<string | null>(null);

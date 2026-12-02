@@ -28,6 +28,7 @@ vi.mock("../features/submit-event/api/submissionNotification", () => ({
   notifySubmissionReceived: vi.fn(),
 }));
 vi.mock("../features/events/api/eventsRepo", () => ({}));
+vi.mock("../features/submit-event/hooks/useExistingNights", () => ({ useExistingNights: () => ({ status: "idle" }) }));
 
 function authValue(overrides: Partial<AuthContextValue> = {}): AuthContextValue {
   return {

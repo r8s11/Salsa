@@ -12,11 +12,12 @@ const request = (value: unknown = body, init: RequestInit = {}) => new Request("
 });
 
 function harness() {
-  const calls = { submit: [] as { input: DjBookingInput; ip: string; email: string }[], sent: [] as { to: string; reply_to: string; subject: string; text: string; key: string }[], delivered: [] as unknown[][] };
+  const calls = { submit: [] as { input: DjBookingInput; ip: string; email: string; user: string | null }[], auth: [] as (string | null)[], sent: [] as { to: string; reply_to: string; subject: string; text: string; key: string }[], delivered: [] as unknown[][] };
   const deps: DjBookingDependencies = {
     secret: "s".repeat(32), origins: ["https://site.test"], siteUrl: "https://site.test", from: "Salsa Segura <hello@site.test>",
     today: () => "2026-12-01",
-    submit: async (input, ip, email) => { calls.submit.push({ input, ip, email }); return { status: "received", deliver: true, inquiry_id: "inq-1", recipient_email: "owner@private.test", dj_name: "DJ Segura", dj_slug: "dj-segura", dj_id: "dj-1" }; },
+    user: async (authorization) => { calls.auth.push(authorization); return authorization === "Bearer member-token" ? "member-1" : null; },
+    submit: async (input, ip, email, user) => { calls.submit.push({ input, ip, email, user }); return { status: "received", deliver: true, inquiry_id: "inq-1", recipient_email: "owner@private.test", dj_name: "DJ Segura", dj_slug: "dj-segura", dj_id: "dj-1" }; },
     send: async (mail, key) => { calls.sent.push({ ...mail, key }); return { data: { id: "re_1" }, error: null }; },
     delivered: async (...args) => { calls.delivered.push(args); },
   };
@@ -95,4 +96,13 @@ Deno.test("a repeat within a day is acknowledged without another email", async (
   deps.submit = async () => ({ status: "received", deliver: false });
   assert.equal((await run()(request())).status, 200);
   assert.equal(calls.sent.length, 0);
+});
+
+Deno.test("a signed-in sender reaches the database so a DJ block applies; anonymous stays anonymous", async () => {
+  const { calls, run } = harness();
+  const handler = run();
+  await handler(request());
+  await handler(request(body, { headers: { "content-type": "application/json", origin: "https://site.test", authorization: "Bearer member-token" } }));
+  assert.deepEqual(calls.auth, [null, "Bearer member-token"]);
+  assert.deepEqual(calls.submit.map((call) => call.user), [null, "member-1"]);
 });

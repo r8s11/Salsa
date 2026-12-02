@@ -19,7 +19,9 @@ export interface DjBookingDependencies {
   origins: readonly string[];
   siteUrl: string;
   from: string;
-  submit: (input: DjBookingInput, ipKey: string, emailKey: string) => Promise<DjBookingSubmitResult>;
+  /** The verified signed-in sender from the request's bearer token, or null when anonymous. */
+  user: (authorization: string | null) => Promise<string | null>;
+  submit: (input: DjBookingInput, ipKey: string, emailKey: string, userId: string | null) => Promise<DjBookingSubmitResult>;
   send: (email: { to: string; from: string; reply_to: string; subject: string; html: string; text: string }, idempotencyKey: string) => Promise<ResendResult>;
   delivered: (inquiryId: string, delivery: "sent" | "failed", providerId: string | null) => Promise<void>;
   today: () => string;
@@ -113,8 +115,8 @@ export function createDjBookingInquiry(deps: DjBookingDependencies) {
       // Only the hashed client address reaches the database; per-DJ and site ceilings do not trust it.
       const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0].trim();
       const ip = forwarded && forwarded.length <= 256 ? forwarded : "unknown";
-      const [ipKey, emailKey] = await Promise.all([digest("ip", ip), digest("email", input.email)]);
-      result = await deps.submit(input, ipKey, emailKey);
+      const [ipKey, emailKey, userId] = await Promise.all([digest("ip", ip), digest("email", input.email), deps.user(request.headers.get("authorization"))]);
+      result = await deps.submit(input, ipKey, emailKey, userId);
     } catch { return respond({ error: "Booking inquiries are unavailable. Please try again." }, 503); }
     if (result.status === "rate_limited") {
       const wait = Math.max(1, Math.min(600, result.retry_after));

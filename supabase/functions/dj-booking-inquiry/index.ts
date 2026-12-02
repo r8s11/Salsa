@@ -23,10 +23,26 @@ export function runtimeDependencies(): DjBookingDependencies {
     origins,
     siteUrl: Deno.env.get("AUTH_EXTERNAL_URL") ?? "",
     from: Deno.env.get("AUTH_EMAIL_FROM") ?? "",
-    submit: (input, ipKey, emailKey) => rpc<DjBookingSubmitResult>("dj_booking_inquiry_submit", {
+    // Anonymous inquiries are allowed, so an unverifiable token is treated as anonymous.
+    user: async (authorization) => {
+      const token = authorization?.match(/^Bearer\s+(\S+)$/i)?.[1];
+      if (!token) return null;
+      try {
+        // Skip the lookup for the project's anon key; only user sessions carry role "authenticated".
+        const claims = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+        if (claims?.role !== "authenticated") return null;
+        const response = await fetch(`${base}/auth/v1/user`, {
+          headers: { apikey: serviceKey, Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(10000),
+        });
+        if (!response.ok) { await response.body?.cancel(); return null; }
+        const user = await response.json();
+        return typeof user?.id === "string" ? user.id : null;
+      } catch { return null; }
+    },
+    submit: (input, ipKey, emailKey, userId) => rpc<DjBookingSubmitResult>("dj_booking_inquiry_submit", {
       p_dj_slug: input.dj_slug, p_name: input.name, p_email: input.email, p_organization: input.organization,
       p_event_date: input.event_date, p_event_location: input.event_location, p_event_type: input.event_type,
-      p_message: input.message, p_ip_key: ipKey, p_email_key: emailKey,
+      p_message: input.message, p_ip_key: ipKey, p_email_key: emailKey, p_user_id: userId,
     }),
     send: async (email, key) => {
       const response = await fetch("https://api.resend.com/emails", {

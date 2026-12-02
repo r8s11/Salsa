@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowUpRight, BadgeCheck, Check, Copy, UserRound } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowUpRight, BadgeCheck, Check, Copy, Share2, UserRound } from "lucide-react";
+import { useAuth } from "../../../contexts/useAuth";
+import { setAuthReturnDestination } from "../../../lib/authReturnDestination";
+import { useMyEntityMemberships } from "../../workspaces/hooks/useMyEntityMemberships";
 import { useDocumentMeta } from "../../../shared/seo/useDocumentMeta";
 import { canonicalUrl } from "../../../utils/seo";
 import { ENTITY_GLYPHS } from "../entityGlyphs";
@@ -9,6 +13,7 @@ import { entityLocation } from "../format";
 import { useMetros } from "../../metros/hooks/useMetros";
 import { formatPerformanceWhen, performancePlace, performanceWhen } from "../djPerformances";
 import { useDjPerformances } from "../hooks/useDjPerformances";
+import { fetchDjFollowers, fetchMyDjFollowState, setDjFollow, setDjMute } from "../entitiesRepo";
 import {
   entityHref,
   profileMedia,
@@ -17,6 +22,7 @@ import {
   type EntityDetail,
   type PublicEntityRef,
   type TopFriend,
+  type DjFollower,
 } from "../model";
 import { socialLinkList, type SocialLinks } from "../socialLinks";
 import { EntityEditButton } from "./EntityEditButton";
@@ -115,6 +121,164 @@ function ProfileUrl({ name, url }: { name: string; url: string }) {
   );
 }
 
+/**
+ * Follow, share and block actions for the contact panel (design section 3).
+ * A blocked member reads `can_follow: false` and gets the same controls as an
+ * owner (share only): nothing reveals the block. Block is the member-side mute
+ * (design section 5). Report stays hidden until the reports session wires it.
+ */
+function DjContactActions({ djId, name, url }: { djId: string; name: string; url: string }) {
+  const { user } = useAuth();
+  const location = useLocation();
+  const queryClient = useQueryClient();
+  const { data: state } = useQuery({
+    queryKey: ["dj-follow-state", djId, user?.id ?? "anonymous"],
+    queryFn: () => fetchMyDjFollowState(djId),
+    enabled: user !== null,
+  });
+  const { data: memberships } = useMyEntityMemberships();
+  // Team members manage the page from the workspace; the member-side block is not for them.
+  const managesPage = memberships?.some((member) => member.kind === "dj" && member.id === djId) ?? false;
+  const [busy, setBusy] = useState<"follow" | "mute" | null>(null);
+  const [error, setError] = useState("");
+  const [shareMessage, setShareMessage] = useState("");
+  const shareTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(shareTimer.current), []);
+
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: ["dj-follow-state", djId] });
+    void queryClient.invalidateQueries({ queryKey: ["dj-followers"] });
+  };
+
+  const toggle = async (kind: "follow" | "mute") => {
+    if (busy) return;
+    setBusy(kind);
+    setError("");
+    try {
+      if (kind === "follow") await setDjFollow(djId, !state?.following);
+      else await setDjMute(djId, !state?.muted);
+      refresh();
+    } catch {
+      setError("Couldn't save that. Try again.");
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const flashShare = (message: string) => {
+    window.clearTimeout(shareTimer.current);
+    setShareMessage(message);
+    shareTimer.current = window.setTimeout(() => setShareMessage(""), 2000);
+  };
+
+  const share = async () => {
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: `${name} · DJ on Salsa Segura`, url });
+        return;
+      } catch (failure) {
+        // A cancelled share sheet is not an error; anything else falls back to copy.
+        if (failure instanceof DOMException && failure.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      flashShare("Link copied");
+    } catch {
+      flashShare("Copy failed");
+    }
+  };
+
+  return (
+    <>
+      {!user && (
+        <li>
+          <Link to="/signin" state={{ from: location.pathname }} onClick={() => setAuthReturnDestination(location.pathname)}>
+            Sign in to follow
+          </Link>
+        </li>
+      )}
+      {user && state?.can_follow && (
+        <li>
+          <button type="button" disabled={busy !== null} aria-pressed={state.following} onClick={() => void toggle("follow")}>
+            {state.following ? <Check size={14} aria-hidden="true" /> : null}
+            {state.following ? "Following" : "Follow"}
+          </button>
+        </li>
+      )}
+      <li>
+        <button type="button" onClick={() => void share()}>
+          <Share2 size={14} aria-hidden="true" /> Share profile
+        </button>
+      </li>
+      {user && state?.can_follow && !managesPage && (
+        <li>
+          <button type="button" disabled={busy !== null} aria-pressed={state.muted} onClick={() => void toggle("mute")}>
+            {state.muted ? "Unblock" : "Block"}
+          </button>
+        </li>
+      )}
+      {(error || shareMessage) && <li className="dj-retro__contact-note" role="status">{error || shareMessage}</li>}
+    </>
+  );
+}
+
+const DJ_FOLLOWER_PAGE_SIZE = 24;
+
+/** Follower count plus the public followers, a page at a time. Private followers count but are never named. */
+function DjFollowersPanel({ slug, name }: { slug: string; name: string }) {
+  const [offset, setOffset] = useState(0);
+  const { data, isPending, isError, isPlaceholderData, refetch } = useQuery({
+    queryKey: ["dj-followers", slug, offset],
+    queryFn: () => fetchDjFollowers(slug, DJ_FOLLOWER_PAGE_SIZE, offset),
+    enabled: Boolean(slug),
+    placeholderData: keepPreviousData,
+  });
+  if (isPending) return null;
+  const total = data?.total ?? 0;
+  const items = data?.items ?? [];
+  return (
+    <section className="dj-retro__panel dj-retro__followers" aria-labelledby="dj-followers" aria-busy={isPlaceholderData}>
+      <h2 id="dj-followers">Followers{!isError && <span className="dj-retro__count"> · {total}</span>}</h2>
+      {isError ? (
+        <div className="dj-retro__empty" role="alert">
+          <p>We couldn&rsquo;t load {name}&rsquo;s followers.</p>
+          <button type="button" className="dj-retro__button" onClick={() => void refetch()}>Try again</button>
+        </div>
+      ) : items.length === 0 ? (
+        <p className="dj-retro__empty">{total > 0 ? "No public followers to show yet." : "No followers yet."}</p>
+      ) : (
+        <>
+          <ul>
+            {items.map((follower: DjFollower) => (
+              <li key={follower.slug}>
+                <Link className="dj-retro__friend" to={`/u/${encodeURIComponent(follower.slug)}`}>
+                  <span className="dj-retro__friend-photo">
+                    {follower.image_url ? <img src={follower.image_url} alt="" loading="lazy" /> : <UserRound size={28} aria-hidden="true" />}
+                  </span>
+                  <span className="dj-retro__friend-name">{follower.name}</span>
+                  <span className="dj-retro__friend-kind">Member</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {total > DJ_FOLLOWER_PAGE_SIZE && (
+            <nav className="dj-retro__pager" aria-label="Follower pages">
+              <button type="button" className="dj-retro__button" disabled={offset === 0 || isPlaceholderData} onClick={() => setOffset(Math.max(0, offset - DJ_FOLLOWER_PAGE_SIZE))}>
+                Newer
+              </button>
+              <span>{offset + 1}–{Math.min(offset + DJ_FOLLOWER_PAGE_SIZE, total)} of {total}</span>
+              <button type="button" className="dj-retro__button" disabled={offset + DJ_FOLLOWER_PAGE_SIZE >= total || isPlaceholderData} onClick={() => setOffset(offset + DJ_FOLLOWER_PAGE_SIZE)}>
+                Older
+              </button>
+            </nav>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
 export function DjProfile({ detail }: { detail: EntityDetail }) {
   const { entity, dj_profile: extras } = detail;
   const name = extras?.display_name || entity.name;
@@ -158,6 +322,7 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
   const profileUrl = canonicalUrl(entityHref(entity));
 
   const bookingOpen = Boolean(extras?.booking_open) && !preview;
+  const community = !preview;
   const showPhoto = entity.image_url && entity.image_url !== failedPhoto;
   const cover = extras?.cover_image_url && extras.cover_image_url !== failedCover ? extras.cover_image_url : null;
 
@@ -226,10 +391,12 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
                   </a>
                 </li>
               ))}
+              {community && <DjContactActions djId={listing.id} name={entity.name} url={profileUrl} />}
             </ul>
           </section>
 
           <ProfileUrl name={entity.name} url={profileUrl} />
+          {community && <DjFollowersPanel slug={listing.slug} name={entity.name} />}
           {(location || specialties.length > 0 || residencies.length > 0) && (
             <section className="dj-retro__panel dj-retro__interests" aria-labelledby="dj-details">
               <h2 id="dj-details">Details</h2>

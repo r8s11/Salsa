@@ -70,6 +70,26 @@ export type TopFriend = {
   image_url: string | null;
 };
 
+/** The signed-in member's relationship to one DJ page (`my_dj_follow_state`). */
+export type DjFollowState = {
+  following: boolean;
+  can_follow: boolean;
+  muted: boolean;
+};
+
+/** One public follower as the page sees it; the slug is the member's username. */
+export type DjFollower = {
+  name: string;
+  slug: string;
+  image_url: string | null;
+};
+
+export type DjFollowersPage = {
+  /** Counts every follower with an active account, including private profiles. */
+  total: number;
+  items: DjFollower[];
+};
+
 export type DjProfileExtras = DjPresentation & {
   tagline: string | null;
   cover_image_url: string | null;

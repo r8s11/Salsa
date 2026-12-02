@@ -1,6 +1,8 @@
 import { supabase } from "../../lib/supabase";
 import {
   entityHref,
+  type DjFollowersPage,
+  type DjFollowState,
   type DjDirectoryPage,
   type DjPerformancePage,
   type EntityDetail,
@@ -118,4 +120,28 @@ export async function fetchVenueResidentDjs(slug: string): Promise<VenueResident
   const { data, error } = await supabase.rpc("public_venue_resident_djs", { p_slug: slug });
   if (error) throw new Error(error.message);
   return (data as VenueResidentDj[] | null) ?? [];
+}
+
+export async function fetchDjFollowers(slug: string, limit: number, offset: number): Promise<DjFollowersPage | null> {
+  const { data, error } = await supabase.rpc("public_dj_followers", { p_slug: slug, p_limit: limit, p_offset: offset });
+  if (error) throw new Error(error.message);
+  return data as DjFollowersPage | null;
+}
+
+/** Signed-in only: the RPC is granted to authenticated, not anon. */
+export async function fetchMyDjFollowState(djId: string): Promise<DjFollowState | null> {
+  const { data, error } = await supabase.rpc("my_dj_follow_state", { p_dj_id: djId });
+  if (error) throw new Error(error.message);
+  return data as DjFollowState | null;
+}
+
+export async function setDjFollow(djId: string, follow: boolean): Promise<void> {
+  const { error } = await supabase.rpc(follow ? "dj_follow" : "dj_unfollow", { p_dj_id: djId });
+  if (error) throw new Error(error.message);
+}
+
+/** The member-side "Block" is a mute: it hides this DJ's notifications and guestbook from them. */
+export async function setDjMute(djId: string, muted: boolean): Promise<void> {
+  const { error } = await supabase.rpc(muted ? "member_mute_dj" : "member_unmute_dj", { p_dj_id: djId });
+  if (error) throw new Error(error.message);
 }

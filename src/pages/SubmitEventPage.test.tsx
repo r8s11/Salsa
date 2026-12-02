@@ -9,8 +9,10 @@ const { useAuth } = vi.hoisted(() => ({ useAuth: vi.fn() }));
 const { useOwnProfile } = vi.hoisted(() => ({ useOwnProfile: vi.fn() }));
 const { useAutoPublishEligibility } = vi.hoisted(() => ({ useAutoPublishEligibility: vi.fn() }));
 const { memberPublishEvent } = vi.hoisted(() => ({ memberPublishEvent: vi.fn() }));
+const entities = vi.hoisted(() => ({ fetchEntityDetail: vi.fn() }));
 
 vi.mock("../features/events/api/eventsRepo", () => ({ memberPublishEvent }));
+vi.mock("../features/entities/entitiesRepo", () => ({ fetchEntityDetail: entities.fetchEntityDetail }));
 vi.mock("../features/submit-event/hooks/useExistingNights", () => ({ useExistingNights: () => ({ status: "idle" }) }));
 vi.mock("../features/metros/hooks/useMetros", () => import("../test/mockMetros"));
 
@@ -32,9 +34,9 @@ vi.mock("../features/submit-event/hooks/useSubmissionAccess", () => ({ useSubmis
 vi.mock("../contexts/useAuth", () => ({ useAuth }));
 vi.mock("../features/account/hooks/useOwnProfile", () => ({ useOwnProfile }));
 
-const renderSubmitEventPage = () =>
+const renderSubmitEventPage = (initialEntry = "/submit") =>
   render(
-    <MemoryRouter initialEntries={["/submit"]}>
+    <MemoryRouter initialEntries={[initialEntry]}>
       <CityProvider>
         <SubmitEventPage />
       </CityProvider>
@@ -57,6 +59,7 @@ const tickResponsibilities = () => {
 describe("SubmitEventPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    entities.fetchEntityDetail.mockResolvedValue(null);
     vi.mocked(useOwnProfile).mockReturnValue({
       profile: null,
       isLoading: false,
@@ -82,6 +85,31 @@ describe("SubmitEventPage", () => {
       signUp: vi.fn(),
       signOut: vi.fn(),
     });
+  });
+  it("prefills a venue workspace context without granting organizer access", async () => {
+    entities.fetchEntityDetail.mockResolvedValue({
+      entity: {
+        kind: "venue",
+        id: "venue-1",
+        name: "Havana Club",
+        slug: "havana-club",
+        description: null,
+        image_url: null,
+        city: "boston",
+        address: "5 Main St",
+        metro_slug: "boston",
+        state_region: "MA",
+      },
+      upcoming: [],
+      past: [],
+      related: [],
+    });
+    renderSubmitEventPage("/submit?venue=havana-club");
+
+    expect(await screen.findByDisplayValue("Havana Club")).toBeInTheDocument();
+    expect(screen.getByLabelText("Address")).toHaveValue("5 Main St");
+    expect(screen.getByLabelText("City *")).toHaveValue("boston");
+    expect(screen.queryByText("Admin event create")).not.toBeInTheDocument();
   });
   it("leads with the flyer upload and shows the form underneath it, with no entry gate", () => {
     renderSubmitEventPage();

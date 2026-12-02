@@ -25,6 +25,8 @@ import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
 import { canonicalUrl } from "../utils/seo";
 import routeMeta from "../shared/seo/routeMeta.json";
 import { ContextHelp } from "../features/help/ContextHelp";
+import { fetchEntityDetail } from "../features/entities/entitiesRepo";
+import type { PublicEntityKind } from "../features/entities/model";
 import "../styles/forms.css";
 import "./SubmitEventPage.css";
 
@@ -94,6 +96,7 @@ export default function SubmitEventPage() {
     publishesNow,
     acknowledgement,
     setAcknowledgement,
+    prefillWorkspaceContext,
   } = useSubmitEventForm(authenticatedSubmitterName);
   const submissionAccess = useSubmissionAccess(Boolean(user));
   const { willPublish } = useAutoPublishEligibility(Boolean(user));
@@ -103,6 +106,33 @@ export default function SubmitEventPage() {
   // request form. The workspace and the server still check who manages it.
   const [searchParams] = useSearchParams();
   const fromDj = searchParams.get("dj");
+  const fromDjId = searchParams.get("djId") ?? fromDj;
+  const workspaceContext = (
+    [
+      ["venue", searchParams.get("venue")],
+      ["school", searchParams.get("school")],
+      ["instructor", searchParams.get("instructor")],
+      ["dj", searchParams.get("dj")],
+    ] as const
+  ).find(([, slug]) => Boolean(slug));
+  const prefetchedContext = useRef("");
+  useEffect(() => {
+    if (!workspaceContext) return;
+    const [kind, slug] = workspaceContext;
+    if (!slug) return;
+    const key = `${kind}:${slug}`;
+    if (prefetchedContext.current === key) return;
+    prefetchedContext.current = key;
+    let cancelled = false;
+    void fetchEntityDetail(kind as PublicEntityKind, slug).then((detail) => {
+      if (!cancelled && detail) prefillWorkspaceContext(kind, detail.entity);
+    }).catch(() => {
+      // Public prefill is optional: no workspace permission is inferred from the URL.
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [workspaceContext, prefillWorkspaceContext]);
 
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -325,8 +355,8 @@ export default function SubmitEventPage() {
                   draft={form}
                   signedIn={Boolean(user)}
                   requestHref={
-                    fromDj && user
-                      ? (event) => `${workspacePath("dj", fromDj, "requests")}?event=${encodeURIComponent(event.id)}`
+                    fromDjId && user
+                      ? (event) => `${workspacePath("dj", fromDjId, "requests")}?event=${encodeURIComponent(event.id)}`
                       : undefined
                   }
                 />

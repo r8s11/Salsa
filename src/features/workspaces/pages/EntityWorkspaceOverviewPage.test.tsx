@@ -77,6 +77,68 @@ describe("EntityWorkspaceOverviewPage", () => {
     expect(screen.queryByText("The week's timetable")).not.toBeInTheDocument();
   });
 
+  it("offers shared posting from managed venue, school and artist workspaces", async () => {
+    serve(schoolWorkspace());
+    const school = renderWorkspacePage(
+      <WorkspaceFrame kind="school" id="school-1" section="Overview">{() => null}</WorkspaceFrame>,
+      "/host/schools/school-1",
+      "/host/schools/:id"
+    );
+    expect(await screen.findByRole("link", { name: "Post an event" })).toHaveAttribute(
+      "href",
+      "/submit?school=salsa-academy"
+    );
+    school.unmount();
+
+    const venue: EntityWorkspace = {
+      kind: "venue",
+      role: "owner",
+      members: [member("owner")],
+      upcoming: [],
+      offerings: null,
+      entity: {
+        id: "venue-1", name: "Havana Club", slug: "havana-club", status: "active",
+        city: "boston", state_region: null, country: null, address_line1: "5 Main St",
+        address_line2: null, postal_code: null, website: null, instagram: null,
+        phone: null, description: null, image_url: null,
+      },
+    };
+    serve(venue);
+    const venueRender = renderWorkspacePage(
+      <WorkspaceFrame kind="venue" id="venue-1" section="Overview">{() => null}</WorkspaceFrame>,
+      "/host/venues/venue-1",
+      "/host/venues/:id"
+    );
+    expect(await screen.findByRole("link", { name: "Post an event" })).toHaveAttribute(
+      "href",
+      "/submit?venue=havana-club"
+    );
+    venueRender.unmount();
+
+    const artist: EntityWorkspace = {
+      kind: "instructor",
+      role: "owner",
+      members: [member("owner")],
+      upcoming: [],
+      offerings: null,
+      entity: {
+        id: "instructor-1", name: "Carla Reyes", slug: "carla-reyes", status: "active",
+        city: "boston", state_region: null, country: null, organization: null,
+        website: null, instagram: null, description: null, image_url: null,
+      },
+    };
+    serve(artist);
+    renderWorkspacePage(
+      <WorkspaceFrame kind="instructor" id="instructor-1" section="Overview">{() => null}</WorkspaceFrame>,
+      "/host/instructors/instructor-1",
+      "/host/instructors/:id"
+    );
+    expect(await screen.findByRole("link", { name: "Post an event" })).toHaveAttribute(
+      "href",
+      "/submit?instructor=carla-reyes"
+    );
+  });
+
   it("withholds the public link while the listing awaits review", async () => {
     const workspace = schoolWorkspace();
     serve({ ...workspace, entity: { ...workspace.entity, status: "needs_review" } });

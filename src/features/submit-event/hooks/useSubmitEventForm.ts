@@ -34,6 +34,7 @@ import type { FlyerItem as FlyerFieldItem } from "../../events/components/EventF
 import { extractEventFromFlyer } from "../../flyer-extraction/client";
 import { applyExtractionToDraft, type PrefillResult } from "../../flyer-extraction/prefill";
 import type { ExtractedEvent, FlyerExtractionStatus } from "../../flyer-extraction/types";
+import type { PublicEntityRef } from "../../entities/model";
 import { reconcileEntities } from "../../entity-matching/entityReviewClient";
 import {
   emptyEntityReview,
@@ -273,6 +274,50 @@ export function useSubmitEventForm(authenticatedSubmitterName: string | null = n
   };
   const setEntityReview = (review: EntityReview) => {
     setForm((previous) => ({ ...previous, entity_review: review }));
+  };
+  const prefillWorkspaceContext = (
+    kind: "venue" | "school" | "instructor" | "dj",
+    entity: PublicEntityRef
+  ) => {
+    setForm((previous) => {
+      const city =
+        entity.metro_slug ||
+        (entity.city?.toLowerCase().replace(/\s+/g, "-") as EventFormDraft["city"]);
+      const match = {
+        id: entity.id,
+        name: entity.name,
+        address: entity.address ?? null,
+        city: entity.city ?? null,
+        state_region: entity.state_region ?? null,
+        website: entity.website ?? null,
+        instagram: entity.instagram ?? null,
+      };
+      const review = previous.entity_review ?? emptyEntityReview();
+      let next = { ...previous };
+
+      if (!next.city && city) next.city = city;
+      if (kind === "venue") {
+        if (!next.location) next.location = entity.name;
+        if (!next.address && entity.address) next.address = entity.address;
+        if (!review.venue) {
+          review.venue = chooseExisting(newReviewItem(entity.name), match);
+          review.venue.state = "MATCHED";
+        }
+      } else if (kind === "school") {
+        if (!review.school) {
+          review.school = chooseExisting(newReviewItem(entity.name), match);
+          review.school.state = "MATCHED";
+        }
+      } else if (kind === "instructor") {
+        if (!review.instructors.some((item) => item.selected_id === entity.id)) {
+          const item = chooseExisting(newReviewItem(entity.name), match);
+          item.state = "MATCHED";
+          review.instructors = [item];
+        }
+      }
+      next.entity_review = hasReviewEntries(review) ? review : undefined;
+      return next;
+    });
   };
 
   // ── Linking a listed venue picked under Venue Name ──
@@ -723,6 +768,7 @@ export function useSubmitEventForm(authenticatedSubmitterName: string | null = n
     reconciliation,
     entityReview: form.entity_review ?? null,
     setEntityReview,
+    prefillWorkspaceContext,
     submittedReview,
     publishOutcome,
     linkVenue,

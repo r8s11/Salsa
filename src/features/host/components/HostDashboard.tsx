@@ -1,16 +1,16 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { Building2, Plus } from "lucide-react";
+import { ArrowRight, Building2, Plus } from "lucide-react";
 import { useAuth } from "../../../contexts/useAuth";
 import { useMySubmissions } from "../../account/hooks/useMySubmissions";
 import { useMyOrganizers } from "../hooks/useMyOrganizers";
 import { useMyOrganizerEvents } from "../hooks/useMyOrganizerEvents";
 import { useMyEntityMemberships } from "../../workspaces/hooks/useMyEntityMemberships";
 import { ContextHelp } from "../../help/ContextHelp";
-import { MANAGED_KIND_LABELS, MEMBER_ROLE_LABELS, workspacePath } from "../../workspaces/model";
+import { MANAGED_KIND_LABELS, MEMBER_ROLE_LABELS, canEditProfile, workspacePath } from "../../workspaces/model";
 import type { OrganizerMemberRole } from "../api/organizerAccessRepo";
 import type { DatabaseEvent } from "../../events/model/types";
-import { deriveHostEventRows, isUpcomingHostEvent } from "../model/hostEvents";
+import { deriveHostEventRows, findNextHostEvent, isUpcomingHostEvent } from "../model/hostEvents";
 import MarginMark from "../../../components/desk/MarginMark";
 import {
   Desk,
@@ -54,6 +54,8 @@ export default function HostDashboard() {
     refetch: refetchMemberships,
   } = useMyEntityMemberships();
   const hasListings = entityMemberships.length > 0;
+  const membershipsSettled = !membershipsLoading && !membershipsError;
+  const organizersSettled = !organizersLoading && !organizersError;
 
   const canCreate = organizers.some(
     (organizer) =>
@@ -93,6 +95,31 @@ export default function HostDashboard() {
       upcomingCount: owned.filter((event) => isUpcomingHostEvent(event, now)).length,
     };
   }, [submissions, approvedEvents, organizerEvents.events]);
+
+  // The desk leads with the next action for the caller's real access. A draft
+  // to resume wins over posting fresh; a listing-only owner is pointed at their
+  // workspace, never the organizer request. A failed load is a retry, not "no
+  // access" — empty data and an error must never read the same.
+  const ownedEvents = useMemo(() => {
+    const byId = new Map(
+      [...submissions, ...approvedEvents, ...organizerEvents.events].map(
+        (event) => [event.id, event] as const
+      )
+    );
+    return [...byId.values()];
+  }, [submissions, approvedEvents, organizerEvents.events]);
+  const resumeDraft = useMemo(
+    () =>
+      ownedEvents
+        .filter((event) => event.status === "draft")
+        .sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1))[0] ?? null,
+    [ownedEvents]
+  );
+  const nextEvent = useMemo(() => findNextHostEvent(ownedEvents, today), [ownedEvents, today]);
+  const firstListing = entityMemberships[0] ?? null;
+  const accessFailed = Boolean(membershipsError || organizersError);
+  const accessLoading = membershipsLoading || organizersLoading;
+  const noAccess = membershipsSettled && organizersSettled && !hasListings && organizers.length === 0;
 
   const counts: DeskCount[] = [
     {
@@ -141,6 +168,50 @@ export default function HostDashboard() {
           </div>
         }
       />
+
+      <section className="host-desk__next" aria-labelledby="host-next">
+        <h2 id="host-next" className="desk__measure-title">Next steps</h2>
+        {accessLoading ? (
+          <DeskSkeleton rows={1} />
+        ) : accessFailed ? (
+          <div className="host-desk__next-card host-desk__next-card--error">
+            <p role="alert">We couldn't load your access.</p>
+            <button type="button" className="desk__action" onClick={refetchAll}>Try again</button>
+          </div>
+        ) : resumeDraft ? (
+          <Link to={`/host/events/${resumeDraft.id}/edit`} className="host-desk__next-card">
+            <span className="host-desk__next-label">Continue editing</span>
+            <span className="host-desk__next-name">{resumeDraft.title}</span>
+            <ArrowRight size={16} aria-hidden />
+          </Link>
+        ) : canCreate ? (
+          <Link to="/host/events/new" className="host-desk__next-card">
+            <span className="host-desk__next-label">Post an event</span>
+            <span className="host-desk__next-name">
+              {nextEvent ? `Next up: ${nextEvent.title}` : "Create a new event for your organizer"}
+            </span>
+            <ArrowRight size={16} aria-hidden />
+          </Link>
+        ) : firstListing ? (
+          <Link to={workspacePath(firstListing.kind, firstListing.id)} className="host-desk__next-card">
+            <span className="host-desk__next-label">Open workspace</span>
+            <span className="host-desk__next-name">{firstListing.name}</span>
+            <ArrowRight size={16} aria-hidden />
+          </Link>
+        ) : noAccess ? (
+          <Link to="/contact" className="host-desk__next-card">
+            <span className="host-desk__next-label">Request access</span>
+            <span className="host-desk__next-name">Get organizer access or claim a listing</span>
+            <ArrowRight size={16} aria-hidden />
+          </Link>
+        ) : (
+          <Link to="/submit" className="host-desk__next-card">
+            <span className="host-desk__next-label">Submit an event</span>
+            <span className="host-desk__next-name">Suggest a night for the calendar</span>
+            <ArrowRight size={16} aria-hidden />
+          </Link>
+        )}
+      </section>
       {!organizersLoading && !membershipsLoading && !organizersError && !membershipsError && (
         <ContextHelp context={{
           surface: "host-desk",
@@ -169,20 +240,32 @@ export default function HostDashboard() {
             <ul className="desk__list">
               {entityMemberships.map((membership) => (
                 <li key={`${membership.kind}:${membership.id}`} className="host-desk__listing">
-                  <Link to={workspacePath(membership.kind, membership.id)}>
-                    <span className="host-desk__listing-kind">
-                      {MANAGED_KIND_LABELS[membership.kind]}
-                    </span>
-                    <span className="host-desk__listing-name">{membership.name}</span>
-                    {membership.status === "needs_review" && (
-                      <span className="host-desk__listing-flag">
-                        <MarginMark state="unset" /> Awaiting review
+                  <div className="host-desk__listing-main">
+                    <Link to={workspacePath(membership.kind, membership.id)}>
+                      <span className="host-desk__listing-kind">
+                        {MANAGED_KIND_LABELS[membership.kind]}
                       </span>
+                      <span className="host-desk__listing-name">{membership.name}</span>
+                      {membership.status === "needs_review" && (
+                        <span className="host-desk__listing-flag">
+                          <MarginMark state="unset" /> Awaiting review
+                        </span>
+                      )}
+                      <span className="host-desk__listing-role">
+                        {MEMBER_ROLE_LABELS[membership.member_role]}
+                      </span>
+                    </Link>
+                  </div>
+                  <div className="host-desk__listing-actions">
+                    <Link to={workspacePath(membership.kind, membership.id)} className="host-desk__row-action">
+                      Open workspace
+                    </Link>
+                    {canEditProfile(membership.member_role) && (
+                      <Link to={workspacePath(membership.kind, membership.id, "profile")} className="host-desk__row-action">
+                        Edit profile
+                      </Link>
                     )}
-                    <span className="host-desk__listing-role">
-                      {MEMBER_ROLE_LABELS[membership.member_role]}
-                    </span>
-                  </Link>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -240,15 +323,26 @@ export default function HostDashboard() {
                   <span className="host-desk__organizer-role">
                     {ROLE_LABELS[organizer.memberRole]}
                   </span>
+                  {organizer.organizerStatus === "active" &&
+                    (organizer.memberRole === "owner" || organizer.memberRole === "manager") && (
+                      <Link to="/host/events/new" className="host-desk__row-action">
+                        Create event
+                      </Link>
+                    )}
                 </li>
               ))}
             </ul>
+          ) : organizersError ? (
+            <DeskError
+              message="We couldn't load your organizers."
+              onRetry={() => void refetchOrganizers()}
+            />
           ) : isAdmin || isModerator ? (
             <p className="host-desk__note">
               No organizer memberships on this account. Platform tools live in{" "}
               <Link to="/admin">Admin</Link>.
             </p>
-          ) : (
+          ) : membershipsError ? null : (
             <p className="host-desk__note">
               No organizer access yet. Organizer access is granted by the Salsa Segura team once an
               organizer request is approved. <Link to="/contact">Contact Salsa Segura</Link> to get

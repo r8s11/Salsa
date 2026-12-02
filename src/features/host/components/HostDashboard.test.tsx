@@ -463,3 +463,149 @@ describe("HostDashboard listings", () => {
     expect(screen.queryByRole("region", { name: "Your listings" })).not.toBeInTheDocument();
   });
 });
+
+describe("HostDashboard task-first next actions", () => {
+  const school = {
+    kind: "school" as const,
+    id: "school-1",
+    name: "Salsa Academy",
+    slug: "salsa-academy",
+    status: "active" as const,
+    city: "Boston",
+    image_url: null,
+    member_role: "owner" as const,
+  };
+  const org = {
+    organizerId: "org-1",
+    organizerName: "Havana Club",
+    organizerSlug: "havana-club",
+    organizerStatus: "active",
+    memberRole: "owner" as const,
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(useAuth).mockReturnValue({ user: { id: "user-1" }, role: null });
+    mockOwnerEvents({ submissions: [], approvedEvents: [] });
+    mockMyOrganizers();
+    mockEntityMemberships([]);
+    vi.mocked(useMyOrganizerEvents).mockReturnValue({
+      events: [],
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+  });
+
+  it("leads an organizer with a draft on resuming that draft", async () => {
+    mockMyOrganizers({ data: [org] });
+    vi.mocked(useMyOrganizerEvents).mockReturnValue({
+      events: [{ ...baseEvent, id: "draft-1", title: "Friday Social", status: "draft" }],
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+    renderDashboard();
+
+    const panel = await screen.findByRole("region", { name: "Next steps" });
+    expect(within(panel).getByRole("link", { name: /Continue editing/ })).toHaveAttribute(
+      "href",
+      "/host/events/draft-1/edit"
+    );
+    expect(within(panel).getByText("Friday Social")).toBeInTheDocument();
+  });
+
+  it("leads an organizer with no drafts on posting a new event", async () => {
+    mockMyOrganizers({ data: [org] });
+    renderDashboard();
+
+    const panel = await screen.findByRole("region", { name: "Next steps" });
+    expect(within(panel).getByRole("link", { name: /Post an event/ })).toHaveAttribute(
+      "href",
+      "/host/events/new"
+    );
+  });
+
+  it("leads a listing-only owner on opening their listing, not the access request", async () => {
+    mockEntityMemberships([school]);
+    renderDashboard();
+
+    const panel = await screen.findByRole("region", { name: "Next steps" });
+    expect(within(panel).getByRole("link", { name: /Open workspace/ })).toHaveAttribute(
+      "href",
+      "/host/schools/school-1"
+    );
+    expect(within(panel).getByText("Salsa Academy")).toBeInTheDocument();
+    expect(screen.queryByText(/No organizer access yet/)).not.toBeInTheDocument();
+    expect(within(panel).queryByRole("link", { name: /Post an event/ })).not.toBeInTheDocument();
+  });
+
+  it("leads someone with no access on requesting it, distinct from a load failure", async () => {
+    renderDashboard();
+
+    const panel = await screen.findByRole("region", { name: "Next steps" });
+    expect(within(panel).getByRole("link", { name: /Request access/ })).toHaveAttribute(
+      "href",
+      "/contact"
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("shows a retry on a membership load failure, never the no-access request", async () => {
+    vi.mocked(useMyEntityMemberships).mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useMyEntityMemberships>);
+    renderDashboard();
+
+    const panel = await screen.findByRole("region", { name: "Next steps" });
+    expect(within(panel).getByRole("button", { name: /Try again/ })).toBeInTheDocument();
+    expect(within(panel).queryByRole("link", { name: /Request access/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/No organizer access yet/)).not.toBeInTheDocument();
+  });
+
+  it("puts a role-gated action beside each listing and keeps its id in the link", async () => {
+    mockEntityMemberships([
+      school,
+      { ...school, kind: "dj", id: "dj-1", name: "DJ Luna", slug: "dj-luna", member_role: "editor" },
+    ]);
+    renderDashboard();
+
+    const listings = await screen.findByRole("region", { name: "Your listings" });
+    const schoolRow = within(listings).getByText("Salsa Academy").closest("li") as HTMLElement;
+    expect(within(schoolRow).getByRole("link", { name: "Open workspace" })).toHaveAttribute(
+      "href",
+      "/host/schools/school-1"
+    );
+    // An editor keeps front-desk upkeep but gets no profile-edit CTA.
+    const djRow = within(listings).getByText("DJ Luna").closest("li") as HTMLElement;
+    expect(within(djRow).getByRole("link", { name: "Open workspace" })).toHaveAttribute(
+      "href",
+      "/host/djs/dj-1"
+    );
+    expect(within(djRow).queryByRole("link", { name: "Edit profile" })).not.toBeInTheDocument();
+  });
+
+  it("offers an organizer owner a create-event action beside their organizer", async () => {
+    mockMyOrganizers({ data: [org] });
+    renderDashboard();
+
+    const organizers = await screen.findByRole("region", { name: "Your organizers" });
+    const row = within(organizers).getByText("Havana Club").closest("li") as HTMLElement;
+    expect(within(row).getByRole("link", { name: "Create event" })).toHaveAttribute(
+      "href",
+      "/host/events/new"
+    );
+  });
+
+  it("shows an editor organizer no privileged create action", async () => {
+    mockMyOrganizers({ data: [{ ...org, memberRole: "editor" }] });
+    renderDashboard();
+
+    const organizers = await screen.findByRole("region", { name: "Your organizers" });
+    const row = within(organizers).getByText("Havana Club").closest("li") as HTMLElement;
+    expect(within(row).queryByRole("link", { name: "Create event" })).not.toBeInTheDocument();
+  });
+});

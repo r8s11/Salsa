@@ -46,6 +46,114 @@
   color: var(--admin-text-subtle);
 }
 
+/* ── Next steps: the task-first lead ─────────────────────
+   One card naming the next action for the caller's real access. */
+.host-desk__next {
+  margin-top: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 2px solid var(--desk-rule-strong);
+}
+
+.host-desk__next .desk__measure-title {
+  margin-bottom: var(--space-sm);
+}
+
+.host-desk__next-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--admin-border-md);
+  border-radius: var(--radius-md);
+  background: var(--admin-surface-secondary);
+  color: var(--admin-text-secondary);
+  text-decoration: none;
+}
+
+.host-desk__next-card:hover {
+  border-color: var(--admin-brand);
+}
+
+.host-desk__next-card:hover .host-desk__next-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.host-desk__next-card svg {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--admin-brand-text);
+}
+
+.host-desk__next-label {
+  font-size: var(--desk-label);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--admin-brand-text);
+  white-space: nowrap;
+}
+
+.host-desk__next-name {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--admin-text-strong);
+  overflow-wrap: anywhere;
+}
+
+.host-desk__next-card--error {
+  justify-content: space-between;
+}
+
+.host-desk__next-card--error p {
+  margin: 0;
+  color: var(--admin-danger);
+}
+
+/* Per-row actions sit beside the listing/organizer they act on. */
+.host-desk__listing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.host-desk__listing-main {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.host-desk__listing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.host-desk__row-action {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border: 1px solid var(--admin-border-md);
+  border-radius: var(--radius-sm);
+  font-size: var(--desk-label);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--admin-brand-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.host-desk__row-action:hover {
+  border-color: var(--admin-brand);
+  background: var(--admin-surface-secondary);
+}
+
+.host-desk__organizer .host-desk__row-action {
+  margin-left: 12px;
+}
+
 /* Listings the person manages: one rule-separated row each, the whole row a link. */
 .host-desk__listings {
   margin-top: var(--space-lg);

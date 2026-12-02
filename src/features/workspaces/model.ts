@@ -199,6 +199,8 @@ export type InstructorProfile = {
   description: string | null;
   image_url: string | null;
   specialties?: string[];
+  artist_id?: string | null;
+  linked_profile?: { kind: "dj" | "artist"; id: string; name: string; slug: string } | null;
 };
 
 export type DjProfile = DjPresentation & {
@@ -223,6 +225,8 @@ export type DjProfile = DjPresentation & {
   social_links?: Record<string, string>;
   music_links?: string[];
   top_friends?: WorkspaceTopFriend[];
+  artist_id?: string | null;
+  linked_profile?: { kind: "instructor" | "artist"; id: string; name: string; slug: string } | null;
 };
 
 /** A saved Top 7 pick as the team sees it; picks that stopped being public carry no detail. */

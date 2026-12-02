@@ -23,6 +23,12 @@ export type PublicEntityRef = {
   description: string | null;
   image_url: string | null;
   specialties?: string[];
+  linked_profile?: {
+    kind: "dj" | "instructor" | "artist";
+    id: string;
+    name: string;
+    slug: string;
+  } | null;
   city: string | null;
   metro_slug?: string | null;
   borough?: string | null;

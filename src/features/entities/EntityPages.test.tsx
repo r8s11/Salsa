@@ -260,6 +260,7 @@ describe("instructor surfaces", () => {
     ...detail.entity, kind: "instructor" as const, id: "instructor-1", name: "Ana Rivera", slug: "ana-rivera",
     description: "On2 teacher", instagram: "@anarivera", website: "https://ana.example",
     specialties: ["instructor", "musician", "dance_performer"],
+    linked_profile: { kind: "dj" as const, id: "dj-1", name: "DJ Ana", slug: "dj-ana" },
   };
 
   it("renders a photo-led profile with links, the next night in the door, and nights", async () => {
@@ -271,6 +272,7 @@ describe("instructor surfaces", () => {
     expect(screen.getByRole("heading", { name: "Artist specialties" })).toBeInTheDocument();
     expect(screen.getByText("Musician")).toBeInTheDocument();
     expect(screen.getByText("Dance performer")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "DJ profile: DJ Ana" })).toHaveAttribute("href", "/dj/dj-ana");
     expect(screen.getByRole("link", { name: "Instagram" })).toHaveAttribute("href", "https://www.instagram.com/anarivera/");
     expect(screen.getByRole("link", { name: "Website" })).toHaveAttribute("href", "https://ana.example");
     expect(screen.getByRole("heading", { name: "Teaching next" })).toBeInTheDocument();
@@ -372,6 +374,7 @@ describe("DJ profile", () => {
     ...detail.entity, kind: "dj" as const, id: "dj-1", name: "DJ Luz", slug: "dj-luz",
     description: "Sets for dancers first.", instagram: "@djluz", website: "https://luz.example",
     music_url: "https://soundcloud.com/dj-luz/friday",
+    linked_profile: { kind: "instructor" as const, id: "instructor-1", name: "Ana Rivera", slug: "ana-rivera" },
   };
   const extras = {
     tagline: "Booking spring dates",
@@ -393,6 +396,7 @@ describe("DJ profile", () => {
     renderRoute(<PublicEntityPage kind="dj" />, "/dj/dj-luz", "/dj/:slug");
 
     expect(await screen.findByRole("heading", { level: 1, name: "DJ Luz" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Artist profile: Ana Rivera" })).toHaveAttribute("href", "/i/ana-rivera");
     expect(document.querySelector("img.dj-retro__cover")).toHaveAttribute("src", "https://img.example/cover.jpg");
     expect(screen.getByText("Booking spring dates")).toBeInTheDocument();
     expect(within(screen.getByRole("list", { name: "Specialties" })).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Salsa dura", "Bachata"]);

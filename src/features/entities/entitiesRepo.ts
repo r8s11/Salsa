@@ -156,6 +156,51 @@ export async function fetchVenueResidentDjs(slug: string): Promise<VenueResident
   return (data as VenueResidentDj[] | null) ?? [];
 }
 
+export type ProfileLinkRequest = {
+  id: string;
+  artist_id: string;
+  artist_name: string;
+  artist_slug: string;
+  dj_id: string;
+  dj_name: string;
+  dj_slug: string;
+  requesting_side: "artist" | "dj";
+  status: "pending";
+  created_at: string;
+};
+
+export async function fetchMyProfileLinkRequests(): Promise<ProfileLinkRequest[]> {
+  const { data, error } = await supabase.rpc("my_artist_dj_link_requests");
+  if (error) throw new Error(error.message);
+  return (data as ProfileLinkRequest[] | null) ?? [];
+}
+
+export async function requestArtistDjLink(artistId: string, djId: string): Promise<"linked" | "requested"> {
+  const { data, error } = await supabase.rpc("artist_dj_link_request", {
+    p_artist_id: artistId,
+    p_dj_id: djId,
+  });
+  if (error) throw new Error(error.message);
+  return data as "linked" | "requested";
+}
+
+export async function decideArtistDjLink(requestId: string, approve: boolean): Promise<"approved" | "declined" | "already_decided"> {
+  const { data, error } = await supabase.rpc("artist_dj_link_decide", {
+    p_request_id: requestId,
+    p_approve: approve,
+  });
+  if (error) throw new Error(error.message);
+  return data as "approved" | "declined" | "already_decided";
+}
+
+export async function unlinkArtistDjProfiles(artistId: string, djId: string): Promise<void> {
+  const { error } = await supabase.rpc("artist_dj_link_unlink", {
+    p_artist_id: artistId,
+    p_dj_id: djId,
+  });
+  if (error) throw new Error(error.message);
+}
+
 export async function fetchDjFollowers(slug: string, limit: number, offset: number): Promise<DjFollowersPage | null> {
   const { data, error } = await supabase.rpc("public_dj_followers", { p_slug: slug, p_limit: limit, p_offset: offset });
   if (error) throw new Error(error.message);

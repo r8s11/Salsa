@@ -102,6 +102,17 @@ export function InstructorProfile({ detail }: { detail: EntityDetail }) {
             />
           )}
           <ProfileLinks name={entity.name} links={links} />
+          {entity.linked_profile && (
+            <Link className="profile__place" to={
+              entity.linked_profile.kind === "dj"
+                ? `/dj/${entity.linked_profile.slug}`
+                : entity.linked_profile.kind === "instructor"
+                  ? `/i/${entity.linked_profile.slug}`
+                  : `/a/${entity.linked_profile.slug}`
+            }>
+              DJ profile: {entity.linked_profile.name}
+            </Link>
+          )}
         </>
       }
       adminSlot={<EntityEditButton kind="instructor" id={entity.id} />}

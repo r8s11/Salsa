@@ -386,6 +386,17 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
               )}
               <div className="dj-retro__facts">
                 <p className="dj-retro__where">DJ{location ? ` · ${location}` : ""}</p>
+                {listing.linked_profile && (
+                  <p className="dj-retro__linked">
+                    <Link to={listing.linked_profile.kind === "dj"
+                      ? `/dj/${listing.linked_profile.slug}`
+                      : listing.linked_profile.kind === "instructor"
+                        ? `/i/${listing.linked_profile.slug}`
+                        : `/a/${listing.linked_profile.slug}`}>
+                      Artist profile: {listing.linked_profile.name}
+                    </Link>
+                  </p>
+                )}
                 {extras?.claimed && (
                   <p className="dj-retro__claimed"><BadgeCheck size={14} aria-hidden="true" /> Verified DJ</p>
                 )}

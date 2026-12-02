@@ -1,11 +1,17 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { featuredMusic } from "../../entities/featuredMusic";
 import { SOCIAL_NETWORKS, socialLink, type SocialNetwork } from "../../entities/socialLinks";
 import DjTopSevenEditor from "../components/DjTopSevenEditor";
 import { DjDraftPreview } from "../components/DjDraftPreview";
 import { DJ_APPEARANCE, type DjFavoriteRecord } from "../../entities/djAppearance";
 import { prepareDjPhoto, uploadDjPhoto } from "../api/djMedia";
+import {
+  decideArtistDjLink,
+  fetchMyProfileLinkRequests,
+  unlinkArtistDjProfiles,
+} from "../../entities/entitiesRepo";
 import { useDjUnsavedWarning } from "../hooks/useDjUnsavedWarning";
 import type { WorkspaceTopFriend } from "../model";
 import "./DjEditor.css";
@@ -133,6 +139,71 @@ function isWebLink(value: string, secureOnly = false): boolean {
   } catch {
     return false;
   }
+}
+
+function ProfileLinkDesk({ kind, entity }: {
+  kind: "instructor" | "dj";
+  entity: InstructorProfile | DjProfile;
+}) {
+  const client = useQueryClient();
+  const requests = useQuery({
+    queryKey: ["profile-link-requests"],
+    queryFn: fetchMyProfileLinkRequests,
+  });
+  const decide = useMutation({
+    mutationFn: ({ id, approve }: { id: string; approve: boolean }) =>
+      decideArtistDjLink(id, approve),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["profile-link-requests"] }),
+  });
+  const unlink = useMutation({
+    mutationFn: () => {
+      const artistId = entity.artist_id;
+      if (!artistId) throw new Error("This profile does not have an Artist identity yet.");
+      const djId = kind === "dj" ? entity.id : entity.linked_profile?.id;
+      if (!djId) throw new Error("No DJ profile is linked.");
+      return unlinkArtistDjProfiles(artistId, djId);
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: ["profile-link-requests"] }),
+  });
+  const linked = entity.linked_profile;
+  const mine = (requests.data ?? []).filter((request) =>
+    kind === "dj"
+      ? request.dj_id === entity.id
+      : request.artist_id === entity.artist_id
+  );
+  if (!linked && mine.length === 0) return null;
+  return (
+    <section className="ws-profile-links" aria-labelledby="profile-link-heading">
+      <h2 id="profile-link-heading">DJ and Artist profiles</h2>
+      {linked && (
+        <p>
+          Linked profile:{" "}
+          <Link to={linked.kind === "dj" ? `/dj/${linked.slug}` : linked.kind === "instructor" ? `/i/${linked.slug}` : `/a/${linked.slug}`}>
+            {linked.name}
+          </Link>
+        </p>
+      )}
+      {linked && (
+        <button type="button" className="desk__action" disabled={unlink.isPending} onClick={() => unlink.mutate()}>
+          Unlink profiles
+        </button>
+      )}
+      {mine.map((request) => (
+        <div key={request.id} className="ws-profile-link-request">
+          <p>{request.requesting_side === "dj" ? `DJ ${request.dj_name}` : `Artist ${request.artist_name}`} requested a link.</p>
+          <button type="button" className="desk__action" disabled={decide.isPending} onClick={() => decide.mutate({ id: request.id, approve: true })}>
+            Approve
+          </button>
+          <button type="button" className="desk__action" disabled={decide.isPending} onClick={() => decide.mutate({ id: request.id, approve: false })}>
+            Decline
+          </button>
+        </div>
+      ))}
+      {requests.isError && <p role="alert">{errorMessage(requests.error)}</p>}
+      {unlink.isError && <p role="alert">{errorMessage(unlink.error)}</p>}
+      {decide.isError && <p role="alert">{errorMessage(decide.error)}</p>}
+    </section>
+  );
 }
 
 type ProfilePageProps = { kind: ManagedKind };
@@ -434,6 +505,9 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
             </Group>;
           })}
         </form>
+        {(workspace.kind === "dj" || workspace.kind === "instructor") && (
+          <ProfileLinkDesk kind={workspace.kind} entity={workspace.entity} />
+        )}
         {workspace.kind === "dj" && <>
           <DjTopSevenEditor dj={workspace.entity} picks={picks ?? workspace.entity.top_friends} onChange={value=>{setPicks(value);setOutcome("idle");}} />
           <DjDraftPreview workspace={workspace} draft={draft} picks={picks ?? workspace.entity.top_friends} records={records} />

@@ -169,6 +169,13 @@ html {
   scroll-behavior: smooth;
 }
 
+/* The sticky public header and the phone dock cover the page edges; keep
+   focused and scrolled-to targets clear of both (WCAG 2.4.11). */
+html:has(.site-header) {
+  scroll-padding-top: calc(var(--site-header-offset) + env(safe-area-inset-top, 0px));
+  scroll-padding-bottom: var(--tab-bar-h);
+}
+
 body {
   font-family: var(--font-body);
   font-size: 1rem;

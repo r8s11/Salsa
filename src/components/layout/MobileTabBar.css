@@ -53,7 +53,14 @@
     cursor: pointer;
   }
 
-  .mobile-tab-bar__tab:hover,
+  /* Hover only where a pointer hovers: on touch a tapped Cart button would
+     keep the white "selected" colour after its drawer closes. */
+  @media (hover: hover) {
+    .mobile-tab-bar__tab:hover {
+      color: #fff;
+    }
+  }
+
   .mobile-tab-bar__tab.active {
     color: #fff;
   }
@@ -101,6 +108,15 @@
   .mobile-tab-bar__tab:focus-visible {
     outline: 2px solid var(--red-bright);
     outline-offset: -2px;
+  }
+
+  /* Forced colors drop the rose icon fill, the only non-label cue. */
+  @media (forced-colors: active) {
+    .mobile-tab-bar__tab.active .mobile-tab-bar__icon {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
   }
 
   /* The city code is context, not another tab; it sits above the glass. */

@@ -51,8 +51,18 @@
 
 @media (prefers-reduced-motion: reduce) {
   .site-header,
-  .site-header nav {
+  .site-header nav,
+  .nav-links > li > a::after,
+  .hamburger span {
     transition: none;
+  }
+}
+
+/* Forced colors repaint backgrounds, which would erase the current-page rule. */
+@media (forced-colors: active) {
+  .nav-links > li > a::after {
+    background: Highlight;
+    forced-color-adjust: none;
   }
 }
 
@@ -124,9 +134,14 @@ a.logo:hover .ss-logo__wordmark-accent {
   transition: transform 0.25s ease;
 }
 
+/* Hover changes colour only: a weight change would widen the link and
+   nudge every destination after it. */
 .nav-links > li > a:hover,
 .nav-links > li > a.active {
   color: var(--text);
+}
+
+.nav-links > li > a.active {
   font-weight: 700;
 }
 
@@ -434,6 +449,7 @@ a.logo:hover .ss-logo__wordmark-accent {
     margin: 0;
     padding: var(--space-lg) 20px calc(var(--space-xl) + env(safe-area-inset-bottom));
     overflow-y: auto;
+    overscroll-behavior: contain;
     background:
       radial-gradient(70% 50% at 0% 100%, rgba(233, 195, 73, 0.12), transparent 58%), var(--bg);
   }
@@ -480,10 +496,15 @@ a.logo:hover .ss-logo__wordmark-accent {
 
   .nav-links__marker {
     display: block;
+    flex: none;
+    align-self: center;
     margin-left: auto;
-    font-size: 0.875rem;
-    line-height: 1;
     color: var(--gold);
+  }
+
+  /* The collections toggle owns the Shop row's trailing slot. */
+  .nav-links__shop .nav-links__marker {
+    display: none;
   }
 
   .nav-links > li > a.active .nav-links__label {
@@ -497,7 +518,6 @@ a.logo:hover .ss-logo__wordmark-accent {
     gap: var(--space-lg);
     margin-top: var(--space-lg);
   }
-  .mobile-nav__context,
   .mobile-nav__label {
     font-family: var(--font-display);
     font-weight: 700;
@@ -505,9 +525,6 @@ a.logo:hover .ss-logo__wordmark-accent {
     letter-spacing: 0.2em;
     color: var(--text-dim);
     text-transform: uppercase;
-  }
-  .mobile-nav__context {
-    display: none;
   }
   .mobile-nav__city {
     display: grid;
@@ -935,7 +952,7 @@ a.logo:hover .ss-logo__wordmark-accent {
   padding: 8px;
   background: var(--surface);
   border: 1px solid var(--border-md);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.6);
   visibility: hidden;
   opacity: 0;

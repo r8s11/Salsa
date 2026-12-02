@@ -17,14 +17,14 @@
   text-align: center;
 }
 
-.app-error-card__label {
-  margin: 0 0 12px;
-  color: var(--red-bright);
-  font-family: var(--font-display, sans-serif);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.app-error-card__brand {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 16px;
+  /* The logo's script face and size come from its container, as in the header. */
+  font-family: var(--font-logo, cursive);
+  font-size: 2rem;
+  letter-spacing: 0.02em;
 }
 
 .app-error-card h1 {
@@ -33,12 +33,13 @@
   font-family: var(--font-display, sans-serif);
   font-size: clamp(1.5rem, 8vw, 2rem);
   line-height: 1.15;
+  text-wrap: balance;
 }
 
-.app-error-card p:not(.app-error-card__label) {
+.app-error-card p {
   max-width: 38ch;
   margin: 0 auto 24px;
-  color: var(--muted);
+  color: var(--text-muted);
   line-height: 1.6;
 }
 

@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import SalsaSeguraLogo from "../ui/SalsaSeguraLogo";
 import "./AppErrorBoundary.css";
 
 interface AppErrorBoundaryProps {
@@ -55,7 +56,9 @@ export default class AppErrorBoundary extends Component<
     return (
       <main className="app-error-page">
         <section className="app-error-card" role="alert">
-          <p className="app-error-card__label">Salsa Segura</p>
+          <div className="app-error-card__brand">
+            <SalsaSeguraLogo variant="full" size="lg" tone="brand" />
+          </div>
           <h1>{chunkFailed ? "Update ready" : "Page unavailable"}</h1>
           <p>
             {chunkFailed

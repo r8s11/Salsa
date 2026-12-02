@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   ChevronDown,
   ChevronRight,
+  Diamond,
   LayoutDashboard,
   LogOut,
   Settings2,
@@ -261,9 +262,7 @@ function Header() {
                       {ordinal}
                     </span>
                     <span className="nav-links__label">{label}</span>
-                    <span className="nav-links__marker" aria-hidden="true">
-                      ◆
-                    </span>
+                    <Diamond size={12} fill="currentColor" className="nav-links__marker" aria-hidden="true" />
                   </NavLink>
                 </li>
               );
@@ -290,9 +289,7 @@ function Header() {
                   </span>
                   <span className="nav-links__label">{label}</span>
                   <ChevronDown size={14} className="nav-links__chevron" aria-hidden="true" />
-                  <span className="nav-links__marker" aria-hidden="true">
-                    ◆
-                  </span>
+                  <Diamond size={12} fill="currentColor" className="nav-links__marker" aria-hidden="true" />
                 </NavLink>
                 {mobileOpen && (
                   <button
@@ -344,7 +341,6 @@ function Header() {
             );
           })}
           <li className="mobile-nav-actions">
-            <span className="mobile-nav__context">Explore Salsa Segura</span>
             <section className="mobile-nav__city" aria-labelledby="mobile-nav-city-label">
               <span id="mobile-nav-city-label" className="mobile-nav__label">
                 Your city
@@ -460,7 +456,7 @@ function Header() {
               <ButtonLink to="/submit" size="compact" onClick={closeNavigation}>
                 Submit Event
               </ButtonLink>
-              <ButtonLink to="/signin" size="compact" onClick={closeNavigation}>
+              <ButtonLink to="/signin" size="compact" variant="secondary" onClick={closeNavigation}>
                 Sign In
               </ButtonLink>
             </>

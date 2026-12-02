@@ -498,7 +498,6 @@ describe("Header", () => {
     const city = within(drawer).getByRole("region", { name: "Your city" });
     const account = within(drawer).getByRole("region", { name: "Account" });
 
-    expect(within(drawer).getByText("Explore Salsa Segura")).toBeInTheDocument();
     expect(within(account).getByRole("link", { name: "Submit Event" })).toHaveClass("ui-button");
     expect(within(account).getByRole("link", { name: "Sign In" })).toHaveAttribute(
       "href",
@@ -560,8 +559,15 @@ describe("Header", () => {
     const drawer = document.getElementById("site-navigation") as HTMLElement;
     const account = within(drawer).getByRole("region", { name: "Account" });
 
-    expect(within(account).getByRole("link", { name: "Submit Event" })).toHaveClass("ui-button");
-    expect(within(account).getByRole("link", { name: "Sign In" })).toHaveClass("ui-button");
+    expect(within(account).getByRole("link", { name: "Submit Event" })).toHaveClass("ui-button--primary");
+    expect(within(account).getByRole("link", { name: "Sign In" })).toHaveClass("ui-button--secondary");
+    const desktopActions = document.querySelector(".desktop-nav-actions") as HTMLElement;
+    expect(within(desktopActions).getByRole("link", { name: "Submit Event" })).toHaveClass(
+      "ui-button--primary"
+    );
+    expect(within(desktopActions).getByRole("link", { name: "Sign In" })).toHaveClass(
+      "ui-button--secondary"
+    );
   });
 
   it("shows the profile photo inside the account menu trigger when avatar_url is set", () => {

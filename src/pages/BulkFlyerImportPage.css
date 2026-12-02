@@ -129,6 +129,11 @@
   font-weight: 600;
 }
 
+.bulk-flyers__file-errors {
+  padding-inline-start: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .bulk-flyers__drop:not([data-disabled]):hover {
     border-color: var(--admin-text-muted);

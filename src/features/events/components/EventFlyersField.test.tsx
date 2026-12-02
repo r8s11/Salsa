@@ -39,6 +39,19 @@ describe("EventFlyersField", () => {
     expect(screen.getByText("3 of 5 flyers")).toBeInTheDocument();
   });
 
+  it("opens the native picker from the keyboard and describes its limits", async () => {
+    const user = userEvent.setup();
+    setup([]);
+    const input = screen.getByLabelText("Event flyers");
+    const open = vi.spyOn(input, "click");
+    await user.tab();
+    const button = screen.getByRole("button", { name: "Add flyer" });
+    expect(button).toHaveFocus();
+    expect(button).toHaveAccessibleDescription(/JPEG, PNG, or WebP.*5 MB each.*5 flyers per event/);
+    await user.keyboard("{Enter}");
+    expect(open).toHaveBeenCalledOnce();
+  });
+
   it("disables Move earlier on the first and Move later on the last", () => {
     setup(makeItems(3));
 
@@ -89,13 +102,13 @@ describe("EventFlyersField", () => {
     await user.upload(screen.getByLabelText("Event flyers"), [
       new File(["g"], "anim.gif", { type: "image/gif" }),
       big,
-      png("ok.png"),
+      new File(["photo"], "phone.jpg", { type: "image/jpeg" }),
     ]);
 
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(/anim\.gif: Choose a JPEG, PNG, or WebP image\./);
     expect(alert).toHaveTextContent(/big\.png: Image must be 5 MB or smaller\./);
-    expect(onAddFiles).toHaveBeenCalledWith([expect.objectContaining({ name: "ok.png" })]);
+    expect(onAddFiles).toHaveBeenCalledExactlyOnceWith([expect.objectContaining({ name: "phone.jpg" })]);
   });
 
   it("accepts only what fits under the cap and flags the excess", async () => {

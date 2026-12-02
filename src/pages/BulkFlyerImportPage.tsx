@@ -16,6 +16,8 @@ import { useMyOrganizers } from "../features/host/hooks/useMyOrganizers";
 import { createOrganizerEvent } from "../features/host/api/organizerAccessRepo";
 import { createEventAsAdmin } from "../features/events/api/eventsRepo";
 import {
+  EVENT_FLYER_ACCEPT,
+  EVENT_FLYER_LIMITS,
   removeEventFlyer,
   uploadEventFlyer,
   validateEventFlyer,
@@ -275,26 +277,26 @@ export default function BulkFlyerImportPage({ mode }: Props) {
     setError(null);
     setSummary(null);
     setProcessing(true);
-    const next: FlyerRow[] = Array.from(files).map((file) => ({
-      id: crypto.randomUUID(),
-      file,
-      url: null,
-      draft: buildEmptyAdminForm(city ?? ""),
-      state: "processing",
-      analyzed: false,
-      reviewed: false,
-      reviewWarnings: [],
-      error: null,
-      saveIntent: null,
-      savedAs: null,
-    }));
+    const next: FlyerRow[] = Array.from(files, (file) => {
+      const error = validateEventFlyer(file);
+      return {
+        id: crypto.randomUUID(),
+        file,
+        url: null,
+        draft: buildEmptyAdminForm(city ?? ""),
+        state: error ? "validation-error" : "processing",
+        analyzed: false,
+        reviewed: false,
+        reviewWarnings: [],
+        error,
+        saveIntent: null,
+        savedAs: null,
+      };
+    });
     setRows((current) => [...current, ...next]);
     for (const row of next) {
       if (!mounted.current) break;
-      const validationError = validateEventFlyer(row.file);
-      if (validationError)
-        updateRow(row.id, { state: "validation-error", error: validationError });
-      else await analyze(row);
+      if (row.state === "processing") await analyze(row);
     }
     setProcessing(false);
   };
@@ -507,9 +509,10 @@ export default function BulkFlyerImportPage({ mode }: Props) {
             id="bulk-flyer-files"
             type="file"
             multiple
-            accept="image/jpeg,image/png,image/webp"
+            accept={EVENT_FLYER_ACCEPT}
             aria-label="Flyer images"
-            aria-describedby="bulk-flyer-hint"
+            aria-describedby={rows.some((row) => row.state === "validation-error")
+              ? "bulk-flyer-hint bulk-flyer-errors" : "bulk-flyer-hint"}
             disabled={uploadDisabled}
             onChange={(event) => {
               void selectFiles(event.target.files);
@@ -525,10 +528,17 @@ export default function BulkFlyerImportPage({ mode }: Props) {
                 : "Choose flyer images"}
           </span>
           <span id="bulk-flyer-hint" className="bulk-flyers__drop-hint">
-            JPEG, PNG, or WebP, up to 5 MB each.
+            {EVENT_FLYER_LIMITS}. Choose multiple files: one event per flyer.
             <span className="bulk-flyers__drop-pointer"> You can also drop files here.</span>
           </span>
         </div>
+        {rows.some((row) => row.state === "validation-error") && (
+          <ul id="bulk-flyer-errors" className="bulk-flyers__intake-alert bulk-flyers__file-errors" role="alert">
+            {rows.map((row) => row.state === "validation-error" && (
+              <li key={row.id}>{row.file.name}: {row.error}</li>
+            ))}
+          </ul>
+        )}
         {taxonomyFailed && (
           <p role="alert" className="bulk-flyers__intake-alert">
             Unable to load event taxonomy. Retry after it is available.

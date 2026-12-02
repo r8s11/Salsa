@@ -61,7 +61,7 @@ import {
 } from "../../../entity-matching/entityReviewState";
 import type { ExtractedEvent, FlyerExtractionStatus } from "../../../flyer-extraction/types";
 import { useMetros } from "../../../metros/hooks/useMetros";
-import { eventFlyerList } from "../../../events/model/eventFlyers";
+import { eventFlyerList, MAX_FLYERS_PER_EVENT } from "../../../events/model/eventFlyers";
 import { removeEventFlyer, uploadEventFlyer } from "../../../events/api/eventFlyers";
 
 import "./AdminEventEditor.css";
@@ -146,7 +146,7 @@ export default function AdminEventEditor({
   // the `onSubmit(form, flyer, ...)` contract still carries this (always null) file.
   const selectedFlyer: File | null = null;
   const [pendingFlyers, setPendingFlyers] = useState<
-    { id: string; file: File; status: "uploading" | "upload-error"; errorMessage?: string }[]
+    { id: string; file: File; previewUrl: string; status: "uploading" | "upload-error"; errorMessage?: string }[]
   >([]);
   const flyerUploading = pendingFlyers.some((flyer) => flyer.status === "uploading");
   const flyerUrls = form.image_urls?.length ? form.image_urls : eventFlyerList(form);
@@ -154,7 +154,8 @@ export default function AdminEventEditor({
     ...flyerUrls.map((url) => ({ id: url, url, status: "uploaded" as const })),
     ...pendingFlyers.map((flyer) => ({
       id: flyer.id,
-      url: "",
+      fileName: flyer.file.name,
+      url: flyer.previewUrl,
       status: flyer.status,
       errorMessage: flyer.errorMessage,
     })),
@@ -287,7 +288,7 @@ export default function AdminEventEditor({
   );
 
   const updateFlyerUrls = (urls: string[]) => {
-    const next = [...new Set(urls.map((url) => url.trim()).filter(Boolean))].slice(0, 5);
+    const next = [...new Set(urls.map((url) => url.trim()).filter(Boolean))].slice(0, MAX_FLYERS_PER_EVENT);
     const previousPrimary = formRef.current.image_urls?.[0] ?? formRef.current.image_url;
     const nextPrimary = next[0] ?? "";
     if (previousPrimary !== nextPrimary) resetExtraction();
@@ -295,12 +296,24 @@ export default function AdminEventEditor({
     edited.current.add("image_urls");
     setForm((current) => ({ ...current, image_url: nextPrimary, image_urls: next }));
   };
+  const dropPendingFlyer = (id: string) =>
+    setPendingFlyers((current) =>
+      current.filter((flyer) => {
+        if (flyer.id === id) URL.revokeObjectURL(flyer.previewUrl);
+        return flyer.id !== id;
+      })
+    );
   const handleAddFlyers = async (files: File[]) => {
     setFlyerScope("event");
     const ids = files.map(() => `pending-${crypto.randomUUID()}`);
     setPendingFlyers((current) => [
       ...current,
-      ...files.map((file, index) => ({ id: ids[index], file, status: "uploading" as const })),
+      ...files.map((file, index) => ({
+        id: ids[index],
+        file,
+        previewUrl: URL.createObjectURL(file),
+        status: "uploading" as const,
+      })),
     ]);
     if (!flyerOwnerId) {
       setPendingFlyers((current) =>
@@ -324,12 +337,12 @@ export default function AdminEventEditor({
           eventId: saved?.id ?? "admin-draft-" + crypto.randomUUID(),
         });
         newFlyerUrls.current.add(uploaded.url);
-        setPendingFlyers((current) => current.filter((flyer) => flyer.id !== id));
+        dropPendingFlyer(id);
         edited.current.add("image_url");
         edited.current.add("image_urls");
         if (!formRef.current.image_url) resetExtraction();
         setForm((current) => {
-          const next = [...new Set([...eventFlyerList(current), uploaded.url])].slice(0, 5);
+          const next = [...new Set([...eventFlyerList(current), uploaded.url])].slice(0, MAX_FLYERS_PER_EVENT);
           return { ...current, image_url: next[0] ?? "", image_urls: next };
         });
       } catch (uploadError) {
@@ -351,7 +364,7 @@ export default function AdminEventEditor({
   const removeFlyer = (id: string) => {
     const pending = pendingFlyers.find((flyer) => flyer.id === id);
     if (pending) {
-      setPendingFlyers((current) => current.filter((flyer) => flyer.id !== id));
+      dropPendingFlyer(id);
       return;
     }
     if (!flyerUrls.includes(id)) return;
@@ -372,7 +385,7 @@ export default function AdminEventEditor({
   const retryFlyer = (id: string) => {
     const pending = pendingFlyers.find((flyer) => flyer.id === id);
     if (!pending) return;
-    setPendingFlyers((current) => current.filter((flyer) => flyer.id !== id));
+    dropPendingFlyer(id);
     void handleAddFlyers([pending.file]);
   };
   const handleExtractFlyer = async () => {

@@ -3,11 +3,15 @@ import { supabase, supabaseURL } from "../../../lib/supabase";
 export const EVENT_FLYERS_BUCKET = "event-flyers";
 export const MAX_EVENT_FLYER_BYTES = 5 * 1024 * 1024;
 
-const ALLOWED_MIME_TYPES: Record<string, true> = {
-  "image/jpeg": true,
-  "image/png": true,
-  "image/webp": true,
+const FLYER_FORMATS: Record<string, string> = {
+  "image/jpeg": "JPEG",
+  "image/png": "PNG",
+  "image/webp": "WebP",
 };
+const formatNames = Object.values(FLYER_FORMATS).join(", ").replace(/, ([^,]+)$/, ", or $1");
+const maxSize = `${MAX_EVENT_FLYER_BYTES / (1024 * 1024)} MB`;
+export const EVENT_FLYER_ACCEPT = Object.keys(FLYER_FORMATS).join(",");
+export const EVENT_FLYER_LIMITS = `${formatNames}, up to ${maxSize} each`;
 const PUBLIC_OBJECT_PATH = `/storage/v1/object/public/${EVENT_FLYERS_BUCKET}/`;
 
 type UploadEventFlyerInput = {
@@ -17,12 +21,12 @@ type UploadEventFlyerInput = {
 };
 
 export function validateEventFlyer(file: File): string | null {
-  if (!ALLOWED_MIME_TYPES[file.type]) {
-    return "Choose a JPEG, PNG, or WebP image.";
+  if (!Object.prototype.hasOwnProperty.call(FLYER_FORMATS, file.type)) {
+    return `Choose a ${formatNames} image.`;
   }
 
   if (file.size > MAX_EVENT_FLYER_BYTES) {
-    return "Image must be 5 MB or smaller.";
+    return `Image must be ${maxSize} or smaller.`;
   }
 
   return null;

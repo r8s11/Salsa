@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import BulkFlyerImportPage from "./BulkFlyerImportPage";
 import { EVENT_RESPONSIBILITIES } from "../features/events/model/eventResponsibility";
+import type * as EventFlyersApi from "../features/events/api/eventFlyers";
 async function acknowledgeResponsibilities(user: UserEvent) {
   for (const [,label] of EVENT_RESPONSIBILITIES) await user.click(screen.getByLabelText(label));
 }
@@ -28,12 +29,8 @@ vi.mock("../features/admin/hooks/useAdminTaxonomy", () => ({
 vi.mock("../features/host/hooks/useMyOrganizers", () => ({
   useMyOrganizers: mocks.useMyOrganizers,
 }));
-vi.mock("../features/events/api/eventFlyers", () => ({
-  validateEventFlyer: (file: File) => {
-    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) return "Unsupported image";
-    if (file.size > 5 * 1024 * 1024) return "Image must be 5 MB or smaller.";
-    return null;
-  },
+vi.mock("../features/events/api/eventFlyers", async (importOriginal) => ({
+  ...(await importOriginal<typeof EventFlyersApi>()),
   uploadEventFlyer: mocks.uploadEventFlyer,
   removeEventFlyer: mocks.removeEventFlyer,
 }));
@@ -416,6 +413,31 @@ describe("BulkFlyerImportPage", () => {
       "Image must be 5 MB or smaller."
     );
     expect(mocks.uploadEventFlyer).not.toHaveBeenCalled();
+  });
+
+  it("keeps invalid picks readable while a valid phone JPEG is uploading", async () => {
+    const pending = Promise.withResolvers<{ url: string; path: string }>();
+    mocks.uploadEventFlyer.mockReturnValueOnce(pending.promise);
+    const user = userEvent.setup({ applyAccept: false });
+    renderPage("admin");
+    const input = screen.getByLabelText("Flyer images");
+    expect(input).toHaveAccessibleDescription(/one event per flyer/i);
+    const big = new File(["x"], "large.png", { type: "image/png" });
+    Object.defineProperty(big, "size", { value: 5 * 1024 * 1024 + 1 });
+    await user.upload(input, [
+      new File(["photo"], "phone.jpg", { type: "image/jpeg" }),
+      big,
+      new File(["heic"], "phone.heic", { type: "image/heic" }),
+    ]);
+    expect(await frame("large.png")).toHaveAccessibleName("large.png: Invalid file");
+    expect(await frame("phone.heic")).toHaveAccessibleName("phone.heic: Invalid file");
+    expect(screen.getByText("large.png: Image must be 5 MB or smaller.")).toBeVisible();
+    expect(screen.getByText("phone.heic: Choose a JPEG, PNG, or WebP image.")).toBeVisible();
+    expect(mocks.uploadEventFlyer).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      file: expect.objectContaining({ name: "phone.jpg" }),
+    }));
+    pending.resolve({ url: "https://example.com/phone.jpg", path: "phone.jpg" });
+    expect(await screen.findByRole("button", { name: "phone.jpg: Needs review" })).toBeInTheDocument();
   });
 
   it("removes a flyer if its upload finishes after leaving the import page", async () => {

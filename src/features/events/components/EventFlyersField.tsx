@@ -8,7 +8,7 @@ import {
   RefreshCw,
   Trash2,
 } from "lucide-react";
-import { validateEventFlyer } from "../api/eventFlyers";
+import { EVENT_FLYER_ACCEPT, EVENT_FLYER_LIMITS, validateEventFlyer } from "../api/eventFlyers";
 import { MAX_FLYERS_PER_EVENT } from "../model/eventFlyers";
 import "./EventFlyerField.css";
 import "./EventFlyersField.css";
@@ -17,6 +17,7 @@ export type FlyerItem = {
   id: string;
   /** Preview/persisted URL. May be empty while nothing is previewable yet. */
   url: string;
+  fileName?: string;
   status?: "uploading" | "uploaded" | "upload-error" | "removing";
   errorMessage?: string | null;
   /** Optional size caption rendered under the tile, e.g. "1.8 MB". */
@@ -47,6 +48,7 @@ export default function EventFlyersField({
   label = "Event flyers",
 }: EventFlyersFieldProps) {
   const inputId = useId();
+  const hintId = `${inputId}-hint`;
   const alertId = `${inputId}-error`;
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
@@ -65,14 +67,12 @@ export default function EventFlyersField({
     for (const file of files) {
       const error = validateEventFlyer(file);
       if (error) errors.push(`${file.name}: ${error}`);
-      else valid.push(file);
+      else if (valid.length < remaining) valid.push(file);
+      else errors.push(`${file.name}: ${OVER_CAP_MESSAGE}`);
     }
 
-    const accepted = valid.slice(0, remaining);
-    if (accepted.length < valid.length) errors.push(OVER_CAP_MESSAGE);
-
     setMessages(errors);
-    if (accepted.length > 0) onAddFiles(accepted);
+    if (valid.length > 0) onAddFiles(valid);
   };
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -100,8 +100,8 @@ export default function EventFlyersField({
       <label htmlFor={inputId} className="event-flyer-field__label">
         {label}
       </label>
-      <p className="event-flyer-field__helper">
-        JPG, PNG, or WebP · up to 5 MB each · the first flyer is the primary
+      <p id={hintId} className="event-flyer-field__helper">
+        {EVENT_FLYER_LIMITS} · up to {MAX_FLYERS_PER_EVENT} flyers per event · the first flyer is primary
       </p>
       <p className="event-flyers-field__count" aria-live="polite">
         {items.length} of {MAX_FLYERS_PER_EVENT} flyers
@@ -145,6 +145,7 @@ export default function EventFlyersField({
                     </span>
                   )}
                 </div>
+                {item.fileName && <p className="event-flyers-field__caption">{item.fileName}</p>}
                 {(isError || item.sizeCaption) && (
                   <p className="event-flyers-field__caption">
                     {isError && "Upload failed"}
@@ -234,6 +235,7 @@ export default function EventFlyersField({
           <button
             type="button"
             className="event-flyer-field__choose event-flyers-field__add"
+            aria-describedby={hasAlert ? `${hintId} ${alertId}` : hintId}
             onClick={openPicker}
             disabled={disabled}
           >
@@ -248,14 +250,14 @@ export default function EventFlyersField({
         id={inputId}
         type="file"
         multiple
-        accept="image/jpeg,image/png,image/webp"
+        accept={EVENT_FLYER_ACCEPT}
         onChange={handleChange}
         disabled={disabled || isFull}
         className="event-flyer-field__input"
         tabIndex={-1}
         aria-hidden
         aria-invalid={hasAlert ? "true" : undefined}
-        aria-describedby={hasAlert ? alertId : undefined}
+        aria-describedby={hasAlert ? `${hintId} ${alertId}` : hintId}
       />
 
       {hasAlert && (

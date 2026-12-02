@@ -220,14 +220,23 @@ beforeEach(() => {
 });
 
 describe("Admin direct-create flyer analysis", () => {
-  it("uploads the flyer under the admin's own id so analysis can read it", async () => {
-    const user = userEvent.setup();
+  it("uploads only the allowed phone photo from a mixed selection under the admin's id", async () => {
+    const user = userEvent.setup({ applyAccept: false });
     renderCreateEditor();
 
-    await uploadFlyer(user);
-
-    expect(uploadEventFlyer).toHaveBeenCalledWith(
+    await user.click(screen.getByRole("button", { name: "Upload Flyer" }));
+    const large = new File(["x"], "large.png", { type: "image/png" });
+    Object.defineProperty(large, "size", { value: 5 * 1024 * 1024 + 1 });
+    const photo = new File(["photo"], "phone.jpg", { type: "image/jpeg" });
+    await user.upload(screen.getByLabelText("Event flyers"), [
+      photo, large, new File(["x"], "phone.heic", { type: "image/heic" }),
+    ]);
+    expect(await screen.findByText(/large\.png: Image must be 5 MB or smaller/)).toBeVisible();
+    expect(screen.getByText(/phone\.heic: Choose a JPEG, PNG, or WebP image/)).toBeVisible();
+    expect(await screen.findByRole("img", { name: "Flyer 1" })).toHaveAttribute("src", FLYER_URL);
+    expect(uploadEventFlyer).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
+        file: photo,
         ownerId: ADMIN_ID,
         eventId: expect.stringMatching(/^admin-draft-/),
       })
@@ -302,6 +311,7 @@ describe("Admin direct-create flyer analysis", () => {
 
     expect(uploadEventFlyer).not.toHaveBeenCalled();
     expect(await screen.findByText(/admin session is still loading/i)).toBeInTheDocument();
+    expect(screen.getByText("flyer.png")).toBeVisible();
   });
 });
 

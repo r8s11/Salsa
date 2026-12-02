@@ -443,7 +443,7 @@ type Scenario = {
 };
 const scenarios = uiLabels as Scenario[];
 
-type Locate = () => HTMLElement;
+type Locate = (sharedHref?: string) => HTMLElement;
 type Run = { render: () => void; drive: (locate: Locate) => Promise<void> };
 
 /* Sign-in screen */
@@ -769,9 +769,7 @@ const runs: Record<string, Run> = {
     },
     async drive(locate) {
       const user = userEvent.setup();
-      const link = locate();
-      expect(link).toHaveAttribute('href', '/host/events/new');
-      await user.click(link);
+      await user.click(locate('/host/events/new'));
       expect(await screen.findByText('Create event page')).toBeInTheDocument();
     },
   },
@@ -1063,8 +1061,16 @@ describe('documented UI controls match the rendered screens', () => {
     const run = runs[scenario.id];
     expect(run, `${scenario.id}: no scenario harness`).toBeDefined();
     run.render();
-    const locate: Locate = () => {
-      const control = screen.queryByRole(scenario.control.role, { name: scenario.control.name });
+    const locate: Locate = (sharedHref) => {
+      const options = { name: scenario.control.name };
+      let control: HTMLElement | null;
+      if (sharedHref === undefined) {
+        control = screen.queryByRole(scenario.control.role, options);
+      } else {
+        const matches = screen.queryAllByRole(scenario.control.role, options);
+        for (const match of matches) expect(match).toHaveAttribute('href', sharedHref);
+        control = matches[0] ?? null;
+      }
       expect(
         control,
         `${scenario.id}: control ${scenario.control.role} "${scenario.control.name}" not found`

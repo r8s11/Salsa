@@ -67,6 +67,26 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
+it("tracks one visit, music action, successful share and event click", async () => {
+  mockDj({ music_links: ["https://soundcloud.com/dj-luz/friday"] });
+  const clipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: vi.fn().mockResolvedValue(undefined) } });
+  try {
+    renderRoute(<PublicEntityPage kind="dj" />, "/dj/dj-luz", "/dj/:slug");
+    fireEvent.click(await screen.findByRole("button", { name: /Load SoundCloud player/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+    await screen.findByText("Link copied");
+    fireEvent.click(await screen.findByRole("link", { name: /Next up/ }));
+    const calls = rpc.mock.calls.filter(([name]) => name === "dj_track").map(([, args]) => args);
+    expect(calls.map(({ p_metric }) => p_metric)).toEqual(["visit", "music_play", "share", "event_click"]);
+    expect(new Set(calls.map(({ p_client_id }) => p_client_id)).size).toBe(1);
+    expect(calls[0]).toMatchObject({ p_slug: "dj-luz", p_client_id: expect.stringMatching(/^[a-f0-9-]{36}$/) });
+  } finally {
+    if (clipboard) Object.defineProperty(navigator, "clipboard", clipboard);
+    else Reflect.deleteProperty(navigator, "clipboard");
+  }
+});
+
 describe("DJ performances", () => {
   it("lists canonical performances with flyer, local time, venue, borough and category", async () => {
     mockDj({});

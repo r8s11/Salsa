@@ -80,9 +80,9 @@ export function ProfileShell({ variant, titleId, crumb, name, where, tagline, im
 }
 
 /** The solid rose "Next up" link that leads the door card. */
-export function ProfileNext({ to, day, month, label, title, location }: { to: string; day?: string; month?: string; label: string; title: string; location?: string | null }) {
+export function ProfileNext({ to, day, month, label, title, location, onClick }: { to: string; day?: string; month?: string; label: string; title: string; location?: string | null; onClick?: () => void }) {
   return (
-    <Link className="profile__next" to={to}>
+    <Link className="profile__next" to={to} onClick={onClick}>
       <span className="profile__date" aria-hidden="true">
         {day && <span className="profile__date-day">{day}</span>}
         {month && <span className="profile__date-month">{month}</span>}

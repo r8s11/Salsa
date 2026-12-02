@@ -6,14 +6,14 @@ import { DJ_PERFORMANCE_PAGE_SIZE, useDjPerformances } from "../hooks/useDjPerfo
 
 type Scope = "upcoming" | "past";
 
-function PerformanceRow({ performance, scope }: { performance: DjPerformance; scope: Scope }) {
+function PerformanceRow({ performance, scope, onEventClick }: { performance: DjPerformance; scope: Scope; onEventClick?: () => void }) {
   const [flyerFailed, setFlyerFailed] = useState(false);
   const when = performanceWhen(performance, scope);
   if (!when) return null;
   const { day, month, line } = formatPerformanceWhen(when, scope);
   const types = performanceTypes(performance);
   return (
-    <Link className="dj-gig" to={entityHref({ kind: "event", slug: performance.slug })}>
+    <Link className="dj-gig" to={entityHref({ kind: "event", slug: performance.slug })} onClick={onEventClick}>
       <time className="profile__date" dateTime={when.at.toInstant().toString()}>
         <span className="profile__date-day">{day}</span>
         <span className="profile__date-month">{month}</span>
@@ -50,7 +50,7 @@ const COPY: Record<Scope, { title: string; empty: string; newer: string; older: 
  * Approved events linked to the DJ through event_djs, a page at a time. Linking or
  * unlinking a DJ on a published event changes this list on the next read.
  */
-export function DjPerformances({ slug, scope, name }: { slug: string; scope: Scope; name: string }) {
+export function DjPerformances({ slug, scope, name, onEventClick }: { slug: string; scope: Scope; name: string; onEventClick?: () => void }) {
   const [offset, setOffset] = useState(0);
   const panel = useRef<HTMLElement>(null);
   const { data, isPending, isError, isPlaceholderData, refetch } = useDjPerformances(slug, scope, offset);
@@ -82,7 +82,7 @@ export function DjPerformances({ slug, scope, name }: { slug: string; scope: Sco
           <ul className="dj-gigs">
             {data.items.map((performance) => (
               <li key={performance.id}>
-                <PerformanceRow performance={performance} scope={scope} />
+                <PerformanceRow performance={performance} scope={scope} onEventClick={onEventClick} />
               </li>
             ))}
           </ul>

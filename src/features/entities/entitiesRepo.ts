@@ -1,4 +1,5 @@
 import { supabase } from "../../lib/supabase";
+import { hasPrivacySignal } from "../../shared/analytics/privacySignal";
 import {
   entityHref,
   type DjFollowersPage,
@@ -163,4 +164,26 @@ export async function postDjGuestbookComment(djId: string, body: string): Promis
 export async function deleteOwnDjGuestbookComment(commentId: string): Promise<void> {
   const { error } = await supabase.rpc("dj_guestbook_delete_own", { p_comment_id: commentId });
   if (error) throw new Error(error.message);
+}
+
+let djClientId: string | undefined;
+
+export async function trackDj(slug: string, metric: "visit" | "music_play" | "share" | "event_click"): Promise<void> {
+  try {
+    if (hasPrivacySignal()) return;
+    if (!djClientId) {
+      const key = "salsa.dj-visitor";
+      djClientId = crypto.randomUUID();
+      try {
+        const saved = localStorage.getItem(key);
+        if (saved && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(saved)) djClientId = saved;
+        else localStorage.setItem(key, djClientId);
+      } catch {
+        // Keep the ID in memory if storage is disabled.
+      }
+    }
+    await supabase.rpc("dj_track", { p_slug: slug, p_metric: metric, p_client_id: djClientId });
+  } catch {
+    // Metrics must not interfere with the action.
+  }
 }

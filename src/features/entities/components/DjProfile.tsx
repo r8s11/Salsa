@@ -13,7 +13,7 @@ import { entityLocation } from "../format";
 import { useMetros } from "../../metros/hooks/useMetros";
 import { formatPerformanceWhen, performancePlace, performanceWhen } from "../djPerformances";
 import { useDjPerformances } from "../hooks/useDjPerformances";
-import { fetchDjFollowers, fetchMyDjFollowState, setDjFollow, setDjMute } from "../entitiesRepo";
+import { fetchDjFollowers, fetchMyDjFollowState, setDjFollow, setDjMute, trackDj } from "../entitiesRepo";
 import {
   entityHref,
   profileMedia,
@@ -38,7 +38,7 @@ import { ProfileNext } from "./ProfileShell";
 import "./DjProfile.css";
 
 /** The soonest upcoming performance, from the same canonical page the list reads. */
-function NextUp({ slug }: { slug: string }) {
+function NextUp({ slug, onEventClick }: { slug: string; onEventClick?: () => void }) {
   const { data } = useDjPerformances(slug, "upcoming");
   const next = data?.items.map((item) => ({ item, when: performanceWhen(item, "upcoming") })).find((entry) => entry.when);
   if (!next?.when) return null;
@@ -46,6 +46,7 @@ function NextUp({ slug }: { slug: string }) {
   return (
     <ProfileNext
       to={entityHref({ kind: "event", slug: next.item.slug })}
+      onClick={onEventClick}
       day={day}
       month={month}
       label={`Next up · ${line}`}
@@ -92,7 +93,7 @@ function FriendTile({ friend }: { friend: TopFriend }) {
 }
 
 /** The shareable address, shown as text and copied on request. */
-function ProfileUrl({ name, url }: { name: string; url: string }) {
+function ProfileUrl({ name, url, onShare }: { name: string; url: string; onShare?: () => void }) {
   const [message, setMessage] = useState("");
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -100,6 +101,7 @@ function ProfileUrl({ name, url }: { name: string; url: string }) {
     let next = "Copy failed";
     try {
       await navigator.clipboard.writeText(url);
+      onShare?.();
       next = "Link copied";
     } catch {
       // Clipboard can be blocked; the address stays visible and selectable.
@@ -129,7 +131,7 @@ function ProfileUrl({ name, url }: { name: string; url: string }) {
  * owner (share only): nothing reveals the block. Block is the member-side mute
  * (design section 5).
  */
-function DjContactActions({ djId, name, url }: { djId: string; name: string; url: string }) {
+function DjContactActions({ djId, name, url, onShare }: { djId: string; name: string; url: string; onShare: () => void }) {
   const { user } = useAuth();
   const location = useLocation();
   const queryClient = useQueryClient();
@@ -177,6 +179,7 @@ function DjContactActions({ djId, name, url }: { djId: string; name: string; url
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({ title: `${name} · DJ on Salsa Segura`, url });
+        onShare();
         return;
       } catch (failure) {
         // A cancelled share sheet is not an error; anything else falls back to copy.
@@ -185,6 +188,7 @@ function DjContactActions({ djId, name, url }: { djId: string; name: string; url
     }
     try {
       await navigator.clipboard.writeText(url);
+      onShare();
       flashShare("Link copied");
     } catch {
       flashShare("Copy failed");
@@ -287,6 +291,12 @@ export function DjProfile({ detail }: { detail: EntityDetail }) {
   const name = extras?.display_name || entity.name;
   const { metros } = useMetros();
   const where = entityLocation(entity, metros);
+  const lastVisit = useRef<string>(undefined);
+  useEffect(() => {
+    if (lastVisit.current === entity.slug) return;
+    lastVisit.current = entity.slug;
+    void trackDj(entity.slug, "visit");
+  }, [entity.slug]);
   useDocumentMeta({
     title: `${name} · DJ${where ? ` in ${where}` : ""}`,
     description:
@@ -303,6 +313,8 @@ export function DjProfile({ detail }: { detail: EntityDetail }) {
 /** The workspace preview shares the public renderer, without SEO or account controls. */
 export function DjProfileSurface({ detail, preview = false }: { detail: EntityDetail; preview?: boolean }) {
   const { entity: listing, related } = detail;
+  const eventClick = preview ? undefined : () => void trackDj(listing.slug, "event_click");
+  const share = () => void trackDj(listing.slug, "share");
   const extras = detail.dj_profile ?? null;
   const entity = extras?.display_name ? { ...listing, name: extras.display_name } : listing;
   const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
@@ -372,10 +384,10 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
             </div>
             {extras?.tagline && <p className="dj-retro__status">{extras.tagline}</p>}
             {extras?.personal_status && <p className="dj-retro__status"><strong>Status:</strong> {extras.personal_status}</p>}
-            <NextUp slug={listing.slug} />
+            <NextUp slug={listing.slug} onEventClick={eventClick} />
             </div>
           </header>
-          <DjMusicPlayer key={entity.id} links={musicLinks} />
+          <DjMusicPlayer key={entity.id} links={musicLinks} onPlay={preview ? undefined : () => void trackDj(listing.slug, "music_play")} />
 
           <div className="dj-retro__left">
           <section className="dj-retro__panel dj-retro__contact" aria-labelledby="dj-contact">
@@ -399,11 +411,11 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
                   </a>
                 </li>
               ))}
-              {community && <DjContactActions djId={listing.id} name={entity.name} url={profileUrl} />}
+              {community && <DjContactActions djId={listing.id} name={entity.name} url={profileUrl} onShare={share} />}
             </ul>
           </section>
 
-          <ProfileUrl name={entity.name} url={profileUrl} />
+          <ProfileUrl name={entity.name} url={profileUrl} onShare={preview ? undefined : share} />
           {community && <DjFollowersPanel slug={listing.slug} name={entity.name} />}
           {(location || specialties.length > 0 || residencies.length > 0 || memberSince ||
             milestone || extras?.currently_listening || extras?.musical_mood || records.length > 0) && (
@@ -507,8 +519,8 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
 
           <ProfileMediaStrip items={profileMedia(detail)} label={`Photos from ${entity.name}'s nights`} />
 
-          <DjPerformances slug={listing.slug} scope="upcoming" name={entity.name} />
-          <DjPerformances slug={listing.slug} scope="past" name={entity.name} />
+          <DjPerformances slug={listing.slug} scope="upcoming" name={entity.name} onEventClick={eventClick} />
+          <DjPerformances slug={listing.slug} scope="past" name={entity.name} onEventClick={eventClick} />
 
           <DjResidencies residencies={residencies} name={entity.name} />
 

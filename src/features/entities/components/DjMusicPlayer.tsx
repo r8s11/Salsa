@@ -19,7 +19,7 @@ function trackList(links: readonly (string | null | undefined)[]): MusicLink[] {
  * "On My Turntable": up to six saved music links. Nothing loads from a provider
  * until the visitor asks for that player, and nothing autoplays.
  */
-export function DjMusicPlayer({ links }: { links: readonly (string | null | undefined)[] }) {
+export function DjMusicPlayer({ links, onPlay }: { links: readonly (string | null | undefined)[]; onPlay?: () => void }) {
   const tracks = trackList(links);
   const [selected, setSelected] = useState(0);
   const [loaded, setLoaded] = useState<string>();
@@ -55,7 +55,7 @@ export function DjMusicPlayer({ links }: { links: readonly (string | null | unde
           referrerPolicy="strict-origin-when-cross-origin"
         />
       ) : current.embed ? (
-        <button type="button" className="dj-retro__load" onClick={() => setLoaded(current.embed ?? undefined)}>
+        <button type="button" className="dj-retro__load" onClick={() => { setLoaded(current.embed ?? undefined); onPlay?.(); }}>
           <Disc3 size={48} aria-hidden="true" />
           <span>
             Load {current.provider} player
@@ -64,7 +64,7 @@ export function DjMusicPlayer({ links }: { links: readonly (string | null | unde
           <Play size={20} aria-hidden="true" />
         </button>
       ) : (
-        <a className="dj-retro__load" href={current.href} target="_blank" rel="noopener noreferrer">
+        <a className="dj-retro__load" href={current.href} target="_blank" rel="noopener noreferrer" onClick={onPlay}>
           <Disc3 size={48} aria-hidden="true" />
           <span>
             Listen on {current.provider}
@@ -74,7 +74,7 @@ export function DjMusicPlayer({ links }: { links: readonly (string | null | unde
         </a>
       )}
       {current.embed && (
-        <a className="dj-retro__open" href={current.href} target="_blank" rel="noopener noreferrer">
+        <a className="dj-retro__open" href={current.href} target="_blank" rel="noopener noreferrer" onClick={onPlay}>
           Open on {current.provider} <ArrowUpRight size={14} aria-hidden="true" />
         </a>
       )}

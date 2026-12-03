@@ -6,7 +6,7 @@ import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { adminRequest } from "../../listingRequests/listingRequestTestKit";
 import type { AdminListingRequest } from "../../listingRequests/model";
-import { AdminPendingListingRequestsNote } from "../components/entities/AdminPendingListingRequestsNote";
+import { AdminPendingListingRequestsNote } from "../entities/components/AdminPendingListingRequestsNote";
 import AdminListingRequestsPage from "./AdminListingRequestsPage";
 
 const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));

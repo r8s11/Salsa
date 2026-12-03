@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { fetchDjPerformances } from "../entitiesRepo";
+import { fetchDjPerformances } from "../api/entitiesRepo";
 
 export const DJ_PERFORMANCE_PAGE_SIZE = 8;
 

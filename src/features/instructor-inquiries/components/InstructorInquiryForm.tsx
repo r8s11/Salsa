@@ -6,7 +6,7 @@ import FormErrorSummary from "../../../shared/forms/FormErrorSummary";
 import FormFieldError from "../../../shared/forms/FormFieldError";
 import { fieldErrorProps } from "../../../shared/forms/fieldErrorProps";
 import { useDanceStyleOptions } from "../../workspaces/hooks/useDanceStyleOptions";
-import { LEVEL_LABELS, SERVICE_LABELS, TEACHING_LEVELS, TEACHING_SERVICES, type TeachingCriteria } from "../../entities/teaching";
+import { LEVEL_LABELS, SERVICE_LABELS, TEACHING_LEVELS, TEACHING_SERVICES, type TeachingCriteria } from "../../entities/model/teaching";
 import { InquiryError } from "../api/inquiryApi";
 import { submitInstructorInquiry } from "../api/inquiryRepo";
 import { FORMAT_LABELS, type InquiryFormat } from "../model";

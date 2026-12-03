@@ -2,9 +2,9 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { useCity } from "../../../contexts/useCity";
-import { fetchEntityDirectory } from "../entitiesRepo";
+import { fetchEntityDirectory } from "../api/entitiesRepo";
 import type { PublicEntityKind } from "../model";
-import type { TeachingAudience, TeachingCriteria, TeachingLevel, TeachingService } from "../teaching";
+import type { TeachingAudience, TeachingCriteria, TeachingLevel, TeachingService } from "../model/teaching";
 
 export const ENTITY_DIRECTORY_PAGE_SIZE = 24;
 

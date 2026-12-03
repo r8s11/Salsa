@@ -7,7 +7,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
-  border-radius: 28px;
+  border-radius: var(--radius-xl);
   overflow: hidden;
   border: 1px solid var(--border-md);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
@@ -48,10 +48,10 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: clamp(56px, 5.4vw, 76px);
+  font-size: clamp(2rem, 3.4cqi, 3rem);
   line-height: 0.98;
   letter-spacing: -0.035em;
-  color: #fff;
+  color: var(--text-bright);
   text-wrap: balance;
 }
 .dj-identity__tagline {
@@ -62,12 +62,12 @@
   text-wrap: pretty;
 }
 
-@media (max-width: 900px) {
+@container (max-width: 900px) {
   .dj-identity__photo {
     width: 260px;
     max-width: 100%;
   }
   .dj-identity__name {
-    font-size: 52px;
+    font-size: clamp(2rem, 12cqi, 3rem);
   }
 }

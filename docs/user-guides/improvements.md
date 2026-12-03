@@ -68,7 +68,7 @@ Artist and DJ copy promises bio editing and a view of linked upcoming nights, no
 
 Public listing event summaries now carry `venue_time_zone`; formatting resolves it with the existing shared venue → metro → Eastern fallback, never the viewer's timezone. No event/series timezone is persisted in the current schema. Invalid or missing zones safely fall back. School relative-day labels use the event's day too.
 
-- Code: [date helpers](../../src/features/entities/format.ts), shared public DJ/artist/school/venue and other entity renderers.
+- Code: [date helpers](../../src/features/entities/model/format.ts), shared public DJ/artist/school/venue and other entity renderers.
 - Migration: [20261109000300_public_listing_event_time_zone.sql](../../supabase/migrations/20261109000300_public_listing_event_time_zone.sql).
 - Verified: Los Angeles midnight boundaries, both DST transitions, invalid-zone fallback and unchanged Eastern formatting. The SQL patch applied twice and preserved function grants/security attributes. Browser showed **Dec 5, 11:30 PM** on both the linked venue and the event page for an instant already on Dec 6 in Eastern time.
 

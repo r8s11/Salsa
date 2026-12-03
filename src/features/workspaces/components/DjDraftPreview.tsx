@@ -1,7 +1,7 @@
-import { DjProfileSurface } from '../../entities/components/DjProfile';
+import { DjProfileSurface } from '../../entities/components/profiles/dj/DjProfile';
 import { useEntityDetail } from '../../entities/hooks/useEntityDetail';
-import { SOCIAL_NETWORKS } from '../../entities/socialLinks';
-import type { DjFavoriteRecord, DjPresentation } from '../../entities/djAppearance';
+import { SOCIAL_NETWORKS } from '../../entities/model/dj/socialLinks';
+import type { DjFavoriteRecord, DjPresentation } from '../../entities/model/dj/djAppearance';
 import type { EntityWorkspace, WorkspaceTopFriend } from '../model';
 
 type Props = {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { DJ_BOOKING_EVENT_TYPES } from "../../entities/djBooking";
+import { DJ_BOOKING_EVENT_TYPES } from "../../entities/api/djBooking";
 import WorkspaceFrame from "../components/WorkspaceFrame";
 import { errorMessage } from "../hooks/useEntityWorkspace";
 import { fetchDjBookingInbox, saveDjBookingSettings, updateDjBookingInquiry } from "../api/workspacesRepo";

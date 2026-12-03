@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { featuredMusic } from "../../entities/featuredMusic";
-import { SOCIAL_NETWORKS, socialLink, type SocialNetwork } from "../../entities/socialLinks";
+import { featuredMusic } from "../../entities/model/dj/featuredMusic";
+import { SOCIAL_NETWORKS, socialLink, type SocialNetwork } from "../../entities/model/dj/socialLinks";
 import DjTopSevenEditor from "../components/DjTopSevenEditor";
 import { DjDraftPreview } from "../components/DjDraftPreview";
-import { DJ_APPEARANCE, type DjFavoriteRecord } from "../../entities/djAppearance";
+import { DJ_APPEARANCE, type DjFavoriteRecord } from "../../entities/model/dj/djAppearance";
 import { prepareDjPhoto, uploadDjPhoto } from "../api/djMedia";
 import {
   decideArtistDjLink,
   fetchMyProfileLinkRequests,
   unlinkArtistDjProfiles,
-} from "../../entities/entitiesRepo";
+} from "../../entities/api/entitiesRepo";
 import { useDjUnsavedWarning } from "../hooks/useDjUnsavedWarning";
 import type { WorkspaceTopFriend } from "../model";
 import "./DjEditor.css";

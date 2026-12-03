@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import Button from "../../../components/ui/Button";
 import { useInstructorTeaching } from "../../entities/hooks/useInstructorTeaching";
-import type { TeachingCriteria } from "../../entities/teaching";
+import type { TeachingCriteria } from "../../entities/model/teaching";
 import { InstructorInquiryForm } from "./InstructorInquiryForm";
 import "./inquiries.css";
 

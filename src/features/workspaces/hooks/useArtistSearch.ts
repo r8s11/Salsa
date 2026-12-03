@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchEntityDirectory } from "../../entities/entitiesRepo";
+import { fetchEntityDirectory } from "../../entities/api/entitiesRepo";
 
 export const ARTIST_SEARCH_KEY = "workspace-artist-search";
 export const ARTIST_SEARCH_MIN_LENGTH = 2;

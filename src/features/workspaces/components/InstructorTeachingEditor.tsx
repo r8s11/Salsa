@@ -19,7 +19,7 @@ import {
   type TeachingLevel,
   type TeachingService,
   type TeachingWindow,
-} from "../../entities/teaching";
+} from "../../entities/model/teaching";
 import { useMetros } from "../../metros/hooks/useMetros";
 import { errorMessage } from "../hooks/useEntityWorkspace";
 import { useDanceStyleOptions } from "../hooks/useDanceStyleOptions";

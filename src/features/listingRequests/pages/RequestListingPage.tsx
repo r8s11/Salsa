@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { entityHref } from "../../entities/entitiesRepo";
+import { entityHref } from "../../entities/model";
 import { useDebouncedSearch } from "../../../shared/hooks/useDebouncedSearch";
 import { useDocumentMeta } from "../../../shared/seo/useDocumentMeta";
 import { errorMessage } from "../../workspaces/hooks/useEntityWorkspace";

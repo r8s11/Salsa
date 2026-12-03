@@ -1,0 +1,14 @@
+.floating-city-pill {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  z-index: 900;
+}
+
+/* Phones: the sticky header already holds the city control and the dock shows
+   its badge, so a floating copy only covered dates and form fields. */
+@media (max-width: 639.98px) {
+  .floating-city-pill {
+    display: none;
+  }
+}

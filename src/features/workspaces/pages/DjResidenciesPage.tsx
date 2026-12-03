@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { fetchEntityDirectory } from "../../entities/entitiesRepo";
+import { fetchEntityDirectory } from "../../entities/api/entitiesRepo";
 import WorkspaceField from "../components/WorkspaceField";
 import WorkspaceFrame from "../components/WorkspaceFrame";
 import { errorMessage } from "../hooks/useEntityWorkspace";

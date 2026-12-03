@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { INSTRUCTOR_TEACHING_KEY } from "../../entities/hooks/useInstructorTeaching";
-import type { TeachingIntake, TeachingWindow } from "../../entities/teaching";
+import type { TeachingIntake, TeachingWindow } from "../../entities/model/teaching";
 import {
   deleteInstructorOffer,
   fetchInstructorTeaching,

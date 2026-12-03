@@ -164,6 +164,61 @@ describe("BulkFlyerImportPage", () => {
     expect(mocks.removeEventFlyer).toHaveBeenCalledWith("https://example.com/second.png");
   });
 
+  it("shows a matching advisory report, ignores stale reports, and does not gate saving", async () => {
+    const user = userEvent.setup();
+    let input: Blob | undefined;
+    vi.stubGlobal("URL", class extends URL {
+      static createObjectURL(blob: Blob) { input = blob; return "blob:integrity-test"; }
+      static revokeObjectURL() {}
+    });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    try {
+      renderPage("admin");
+      await user.upload(screen.getByLabelText("Flyer images"), [
+        new File(["one"], "first.png", { type: "image/png" }),
+      ]);
+      await user.click(await screen.findByRole("button", { name: "Confirm details against flyer" }));
+      await user.click(screen.getByText("Integrity check (optional)"));
+      await user.click(screen.getByRole("button", { name: "Download publication facts" }));
+      let exported = "";
+      const reader = new FileReader();
+      reader.onload = () => { exported = String(reader.result); };
+      reader.readAsText(input!);
+      await waitFor(() => expect(exported).not.toBe(""));
+      expect(exported).not.toContain("First social");
+      expect(exported).not.toContain("example.com");
+      const batch = JSON.parse(exported);
+      const payload = {
+        version: 1, mode: "shadow", batch_id: batch.batch_id, generated_at: "2026-01-01T00:00:00Z",
+        rows: [{ id: batch.rows[0].id, findings: [
+          "end_after_start", "required_fields", "reviewed", "has_provenance", "actor_allowed",
+          "relations_valid", "conflict_free", "timezone_valid", "intent_allowed",
+        ].map((code) => ({ code, status: code === "end_after_start" ? "violation" : "pass",
+          message: code === "end_after_start" ? "An explicit end must follow the event start." : "Checked." })) }],
+      };
+      const load = async (batchId: string) => {
+        const report = new File(["report"], "report.json", { type: "application/json" });
+        Object.defineProperty(report, "text", { value: async () => JSON.stringify({ ...payload, batch_id: batchId }) });
+        await user.upload(screen.getByLabelText("Load integrity report"), report);
+      };
+      await load("wrong-batch");
+      expect(await screen.findByText("This report does not match the downloaded batch or is not valid.")).toBeVisible();
+      await load(batch.batch_id);
+      expect(await screen.findByText("Review: An explicit end must follow the event start.")).toBeVisible();
+      expect(within(saveBar()).getByRole("button", { name: "Publish 1 event" })).toBeEnabled();
+      await user.clear(screen.getByLabelText("Event Title *"));
+      expect(screen.queryByText("Review: An explicit end must follow the event start.")).not.toBeInTheDocument();
+      await user.type(screen.getByLabelText("Event Title *"), "Corrected title");
+      await user.click(screen.getByRole("button", { name: "Confirm details against flyer" }));
+      await user.click(within(saveBar()).getByRole("button", { name: "Publish 1 event" }));
+      await waitFor(() => expect(within(saveBar()).getByRole("status")).toHaveTextContent("1 published."));
+      expect(mocks.createEventAsAdmin).toHaveBeenCalledOnce();
+    } finally {
+      vi.unstubAllGlobals();
+      click.mockRestore();
+    }
+  });
+
   it("allows correcting extracted fields before saving admin drafts", async () => {
     const user = userEvent.setup();
     renderPage("admin");

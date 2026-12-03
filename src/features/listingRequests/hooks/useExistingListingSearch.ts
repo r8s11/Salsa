@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchEntityDirectory, type PublicEntityRef } from "../../entities/entitiesRepo";
+import { fetchEntityDirectory } from "../../entities/api/entitiesRepo";
+import type { PublicEntityRef } from "../../entities/model";
 import type { ManagedKind } from "../../workspaces/model";
 
 /** Directory listings of one kind whose name matches what the person is typing. */

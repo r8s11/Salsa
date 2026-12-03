@@ -1,8 +1,8 @@
 import { Outlet, useLocation } from "react-router-dom";
-import Header from "../components/layout/Header";
-import Footer from "../components/layout/Footer";
-import MobileTabBar from "../components/layout/MobileTabBar";
-import FloatingCityPill from "../components/layout/FloatingCityPill";
+import Header from "../components/layout/public/Header";
+import Footer from "../components/layout/public/Footer";
+import MobileTabBar from "../components/layout/public/MobileTabBar";
+import FloatingCityPill from "../components/layout/public/FloatingCityPill";
 import SkipLink from "../shared/a11y/SkipLink";
 import CartProvider from "../features/shopify/cart/CartProvider";
 import CartDrawer from "../features/shopify/cart/CartDrawer";

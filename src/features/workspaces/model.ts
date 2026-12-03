@@ -6,7 +6,7 @@
  */
 
 import type { TopFriendKind } from "../entities/model";
-import type { DjPresentation } from "../entities/djAppearance";
+import type { DjPresentation } from "../entities/model/dj/djAppearance";
 import type {
   PriceUnit,
   TeachingAudience,
@@ -16,7 +16,7 @@ import type {
   TeachingOffer,
   TeachingService,
   TeachingWindow,
-} from "../entities/teaching";
+} from "../entities/model/teaching";
 
 export type ManagedKind = "school" | "venue" | "instructor" | "dj";
 export const MANAGED_KINDS: readonly ManagedKind[] = ["school", "venue", "instructor", "dj"];

@@ -1,7 +1,7 @@
 import { LEVEL_NAMES, type Level } from "./profileTypes";
 import "./LevelGrid.css";
 
-/** Beginner / Intermediate / Advanced cards. Missing levels render as "Not offered". */
+/** Beginner / Intermediate / Advanced; no listing does not mean a level is unavailable. */
 export default function LevelGrid({ levels }: { levels: Level[] }) {
   const all = LEVEL_NAMES.map((n) => levels.find((l) => l.name === n) ?? { name: n, offered: false });
   return (
@@ -12,7 +12,7 @@ export default function LevelGrid({ levels }: { levels: Level[] }) {
             {l.offered ? "✓ " : ""}
             {l.name}
           </strong>
-          <span>{l.offered ? (l.note ?? "Offered") : "Not offered"}</span>
+          <span>{l.offered ? (l.note ?? "Offered") : "Not listed"}</span>
         </li>
       ))}
     </ul>

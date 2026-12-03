@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Fails if any CSS/TSX/TS file references a var(--admin-*) token
-# that is never declared inside src/styles/admin.css.
+# that is never declared inside src/styles/admin-base.css.
 set -euo pipefail
 
-ADMIN_CSS="src/styles/admin.css"
+ADMIN_CSS="src/styles/admin-base.css"
 SRC_DIR="src"
 
 # Declared --admin-* names (bare, no -- prefix)
 declared=$(grep -oE -- '--admin-[a-z0-9-]+' "$ADMIN_CSS" | sed 's/^--//' | sort -u)
 
-# Referenced --admin-* names outside admin.css (bare, no -- prefix)
+# Referenced --admin-* names outside the foundation stylesheet (bare, no -- prefix)
 referenced=$(find "$SRC_DIR" \( -name '*.css' -o -name '*.tsx' -o -name '*.ts' \) \
 	! -path "$ADMIN_CSS" \
 	-exec grep -HoE -- 'var\(--admin-[a-z0-9-]+' {} + |

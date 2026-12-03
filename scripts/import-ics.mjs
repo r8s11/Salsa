@@ -8,6 +8,7 @@
  *   node scripts/import-ics.mjs --sql                # emits INSERT SQL to stdout
  *   node scripts/import-ics.mjs --sql --days=90      # emits SQL for next 90 days only
  *   node scripts/import-ics.mjs --sql > seed.sql     # save to a file
+ *   node scripts/import-ics.mjs --verify             # advisory Z3 report to stderr
  *
  * --sql is the recommended path right now: paste the output into the Supabase
  * SQL editor. SQL editor queries run as the table owner so RLS doesn't apply,
@@ -20,6 +21,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import ICAL from "ical.js";
 import { createClient } from "@supabase/supabase-js";
+import { reportIcsIntegrity } from "./import-integrity.mjs";
 
 const FEEDS = {
   boston:
@@ -34,6 +36,7 @@ const SOURCE_TAG = "ICS import (golatindance.com)";
 const args = process.argv.slice(2);
 const DO_INSERT = args.includes("--insert");
 const EMIT_SQL = args.includes("--sql");
+const VERIFY = args.includes("--verify");
 const daysArg = args.find((a) => a.startsWith("--days="));
 const DAYS = daysArg ? parseInt(daysArg.split("=")[1], 10) : null;
 
@@ -102,6 +105,33 @@ function veventToRow(vevent, city) {
     source_type: "imported",
     submitter_name: SOURCE_TAG,
     submitter_email: `${city}@import.local`,
+  };
+}
+
+function icsProposal(row, component) {
+  let endAfterStart = null;
+  let timezoneValid = null;
+  try {
+    const start = component.getFirstPropertyValue("dtstart");
+    const end = component.getFirstPropertyValue("dtend");
+    const endMillis = end?.toJSDate().getTime();
+    if (Number.isFinite(endMillis)) endAfterStart = endMillis > Date.parse(row.event_date);
+    const tzid = component.getFirstProperty("dtstart")?.getParameter("tzid");
+    timezoneValid = start?.zone?.tzid === "UTC" ? true : null;
+    if (typeof tzid === "string") {
+      // A recognized name alone does not prove ical.js resolved its offset.
+      timezoneValid = false;
+      new Intl.DateTimeFormat("en", { timeZone: tzid });
+      timezoneValid = start?.zone?.tzid === tzid;
+    }
+  } catch {
+    // Unreadable advisory evidence must not change the existing import.
+  }
+  return {
+    row,
+    hasProvenance: row.source_type === "imported" && row.submitter_name === SOURCE_TAG,
+    endAfterStart,
+    timezoneValid,
   };
 }
 
@@ -181,18 +211,27 @@ async function main() {
     console.log(DO_INSERT ? "Mode: INSERT" : "Mode: DRY RUN (pass --insert to write, or --sql for SQL output)");
   }
 
+  let fetchedCount = 0;
   const rows = [];
+  const proposals = [];
   for (const [city, url] of Object.entries(FEEDS)) {
+    // The existing date filter defines which mapped rows reach the shadow input.
     if (!EMIT_SQL) process.stdout.write(`Fetching ${city}... `);
     const vevents = await fetchFeed(url);
     if (!EMIT_SQL) console.log(`${vevents.length} events`);
-    for (const v of vevents) rows.push(veventToRow(v, city));
+    for (const component of vevents) {
+      const row = veventToRow(component, city);
+      if (!withinNextDays(row, DAYS)) continue;
+      rows.push(row);
+      if (VERIFY && proposals.length <= 200) proposals.push(icsProposal(row, component));
+    }
+    fetchedCount += vevents.length;
   }
-
-  const filtered = rows.filter((r) => withinNextDays(r, DAYS));
+  const filtered = rows;
+  if (VERIFY && (!DO_INSERT || EMIT_SQL || !filtered.length)) reportIcsIntegrity(proposals);
 
   if (!EMIT_SQL) {
-    console.log(`\nFetched ${rows.length} total`);
+    console.log(`\nFetched ${fetchedCount} total`);
     if (DAYS != null) {
       console.log(`Within next ${DAYS} days: ${filtered.length}`);
     }
@@ -229,6 +268,7 @@ async function main() {
   }
 
   const seen = new Set((existing ?? []).map((e) => `${e.title}|${e.event_date}`));
+  if (VERIFY) reportIcsIntegrity(proposals, { existingMatch: (row) => seen.has(`${row.title}|${row.event_date}`) });
   const toInsert = filtered.filter((r) => !seen.has(`${r.title}|${r.event_date}`));
 
   console.log(`Already in Supabase: ${filtered.length - toInsert.length}`);

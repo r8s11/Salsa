@@ -18,7 +18,7 @@ The index of session files in `docs/plans/sessions/`. Each numbered session is o
 
 Paste this into the model, filling in the session number **N** and its file from the Status table:
 
-> Work in `/Volumes/SANDISK USB/work/Salsa`. Read `AGENTS.md`, `docs/plans/phases-rules.md` and `docs/plans/sessions/<file>` only; do not read the rest of `docs/plans/`. Read only the files the session lists, plus whatever they import that you must change. Do that session and nothing else. When done, run its check and write a 3-line handoff note under **Handoff** in the session file. Then update only your row in the Status table of `docs/plans/phases.md`: find it with `grep -n '^| N |' docs/plans/phases.md` and edit that one line (status, model, date). Append any new concerns or findings to `Findings.md`.
+> Work in `/Volumes/SANDISK USB/work/Salsa`. Read `AGENTS.md`, `docs/plans/phases-rules.md` and `docs/plans/sessions/<file>` only; do not read the rest of `docs/plans/`. Read only the files the session lists, plus whatever they import that you must change. Do that session and nothing else. Run its check and write a three-line note under **Handoff**. Update only session **N** in this index, `docs/plans/phases-through-100.md` (status, model, date). Append new findings to `Findings.md`.
 
 ## Stages
 
@@ -124,7 +124,7 @@ These need no session:
 | 62  | L      | done   | [Verify shared posting and update user help](sessions/062-posting-release.md)                                          | 56, 58, 59, 61                     | claude-sonnet-5-5            | 2026-12-03 |
 | 63  | M      | done   | [Baseline the first management tasks](sessions/063-management-journey-baseline.md)                                     | —                                  | openai-codex/gpt-6.2-astra   | 2026-12-02 |
 | 64  | M      | done   | [Make the Host desk task-first](sessions/064-host-desk-next-actions.md)                                                | 63                                 | openai-codex/gpt-6.2-astra   | 2026-12-02 |
-| 65  | M      | todo   | [Make listing workspace status and navigation obvious](sessions/065-workspace-status-and-navigation.md)                | 63                                 |                              |            |
+| 65  | M      | done   | [Make listing workspace status and navigation obvious](sessions/065-workspace-status-and-navigation.md)                | 63                                 | github-copilot/auto          | 2026-12-02 |
 | 66  | M      | done   | [Tell applicants what happens after a listing request or claim](sessions/066-listing-request-and-claim-next-step.md)   | 63                                 | claude-sonnet-5-5            | 2026-12-03 |
 | 67  | M      | done   | [Make the next review action clear in the admin desk](sessions/067-admin-review-desk-next-action.md)                   | 63                                 | not recorded (`a729c2f`)     | 2026-12-02 |
 | 68  | N      | done   | [Make poster selection self-explanatory](sessions/068-poster-picker-feedback.md)                                       | 63                                 | anthropic/claude-opus-5-5    | 2026-12-02 |
@@ -132,13 +132,13 @@ These need no session:
 | 70  | N      | done   | [Make poster extraction suggestions easy to verify](sessions/070-flyer-suggestions-review.md)                          | 68                                 | anthropic/claude-opus-5-5    | 2026-12-03 |
 | 71  | N      | done   | [Make a batch of posters easier to review](sessions/071-bulk-flyer-review-flow.md)                                     | 68, 70                             | anthropic/claude-opus-5-5    | 2026-12-03 |
 | 72  | N      | done   | [Show exactly what happened to each poster in a batch](sessions/072-bulk-flyer-save-outcomes.md)                       | 71                                 | anthropic/claude-opus-5-5    | 2026-12-03 |
-| 73  | O      | todo   | [Make “Post an event” easier to start](sessions/073-choose-a-posting-start.md)                                         | 62, 64, 68                         |                              |            |
+| 73  | O      | todo   | [Make “Post an event” easier to start](sessions/073-choose-a-posting-start.md) | 62, 64, 68, 146 | | |
 | 74  | O      | todo   | [Make artist workshop requirements clear before publishing](sessions/074-artist-workshop-publishing.md)                | 62, 73                             |                              |            |
 | 75  | O      | todo   | [Distinguish weekly classes from one-off school events](sessions/075-school-timetable-and-event-entry.md)              | 61, 65, 73                         |                              |            |
-| 76  | O      | todo   | [Show managers what their listing edits affect](sessions/076-workspace-profile-public-preview.md)                      | 65                                 |                              |            |
+| 76  | O      | todo   | [Show managers what their listing edits affect](sessions/076-workspace-profile-public-preview.md) | 65, 143 | | |
 | 77  | O      | todo   | [Give saved and published events different next steps](sessions/077-publish-result-and-share.md)                       | 73, 74, 75                         |                              |            |
 | 78  | P      | todo   | [Make help navigable by task instead of job title](sessions/078-help-task-finder.md)                                   | 63                                 |                              |            |
-| 79  | P      | todo   | [Write a poster-to-listing quickstart](sessions/079-organizer-poster-quickstart.md)                                    | 69, 72, 77, 78                     |                              |            |
+| 79  | P      | todo   | [Write a poster-to-listing quickstart](sessions/079-organizer-poster-quickstart.md) | 69, 72, 77, 78 | | |
 | 80  | P      | todo   | [Write first-job guides for artists and listing managers](sessions/080-managed-listings-quickstarts.md)                | 66, 74, 75, 76, 78                 |                              |            |
 | 81  | P      | todo   | [Give dance professionals a clear reason to join](sessions/081-partner-invitation-page.md)                             | 66, 78, 79, 80                     |                              |            |
 | 82  | P      | todo   | [Prepare a partner launch kit and validate the join journey](sessions/082-partner-launch-kit-and-pilot.md)             | 77, 79, 80, 81                     |                              |            |
@@ -166,42 +166,11 @@ These need no session:
 
 Added by the phases observer from brainstorming sessions. Promote an item into a session, or delete it.
 
-- [ ] 2026-12-01 · 01a2331f: Merge Artist and Instructor into single term throughout data model, routes, and UI (why: decision needed on whether to unify these kinds or keep separate)
-- [ ] 2026-12-01 · 01a2331f: Adapt DJ profile settings for phone editing with 44px controls and pinned section links (why: users primarily edit profiles on phones)
-- [ ] 2026-12-01 · 01a2331f: Apply `20261201100000_dj_image_positions.sql` migration to production before deploying frontend with photo framing (why: saving profiles with framed photos will fail without it)
-- [ ] 2026-12-01 · 01a2331f: Add photo framing preview in DJ profile settings matching public page crop (why: owners need to see how photos will appear before publishing)
-- [ ] 2026-12-02 · 01a2331f: Push session 17 (blocks database) commit `5c319d2670` to repository (why: blocking/muting database layer complete and tested with 22 checks passing)
-- [ ] 2026-12-02 · 01a2331f: Apply migrations `20261201090000`, `20261201100000`, `20261201110000` to production before deploying Edge function (why: new user-id field in booking inquiry requires schema updates)
-- [ ] 2026-12-02 · 01a2331f: Save throwaway SQL test for blocking and muting to repository (why: 22-check test suite documents expected behavior and prevents regressions)
-- [ ] 2026-12-02 · 01a2331f: Create frontend for DJ blocking and member muting UI (why: database layer complete and needs corresponding interface)
-- [ ] 2026-12-02 · 01a2331f: Push session 17 blocks database commit to repository (why: database layer complete with 22 passing checks, unblocks sessions 18, 19, 20)
-- [ ] 2026-12-02 · 01a2331f: Apply migration `20261201110000` to production before deploying dj-booking-inquiry Edge function (why: new user-id field in booking inquiry requires schema update)
-- [ ] 2026-12-02 · 01a2331f: Save throwaway SQL test for blocking and muting to repository (why: 22-check test suite documents expected behavior and prevents regressions)
-- [ ] 2026-12-02 · 01a2331f: Push session 17 blocks database commit `5c319d2670` to repository (why: database layer complete with 22 passing checks, unblocks downstream sessions)
-- [ ] 2026-12-02 · 01a2331f: Apply migrations `20261201090000`, `20261201100000`, `20261201110000` to production before deploying (why: new user-id field in booking inquiry requires schema updates)
-- [ ] 2026-12-02 · 01a2331f: Save throwaway SQL test for blocking and muting to repository (why: 22-check test suite documents expected behavior and prevents regressions)
-- [ ] 2026-12-02 · 01a2331f: Create frontend for DJ blocking and member muting UI (why: database layer complete and needs corresponding interface)
-- [ ] 2026-12-02 · 01a2331f: Commit desk component refinements to `src/components/desk/` after all checks pass (why: six defects fixed including Tonight color collision and loading state accessibility)
-- [ ] 2026-12-02 · 01a2331f: Push session 23 (Notifications database) commit `0080758563` to repository (why: 3 test passes confirm triggers, paging, and access control work)
-- [ ] 2026-12-02 · 01a2331f: Apply migration `20261201160000_notifications.sql` to production before deploying notification UI (why: frontend calls to `my_notifications()` will fail without schema)
-- [ ] 2026-12-02 · 01a2331f: Push session 25 (Email preferences) commit `0fbeab3bc7` to repository (why: 118 Vitest passes, 5 Deno passes, all migrations replay cleanly)
-- [ ] 2026-12-02 · 01a2331f: Apply migrations `20261201160000` and `20261201170000` to production before deploying notification sender (why: email queueing and sender require schema updates)
-- [ ] 2026-12-02 · 01a2331f: Deploy `dj-notification-emails` worker with `DJ_NOTIFICATION_SCHEDULER_SECRET` before launch (why: enables scheduled sending of queued follower and comment emails)
-- [ ] 2026-12-02 · 01a2331f: Run `supabase/manual/dj-notification-email-scheduler.sql` with `-v activate=true` on production before removing "Not sending yet" (why: activates scheduled email sends after live check passes)
-- [ ] 2026-12-02 · 01a21003: Push session 54 (Approve requests to join an existing event) commit to repository (why: TypeScript and K54 checks pass, personal request form tested at 390px)
-- [ ] 2026-12-02 · 01a21003: Push session 55 (Find the existing night before posting) commit `3c4d875` to repository (why: 418/420 tests pass, browser checks at 390px and 1280px confirm matching and role requests work)
-- [ ] 2026-12-02 · 01a21003: Apply existing `fetchApprovedEventsBetween` RPC without new migrations (why: session 55 uses it for venue and title matching, no schema changes needed)
-- [ ] 2026-12-02 · 01a21003: Test title matching on production-sized calendar in busy metro (why: unrelated nights could list up to 5 results, needs validation before launch)
-- [ ] 2026-12-02 · 01a21003: Whether delegates get sign-in links vs. email
-- [ ] 2026-12-02 · 01a21003: How students receive replies
-- [ ] 2026-12-02 · 01a21003: How response tracking works
-- [ ] 2026-12-02 · 01a21003: Privacy implications
-- [ ] 2026-12-02 · 01a21003: Create private conversation UI for inquiries with email reply links (why: user decided students receive email links to read and reply on-site)
-- [ ] 2026-12-02 · 01a21003: Send guests fresh short-lived sign-in links for inquiry conversations (why: user decided guests get temporary access without requiring accounts)
-- [ ] 2026-12-02 · 01a21003: Require delegate sign-in to access assigned inquiry conversations (why: user decided old notifications cannot restore revoked access)
-- [ ] 2026-12-02 · 01a21003: Create private conversation UI for inquiries with email reply links (why: user approved complete pilot journey with email replies for guests)
-- [ ] 2026-12-02 · 01a21003: Send guests fresh short-lived sign-in links for inquiry conversations (why: user approved complete pilot journey with temporary access)
-- [ ] 2026-12-02 · 01a21003: Require delegate sign-in to access assigned inquiry conversations (why: user approved complete pilot journey with specific revocable delegation)
-- [ ] 2026-12-02 · 01a21003: One delegate per inquiry with reassignment removing previous access (why: user approved this as pilot default)
-- [ ] 2026-12-02 · 01a21003: Pause inquiries stops new requests only, existing conversations continue (why: user approved this as pilot default)
-- [ ] 2026-12-02 · 01a21003: Accepted inquiry status means willing to proceed, not time confirmed (why: user approved this as pilot default)
+
+### Proposal triage · 2026-12-03
+
+- **Keep identities separate:** Do not merge Artist and Instructor tables or routes. Sessions 57–58 and the approved 101–142 instructor roadmap preserve linked identities and legacy URLs.
+- **Already present:** The DJ editor has pinned phone section jumps, 44px controls, and a crop picker. Session 76 checks that the DJ editor and public preview agree. Sessions 17 and 19 cover block/mute behavior; existing notification and stats SQL covers dependent privacy. No separate throwaway script required; 152 keeps outstanding proof.
+- **Release notes, not build tasks:** The named 17, 23, 25, 54 and 55 commits are contained in the local `origin/main` ref. Desk refinements are in `bf09480`. The 55 lookup uses `public_events` via an existing client fetch, not a new RPC or migration. Session 62 now checks busy-calendar matching and the posting path.
+- **Parked:** DJ production schema/history, worker deployment, secret readiness and authorized scheduler activation moved to [154](sessions/154-dj-and-instructor-rollout-gates.md). Verify rather than applying listed timestamps blindly. Browser evidence for DJ profile media belongs to 32, 33 and 152.
+- **Consolidated under instructor plan:** 104 owns privacy, pause and acceptance semantics; 105–106 own private conversation UI and fresh guest links. 107 owns signed-in delegates, one current delegate, reassignment and revocation. 137 checks guest privacy. No duplicate build rows.

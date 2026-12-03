@@ -27,7 +27,7 @@ import type {
   WorkspaceResidency,
 } from "../model";
 import type { TopFriend } from "../../entities/model";
-import type { TeachingIntake, TeachingWindow } from "../../entities/teaching";
+import type { TeachingIntake, TeachingWindow } from "../../entities/model/teaching";
 
 /** The database refused the caller (42501): not a member, or the role is too low. */
 export class WorkspaceAccessError extends Error {

@@ -1,7 +1,7 @@
 import { useId, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Button from "../../../components/ui/Button";
-import { fetchEntityDirectory } from "../../entities/entitiesRepo";
+import { fetchEntityDirectory } from "../../entities/api/entitiesRepo";
 import type { PublicEntityRef } from "../../entities/model";
 import {
   addEventCredit,

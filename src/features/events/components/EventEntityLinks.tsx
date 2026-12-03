@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { ENTITY_LABELS, entityHref } from "../../entities/model";
-import { ENTITY_GLYPHS } from "../../entities/entityGlyphs";
+import { ENTITY_GLYPHS } from "../../entities/model/entityGlyphs";
 import type { PublicEntityKind, PublicEntityRef, PublicEventEntities } from "../../entities/model";
 import "./EventEntityLinks.css";
 

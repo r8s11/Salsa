@@ -3,10 +3,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
-import { fetchEntityDirectory } from "../entitiesRepo";
+import { fetchEntityDirectory } from "../api/entitiesRepo";
 import { useEntityDirectory } from "./useEntityDirectory";
 
-vi.mock("../entitiesRepo", () => ({ fetchEntityDirectory: vi.fn(async () => []) }));
+vi.mock("../api/entitiesRepo", () => ({ fetchEntityDirectory: vi.fn(async () => []) }));
 vi.mock("../../../contexts/useCity", () => ({ useCity: () => ({ city: "new-york-city" }) }));
 
 function wrapper(url: string) {

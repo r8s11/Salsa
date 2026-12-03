@@ -6,6 +6,7 @@ import App from "./app/App";
 import { Providers } from "./app/providers";
 import { posthogLogsConfig } from "./shared/analytics/posthogLogs";
 import "./styles/index.css";
+import "./features/entities/profile-kit/profile-kit.css";
 
 // Read campaign parameters before routing can rewrite the landing URL.
 const firstTouch = captureFirstTouch();

@@ -1,0 +1,64 @@
+# Automated reasoning and integrity verification
+
+## Audit and authority
+
+Salsa's React routes and repositories guide the user; PostgreSQL grants, RLS, constraints, triggers and RPCs decide what happens. A Z3 result is advisory and never authorizes a request. This audit is against repository source, not a claim about the deployed database.
+
+| Surface | Current authority and intended rule |
+| --- | --- |
+| Auth and account lifecycle | Supabase Auth issues `anon` or `authenticated` sessions. `is_admin` and `is_moderator` use trusted JWT `app_metadata`; `is_moderator` also accepts admins. `admin_set_user_role` updates both profile and Auth metadata and refuses a self-change. `account_is_active` is a separate, call-site-specific predicate; keep its actual SQL semantics rather than assuming it checks for a profile. See [user management](../../supabase/migrations/20260815000000_users_management.sql), [submission roles](../../supabase/migrations/20260817000000_event_submissions.sql), and [profile update grants](../../supabase/migrations/20260830000000_profile_owner_update.sql). |
+| Onboarding and organizer editing | Host navigation can appear for an organizer role or effective membership. In `organizer_update_event`, a non-admin needs an active account and active owner/manager membership **on the event's organizer**; editor and unrelated roles do not qualify. Platform admins have a documented override for this edit RPC. Assigning an organizer role is not assigning membership. See [host DB policy](../../supabase/migrations/20260830000001_phase6_host_organizer_access.sql) and [host operations](events-and-geography.md#host-event-access). |
+| Entity claims, workspace and ownership | DJ, artist/instructor, school and venue are managed entity kinds, not JWT roles. `entity_members` is scoped to kind and ID; organizer membership uses its own relation. Listing claims are requests, not authority; admins review them. Team changes are owner/admin workspace operations. Artist events use a stricter owner/manager gate: no generic platform-admin roster override. See [entity workspaces](../../supabase/migrations/20261008000000_entity_workspaces.sql), [DJ workspaces](../../supabase/migrations/20261017000000_dj_profiles.sql) and [artist RSVP](../../supabase/migrations/20261114235900_artist_workshop_rsvp.sql). |
+| Submission lifecycle | Public suggestions enter `event_submissions`, not the canonical public feed. `approve_event_submission` needs an active moderator/admin; first approval accepts pending, in-review or needs-information rows and materializes an approved event. Idempotent retries return the existing event. Optional member self-publish is a distinct lane: switch on, own pending single submission, active confirmed account, quota and payload checks. Failed eligibility leaves the row for review. Only the server-confirmed entity review may materialize canonical links. See [registered publication](../../supabase/migrations/20261120120000_registered_event_auto_publish.sql). |
+| Event lifecycle and discovery | Canonical states are draft, pending, approved, rejected, cancelled and archived. Only approved rows enter `public_events`; `public_active_locations` additionally needs an upcoming date and an active metro. Missing borough/neighborhood does not hide a valid unfiltered city listing. Organizer publication checks draft, active organizer, active owner/manager or admin, required fields and the current acknowledgements. Artist publication requires a draft and excludes organizer ownership and recurring series; workshop RSVPs are required in that lane only. See [status constraint](../../supabase/migrations/20260814000000_events_management_fields.sql), [artist and organizer publication](../../supabase/migrations/20261114235900_artist_workshop_rsvp.sql) and [location rollup](../../supabase/migrations/20261031000000_public_active_locations.sql). |
+| Location and relationships | `events.city` is a discovery metro slug; an optional event neighborhood must match its city and borough. A school's physical `city`, discovery `metro_slug` and optional NYC `borough` are separate. An active school can appear in the directory without a metro assignment. An event may refer to a series; the FK requires existence when set. Legacy `recurrence` text does not imply `series_id`. Canonical links use entity IDs and explicit join rows, not matching names. See [event geography](../../supabase/migrations/20261028120200_event_neighborhoods.sql), [school geography](../../supabase/migrations/20261119202419_separate_school_metro_borough_from_address_city.sql), [series FK](../../supabase/migrations/20260930000000_entity_accessibility.sql) and [flyer relationships](../../supabase/migrations/20260929000000_flyer_entity_foundation.sql). |
+| Recurring time and duration | Strict event editing resolves event → series → venue → metro timezone; an invalid explicit zone stops resolution. Existing display falls back to New York rather than blanking the feed. Calendar conversion currently uses a four-hour display duration from `event_date`, not a persisted end date. Check an explicit source end against start when known; do not require an end or a series for all listings. Existing [timezone tests](../../src/shared/utils/timezone.test.ts) and [recurrence tests](../../src/utils/series.test.ts) own the DST and wall-clock behavior. |
+| Automated ingestion | Bulk flyers use `extract-flyer`, deterministic form validation, human review, then organizer/admin writes. Existing [ICS import](../../scripts/import-ics.mjs) creates pending, `imported` proposals. Direct `imported` inserts under ordinary RLS require trusted moderator/admin claims; running a generated statement as table owner is not equivalent to that protection. Do not give importers a service credential. Service workers operate through separately granted server RPCs; the verifier is not a service worker or a permission broker. See [bulk flyer operations](events-and-geography.md#bulk-flyer-import) and [event source RLS](../../supabase/migrations/20260914000000_harden_event_source_type_provenance.sql). |
+| Test and release | Vitest covers the UI, clients and selected migration contracts. Rollback-only tests live in [Supabase SQL tests](../../supabase/tests/); the [artist acceptance runner](../../scripts/artist-rsvp-acceptance/verify.mjs) already boots disposable Postgres. Azure deployment depends on Quality Gate; integrity reporting must not be a dependency of deployment. |
+
+### Findings and open questions
+
+- **Source-confirmed distinction:** platform role, resource membership and active account are independent. An administrator's organizer override must not leak into the Artist RSVP model.
+- **Source-confirmed distinction:** directory visibility, location rollup eligibility and moderation state are independent. Do not require an approved city/borough assignment merely to open an active entity's public page.
+- **Confirmed locally:** `schools_borough_in_nyc_check` accepts a recognized borough and a null `metro_slug` because the comparison evaluates to SQL `UNKNOWN`. An unrelated missing classification should not hide an otherwise valid school. Review the admin writer and existing data before changing the constraint.
+- **No universal publication predicate:** organizer, artist, reviewer, and registered-member writers do not share identical validation. Do not turn one lane's checks into universal RLS conditions.
+- **Not established:** all production data is canonical, all relationship graphs are acyclic, every integration has narrow worker privileges, or every public route uses identical filters. Model only supported relations and policies. Use synthetic parity cases, not production record enumeration.
+
+## La Flecha
+
+No tracked implementation was found in the inspected routes, source and migrations. Do not treat attendance/check-in plumbing as consent or as evidence of a matching feature. Candidate constraints only: both participants must be eligible in the same event context; if product requires a current check-in, test both participants; an applicable block wins over eligibility; require the decided consent states; private fields may only reach explicitly authorized recipients. Eligibility window, consent transitions, visibility, retention and operator access require product/privacy decisions before any formal pass is reported.
+
+## Run reports
+
+From the repo root, using Python 3.11 or later, Node from `.nvmrc` and local PostgreSQL binaries on `PATH`:
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r scripts/integrity/requirements.txt
+python -m unittest scripts.integrity.test_engine
+python -m scripts.integrity check > /tmp/salsa-formal.json
+set -o pipefail
+node scripts/artist-rsvp-acceptance/verify.mjs --integrity-observations \
+  | python -m scripts.integrity parity > /tmp/salsa-parity.json
+SALSA_INTEGRITY_PYTHON="$VIRTUAL_ENV/bin/python" node --test scripts/integrity/ics-adapter.node.mjs
+```
+
+- **Formal**: each check names a policy, source and remedy. `SAT` includes a synthetic witness to a violation; it is not a production incident. `UNSAT` means no counterexample **under the stated model**. An impossible premise is a `contradiction`, not a proof. `UNKNOWN` and `TIMEOUT` are inconclusive. Do not infer unmodeled facts.
+- **Parity**: migrations run on a fresh socket-only PostgreSQL cluster, using the existing Supabase role/auth bootstrap. The observer makes real reads and calls against policies, RPCs and constraints with rollback-only synthetic fixtures. Model predictions use independently observed booleans; `mismatch` means review SQL and model before changing either. The `model_only` list marks policies without direct parity samples. Matching examples do not prove equivalence. This does not test GoTrue token issuance, staging, deployed Edge Functions, or production data.
+- **ICS shadow**: run `SALSA_INTEGRITY_PYTHON="$VIRTUAL_ENV/bin/python" npm run import-events -- --verify` for the usual dry run plus a JSON advisory report on stderr. `--sql` stdout remains SQL. Records, contact data and URLs are not sent to the verifier. Only exact conflicts are reported; no match is inconclusive when the existing data is incomplete. The check cannot recognize factual errors, forged flyers, or fuzzy duplicates.
+- **Bulk flyers**: in **Admin → Events → Import Flyers**, confirm rows as usual. Open **Integrity check (optional)**, download draft or publication facts, run the displayed command, and load the result. A changed batch invalidates the report. The file stays in the browser; event actions always use the same authorization and validation. This is an operator-run check, not a background service or a publishing gate.
+
+## Cost, rollout, and rollback
+
+Z3 is installed only for the CLI and advisory CI job. No solver, Python process, new public fetch, database write, or service key enters an ordinary browsing request. Shadow inputs are capped at 200 rows and 256 KiB; repeated facts reuse results within a batch. Solver calls have a 100 ms timeout and a resource limit. The opt-in ICS process has a six-second timeout; missing Python or an unavailable report leaves the normal import path unchanged.
+
+The advisory GitHub Actions job publishes synthetic JSON artifacts and a status summary, independent of deployment. It uses no production secrets. Do not add its results to branch protection or application gates without explicit review and approval. Rollback: omit `--verify` for feeds; revert the panel and advisory job if needed. There is no schema change, hosted verifier, dataset to migrate, or production data to undo.
+
+## Implementation report
+
+The first verification set covers the public event view and location rollup; organizer edits, reassignment and draft publication; artist ownership and workshops; moderator and member publication; admin role and claim boundaries; the school projection; series and neighborhood links; strict timezone resolution; and direct `imported` insert access.
+
+The local run produced 24 bounded proofs and one counterexample. All 41 PostgreSQL observations matched the model, including the school borough counterexample. That is a match to current storage behavior, **not** a pass against the intended geography invariant. To reproduce, run both commands above and compare formal check `school.borough-requires-nyc` with parity observation `school-null-metro-borough`. A local observation does not establish that deployed data contains affected schools.
+
+Account role changes, entity claim approval, entity team changes and strict timezone resolution are model-only in this parity run. Existing application tests check timezone and DST behavior separately. No whole-database canonical-entity reconciliation, recursion or cycle inventory, or worker-by-worker audit is claimed. Production, staging, and a hosted Actions run were not exercised. Enforcement remains off.

@@ -10,6 +10,7 @@ import { pathToFileURL } from 'node:url';
 let gateway;
 
 const root=resolve(import.meta.dirname,'../..');
+const integrityObservations=process.argv.includes('--integrity-observations');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
@@ -21,9 +22,12 @@ const bin=execFileSync('pg_config',['--bindir'],{encoding:'utf8'}).trim();
 const secret='disposable-artist-rsvp-'+randomUUID();
 const children=[]; let started=false;
 const port=async()=>{const s=createServer();await new Promise((yes,no)=>s.once('error',no).listen(0,'127.0.0.1',yes));const p=s.address().port;await new Promise(yes=>s.close(yes));return p;};
-const pgPort=await port(), apiPort=await port();
+const pgPort=integrityObservations ? 5432 : await port();
+const apiPort=integrityObservations ? null : await port();
 const run=(name,args,options={})=>execFileSync(join(bin,name),args,{encoding:'utf8',maxBuffer:8*1024*1024,...options});
-const pgEnv={...process.env,PGHOST:'127.0.0.1',PGPORT:String(pgPort),PGUSER:'postgres',PGDATABASE:'postgres'};
+const pgEnv={...Object.fromEntries(Object.entries(process.env).filter(([key])=>!key.startsWith('PG'))),
+ PGHOST:integrityObservations ? temp : '127.0.0.1',PGPORT:String(pgPort),PGUSER:'postgres',PGDATABASE:'postgres',
+ ...(integrityObservations ? { PGOPTIONS: '-c client_min_messages=warning' } : {})};
 const sql=(text)=>run('psql',['-X','-qAt','-v','ON_ERROR_STOP=1'],{env:pgEnv,input:text}).trim();
 const q=v=>`'${String(v).replaceAll("'","''")}'`;
 const hash=v=>createHash('sha256').update(v).digest('hex');
@@ -744,31 +748,6 @@ async R6(){const e=await rpc('organizer_create_event',users.organizer,{p_organiz
   await denied('school_offering_save',users.unrelated,{p_school_id:school,p_type:'class',p_id:null,p_payload:{title:'Forged',weekday:2,start_time:'19:00'}});
   assert.equal((await http('rpc/entity_workspace',null,{p_kind:'school',p_id:school})).ok,false);
  },
- async K109(){
-  // Every workspace kind returns a non-null entity with its later-patch fields (the replay once passed with a null DJ entity).
-  const owner={id:randomUUID(),email:'k109-owner@fixture.example',platform:'user'};
-  sql(`insert into auth.users(id,email,raw_app_meta_data,raw_user_meta_data) values(${q(owner.id)},${q(owner.email)},'{"role":"user"}','{"display_name":"K109 Owner"}'); update public.profiles set onboarding_completed_at=now() where id=${q(owner.id)};`);
-  const member=(kind,id)=>sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values(${q(kind)},${q(id)},${q(owner.id)},'owner','active');`);
-  const djId=sql("insert into public.djs(name,slug,status,city,tagline) values('K109 DJ','dj-k109','active','boston','Loud and kind') returning id;");member('dj',djId);
-  const teacher=sql("insert into public.instructors(name,slug,status,city) values('K109 Teacher','k109-teacher','active','boston') returning id;");member('instructor',teacher);
-  const venue=sql("insert into public.venues(name,slug,status,city,description,image_url) values('K109 Venue','k109-venue','active','boston','Wood floor','https://img.example/v.jpg') returning id;");member('venue',venue);
-  const school=sql("insert into public.schools(name,slug,status,city) values('K109 School','k109-school','active','boston') returning id;");member('school',school);
-  const dj=await rpc('entity_workspace',owner,{p_kind:'dj',p_id:djId});
-  assert.equal(dj.kind,'dj');assert.equal(dj.role,'owner');assert.ok(dj.entity,'DJ workspace entity is not null');
-  assert.equal(dj.entity.id,djId);assert.equal(dj.entity.slug,'dj-k109');assert.equal(dj.entity.tagline,'Loud and kind');
-  for(const key of ['specialties','music_links','top_friends','social_links','cover_image_url','music_url'])assert.ok(Object.hasOwn(dj.entity,key),`DJ entity lacks ${key}`);
-  const inst=await rpc('entity_workspace',owner,{p_kind:'instructor',p_id:teacher});
-  assert.ok(inst.entity,'instructor workspace entity is not null');assert.equal(inst.entity.slug,'k109-teacher');
-  assert.deepEqual(inst.entity.specialties,['instructor'],'instructor specialties default');
-  const ven=await rpc('entity_workspace',owner,{p_kind:'venue',p_id:venue});
-  assert.equal(ven.entity.description,'Wood floor');assert.equal(ven.entity.image_url,'https://img.example/v.jpg');
-  const sch=await rpc('entity_workspace',owner,{p_kind:'school',p_id:school});
-  assert.equal(sch.entity.slug,'k109-school');assert.ok(Array.isArray(sch.offerings.classes));
-  // Access is unchanged: an unrelated member and anon are refused, and the function stays authenticated-only.
-  await denied('entity_workspace',users.unrelated,{p_kind:'dj',p_id:djId});
-  assert.equal((await http('rpc/entity_workspace',null,{p_kind:'dj',p_id:djId})).ok,false);
-  assert.equal(sql("select has_function_privilege('anon','public.entity_workspace(text,uuid)','execute')::text||has_function_privilege('authenticated','public.entity_workspace(text,uuid)','execute')::text"),'falsetrue');
- },
  async K107(){
   // One date vs this-and-later changes on a weekly Tuesday class (session 61).
   const school=sql("insert into public.schools(name,slug,status,city) values('K107 School','k107-school','active','boston') returning id;");
@@ -844,6 +823,31 @@ async R6(){const e=await rpc('organizer_create_event',users.organizer,{p_organiz
   for(const key of Object.keys(lineup[0]))assert.ok(!/email|phone|contact|requested_by|user_id|note/i.test(key),`public lineup exposes ${key}`);
   assert.equal(sql(`select count(*) from public.event_editors where event_id=${q(event)}`),'1');
   assert.equal((await roster(legacy)).rows.length,1);
+ },
+ async K109(){
+  // Every workspace kind returns a non-null entity with its later-patch fields (the replay once passed with a null DJ entity).
+  const owner={id:randomUUID(),email:'k109-owner@fixture.example',platform:'user'};
+  sql(`insert into auth.users(id,email,raw_app_meta_data,raw_user_meta_data) values(${q(owner.id)},${q(owner.email)},'{"role":"user"}','{"display_name":"K109 Owner"}'); update public.profiles set onboarding_completed_at=now() where id=${q(owner.id)};`);
+  const member=(kind,id)=>sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values(${q(kind)},${q(id)},${q(owner.id)},'owner','active');`);
+  const djId=sql("insert into public.djs(name,slug,status,city,tagline) values('K109 DJ','dj-k109','active','boston','Loud and kind') returning id;");member('dj',djId);
+  const teacher=sql("insert into public.instructors(name,slug,status,city) values('K109 Teacher','k109-teacher','active','boston') returning id;");member('instructor',teacher);
+  const venue=sql("insert into public.venues(name,slug,status,city,description,image_url) values('K109 Venue','k109-venue','active','boston','Wood floor','https://img.example/v.jpg') returning id;");member('venue',venue);
+  const school=sql("insert into public.schools(name,slug,status,city) values('K109 School','k109-school','active','boston') returning id;");member('school',school);
+  const dj=await rpc('entity_workspace',owner,{p_kind:'dj',p_id:djId});
+  assert.equal(dj.kind,'dj');assert.equal(dj.role,'owner');assert.ok(dj.entity,'DJ workspace entity is not null');
+  assert.equal(dj.entity.id,djId);assert.equal(dj.entity.slug,'dj-k109');assert.equal(dj.entity.tagline,'Loud and kind');
+  for(const key of ['specialties','music_links','top_friends','social_links','cover_image_url','music_url'])assert.ok(Object.hasOwn(dj.entity,key),`DJ entity lacks ${key}`);
+  const inst=await rpc('entity_workspace',owner,{p_kind:'instructor',p_id:teacher});
+  assert.ok(inst.entity,'instructor workspace entity is not null');assert.equal(inst.entity.slug,'k109-teacher');
+  assert.deepEqual(inst.entity.specialties,['instructor'],'instructor specialties default');
+  const ven=await rpc('entity_workspace',owner,{p_kind:'venue',p_id:venue});
+  assert.equal(ven.entity.description,'Wood floor');assert.equal(ven.entity.image_url,'https://img.example/v.jpg');
+  const sch=await rpc('entity_workspace',owner,{p_kind:'school',p_id:school});
+  assert.equal(sch.entity.slug,'k109-school');assert.ok(Array.isArray(sch.offerings.classes));
+  // Access is unchanged: an unrelated member and anon are refused, and the function stays authenticated-only.
+  await denied('entity_workspace',users.unrelated,{p_kind:'dj',p_id:djId});
+  assert.equal((await http('rpc/entity_workspace',null,{p_kind:'dj',p_id:djId})).ok,false);
+  assert.equal(sql("select has_function_privilege('anon','public.entity_workspace(text,uuid)','execute')::text||has_function_privilege('authenticated','public.entity_workspace(text,uuid)','execute')::text"),'falsetrue');
  },
 };
 async function browserStack(){
@@ -941,15 +945,20 @@ async function cleanup(){
 let cleaning=false;for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>{if(cleaning)return;cleaning=true;cleanup().then(()=>process.exit(0));});
 try{
  run('initdb',['-D',join(temp,'data'),'-U','postgres','-A','trust','--no-locale'],{stdio:'ignore'});
- run('pg_ctl',['-D',join(temp,'data'),'-l',join(temp,'postgres.log'),'-o',`-p ${pgPort} -h 127.0.0.1 -k ${temp}`,'-w','start'],{stdio:'ignore'});started=true;
+ const listen=integrityObservations ? '-h ""' : '-h 127.0.0.1';
+ run('pg_ctl',['-D',join(temp,'data'),'-l',join(temp,'postgres.log'),'-o',`-p ${pgPort} ${listen} -k ${temp}`,'-w','start'],{stdio:'ignore'});started=true;
  sql(bootstrap);
  for(const name of (await readdir(join(root,'supabase/migrations'))).filter(x=>x.endsWith('.sql')).sort()){
   try{sql(await readFile(join(root,'supabase/migrations',name),'utf8'));}catch(e){throw Error(`Migration failed: ${name}`,{cause:e});}
  }
- sql(await readFile(join(root,'scripts/artist-rsvp-acceptance/verify.sql'),'utf8'));
- const config=join(temp,'postgrest.conf');await writeFile(config,`db-uri = "postgresql://authenticator@127.0.0.1:${pgPort}/postgres"\ndb-schemas = "public"\ndb-anon-role = "anon"\ndb-extra-search-path = "public,extensions"\njwt-secret = "${secret}"\nserver-host = "127.0.0.1"\nserver-port = ${apiPort}\n`);
- const api=spawn('postgrest',[config],{stdio:['ignore','ignore','pipe']});children.push(api);let apiLog='';api.stderr.on('data',x=>apiLog+=x);let ready=false;for(let i=0;i<100;i++){try{const r=await fetch(`http://127.0.0.1:${apiPort}/`);if(r.ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,50));}assert.ok(ready,apiLog);
- await fixtures();
- if(serve)await browserStack();
- for(const id of caseId==='all'?cases:[caseId]){await checks[id]();console.log(`${id} PASS`);}
+ if(integrityObservations){
+  console.log(sql(await readFile(join(root,'scripts/integrity/database-observations.sql'),'utf8')));
+ } else {
+  sql(await readFile(join(root,'scripts/artist-rsvp-acceptance/verify.sql'),'utf8'));
+  const config=join(temp,'postgrest.conf');await writeFile(config,`db-uri = "postgresql://authenticator@127.0.0.1:${pgPort}/postgres"\ndb-schemas = "public"\ndb-anon-role = "anon"\ndb-extra-search-path = "public,extensions"\njwt-secret = "${secret}"\nserver-host = "127.0.0.1"\nserver-port = ${apiPort}\n`);
+  const api=spawn('postgrest',[config],{stdio:['ignore','ignore','pipe']});children.push(api);let apiLog='';api.stderr.on('data',x=>apiLog+=x);let ready=false;for(let i=0;i<100;i++){try{const r=await fetch(`http://127.0.0.1:${apiPort}/`);if(r.ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,50));}assert.ok(ready,apiLog);
+  await fixtures();
+  if(serve)await browserStack();
+  for(const id of caseId==='all'?cases:[caseId]){await checks[id]();console.log(`${id} PASS`);}
+ }
 }catch(error){console.error(error);process.exitCode=1;}finally{await cleanup();}

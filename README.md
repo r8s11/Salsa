@@ -195,7 +195,7 @@ See [Host event access](docs/operations/events-and-geography.md#host-event-acces
 - Founder routes and their form live in `src/features/founder/pages/` and `src/features/founder/components/`.
 - Admin route pages live in `src/features/admin/pages/`; admin UI lives in `src/features/admin/components/<area>/` (`shell/`, `common/`, `events/`, `users/`, …). Host pages reuse `shell/` and `common/` from there.
 - Auth guards, sign-in form, and auth landing pages live in `src/features/auth/`; event cards, the homepage events section, and the event modal live in `src/features/events/components/`; the host dashboard lives in `src/features/host/components/`.
-- `src/components/` holds only cross-feature UI: `ui/` (primitives and brand), `layout/` (header, footer, mobile tab bar, city pill, scroll restoration, error boundary), `marketing/` (hero, home CTA, contact, work-in-progress), and `desk/` (operator desk layout).
+- `src/components/` holds cross-feature UI: `ui/` (primitives and brand), `layout/` (shared layout utilities, with public chrome under `layout/public/`), `marketing/` (hero, home CTA, contact, work-in-progress), and `desk/` (operator desk layout). Route layouts live in `src/layouts/`.
 - `docs/` is the single documentation tree (including historical plans and audits); `scripts/` holds executable tooling, and `supabase/` holds database and Edge Function assets.
 
 ## Documentation
@@ -205,6 +205,7 @@ See [Host event access](docs/operations/events-and-geography.md#host-event-acces
 - [DESIGN.md](DESIGN.md) — visual authority and interaction contracts
 - [AGENTS.md](AGENTS.md) — shared coding-agent guidance; tool-specific entry points load this file
 - [Operations](docs/operations/) — deployment prerequisites, integrations, and verification runbooks
+- [Integrity verification](docs/operations/integrity-verification.md) — Z3 reports, local database parity, and shadow import checks
 - [Product improvement backlog](docs/user-guides/improvements.md) — guide-driven evidence and proposals
 - [Status snapshot](docs/STATUS_SUMMARY.md) · [Roadmap](docs/ROADMAP.md) — dated progress and planning records
 - [Plans](docs/plans/) · [Audits](docs/audits/) — historical decisions and evidence; check dates before treating them as current

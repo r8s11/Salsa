@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Check, ExternalLink, ImagePlus } from "lucide-react";
 import { ContextHelp } from "../features/help/ContextHelp";
 import AdminPageHeader from "../features/admin/components/shell/AdminPageHeader";
+import FlyerIntegrityPanel from "../features/admin/components/events/FlyerIntegrityPanel";
 import MarginMark from "../components/desk/MarginMark";
 import type { DeskState } from "../components/desk/deskModel";
 import type { EventTaxonomyTerm } from "../features/events/model/types";
@@ -749,6 +750,13 @@ export default function BulkFlyerImportPage({ mode }: Props) {
         />
       )}
       {mode === "host" && rows.length > 0 && <EventResponsibilityChecklist value={acknowledgement} onChange={setAcknowledgement} disabled={saving} />}
+      {mode === "admin" && confirmedCount > 0 && (
+        <FlyerIntegrityPanel
+          revision={rows}
+          confirmedCount={confirmedCount}
+          getFlyers={() => rows.filter((row) => row.state === "ready" && row.reviewed && !confirmationError(row.draft))}
+        />
+      )}
 
       {rows.length > 0 && (
         <div className="bulk-flyers__bar" role="region" aria-label="Save confirmed flyers">

@@ -4,7 +4,7 @@ import {
   REQUEST_STATUS_ICON,
 } from "../../model/organizerRequestsQuery";
 
-// Reuses the `.admin-status` base rule from styles/admin.css.
+// Reuses the `.admin-status` base rule from AdminBadges.css.
 // The request-specific modifiers are prefixed `--request-` so they can't
 // collide with the event-status `--pending`/`--approved`/`--rejected`
 // modifiers or the account-status `--account-` ones.

@@ -4,14 +4,14 @@ import NotFoundPage from "./NotFoundPage";
 import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
 import { canonicalUrl } from "../utils/seo";
 import { useEntityDetail } from "../features/entities/hooks/useEntityDetail";
-import { InstructorProfile } from "../features/entities/components/InstructorProfile";
-import { DjProfile } from "../features/entities/components/DjProfile";
-import { SchoolProfile } from "../features/entities/components/SchoolProfile";
-import { VenueProfile } from "../features/entities/components/VenueProfile";
-import { EntityEditButton } from "../features/entities/components/EntityEditButton";
-import { EntityDjLinks } from "../features/entities/components/EntityDjLinks";
-import { entityExternalLinks } from "../features/entities/externalLinks";
-import { entityLocation, eventSummaryTimeZone, formatEventDate } from "../features/entities/format";
+import { InstructorProfile } from "../features/entities/components/profiles/instructor/InstructorProfile";
+import { DjProfile } from "../features/entities/components/profiles/dj/DjProfile";
+import { SchoolProfile } from "../features/entities/components/profiles/SchoolProfile";
+import { VenueProfile } from "../features/entities/components/profiles/VenueProfile";
+import { EntityEditButton } from "../features/entities/components/profiles/EntityEditButton";
+import { EntityDjLinks } from "../features/entities/components/profiles/EntityDjLinks";
+import { entityExternalLinks } from "../features/entities/model/externalLinks";
+import { entityLocation, eventSummaryTimeZone, formatEventDate } from "../features/entities/model/format";
 import { useMetros } from "../features/metros/hooks/useMetros";
 import {
   ENTITY_LABELS,

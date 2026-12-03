@@ -12,7 +12,7 @@ const { memberPublishEvent } = vi.hoisted(() => ({ memberPublishEvent: vi.fn() }
 const entities = vi.hoisted(() => ({ fetchEntityDetail: vi.fn() }));
 
 vi.mock("../features/events/api/eventsRepo", () => ({ memberPublishEvent }));
-vi.mock("../features/entities/entitiesRepo", () => ({ fetchEntityDetail: entities.fetchEntityDetail }));
+vi.mock("../features/entities/api/entitiesRepo", () => ({ fetchEntityDetail: entities.fetchEntityDetail }));
 vi.mock("../features/submit-event/hooks/useExistingNights", () => ({ useExistingNights: () => ({ status: "idle" }) }));
 vi.mock("../features/metros/hooks/useMetros", () => import("../test/mockMetros"));
 

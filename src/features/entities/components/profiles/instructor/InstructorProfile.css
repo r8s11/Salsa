@@ -1,0 +1,113 @@
+/* Instructor profile: hero, photo strip, then a body column and a side column. */
+.inp {
+  min-height: 100vh;
+  padding-bottom: 72px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  overflow-wrap: anywhere;
+}
+
+.inp > .profile-media {
+  max-inline-size: 1240px;
+  margin-inline: auto;
+  padding-inline: var(--space-xl);
+  scroll-padding-inline: var(--space-xl);
+}
+
+.inp__grid {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 56px var(--space-xl) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-rows: auto 1fr;
+  column-gap: 56px;
+  row-gap: 56px;
+  align-items: start;
+}
+.inp__left,
+.inp__side {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  min-width: 0;
+}
+.inp__side {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  gap: 16px;
+}
+.inp__past {
+  grid-column: 1;
+}
+.inp__body {
+  margin: 0;
+  max-width: 66ch;
+  font-size: 16px;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+.inp__linked {
+  color: var(--gold);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.inp__footer {
+  max-width: 1240px;
+  margin: 56px auto 0;
+  padding: 0 40px;
+  display: grid;
+  gap: 12px;
+}
+.inp__note {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+/* The side column's cards sit tighter than page sections. */
+.inp__side .pf-section {
+  gap: 12px;
+}
+.inp__side .pf-section__title {
+  color: var(--text);
+}
+.inp__where {
+  margin-top: 8px;
+}
+
+/* Past nights stack last on a phone, after every side card. */
+@media (max-width: 900px) {
+  .inp > .profile-media {
+    padding-inline: 18px;
+    scroll-padding-inline: 18px;
+  }
+  .inp__grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    padding: 24px 18px 0;
+    row-gap: 36px;
+  }
+  .inp__left,
+  .inp__side,
+  .inp__past {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .inp__left {
+    gap: 36px;
+  }
+  .inp__footer {
+    padding: 0 18px;
+    margin-top: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inp * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

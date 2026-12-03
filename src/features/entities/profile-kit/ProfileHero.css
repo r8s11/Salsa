@@ -20,11 +20,12 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: clamp(64px, 8.6vw, 132px);
+  font-size: clamp(3rem, 6vw, 4.5rem);
   line-height: 0.98;
   letter-spacing: -0.035em;
-  color: #fff;
+  color: var(--text-bright);
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 .pf-hero__tagline {
   margin: 0;
@@ -125,7 +126,7 @@
     font-size: 30px;
   }
   .pf-hero__name {
-    font-size: 52px;
+    font-size: clamp(2rem, 12vw, 3rem);
   }
   .pf-hero__tagline {
     font-size: 1rem;

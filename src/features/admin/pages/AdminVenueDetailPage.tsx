@@ -18,7 +18,7 @@ import AdminQualityBadge from "../components/common/AdminQualityBadge";
 import AdminActionMenu from "../components/common/AdminActionMenu";
 import AdminConfirmDialog from "../components/common/AdminConfirmDialog";
 import AdminVenueForm from "../components/venues/AdminVenueForm";
-import AdminEntityTeamSection from "../components/entities/AdminEntityTeamSection";
+import AdminEntityTeamSection from "../entities/components/AdminEntityTeamSection";
 import { auditLogLabelFor } from "../model/auditLog";
 import "./AdminVenueDetailPage.css";
 

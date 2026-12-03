@@ -12,7 +12,7 @@ export const CANONICAL_ORIGIN = "https://www.salsasegura.com";
 export const routeMeta = JSON.parse(readFileSync(resolve("src/shared/seo/routeMeta.json"), "utf8"));
 const helpGuides = JSON.parse(readFileSync(resolve("src/content/help/guides.json"), "utf8")).guides;
 
-/** Public entity kinds: URL prefix (mirrors ENTITY_PATHS in src/features/entities/model.ts) and display label. */
+/** Public entity kinds: URL prefix (mirrors ENTITY_PATHS in src/features/entities/model/index.ts) and display label. */
 export const ENTITY_KINDS = {
   series: { prefix: "series", label: "Series" },
   organizer: { prefix: "o", label: "Organizer" },

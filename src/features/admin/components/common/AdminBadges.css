@@ -1,0 +1,285 @@
+/* Shared Listings Desk badges. */
+/* ----------------------------------------
+   Status badge (AdminStatusBadge)
+   ---------------------------------------- */
+.admin-shell .admin-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* Quiet states: Published keeps a solid dot; Draft/Archived get a hollow
+   ring — the shape difference (not just colour) is what survives
+   greyscale and colour-blindness. Loud states (pending/rejected/cancelled)
+   render a real icon element instead and skip ::before entirely. */
+.admin-shell .admin-status--approved::before,
+.admin-shell .admin-status--draft::before,
+.admin-shell .admin-status--archived::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.admin-shell .admin-status--approved {
+  background: var(--admin-success-tint);
+  color: var(--admin-success);
+  border-color: var(--admin-success-border);
+}
+
+.admin-shell .admin-status--approved::before {
+  background: var(--admin-success-strong);
+}
+
+.admin-shell .admin-status--draft,
+.admin-shell .admin-status--archived {
+  background: var(--admin-surface-secondary);
+  color: var(--admin-text-muted);
+  border-color: var(--admin-border);
+}
+
+.admin-shell .admin-status--draft::before,
+.admin-shell .admin-status--archived::before {
+  background: transparent;
+  border: 1.5px solid var(--admin-text-muted);
+}
+
+.admin-shell .admin-status--pending {
+  background: var(--admin-warning-tint);
+  color: var(--admin-warning);
+  border-color: var(--admin-warning-border);
+}
+
+.admin-shell .admin-status--rejected,
+.admin-shell .admin-status--cancelled {
+  background: var(--admin-danger-tint);
+  color: var(--admin-danger-strong);
+  border-color: var(--admin-danger-border);
+}
+/* ----------------------------------------
+   Submission status badge (AdminSubmissionStatusBadge)
+   ---------------------------------------- */
+.admin-shell .admin-status--submission-pending,
+.admin-shell .admin-status--submission-in_review,
+.admin-shell .admin-status--submission-needs_information {
+  background: var(--admin-warning-tint);
+  color: var(--admin-warning);
+  border-color: var(--admin-warning-border);
+}
+
+.admin-shell .admin-status--submission-approved {
+  background: var(--admin-success-tint);
+  color: var(--admin-success);
+  border-color: var(--admin-success-border);
+}
+
+.admin-shell .admin-status--submission-rejected {
+  background: var(--admin-danger-tint);
+  color: var(--admin-danger-strong);
+  border-color: var(--admin-danger-border);
+}
+
+.admin-shell .admin-status--submission-withdrawn {
+  background: var(--admin-surface-secondary);
+  color: var(--admin-text-muted);
+  border-color: var(--admin-border);
+}
+
+/* ----------------------------------------
+   Organizer request status badge (AdminRequestStatusBadge)
+   Prefixed `--request-` to avoid colliding with event-status
+   / account-status modifiers.
+   ---------------------------------------- */
+.admin-shell .admin-status--request-pending {
+  background: var(--admin-warning-tint);
+  color: var(--admin-warning);
+  border-color: var(--admin-warning-border);
+}
+.admin-shell .admin-status--request-approved {
+  background: var(--admin-success-tint);
+  color: var(--admin-success-strong);
+  border-color: var(--admin-success-border);
+}
+.admin-shell .admin-status--request-approved::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--admin-success-strong);
+}
+.admin-shell .admin-status--request-rejected {
+  background: var(--admin-danger-tint);
+  color: var(--admin-danger-strong);
+  border-color: var(--admin-danger-border);
+}
+
+/* ----------------------------------------
+   Venue status badge (AdminVenueStatusBadge)
+   Prefixed `--venue-` to avoid colliding with event-status,
+   account-status, or request-status modifiers.
+   ---------------------------------------- */
+.admin-shell .admin-status--venue-active {
+  background: var(--admin-success-tint);
+  color: var(--admin-success-strong);
+  border-color: var(--admin-success-border);
+}
+.admin-shell .admin-status--venue-active::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--admin-success-strong);
+}
+.admin-shell .admin-status--venue-needs_review {
+  background: var(--admin-warning-tint);
+  color: var(--admin-warning);
+  border-color: var(--admin-warning-border);
+}
+.admin-shell .admin-status--venue-archived {
+  background: var(--admin-surface-secondary);
+  color: var(--admin-text-subtle);
+  border-color: var(--admin-border);
+}
+
+/* ----------------------------------------
+   Taxonomy status badge (AdminTaxonomyStatusBadge)
+   Prefixed `--taxonomy-` to avoid colliding with event-status,
+   account-status, request-status, or venue-status modifiers.
+   ---------------------------------------- */
+.admin-shell .admin-status--taxonomy-active {
+  background: var(--admin-success-tint);
+  color: var(--admin-success-strong);
+  border-color: var(--admin-success-border);
+}
+.admin-shell .admin-status--taxonomy-active::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--admin-success-strong);
+}
+.admin-shell .admin-status--taxonomy-needs_review {
+  background: var(--admin-warning-tint);
+  color: var(--admin-warning);
+  border-color: var(--admin-warning-border);
+}
+.admin-shell .admin-status--taxonomy-archived {
+  background: var(--admin-surface-secondary);
+  color: var(--admin-text-subtle);
+  border-color: var(--admin-border);
+}
+
+/* ----------------------------------------
+   CSV import row status (AdminImportEventsPage)
+   Prefixed `--import-` to avoid colliding with event-status,
+   account-status, request-status, or venue-status modifiers. These
+   describe a CSV row's validation state, not an event's lifecycle.
+   ---------------------------------------- */
+.admin-shell .admin-status--import-valid {
+  background: var(--admin-success-tint);
+  color: var(--admin-success);
+  border-color: var(--admin-success-border);
+}
+
+.admin-shell .admin-status--import-warning {
+  background: var(--admin-warning-tint);
+  color: var(--admin-warning);
+  border-color: var(--admin-warning-border);
+}
+
+.admin-shell .admin-status--import-invalid {
+  background: var(--admin-danger-tint);
+  color: var(--admin-danger-strong);
+  border-color: var(--admin-danger-border);
+}
+
+/* ----------------------------------------
+   Role badge (AdminRoleBadge)
+   ---------------------------------------- */
+.admin-shell .admin-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.admin-shell .admin-role--user,
+.admin-shell .admin-role--guest {
+  color: var(--admin-text-muted);
+  font-weight: 400;
+}
+
+.admin-shell .admin-role--organizer,
+.admin-shell .admin-role--moderator,
+.admin-shell .admin-role--admin {
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+}
+
+.admin-shell .admin-role--organizer {
+  color: var(--admin-text-strong);
+  border-color: var(--admin-border);
+  background: var(--admin-surface);
+}
+
+.admin-shell .admin-role--moderator {
+  color: var(--admin-information);
+  border-color: var(--admin-information-border);
+  background: var(--admin-information-tint);
+}
+
+.admin-shell .admin-role--admin {
+  color: var(--admin-brand-text);
+  border-color: var(--admin-danger-border);
+  background: var(--admin-brand-tint);
+  font-weight: 700;
+}
+
+/* ----------------------------------------
+   Account status badge (AdminAccountStatusBadge)
+   Shares the .admin-status base rule above; modifiers are prefixed
+   `account-` so they never collide with the event-status vocabulary.
+   ---------------------------------------- */
+.admin-shell .admin-status--account-active::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--admin-success-strong);
+}
+
+.admin-shell .admin-status--account-active {
+  background: var(--admin-success-tint);
+  color: var(--admin-success);
+  border-color: var(--admin-success-border);
+}
+
+.admin-shell .admin-status--account-flagged {
+  background: var(--admin-warning-tint);
+  color: var(--admin-warning);
+  border-color: var(--admin-warning-border);
+}
+
+.admin-shell .admin-status--account-suspended {
+  background: var(--admin-danger-tint);
+  color: var(--admin-danger-strong);
+  border-color: var(--admin-danger-border);
+}
+
+.admin-shell .admin-status--account-banned {
+  background: var(--admin-danger-solid);
+  color: var(--admin-text-on-brand);
+  border-color: var(--admin-danger-solid);
+}

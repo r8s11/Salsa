@@ -28,7 +28,7 @@ vi.mock("../hooks/useAdminVenues", () => ({
 }));
 vi.mock("../hooks/useAdminEvents", () => ({ useAdminEvents: () => ({ events: [] }) }));
 vi.mock("../api/venuesRepo", () => ({ searchVenues: vi.fn().mockResolvedValue([]) }));
-vi.mock("../components/entities/AdminEntityTeamSection", () => ({ default: () => null }));
+vi.mock("../entities/components/AdminEntityTeamSection", () => ({ default: () => null }));
 
 function openEdit() {
   render(

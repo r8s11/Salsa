@@ -1,4 +1,4 @@
-import DjDirectoryPage from "../features/entities/components/DjDirectoryPage";
+import DjDirectoryPage from "../features/entities/components/directory/DjDirectoryPage";
 
 export default function Djs() {
   return <DjDirectoryPage />;

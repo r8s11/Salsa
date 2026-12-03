@@ -1,0 +1,414 @@
+.discover-hub {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4rem);
+  margin-top: var(--space-lg);
+}
+
+.discover-hub__empty {
+  margin: 2.5rem 0 0;
+  color: var(--text-muted);
+}
+.discover-hub__empty a { color: var(--gold); text-underline-offset: 0.2em; }
+
+.discover-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ── Scene header: the city is the headline ─────────────────────────── */
+
+.discover-scene { display: grid; gap: var(--space-sm); min-width: 0; }
+
+.discover-scene__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
+}
+.discover-scene__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+/* A chosen search type shrinks the city headline so the filtered shelf leads. */
+.discover-scene__title--compact { font-size: 1.5rem; }
+.discover-scene__nights {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  color: var(--gold);
+  font-family: var(--font-ui);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.discover-scene__nights:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+
+.discover-scene__picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.discover-chip {
+  min-height: 44px;
+  padding: 0.5rem 1.05rem;
+  border: 1px solid var(--border-md);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+.discover-chip:hover { border-color: var(--border-lg); color: var(--text); }
+.discover-chip[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--on-gold);
+}
+
+.discover-scene__chapters {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4rem);
+  margin-top: var(--space-md);
+}
+
+/* ── Chapters ───────────────────────────────────────────────────────── */
+
+.discover-chapter { min-width: 0; }
+
+.discover-chapter__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin-bottom: var(--space-md);
+}
+.discover-chapter__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.discover-chapter__title {
+  grid-column: 1;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.discover-chapter__note {
+  grid-column: 1;
+  margin: 0.2rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  text-wrap: pretty;
+}
+.discover-chapter__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  color: var(--gold);
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.discover-chapter__all svg { transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1); }
+.discover-chapter__all:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+
+.discover-chapter__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  min-height: 5.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px dashed var(--border-md);
+  border-radius: var(--radius-lg);
+  color: var(--text-muted);
+}
+.discover-chapter__state p { margin: 0; }
+.discover-chapter__state button { min-height: 44px; }
+.discover-chapter__state--empty { min-height: 0; padding: 0.4rem 1rem; }
+
+.discover-places,
+.discover-artists,
+.discover-compact,
+.discover-pills,
+.discover-skeletons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.discover-places,
+.discover-skeletons--places {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+.discover-place {
+  display: grid;
+  align-content: start;
+  min-height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+.discover-place:hover { border-color: var(--border-md); background: var(--surface-high); }
+.discover-place img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.discover-artist__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.discover-place__body {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: var(--space-md);
+  overflow-wrap: anywhere;
+}
+.discover-place__kind,
+.discover-artist__kind { color: var(--tertiary); font-size: 0.875rem; }
+.discover-place__name,
+.discover-artist__name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.2;
+}
+.discover-place__name { font-size: clamp(1.125rem, 2vw, 1.5rem); }
+.discover-place__where,
+.discover-place__desc { color: var(--text-muted); font-size: 0.875rem; }
+.discover-place__desc {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.discover-place:hover .discover-place__name,
+.discover-artist:hover .discover-artist__name { text-decoration: underline; text-underline-offset: 0.2em; }
+
+.discover-chapter--places {
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--border);
+}
+.discover-chapter :is(ul, ol) + .discover-chapter__state { margin-top: var(--space-md); }
+
+.discover-artists,
+.discover-skeletons--artists {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+.discover-artist {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.25rem;
+  height: 100%;
+  padding: 0.25rem;
+  color: var(--text);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.discover-artist__photo,
+.discover-skeletons--artists .discover-skeleton {
+  display: grid;
+  place-items: center;
+  width: min(100%, 7.5rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface-high);
+}
+.discover-artist__photo {
+  margin-bottom: var(--space-xs);
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+.discover-artist__name { font-size: 1rem; }
+
+/* ── Hosts: organizers and series side by side ──────────────────────── */
+
+.discover-scene__hosts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(3rem, 6vw, 4rem) clamp(1.5rem, 4vw, 3rem);
+}
+.discover-chapter--compact .discover-chapter__title { font-size: clamp(1.5rem, 3vw, 2rem); }
+.discover-compact { border-bottom: 1px solid var(--border); }
+.discover-compact > li { border-top: 1px solid var(--border); }
+.discover-compact__item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 52px;
+  padding: 0.8rem 0;
+  color: var(--text);
+  text-decoration: none;
+}
+.discover-compact__name { font-family: var(--font-display); font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
+.discover-compact__city { flex-shrink: 0; color: var(--text-muted); font-size: 0.8125rem; text-transform: capitalize; }
+.discover-compact__item:hover .discover-compact__name { color: var(--gold-light); }
+
+/* ── Styles ─────────────────────────────────────────────────────────── */
+
+.discover-styles {
+  padding-top: clamp(1.5rem, 3vw, 2.25rem);
+  border-top: 1px solid var(--border-md);
+}
+.discover-styles__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.15rem;
+}
+.discover-styles__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+.discover-pills { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.discover-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0.5rem 1.2rem;
+  border: 1px solid var(--border-md);
+  border-radius: var(--radius-full);
+  background: var(--tertiary-dim);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+.discover-pill:hover { border-color: var(--tertiary); background: var(--tertiary-hover); }
+
+/* ── Focus ──────────────────────────────────────────────────────────── */
+
+.discover-chip:focus-visible,
+.discover-pill:focus-visible,
+.discover-scene__nights:focus-visible,
+.discover-chapter__all:focus-visible,
+.discover-chapter__state button:focus-visible,
+.discover-place:focus-visible,
+.discover-artist:focus-visible,
+.discover-compact__item:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* ── Loading ────────────────────────────────────────────────────────── */
+
+.discover-skeletons { display: grid; gap: 1.25rem; }
+.discover-skeleton { border-radius: var(--radius-lg); background: var(--surface); }
+.discover-skeletons--places .discover-skeleton { min-height: 8rem; }
+.discover-skeletons--artists .discover-skeleton { justify-self: center; }
+.discover-skeletons--compact { gap: 0.5rem; }
+.discover-skeletons--compact .discover-skeleton { height: 3rem; }
+.discover-skeletons--pills { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.discover-skeletons--pills .discover-skeleton { width: 7.5rem; height: 46px; border-radius: var(--radius-full); }
+
+/* ── Motion: CSS only; entries rise in when the scene changes ──────── */
+
+@keyframes discover-rise {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .discover-places > li,
+  .discover-artists > li {
+    animation: discover-rise 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(min(var(--i, 0), 8) * 50ms);
+  }
+  .discover-artist:hover .discover-artist__photo img { transform: scale(1.04); }
+  .discover-chapter__all:hover svg { transform: translate(3px, -1px); }
+  .discover-skeleton { animation: entity-directory-pulse 1.4s ease-in-out infinite; }
+}
+
+/* ── Small screens ──────────────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .discover-places,
+  .discover-skeletons--places { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .discover-scene__hosts { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 680px) {
+  .discover-scene__picker {
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 0.15rem var(--gutter) 0.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .discover-chapter--places .discover-chapter__links { grid-column: 1; grid-row: auto; }
+  .discover-chapter--artists .discover-chapter__links { grid-row: 1; }
+  .discover-chapter--artists .discover-chapter__note { display: none; }
+  .discover-places,
+  .discover-skeletons--places { grid-template-columns: minmax(0, 1fr); }
+  .discover-place:has(img) { grid-template-columns: 6rem minmax(0, 1fr); }
+  .discover-place img { height: 100%; min-height: 0; aspect-ratio: auto; }
+
+  .discover-artists,
+  .discover-skeletons--artists {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: 6.5rem;
+    gap: var(--space-sm);
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 0.25rem var(--gutter) 0.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--gutter);
+  }
+  .discover-artists > li { min-width: 0; scroll-snap-align: start; }
+  .discover-artist:focus-visible { outline-offset: -2px; }
+}

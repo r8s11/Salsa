@@ -385,7 +385,7 @@ The DJ profile keeps four off-scale radii as documented local exceptions; see [D
 
 ## DJ profile: soft-retro exceptions
 
-The public DJ page ([`DjProfile.css`](src/features/entities/components/DjProfile.css)) is a soft-retro sleeve, not a Ritmo Vivo screen. Its panels sit on the scale (`12px`, matching `rounded.md`) and its controls use `var(--radius)` (8px). The five values below are deliberately off-scale or off-family. They stay as they are; the 2026-11-30 review asked to keep them.
+The public DJ page ([`DjProfile.css`](src/features/entities/components/profiles/dj/DjProfile.css)) is a soft-retro sleeve, not a Ritmo Vivo screen. Its panels sit on the scale (`12px`, matching `rounded.md`) and its controls use `var(--radius)` (8px). The five values below are deliberately off-scale or off-family. They stay as they are; the 2026-11-30 review asked to keep them.
 
 | Exception | Value | Selector | Why it stays |
 |---|---|---|---|

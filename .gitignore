@@ -48,6 +48,11 @@ typings/
 # TypeScript cache
 *.tsbuildinfo
 
+# Local Python verifier
+__pycache__/
+.venv/
+/integrity-reports/
+
 # Optional npm cache directory
 .npm
 
@@ -203,6 +208,7 @@ graphify-out/
 !/docs/operations/analytics.md
 !/docs/operations/shopify-storefront.md
 !/docs/operations/agent-measurement.md
+!/docs/operations/integrity-verification.md
 !/docs/plans/
 /docs/plans/*
 !/docs/plans/documentation-ci/

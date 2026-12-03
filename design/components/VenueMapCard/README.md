@@ -12,7 +12,7 @@ then "Venue page" and "Get directions" actions.
 | Surface | File | Venue source |
 |---------|------|--------------|
 | Event detail sidebar | `src/pages/EventDetailPage.tsx` | `events.location` / `events.address` |
-| School profile | `src/features/entities/components/SchoolProfile.tsx` | the school's own name and address |
+| School profile | `src/features/entities/components/profiles/SchoolProfile.tsx` | the school's own name and address |
 
 DJ and instructor profiles do **not** render this card. They have no single address:
 they list venues and residencies as rows (`PlaceRow` in `DjProfile.tsx`) and show a

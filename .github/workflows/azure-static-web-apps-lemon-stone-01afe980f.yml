@@ -40,6 +40,65 @@ jobs:
           VITE_SHOPIFY_STORE_DOMAIN: ${{ secrets.VITE_SHOPIFY_STORE_DOMAIN }}
           VITE_SHOPIFY_STOREFRONT_TOKEN: ${{ secrets.VITE_SHOPIFY_STOREFRONT_TOKEN }}
 
+  integrity:
+    name: Integrity report (advisory)
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+      - name: Install isolated verification dependencies
+        run: |
+          python -m pip install -r scripts/integrity/requirements.txt
+          sudo apt-get install -y postgresql-16 postgresql-contrib
+          echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH"
+      - name: Check model and verifier regressions
+        run: |
+          mkdir -p integrity-reports
+          python -m scripts.integrity check > integrity-reports/formal.json
+          python -m unittest scripts.integrity.test_engine
+          SALSA_INTEGRITY_PYTHON=python node --test scripts/integrity/ics-adapter.node.mjs
+      - name: Compare against migrated PostgreSQL with Supabase roles
+        if: always()
+        run: |
+          mkdir -p integrity-reports
+          node scripts/artist-rsvp-acceptance/verify.mjs --integrity-observations > "$RUNNER_TEMP/integrity-observations.json"
+          python -m scripts.integrity parity < "$RUNNER_TEMP/integrity-observations.json" > integrity-reports/parity.json
+      - name: Summarize advisory results
+        if: always()
+        run: |
+          {
+            echo '## Integrity verification (reporting only)'
+            if jq -e . integrity-reports/formal.json > /dev/null; then
+              jq -r '.checks | group_by(.outcome)[] | "- Formal \(.[0].outcome): \(length)"' integrity-reports/formal.json
+            else
+              echo '- Formal report unavailable; see job logs. No claim verified.'
+            fi
+            if jq -e . integrity-reports/parity.json > /dev/null; then
+              jq -r '.observations | group_by(.outcome)[] | "- Database parity \(.[0].outcome): \(length)"' integrity-reports/parity.json
+            else
+              echo '- Database parity unavailable; see job logs.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integrity-reports
+          path: integrity-reports/*.json
+          if-no-files-found: warn
+          retention-days: 14
+
   build_and_deploy_job:
     needs: quality
     if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')

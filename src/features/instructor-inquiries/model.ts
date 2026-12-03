@@ -1,4 +1,4 @@
-import { DELIVERY_LABELS, LEVEL_LABELS, SERVICE_LABELS, type TeachingLevel, type TeachingService } from "../entities/teaching";
+import { DELIVERY_LABELS, LEVEL_LABELS, SERVICE_LABELS, type TeachingLevel, type TeachingService } from "../entities/model/teaching";
 import type { InquiryThread } from "./api/inquiryApi";
 
 export type InquiryStatus = "new" | "viewed" | "responded" | "accepted" | "declined" | "completed" | "cancelled";

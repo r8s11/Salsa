@@ -27,7 +27,7 @@ const ShortEventLinkPage = lazy(() => import("../pages/ShortEventLinkPage"));
 const ItineraryPage = lazy(() => import("../features/itineraries/pages/ItineraryPage"));
 const PublicEntityPage = lazy(() => import("../pages/PublicEntityPage"));
 const PublicMemberProfilePage = lazy(() => import("../pages/PublicMemberProfilePage"));
-const EntityDirectoryPage = lazy(() => import("../features/entities/components/EntityDirectoryPage"));
+const EntityDirectoryPage = lazy(() => import("../features/entities/components/directory/EntityDirectoryPage"));
 const AdminEntityDirectoryPage = lazy(
   () => import("../features/admin/entities/pages/AdminEntityDirectoryPage")
 );

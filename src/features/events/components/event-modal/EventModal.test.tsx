@@ -1,6 +1,13 @@
 import type { ReactElement } from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render as rtlRender, screen, fireEvent, waitFor, act, within } from "@testing-library/react";
+import {
+  render as rtlRender,
+  screen,
+  fireEvent,
+  waitFor,
+  act,
+  within,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import EventModal from "./EventModal";
 import { recordEventTouch } from "../../api/eventsRepo";
@@ -57,13 +64,26 @@ const baseEvent: ScheduleXEvent = {
 
 describe("EventModal", () => {
   it("R4 artist capture route reaches one page from primary and series actions", () => {
-    render(<EventModal event={{ ...baseEvent, artistId: "artist", rsvpEnabled: true, rsvpLink: undefined, recurrence: "weekly" }} onClose={() => {}} />);
+    render(
+      <EventModal
+        event={{
+          ...baseEvent,
+          artistId: "artist",
+          rsvpEnabled: true,
+          rsvpLink: undefined,
+          recurrence: "weekly",
+        }}
+        onClose={() => {}}
+      />
+    );
     for (const link of screen.getAllByRole("link", { name: /RSVP on Salsa Segura|Reserve/ })) {
       expect(link).toHaveAttribute("href", "/events/1/rsvp");
       expect(link).not.toHaveAttribute("target", "_blank");
     }
     expect(screen.queryByRole("form")).not.toBeInTheDocument();
-    expect(screen.getByText(/Artist acceptance and external payment are separate/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Artist acceptance and external payment are separate/)
+    ).toBeInTheDocument();
   });
   it("renders nothing when event is null", () => {
     const { container } = render(<EventModal event={null} onClose={() => {}} />);
@@ -122,7 +142,9 @@ describe("EventModal", () => {
       const shortcuts = screen.getByRole("group", { name: "Event shortcuts" });
       expect(within(shortcuts).getByRole("link", { name: /add to calendar/i })).toBeInTheDocument();
       expect(within(shortcuts).getByRole("button", { name: "Copy link" })).toBeInTheDocument();
-      expect(within(shortcuts).getByRole("link", { name: "View full details" })).toBeInTheDocument();
+      expect(
+        within(shortcuts).getByRole("link", { name: "View full details" })
+      ).toBeInTheDocument();
       expect(screen.getAllByRole("link", { name: /full details/i })).toHaveLength(1);
     };
     expectShortcuts();
@@ -525,9 +547,7 @@ describe("poster preview", () => {
       "modal-title"
     );
     expect(screen.getByRole("button", { name: "Back to the night" })).toBeInTheDocument();
-    expect(
-      screen.getByRole("region", { name: "The poster your friends get" })
-    ).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "The poster your friends get" })).toBeInTheDocument();
   });
 
   it("toggles aria-pressed between Story and Feed format buttons", () => {
@@ -631,7 +651,10 @@ describe("poster preview", () => {
   it("disables poster actions while sharing and restores them when capture finishes", async () => {
     let finishCapture!: (poster: Blob) => void;
     mockCreatePoster.mockImplementationOnce(
-      () => new Promise<Blob>((resolve) => { finishCapture = resolve; })
+      () =>
+        new Promise<Blob>((resolve) => {
+          finishCapture = resolve;
+        })
     );
     render(<EventModal event={baseEvent} onClose={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: "Preview the poster your friends get" }));
@@ -708,7 +731,11 @@ describe("demand telemetry", () => {
     const rsvpLinks = screen.getAllByRole("link", { name: /get tickets|RSVP · Free/i });
     fireEvent.click(rsvpLinks[0]);
 
-    expect(recordEventTouch).toHaveBeenCalledWith(String(baseEvent.id), "ticket_click", baseEvent.city);
+    expect(recordEventTouch).toHaveBeenCalledWith(
+      String(baseEvent.id),
+      "ticket_click",
+      baseEvent.city
+    );
   });
 
   it("sends PostHog view and RSVP events with event and city ids from the calendar modal", () => {
@@ -723,7 +750,12 @@ describe("demand telemetry", () => {
 
     expect(posthog.capture).toHaveBeenCalledWith(
       "event_rsvp_clicked",
-      expect.objectContaining({ event_id: "1", city: "boston", event_type: "social", attendance_type: "ticket" })
+      expect.objectContaining({
+        event_id: "1",
+        city: "boston",
+        event_type: "social",
+        attendance_type: "ticket",
+      })
     );
   });
 
@@ -796,7 +828,11 @@ describe("report an issue", () => {
     render(<EventModal event={upcoming} onClose={() => {}} />);
     const link = screen.getByRole("link", { name: "Wrong venue or address" });
     const href = decodeURIComponent(link.getAttribute("href") ?? "");
-    expect(href.startsWith("mailto:info@SalsaSegura.com?subject=Event issue: Wrong venue or address — Test Social")).toBe(true);
+    expect(
+      href.startsWith(
+        "mailto:info@SalsaSegura.com?subject=Event issue: Wrong venue or address — Test Social"
+      )
+    ).toBe(true);
     expect(href).toContain("Link: ");
     expect(href).toContain("/events/1");
   });

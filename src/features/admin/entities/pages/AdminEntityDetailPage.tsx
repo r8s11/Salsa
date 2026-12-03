@@ -5,10 +5,10 @@ import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog
 import { useMetros } from "../../../metros/hooks/useMetros";
 import { NYC_SUBLOCATIONS } from "../../../metros/model/sublocation";
 import AdminConfirmDialog from "../../components/common/AdminConfirmDialog";
-import AdminDjGigsSection from "../../components/entities/AdminDjGigsSection";
-import AdminEntityTeamSection from "../../components/entities/AdminEntityTeamSection";
-import { AdminPendingListingRequestsNote } from "../../components/entities/AdminPendingListingRequestsNote";
-import AdminEntityPendingSubmissions from "./AdminEntityPendingSubmissions";
+import AdminDjGigsSection from "../components/AdminDjGigsSection";
+import AdminEntityTeamSection from "../components/AdminEntityTeamSection";
+import { AdminPendingListingRequestsNote } from "../components/AdminPendingListingRequestsNote";
+import AdminEntityPendingSubmissions from "../components/AdminEntityPendingSubmissions";
 import AdminEntitySelect from "../components/AdminEntitySelect";
 import { useAdminEntity, useAdminEntityActions, useAdminEntityDirectory, useAdminVenueOptions } from "../hooks/useAdminEntities";
 import {

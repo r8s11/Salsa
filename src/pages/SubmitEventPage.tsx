@@ -25,7 +25,7 @@ import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
 import { canonicalUrl } from "../utils/seo";
 import routeMeta from "../shared/seo/routeMeta.json";
 import { ContextHelp } from "../features/help/ContextHelp";
-import { fetchEntityDetail } from "../features/entities/entitiesRepo";
+import { fetchEntityDetail } from "../features/entities/api/entitiesRepo";
 import type { PublicEntityKind } from "../features/entities/model";
 import "../styles/forms.css";
 import "./SubmitEventPage.css";

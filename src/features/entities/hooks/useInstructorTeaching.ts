@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchInstructorTeaching } from "../entitiesRepo";
+import { fetchInstructorTeaching } from "../api/entitiesRepo";
 
 export const INSTRUCTOR_TEACHING_KEY = "public-instructor-teaching";
 

@@ -34,6 +34,12 @@ flyer; events without artwork do not receive invented event images.
 SEO regression checks:
 `npx vitest run src/shared/seo/useDocumentMeta.test.tsx src/utils/seo.test.ts scripts/generate-sitemap.test.mjs scripts/prerender-routes.test.mjs src/pages/EventsParamRoute.test.tsx src/pages/EventDetailPage.test.tsx`.
 
+DJ profile links get a 1200×630 vinyl-sleeve JPEG at `/dj/<slug>/share.jpg`
+in the same prerender build. The sleeve uses the public DJ name and a processed
+public Salsa Segura portrait or cover when available. External or unavailable
+photos use the illustrated sleeve. Sharing still sends `/dj/<slug>`; apps can
+cache the preview independently of the site's rebuild.
+
 ### Weekly itinerary link previews
 
 `/itineraries/<metro>/<date>` is served dynamically by the anonymous Node 22

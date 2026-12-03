@@ -23,6 +23,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { renderDjSleeve, SLEEVE_HEIGHT, SLEEVE_WIDTH } from "./dj-share-sleeve.mjs";
 import {
   CANONICAL_ORIGIN,
   ENTITY_KINDS,
@@ -242,6 +243,11 @@ function entityPage(route, detail, data) {
   const where = locationLine(entity);
   const dj = entity.kind === "dj" ? detail.dj_profile ?? null : null;
   const name = text(dj?.display_name) || entity.name;
+  const sleeve = entity.kind === "dj" ? {
+    id: entity.id,
+    name,
+    photos: [httpUrl(entity.image_url), httpUrl(dj?.cover_image_url)].filter(Boolean),
+  } : null;
   const directory = routeMeta.directories.find((item) => item.kind === entity.kind);
   const items = (events, limit) => (Array.isArray(events) ? events : []).filter(usableEvent).slice(0, limit).map(eventItem);
   return {
@@ -253,8 +259,8 @@ function entityPage(route, detail, data) {
         ? `${name} is a salsa and bachata DJ${where ? ` in ${where}` : ""}. Upcoming performances, residencies and music on Salsa Segura.`
         : `Find ${kind.label.toLowerCase()} information and related dance events on Salsa Segura.`,
     ),
-    image: httpUrl(entity.image_url) ?? httpUrl(dj?.cover_image_url),
-    ...(entity.kind === "dj" && { profileJsonLd: jsonLd(djStructuredData(entity, dj, upcoming, route.path, name)) }),
+    image: sleeve ? `${CANONICAL_ORIGIN}${route.path}/share.jpg` : httpUrl(entity.image_url),
+    ...(sleeve && { sleeve, profileJsonLd: jsonLd(djStructuredData(entity, dj, upcoming, route.path, name)) }),
     body: pageMain(
       name,
       `<p>${escapeHtml(kind.label)}${where ? ` · ${escapeHtml(where)}` : ""}</p>`,
@@ -355,11 +361,19 @@ export function renderPage(template, page, titleSuffix) {
     ["name", "twitter:title", title], ["name", "twitter:description", description],
   ];
   if (page.image) {
-    // The shell's image dimensions and alt text describe the default share image, not this one.
+    // These shell tags describe the default image unless the build supplies a sleeve.
     const image = escapeHtml(page.image);
     tags.push(["property", "og:image", image], ["name", "twitter:image", image]);
-    for (const [attribute, key] of [["property", "og:image:width"], ["property", "og:image:height"], ["property", "og:image:alt"], ["name", "twitter:image:alt"]]) {
-      html = replaceOnce(html, new RegExp(`\\s*${metaTag(attribute, key).source}`), "", key);
+    if (page.sleeve) {
+      const alt = escapeHtml(`Vinyl sleeve for ${page.sleeve.name} on Salsa Segura`);
+      tags.push(
+        ["property", "og:image:width", SLEEVE_WIDTH], ["property", "og:image:height", SLEEVE_HEIGHT],
+        ["property", "og:image:alt", alt], ["name", "twitter:image:alt", alt],
+      );
+    } else {
+      for (const [attribute, key] of [["property", "og:image:width"], ["property", "og:image:height"], ["property", "og:image:alt"], ["name", "twitter:image:alt"]]) {
+        html = replaceOnce(html, new RegExp(`\\s*${metaTag(attribute, key).source}`), "", key);
+      }
     }
   }
   for (const [attribute, key, value] of tags) {
@@ -429,12 +443,15 @@ async function main() {
     details: config ? await fetchEntityDetails(config, routes) : new Map(),
   };
   const distRoot = resolve("dist");
-  for (const route of routes) {
+  await mapLimit(routes, DETAIL_CONCURRENCY, async (route) => {
+    const page = buildPage(route, data);
     const output = resolve(distRoot, `.${route.path}`, "index.html");
     if (!output.startsWith(distRoot + sep)) throw new Error(`Prerender: ${route.path} resolves outside dist.`);
-    await mkdir(dirname(output), { recursive: true });
-    await writeFile(output, renderPage(template, buildPage(route, data), routeMeta.titleSuffix), "utf8");
-  }
+    const dir = dirname(output);
+    await mkdir(dir, { recursive: true });
+    if (page.sleeve) await writeFile(resolve(dir, "share.jpg"), await renderDjSleeve(page.sleeve, config.url));
+    await writeFile(output, renderPage(template, page, routeMeta.titleSuffix), "utf8");
+  });
   console.log(`Prerendered ${routes.length} routes.`);
 }
 

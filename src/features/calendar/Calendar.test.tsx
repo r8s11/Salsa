@@ -34,6 +34,7 @@ vi.mock("@schedule-x/calendar-controls", () => ({
   createCalendarControlsPlugin: () => calendarControls,
 }));
 vi.mock("../../features/events/hooks/useEvent", () => ({ useEvents: () => useEvents() }));
+vi.mock("../events/hooks/useEventLineup", () => ({ useEventLineup: () => ({ data: [] }) }));
 vi.mock("../../features/metros/hooks/useMetros", () => import("../../test/mockMetros"));
 vi.mock("../../contexts/useCity", () => ({ useCity: () => ({ city, setCity }) }));
 vi.mock("../../features/calendar/hooks/useEventDeepLink", () => ({ useEventDeepLink: vi.fn() }));

@@ -18,6 +18,7 @@ vi.mock("../../../contexts/useAuth", () => ({ useAuth: () => ({ user: null, load
 vi.mock("../../account/hooks/useOwnProfile", () => ({
   useOwnProfile: () => ({ profile: null, isLoading: false, error: null }),
 }));
+vi.mock("../hooks/useEventLineup", () => ({ useEventLineup: () => ({ data: [] }) }));
 vi.mock("../../metros/hooks/useMetros", () => import("../../../test/mockMetros"));
 // The real EventModal records view/rsvp_click demand touches; keep them out
 // of the live Supabase while this test exercises navigation only.

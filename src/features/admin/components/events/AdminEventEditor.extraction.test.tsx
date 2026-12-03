@@ -1075,3 +1075,92 @@ it("does not refill a field the administrator deliberately cleared before extrac
   expect(title).toHaveValue("");
   expect(screen.getByLabelText("Date *")).toHaveValue("2026-10-01");
 });
+
+describe("reviewing flyer suggestions", () => {
+  const chooseSocial = (user: UserEvent) =>
+    user.click(
+      within(screen.getByRole("group", { name: /^Event type/ })).getByRole("button", {
+        name: "Social",
+      })
+    );
+
+  it("shows the flyer beside suggestions and flags what a partial flyer left out", async () => {
+    const user = userEvent.setup();
+    extractEventFromFlyer.mockResolvedValue(
+      extraction({ date: null, start_time: null, venue_name: null, address: null })
+    );
+    const { onSubmit } = renderCreateEditor();
+    await analyzeFlyer(user);
+
+    expect(screen.getByText("Needs review")).toBeVisible();
+    expect(screen.getByRole("img", { name: "Flyer being reviewed" })).toHaveAttribute(
+      "src",
+      FLYER_URL
+    );
+    expect(screen.getAllByText("Not found on the flyer")).toHaveLength(3);
+    expect(screen.getByText("Enter the date yourself.")).toBeVisible();
+    expect(screen.getByText("Enter the venue yourself.")).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Use These Details" }));
+    await user.type(screen.getByLabelText("Date *"), "2026-10-03");
+    await chooseSocial(user);
+    await user.click(screen.getByRole("button", { name: "Save draft" }));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({
+      title: "Salsa Rooftop",
+      event_date: "2026-10-03",
+      image_url: FLYER_URL,
+    });
+  });
+
+  it("keeps a typed date over a conflicting suggestion, also after a retry", async () => {
+    const user = userEvent.setup();
+    renderCreateEditor();
+    const date = screen.getByLabelText("Date *");
+    await user.type(date, "2026-10-02");
+    await analyzeFlyer(user);
+
+    const conflict = "Differs from your date, October 2, 2026, which is kept.";
+    expect(screen.getByText(conflict)).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Use These Details" }));
+    expect(date).toHaveValue("2026-10-02");
+
+    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await waitFor(() => expect(extractEventFromFlyer).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText(conflict)).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Use These Details" }));
+    expect(date).toHaveValue("2026-10-02");
+  });
+
+  it("offers a manual path once every attempt fails and saves the draft with its flyer", async () => {
+    const user = userEvent.setup();
+    extractEventFromFlyer.mockRejectedValue(new Error("We couldn't read this flyer."));
+    const { onSubmit } = renderCreateEditor();
+    await uploadFlyer(user);
+
+    await user.click(analyzeButton());
+    for (let attempt = 2; attempt <= 3; attempt += 1) {
+      await user.click(await screen.findByRole("button", { name: "Try Again" }));
+      await waitFor(() => expect(extractEventFromFlyer).toHaveBeenCalledTimes(attempt));
+    }
+    expect(await screen.findByRole("button", { name: "No attempts remaining" })).toBeDisabled();
+    expect(screen.getByRole("alert")).toHaveTextContent(/the flyer stays attached/);
+
+    await user.click(screen.getByRole("button", { name: "Continue manually" }));
+    expect(analyzeButton()).toBeDisabled();
+    expect(screen.getByRole("img", { name: "Flyer 1" })).toHaveAttribute("src", FLYER_URL);
+
+    await user.type(screen.getByLabelText("Event Title *"), "Bachata Night");
+    await user.type(screen.getByLabelText("Date *"), "2026-10-03");
+    await chooseSocial(user);
+    await user.click(screen.getByRole("button", { name: "Save draft" }));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({
+      title: "Bachata Night",
+      image_url: FLYER_URL,
+    });
+    expect(extractEventFromFlyer).toHaveBeenCalledTimes(3);
+  });
+});

@@ -3,6 +3,13 @@
    ======================================== */
 
 .flyer-extraction-panel {
+  /* The panel keeps its public surface inside the Desk, so its text and
+     warning colors come from the public tokens, not the inherited admin ones. */
+  --fx-warn: var(--tertiary);
+  --fx-warn-tint: var(--tertiary-dim);
+
+  color: var(--text);
+
   margin-top: var(--space-md);
   padding: 1.5rem;
   border: 1px solid var(--border);
@@ -102,6 +109,81 @@
   color: var(--text-muted);
   font-size: 0.8125rem;
   font-style: italic;
+}
+
+.flyer-extraction-panel__badge {
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--fx-warn-tint);
+  color: var(--fx-warn);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.flyer-extraction-panel__field[data-flagged] {
+  padding-left: var(--space-sm);
+  border-left: 3px solid var(--fx-warn);
+}
+
+.flyer-extraction-panel__flag {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
+  color: var(--fx-warn);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.flyer-extraction-panel__flag svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.flyer-extraction-panel__body {
+  display: grid;
+  gap: var(--space-md);
+  align-items: start;
+}
+
+.flyer-extraction-panel__source {
+  margin: 0;
+  display: grid;
+  justify-items: start;
+}
+
+.flyer-extraction-panel__source img {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.flyer-extraction-panel__source a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 600px) {
+  .flyer-extraction-panel__body {
+    grid-template-columns: minmax(120px, 180px) 1fr;
+  }
+
+  /* Stays beside the suggestions while a long list is read. */
+  .flyer-extraction-panel__source {
+    position: sticky;
+    top: var(--space-md);
+  }
+
+  .flyer-extraction-panel__source img {
+    max-height: 320px;
+  }
 }
 
 .flyer-extraction-panel__actions {

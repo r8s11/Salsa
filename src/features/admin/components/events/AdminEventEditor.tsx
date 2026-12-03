@@ -1134,14 +1134,24 @@ export default function AdminEventEditor({
                   </fieldset>
                 )}
                 {form.image_url && extractionStatus === "idle" && (
-                  <button
-                    type="button"
-                    className="admin-btn admin-btn--secondary"
-                    onClick={() => void handleExtractFlyer()}
-                    disabled={locked || !flyerUrls.length || flyerUploading}
-                  >
-                    <Sparkles size={16} aria-hidden /> Analyze flyer
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn--secondary"
+                      onClick={() => void handleExtractFlyer()}
+                      disabled={
+                        locked || !flyerUrls.length || flyerUploading || extractionAttempts >= 3
+                      }
+                    >
+                      <Sparkles size={16} aria-hidden /> Analyze flyer
+                    </button>
+                    {extractionAttempts >= 3 && (
+                      <p className="admin-banner" role="status">
+                        No analysis attempts left for this flyer. Enter the details yourself; the
+                        flyer stays attached.
+                      </p>
+                    )}
+                  </>
                 )}
                 {extractionStatus !== "idle" && (
                   <>
@@ -1152,6 +1162,8 @@ export default function AdminEventEditor({
                       onRetry={() => void handleExtractFlyer()}
                       onDismiss={dismissExtractionError}
                       remainingRetries={Math.max(0, 3 - extractionAttempts)}
+                      imageUrl={form.image_url}
+                      entered={form}
                     />
                     {reconciliation.status === "loading" && (
                       <div className="admin-banner" role="status">

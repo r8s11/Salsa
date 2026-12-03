@@ -24,8 +24,9 @@ The [improvement tracker](improvements.md) records locally implemented fixes, ro
 - **A listing workspace** lets you manage a particular school, venue, artist, or DJ listing after a claim is approved or an owner adds you to its team.
 - **Organizer access** lets you work with a particular organizer's events. Creating or editing those events requires an active Owner or Manager membership for that organizer.
 - **Artist event access** lets active Owners and Managers create events owned by their artist listing and manage those events' private RSVPs without organizer membership.
+- **Event posting** is open to every signed-in member for single events they post themselves. The poster can name event editors. A lineup credit, a venue or school listing, and an artist or DJ workspace each grant nothing beyond their own purpose.
 
-These are separate. Claiming a venue does not give you control of every event there. Managing a DJ or artist profile does not give you control of the events that mention that person. A school timetable does not automatically create events on the calendar.
+These are separate. Claiming a venue does not give you control of every event there. Managing a DJ or artist profile does not give you control of the events that mention that person. A school's weekly classes appear on the calendar as dates of the same class, not as separate posts.
 
 You can use more than one guide. For example, a school owner who also promotes social nights may need both the school guide and the organizer guide.
 

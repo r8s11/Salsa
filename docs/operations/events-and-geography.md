@@ -85,6 +85,15 @@ and an event can carry up to five.
 Events without a flyer reuse the generated Sleeve cover and shareable poster system,
 not an external image-generation service.
 
+Signed-in members with an active account and a confirmed email publish a single
+event directly through `member_publish_event` (one retry-safe request id per post)
+after the responsibility acknowledgement. Repeating events and posts that keep links
+to listed venues, organizers, artists or schools still go through reviewed
+submission; this retained-link moderation is deliberate and must not be relaxed
+without a separate owner decision. The flyer hint reads "once it’s published" for
+direct posts and "once it’s approved" for reviewed ones. See
+[Shared posting release](#shared-posting-release).
+
 The submission form locks its fields while saving. If the submission-access check fails,
 visitors can retry it in place without reloading the calendar.
 
@@ -208,3 +217,46 @@ event access explicitly:
 - Owner and Manager edit events; Editor stays view-only (`organizer_update_event`).
 
 DB checks: `psql "$LOCAL_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/admin_organizer_assignment.sql`.
+
+## Shared posting release
+
+Contract: `docs/superpowers/specs/2026-12-01-shared-event-posting-design.md`. Sessions 50–62.
+
+**Authority.** `events.posted_by` and `post_request_id` are server-stamped
+(`events_guard_member_authorship`). The poster edits through `member_update_event`
+and grants editors (`event_editors`, max 10, poster only, revocation checked after
+the row lock). A moderator takedown wins: edits and republish attempts stay
+archived. Credits (`event_credits`, `event_djs`) and requests never grant edit
+rights or roster access; `artist_rsvp_list` stays limited to the owning artist's
+Owners and Managers.
+
+**Consent after removal.** A removal is recorded per identity; every writer's insert
+is skipped silently by BEFORE INSERT triggers, so imports and retries carry on. A
+fresh invitation is private until the representative accepts, and a new request
+from the representative counts as consent. Names never merge identities.
+
+**Matching.** The existing-night lookup is client-side over `public_events` for one
+metro and local date. It shows at most five likely nights, never pending or private
+rows, and never blocks posting.
+
+**Artist links.** `artists.dj_id` is the canonical link, created directly by someone
+who represents both profiles or after the other side approves. No UI starts a
+request yet (`requestArtistDjLink` has no caller).
+
+**School classes.** One `school_classes` row per weekly class; changes are sparse
+overlays in `school_class_changes` (`occurrence` or `future`), resolved base, then
+`future` overlays, then the date's own overlay. `public_school_offerings` (the
+`/s/:slug` weekly pattern) does not apply overlays yet.
+
+### Local evidence and rollout prerequisites
+
+Local, disposable PostgreSQL 17 (`PATH=/opt/homebrew/opt/postgresql@17/bin:$PATH
+node scripts/artist-rsvp-acceptance/verify.mjs`): K50, K52, K53, K54, K106, K107 and
+K108 cover member publication, guest moderation, revoked-editor denial, consent,
+requests, school exceptions, unchanged old URLs and roster privacy. Add `--case K108`
+for the release check alone.
+
+Not verified locally: production data, GoTrue sessions, live email and the digest or
+RSVP schedulers, Edge-function deployment, deployed migration state. Apply all
+migrations through `20261203010000_school_class_changes.sql` to the deployed database
+before deploying the dependent frontend; take no production action without owner approval.

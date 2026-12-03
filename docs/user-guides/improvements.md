@@ -123,6 +123,8 @@ The stale-help suite (`src/features/help/guideIntegrity.test.tsx`) fails when a 
 
 ### 13. P2 — Let signed-in members publish their own events
 
+> **Updated December 2026.** Sessions 50–62 replaced the auto-publish switch and daily cap below with direct member publishing (`member_publish_event`). See [Shared posting release](#shared-posting-release). The rest of this entry is kept as history.
+
 Signed-in members with an active account and a confirmed email can have a single event go live from [Submit an event](https://www.salsasegura.com/submit) without moderator review, up to 3 successful auto-publishes per rolling 24 hours (takedowns do not restore quota). The button stays **Submit Event**; success says **Event Published!** with **View your event**. Guests, unconfirmed or suspended accounts, repeating events, members over the cap, and submissions with a past date, a non-http(s) link or missing fields stay pending, and the confirmation says why. A lost publish response is resolved by reading the saved status, never by resubmitting. The admin switch **Publish members' events without review** in Admin → Settings is off by default. Moderators use Admin → Events → **Auto-published (7 days)** and **Take down**, which archives the event (hidden from the public) and records the reason. Submitter-suggested venue, organizer, artist and school links are never applied automatically. User guides and the guides carousel change only after the switch is on in production.
 
 - Plan: [registered-event-auto-publish.md](../plans/registered-event-auto-publish.md).
@@ -151,5 +153,15 @@ Active artist Owners and Managers can publish single-dated events and manage sep
 - In-product help: TypeScript, full ESLint and 3,422 tests across 307 files passed. The 49-check stale-help gate includes 20 rendered control scenarios; deliberate anchor and accessible-name mutations failed and were restored. Production build prerendered 774 routes, including the help index and seven guides, without an improvements/backlog chunk. Browser checks at 1280px and 390px covered guide navigation, deep anchors, sign-in contextual help, unknown-guide 404 and keyboard-scrollable tables. This branch has not been pushed or deployed.
 - Artist RSVP release requires `20261114235900_artist_workshop_rsvp.sql` before the dependent frontend, followed by separately authorized guest/worker deployment and configuration. The migration never starts mail. Keep the dedicated RSVP scheduler inactive until live release proof is complete. Rollback closes new signups and unschedules only that job; preserve contacts, acknowledgement stamps and delivery keys rather than dropping populated tables or restoring the unchecked publish API.
 - Member publishing requires `20261120120000_registered_event_auto_publish.sql` before the frontend, then `sql/submission-emails/004_auto_published_emails.sql` and the `send-submission-email` deploy. The switch ships off; turn it on in Admin → Settings only after those are live and the takedown check passes in production.
+
+### Shared posting release
+
+Local evidence, on a disposable PostgreSQL 17 with the full migration chain and the local PostgREST harness (`node scripts/artist-rsvp-acceptance/verify.mjs`; not production, GoTrue or live email):
+
+- Members publish and edit their own single events (K50); guest suggestions stay pending (K50); event editors are explicit poster grants and a revoked editor's save is refused (K52).
+- Lineup credits, consent after removal, join requests and invitations (K53, K54); DJ and artist profile links (migration `20261202070000`); school class series and one-date or later-date changes (K106, K107).
+- Release check K108: ids, slugs and public DJ and artist addresses that existed before a posting journey are unchanged; poster, editor and credited DJ cannot list an artist roster; the public lineup carries no contact fields.
+
+Rollout prerequisites, none of which this session applied: every migration through `20261203010000_school_class_changes.sql` must reach the deployed database before the frontend that depends on it. Production verification, live email, the scheduler and Edge-function deployment are separate approvals. The public school page's weekly pattern still ignores future class changes, and no screen yet starts a DJ and artist link request.
 
 [Help](https://www.salsasegura.com/help)

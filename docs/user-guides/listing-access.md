@@ -81,6 +81,8 @@ These permissions apply to a school, venue, artist, or DJ listing—not to an or
 
 Only schools have timetable, private-lesson, and price-plan sections. Editor access on a venue, DJ, or artist listing does not add an event editor or a booking tool.
 
+Event posting is separate from listing access. Any signed-in member can post a single event, and only the poster can name its [event editors](dancers.md#change-your-event-or-let-someone-help). A listing credit on a night, a workspace role, or a location on an event never proves control of a venue, school or organizer. Only authorized Owners and Managers act as their listing (for example, requesting or removing that listing's credit), and private artist RSVP rosters belong only to the owning artist's Owners and Managers.
+
 ## Add a teammate
 
 Only a listing Owner can do this.

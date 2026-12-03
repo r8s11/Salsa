@@ -27,7 +27,7 @@ Salsa Segura is a trusted local guide: public event listings are curated through
 - Dancers browse public events by city and event type.
 - People can submit event suggestions or event submissions through the public web experience.
 - Organizers manage events subject to authenticated ownership and active organization membership.
-- School, venue, artist and DJ managers act through `entity_members` (owner / manager / editor), granted by an admin-approved listing claim. A school's weekly timetable is separate from the events calendar.
+- School, venue, artist and DJ managers act through `entity_members` (owner / manager / editor), granted by an admin-approved listing claim. A school's weekly classes are one series shown on both the school page and the calendar.
 - Moderators review submissions and approve or reject them before public publication.
 - Boston and New York City are explicit discovery contexts.
 
@@ -38,6 +38,8 @@ Salsa Segura is a trusted local guide: public event listings are curated through
 - Public listings are restricted to approved events.
 - Submission, moderation, organizer, and administrative workflows are separate concerns.
 - Organizer actions must respect authenticated ownership and organizer memberships.
+- Every signed-in member with an active account and a confirmed email publishes and edits their own single events immediately; guest suggestions and repeating or link-keeping events stay in review. A moderator can take any event down, and a poster cannot republish it. The poster names event editors; lineup credits, listing credits and venue or school locations never grant edit rights or control of a listing. A claimed artist who removes themselves from a night cannot be re-added without their consent.
+- A school's weekly class is one listing shown on the school page and the calendar, with one-date and this-and-later-date changes stored as exceptions.
 - Active artist owners and managers create and publish single-date events from their existing artist workspace without organizer membership. Drafts remain private; publication requires the current three-item responsibility acknowledgement for artists and organizers, including host bulk-flyer publishing.
 - Workshops require website-managed RSVPs; ordinary artist events default to collection off. Guests provide name, email and dance role without an account. Paid events expose the artist's external payment link only after the signup is saved.
 - Only actual active owners/managers of the managing artist can access its private main list and waitlist. Editors, unrelated teachers, organizer-only accounts and generic platform admins receive no roster override.

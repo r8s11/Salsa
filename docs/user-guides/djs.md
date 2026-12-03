@@ -82,7 +82,29 @@ The workspace **Overview** also lists **Upcoming nights** linked to the profile.
 5. To correct or remove a gig that is already linked, send Salsa Segura the public event link and your DJ-profile link.
 6. Check the result on the public DJ profile after the change is made.
 
-Salsa Segura reviews every request, and the event's organizer keeps control of the event.
+Salsa Segura reviews every request, and the event's organizer keeps control of the event. For a night a member posted themselves, use **Request a role** instead; the poster or an editor decides. See [Post a night, invite performers and join a lineup](#post-a-night-invite-performers-and-join-a-lineup).
+
+## Post a night, invite performers and join a lineup
+
+Posting does not need a claimed DJ listing: any signed-in member can post their own event. Your DJ workspace only prefills the form.
+
+1. In your DJ workspace, select **Post a night**. The form opens with your DJ page as context. This never adds you to the lineup and never gives you rights over a venue, school or organizer.
+2. Fill in the night. If a public night with the same date and venue or title words exists, choose **Open and request a role** instead of posting a copy. It opens **Requests** with the event prefilled. Choose **This is a different event** to keep posting; a second room at the same time is allowed.
+3. Publish it. Anyone can then open the public event page, which keeps the same address after edits.
+
+**Invite someone.** On the event's edit page the poster or an editor uses **Lineup requests → Invite a listed participant**: pick the **Lineup role**, the **Listing type**, then **Search listings**. An invited listing appears on the public lineup immediately. It is not marked as having accepted, and its Owner or Manager can take it off with **Remove credit**. The poster can also name [event editors](dancers.md#change-your-event-or-let-someone-help).
+
+**Join another night.** Owners and Managers open **Requests → Request a role**, paste the event's link, choose **Role on that night**, and add an optional **Note for the poster**. The status reads **Waiting for the poster**, then **On the lineup**; use **Withdraw** to cancel a pending one. The request is private until the poster or an editor approves it. Approval adds you to that one night only. Two DJs can join the same night without creating another event.
+
+**Invitations that need your agreement.** An invitation that must wait for your consent, such as a new one after you removed yourself, is private and appears under **Private invitations**. Select **Accept** to put the credit on the public lineup or **Decline** to dismiss it. If the poster had already invited your listing, a request just confirms it.
+
+**Consent after removal.** Select **Remove credit** on an approved night to take yourself off it. After that, no poster, editor, import, retry or role change can put you back on that night without your agreement; the invitation form says "After this invitation was removed, consent is required before it returns." A fresh invitation stays private until you accept it, and sending your own request also counts as agreement. Other nights and other people are not affected.
+
+**What a credit does and does not do.** A credit is a public line on one night's lineup. It does not give edit access to the event, ownership of a venue or school, or access to any artist's private RSVP roster. Only the poster grants editing, by username.
+
+### Link your DJ and artist profiles
+
+If you are also listed as an artist, the two profiles can link both ways. IDs, teams, permissions and unrelated details stay separate, and a link is never made by matching stage names. Someone who manages both profiles (Owner or Manager of each) links them directly. Someone who manages only one can request it, and an Owner or Manager of the other profile sees **DJ and Artist profiles** in their workspace with **Approve** or **Decline**. **Unlink profiles** removes the link. At the time of writing the app has no button that starts a link request; ask Salsa Segura to start one if you manage only one side.
 
 ## List your residencies
 

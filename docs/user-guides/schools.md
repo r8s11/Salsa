@@ -33,7 +33,7 @@ If your school is not in the directory, use **Not listed? Request a listing** at
 
 ## Maintain the weekly timetable
 
-A timetable class repeats each week. It does **not** create a dated event on the main calendar, reserve a student's place, or process payment. Use the [organizer guide](organizers.md) for organizer-owned dated workshops and socials. An active Owner or Manager of a separate artist listing can instead [create an artist-owned event and collect RSVPs](artists.md#create-and-publish-an-artist-event); school access alone does not grant that permission.
+A timetable class repeats each week. It is one class that appears on both the public school page and the public calendar for each of its dates, in the school's local time. It does not reserve a student's place or process payment, and the calendar shows a class date by opening the school page, which owns the timetable. Use the [organizer guide](organizers.md) for organizer-owned dated workshops and socials. An active Owner or Manager of a separate artist listing can instead [create an artist-owned event and collect RSVPs](artists.md#create-and-publish-an-artist-event); school access alone does not grant that permission.
 
 ### Add a class
 
@@ -67,7 +67,25 @@ New entries start as Active, so check the status before saving if the class is n
 - **Resume** makes a paused class active again.
 - **Delete** asks you to confirm **Delete class**. This permanently removes the entry; pause it if you might need it again.
 
-The public timetable groups classes by day and sorts them by start time. Use Notes and your own contact channels for exceptions, and keep the recurring schedule current. There is no separate date-specific cancellation editor for a weekly timetable entry.
+The public timetable groups classes by day and sorts them by start time. **Edit** changes the whole class for every date, including its weekday.
+
+### Change or cancel one date, or this and later dates
+
+Under a class, select **Dates** to see its next six dates. Each date has **Change** and **Cancel**, and a cancelled date has **Restore**. Both forms start with **Apply to**:
+
+| Choice | What it does |
+| --- | --- |
+| **Only** that date | Changes or cancels that one date. The dates before and after it are untouched. |
+| That date **and all later dates** | Changes the selected date and every later one, for example a new start time from a given week. Earlier dates keep their old details. |
+
+- The change fields are **Start time**, **Duration (minutes)** and **Room**. Pick the date first, then change only what differs.
+- A later one-date exception you set earlier is kept when you make a "this and all later dates" change.
+- A 7 p.m. class stays at 7 p.m. local time across a daylight-saving change.
+- Dates in the past cannot be changed, so history stays as it was shown. A date more than a day back is refused.
+- A date's link on the calendar keeps working after you change or cancel it. Cancelled dates are hidden or marked **Cancelled**, not deleted.
+- Changing the weekday is not a date change; use **Edit** for the whole class.
+
+Check both the timetable and the calendar after a change. One known gap: the weekly pattern shown on the public school page's **Weekly classes** list still shows the base class and does not yet reflect future changes, though the calendar does. Mention important exceptions in **Notes** until that is fixed.
 
 ## List private lessons
 
@@ -120,7 +138,7 @@ After important changes:
 4. Test Website and Instagram links.
 5. Check on a phone as well as a larger screen.
 
-An empty offerings section can disappear entirely when all its entries are paused or removed. Upcoming calendar events linked to the school are separate from its weekly timetable.
+An empty offerings section can disappear entirely when all its entries are paused or removed. One-off dated events at the school are separate posts; classes on the calendar come from the timetable.
 
 ## Troubleshooting
 
@@ -132,6 +150,7 @@ An empty offerings section can disappear entirely when all its entries are pause
 | A price is rejected | Use dollars with up to two decimal places, such as `12.50`, not `12,50` or descriptive text. |
 | A status change fails | Open **Edit**, correct the highlighted fields, save, and retry. |
 | An offering disappeared after Delete | Deletion is permanent. Use Pause for temporary changes in future. Contact Salsa Segura if you need assistance. |
-| Weekly classes are not on the main calendar | Timetable entries and dated events are separate. Submit or create a dated event through the appropriate event workflow. |
+| A class is on the calendar but a changed date still looks old on the school page | The **Weekly classes** list shows the base weekly pattern. Check the calendar or the workspace's **Dates** list for one-date and later-date changes. |
+| Weekly classes are not on the main calendar | Check the class is Active and in the right city. Calendar dates are shown for the next 12 weeks. |
 
 [All guides](README.md) · [Listing access and teams](listing-access.md) · [Organizers](organizers.md)

@@ -93,7 +93,7 @@ The personal profile page shows your own account and submission activity. It is 
 ## Suggest an event
 
 1. Open [Submit an event](https://www.salsasegura.com/submit). Submissions must be open for the form to be available.
-2. Optionally add a flyer. JPEG, PNG, and WebP images up to 5 MB are supported. You can also type the details without a flyer.
+2. Optionally add a flyer. JPEG, PNG, and WebP images up to 5 MB are supported. You can also type the details without a flyer: Salsa Segura then makes a shareable poster from your event details once the event is published (signed-in members) or approved (reviewed events). A flyer, a poster choice and lineup credits are never required to post.
 3. If you are signed in, use **Extract Event Details** when offered. Check every extracted date, city, time, price, and name before submitting; automatic extraction can be wrong.
 4. Complete the event fields and fix any highlighted errors. Choose the correct event types and dance styles. If you select multiple event types, the first is the primary type.
 5. Review any suggested venue, organizer, artist, or school matches. A suggested match is not a claim of ownership.
@@ -103,6 +103,32 @@ The personal profile page shows your own account and submission activity. It is 
 If you are signed in with a confirmed email, a single event goes live as soon as you publish it, and you can keep editing it. Repeating events, events dated in the past, and events you link to listed venues, organizers, artists, or schools are reviewed first, so a moderator can check the links. Remove the links if you want the event to go live straight away. A moderator can still remove an event that breaks the rules, and you cannot republish an event they removed.
 
 You may be able to submit as a guest when submissions are open. Guest submissions are always reviewed. Guests supply contact details, but signing in before submitting makes it possible to track submissions from the same account.
+
+Reviewed events that keep links to a listed venue, organizer, artist or school stay in review on purpose: a moderator confirms each link before it appears on that listing's page. Removing a link publishes the event straight away; keeping it never gets you the listing's permissions. Posting is not a claim on the venue or school, and a lineup credit is not control of the night.
+
+### Check whether the night is already listed
+
+Once you have chosen a city and date and typed a title or venue, the form looks for public nights on the same local date. It lists up to five that share your venue or distinctive title words, with the start time and venue. Common words such as salsa, social, or night do not count as a match, so busy cities show only likely lookalikes. Pending submissions and private drafts are never shown.
+
+- **Open and request a role** opens the existing night so you can ask to be on its lineup instead of posting a copy. See [Ask to join a lineup](#ask-to-join-a-lineup).
+- **This is a different event** keeps posting. A second room's night at the same time is allowed, and the check never blocks you.
+- If the check fails, the form says it could not check the calendar and offers **Check again**; an empty result is only shown after a successful check.
+
+Posting the same form twice, for example after a lost connection, returns the same event rather than a second one.
+
+### Change your event or let someone help
+
+Open **Edit your event** from the confirmation, or open it from your profile. The event keeps the same public address after every edit.
+
+- As the poster you see **Editors**. Under **Add an editor by username**, enter a member's username (an @ and any capitalization are fine), then remove them the same way. You can name up to 10 editors, only on events you posted.
+- Editors change the event's details and appear under **Events you can edit** on their profile. They cannot add or remove editors, hand the event to someone else, or read an artist's private RSVP roster.
+- Being an editor does not put anyone on the lineup, and being on the lineup does not make anyone an editor.
+- After you remove an editor, their next save is refused with "The poster removed your edit access", and the public event keeps its last saved details.
+- A moderator can still remove an event, and no one, including its poster, can republish it by editing.
+
+### Ask to join a lineup
+
+On a public event page, signed-in members can use **Request a lineup role**: choose **Your role on this night** and send **Request a role**. The request stays private until the poster or an editor approves it, and approval adds your display name, not a link to a profile. DJs and artists can also request a role under a profile they manage; see the [DJ guide](djs.md#post-a-night-invite-performers-and-join-a-lineup) and the [artist guide](artists.md#lineups-and-profile-links). A request for a role you already hold, or one the poster has already invited you to, is handled for you without a duplicate.
 
 ### Track or correct your submission
 

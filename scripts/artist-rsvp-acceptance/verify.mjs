@@ -13,7 +13,7 @@ const root=resolve(import.meta.dirname,'../..');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K102','K103','K104','K105','K106','K107'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K102','K103','K104','K105','K106','K107','K108'];
 if (integrityObservations && (serve || caseIndex !== -1)) throw Error('Choose one verification mode');
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
@@ -793,6 +793,36 @@ async function browserStack(){
   await denied('school_class_change_save',users.unrelated,{p_school_id:school,p_series_id:classId,p_local_date:t5,p_scope:'occurrence',p_changes:{cancelled:true}});
   assert.equal((await http('rpc/school_class_change_save',null,{p_school_id:school,p_series_id:classId,p_local_date:t5,p_scope:'occurrence',p_changes:{cancelled:true}})).ok,false);
   assert.equal((await http('school_class_changes?select=id',null)).ok,false,'table is not client-readable');
+ },
+ // Session 62: release check. Posting never rewrites existing URLs, and no posting role reads an artist roster.
+ async K108(){
+  const member=k=>({id:randomUUID(),email:`${k}@fixture.example`,platform:'user'});
+  const poster=member('k108-poster'),helper=member('k108-editor'),djRep=member('k108-dj');
+  for(const [u,name] of [[poster,'k108poster'],[helper,'k108editor'],[djRep,'k108dj']])sql(`insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data) values(${q(u.id)},${q(u.email)},now(),'{"role":"user"}','{"display_name":"K108 Member"}'); update public.profiles set onboarding_completed_at=now(),username=${q(name)} where id=${q(u.id)};`);
+  const legacy=await create({title:'K108 legacy workshop'});
+  await submit(legacy,'k108-guest@fixture.example');
+  const snapshot=()=>sql(`select coalesce(string_agg(k||':'||id||':'||slug,'|' order by k,id),'') from (select 'event' k,id::text,coalesce(slug,'') slug from public.events where status='approved' union all select 'dj',id::text,slug from public.djs union all select 'instructor',id::text,slug from public.instructors) x`);
+  const before=snapshot();assert.ok(before.includes(legacy));
+  const djId=sql("insert into public.djs(name,slug,status) values('K108 DJ','dj-k108','active') returning id;");
+  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('dj',${q(djId)},${q(djRep.id)},'owner','active');`);
+  const night={title:'K108 night',event_type:'social',city:'boston',event_date:base.event_date,publication_ack:ack};
+  const event=await rpc('member_publish_event',poster,{p_request_id:randomUUID(),p_payload:night});
+  await rpc('event_editor_grant',poster,{p_event_id:event,p_username:'k108editor'});
+  await rpc('event_credit_add',poster,{p_event_id:event,p_role:'dj',p_listing_kind:'dj',p_listing_id:djId,p_display_name:'K108 DJ'});
+  await rpc('member_update_event',helper,{p_event_id:event,p_payload:{...night,title:'K108 night, edited'}});
+  // Every URL that existed before the journey is unchanged; the new night is additive.
+  const after=snapshot();for(const row of before.split('|').filter(Boolean))assert.ok(after.split('|').includes(row),`changed: ${row}`);
+  assert.ok(after.includes(event));
+  assert.equal((await http(`public_events?id=eq.${legacy}`,null)).data[0].title,'K108 legacy workshop');
+  assert.equal((await http(`public_djs?slug=eq.dj-k108`,null)).data.length,1);
+  assert.equal((await http(`public_instructors?slug=eq.ari-rivera`,null)).data.length,1);
+  assert.equal((await roster(legacy)).rows.length,1);
+  // Posting, editing and lineup credit give no roster access on the artist event or on the new night.
+  for(const actor of [poster,helper,djRep,null]){await denied('artist_rsvp_list',actor,{p_event_id:legacy});await denied('artist_rsvp_list',actor,{p_event_id:event});}
+  const lineup=await rpc('public_event_lineup',null,{p_event_id:event});assert.equal(lineup.length,1);
+  for(const key of Object.keys(lineup[0]))assert.ok(!/email|phone|contact|requested_by|user_id|note/i.test(key),`public lineup exposes ${key}`);
+  assert.equal(sql(`select count(*) from public.event_editors where event_id=${q(event)}`),'1');
+  assert.equal((await roster(legacy)).rows.length,1);
  },
  const closed=await create({title:'Closed workshop'});await rpc('artist_event_update',users.owner,{p_event_id:closed,p_payload:{rsvp_closed:true}});
  const waiting=await create({title:'Waiting room workshop',rsvp_limit:1});await submit(waiting,'main@fixture.example');await submit(waiting,'waiting@fixture.example');await update((await roster(waiting)).rows.find(r=>r.placement==='main_list'),{confirmed:true});

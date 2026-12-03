@@ -181,6 +181,21 @@ describe("useSubmitEventForm", () => {
       expect(notifySubmissionReceived).not.toHaveBeenCalled();
     });
 
+    it("publishes a different night with no flyer, credits or poster choice", async () => {
+      const { result } = renderHook(() => useSubmitEventForm());
+      await fillSingleEvent(result);
+      await act(async () => result.current.setAcknowledgement(fullAck));
+      await act(async () => {
+        await result.current.handleSubmit(submit);
+      });
+
+      const payload = mockMemberPublish.memberPublishEvent.mock.calls[0][1];
+      expect(payload.image_url ?? null).toBeNull();
+      expect(payload.image_urls ?? []).toEqual([]);
+      for (const key of ["credits", "lineup", "djs", "poster_id"]) expect(payload).not.toHaveProperty(key);
+      expect(result.current.publishOutcome).toMatchObject({ published: true });
+    });
+
     it("retries a failed publish with the same request id and keeps the uploaded flyer", async () => {
       mockMemberPublish.memberPublishEvent
         .mockRejectedValueOnce(new Error("network down"))

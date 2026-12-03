@@ -71,6 +71,15 @@ Active Owners and Managers of this artist can use **Events** without organizer m
 8. To publish, review and check all three **Before you publish** acknowledgements, then select **Publish event**. They cover admission/external payments, the limits of signup counts, and notices triggered by acceptance or schedule changes.
 9. Open the public event and use its sharing controls. Saving a draft alone does not publish it.
 
+## Lineups and profile links
+
+Artist is the umbrella term. Instructor, Musician and Dance performer are specialties you can hold together, and each night's credit says what you do that night, not every specialty you have. Existing instructor addresses and classes are unchanged.
+
+- **Be credited on a night.** A poster or editor can invite your listed artist profile, and you can request a role on someone's night; both work like the [DJ flow](djs.md#post-a-night-invite-performers-and-join-a-lineup), including **Remove credit** and consent before you can be added back. A credit never grants edit rights to that event.
+- **Teach and perform at another school.** A credit on a school's night does not give you its timetable or workspace. You keep managing only your own artist listing.
+- **Private RSVP rosters.** Only active Owners and Managers of the artist that owns an artist event see its roster. Posters, editors, other lineup credits and school managers do not.
+- **Link to a DJ profile.** See [Link your DJ and artist profiles](djs.md#link-your-dj-and-artist-profiles). A link needs Owner or Manager authority on at least one side and approval from the other side's representative otherwise, and it does not change either profile's address or team.
+
 ## Manage RSVPs, acceptance and waiting guests
 
 Open **Events**, then **Manage RSVPs** on the event. Guest names, emails, roles and marks are private to the owning artist's active Owners and Managers.

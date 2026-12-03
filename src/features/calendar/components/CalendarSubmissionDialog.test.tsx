@@ -166,6 +166,23 @@ describe("CalendarSubmissionDialog", () => {
     expect(refetch).toHaveBeenCalledTimes(1);
   });
 
+  it("promises the flyer-free poster only once the event is published or approved", () => {
+    vi.mocked(useSubmissionAccess).mockReturnValue({
+      isLoading: false,
+      canSubmit: true,
+      error: null,
+      refetch: vi.fn(),
+    });
+    const { unmount } = render(<CalendarSubmissionDialog open onOpenChange={vi.fn()} />);
+    expect(screen.getByText(/once it’s approved\./)).toBeInTheDocument();
+    unmount();
+
+    mockAuth.user = { id: "member-1", email: "member@example.com" };
+    render(<CalendarSubmissionDialog open onOpenChange={vi.fn()} />);
+    expect(screen.getByText(/once it’s published\./)).toBeInTheDocument();
+    expect(screen.queryByText(/once it’s approved/)).not.toBeInTheDocument();
+  });
+
   it("shows no entity review until a flyer has been analysed", () => {
     vi.mocked(useSubmissionAccess).mockReturnValue({
       isLoading: false,

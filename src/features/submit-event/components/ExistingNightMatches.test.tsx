@@ -59,6 +59,28 @@ describe("ExistingNightMatches", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Posting as a separate event.");
   });
 
+  it("lists only likely lookalikes on a busy day and still lets the poster continue", async () => {
+    const rooms = Array.from({ length: 8 }, (_, i) => ({
+      ...night,
+      id: `22222222-2222-4222-8222-22222222222${i}`,
+      slug: `noche-room-${i}`,
+      title: `Noche Caliente Room ${i}`,
+      location: `Room ${i}`,
+      event_date: `2026-07-19T00:${String(i * 5).padStart(2, "0")}:00Z`,
+    })) as DatabaseEvent[];
+    const unrelated = { ...night, id: "33333333-3333-4333-8333-333333333333", title: "Bachata Social Night", location: "Elsewhere" } as DatabaseEvent;
+    const pending = { ...night, id: "44444444-4444-4444-8444-444444444444", status: "pending" } as DatabaseEvent;
+    fetchApprovedEventsBetween.mockResolvedValue([unrelated, pending, ...rooms]);
+    renderMatches();
+
+    expect(await screen.findAllByRole("link", { name: "Open and request a role" })).toHaveLength(5);
+    expect(screen.queryByText("Bachata Social Night")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "This is a different event" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Posting as a separate event.");
+    expect(screen.queryAllByRole("link", { name: "Open and request a role" })).toHaveLength(0);
+  });
+
   it("reports a failed lookup instead of an empty result", async () => {
     fetchApprovedEventsBetween.mockRejectedValueOnce(new Error("network"));
     renderMatches();

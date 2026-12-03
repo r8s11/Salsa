@@ -218,8 +218,8 @@ function CalendarSubmissionContent({
 
             <div className="calendar-sub-dialog__flyer-box">
               <p className="calendar-sub-dialog__flyer-hint">
-                No flyer? We’ll create a shareable poster from your event details once it’s
-                approved.
+                No flyer? We’ll create a shareable poster from your event details once it’s{" "}
+                {publishesNow ? "published" : "approved"}.
               </p>
               <details>
                 <summary className="calendar-sub-dialog__flyer-title">

@@ -15,6 +15,7 @@ import { useMetros } from "../features/metros/hooks/useMetros";
 import { useMyOrganizers } from "../features/host/hooks/useMyOrganizers";
 import { createOrganizerEvent } from "../features/host/api/organizerAccessRepo";
 import { createEventAsAdmin } from "../features/events/api/eventsRepo";
+import { UncertainWriteError } from "../features/events/api/uncertainWrite";
 import {
   EVENT_FLYER_ACCEPT,
   EVENT_FLYER_LIMITS,
@@ -67,6 +68,8 @@ type FlyerRow = {
     | "validation-error"
     | "analysis-error"
     | "save-error"
+    /** The save request got no verdict; the event may exist. Never resent automatically. */
+    | "save-unknown"
     | "skipped"
     | "created";
   analyzed: boolean;
@@ -75,6 +78,8 @@ type FlyerRow = {
   error: string | null;
   saveIntent: SaveIntent | null;
   savedAs: SaveIntent | null;
+  /** Id the server returned for the created event; links exist only when set. */
+  eventId: string | null;
 };
 
 /**
@@ -96,6 +101,8 @@ function rowStatus(row: FlyerRow): { mark: DeskState | null; label: string } {
       return { mark: "killed", label: "Analysis failed" };
     case "save-error":
       return { mark: "killed", label: "Save failed" };
+    case "save-unknown":
+      return { mark: "unset", label: "Not confirmed" };
     case "skipped":
       return { mark: null, label: "Skipped" };
     case "created":
@@ -111,11 +118,21 @@ function rowStatus(row: FlyerRow): { mark: DeskState | null; label: string } {
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
+/** Where a created event can be opened. Only rows the server confirmed get one. */
+function savedEventLink(mode: "host" | "admin", row: FlyerRow): { to: string; label: string } | null {
+  if (row.state !== "created" || !row.eventId) return null;
+  if (row.savedAs === "publish") return { to: `/events/${row.eventId}`, label: "View event" };
+  return mode === "host"
+    ? { to: `/host/events/${row.eventId}`, label: "Open draft" }
+    : { to: `/admin/events?edit=${row.eventId}`, label: "Open draft" };
+}
+
 /** A flyer still waiting on the reviewer: unconfirmed, or failed and recoverable. */
 const needsReview = (row: FlyerRow) =>
   (row.state === "ready" && !row.reviewed) ||
   row.state === "analysis-error" ||
-  row.state === "save-error";
+  row.state === "save-error" ||
+  row.state === "save-unknown";
 
 /** The next flyer after `id` that needs review, wrapping around the batch. */
 function nextToReview(rows: FlyerRow[], id: string): FlyerRow | undefined {
@@ -149,6 +166,8 @@ export default function BulkFlyerImportPage({ mode }: Props) {
   const [acknowledgement, setAcknowledgement] = useState(emptyEventResponsibilityAck);
   const detailRef = useRef<HTMLElement>(null);
   const temporaryUrls = useRef(new Set<string>());
+  // Set synchronously so a second click in the same frame cannot start another save.
+  const savingRef = useRef(false);
   const mounted = useRef(true);
   const previousCandidates = useRef(new Map<string, EntityCandidates>());
 
@@ -313,6 +332,7 @@ export default function BulkFlyerImportPage({ mode }: Props) {
         error,
         saveIntent: null,
         savedAs: null,
+        eventId: null,
       };
     });
     setRows((current) => [...current, ...next]);
@@ -356,7 +376,10 @@ export default function BulkFlyerImportPage({ mode }: Props) {
   };
 
   const save = async (publish: boolean, retryRow?: FlyerRow) => {
-    if (saving || !user || organizerMissing || taxonomyLoading || taxonomyFailed) return;
+    if (savingRef.current || saving || !user || organizerMissing || taxonomyLoading || taxonomyFailed)
+      return;
+    // Only a failed or unconfirmed row is ever resent; a created row never is.
+    if (retryRow && retryRow.state !== "save-error" && retryRow.state !== "save-unknown") return;
     setError(null);
     setSummary(null);
     if (mode === "host" && publish && !hasEventResponsibilityAck(acknowledgement)) {
@@ -383,28 +406,40 @@ export default function BulkFlyerImportPage({ mode }: Props) {
       if (needsDetails === 1) setSelectedId(row.id);
     }
     const intent: SaveIntent = publish ? "publish" : "draft";
+    savingRef.current = true;
     setSavingIntent(intent);
     let created = 0;
     let failed = 0;
-    for (const row of valid) {
+    let unknown = 0;
+    let notSent = 0;
+    for (const [index, row] of valid.entries()) {
       try {
-        if (mode === "host") {
-          await createOrganizerEvent(
-            selectedOrganizerId,
-            { ...draftToOrganizerCreatePayload(row.draft), ...(publish ? { publication_ack: acknowledgement } : {}) },
-            publish
-          );
-        } else {
-          await createEventAsAdmin(
-            draftToAdminPayload(row.draft),
-            { id: user.id, email: user.email ?? null },
-            publish
-          );
-        }
+        const eventId =
+          mode === "host"
+            ? await createOrganizerEvent(
+                selectedOrganizerId,
+                { ...draftToOrganizerCreatePayload(row.draft), ...(publish ? { publication_ack: acknowledgement } : {}) },
+                publish
+              )
+            : await createEventAsAdmin(
+                draftToAdminPayload(row.draft),
+                { id: user.id, email: user.email ?? null },
+                publish
+              );
         if (row.url) temporaryUrls.current.delete(row.url);
-        updateRow(row.id, { state: "created", error: null, saveIntent: null, savedAs: intent });
+        updateRow(row.id, { state: "created", error: null, saveIntent: null, savedAs: intent, eventId });
         created++;
       } catch (cause) {
+        if (cause instanceof UncertainWriteError) {
+          // The event may exist and may use this flyer, so keep the upload, and
+          // stop: the rest of the batch would meet the same lost connection.
+          if (row.url) temporaryUrls.current.delete(row.url);
+          unknown++;
+          notSent = valid.length - index - 1;
+          updateRow(row.id, { state: "save-unknown", reviewed: false, error: cause.message, saveIntent: intent });
+          setSelectedId(row.id);
+          break;
+        }
         failed++;
         updateRow(row.id, {
           state: "save-error",
@@ -414,21 +449,25 @@ export default function BulkFlyerImportPage({ mode }: Props) {
         });
       }
     }
-    if (created) void queryClient.invalidateQueries({ queryKey: ["events"] });
+    if (created || unknown) void queryClient.invalidateQueries({ queryKey: ["events"] });
     setSummary(
       [
-        created || (!failed && !needsDetails)
+        created || (!failed && !needsDetails && !unknown)
           ? publish
             ? `${created} published`
             : plural(created, "draft saved", "drafts saved")
           : null,
         failed ? `${failed} failed` : null,
+        unknown ? `${unknown} not confirmed` : null,
+        notSent ? `saving stopped, ${plural(notSent, "flyer", "flyers")} not sent` : null,
         needsDetails ? `${plural(needsDetails, "flyer needs", "flyers need")} details` : null,
       ]
         .filter(Boolean)
         .join(" · ") + "."
     );
+    savingRef.current = false;
     setSavingIntent(null);
+    if (unknown) focusReview(false);
   };
 
   const back = mode === "host" ? "/host/events" : "/admin/events";
@@ -484,6 +523,9 @@ export default function BulkFlyerImportPage({ mode }: Props) {
     rows.length > 0 && confirmedCount > 0 && readingCount === 0 && !rows.some(needsReview)
       ? `All flyers are reviewed. ${plural(confirmedCount, "flyer is", "flyers are")} confirmed and ready to save or publish below.`
       : null;
+  const outcomes = rows.filter(
+    (row) => row.state === "created" || row.state === "save-error" || row.state === "save-unknown"
+  );
 
   return (
     <div className="bulk-flyers desk">
@@ -622,6 +664,55 @@ export default function BulkFlyerImportPage({ mode }: Props) {
         </section>
       )}
 
+      {outcomes.length > 0 && (
+        <section className="admin-card bulk-flyers__results" aria-labelledby="bulk-results-title">
+          <h2 id="bulk-results-title">Save results</h2>
+          <ul>
+            {outcomes.map((row) => {
+              const status = rowStatus(row);
+              const link = savedEventLink(mode, row);
+              const name = row.draft.title || row.file.name;
+              return (
+                <li key={row.id} data-state={row.state}>
+                  <span className="bulk-flyers__result-name">
+                    <strong>{name}</strong>
+                    <span className="bulk-flyers__file">{row.file.name}</span>
+                  </span>
+                  <span className="bulk-flyers__result-state">
+                    {status.mark && <MarginMark state={status.mark} />}
+                    {status.label}
+                  </span>
+                  {link ? (
+                    <Link
+                      className="admin-btn admin-btn--secondary"
+                      to={link.to}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`${link.label}: ${name} (opens in a new tab)`}
+                    >
+                      {link.label}
+                      <ExternalLink aria-hidden="true" />
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn--secondary"
+                      aria-label={`Review ${row.file.name}`}
+                      onClick={() => {
+                        setSelectedId(row.id);
+                        focusReview(false);
+                      }}
+                    >
+                      Review
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
       {selected && (
         <FlyerDetail
           key={selected.id}
@@ -732,6 +823,7 @@ function FlyerDetail({
   const status = rowStatus(row);
   const editable = row.state === "ready" || row.state === "save-error";
   const skippable = editable || row.state === "validation-error" || row.state === "analysis-error";
+  const link = savedEventLink(mode, row);
 
   return (
     <section
@@ -823,7 +915,45 @@ function FlyerDetail({
                   ? "Saved as a draft. To publish it, open it from My Events, choose Edit Event, then Publish Event."
                   : "Saved as a draft. Publish it from the admin events list when it is ready."}
             </p>
+            {link && (
+              <p>
+                <Link to={link.to} target="_blank" rel="noreferrer">
+                  {link.label}
+                  <ExternalLink aria-hidden="true" />
+                </Link>
+              </p>
+            )}
             {row.error && <p role="alert">{row.error}</p>}
+          </div>
+        )}
+
+        {row.state === "save-unknown" && (
+          <div className="admin-banner admin-banner--warning bulk-flyers__save-error">
+            <p role="alert">
+              {row.error} Check your events list before saving it again: saving twice creates a
+              duplicate.
+            </p>
+            <div className="bulk-flyers__note-actions">
+              <Link
+                className="admin-btn admin-btn--secondary"
+                to={mode === "host" ? "/host/events" : "/admin/events"}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Check events list
+                <ExternalLink aria-hidden="true" />
+              </Link>
+              {row.saveIntent && (
+                <button
+                  type="button"
+                  className="admin-btn admin-btn--secondary"
+                  disabled={saving}
+                  onClick={onRetrySave}
+                >
+                  Not in the list: save again
+                </button>
+              )}
+            </div>
           </div>
         )}
 

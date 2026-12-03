@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import BulkFlyerImportPage from "./BulkFlyerImportPage";
 import { EVENT_RESPONSIBILITIES } from "../features/events/model/eventResponsibility";
 import type * as EventFlyersApi from "../features/events/api/eventFlyers";
+import { UncertainWriteError } from "../features/events/api/uncertainWrite";
 async function acknowledgeResponsibilities(user: UserEvent) {
   for (const [,label] of EVENT_RESPONSIBILITIES) await user.click(screen.getByLabelText(label));
 }
@@ -353,6 +354,106 @@ describe("BulkFlyerImportPage", () => {
       expect.objectContaining({ title: "Second social" })
     );
     expect(await frame("first.png")).toHaveAccessibleName("first.png: Published");
+  });
+
+  it("lists each flyer's real outcome and resends only the failed flyer, once per click burst", async () => {
+    const user = userEvent.setup();
+    mocks.createEventAsAdmin
+      .mockResolvedValueOnce("event-1")
+      .mockRejectedValueOnce(new Error("Venue is required."))
+      .mockResolvedValue("event-2");
+    renderPage("admin");
+    await user.upload(screen.getByLabelText("Flyer images"), [
+      new File(["one"], "first.png", { type: "image/png" }),
+      new File(["two"], "second.png", { type: "image/png" }),
+    ]);
+    await waitFor(() => expect(screen.getByLabelText("Flyer images")).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: "Confirm details against flyer" }));
+    await user.click(screen.getByRole("button", { name: "Confirm details against flyer" }));
+
+    await user.dblClick(within(saveBar()).getByRole("button", { name: "Save 2 as drafts" }));
+    await waitFor(() =>
+      expect(within(saveBar()).getByRole("status")).toHaveTextContent("1 draft saved · 1 failed.")
+    );
+    expect(mocks.createEventAsAdmin).toHaveBeenCalledTimes(2);
+    const results = screen.getByRole("region", { name: "Save results" });
+    expect(
+      within(results).getByRole("link", { name: "Open draft: First social (opens in a new tab)" })
+    ).toHaveAttribute("href", "/admin/events?edit=event-1");
+    expect(within(results).getAllByRole("link")).toHaveLength(1);
+    expect(within(results).getByText("Save failed")).toBeInTheDocument();
+
+    await user.click(within(results).getByRole("button", { name: "Review second.png" }));
+    await user.dblClick(within(detail("second.png")).getByRole("button", { name: "Retry save" }));
+    await waitFor(async () =>
+      expect(await frame("second.png")).toHaveAccessibleName("second.png: Draft saved")
+    );
+    expect(mocks.createEventAsAdmin).toHaveBeenCalledTimes(3);
+    expect(mocks.createEventAsAdmin.mock.calls[2][0]).toEqual(
+      expect.objectContaining({ title: "Second social" })
+    );
+    expect(
+      within(results).getByRole("link", { name: "Open draft: Second social (opens in a new tab)" })
+    ).toHaveAttribute("href", "/admin/events?edit=event-2");
+  });
+
+  it("stops on a lost response and never resends that flyer until the person checks", async () => {
+    const user = userEvent.setup();
+    mocks.extractEventFromFlyer.mockImplementation(async (url: string) =>
+      extracted(url.includes("first") ? "First social" : url.includes("second") ? "Second social" : "Third social")
+    );
+    mocks.createOrganizerEvent
+      .mockResolvedValueOnce("event-1")
+      .mockRejectedValueOnce(new UncertainWriteError())
+      .mockResolvedValue("event-2");
+    const page = renderPage("host");
+    await user.upload(screen.getByLabelText("Flyer images"), [
+      new File(["one"], "first.png", { type: "image/png" }),
+      new File(["two"], "second.png", { type: "image/png" }),
+      new File(["three"], "third.png", { type: "image/png" }),
+    ]);
+    await waitFor(() => expect(screen.getByLabelText("Flyer images")).toBeEnabled());
+    for (let index = 0; index < 3; index += 1)
+      await user.click(screen.getByRole("button", { name: "Confirm details against flyer" }));
+    await acknowledgeResponsibilities(user);
+    await user.click(within(saveBar()).getByRole("button", { name: "Publish 3 events" }));
+
+    await waitFor(() =>
+      expect(within(saveBar()).getByRole("status")).toHaveTextContent(
+        "1 published · 1 not confirmed · saving stopped, 1 flyer not sent."
+      )
+    );
+    expect(mocks.createOrganizerEvent).toHaveBeenCalledTimes(2);
+    expect(await frame("second.png")).toHaveAccessibleName("second.png: Not confirmed");
+    expect(await frame("third.png")).toHaveAccessibleName("third.png: Confirmed");
+    const results = screen.getByRole("region", { name: "Save results" });
+    expect(within(results).getAllByRole("link")).toHaveLength(1);
+    expect(
+      within(results).getByRole("link", { name: "View event: First social (opens in a new tab)" })
+    ).toHaveAttribute("href", "/events/event-1");
+
+    const review = detail("second.png");
+    expect(within(review).getByRole("alert")).toHaveTextContent(/may have been saved/);
+    expect(within(review).queryByRole("button", { name: "Retry save" })).not.toBeInTheDocument();
+    expect(within(review).queryByRole("button", { name: "Skip this flyer" })).not.toBeInTheDocument();
+    expect(within(review).getByRole("link", { name: "Check events list" })).toHaveAttribute(
+      "href",
+      "/host/events"
+    );
+
+    await user.click(within(review).getByRole("button", { name: "Not in the list: save again" }));
+    await waitFor(async () =>
+      expect(await frame("second.png")).toHaveAccessibleName("second.png: Published")
+    );
+    expect(mocks.createOrganizerEvent).toHaveBeenCalledTimes(3);
+    expect(mocks.createOrganizerEvent.mock.calls[2][1]).toEqual(
+      expect.objectContaining({ title: "Second social", publication_ack: expect.any(Object) })
+    );
+
+    page.unmount();
+    expect(mocks.removeEventFlyer).toHaveBeenCalledWith("https://example.com/third.png");
+    expect(mocks.removeEventFlyer).not.toHaveBeenCalledWith("https://example.com/second.png");
+    expect(mocks.removeEventFlyer).not.toHaveBeenCalledWith("https://example.com/first.png");
   });
 
   it("counts flyers to review, confirmed, and needing attention", async () => {

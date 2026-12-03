@@ -42,10 +42,10 @@ export function useAdminEvents() {
   });
 
   const saveMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: string | null; payload: AdminEventPayload }) =>
-      id === null
-        ? createEventAsAdmin(payload, { id: user!.id, email: user!.email ?? null })
-        : updateEvent(id, payload),
+    mutationFn: async ({ id, payload }: { id: string | null; payload: AdminEventPayload }) => {
+      if (id === null) await createEventAsAdmin(payload, { id: user!.id, email: user!.email ?? null });
+      else await updateEvent(id, payload);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["events"] });
     },

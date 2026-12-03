@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { emptyEventResponsibilityAck } from "../../events/model/eventResponsibility";
+import { UncertainWriteError } from "../../events/api/uncertainWrite";
 const acknowledgement = { ...emptyEventResponsibilityAck(), admission_payments: true, signup_counts: true, guest_notices: true };
 import {
   OrganizerAccessError,
@@ -198,6 +199,30 @@ describe("createOrganizerEvent", () => {
       p_payload: payload,
       p_publish: false,
     });
+  });
+
+  it("reports a lost or gateway-timed-out response as uncertain, not as a failure", async () => {
+    const payload = { title: "Salsa Night", event_type: "social", dance_styles: [] };
+    mocks.rpc.mockResolvedValueOnce({
+      data: null,
+      error: { message: "TypeError: Failed to fetch", code: "" },
+      status: 0,
+    });
+    await expect(createOrganizerEvent("org-1", payload, true)).rejects.toBeInstanceOf(
+      UncertainWriteError
+    );
+    mocks.rpc.mockResolvedValueOnce({ data: null, error: { message: "Gateway Timeout" }, status: 504 });
+    await expect(createOrganizerEvent("org-1", payload, true)).rejects.toBeInstanceOf(
+      UncertainWriteError
+    );
+    mocks.rpc.mockResolvedValueOnce({
+      data: null,
+      error: { message: "Choose a venue.", code: "22023" },
+      status: 400,
+    });
+    const rejected = await createOrganizerEvent("org-1", payload, true).catch((e: unknown) => e);
+    expect(rejected).not.toBeInstanceOf(UncertainWriteError);
+    expect(rejected).toHaveProperty("message", "Choose a venue.");
   });
 });
 

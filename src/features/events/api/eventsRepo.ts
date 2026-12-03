@@ -9,6 +9,7 @@ import type { EntityReview } from "../../entity-matching/entityReview";
 import { flyerPayload } from "../model/eventFlyers";
 import { normalizeSubLocation, type SubLocation } from "../../metros/model/sublocation";
 import { normalizeNeighborhood } from "../../metros/model/neighborhood";
+import { UncertainWriteError, isUncertainFailure } from "./uncertainWrite";
 
 export interface AdminEventPayload {
   title: string;
@@ -408,12 +409,13 @@ export async function deleteEventForUser(id: string): Promise<void> {
   if (error) throw new Error(error.message);
 }
 
+/** Returns the new event's id; throws `UncertainWriteError` when the outcome is unknown. */
 export async function createEventAsAdmin(
   payload: AdminEventPayload,
   submitter: { id: string; email: string | null },
   publish = true
-): Promise<void> {
-  const { error } = await supabase.rpc("save_event_with_entities", {
+): Promise<string> {
+  const { data, error, status } = await supabase.rpc("save_event_with_entities", {
     p_event_id: null,
     p_payload: {
       ...payload,
@@ -422,7 +424,9 @@ export async function createEventAsAdmin(
     },
     p_publish: publish,
   });
-  if (error) throw new Error(error.message);
+  if (error) throw isUncertainFailure(status, error) ? new UncertainWriteError() : new Error(error.message);
+  if (!data) throw new UncertainWriteError();
+  return data as string;
 }
 
 export async function duplicateEvent(

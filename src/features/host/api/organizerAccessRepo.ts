@@ -3,6 +3,7 @@ import type { DatabaseEvent, EventType } from "../../events/model/types";
 import { projectEventTaxonomy } from "../../events/api/eventsRepo";
 import type { SubLocation } from "../../metros/model/sublocation";
 import type { EventResponsibilityAck } from "../../events/model/eventResponsibility";
+import { UncertainWriteError, isUncertainFailure } from "../../events/api/uncertainWrite";
 
 export type OrganizerMemberRole = "owner" | "manager" | "editor";
 
@@ -176,18 +177,19 @@ export type OrganizerEventCreatePayload = Omit<OrganizerEventUpdatePayload, "dan
   publication_ack?: EventResponsibilityAck;
 };
 
+/** Returns the new event's id; throws `UncertainWriteError` when the outcome is unknown. */
 export async function createOrganizerEvent(
   organizerId: string,
   payload: OrganizerEventCreatePayload,
   publish: boolean
 ): Promise<string> {
-  const { data, error } = await supabase.rpc("organizer_create_event", {
+  const { data, error, status } = await supabase.rpc("organizer_create_event", {
     p_organizer_id: organizerId,
     p_payload: payload,
     p_publish: publish,
   });
-  if (error) throw repositoryError(error);
-  if (!data) throw new Error("The event was not created.");
+  if (error) throw isUncertainFailure(status, error) ? new UncertainWriteError() : repositoryError(error);
+  if (!data) throw new UncertainWriteError();
   return data as string;
 }
 

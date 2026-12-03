@@ -184,10 +184,10 @@ export function entityPayload(kind: EntityKind, form: EntityForm): Record<string
   };
 }
 
-export function validateEntityForm(form: EntityForm): string | null {
-  if (!form.name.trim()) return "Name is required.";
-  for (const [label, value] of [["Website", form.website], ["Image URL", form.image_url]] as const) {
-    if (value.trim() && !/^https?:\/\/\S+$/.test(value.trim())) return `${label} must be a valid HTTP or HTTPS URL.`;
+export function validateEntityForm(form: EntityForm) {
+  if (!form.name.trim()) return { field: "name", message: "Name is required." };
+  for (const [field, label, value] of [["website", "Website", form.website], ["image", "Image URL", form.image_url]] as const) {
+    if (value.trim() && !/^https?:\/\/\S+$/.test(value.trim())) return { field, message: `${label} must be a valid HTTP or HTTPS URL.` };
   }
   return null;
 }

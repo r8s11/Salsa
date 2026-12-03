@@ -261,7 +261,7 @@ export default function ComposerEntitySelect({
     if (saving || !createSearchReady || createExact || (createPossible.length > 0 && !acknowledged))
       return;
     const validated =
-      kind === "venue" ? validateVenueForm(venueForm) : validateEntityForm(entityForm);
+      kind === "venue" ? validateVenueForm(venueForm) : validateEntityForm(entityForm)?.message;
     if (validated) {
       setCreateError(validated);
       return;

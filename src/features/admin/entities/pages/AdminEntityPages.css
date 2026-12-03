@@ -66,7 +66,7 @@
 .admin-entity-page__status--suspended { border-color: var(--admin-danger-border); background: var(--admin-danger-tint); color: var(--admin-danger-strong); }
 
 /* Record pages: .admin-card ships unpadded, so every record card here sets its own inset. The directory card stays full-bleed for its table. */
-.admin-entity-page > .admin-card:not(.admin-entity-page__directory) { margin-block: 0 1rem; padding: clamp(1rem, 2.5vw, 1.5rem); }
+.admin-entity-page__create .admin-card,
 .admin-entity-page__record .admin-card { margin: 0; padding: clamp(1rem, 2.5vw, 1.5rem); }
 .admin-entity-page .admin-card > h2, .admin-entity-page .admin-entity-team__heading h2 { margin: 0 0 .75rem; font-size: 1.125rem; color: var(--admin-text-strong); }
 .admin-entity-page .admin-entity-team__heading h2 { margin: 0; }
@@ -74,6 +74,11 @@
 .admin-entity-page__quiet { margin: 0; color: var(--admin-text-muted); }
 
 .admin-entity-page__form { max-width: 52rem; }
+.admin-entity-page .admin-select-wrap > .admin-select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
 .admin-entity-page__form fieldset { display: grid; gap: 1rem; min-width: 0; margin: 0; padding: 0; border: 0; }
 .admin-entity-page__form legend { margin-bottom: 1rem; padding: 0; font-size: 1.125rem; font-weight: 700; color: var(--admin-text-strong); }
 .admin-entity-page__form .admin-form__helper { margin: 0; color: var(--admin-text-muted); font-size: .8125rem; }

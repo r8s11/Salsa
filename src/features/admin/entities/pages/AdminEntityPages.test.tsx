@@ -170,9 +170,20 @@ describe("AdminEntityDetailPage", () => {
     expect(screen.getByRole("heading", { name: "Boston Dance Collective" })).toBeVisible();
     expect(screen.getByRole("link", { name: "Friday Salsa" })).toHaveAttribute("href", "/admin/events?edit=event-1");
     fireEvent.click(screen.getByRole("button", { name: "Edit organizer" }));
+    expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus();
+    expect(screen.getByRole("complementary", { name: "Quality review" })).toBeVisible();
     expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Boston Dance Collective");
     expect(screen.getByRole("textbox", { name: "Public URL slug" })).toHaveAttribute("readonly");
     expect(screen.getByRole("button", { name: "Save changes" })).toBeVisible();
+    const name = screen.getByRole("textbox", { name: "Name" });
+    fireEvent.change(name, { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(name).toHaveFocus();
+    expect(name).toHaveAccessibleDescription("Name is required.");
+    expect(name).toHaveAttribute("aria-invalid", "true");
+    expect(mocks.saveEntity).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("button", { name: "Edit organizer" })).toHaveFocus();
   });
 
   it("requires explicit confirmation before archiving", () => {

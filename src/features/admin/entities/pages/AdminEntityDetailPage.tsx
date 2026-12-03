@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog";
@@ -9,6 +9,7 @@ import AdminDjGigsSection from "../../components/entities/AdminDjGigsSection";
 import AdminEntityTeamSection from "../../components/entities/AdminEntityTeamSection";
 import { AdminPendingListingRequestsNote } from "../../components/entities/AdminPendingListingRequestsNote";
 import AdminEntityPendingSubmissions from "./AdminEntityPendingSubmissions";
+import AdminEntitySelect from "../components/AdminEntitySelect";
 import { useAdminEntity, useAdminEntityActions, useAdminEntityDirectory, useAdminVenueOptions } from "../hooks/useAdminEntities";
 import {
   buildEntityForm,
@@ -65,7 +66,22 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
   const [form, setForm] = useState<EntityForm>(() => buildEntityForm(entity));
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [mergeId, setMergeId] = useState("");
-  const [validationError, setValidationError] = useState<string | null>(null);
+  const [validationError, setValidationError] = useState<{ field: string; message: string } | null>(null);
+  const editButton = useRef<HTMLButtonElement>(null);
+  const nameInput = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const moveFocus = useRef(false);
+  useLayoutEffect(() => {
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    (editing ? nameInput.current : editButton.current)?.focus();
+  }, [editing]);
+  useLayoutEffect(() => {
+    if (validationError) formRef.current?.querySelector<HTMLElement>(`#entity-${validationError.field}`)?.focus();
+  }, [validationError]);
+  const validationProps = (field: string) => validationError?.field === field
+    ? { "aria-invalid": true, "aria-describedby": "entity-validation-error" } as const
+    : undefined;
   const mergeDialogRef = useRef<HTMLDivElement>(null);
   const mergeCancelRef = useRef<HTMLButtonElement>(null);
   const mergeDialog = useAccessibleDialog({
@@ -84,22 +100,25 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
   const beginEdit = () => {
     setForm(buildEntityForm(entity));
     setValidationError(null);
+    moveFocus.current = true;
     setEditing(true);
+  };
+  const cancelEdit = () => {
+    moveFocus.current = true;
+    setEditing(false);
   };
   const update = (field: keyof EntityForm, value: string) => setForm((current) => ({ ...current, [field]: value }));
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (actions.isSaving) return;
-    const invalid = validateEntityForm(form);
+    const invalid = validateEntityForm(form) ?? (unregisteredCity ? {
+      field: kind === "school" ? "metro" : "city",
+      message: kind === "school"
+        ? `“${unregisteredCity}” is not a registered metropolitan area. Choose an available metro or leave it unassigned.`
+        : `“${unregisteredCity}” is not a registered city. Choose one from the list or No city.`,
+    } : null);
     if (invalid) {
       setValidationError(invalid);
-      return;
-    }
-    // The save RPC rejects any city that is not a metros.slug ("Unknown city"); catch legacy free-text values here, by name.
-    if (unregisteredCity) {
-      setValidationError(kind === "school"
-        ? `“${unregisteredCity}” is not a registered metropolitan area. Choose an available metro or leave it unassigned.`
-        : `“${unregisteredCity}” is not a registered city. Choose one from the list or No city.`);
       return;
     }
     setValidationError(null);
@@ -155,38 +174,51 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
             {current.slug ? <span className="admin-entity-page__ident">/{current.slug}</span> : <span className="admin-entity-page__none">No public URL</span>}
           </p>}
         </div>
-        {!creating && !editing && current ? <button type="button" className="admin-btn admin-btn--primary" onClick={beginEdit}>Edit {labels.singular.toLowerCase()}</button> : null}
+        {!creating && !editing && current ? <button ref={editButton} type="button" className="admin-btn admin-btn--primary" onClick={beginEdit}>Edit {labels.singular.toLowerCase()}</button> : null}
       </header>
-      {editing ? <form className="admin-card admin-form admin-entity-page__form" onSubmit={submit} noValidate aria-busy={actions.isSaving || undefined}>
+      <div className={current ? "admin-entity-page__record" : "admin-entity-page__create"}>
+        {current && <aside className="admin-card admin-entity-page__review" aria-labelledby="entity-review-title">
+          <h2 id="entity-review-title">Quality review</h2>
+          {current.quality_issues.length ? <ul className="admin-entity-page__flags">{current.quality_issues.map((issue) => <li key={issue}>{qualityIssueLabel(issue)}</li>)}</ul> : <p className="admin-entity-page__quiet">No quality issues detected.</p>}
+          {!editing && <div className="admin-entity-page__record-actions">
+            <button type="button" className="admin-btn admin-btn--secondary" onClick={() => setPendingAction("merge")}>Merge duplicate</button>
+            {current.status !== "archived" && <button type="button" className="admin-btn admin-btn--danger-quiet" onClick={() => setPendingAction("archive")}>Archive {labels.singular.toLowerCase()}</button>}
+          </div>}
+        </aside>}
+        <div className="admin-entity-page__main">
+          {editing ? <form ref={formRef} className="admin-card admin-form admin-entity-page__form" onSubmit={submit} noValidate aria-busy={actions.isSaving || undefined}
+            onChange={(event) => {
+              if (validationError && (event.target as HTMLElement).id === `entity-${validationError.field}`) setValidationError(null);
+            }}>
         <fieldset className="admin-form__fieldset"><legend>{labels.singular} details</legend>
-          <div className="admin-field"><label htmlFor="entity-name">Name</label><input id="entity-name" className="admin-input" value={form.name} onChange={(event) => update("name", event.target.value)} required /></div>
+          <div className="admin-field"><label htmlFor="entity-name">Name</label><input ref={nameInput} id="entity-name" className="admin-input" value={form.name} onChange={(event) => update("name", event.target.value)} required {...validationProps("name")} /></div>
           <div className="admin-field"><label htmlFor="entity-slug">Public URL slug</label><input id="entity-slug" className="admin-input" value={form.slug ?? ""} onChange={(event) => update("slug", event.target.value)} readOnly={!creating && Boolean(current?.slug)} /><p className="admin-form__helper">{!creating && current?.slug ? "This existing public URL is stable and cannot be changed." : "Leave blank to generate a URL slug from the name."}</p></div>
-          <div className="admin-field"><label htmlFor="entity-status">Status</label><select id="entity-status" className="admin-select" value={form.status} onChange={(event) => update("status", event.target.value as EntityStatus)}><option value="active">Active</option><option value="needs_review">Needs review</option>{kind === "organizer" && <option value="suspended">Suspended</option>}<option value="archived">Archived</option></select></div>
+          <div className="admin-field"><label htmlFor="entity-status">Status</label><AdminEntitySelect id="entity-status" value={form.status} onChange={(event) => update("status", event.target.value as EntityStatus)}><option value="active">Active</option><option value="needs_review">Needs review</option>{kind === "organizer" && <option value="suspended">Suspended</option>}<option value="archived">Archived</option></AdminEntitySelect></div>
           {kind === "school" ? (
             <>
               <div className="admin-field">
                 <label htmlFor="entity-metro">Metropolitan area</label>
-                <select id="entity-metro" className="admin-select" value={form.metro_slug ?? ""} onChange={(event) => setForm((current) => ({ ...current, metro_slug: event.target.value, borough: event.target.value === "new-york-city" ? current.borough ?? "" : "" }))}>
+                <AdminEntitySelect id="entity-metro" value={form.metro_slug ?? ""} {...validationProps("metro")} onChange={(event) => setForm((current) => ({ ...current, metro_slug: event.target.value, borough: event.target.value === "new-york-city" ? current.borough ?? "" : "" }))}>
                   <option value="">Unassigned metropolitan area</option>
                   {unregisteredCity && <option value={form.metro_slug}>{form.metro_slug} (not registered)</option>}
                   {cityOptions.map((metro) => <option key={metro.slug} value={metro.slug}>{metro.name}</option>)}
-                </select>
+                </AdminEntitySelect>
                 <p className="admin-form__helper">Used for discovery and filtering. It is separate from the physical address.</p>
               </div>
               <div className="admin-field"><label htmlFor="entity-city">Address city / locality</label><input id="entity-city" className="admin-input" value={form.city} onChange={(event) => update("city", event.target.value)} placeholder="Brooklyn, Cambridge, Long Island City…" /></div>
               {form.metro_slug === "new-york-city" && (
                 <div className="admin-field">
                   <label htmlFor="entity-borough">NYC borough</label>
-                  <select id="entity-borough" className="admin-select" value={form.borough ?? ""} onChange={(event) => update("borough", event.target.value)}>
+                  <AdminEntitySelect id="entity-borough" value={form.borough ?? ""} onChange={(event) => update("borough", event.target.value)}>
                     <option value="">Borough unassigned</option>
                     {NYC_SUBLOCATIONS.map((borough) => <option key={borough.slug} value={borough.slug}>{borough.name}</option>)}
-                  </select>
+                  </AdminEntitySelect>
                   <p className="admin-form__helper">Choose the borough of the school's actual address, not its broader audience.</p>
                 </div>
               )}
             </>
           ) : (
-            <div className="admin-field"><label htmlFor="entity-city">City</label><select id="entity-city" className="admin-select" value={form.city} onChange={(event) => update("city", event.target.value)}><option value="">No metro</option>{unregisteredCity && <option value={form.city}>{form.city} (not registered)</option>}{cityOptions.map((metro) => <option key={metro.slug} value={metro.slug}>{metro.name}</option>)}</select></div>
+            <div className="admin-field"><label htmlFor="entity-city">City</label><AdminEntitySelect id="entity-city" value={form.city} {...validationProps("city")} onChange={(event) => update("city", event.target.value)}><option value="">No metro</option>{unregisteredCity && <option value={form.city}>{form.city} (not registered)</option>}{cityOptions.map((metro) => <option key={metro.slug} value={metro.slug}>{metro.name}</option>)}</AdminEntitySelect></div>
           )}
           <div className="admin-field"><label htmlFor="entity-description">Description</label><textarea id="entity-description" className="admin-textarea" rows={4} value={form.description ?? ""} onChange={(event) => update("description", event.target.value)} /></div>
           {located && <div className="admin-entity-page__form-row">
@@ -194,30 +226,21 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
             <div className="admin-field"><label htmlFor="entity-country">Country</label><input id="entity-country" className="admin-input" value={form.country} onChange={(event) => update("country", event.target.value)} /></div>
           </div>}
           {kind === "series" && <div className="admin-entity-page__form-row">
-            <div className="admin-field"><label htmlFor="entity-venue">Default venue</label><select id="entity-venue" className="admin-select" value={form.venue_id} onChange={(event) => update("venue_id", event.target.value)}><option value="">No default venue</option>{venues.map((venue) => <option key={venue.id} value={venue.id}>{venue.name}</option>)}</select></div>
-            <div className="admin-field"><label htmlFor="entity-organizer">Default organizer</label><select id="entity-organizer" className="admin-select" value={form.organizer_id} onChange={(event) => update("organizer_id", event.target.value)}><option value="">No default organizer</option>{organizers.map((organizer) => <option key={organizer.id} value={organizer.id}>{organizer.name}</option>)}</select></div>
+            <div className="admin-field"><label htmlFor="entity-venue">Default venue</label><AdminEntitySelect id="entity-venue" value={form.venue_id} onChange={(event) => update("venue_id", event.target.value)}><option value="">No default venue</option>{venues.map((venue) => <option key={venue.id} value={venue.id}>{venue.name}</option>)}</AdminEntitySelect></div>
+            <div className="admin-field"><label htmlFor="entity-organizer">Default organizer</label><AdminEntitySelect id="entity-organizer" value={form.organizer_id} onChange={(event) => update("organizer_id", event.target.value)}><option value="">No default organizer</option>{organizers.map((organizer) => <option key={organizer.id} value={organizer.id}>{organizer.name}</option>)}</AdminEntitySelect></div>
           </div>}
           {kind === "school" && <div className="admin-field"><label htmlFor="entity-address">Address</label><input id="entity-address" className="admin-input" value={form.address} onChange={(event) => update("address", event.target.value)} /></div>}
           {kind === "instructor" && <div className="admin-field"><label htmlFor="entity-organization">Organization</label><input id="entity-organization" className="admin-input" value={form.organization} onChange={(event) => update("organization", event.target.value)} /></div>}
           {kind === "organizer" && <div className="admin-field"><label htmlFor="entity-category">Category</label><input id="entity-category" className="admin-input" value={form.category} onChange={(event) => update("category", event.target.value)} /></div>}
           {kind === "school" && <div className="admin-field"><label htmlFor="entity-phone">Phone</label><input id="entity-phone" type="tel" className="admin-input" value={form.phone} onChange={(event) => update("phone", event.target.value)} /></div>}
-          {kind !== "series" && <div className="admin-field"><label htmlFor="entity-website">Website</label><input id="entity-website" type="url" className="admin-input" value={form.website ?? ""} onChange={(event) => update("website", event.target.value)} /></div>}
+          {kind !== "series" && <div className="admin-field"><label htmlFor="entity-website">Website</label><input id="entity-website" type="url" className="admin-input" value={form.website ?? ""} onChange={(event) => update("website", event.target.value)} {...validationProps("website")} /></div>}
           {kind !== "series" && <div className="admin-field"><label htmlFor="entity-instagram">Instagram</label><input id="entity-instagram" className="admin-input" value={form.instagram ?? ""} onChange={(event) => update("instagram", event.target.value)} /></div>}
-          <div className="admin-field"><label htmlFor="entity-image">{kind === "organizer" ? "Logo URL" : "Image URL"}</label><input id="entity-image" type="url" className="admin-input" value={form.image_url ?? ""} onChange={(event) => update("image_url", event.target.value)} /></div>
+          <div className="admin-field"><label htmlFor="entity-image">{kind === "organizer" ? "Logo URL" : "Image URL"}</label><input id="entity-image" type="url" className="admin-input" value={form.image_url ?? ""} onChange={(event) => update("image_url", event.target.value)} {...validationProps("image")} /></div>
         </fieldset>
-        {validationError && <p className="admin-field__error" role="alert">{validationError}</p>}
+        {validationError && <p id="entity-validation-error" className="admin-field__error" role="alert">{validationError.message}</p>}
         {actions.error && <p className="admin-field__error" role="alert">{actions.error}</p>}
-        <div className="admin-form__actions"><button type="submit" className="admin-btn admin-btn--primary" disabled={actions.isSaving}>{creating ? "Continue to create" : "Save changes"}</button>{!creating && <button type="button" className="admin-btn admin-btn--secondary" onClick={() => setEditing(false)}>Cancel</button>}</div>
-      </form> : current && <div className="admin-entity-page__record">
-        <aside className="admin-card admin-entity-page__review" aria-labelledby="entity-review-title">
-          <h2 id="entity-review-title">Quality review</h2>
-          {current.quality_issues.length ? <ul className="admin-entity-page__flags">{current.quality_issues.map((issue) => <li key={issue}>{qualityIssueLabel(issue)}</li>)}</ul> : <p className="admin-entity-page__quiet">No quality issues detected.</p>}
-          <div className="admin-entity-page__record-actions">
-            <button type="button" className="admin-btn admin-btn--secondary" onClick={() => setPendingAction("merge")}>Merge duplicate</button>
-            {current.status !== "archived" && <button type="button" className="admin-btn admin-btn--danger-quiet" onClick={() => setPendingAction("archive")}>Archive {labels.singular.toLowerCase()}</button>}
-          </div>
-        </aside>
-        <div className="admin-entity-page__main">
+        <div className="admin-form__actions"><button type="submit" className="admin-btn admin-btn--primary" disabled={actions.isSaving}>{creating ? "Continue to create" : "Save changes"}</button>{!creating && <button type="button" className="admin-btn admin-btn--secondary" onClick={cancelEdit}>Cancel</button>}</div>
+      </form> : current && <>
           <section className="admin-card admin-entity-page__sheet" aria-labelledby="entity-details-title">
             <h2 id="entity-details-title">Details</h2>
             <dl className="admin-entity-page__fields">
@@ -234,8 +257,9 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
           </section>}
           {(kind === "organizer" || kind === "school" || kind === "instructor") && current.id && <AdminEntityPendingSubmissions kind={kind} id={current.id} singular={labels.singular} />}
           {(kind === "school" || kind === "instructor" || kind === "dj") && current.id && <AdminEntityTeamSection kind={kind} id={current.id} />}
+        </>}
         </div>
-      </div>}
+      </div>
       {pendingAction === "create" && <AdminConfirmDialog title={`Create ${labels.singular.toLowerCase()}?`} body={`Create “${form.name.trim()}” as an explicit ${labels.singular.toLowerCase()} record? No account or membership will be created.`} confirmLabel={`Create ${labels.singular.toLowerCase()}`} busyLabel="Creating…" isBusy={actions.isSaving} tone="neutral" error={actions.error} onConfirm={confirmAction} onCancel={() => setPendingAction(null)} />}
       {pendingAction === "archive" && current && <AdminConfirmDialog title={`Archive ${labels.singular.toLowerCase()}?`} body={`Archive “${current.name}”? This keeps the record and linked events but removes it from public active listings.`} confirmLabel={`Archive ${labels.singular.toLowerCase()}`} isBusy={actions.isSaving} error={actions.error} onConfirm={confirmAction} onCancel={() => setPendingAction(null)} />}
       {pendingAction === "merge" && current && <div className="admin-confirm-dialog__overlay" onClick={mergeDialog.onBackdropClick}>
@@ -243,10 +267,10 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
           <h2 id="entity-merge-title">Merge duplicate {labels.plural.toLowerCase()}?</h2>
           <p id="entity-merge-help">Choose the duplicate to archive and transfer its eligible event links to “{current.name}”. This does not transfer organizer memberships.</p>
           <label htmlFor="entity-merge-target">Duplicate {labels.singular.toLowerCase()}</label>
-          <select id="entity-merge-target" className="admin-select" value={mergeId} onChange={(event) => setMergeId(event.target.value)} aria-describedby="entity-merge-help">
+          <AdminEntitySelect id="entity-merge-target" value={mergeId} onChange={(event) => setMergeId(event.target.value)} aria-describedby="entity-merge-help">
             <option value="">Choose a record</option>
             {candidates.filter((candidate) => candidate.id !== current.id && candidate.status !== "archived").map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}{candidate.city ? ` — ${candidate.city}` : ""}</option>)}
-          </select>
+          </AdminEntitySelect>
           {actions.error && <p className="admin-field__error" role="alert">{actions.error}</p>}
           <div className="admin-confirm-dialog__actions">
             <button ref={mergeCancelRef} type="button" className="admin-btn admin-btn--secondary" onClick={() => setPendingAction(null)} disabled={actions.isMerging}>Cancel</button>

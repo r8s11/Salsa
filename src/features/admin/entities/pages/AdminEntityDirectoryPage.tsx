@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from "react-router-dom";
+import AdminEntitySelect from "../components/AdminEntitySelect";
 import { useAdminEntityDirectory } from "../hooks/useAdminEntities";
 import { ENTITY_LABELS, qualityIssueLabel, type EntityKind, type EntityStatus } from "../model";
 import "./AdminEntityPages.css";
@@ -60,9 +61,9 @@ export default function AdminEntityDirectoryPage({ kind }: { kind: EntityKind })
           </label>
           <label>
             <span>Status</span>
-            <select className="admin-select" aria-label="Filter by status" value={requestedStatus} onChange={(event) => change("status", event.target.value)}>
+            <AdminEntitySelect aria-label="Filter by status" value={requestedStatus} onChange={(event) => change("status", event.target.value)}>
               {STATUS_OPTIONS.filter((option) => kind === "organizer" || option.value !== "suspended").map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-            </select>
+            </AdminEntitySelect>
           </label>
           <button type="submit" className="admin-btn admin-btn--secondary">Search</button>
         </form>

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import Button from "../../../components/ui/Button";
 import FormFieldError from "../../../shared/forms/FormFieldError";
 import { fieldErrorProps } from "../../../shared/forms/fieldErrorProps";
@@ -12,7 +12,7 @@ import {
 import { storeSessionToken } from "../api/guestSession";
 import "./GuestInquiryAccessPage.css";
 
-type Phase = "ready" | "working" | "opened" | "invalid";
+type Phase = "ready" | "working" | "invalid";
 
 function newSessionToken(): string {
   const bytes = new Uint8Array(32);
@@ -23,7 +23,7 @@ function newSessionToken(): string {
     .replace(/=+$/, "");
 }
 
-function ReplacementForm() {
+export function ReplacementForm() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [invalid, setInvalid] = useState(false);
@@ -126,7 +126,7 @@ export default function GuestInquiryAccessPage() {
   );
   const [phase, setPhase] = useState<Phase>(linkToken ? "ready" : "invalid");
   const [error, setError] = useState<string | null>(null);
-  const opened = useRef<HTMLHeadingElement>(null);
+  const navigate = useNavigate();
   const inFlight = useRef(false);
 
   useDocumentMeta({
@@ -161,10 +161,6 @@ export default function GuestInquiryAccessPage() {
     return () => window.removeEventListener("hashchange", removeFragment);
   }, []);
 
-  useLayoutEffect(() => {
-    if (phase === "opened") opened.current?.focus();
-  }, [phase]);
-
   async function openInquiry() {
     if (phase !== "ready" || !linkToken || inFlight.current) return;
     inFlight.current = true;
@@ -174,7 +170,8 @@ export default function GuestInquiryAccessPage() {
     try {
       const result = await exchangeInquiryLink(linkToken, sessionToken);
       storeSessionToken(result.inquiry_id, sessionToken);
-      setPhase("opened");
+      // The thread page reads with the stored session; the link itself is spent.
+      navigate(`/inquiries/${result.inquiry_id}`, { replace: true });
     } catch (failure) {
       if (failure instanceof InquiryError && failure.code === "invalid") {
         setPhase("invalid");
@@ -196,18 +193,7 @@ export default function GuestInquiryAccessPage() {
       <div className="inquiry-access__card">
         <p className="inquiry-access__eyebrow">Private instructor inquiry</p>
         <h1 id="inquiry-access-title">Open your inquiry</h1>
-        {phase === "opened" ? (
-          <div className="inquiry-access__confirmation" role="status">
-            <h2 ref={opened} tabIndex={-1}>
-              Your inquiry is open
-            </h2>
-            <p>Read and send replies on SalsaSegura in this tab.</p>
-            <p className="inquiry-access__muted">
-              An inquiry is not a reservation. The instructor confirms any lesson
-              or time separately.
-            </p>
-          </div>
-        ) : phase === "invalid" ? (
+        {phase === "invalid" ? (
           <ReplacementForm />
         ) : (
           <div className="inquiry-access__ready">

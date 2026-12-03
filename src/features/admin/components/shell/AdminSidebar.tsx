@@ -240,6 +240,7 @@ const WORKSPACE_SECTION_ICON: Record<WorkspaceSectionLink["key"], NavItem["icon"
   bookings: Inbox,
   guestbook: MessageSquarePlus,
   stats: ChartColumn,
+  inquiries: Inbox,
 };
 
 /** One section per listing the caller manages; items follow the member's role. */

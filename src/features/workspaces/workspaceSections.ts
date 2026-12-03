@@ -57,6 +57,11 @@ export function workspaceSections(
     sections.push({ key: "guestbook", label: "Guestbook", to: workspacePath(kind, id, "guestbook") });
     sections.push({ key: "stats", label: "Stats", to: workspacePath(kind, id, "stats") });
   }
+  // Private lesson inquiries: the instructor's owner only. The server further
+  // requires the verified controller; managers, editors and admins never see it.
+  if (kind === "instructor" && role === "owner") {
+    sections.push({ key: "inquiries", label: "Inquiries", to: workspacePath(kind, id, "inquiries") });
+  }
   if (canManageTeam(role)) {
     sections.push({ key: "team", label: "Team", to: workspacePath(kind, id, "team") });
   }

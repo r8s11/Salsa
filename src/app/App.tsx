@@ -111,6 +111,11 @@ const PublicArtistRsvpPage = lazy(() => import("../features/artist-rsvp/pages/Pu
 const GuestInquiryAccessPage = lazy(
   () => import("../features/instructor-inquiries/pages/GuestInquiryAccessPage")
 );
+const GuestInquiryPage = lazy(() => import("../features/instructor-inquiries/pages/GuestInquiryPage"));
+const MyInquiriesPage = lazy(() => import("../features/instructor-inquiries/pages/MyInquiriesPage"));
+const MyInquiryPage = lazy(() => import("../features/instructor-inquiries/pages/MyInquiryPage"));
+const InstructorInquiriesPage = lazy(() => import("../features/instructor-inquiries/pages/InstructorInquiriesPage"));
+const InstructorInquiryPage = lazy(() => import("../features/instructor-inquiries/pages/InstructorInquiryPage"));
 import RequireAuth from "../features/auth/components/RequireAuth";
 import RequireAdmin from "../features/auth/components/RequireAdmin";
 import { MANAGED_KINDS, WORKSPACE_SEGMENTS } from "../features/workspaces/model";
@@ -333,6 +338,8 @@ function App() {
               <Route path="instructors/:id/events/new" element={<ArtistEventEditorPage />} />
               <Route path="instructors/:id/events/:eventId" element={<ArtistEventEditorPage />} />
               <Route path="instructors/:id/events/:eventId/rsvps" element={<ArtistRsvpRosterPage />} />
+              <Route path="instructors/:id/inquiries" element={<InstructorInquiriesPage />} />
+              <Route path="instructors/:id/inquiries/:inquiryId" element={<InstructorInquiryPage />} />
             </Route>
             <Route
               path="/onboarding"
@@ -416,7 +423,10 @@ function App() {
                 }
               />
               <Route path="account/claims" element={<RequireAuth><RequireOnboarding><MyClaimsPage /></RequireOnboarding></RequireAuth>} />
+              <Route path="account/inquiries" element={<RequireAuth><RequireOnboarding><MyInquiriesPage /></RequireOnboarding></RequireAuth>} />
+              <Route path="account/inquiries/:inquiryId" element={<RequireAuth><RequireOnboarding><MyInquiryPage /></RequireOnboarding></RequireAuth>} />
               <Route path="inquiries/open" element={<GuestInquiryAccessPage />} />
+              <Route path="inquiries/:inquiryId" element={<GuestInquiryPage />} />
               <Route
                 path="profile/edit/:eventId"
                 element={

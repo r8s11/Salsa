@@ -27,6 +27,7 @@ function show(path = "/inquiries/open#t=link-token") {
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/inquiries/open" element={<GuestInquiryAccessPage />} />
+        <Route path="/inquiries/:inquiryId" element={<p>Thread page</p>} />
       </Routes>
     </MemoryRouter>
   );
@@ -52,7 +53,7 @@ describe("GuestInquiryAccessPage", () => {
     );
 
     await userEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(await screen.findByRole("heading", { name: "Your inquiry is open" })).toHaveFocus();
+    expect(await screen.findByText("Thread page")).toBeInTheDocument();
     expect(invoke).toHaveBeenCalledTimes(1);
     const [functionName, options] = invoke.mock.calls[0];
     expect(functionName).toBe("instructor-inquiry-guest");

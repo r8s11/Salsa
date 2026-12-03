@@ -47,7 +47,7 @@ export const WORKSPACE_SEGMENTS: Record<ManagedKind, string> = {
   dj: "djs",
 };
 
-export type WorkspaceSection = "timetable" | "privates" | "prices" | "profile" | "requests" | "team" | "events" | "residencies" | "bookings" | "guestbook" | "stats";
+export type WorkspaceSection = "timetable" | "privates" | "prices" | "profile" | "requests" | "team" | "events" | "residencies" | "bookings" | "guestbook" | "stats" | "inquiries";
 
 /** A DJ residency as its owner edits it; `verified` is set only by an administrator. */
 export type WorkspaceResidency = {

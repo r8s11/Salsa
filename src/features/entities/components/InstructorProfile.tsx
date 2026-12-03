@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useDocumentMeta } from "../../../shared/seo/useDocumentMeta";
 import { canonicalUrl } from "../../../utils/seo";
@@ -9,6 +10,7 @@ import { EntityClaimControl } from "../../workspaces/components/public/EntityCla
 import { EntityEditButton } from "./EntityEditButton";
 import { ProfileLinks, ProfileNext, ProfileNight, ProfileShell, type ProfileLink } from "./ProfileShell";
 import { InstructorTeaching } from "./InstructorTeaching";
+import { InstructorBookButton, InstructorInquiryPanel } from "../../instructor-inquiries/components/InstructorInquiryEntry";
 
 export function NightRow({ event }: { event: EventSummary }) {
   const zone = eventSummaryTimeZone(event);
@@ -66,6 +68,7 @@ export function InstructorProfile({ detail }: { detail: EntityDetail }) {
   const { website, instagram } = entityExternalLinks(entity);
   const { metros } = useMetros();
   const location = entityLocation(entity, metros);
+  const [booking, setBooking] = useState(false);
   useDocumentMeta({
     title: entity.name,
     description: entity.description ?? `Classes, workshops, and events with ${entity.name} on Salsa Segura.`,
@@ -101,6 +104,7 @@ export function InstructorProfile({ detail }: { detail: EntityDetail }) {
               location={upcoming[0].location}
             />
           )}
+          <InstructorBookButton slug={entity.slug} onOpen={() => setBooking(true)} />
           <ProfileLinks name={entity.name} links={links} />
           {entity.linked_profile && (
             <Link className="profile__place" to={
@@ -119,6 +123,7 @@ export function InstructorProfile({ detail }: { detail: EntityDetail }) {
       note={entity.origin === "flyer" ? "Added from an event flyer after review. Details have not been independently verified." : null}
       main={
         <>
+          {booking && <InstructorInquiryPanel slug={entity.slug} name={entity.name} />}
           <InstructorTeaching slug={entity.slug} />
           {specialties.length > 0 && (
             <section aria-labelledby="instructor-specialties">

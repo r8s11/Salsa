@@ -17,6 +17,8 @@ type WorkspaceFrameProps = {
   /** Names the page in the masthead kicker, e.g. "Timetable". */
   section: string;
   children: (workspace: EntityWorkspace) => ReactNode;
+  /** Replaces the refused-listing state, for pages that must not differ by why access failed. */
+  denied?: ReactNode;
 };
 
 /**
@@ -24,7 +26,7 @@ type WorkspaceFrameProps = {
  * states, the masthead naming the listing and the caller's standing on it, and
  * the links between the listing's pages.
  */
-export default function WorkspaceFrame({ kind, id, section, children }: WorkspaceFrameProps) {
+export default function WorkspaceFrame({ kind, id, section, children, denied }: WorkspaceFrameProps) {
   const query = useEntityWorkspace(kind, id);
   const workspace = query.data;
 
@@ -39,6 +41,7 @@ export default function WorkspaceFrame({ kind, id, section, children }: Workspac
   }
 
   if (query.error instanceof WorkspaceAccessError) {
+    if (denied) return <Desk><div className="ws">{denied}</div></Desk>;
     return (
       <Desk>
         <section className="ws ws-denied" aria-labelledby="ws-denied-title">

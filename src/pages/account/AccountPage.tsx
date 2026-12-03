@@ -16,6 +16,7 @@ import {
 } from "../../features/account/model/account";
 import AccountDeletionDialog from "./AccountDeletionDialog";
 import AccountClaimsCard from "./AccountClaimsCard";
+import AccountInquiriesCard from "./AccountInquiriesCard";
 import {
   checkAccountDeletionEligibility,
   deleteCurrentAccount,
@@ -530,6 +531,7 @@ export default function AccountPage() {
               </article>
             ))}
             <AccountClaimsCard />
+            <AccountInquiriesCard />
           </div>
         </section>
       )}

@@ -360,6 +360,36 @@ describe("instructor surfaces", () => {
     expect(screen.queryByRole("heading", { name: "Lessons" })).toBeNull();
   });
 
+  it("offers Book Instructor only while inquiries are open, says paused plainly, and shows nothing for an unclaimed listing", async () => {
+    const show = async (intake: "open" | "paused" | "off") => {
+      rpc.mockImplementation((name: string) =>
+        Promise.resolve(
+          name === "public_instructor_teaching"
+            ? { data: { offers: [], hours: [], time_zone: null, intake }, error: null }
+            : { data: { ...detail, entity: teacher }, error: null },
+        ),
+      );
+      const view = renderRoute(<PublicEntityPage kind="instructor" />, "/i/ana-rivera", "/i/:slug");
+      await screen.findByRole("heading", { name: "Teaching next" });
+      await waitFor(() => expect(rpc).toHaveBeenCalledWith("public_instructor_teaching", expect.anything()));
+      return view;
+    };
+
+    const open = await show("open");
+    expect(await screen.findByRole("button", { name: "Book Instructor" })).toBeInTheDocument();
+    expect(screen.getByText("This starts an inquiry. It does not reserve a time.")).toBeInTheDocument();
+    open.unmount();
+
+    const paused = await show("paused");
+    expect(await screen.findByText("Not taking new inquiries right now.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Book Instructor" })).toBeNull();
+    paused.unmount();
+
+    await show("off");
+    await waitFor(() => expect(screen.queryByText("Not taking new inquiries right now.")).toBeNull());
+    expect(screen.queryByRole("button", { name: "Book Instructor" })).toBeNull();
+  });
+
   it("lists instructors as a roster linking to profiles", async () => {
     rpc.mockResolvedValueOnce({ data: [teacher], error: null });
 

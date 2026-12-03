@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import type { DirectorySearch, EntityDirectory, TeachingCriterion } from "../hooks/useEntityDirectory";
 import { useDanceStyleOptions } from "../../workspaces/hooks/useDanceStyleOptions";
 import { useMetros } from "../../metros/hooks/useMetros";
-import { AUDIENCE_LABELS, LEVEL_LABELS, SERVICE_LABELS, hasTeachingCriteria } from "../teaching";
+import { AUDIENCE_LABELS, LEVEL_LABELS, SERVICE_LABELS, hasTeachingCriteria, type TeachingCriteria } from "../teaching";
 import { ENTITY_LABELS, entityHref, type PublicEntityRef } from "../model";
 import { eventSummaryTimeZone } from "../format";
 import { InstructorPortrait } from "./InstructorPortrait";
@@ -20,9 +20,14 @@ function eventDay(value: string, metro: string | null): string | null {
   }
 }
 
-export function InstructorCard({ entity, heading: Heading = "h2" }: { entity: PublicEntityRef; heading?: "h2" | "h3" }) {
+/**
+ * `teaching` travels to the profile in history state, never in its URL, so the
+ * inquiry form can preselect what the student searched for without the search
+ * landing in shared links or page-view analytics.
+ */
+export function InstructorCard({ entity, heading: Heading = "h2", teaching }: { entity: PublicEntityRef; heading?: "h2" | "h3"; teaching?: TeachingCriteria }) {
   return (
-    <Link className="entity-directory__teacher" to={entityHref(entity)}>
+    <Link className="entity-directory__teacher" to={entityHref(entity)} state={teaching ? { teaching } : undefined}>
       <InstructorPortrait name={entity.name} imageUrl={entity.image_url} />
       <Heading className="entity-directory__teacher-name">{entity.name}</Heading>
       {entity.city && <span className="entity-directory__teacher-city">{entity.city.replace(/-/g, " ")}</span>}
@@ -144,7 +149,7 @@ export function EntityDirectoryResults({ label, resultLabel, directory }: Props)
           ) : (
             <ul className={roster ? "entity-directory__roster" : "entity-directory__grid"}>
               {data.map((entity) => (
-                <li key={`${entity.kind}:${entity.id}`}>{roster ? <InstructorCard entity={entity} /> : <EntityCard entity={entity} showKind={false} />}</li>
+                <li key={`${entity.kind}:${entity.id}`}>{roster ? <InstructorCard entity={entity} teaching={hasTeachingCriteria(directory.search.teaching) ? directory.search.teaching : undefined} /> : <EntityCard entity={entity} showKind={false} />}</li>
               ))}
             </ul>
           )}

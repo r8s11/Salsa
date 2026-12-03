@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { Plus } from "lucide-react";
 import AdminConfirmDialog from "../../admin/components/common/AdminConfirmDialog";
 import MarginMark from "../../../components/desk/MarginMark";
+import ClassDates from "../components/ClassDates";
 import InstructorField from "../components/InstructorField";
 import OfferingActions from "../components/OfferingActions";
 import OfferingFormShell from "../components/OfferingFormShell";
@@ -19,6 +20,7 @@ import {
   type OfferingStatus,
   type SchoolClass,
   type SchoolClassInput,
+  type SchoolProfile,
   type Weekday,
 } from "../model";
 import {
@@ -154,6 +156,7 @@ function TimetableBody({ workspace }: { workspace: Extract<EntityWorkspace, { ki
                   <ClassRow
                     key={entry.id}
                     entry={entry}
+                    school={workspace.entity}
                     disabled={busyId === entry.id}
                     onEdit={() => {
                       setRowError(null);
@@ -190,12 +193,14 @@ function TimetableBody({ workspace }: { workspace: Extract<EntityWorkspace, { ki
 
 function ClassRow({
   entry,
+  school,
   disabled,
   onEdit,
   onToggleStatus,
   onDelete,
 }: {
   entry: SchoolClass;
+  school: SchoolProfile;
   disabled: boolean;
   onEdit: () => void;
   onToggleStatus: () => void;
@@ -211,7 +216,11 @@ function ClassRow({
   ].filter((detail): detail is string => Boolean(detail));
 
   return (
-    <li className={`ws-row${paused ? " ws-row--paused" : ""}`}>
+    <li
+      className={`ws-row${paused ? " ws-row--paused" : ""}`}
+      data-series-id={entry.series_id}
+      data-occurrence-key={`${entry.series_id}-${entry.weekday}`}
+    >
       <span className="ws-row__mark">
         <MarginMark state={paused ? "standing" : "set"} />
       </span>
@@ -231,6 +240,7 @@ function ClassRow({
           ))}
         </p>
         {paused && <p className="ws-row__flag">Paused — hidden from the public page</p>}
+        {!paused && <ClassDates entry={entry} school={school} />}
       </div>
       <OfferingActions
         name={entry.title}

@@ -338,6 +338,76 @@
   color: var(--desk-standing);
 }
 
+/* ── Class dates: one date, or this date and later ───────── */
+.ws-dates {
+  margin-top: var(--space-sm);
+}
+
+.ws-dates__list {
+  margin: var(--space-sm) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.ws-dates__item {
+  display: grid;
+  gap: 4px;
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--admin-border);
+}
+
+.ws-dates__line {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.ws-dates__line--cancelled {
+  color: var(--admin-text-secondary);
+  text-decoration: line-through;
+}
+
+.ws-dates__line--cancelled .ws-row__flag {
+  text-decoration: none;
+}
+
+.ws-dates__date {
+  font-weight: 700;
+}
+
+.ws-dates__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ws-dates__scope {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ws-dates__scope legend {
+  padding: 0;
+  font-size: var(--desk-label);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ws-dates__scope label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
 .ws-row__actions {
   display: flex;
   flex-wrap: wrap;

@@ -282,6 +282,25 @@ export const WEEKDAY_LABELS: Record<Weekday, string> = {
 
 export type OfferingStatus = "active" | "paused";
 
+/** Fields one date, or this date onward, may override on a weekly class. */
+export type ClassChangeFields = {
+  title?: string;
+  start_time?: string;
+  duration_minutes?: number;
+  room?: string | null;
+  instructor_name?: string | null;
+  notes?: string | null;
+  cancelled?: boolean;
+};
+
+/** One sparse overlay: `occurrence` is that date only, `future` is that date onward. */
+export type SchoolClassChange = {
+  /** The school's local date, "YYYY-MM-DD". */
+  local_date: string;
+  scope: "occurrence" | "future";
+  changes: ClassChangeFields;
+};
+
 export type SchoolClass = {
   id: string;
   /** The class series this weekly class belongs to (each class is its own series). */
@@ -301,6 +320,8 @@ export type SchoolClass = {
   drop_in_cents: number | null;
   notes: string | null;
   status: OfferingStatus;
+  /** Date overrides, oldest first; absent on rows read before they existed. */
+  changes?: SchoolClassChange[];
 };
 
 export type PrivateOffer = {
@@ -352,6 +373,10 @@ export type PublicSchoolClass = {
   duration_minutes: number;
   location: string | null;
   city: string | null;
+  room?: string | null;
+  instructor_name?: string | null;
+  notes?: string | null;
+  changes?: SchoolClassChange[];
 };
 
 type WorkspaceBase = { role: WorkspaceRole; members: WorkspaceMember[]; upcoming: WorkspaceEvent[] };
@@ -362,7 +387,7 @@ export type EntityWorkspace =
   | (WorkspaceBase & { kind: "dj"; entity: DjProfile; offerings: null });
 
 /** Payloads school_offering_save accepts. `id` absent = create. */
-export type SchoolClassInput = Omit<SchoolClass, "id" | "style_name" | "instructor_slug" | "series_id">;
+export type SchoolClassInput = Omit<SchoolClass, "id" | "style_name" | "instructor_slug" | "series_id" | "changes">;
 export type PrivateOfferInput = Omit<PrivateOffer, "id" | "instructor_slug" | "position"> & { position?: number };
 export type PricePlanInput = Omit<PricePlan, "id" | "position"> & { position?: number };
 export type OfferingType = "class" | "private" | "plan";

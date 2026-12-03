@@ -1,21 +1,25 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   addEntityMember,
+  clearSchoolClassChange,
   deleteSchoolOffering,
   fetchEntityWorkspace,
   removeEntityMember,
   saveEntityProfile,
+  saveSchoolClassChange,
   saveSchoolOffering,
   searchDjTopFriends,
   updateEntityMember,
 } from "../api/workspacesRepo";
 import type {
+  ClassChangeFields,
   EntityMemberRole,
   ManagedKind,
   OfferingType,
   PricePlanInput,
   PrivateOfferInput,
   ProfilePatch,
+  SchoolClassChange,
   SchoolClassInput,
   WorkspaceMember,
 } from "../model";
@@ -97,6 +101,36 @@ export function useSaveOffering<T extends OfferingType>(schoolId: string, type: 
   return useMutation({
     mutationFn: ({ offeringId, input }: { offeringId: string | null; input: OfferingInputs[T] }) =>
       saveSchoolOffering(schoolId, type, offeringId, input),
+    onSuccess: () => refresh(),
+  });
+}
+
+/** The calendar reads the same overlays, so a class change refreshes both surfaces. */
+function useClassChangeRefresh(schoolId: string) {
+  const refresh = useWorkspaceInvalidation("school", schoolId);
+  const queryClient = useQueryClient();
+  return () =>
+    Promise.all([refresh(), queryClient.invalidateQueries({ queryKey: ["public-school-classes"] })]);
+}
+
+export function useSaveClassChange(schoolId: string) {
+  const refresh = useClassChangeRefresh(schoolId);
+  return useMutation({
+    mutationFn: (args: {
+      seriesId: string;
+      localDate: string;
+      scope: SchoolClassChange["scope"];
+      changes: ClassChangeFields;
+    }) => saveSchoolClassChange(schoolId, args.seriesId, args.localDate, args.scope, args.changes),
+    onSuccess: () => refresh(),
+  });
+}
+
+export function useClearClassChange(schoolId: string) {
+  const refresh = useClassChangeRefresh(schoolId);
+  return useMutation({
+    mutationFn: (args: { seriesId: string; localDate: string; scope: SchoolClassChange["scope"] }) =>
+      clearSchoolClassChange(schoolId, args.seriesId, args.localDate, args.scope),
     onSuccess: () => refresh(),
   });
 }

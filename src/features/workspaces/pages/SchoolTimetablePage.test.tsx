@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SchoolTimetablePage from "./SchoolTimetablePage";
 import { renderWorkspacePage, schoolClass, schoolWorkspace } from "./workspaceTestKit";
 import type { EntityWorkspace } from "../model";
@@ -25,6 +25,8 @@ function serve(workspace: EntityWorkspace) {
   rpc.mockImplementation((fn: string) => {
     if (fn === "entity_workspace") return Promise.resolve({ data: workspace, error: null });
     if (fn === "school_offering_save") return Promise.resolve({ data: "new-class", error: null });
+    if (fn === "school_class_change_save") return Promise.resolve({ data: null, error: null });
+    if (fn === "school_class_change_clear") return Promise.resolve({ data: null, error: null });
     if (fn === "school_offering_delete") return Promise.resolve({ data: null, error: null });
     if (fn === "public_entity_directory") return Promise.resolve({ data: ARTISTS, error: null });
     return Promise.resolve({ data: null, error: null });
@@ -282,5 +284,112 @@ describe("SchoolTimetablePage", () => {
     expect(await screen.findByRole("heading", { name: "You can’t open this listing" })).toBeInTheDocument();
     expect(screen.getByText(/You do not manage this listing\./)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Back to Host" })).toHaveAttribute("href", "/host");
+  });
+});
+
+
+describe("SchoolTimetablePage dates", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-03T17:00:00Z") });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("asks whether a time change is for one date or for it and every later date", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    serve(schoolWorkspace({ offerings: { classes: [schoolClass()] } }));
+    renderTimetable();
+
+    await user.click(await screen.findByRole("button", { name: /^Dates/ }));
+    await user.click(screen.getByRole("button", { name: "Change Tue, Dec 15" }));
+    const form = screen.getByRole("form", { name: "Change Tue, Dec 15" });
+    expect(within(form).getByRole("radio", { name: "Only Tue, Dec 15" })).toBeChecked();
+    await user.click(within(form).getByRole("radio", { name: "Tue, Dec 15 and all later dates" }));
+    fireEvent.change(within(form).getByLabelText("Start time"), { target: { value: "20:00" } });
+    await user.click(within(form).getByRole("button", { name: "Save change" }));
+
+    await waitFor(() => expect(calls("school_class_change_save")).toHaveLength(1));
+    expect(calls("school_class_change_save")[0][1]).toEqual({
+      p_school_id: "school-1",
+      p_series_id: "class-1",
+      p_local_date: "2026-12-15",
+      p_scope: "future",
+      p_changes: { start_time: "20:00" },
+    });
+  });
+
+  it("cancels one date without touching the others, and lists it as cancelled with a restore", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    serve(
+      schoolWorkspace({
+        offerings: {
+          classes: [
+            schoolClass({ changes: [{ local_date: "2026-12-15", scope: "occurrence", changes: { cancelled: true } }] }),
+          ],
+        },
+      })
+    );
+    renderTimetable();
+
+    await user.click(await screen.findByRole("button", { name: /^Dates/ }));
+    expect(screen.getByRole("button", { name: "Restore Tue, Dec 15" })).toBeInTheDocument();
+    for (const day of ["Dec 8", "Dec 22", "Dec 29"]) {
+      expect(screen.getByRole("button", { name: `Cancel Tue, ${day}` })).toBeInTheDocument();
+    }
+    await user.click(screen.getByRole("button", { name: "Cancel Tue, Dec 22" }));
+    const form = screen.getByRole("form", { name: "Cancel Tue, Dec 22" });
+    await user.click(within(form).getByRole("button", { name: "Cancel class" }));
+
+    await waitFor(() => expect(calls("school_class_change_save")).toHaveLength(1));
+    expect(calls("school_class_change_save")[0][1]).toMatchObject({
+      p_local_date: "2026-12-22",
+      p_scope: "occurrence",
+      p_changes: { cancelled: true },
+    });
+  });
+
+  it("restoring a date cancelled on its own removes that change", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    serve(
+      schoolWorkspace({
+        offerings: {
+          classes: [
+            schoolClass({ changes: [{ local_date: "2026-12-15", scope: "occurrence", changes: { cancelled: true } }] }),
+          ],
+        },
+      })
+    );
+    renderTimetable();
+
+    await user.click(await screen.findByRole("button", { name: /^Dates/ }));
+    await user.click(screen.getByRole("button", { name: "Restore Tue, Dec 15" }));
+    await waitFor(() => expect(calls("school_class_change_clear")).toHaveLength(1));
+    expect(calls("school_class_change_clear")[0][1]).toEqual({
+      p_school_id: "school-1",
+      p_series_id: "class-1",
+      p_local_date: "2026-12-15",
+      p_scope: "occurrence",
+    });
+  });
+
+  it("shows the changed time on the boundary and later dates but not earlier ones", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    serve(
+      schoolWorkspace({
+        offerings: {
+          classes: [
+            schoolClass({ changes: [{ local_date: "2026-12-15", scope: "future", changes: { start_time: "20:00" } }] }),
+          ],
+        },
+      })
+    );
+    renderTimetable();
+
+    await user.click(await screen.findByRole("button", { name: /^Dates/ }));
+    const item = (key: string) => document.querySelector(`[data-occurrence-key="class-1:${key}"]`) as HTMLElement;
+    expect(within(item("2026-12-08")).getByText("7:00 PM – 8:00 PM")).toBeInTheDocument();
+    expect(within(item("2026-12-15")).getByText("8:00 PM – 9:00 PM")).toBeInTheDocument();
+    expect(within(item("2026-12-22")).getByText("8:00 PM – 9:00 PM")).toBeInTheDocument();
   });
 });

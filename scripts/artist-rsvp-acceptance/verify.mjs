@@ -13,7 +13,7 @@ const root=resolve(import.meta.dirname,'../..');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K102','K103','K104','K105','K106'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K102','K103','K104','K105','K106','K107'];
 if (integrityObservations && (serve || caseIndex !== -1)) throw Error('Choose one verification mode');
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
@@ -748,6 +748,52 @@ async R6(){const e=await rpc('organizer_create_event',users.organizer,{p_organiz
 async function browserStack(){
  const paid=await create();for(let i=0;i<28;i++)await submit(paid,`browser-${i}@fixture.example`);
  const free=await create({title:'Free rhythm workshop',price_type:'free',rsvp_link:null});
+ async K107(){
+  // One date vs this-and-later changes on a weekly Tuesday class (session 61).
+  const school=sql("insert into public.schools(name,slug,status,city) values('K107 School','k107-school','active','boston') returning id;");
+  const manager={id:randomUUID(),email:'k107-manager@fixture.example',platform:'user'};
+  sql(`insert into auth.users(id,email,raw_app_meta_data,raw_user_meta_data) values(${q(manager.id)},${q(manager.email)},'{"role":"user"}','{"display_name":"K107 Manager"}'); update public.profiles set onboarding_completed_at=now() where id=${q(manager.id)};`);
+  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('school',${q(school)},${q(manager.id)},'manager','active');`);
+  const classId=await rpc('school_offering_save',manager,{p_school_id:school,p_type:'class',p_id:null,p_payload:{title:'K107 Salsa',level:'beginner',weekday:2,start_time:'19:00',duration_minutes:60,status:'active'}});
+  const tue=n=>sql(`select (current_date + ((2 - extract(isodow from current_date)::int + 7) % 7) + 7 + ${7*n})::date`);
+  const [t1,t2,t3,t4,t5]=[0,1,2,3,4].map(tue);
+  const save=(date,scope,changes)=>rpc('school_class_change_save',manager,{p_school_id:school,p_series_id:classId,p_local_date:date,p_scope:scope,p_changes:changes});
+  const rows=()=>sql(`select local_date||':'||scope||':'||changes::text from public.school_class_changes where series_id=${q(classId)} order by local_date,scope`).split('\n').filter(Boolean);
+  // Cancel one Tuesday: exactly one overlay row, adjacent dates carry nothing.
+  await save(t2,'occurrence',{cancelled:true});
+  assert.deepEqual(rows(),[`${t2}:occurrence:{"cancelled": true}`]);
+  // A later explicit single-date exception, and an exception on the future boundary.
+  await save(t4,'occurrence',{room:'Studio C'});
+  await save(t3,'occurrence',{start_time:'18:30',room:'Studio A'});
+  // Change the time from t3 onward: the boundary row is written once.
+  await save(t3,'future',{start_time:'20:00'});
+  await save(t3,'future',{start_time:'20:00'});
+  assert.deepEqual(rows(),[
+    `${t2}:occurrence:{"cancelled": true}`,
+    `${t3}:future:{"start_time": "20:00"}`,
+    `${t3}:occurrence:{"room": "Studio A"}`,
+    `${t4}:occurrence:{"room": "Studio C"}`]);
+  // Earlier dates (t1) have no overlay, so history is untouched; the base row is unchanged.
+  assert.equal(sql(`select to_char(start_time,'HH24:MI') from public.school_classes where id=${q(classId)}`),'19:00');
+  // Public and workspace reads carry the same overlays for the calendar and the timetable.
+  const pub=(await rpc('public_school_classes',null,{p_city:'boston'})).find(r=>r.id===classId);
+  assert.equal(pub.changes.length,4);
+  assert.equal(pub.start_time,'19:00');
+  const ws=await rpc('entity_workspace',manager,{p_kind:'school',p_id:school});
+  assert.deepEqual(ws.offerings.classes.find(c=>c.id===classId).changes,pub.changes);
+  // Restoring the cancelled date removes only that row.
+  await rpc('school_class_change_clear',manager,{p_school_id:school,p_series_id:classId,p_local_date:t2,p_scope:'occurrence'});
+  assert.equal(rows().length,3);
+  // Refusals: not a meeting day, history, unknown key, empty change, unrelated member, anon.
+  const wed=sql(`select (${q(t3)}::date + 1)::date`);
+  await assert.rejects(()=>save(wed,'future',{start_time:'20:00'}),/meeting day/);
+  await assert.rejects(()=>save(sql("select (current_date - ((extract(isodow from current_date)::int - 2 + 7) % 7) - 14)::date"),'occurrence',{cancelled:true}),/Past dates/);
+  await assert.rejects(()=>save(t5,'occurrence',{weekday:3}),/Unknown change/);
+  await assert.rejects(()=>save(t5,'future',{}),/Nothing to change/);
+  await denied('school_class_change_save',users.unrelated,{p_school_id:school,p_series_id:classId,p_local_date:t5,p_scope:'occurrence',p_changes:{cancelled:true}});
+  assert.equal((await http('rpc/school_class_change_save',null,{p_school_id:school,p_series_id:classId,p_local_date:t5,p_scope:'occurrence',p_changes:{cancelled:true}})).ok,false);
+  assert.equal((await http('school_class_changes?select=id',null)).ok,false,'table is not client-readable');
+ },
  const closed=await create({title:'Closed workshop'});await rpc('artist_event_update',users.owner,{p_event_id:closed,p_payload:{rsvp_closed:true}});
  const waiting=await create({title:'Waiting room workshop',rsvp_limit:1});await submit(waiting,'main@fixture.example');await submit(waiting,'waiting@fixture.example');await update((await roster(waiting)).rows.find(r=>r.placement==='main_list'),{confirmed:true});
  sql(`update public.artist_rsvp_notifications set status='failed',failure='ambiguous' where event_id=${q(waiting)} and kind='acceptance';`);
@@ -777,7 +823,7 @@ async function browserStack(){
  for(const key of ['requester','secondOwner','schoolManager']){users[key]={id:randomUUID(),email:`${key.toLowerCase()}@fixture.example`,platform:'user'};sql(`insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data) values(${q(users[key].id)},${q(users[key].email)},now(),'{"role":"user"}','{"display_name":"Fixture User"}'); update public.profiles set onboarding_completed_at=now() where id=${q(users[key].id)};`);}
  const secondInstructor=sql(`insert into public.instructors(name,slug,status,city,controller_user_id) values('Second Inquiry Fixture','second-inquiry-fixture','active','boston',${q(users.secondOwner.id)}) returning id;`);
  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('instructor',${q(secondInstructor)},${q(users.secondOwner.id)},'owner','active'); insert into public.instructor_teaching(instructor_id,intake,time_zone) values(${q(secondInstructor)},'open','America/New_York');`);
- const school=sql("insert into public.schools(name,slug,status) values('Fixture School','fixture-school','active') returning id;");
+ const school=sql("insert into public.schools(name,slug,status,city) values('Fixture School','fixture-school','active','boston') returning id;");
 sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('school',${q(school)},${q(users.schoolManager.id)},'manager','active');`);
  const session=u=>({access_token:jwt(u),refresh_token:`local-fixture-${u.id}`,expires_in:86400,expires_at:Math.floor(Date.now()/1000)+86400,token_type:'bearer',user:{id:u.id,email:u.email,aud:'authenticated',role:'authenticated',app_metadata:{role:u.platform,provider:'email',providers:['email']},user_metadata:{display_name:'Fixture User'},created_at:'2026-11-15T00:00:00Z',email_confirmed_at:'2026-11-15T00:00:00Z'}});
  const sessions=Object.fromEntries(Object.entries(users).map(([key,u])=>[key,session(u)]));

@@ -9,7 +9,7 @@
 // its own occurrences from (weekday, start_time) in the school's local zone.
 
 import "temporal-polyfill/global";
-import type { PublicSchoolClass } from "../../workspaces/model";
+import type { ClassChangeFields, PublicSchoolClass, SchoolClassChange } from "../../workspaces/model";
 import type { ScheduleXEvent } from "../../events/model/types";
 import { timeZoneForDisplay } from "../../../shared/utils/timezone";
 
@@ -29,7 +29,68 @@ export type SchoolClassOccurrence = {
   timeZone: string;
   location: string | null;
   city: string | null;
+  /** The school's local date, "YYYY-MM-DD". */
+  date: string;
+  cancelled: boolean;
+  room: string | null;
+  instructorName: string | null;
+  notes: string | null;
 };
+
+/** What one date of a class resolves to after every overlay that reaches it. */
+export type ResolvedClassDate = {
+  title: string;
+  start_time: string;
+  duration_minutes: number;
+  room: string | null;
+  instructor_name: string | null;
+  notes: string | null;
+  cancelled: boolean;
+};
+
+type ResolvableClass = Pick<PublicSchoolClass, "title" | "start_time" | "duration_minutes"> & {
+  room?: string | null;
+  instructor_name?: string | null;
+  notes?: string | null;
+  changes?: SchoolClassChange[];
+};
+
+/**
+ * Resolve one local date: the base pattern, then every `future` change dated on
+ * or before it (oldest first), then the `occurrence` change for that exact date.
+ * Earlier dates never see a later change, a later single-date change survives a
+ * future change, and the boundary date resolves once because it is one date.
+ * `skip` leaves one stored change out, to ask "what would this date be without
+ * the change being edited".
+ */
+export function resolveClassDate(
+  schoolClass: ResolvableClass,
+  date: string,
+  skip?: Pick<SchoolClassChange, "scope" | "local_date">
+): ResolvedClassDate {
+  const resolved: ResolvedClassDate = {
+    title: schoolClass.title,
+    start_time: schoolClass.start_time,
+    duration_minutes: schoolClass.duration_minutes,
+    room: schoolClass.room ?? null,
+    instructor_name: schoolClass.instructor_name ?? null,
+    notes: schoolClass.notes ?? null,
+    cancelled: false,
+  };
+  const layers = (schoolClass.changes ?? [])
+    .filter((change) => !(skip && change.scope === skip.scope && change.local_date === skip.local_date))
+    .filter((change) =>
+      change.scope === "future" ? change.local_date <= date : change.local_date === date
+    )
+    // ISO dates sort as text; at equal dates the single-date change applies last.
+    .sort(
+      (a, b) =>
+        a.local_date.localeCompare(b.local_date) ||
+        (a.scope === b.scope ? 0 : a.scope === "future" ? -1 : 1)
+    );
+  for (const layer of layers) Object.assign(resolved, layer.changes satisfies ClassChangeFields);
+  return resolved;
+}
 
 function addMinutes(local: Temporal.PlainDateTime, minutes: number): Temporal.PlainDateTime {
   return local.add({ minutes });
@@ -72,28 +133,37 @@ export function upcomingClassDates(
 export function expandSchoolClass(
   schoolClass: PublicSchoolClass,
   from: Temporal.PlainDate,
-  count: number
+  count: number,
+  options: { includeCancelled?: boolean } = {}
 ): SchoolClassOccurrence[] {
   const timeZone = timeZoneForDisplay({ metro: schoolClass.city });
   const dates = upcomingClassDates(schoolClass.weekday, from, count);
 
-  return dates.map((date) => {
-    const local = Temporal.PlainDateTime.from(`${date.toString()}T${schoolClass.start_time}`);
-    const end = addMinutes(local, schoolClass.duration_minutes);
-    return {
-      key: `${schoolClass.series_id}:${date.toString()}`,
-      seriesId: schoolClass.series_id,
-      classId: schoolClass.id,
-      schoolId: schoolClass.school_id,
-      schoolSlug: schoolClass.school_slug,
-      title: schoolClass.title,
-      start: formatLocal(local),
-      end: formatLocal(end),
-      timeZone,
-      location: schoolClass.location,
-      city: schoolClass.city,
-    };
-  });
+  return dates
+    .map((date) => {
+      const resolved = resolveClassDate(schoolClass, date.toString());
+      const local = Temporal.PlainDateTime.from(`${date.toString()}T${resolved.start_time}`);
+      const end = addMinutes(local, resolved.duration_minutes);
+      return {
+        key: `${schoolClass.series_id}:${date.toString()}`,
+        seriesId: schoolClass.series_id,
+        classId: schoolClass.id,
+        schoolId: schoolClass.school_id,
+        schoolSlug: schoolClass.school_slug,
+        title: resolved.title,
+        start: formatLocal(local),
+        end: formatLocal(end),
+        timeZone,
+        location: schoolClass.location,
+        city: schoolClass.city,
+        date: date.toString(),
+        cancelled: resolved.cancelled,
+        room: resolved.room,
+        instructorName: resolved.instructor_name,
+        notes: resolved.notes,
+      };
+    })
+    .filter((occurrence) => options.includeCancelled || !occurrence.cancelled);
 }
 
 /**
@@ -111,7 +181,8 @@ export function schoolClassesToCalendarEvents(
   for (const schoolClass of classes) {
     for (const occurrence of expandSchoolClass(schoolClass, from, count)) {
       events.push({
-        id: occurrence.key,
+        // Schedule-X ids must be valid CSS identifier characters: no colon.
+        id: occurrence.key.replace(":", "_"),
         sourceEventId: occurrence.key,
         title: occurrence.title,
         start: occurrence.start,

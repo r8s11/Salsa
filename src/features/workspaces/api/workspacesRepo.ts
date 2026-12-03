@@ -18,7 +18,9 @@ import type {
   PrivateOfferInput,
   ProfilePatch,
   PublicSchoolOfferings,
+  ClassChangeFields,
   PublicSchoolClass,
+  SchoolClassChange,
   ResidencyInput,
   SchoolClassInput,
   WorkspaceMember,
@@ -123,6 +125,38 @@ export function saveSchoolOffering<T extends OfferingType>(
 
 export function deleteSchoolOffering(schoolId: string, type: OfferingType, offeringId: string): Promise<void> {
   return call<void>("school_offering_delete", { p_school_id: schoolId, p_type: type, p_id: offeringId });
+}
+
+/** Changes one local date (`occurrence`) or that date onward (`future`) of a weekly class. */
+export function saveSchoolClassChange(
+  schoolId: string,
+  seriesId: string,
+  localDate: string,
+  scope: SchoolClassChange["scope"],
+  changes: ClassChangeFields,
+): Promise<void> {
+  return call<void>("school_class_change_save", {
+    p_school_id: schoolId,
+    p_series_id: seriesId,
+    p_local_date: localDate,
+    p_scope: scope,
+    p_changes: changes,
+  });
+}
+
+/** Removes one stored change, for example to restore a cancelled date. */
+export function clearSchoolClassChange(
+  schoolId: string,
+  seriesId: string,
+  localDate: string,
+  scope: SchoolClassChange["scope"],
+): Promise<void> {
+  return call<void>("school_class_change_clear", {
+    p_school_id: schoolId,
+    p_series_id: seriesId,
+    p_local_date: localDate,
+    p_scope: scope,
+  });
 }
 
 export function fetchPublicSchoolOfferings(slug: string): Promise<PublicSchoolOfferings | null> {

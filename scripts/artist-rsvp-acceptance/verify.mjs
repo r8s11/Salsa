@@ -769,10 +769,6 @@ async R6(){const e=await rpc('organizer_create_event',users.organizer,{p_organiz
   assert.equal((await http('rpc/entity_workspace',null,{p_kind:'dj',p_id:djId})).ok,false);
   assert.equal(sql("select has_function_privilege('anon','public.entity_workspace(text,uuid)','execute')::text||has_function_privilege('authenticated','public.entity_workspace(text,uuid)','execute')::text"),'falsetrue');
  },
-};
-async function browserStack(){
- const paid=await create();for(let i=0;i<28;i++)await submit(paid,`browser-${i}@fixture.example`);
- const free=await create({title:'Free rhythm workshop',price_type:'free',rsvp_link:null});
  async K107(){
   // One date vs this-and-later changes on a weekly Tuesday class (session 61).
   const school=sql("insert into public.schools(name,slug,status,city) values('K107 School','k107-school','active','boston') returning id;");
@@ -849,6 +845,10 @@ async function browserStack(){
   assert.equal(sql(`select count(*) from public.event_editors where event_id=${q(event)}`),'1');
   assert.equal((await roster(legacy)).rows.length,1);
  },
+};
+async function browserStack(){
+ const paid=await create();for(let i=0;i<28;i++)await submit(paid,`browser-${i}@fixture.example`);
+ const free=await create({title:'Free rhythm workshop',price_type:'free',rsvp_link:null});
  const closed=await create({title:'Closed workshop'});await rpc('artist_event_update',users.owner,{p_event_id:closed,p_payload:{rsvp_closed:true}});
  const waiting=await create({title:'Waiting room workshop',rsvp_limit:1});await submit(waiting,'main@fixture.example');await submit(waiting,'waiting@fixture.example');await update((await roster(waiting)).rows.find(r=>r.placement==='main_list'),{confirmed:true});
  sql(`update public.artist_rsvp_notifications set status='failed',failure='ambiguous' where event_id=${q(waiting)} and kind='acceptance';`);

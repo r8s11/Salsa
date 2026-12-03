@@ -17,6 +17,7 @@ import type {
 export function schoolClass(overrides: Partial<SchoolClass> = {}): SchoolClass {
   return {
     id: "class-1",
+    series_id: "class-1",
     title: "Salsa On2 Fundamentals",
     style_term_id: "style-salsa",
     style_name: "Salsa",

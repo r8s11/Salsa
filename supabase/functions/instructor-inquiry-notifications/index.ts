@@ -1,4 +1,4 @@
-import { createInstructorInquiryWorker, type InstructorInquiryClaim, type InstructorInquiryMail, type InstructorInquiryWorkerDependencies } from "../_shared/instructorInquiryWorker.ts";
+import { createInstructorInquiryWorker, type InstructorInquiryClaim, type InstructorInquiryWorkerDependencies } from "../_shared/instructorInquiryWorker.ts";
 function required(name: string): string { const value = Deno.env.get(name); if (!value) throw Error("Inquiry notification configuration unavailable"); return value; }
 export function runtimeDependencies(): InstructorInquiryWorkerDependencies {
   const base = required("SUPABASE_URL");

@@ -29,7 +29,7 @@
 .pf-hero__tagline {
   margin: 0;
   max-width: 58ch;
-  font-size: 19px;
+  font-size: 1.125rem;
   line-height: 1.55;
   color: var(--text-muted);
   text-wrap: pretty;
@@ -45,24 +45,24 @@
   align-items: center;
   gap: 8px;
   padding: 12px 18px;
-  border-radius: 9999px;
+  border-radius: var(--radius-full);
   border: 1px solid var(--border-md);
   background: transparent;
   color: var(--text);
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 12.5px;
+  font-size: 0.75rem;
   letter-spacing: 0.05em;
   text-decoration: none;
   cursor: pointer;
 }
 .pf-hero__pill:hover {
-  color: #fff;
+  color: var(--text-bright);
   border-color: var(--red);
 }
 .pf-hero__pill--gold {
-  border-color: rgba(233, 195, 73, 0.45);
-  background: rgba(233, 195, 73, 0.08);
+  border-color: color-mix(in srgb, var(--gold) 45%, transparent);
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
   color: var(--gold);
 }
 .pf-hero__pill--gold:hover {
@@ -128,6 +128,6 @@
     font-size: 52px;
   }
   .pf-hero__tagline {
-    font-size: 15.5px;
+    font-size: 1rem;
   }
 }

@@ -1,0 +1,13 @@
+.pf-label {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--tertiary);
+}
+.pf-label--sm {
+  flex: none;
+  font-size: 11px;
+}

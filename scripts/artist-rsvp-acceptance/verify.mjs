@@ -13,7 +13,8 @@ const root=resolve(import.meta.dirname,'../..');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K102','K103','K104','K105'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K102','K103','K104','K105','K106'];
+if (integrityObservations && (serve || caseIndex !== -1)) throw Error('Choose one verification mode');
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
 const bin=execFileSync('pg_config',['--bindir'],{encoding:'utf8'}).trim();
@@ -716,7 +717,33 @@ const checks={
   sql(`update public.instructor_inquiry_guest_sessions set last_used_at=now(),expires_at=now()-interval '1 second' where session_hash=${q(freshSession)};`);
   assert.deepEqual(await call('instructor_inquiry_guest_read',{p_session_hash:freshSession,p_inquiry_id:a}),invalid);
  },
- async R6(){const e=await rpc('organizer_create_event',users.organizer,{p_organizer_id:organizer,p_payload:{title:'Organizer draft',event_type:'social',city:'boston',event_date:base.event_date},p_publish:false});await denied('organizer_publish_event',users.organizer,{p_event_id:e,p_ack:{}});await rpc('organizer_publish_event',users.organizer,{p_event_id:e,p_ack:ack});assert.equal(sql(`select publication_ack_by from public.events where id=${q(e)}`),users.organizer.id);assert.equal((await http('events',jwt(users.organizer),{title:'Forged',event_type:'social',city:'boston',event_date:base.event_date,status:'pending',source_type:'artist',submitter_id:users.organizer.id})).ok,false);}
+async R6(){const e=await rpc('organizer_create_event',users.organizer,{p_organizer_id:organizer,p_payload:{title:'Organizer draft',event_type:'social',city:'boston',event_date:base.event_date},p_publish:false});await denied('organizer_publish_event',users.organizer,{p_event_id:e,p_ack:{}});await rpc('organizer_publish_event',users.organizer,{p_event_id:e,p_ack:ack});assert.equal(sql(`select publication_ack_by from public.events where id=${q(e)}`),users.organizer.id);assert.equal((await http('events',jwt(users.organizer),{title:'Forged',event_type:'social',city:'boston',event_date:base.event_date,status:'pending',source_type:'artist',submitter_id:users.organizer.id})).ok,false);},
+ async K106(){
+  // A new class is its own series: series_id = id, and the public read exposes it.
+  const school=sql("insert into public.schools(name,slug,status,city) values('K106 School','k106-school','active','boston') returning id;");
+  const manager={id:randomUUID(),email:'k106-manager@fixture.example',platform:'user'};
+  sql(`insert into auth.users(id,email,raw_app_meta_data,raw_user_meta_data) values(${q(manager.id)},${q(manager.email)},'{"role":"user"}','{"display_name":"K106 Manager"}'); update public.profiles set onboarding_completed_at=now() where id=${q(manager.id)};`);
+  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('school',${q(school)},${q(manager.id)},'manager','active');`);
+  const salsa=sql("select id from public.taxonomy_terms where category='dance_style' and slug='salsa'");
+  const classId=await rpc('school_offering_save',manager,{p_school_id:school,p_type:'class',p_id:null,p_payload:{title:'K106 Salsa',style_term_id:salsa,level:'beginner',weekday:2,start_time:'19:00',duration_minutes:60,status:'active'}});
+  assert.equal(sql(`select series_id from public.school_classes where id=${q(classId)}`),classId,'new class is its own series');
+  // The city public read returns the class once, with its series identity and school slug.
+  const pub=await rpc('public_school_classes',null,{p_city:'boston'});
+  const row=pub.find(r=>r.id===classId);
+  assert.ok(row,'class appears in the city public read');
+  assert.equal(row.series_id,classId);
+  assert.equal(row.school_slug,'k106-school');
+  assert.equal(row.start_time,'19:00');
+  // The workspace read exposes series_id so the timetable binds to the same series.
+  const ws=await rpc('entity_workspace',manager,{p_kind:'school',p_id:school});
+  assert.equal(ws.offerings.classes.find(c=>c.id===classId).series_id,classId);
+  // A paused class never appears in the public read.
+  await rpc('school_offering_save',manager,{p_school_id:school,p_type:'class',p_id:classId,p_payload:{title:'K106 Salsa',style_term_id:salsa,level:'beginner',weekday:2,start_time:'19:00',duration_minutes:60,status:'paused'}});
+  assert.equal((await rpc('public_school_classes',null,{p_city:'boston'})).some(r=>r.id===classId),false,'paused class hidden');
+  // Anon and unrelated members cannot read the city class feed's write side or the workspace.
+  await denied('school_offering_save',users.unrelated,{p_school_id:school,p_type:'class',p_id:null,p_payload:{title:'Forged',weekday:2,start_time:'19:00'}});
+  assert.equal((await http('rpc/entity_workspace',null,{p_kind:'school',p_id:school})).ok,false);
+ },
 };
 async function browserStack(){
  const paid=await create();for(let i=0;i<28;i++)await submit(paid,`browser-${i}@fixture.example`);
@@ -751,7 +778,7 @@ async function browserStack(){
  const secondInstructor=sql(`insert into public.instructors(name,slug,status,city,controller_user_id) values('Second Inquiry Fixture','second-inquiry-fixture','active','boston',${q(users.secondOwner.id)}) returning id;`);
  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('instructor',${q(secondInstructor)},${q(users.secondOwner.id)},'owner','active'); insert into public.instructor_teaching(instructor_id,intake,time_zone) values(${q(secondInstructor)},'open','America/New_York');`);
  const school=sql("insert into public.schools(name,slug,status) values('Fixture School','fixture-school','active') returning id;");
- sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('school',${q(school)},${q(users.schoolManager.id)},'manager','active');`);
+sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('school',${q(school)},${q(users.schoolManager.id)},'manager','active');`);
  const session=u=>({access_token:jwt(u),refresh_token:`local-fixture-${u.id}`,expires_in:86400,expires_at:Math.floor(Date.now()/1000)+86400,token_type:'bearer',user:{id:u.id,email:u.email,aud:'authenticated',role:'authenticated',app_metadata:{role:u.platform,provider:'email',providers:['email']},user_metadata:{display_name:'Fixture User'},created_at:'2026-11-15T00:00:00Z',email_confirmed_at:'2026-11-15T00:00:00Z'}});
  const sessions=Object.fromEntries(Object.entries(users).map(([key,u])=>[key,session(u)]));
  const fixture={artist,organizer,dj,secondDj,inquiryInstructor,secondInstructor,school,events:{paid,free,closed,waiting,orgDraft,memberNight},sessions};

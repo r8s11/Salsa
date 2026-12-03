@@ -1,0 +1,19 @@
+.pf-crumbs {
+  display: flex;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.pf-crumbs__item {
+  display: inline-flex;
+  gap: 8px;
+}
+.pf-crumbs a {
+  color: var(--text-dim);
+  text-decoration: none;
+}
+.pf-crumbs a:hover {
+  color: #fff;
+}

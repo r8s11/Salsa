@@ -762,3 +762,189 @@
   .dj-retro__button,
   .dj-book__submit { transition: none; }
 }
+
+/* ---- Handoff layout: a page column and a side column of cards ---- */
+
+.djp {
+  --pf-accent: var(--red);
+  --pf-accent-2: var(--red-bright);
+  --pf-on-accent: #fff;
+  --pf-card: var(--surface);
+  width: auto;
+  max-width: none;
+  padding: 0;
+  background: none;
+}
+.djp[data-theme="classic-vinyl"] { --pf-accent: var(--gold); --pf-accent-2: var(--gold-light); --pf-on-accent: #1a120b; }
+.djp[data-theme="neon-nights"] { --pf-accent: var(--red-bright); --pf-accent-2: #f0abfc; --pf-on-accent: #04121a; }
+.djp[data-theme="golden-era"] { --pf-accent: var(--gold-light); --pf-accent-2: var(--gold); --pf-on-accent: #1a120b; }
+.djp[data-accent="teal"] { --pf-accent: #72d9ca; }
+.djp[data-accent="gold"] { --pf-accent: var(--gold); }
+
+.djp__wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 32px 40px 72px;
+}
+.djp__crumbs {
+  margin-bottom: 18px;
+}
+.djp__grid {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  column-gap: 48px;
+  row-gap: 36px;
+  align-items: start;
+}
+.djp__col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.djp__col--right {
+  gap: 52px;
+}
+.djp__card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.djp__about {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+.djp--preview .djp__wrap {
+  padding: 8px 0 0;
+}
+.djp--preview .djp__crumbs {
+  display: none;
+}
+
+/* Cards: no retro title bar; the label is the card's own heading. */
+.dj-retro .dj-retro__panel {
+  padding: 22px;
+  border-radius: 20px;
+  gap: 14px;
+}
+.dj-retro .dj-retro__panel > h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--tertiary);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.dj-retro .dj-retro__panel > h2 .dj-retro__count {
+  letter-spacing: 0;
+}
+.dj-retro .dj-retro__empty,
+.dj-retro .dj-retro__pager {
+  font-size: 13px;
+}
+.dj-retro .dj-gig {
+  margin-inline: 0;
+  padding-inline: 0;
+  grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+}
+.dj-retro .dj-gigs {
+  gap: 0;
+}
+.dj-past h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.dj-past > section + section,
+.dj-past .dj-residencies__group + * {
+  margin-top: 16px;
+}
+.dj-retro__records {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dj-retro__linked {
+  margin: 0;
+  font-size: 14px;
+}
+.dj-retro__linked a {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.pf-actions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pf-actions__item a {
+  color: inherit;
+  text-decoration: none;
+}
+.pf-actions__note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+.pf-actions__book a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--red-deep);
+  color: #fff;
+  font-weight: 800;
+}
+.dj-retro .dj-retro__records button {
+  min-height: 36px;
+}
+.dj-retro .dj-retro__records span {
+  color: var(--text-dim);
+  font-size: 12px;
+}
+.dj-retro .dj-details dd .dj-retro__records {
+  display: grid;
+  gap: 4px;
+}
+
+@media (max-width: 900px) {
+  .djp__wrap {
+    padding: 24px 18px 48px;
+  }
+  .djp__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .djp__col--right {
+    gap: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .djp * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* The page section already labels the guestbook. */
+.dj-retro .dj-guestbook > h2 {
+  display: none;
+}

@@ -50,6 +50,9 @@ vi.mock("../events/api/eventsRepo", () => ({
   recordEventTouch: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock("./components/CalendarSubmissionDialog", () => ({ default: () => null }));
+vi.mock("../workspaces/api/workspacesRepo", () => ({
+  fetchPublicSchoolClasses: vi.fn(() => Promise.resolve([])),
+}));
 
 const event = {
   id: "event-1",
@@ -105,14 +108,14 @@ function LocationProbe() {
 }
 
 function renderCalendar(path = "/calendar", client?: QueryClient) {
+  const activeClient = client ?? new QueryClient();
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <Calendar />
-      <LocationProbe />
-    </MemoryRouter>,
-    client
-      ? { wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider> }
-      : undefined
+      <QueryClientProvider client={activeClient}>
+        <Calendar />
+        <LocationProbe />
+      </QueryClientProvider>
+    </MemoryRouter>
   );
 }
 
@@ -144,6 +147,7 @@ describe("Calendar", () => {
     });
     const rows = makeFeedEvents();
     client.setQueryData(["events", "boston", null], rows);
+    client.setQueryData(["public-school-classes", "boston"], []);
     useEvents.mockImplementation(function useQueryBackedEvents() {
       return useEventsQuery(city);
     });
@@ -167,6 +171,7 @@ describe("Calendar", () => {
     });
     const rows = makeFeedEvents();
     client.setQueryData(["events", "boston", null], rows);
+    client.setQueryData(["public-school-classes", "boston"], []);
     let feed: ReturnType<typeof useEventsQuery> | undefined;
     useEvents.mockImplementation(function useQueryBackedEvents() {
       feed = useEventsQuery(city);
@@ -215,8 +220,10 @@ describe("Calendar", () => {
     city = "new-york-city";
     view.rerender(
       <MemoryRouter>
-        <Calendar />
-        <LocationProbe />
+        <QueryClientProvider client={client}>
+          <Calendar />
+          <LocationProbe />
+        </QueryClientProvider>
       </MemoryRouter>
     );
     expect(screen.getByRole("button", { name: /new-york-city Dance 0000/ })).toBeInTheDocument();
@@ -338,7 +345,9 @@ describe("Calendar", () => {
     });
     rerender(
       <MemoryRouter>
-        <Calendar />
+        <QueryClientProvider client={new QueryClient()}>
+          <Calendar />
+        </QueryClientProvider>
       </MemoryRouter>
     );
     expect(screen.getByRole("alert")).toBeInTheDocument();

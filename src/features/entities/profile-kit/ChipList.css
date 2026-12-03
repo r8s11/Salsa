@@ -1,0 +1,37 @@
+.pf-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pf-chips__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  box-sizing: border-box;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  box-sizing: border-box;
+  text-decoration: none;
+  padding: 9px 16px;
+  border-radius: 9999px;
+  background: var(--surface-high);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+
+a.pf-chips__chip:hover {
+  border-color: var(--gold);
+}
+
+a.pf-chips__chip:hover {
+  border-color: var(--gold);
+}

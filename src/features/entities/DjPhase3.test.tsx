@@ -176,7 +176,7 @@ describe("DJ profile details", () => {
     expect(screen.queryByText("Resident at Club Azul")).not.toBeInTheDocument();
     expect(screen.queryByText("Resident at Casa Roja")).not.toBeInTheDocument();
     expect(screen.getByText("Member since").nextElementSibling?.querySelector("time")).toHaveAttribute("datetime", "2026-06-15");
-    expect(screen.getByText("Siembra")).toBeVisible();
+    expect(screen.getAllByText("Siembra")[0]).toBeVisible();
     expect(screen.getByRole("link", { name: "Celia & Johnny" })).toHaveAttribute("href", "https://example.com/record");
   });
 });

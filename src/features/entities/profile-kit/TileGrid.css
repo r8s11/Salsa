@@ -1,0 +1,17 @@
+.pf-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pf-tiles > li {
+  display: flex;
+}
+
+@media (max-width: 900px) {
+  .pf-tiles--mobile-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

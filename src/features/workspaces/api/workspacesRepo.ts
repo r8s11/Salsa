@@ -18,6 +18,7 @@ import type {
   PrivateOfferInput,
   ProfilePatch,
   PublicSchoolOfferings,
+  PublicSchoolClass,
   ResidencyInput,
   SchoolClassInput,
   WorkspaceMember,
@@ -126,6 +127,11 @@ export function deleteSchoolOffering(schoolId: string, type: OfferingType, offer
 
 export function fetchPublicSchoolOfferings(slug: string): Promise<PublicSchoolOfferings | null> {
   return call<PublicSchoolOfferings | null>("public_school_offerings", { p_slug: slug });
+}
+
+/** A city's active weekly school classes; the calendar expands each into dated occurrences. */
+export function fetchPublicSchoolClasses(city: string): Promise<PublicSchoolClass[]> {
+  return call<PublicSchoolClass[]>("public_school_classes", { p_city: city });
 }
 
 /** Adds an existing account by email; the RPC refuses unknown emails. */

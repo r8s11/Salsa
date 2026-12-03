@@ -1,0 +1,12 @@
+.pf-nudge {
+  align-self: flex-start;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gold);
+  text-decoration: none;
+}
+.pf-nudge:hover {
+  color: var(--gold-light);
+  text-decoration: underline;
+}

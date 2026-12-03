@@ -1,0 +1,21 @@
+.dj-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+}
+.dj-details div {
+  display: flex;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.dj-details dt {
+  flex: none;
+  width: 96px;
+  color: var(--text-dim);
+}
+.dj-details dd {
+  margin: 0;
+  min-width: 0;
+}

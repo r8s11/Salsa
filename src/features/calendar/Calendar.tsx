@@ -9,7 +9,7 @@ import {
 } from "@schedule-x/calendar";
 import { createEventsServicePlugin } from "@schedule-x/events-service";
 import { createCalendarControlsPlugin } from "@schedule-x/calendar-controls";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import "temporal-polyfill/global";
 import "./Calendar.css";
@@ -17,6 +17,9 @@ import "@schedule-x/theme-default/dist/index.css";
 import { ScheduleXEvent, CALENDARS_CONFIG, EventType, EVENT_TYPES, EVENT_TYPE_LABELS } from "../../types/events";
 import { filterEventsByType, TypeFilter } from "../../utils/filterEvents";
 import { getUpcomingSeriesDates } from "../../utils/series";
+import { useQuery } from "@tanstack/react-query";
+import { fetchPublicSchoolClasses } from "../workspaces/api/workspacesRepo";
+import { schoolClassesToCalendarEvents } from "./model/schoolClasses";
 import { timeZoneForDisplay } from "../../shared/utils/timezone";
 import { useCity } from "../../contexts/useCity";
 import { useActiveMetros, useMetroName, useMetros } from "../metros/hooks/useMetros";
@@ -88,6 +91,7 @@ export default function Calendar() {
   const [visibleDate, setVisibleDate] = useState<Temporal.PlainDate>(() =>
     Temporal.Now.plainDateISO()
   );
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { city, setCity } = useCity();
   const {
@@ -98,6 +102,11 @@ export default function Calendar() {
     loadFailed,
     refetch,
   } = useEvents();
+  const { data: schoolClasses = [] } = useQuery({
+    queryKey: ["public-school-classes", city],
+    queryFn: () => fetchPublicSchoolClasses(city!),
+    enabled: city !== null,
+  });
   const metroName = useMetroName();
 
   // The raw driver message is for us, not for dancers: log it, never render it.
@@ -124,10 +133,22 @@ export default function Calendar() {
     );
   }, [eventList, typeFilter, styleFilter, searchQuery]);
 
+  const schoolClassEvents = useMemo<CalendarOccurrence[]>(() => {
+    if (typeFilter !== "all" && typeFilter !== "class") return [];
+    const query = foldForSearch(searchQuery.trim());
+    return schoolClassesToCalendarEvents(schoolClasses, Temporal.Now.plainDateISO()).filter(
+      (event) =>
+        !query ||
+        [event.title, event.location].some(
+          (value) => value && foldForSearch(value).includes(query)
+        )
+    );
+  }, [schoolClasses, typeFilter, searchQuery]);
+
   const expandedEvents = useMemo(() => {
     const now = Temporal.Now.instant();
     const cutoff = now.add({ hours: 12 * 7 * 24 });
-    const expanded: CalendarOccurrence[] = [];
+    const expanded: CalendarOccurrence[] = [...schoolClassEvents];
 
     for (const event of filteredEvents) {
       expanded.push(event);
@@ -158,16 +179,23 @@ export default function Calendar() {
     }
 
     return expanded;
-  }, [filteredEvents]);
+  }, [filteredEvents, schoolClassEvents]);
   const sortedEvents = useMemo(() => sortCalendarEvents(expandedEvents), [expandedEvents]);
 
   useEffect(() => {
     eventListRef.current = expandedEvents;
   }, [expandedEvents]);
 
-  const openOccurrence = useCallback((event: CalendarOccurrence) => {
-    setSelectedEvent({ ...event, id: event.sourceEventId ?? event.id });
-  }, []);
+  const openOccurrence = useCallback(
+    (event: CalendarOccurrence) => {
+      if (event.schoolSlug) {
+        navigate(`/s/${event.schoolSlug}`);
+        return;
+      }
+      setSelectedEvent({ ...event, id: event.sourceEventId ?? event.id });
+    },
+    [navigate]
+  );
 
   const calendar = useCalendarApp({
     views: [

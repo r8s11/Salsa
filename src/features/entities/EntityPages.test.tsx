@@ -63,7 +63,7 @@ describe("PublicEntityPage", () => {
     const upcoming = screen.getByRole("heading", { name: "Upcoming nights" }).closest("section")!;
     expect(within(upcoming).getByRole("link", { name: /Salsa Night/ })).toHaveAttribute("href", "/events/salsa-night");
     expect(screen.getByRole("link", { name: /Next up.*Salsa Night/ })).toHaveAttribute("href", "/events/salsa-night");
-    expect(screen.getByRole("link", { name: /Salsa Circle/ })).toHaveAttribute("href", "/o/salsa-circle");
+    expect(screen.getAllByRole("link", { name: /Salsa Circle/ })[0]).toHaveAttribute("href", "/o/salsa-circle");
     expect(screen.queryByRole("heading", { name: "Past nights" })).not.toBeInTheDocument();
   });
 

@@ -1,0 +1,17 @@
+/* Themeable: reads --pf-card (DJ themes set it), falls back to the site surface. */
+.pf-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border-radius: 20px;
+  background: var(--pf-card, var(--surface));
+  border: 1px solid var(--border);
+}
+.pf-card--line {
+  background: transparent;
+}
+.pf-card--tight {
+  gap: 8px;
+  padding: 18px 22px;
+}

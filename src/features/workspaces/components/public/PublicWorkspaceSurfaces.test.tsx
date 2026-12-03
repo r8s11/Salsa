@@ -21,8 +21,8 @@ const detail = { entity, upcoming: [], past: [], related: [] };
 
 const offerings: PublicSchoolOfferings = {
   classes: [
-    { id: "c2", title: "Bachata Basics", style_name: "Bachata", level: "beginner", weekday: 3, start_time: "20:00", duration_minutes: 60, instructor_name: "Ana Rivera", instructor_slug: "ana-rivera", room: "Studio B", drop_in_cents: 1250, notes: null },
-    { id: "c1", title: "Salsa On1", style_name: "Salsa", level: "intermediate", weekday: 1, start_time: "19:30", duration_minutes: 90, instructor_name: null, instructor_slug: null, room: null, drop_in_cents: 2000, notes: null },
+    { id: "c2", series_id: "c2", title: "Bachata Basics", style_name: "Bachata", level: "beginner", weekday: 3, start_time: "20:00", duration_minutes: 60, instructor_name: "Ana Rivera", instructor_slug: "ana-rivera", room: "Studio B", drop_in_cents: 1250, notes: null },
+    { id: "c1", series_id: "c1", title: "Salsa On1", style_name: "Salsa", level: "intermediate", weekday: 1, start_time: "19:30", duration_minutes: 90, instructor_name: null, instructor_slug: null, room: null, drop_in_cents: 2000, notes: null },
   ],
   privates: [{ id: "p1", title: "One-on-one", duration_minutes: 60, price_cents: 9000, instructor_name: "Ana Rivera", instructor_slug: "ana-rivera", notes: null }],
   plans: [{ id: "pl1", name: "8-class pack", plan_type: "class_pack", price_cents: 12000, class_count: 8, valid_days: 60, notes: "Shareable" }],

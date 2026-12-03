@@ -114,6 +114,8 @@ export interface DatabaseEvent {
 export interface ScheduleXEvent {
   publicEntities?: PublicEventEntities | null;
   slug?: string;
+  /** Set on a school-class occurrence: the school profile that owns the timetable. */
+  schoolSlug?: string;
   id: string | number;
   title: string;
   start: string;

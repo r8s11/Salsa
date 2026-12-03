@@ -284,6 +284,8 @@ export type OfferingStatus = "active" | "paused";
 
 export type SchoolClass = {
   id: string;
+  /** The class series this weekly class belongs to (each class is its own series). */
+  series_id: string;
   title: string;
   style_term_id: string | null;
   style_name: string | null;
@@ -337,6 +339,21 @@ export type PricePlan = {
 
 export type SchoolOfferings = { classes: SchoolClass[]; privates: PrivateOffer[]; plans: PricePlan[] };
 
+/** A city's active school class, as the public calendar reads it. */
+export type PublicSchoolClass = {
+  id: string;
+  /** Stable series identity; occurrences are (series_id, local date). */
+  series_id: string;
+  school_id: string;
+  school_slug: string;
+  title: string;
+  weekday: Weekday;
+  start_time: string;
+  duration_minutes: number;
+  location: string | null;
+  city: string | null;
+};
+
 type WorkspaceBase = { role: WorkspaceRole; members: WorkspaceMember[]; upcoming: WorkspaceEvent[] };
 export type EntityWorkspace =
   | (WorkspaceBase & { kind: "school"; entity: SchoolProfile; offerings: SchoolOfferings })
@@ -345,7 +362,7 @@ export type EntityWorkspace =
   | (WorkspaceBase & { kind: "dj"; entity: DjProfile; offerings: null });
 
 /** Payloads school_offering_save accepts. `id` absent = create. */
-export type SchoolClassInput = Omit<SchoolClass, "id" | "style_name" | "instructor_slug">;
+export type SchoolClassInput = Omit<SchoolClass, "id" | "style_name" | "instructor_slug" | "series_id">;
 export type PrivateOfferInput = Omit<PrivateOffer, "id" | "instructor_slug" | "position"> & { position?: number };
 export type PricePlanInput = Omit<PricePlan, "id" | "position"> & { position?: number };
 export type OfferingType = "class" | "private" | "plan";

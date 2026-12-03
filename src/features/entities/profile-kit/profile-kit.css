@@ -1,0 +1,31 @@
+/* Shared helpers for the profile pages; component styles live next to each component. */
+.pf-muted {
+  color: var(--text-dim);
+  font-size: 13px;
+}
+.pf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-md);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 12.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+.pf-btn:hover {
+  border-color: var(--gold);
+  color: #fff;
+}
+.pf-btn--sm {
+  min-height: 36px;
+  padding: 0 14px;
+}

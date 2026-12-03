@@ -1,0 +1,133 @@
+.pf-hero {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 52px 40px 34px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 48px;
+  align-items: end;
+}
+.pf-hero__text {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.pf-hero .pf-eyebrow {
+  gap: 12px;
+}
+.pf-hero__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(64px, 8.6vw, 132px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  color: #fff;
+  text-wrap: balance;
+}
+.pf-hero__tagline {
+  margin: 0;
+  max-width: 58ch;
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+.pf-hero__pills {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.pf-hero__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-md);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 12.5px;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  cursor: pointer;
+}
+.pf-hero__pill:hover {
+  color: #fff;
+  border-color: var(--red);
+}
+.pf-hero__pill--gold {
+  border-color: rgba(233, 195, 73, 0.45);
+  background: rgba(233, 195, 73, 0.08);
+  color: var(--gold);
+}
+.pf-hero__pill--gold:hover {
+  border-color: var(--gold);
+  color: var(--gold-light);
+}
+
+.pf-hero__avatar {
+  flex: none;
+  width: 208px;
+  height: 208px;
+  overflow: hidden;
+  border: 1px solid var(--border-md);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  background: linear-gradient(140deg, #1b2542, #2a1730);
+}
+.pf-hero__avatar--circle {
+  border-radius: 9999px;
+}
+.pf-hero__avatar--rounded {
+  border-radius: 28px;
+}
+.pf-hero__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.pf-hero__avatar-empty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.pf-hero__avatar-empty span {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 64px;
+  letter-spacing: -0.03em;
+  color: var(--gold);
+}
+@media (max-width: 900px) {
+  .pf-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 28px 18px 20px;
+    gap: 20px;
+  }
+  .pf-hero__avatar {
+    order: -1;
+    width: 96px;
+    height: 96px;
+  }
+  .pf-hero__avatar--rounded {
+    border-radius: 22px;
+  }
+  .pf-hero__avatar-empty span {
+    font-size: 30px;
+  }
+  .pf-hero__name {
+    font-size: 52px;
+  }
+  .pf-hero__tagline {
+    font-size: 15.5px;
+  }
+}

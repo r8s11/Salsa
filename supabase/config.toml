@@ -522,3 +522,15 @@ verify_jwt = false
 [functions.dj-notification-emails]
 # Scheduler-only; dedicated x-dj-notification-scheduler-secret is the sole invocation authority.
 verify_jwt = false
+
+[functions.instructor-inquiry-notifications]
+# Scheduler-only; dedicated x-instructor-inquiry-scheduler-secret is the sole invocation authority.
+verify_jwt = false
+
+[functions.instructor-inquiry]
+# Public intake endpoint; bounded validation, spam traps, hashed abuse counters and a service-only RPC.
+verify_jwt = false
+
+[functions.instructor-inquiry-guest]
+# Public guest endpoint; inquiry-scoped tokens are checked by service-only RPCs.
+verify_jwt = false

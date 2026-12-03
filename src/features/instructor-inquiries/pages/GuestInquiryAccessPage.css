@@ -1,0 +1,115 @@
+.inquiry-access {
+  display: grid;
+  place-items: center;
+  padding: var(--space-xl) var(--space-md);
+  color: var(--text);
+}
+
+.inquiry-access__card {
+  width: min(100%, 34rem);
+  padding: var(--space-xl);
+  border: 1px solid var(--border-md);
+  border-radius: var(--radius-lg);
+  background: var(--surface-high);
+}
+
+.inquiry-access__eyebrow {
+  margin: 0 0 var(--space-sm);
+  color: var(--gold-light);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.inquiry-access h1 {
+  margin: 0 0 var(--space-md);
+  color: var(--text-bright);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.inquiry-access h2 {
+  margin: 0 0 var(--space-sm);
+  color: var(--text-bright);
+  font-family: var(--font-display);
+  font-size: var(--font-size-card-title);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.inquiry-access p {
+  margin: 0 0 var(--space-md);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.inquiry-access__ready,
+.inquiry-access__confirmation,
+.inquiry-access__form {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.inquiry-access__form label {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.inquiry-access__form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--border-md);
+  border-radius: var(--radius);
+  background: var(--field-glass);
+  color: var(--text);
+  font: inherit;
+}
+
+.inquiry-access__form input:focus-visible {
+  outline: 3px solid var(--gold-glow);
+  outline-offset: 2px;
+}
+
+.inquiry-access__confirmation h2:focus {
+  outline: none;
+}
+
+.inquiry-access__muted {
+  color: var(--text-muted);
+  font-size: 0.875rem !important;
+}
+
+.inquiry-access__error {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--error-notice-border);
+  border-radius: var(--radius);
+  background: var(--error-notice-fill);
+  color: var(--red-error-strong);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 640px) {
+  .inquiry-access {
+    padding: var(--space-lg) var(--space-md);
+  }
+
+  .inquiry-access__card {
+    padding: var(--space-lg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inquiry-access * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

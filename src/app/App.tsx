@@ -108,6 +108,9 @@ const ArtistEventsPage = lazy(() => import("../features/artist-rsvp/pages/Artist
 const ArtistEventEditorPage = lazy(() => import("../features/artist-rsvp/pages/ArtistEventEditorPage"));
 const ArtistRsvpRosterPage = lazy(() => import("../features/artist-rsvp/pages/ArtistRsvpRosterPage"));
 const PublicArtistRsvpPage = lazy(() => import("../features/artist-rsvp/pages/PublicArtistRsvpPage"));
+const GuestInquiryAccessPage = lazy(
+  () => import("../features/instructor-inquiries/pages/GuestInquiryAccessPage")
+);
 import RequireAuth from "../features/auth/components/RequireAuth";
 import RequireAdmin from "../features/auth/components/RequireAdmin";
 import { MANAGED_KINDS, WORKSPACE_SEGMENTS } from "../features/workspaces/model";
@@ -413,6 +416,7 @@ function App() {
                 }
               />
               <Route path="account/claims" element={<RequireAuth><RequireOnboarding><MyClaimsPage /></RequireOnboarding></RequireAuth>} />
+              <Route path="inquiries/open" element={<GuestInquiryAccessPage />} />
               <Route
                 path="profile/edit/:eventId"
                 element={

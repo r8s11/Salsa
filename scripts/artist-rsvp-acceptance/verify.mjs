@@ -13,7 +13,7 @@ const root=resolve(import.meta.dirname,'../..');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K102','K103','K104'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K102','K103','K104','K105'];
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
 const bin=execFileSync('pg_config',['--bindir'],{encoding:'utf8'}).trim();
@@ -637,6 +637,85 @@ const checks={
   // Public projection unchanged.
   assert.equal(sql("select array_to_string(array_agg(column_name::text order by ordinal_position),',') from information_schema.columns where table_schema='public' and table_name='public_instructors'"),'kind,id,name,slug,description,image_url,city,state_region,country,address,website,instagram,metro_slug');
  },
+ async K105(){
+  const owner={id:randomUUID(),email:'k105-owner@fixture.example',platform:'user'};
+  sql(`insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data) values(${q(owner.id)},${q(owner.email)},now(),'{"role":"user"}','{}'); update public.profiles set onboarding_completed_at=now() where id=${q(owner.id)};`);
+  const listing=slug=>{const id=sql(`insert into public.instructors(name,slug,status,controller_user_id) values(${q(slug)},${q(slug)},'active',${q(owner.id)}) returning id;`);sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('instructor',${q(id)},${q(owner.id)},'owner','active'); insert into public.instructor_teaching(instructor_id,intake,time_zone) values(${q(id)},'open','America/New_York');`);return id;};
+  const x=listing('k105-x'),y=listing('k105-y'),email='k105-guest@fixture.example';
+  const make=id=>sql(`insert into public.instructor_inquiries(instructor_id,guest_email,email_key,requester_name,service,participants,format) values(${q(id)},${q(email)},${q(hash(email))},'Guest','private_lesson',1,'virtual') returning id;`);
+  const a=make(x),b=make(y);
+  sql(`insert into public.instructor_inquiry_messages(inquiry_id,author_side,author_role,body) values(${q(a)},'requester','requester','Opening message');`);
+  sql(`insert into public.instructor_inquiry_messages(inquiry_id,author_side,author_role,body) values(${q(b)},'provider','instructor','First reply');`);
+  assert.equal(sql(`select count(*) from public.instructor_inquiry_notifications where inquiry_id=${q(b)} and kind='requester_reply'`),'1');
+  for(const table of ['instructor_inquiry_guest_links','instructor_inquiry_guest_sessions','instructor_inquiry_notifications','instructor_inquiry_abuse_counters'])for(const token of [null,jwt(users.unrelated)])assert.equal((await http(table,token)).ok,false,table);
+  assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and grantee in ('PUBLIC','anon','authenticated') and (routine_name like 'instructor_inquiry_guest_%' or routine_name like 'instructor_inquiry_notification_%' or routine_name='instructor_inquiry_notifications_due')"),'0');
+  assert.equal(sql(`select count(*) from public.instructor_inquiry_notifications where inquiry_id in (${q(a)},${q(b)}) and kind in ('requester_received','provider_new')`),'4');
+  const call=(name,args)=>rpc(name,service,args);
+  const link=hash('link-a'),session=hash('session-a');
+  sql(`insert into public.instructor_inquiry_guest_links(inquiry_id,token_hash,expires_at) values(${q(a)},${q(link)},now()+interval '1 hour');`);
+  const exchange=await call('instructor_inquiry_guest_exchange',{p_link_hash:link,p_session_hash:session,p_ip_key:hash('exchange')});assert.equal(exchange.inquiry_id,a);
+  const invalid={status:'invalid'};
+  assert.deepEqual(await call('instructor_inquiry_guest_exchange',{p_link_hash:link,p_session_hash:hash('second')}),invalid);
+  for(const [label,expiry,revoked] of [['expired',"now()-interval '1 second'",'null'],['revoked',"now()+interval '1 hour'",'now()']]){
+   const value=hash(label);sql(`insert into public.instructor_inquiry_guest_links(inquiry_id,token_hash,expires_at,revoked_at) values(${q(a)},${q(value)},${expiry},${revoked});`);
+   assert.deepEqual(await call('instructor_inquiry_guest_exchange',{p_link_hash:value,p_session_hash:hash(`session-${label}`)}),invalid);
+  }
+  assert.deepEqual(await call('instructor_inquiry_guest_exchange',{p_link_hash:hash('missing'),p_session_hash:hash('other')}),invalid);
+  assert.deepEqual(await call('instructor_inquiry_guest_read',{p_session_hash:session,p_inquiry_id:b}),invalid);
+  assert.equal((await call('instructor_inquiry_guest_read',{p_session_hash:session,p_inquiry_id:a})).id,a);
+  await call('instructor_inquiry_guest_reply',{p_session_hash:session,p_inquiry_id:a,p_body:'First reply',p_client_key:randomUUID()});
+  await call('instructor_inquiry_guest_reply',{p_session_hash:session,p_inquiry_id:a,p_body:'Second reply',p_client_key:randomUUID()});
+  assert.equal(sql(`select count(*) from public.instructor_inquiry_notifications where inquiry_id=${q(a)} and kind='provider_reply' and status='pending'`),'1');
+  await call('instructor_inquiry_guest_signout',{p_session_hash:session,p_inquiry_id:a,p_all:false});
+  assert.deepEqual(await call('instructor_inquiry_guest_read',{p_session_hash:session,p_inquiry_id:a}),invalid);
+  const stillActive=hash('active-session'),oldLink=hash('older-link');
+  sql(`insert into public.instructor_inquiry_guest_sessions(inquiry_id,session_hash,expires_at) values(${q(a)},${q(stillActive)},now()+interval '1 day'); insert into public.instructor_inquiry_guest_links(inquiry_id,token_hash,created_at,expires_at) values(${q(a)},${q(oldLink)},now()-interval '1 hour',now()+interval '1 day');`);
+  const replace=args=>call('instructor_inquiry_guest_replace',args);
+  assert.deepEqual(await replace({p_email:email,p_email_key:hash(email),p_ip_key:hash('ip-a')}),await replace({p_email:'unknown@fixture.example',p_email_key:hash('unknown'),p_ip_key:hash('ip-b')}));
+  const notice=sql("select id from public.instructor_inquiry_notifications where kind='guest_replacement' order by created_at desc limit 1");
+  const ids=await call('instructor_inquiry_notification_link_inquiries',{p_id:notice});
+  assert.deepEqual(new Set(ids.map(v=>v.inquiry_id)),new Set([a,b]));
+  const links=ids.map(v=>({inquiry_id:v.inquiry_id,token_hash:hash(v.inquiry_id)}));
+  assert.equal(sql(`select revoked_at is null from public.instructor_inquiry_guest_links where token_hash=${q(oldLink)}`),'t');
+  const claimed=await call('instructor_inquiry_notification_claim',{p_id:notice,p_links:links});assert.equal(claimed.links.length,2);
+  assert.equal(await call('instructor_inquiry_notification_finish',{p_id:notice,p_token:claimed.token,p_status:'sent',p_provider_id:'fixture',p_failure:null}),true);
+  assert.deepEqual(await call('instructor_inquiry_guest_exchange',{p_link_hash:oldLink,p_session_hash:hash('old-session')}),invalid);
+  assert.equal((await call('instructor_inquiry_guest_read',{p_session_hash:stillActive,p_inquiry_id:a})).id,a);
+  await replace({p_email:email,p_email_key:hash(email),p_ip_key:hash('ip-c')});
+  await replace({p_email:email,p_email_key:hash(email),p_ip_key:hash('ip-d')});
+  assert.equal((await replace({p_email:email,p_email_key:hash(email),p_ip_key:hash('ip-e')})).status,'rate_limited');
+  const retryNotice=sql(`select id from public.instructor_inquiry_notifications where inquiry_id=${q(b)} and kind='requester_received'`);
+  const retryLinks=[{inquiry_id:b,token_hash:hash('retry-link')}];
+  const retryFirst=await call('instructor_inquiry_notification_claim',{p_id:retryNotice,p_links:retryLinks});
+  assert.equal(await call('instructor_inquiry_notification_finish',{p_id:retryNotice,p_token:retryFirst.token,p_status:'failed',p_provider_id:null,p_failure:'transient'}),true);
+  assert.equal(sql(`select status from public.instructor_inquiry_notifications where id=${q(retryNotice)}`),'pending');
+  sql(`update public.instructor_inquiry_notifications set next_attempt_at=now() where id=${q(retryNotice)};`);
+  const retrySecond=await call('instructor_inquiry_notification_claim',{p_id:retryNotice,p_links:retryLinks});
+  assert.equal(retryFirst.idempotency_key,retrySecond.idempotency_key);
+  assert.deepEqual(retryFirst.links,retrySecond.links);
+  assert.equal(await call('instructor_inquiry_notification_finish',{p_id:retryNotice,p_token:retrySecond.token,p_status:'sent',p_provider_id:'retry-fixture',p_failure:null}),true);
+  const providerNotice=sql(`select id from public.instructor_inquiry_notifications where inquiry_id=${q(a)} and kind='provider_reply' limit 1`);
+  sql(`update public.instructor_teaching set intake='paused' where instructor_id=${q(x)};`);
+  assert.equal(await call('instructor_inquiry_notification_allowed',{p_id:providerNotice}),true);
+  const providerClaim=await call('instructor_inquiry_notification_claim',{p_id:providerNotice,p_links:[]});
+  assert.equal(await call('instructor_inquiry_notification_finish',{p_id:providerNotice,p_token:providerClaim.token,p_status:'sent',p_provider_id:'fixture',p_failure:null}),true);
+  await call('instructor_inquiry_guest_reply',{p_session_hash:stillActive,p_inquiry_id:a,p_body:'A later reply',p_client_key:randomUUID()});
+  assert.equal(sql(`select count(*) from public.instructor_inquiry_notifications where inquiry_id=${q(a)} and kind='provider_reply'`),'2');
+  const laterNotice=sql(`select id from public.instructor_inquiry_notifications where inquiry_id=${q(a)} and kind='provider_reply' and status='pending'`);
+  sql(`update public.entity_members set status='removed' where entity_kind='instructor' and entity_id=${q(x)} and user_id=${q(owner.id)};`);
+  assert.equal(await call('instructor_inquiry_notification_allowed',{p_id:laterNotice}),false);
+  sql(`update public.entity_members set status='removed' where entity_kind='instructor' and entity_id=${q(y)}; update public.instructors set status='archived' where id=${q(y)};`);
+  const archivedNotice=sql(`select id from public.instructor_inquiry_notifications where inquiry_id=${q(b)} and kind='requester_reply'`);
+  assert.equal(await call('instructor_inquiry_notification_allowed',{p_id:archivedNotice}),false);
+  const exhausted=laterNotice;
+  sql(`update public.instructor_inquiry_notifications set first_attempt_at=now()-interval '24 hours' where id=${q(exhausted)};`);
+  await call('instructor_inquiry_notifications_due',{p_limit:20});
+  assert.equal(sql(`select failure from public.instructor_inquiry_notifications where id=${q(exhausted)}`),'exhausted');
+  const freshSession=hash('fresh-session');sql(`insert into public.instructor_inquiry_guest_sessions(inquiry_id,session_hash,expires_at,last_used_at) values(${q(a)},${q(freshSession)},now()+interval '1 day',now()-interval '25 hours');`);
+  assert.deepEqual(await call('instructor_inquiry_guest_read',{p_session_hash:freshSession,p_inquiry_id:a}),invalid);
+  sql(`update public.instructor_inquiry_guest_sessions set last_used_at=now(),expires_at=now()-interval '1 second' where session_hash=${q(freshSession)};`);
+  assert.deepEqual(await call('instructor_inquiry_guest_read',{p_session_hash:freshSession,p_inquiry_id:a}),invalid);
+ },
  async R6(){const e=await rpc('organizer_create_event',users.organizer,{p_organizer_id:organizer,p_payload:{title:'Organizer draft',event_type:'social',city:'boston',event_date:base.event_date},p_publish:false});await denied('organizer_publish_event',users.organizer,{p_event_id:e,p_ack:{}});await rpc('organizer_publish_event',users.organizer,{p_event_id:e,p_ack:ack});assert.equal(sql(`select publication_ack_by from public.events where id=${q(e)}`),users.organizer.id);assert.equal((await http('events',jwt(users.organizer),{title:'Forged',event_type:'social',city:'boston',event_date:base.event_date,status:'pending',source_type:'artist',submitter_id:users.organizer.id})).ok,false);}
 };
 async function browserStack(){
@@ -664,14 +743,16 @@ async function browserStack(){
   sql(`insert into public.instructor_teaching(instructor_id,time_zone) values(${q(teacherId)},'America/New_York') on conflict do nothing; insert into public.instructor_hours(instructor_id,weekday,starts_at,ends_at) values(${q(teacherId)},2,'18:00','20:00');`);
   for(const [audience,level] of offers){const offerId=sql(`insert into public.instructor_offers(instructor_id,service,audience,delivery,levels,metro_slug) values(${q(teacherId)},${q(audience==='group'?'group_class':'private_lesson')},${q(audience)},'in_person',${q(`{${level}}`)},null) returning id;`);sql(`insert into public.instructor_offer_styles(offer_id,term_id) values(${q(offerId)},${q(salsaTerm)});`);}
  }
+ const inquiryInstructor=sql(`insert into public.instructors(name,slug,status,controller_user_id) values('Inquiry Fixture','inquiry-fixture','active',${q(users.owner.id)}) returning id;`);
+ sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('instructor',${q(inquiryInstructor)},${q(users.owner.id)},'owner','active'); insert into public.instructor_teaching(instructor_id,intake,time_zone) values(${q(inquiryInstructor)},'open','America/New_York');`);
  const session=u=>({access_token:jwt(u),refresh_token:`local-fixture-${u.id}`,expires_in:86400,expires_at:Math.floor(Date.now()/1000)+86400,token_type:'bearer',user:{id:u.id,email:u.email,aud:'authenticated',role:'authenticated',app_metadata:{role:u.platform,provider:'email',providers:['email']},user_metadata:{display_name:'Fixture User'},created_at:'2026-11-15T00:00:00Z',email_confirmed_at:'2026-11-15T00:00:00Z'}});
  const sessions=Object.fromEntries(Object.entries(users).map(([key,u])=>[key,session(u)]));
- const fixture={artist,organizer,dj,secondDj,events:{paid,free,closed,waiting,orgDraft,memberNight},sessions};
- const guestPort=await port();
+ const fixture={artist,organizer,dj,secondDj,inquiryInstructor,events:{paid,free,closed,waiting,orgDraft,memberNight},sessions};
+ const guestPort=await port(),inquiryPort=await port();
  gateway=createHttpServer(async(request,response)=>{
   const origin=request.headers.origin;
   if(origin&&['http://localhost:5199','http://127.0.0.1:5199'].includes(origin))response.setHeader('Access-Control-Allow-Origin',origin);
-  response.setHeader('Access-Control-Allow-Headers','authorization,apikey,content-type,x-client-info,x-supabase-api-version,prefer,range,accept-profile,content-profile');
+  response.setHeader('Access-Control-Allow-Headers','authorization,apikey,content-type,x-client-info,x-supabase-api-version,prefer,range,accept-profile,content-profile,x-inquiry-session');
   response.setHeader('Access-Control-Allow-Methods','GET,POST,PATCH,DELETE,OPTIONS');
   response.setHeader('Access-Control-Expose-Headers','Content-Range,Retry-After');
   const json=(status,value)=>{response.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});response.end(JSON.stringify(value));};
@@ -688,11 +769,14 @@ async function browserStack(){
   let target;
   if(url.pathname.startsWith('/rest/v1/'))target=`http://127.0.0.1:${apiPort}/${url.pathname.slice(9)}${url.search}`;
   else if(url.pathname==='/functions/v1/artist-rsvp-submit')target=`http://127.0.0.1:${guestPort}/`;
+  else if(url.pathname==='/functions/v1/instructor-inquiry')target=`http://127.0.0.1:${inquiryPort}/intake`;
+  else if(url.pathname==='/functions/v1/instructor-inquiry-guest')target=`http://127.0.0.1:${inquiryPort}/guest`;
+  else if(url.pathname==='/__inquiry-mail')target=`http://127.0.0.1:${inquiryPort}/mail`;
   else {json(404,{error:'Not supported by isolated local harness'});return;}
   try{
    const headers=new Headers(Object.entries(request.headers).flatMap(([key,value])=>value===undefined?[]:[[key,Array.isArray(value)?value.join(','):value]]));headers.delete('host');headers.delete('connection');
    if(headers.get('authorization')==='Bearer local-anon-key')headers.set('authorization',`Bearer ${jwt(null,'anon')}`);
-   if(target.includes(`:${guestPort}/`))headers.set('x-forwarded-for',request.socket.remoteAddress??'unknown');
+   if(target.includes(`:${guestPort}/`)||target.includes(`:${inquiryPort}/`))headers.set('x-forwarded-for',request.socket.remoteAddress??'unknown');
    const remote=await fetch(target,{method:request.method,headers,...(!['GET','HEAD'].includes(request.method)?{body:request,duplex:'half'}:{})});
    response.statusCode=remote.status;for(const [key,value] of remote.headers)if(!['transfer-encoding','connection','content-encoding','content-length'].includes(key))response.setHeader(key,value);
    response.end(Buffer.from(await remote.arrayBuffer()));
@@ -702,8 +786,13 @@ async function browserStack(){
  const adapter=join(temp,'guest.ts');
  await writeFile(adapter,`import { runtimeDependencies } from ${JSON.stringify(pathToFileURL(join(root,'supabase/functions/artist-rsvp-submit/index.ts')).href)};\nimport { createArtistRsvpSubmit } from ${JSON.stringify(pathToFileURL(join(root,'supabase/functions/_shared/artistRsvpSubmit.ts')).href)};\nconst handler=createArtistRsvpSubmit(runtimeDependencies());Deno.serve({hostname:"127.0.0.1",port:${guestPort}},handler);\n`);
  const guest=spawn('deno',['run',`--allow-net=127.0.0.1:${guestPort},127.0.0.1:54321`,`--allow-env=SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY,RSVP_RATE_LIMIT_SECRET,RSVP_ALLOWED_ORIGINS`,adapter],{env:{...process.env,SUPABASE_URL:'http://127.0.0.1:54321',SUPABASE_SERVICE_ROLE_KEY:service,RSVP_RATE_LIMIT_SECRET:randomUUID()+randomUUID(),RSVP_ALLOWED_ORIGINS:'http://localhost:5199,http://127.0.0.1:5199'},stdio:['ignore','ignore','pipe']});children.push(guest);
+ const inquiryAdapter=join(temp,'inquiry.ts');
+ await writeFile(inquiryAdapter,`import {runtimeDependencies as intakeDeps} from ${JSON.stringify(pathToFileURL(join(root,'supabase/functions/instructor-inquiry/index.ts')).href)};\nimport {runtimeDependencies as guestDeps} from ${JSON.stringify(pathToFileURL(join(root,'supabase/functions/instructor-inquiry-guest/index.ts')).href)};\nimport {runtimeDependencies as workerDeps} from ${JSON.stringify(pathToFileURL(join(root,'supabase/functions/instructor-inquiry-notifications/index.ts')).href)};\nimport {createInstructorInquiry} from ${JSON.stringify(pathToFileURL(join(root,'supabase/functions/_shared/instructorInquiry.ts')).href)};\nimport {createInstructorInquiryGuest} from ${JSON.stringify(pathToFileURL(join(root,'supabase/functions/_shared/instructorInquiryGuest.ts')).href)};\nimport {createInstructorInquiryWorker} from ${JSON.stringify(pathToFileURL(join(root,'supabase/functions/_shared/instructorInquiryWorker.ts')).href)};\nconst mails=[];const worker=workerDeps();worker.send=async(mail,key)=>{mails.push({mail,key});return {data:{id:"stub"},error:null}};const deps=intakeDeps();deps.dispatch=async()=>{await createInstructorInquiryWorker(worker)(new Request("http://local",{method:"POST",headers:{"x-instructor-inquiry-scheduler-secret":worker.secret}}))};const intake=createInstructorInquiry(deps),guest=createInstructorInquiryGuest(guestDeps());Deno.serve({hostname:"127.0.0.1",port:${inquiryPort}},r=>{const path=new URL(r.url).pathname;return path==="/mail"?Response.json(mails):path==="/intake"?intake(r):guest(r)});\n`);
+ const inquiry=spawn('deno',['run',`--allow-net=127.0.0.1:${inquiryPort},127.0.0.1:54321`,`--allow-env=SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY,INSTRUCTOR_INQUIRY_ALLOWED_ORIGINS,INSTRUCTOR_INQUIRY_RATE_LIMIT_SECRET,INSTRUCTOR_INQUIRY_LINK_SECRET,INSTRUCTOR_INQUIRY_SCHEDULER_SECRET,RESEND_API_KEY,AUTH_EXTERNAL_URL,AUTH_EMAIL_FROM`,inquiryAdapter],{env:{...process.env,SUPABASE_URL:'http://127.0.0.1:54321',SUPABASE_SERVICE_ROLE_KEY:service,INSTRUCTOR_INQUIRY_ALLOWED_ORIGINS:'http://localhost:5199,http://127.0.0.1:5199',INSTRUCTOR_INQUIRY_RATE_LIMIT_SECRET:'r'.repeat(32),INSTRUCTOR_INQUIRY_LINK_SECRET:'l'.repeat(32),INSTRUCTOR_INQUIRY_SCHEDULER_SECRET:'s'.repeat(32),RESEND_API_KEY:'local-stub',AUTH_EXTERNAL_URL:'http://localhost:5199',AUTH_EMAIL_FROM:'Salsa <local@fixture.example>'},stdio:['ignore','ignore','pipe']});children.push(inquiry);
  let guestLog='';guest.stderr.on('data',chunk=>guestLog+=chunk);let ready=false;
  for(let i=0;i<100;i++){try{if((await fetch(`http://127.0.0.1:${guestPort}/`,{method:'OPTIONS'})).status===204){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,50));}assert.ok(ready,guestLog);
+ let inquiryLog='';inquiry.stderr.on('data',chunk=>inquiryLog+=chunk);let inquiryReady=false;
+ for(let i=0;i<100;i++){try{if((await fetch(`http://127.0.0.1:${inquiryPort}/guest`,{method:'OPTIONS'})).status===204){inquiryReady=true;break;}}catch{}await new Promise(r=>setTimeout(r,50));}assert.ok(inquiryReady,inquiryLog);
  console.log('LOCAL_RSVP_READY '+JSON.stringify({gateway:'http://localhost:54321',fixtures:'http://localhost:54321/__fixtures',artist,events:fixture.events}));
  console.log('VITE_SUPABASE_URL=http://localhost:54321 VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY=local-anon-key VITE_POSTHOG_KEY=phc_local VITE_POSTHOG_HOST=http://localhost:54321 VITE_GOOGLE_CLIENT_ID= npx vite --port 5199 --strictPort');
  await Promise.withResolvers().promise;

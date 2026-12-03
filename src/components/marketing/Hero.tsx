@@ -2,7 +2,7 @@ import "temporal-polyfill/global";
 import { useLocation } from "react-router-dom";
 import ButtonLink from "../ui/ButtonLink";
 import IconButton from "../ui/IconButton";
-import { Pause, Play } from "lucide-react";
+import { Diamond, Pause, Play } from "lucide-react";
 import { Fragment, useMemo, useEffect, useRef, useState, type CSSProperties } from "react";
 import "./Hero.css";
 import { useEvents } from "../../features/events/hooks/useEvent";
@@ -372,7 +372,7 @@ function Hero() {
                 key={i}
               >
                 {title}
-                <span className="hero-ticker-dot">◆</span>
+                <Diamond className="hero-ticker-dot" size={10} fill="currentColor" aria-hidden="true" />
               </span>
             ))}
           </div>

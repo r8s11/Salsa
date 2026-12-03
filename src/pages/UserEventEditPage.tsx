@@ -2,7 +2,7 @@ import type { FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import { posthog } from "../shared/analytics/posthog";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { XCircle } from "lucide-react";
+import { Diamond, XCircle } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../contexts/useAuth";
 import { useAccessibleDialog } from "../shared/a11y/useAccessibleDialog";
@@ -444,7 +444,9 @@ export default function UserEventEditPage() {
             </>
           ) : (
             <>
-              <span className="user-edit-page__eyebrow">◆ Community</span>
+              <span className="user-edit-page__eyebrow">
+                <Diamond size={10} fill="currentColor" aria-hidden="true" /> Community
+              </span>
               <h1>Edit event</h1>
               <p>
                 {isShared

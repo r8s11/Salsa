@@ -13,7 +13,7 @@ const root=resolve(import.meta.dirname,'../..');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K102','K103','K104','K105','K106','K107','K108'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K102','K103','K104','K105','K106','K107','K108','K109'];
 if (integrityObservations && (serve || caseIndex !== -1)) throw Error('Choose one verification mode');
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
@@ -743,6 +743,31 @@ async R6(){const e=await rpc('organizer_create_event',users.organizer,{p_organiz
   // Anon and unrelated members cannot read the city class feed's write side or the workspace.
   await denied('school_offering_save',users.unrelated,{p_school_id:school,p_type:'class',p_id:null,p_payload:{title:'Forged',weekday:2,start_time:'19:00'}});
   assert.equal((await http('rpc/entity_workspace',null,{p_kind:'school',p_id:school})).ok,false);
+ },
+ async K109(){
+  // Every workspace kind returns a non-null entity with its later-patch fields (the replay once passed with a null DJ entity).
+  const owner={id:randomUUID(),email:'k109-owner@fixture.example',platform:'user'};
+  sql(`insert into auth.users(id,email,raw_app_meta_data,raw_user_meta_data) values(${q(owner.id)},${q(owner.email)},'{"role":"user"}','{"display_name":"K109 Owner"}'); update public.profiles set onboarding_completed_at=now() where id=${q(owner.id)};`);
+  const member=(kind,id)=>sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values(${q(kind)},${q(id)},${q(owner.id)},'owner','active');`);
+  const djId=sql("insert into public.djs(name,slug,status,city,tagline) values('K109 DJ','dj-k109','active','boston','Loud and kind') returning id;");member('dj',djId);
+  const teacher=sql("insert into public.instructors(name,slug,status,city) values('K109 Teacher','k109-teacher','active','boston') returning id;");member('instructor',teacher);
+  const venue=sql("insert into public.venues(name,slug,status,city,description,image_url) values('K109 Venue','k109-venue','active','boston','Wood floor','https://img.example/v.jpg') returning id;");member('venue',venue);
+  const school=sql("insert into public.schools(name,slug,status,city) values('K109 School','k109-school','active','boston') returning id;");member('school',school);
+  const dj=await rpc('entity_workspace',owner,{p_kind:'dj',p_id:djId});
+  assert.equal(dj.kind,'dj');assert.equal(dj.role,'owner');assert.ok(dj.entity,'DJ workspace entity is not null');
+  assert.equal(dj.entity.id,djId);assert.equal(dj.entity.slug,'dj-k109');assert.equal(dj.entity.tagline,'Loud and kind');
+  for(const key of ['specialties','music_links','top_friends','social_links','cover_image_url','music_url'])assert.ok(Object.hasOwn(dj.entity,key),`DJ entity lacks ${key}`);
+  const inst=await rpc('entity_workspace',owner,{p_kind:'instructor',p_id:teacher});
+  assert.ok(inst.entity,'instructor workspace entity is not null');assert.equal(inst.entity.slug,'k109-teacher');
+  assert.deepEqual(inst.entity.specialties,['instructor'],'instructor specialties default');
+  const ven=await rpc('entity_workspace',owner,{p_kind:'venue',p_id:venue});
+  assert.equal(ven.entity.description,'Wood floor');assert.equal(ven.entity.image_url,'https://img.example/v.jpg');
+  const sch=await rpc('entity_workspace',owner,{p_kind:'school',p_id:school});
+  assert.equal(sch.entity.slug,'k109-school');assert.ok(Array.isArray(sch.offerings.classes));
+  // Access is unchanged: an unrelated member and anon are refused, and the function stays authenticated-only.
+  await denied('entity_workspace',users.unrelated,{p_kind:'dj',p_id:djId});
+  assert.equal((await http('rpc/entity_workspace',null,{p_kind:'dj',p_id:djId})).ok,false);
+  assert.equal(sql("select has_function_privilege('anon','public.entity_workspace(text,uuid)','execute')::text||has_function_privilege('authenticated','public.entity_workspace(text,uuid)','execute')::text"),'falsetrue');
  },
 };
 async function browserStack(){

@@ -108,6 +108,25 @@
   border-bottom: 2px solid var(--admin-border);
 }
 
+.admin-shell :is(.admin-input, .admin-select, .admin-textarea, button, a, [tabindex]):focus-visible {
+  outline-color: var(--admin-brand-text);
+}
+
+@media (max-width: 639.98px) {
+  .admin-shell {
+    --admin-phone-header-h: calc(var(--admin-header-h) + env(safe-area-inset-top));
+  }
+
+  .admin-shell .admin-topbar {
+    height: var(--admin-phone-header-h);
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .admin-main {
+    padding-top: var(--admin-phone-header-h);
+  }
+}
+
 .admin-topbar__left {
   display: flex;
   align-items: center;

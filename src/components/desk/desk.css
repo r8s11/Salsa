@@ -333,7 +333,7 @@ a.desk__count:hover .desk__count-figure {
 
 .desk__entry-flags {
   margin: 4px 0 0;
-  color: var(--desk-unset);
+  color: var(--admin-text-secondary);
   font-size: var(--desk-label);
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -723,15 +723,9 @@ a.desk__count:hover .desk__count-figure {
   .desk__rule {
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
-    position: sticky;
-    top: var(--admin-header-h);
-    z-index: 5;
-    background: var(--admin-surface);
-    padding-top: max(8px, env(safe-area-inset-top));
-    margin-left: calc(var(--space-md) * -1);
-    margin-right: calc(var(--space-md) * -1);
-    padding-left: var(--space-md);
-    padding-right: var(--space-md);
+    /* The fixed shell header already names the current Desk section. */
+    padding-block: var(--space-sm);
+    row-gap: var(--space-sm);
   }
 
   .desk__rule > .desk__action {

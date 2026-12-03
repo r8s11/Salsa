@@ -13,3 +13,14 @@
 .context-help li + li { margin-top: 0.5rem; }
 .context-help a { display: inline-flex; align-items: center; min-height: 24px; color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
 .context-help a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+.admin-shell .context-help {
+  border-left-color: var(--admin-border-md);
+  color: var(--admin-text-secondary);
+}
+.admin-shell .context-help a { color: var(--admin-brand-text); }
+.admin-shell .context-help a:focus-visible { outline-color: var(--admin-brand-text); }
+
+@media (max-width: 639.98px), (pointer: coarse) {
+  .admin-shell .context-help a { min-height: 44px; }
+}

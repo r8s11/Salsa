@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
-import { DeskColumn } from "./Desk";
+import { DeskColumn, DeskEntry } from "./Desk";
 
 it("uses the platform zone for an unzoned midnight and preserves a date-only listing", () => {
   render(<DeskColumn now={new Date("2026-12-04T05:00:00Z")} listings={[
@@ -13,4 +13,13 @@ it("uses the platform zone for an unzoned midnight and preserves a date-only lis
   const date = screen.getByText("Date only");
   expect(date.closest(".desk__division")).toHaveTextContent("Dec 4");
   expect(date.closest("li")).toHaveTextContent("Time not set");
+});
+
+it("names the record state and missing information separately", () => {
+  render(<ul>
+    <DeskEntry listing={{ id: "published", title: "Published social", date: null, venue: null, state: "set", flags: ["No flyer"] }} />
+    <DeskEntry listing={{ id: "review", title: "Submitted social", date: null, venue: null, state: "unset" }} />
+  </ul>);
+  expect(screen.getByRole("img", { name: "Published" }).closest("li")).toHaveTextContent("No flyer");
+  expect(screen.getByRole("img", { name: "Awaiting decision" }).closest("li")).toHaveTextContent("Submitted social");
 });

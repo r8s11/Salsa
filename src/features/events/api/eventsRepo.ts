@@ -46,6 +46,7 @@ export interface AdminEventPayload {
 }
 
 type EventWithTaxonomy = Omit<DatabaseEvent, "taxonomy_term_ids" | "taxonomy_terms"> & {
+  venue_zone?: { timezone: string | null } | null;
   event_taxonomy_terms?: {
     taxonomy_term_id: string;
     taxonomy_terms: DatabaseEvent["taxonomy_terms"][number] | null;
@@ -53,8 +54,9 @@ type EventWithTaxonomy = Omit<DatabaseEvent, "taxonomy_term_ids" | "taxonomy_ter
 };
 
 export function projectEventTaxonomy(rows: EventWithTaxonomy[] | null): DatabaseEvent[] {
-  return (rows ?? []).map(({ event_taxonomy_terms, ...event }) => ({
+  return (rows ?? []).map(({ event_taxonomy_terms, venue_zone, ...event }) => ({
     ...event,
+    ...(venue_zone?.timezone && !event.venue_time_zone ? { venue_time_zone: venue_zone.timezone } : {}),
     taxonomy_term_ids: event_taxonomy_terms?.map(({ taxonomy_term_id }) => taxonomy_term_id) ?? [],
     taxonomy_terms:
       event_taxonomy_terms?.flatMap(({ taxonomy_terms }) =>
@@ -175,7 +177,7 @@ export async function fetchMyApprovedEvents(userId: string): Promise<DatabaseEve
   const { data, error } = await supabase
     .from("events")
     .select(
-      "*, event_taxonomy_terms(taxonomy_term_id, taxonomy_terms(id, name, slug, category, status))"
+      "*, venue_zone:venues!events_venue_id_fkey(timezone), event_taxonomy_terms(taxonomy_term_id, taxonomy_terms(id, name, slug, category, status))"
     )
     .eq("submitter_id", userId)
     .eq("status", "approved")
@@ -188,7 +190,7 @@ export async function fetchMySubmissions(userId: string): Promise<DatabaseEvent[
   const { data, error } = await supabase
     .from("events")
     .select(
-      "*, event_taxonomy_terms(taxonomy_term_id, taxonomy_terms(id, name, slug, category, status))"
+      "*, venue_zone:venues!events_venue_id_fkey(timezone), event_taxonomy_terms(taxonomy_term_id, taxonomy_terms(id, name, slug, category, status))"
     )
     .eq("submitter_id", userId)
     .order("created_at", { ascending: false });
@@ -200,7 +202,7 @@ export async function fetchAllEvents(): Promise<DatabaseEvent[]> {
   const { data, error } = await supabase
     .from("events")
     .select(
-      "*, event_taxonomy_terms(taxonomy_term_id, taxonomy_terms(id, name, slug, category, status))"
+      "*, venue_zone:venues!events_venue_id_fkey(timezone), event_taxonomy_terms(taxonomy_term_id, taxonomy_terms(id, name, slug, category, status))"
     )
     .order("event_date", { ascending: false });
   if (error) throw new Error(error.message);

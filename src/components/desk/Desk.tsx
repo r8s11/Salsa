@@ -2,7 +2,10 @@ import { useId, type ReactNode, type Ref } from "react";
 import { Link } from "react-router-dom";
 import { CircleCheck, ImageOff } from "lucide-react";
 import MarginMark from "./MarginMark";
-import type { DeskCount, DeskListing } from "./deskModel";
+import { deskNight, isDeskDateOnly, type DeskCount, type DeskListing } from "./deskModel";
+import { danceNightOf } from "../../features/itineraries/model/week";
+import { PLATFORM_DEFAULT_TIME_ZONE } from "../../shared/utils/timezone";
+import "temporal-polyfill/global";
 import "./desk.css";
 
 /* ── The measured week ────────────────────────────────────
@@ -129,7 +132,7 @@ export function DeskEntry({
   titleButtonRef?: (node: HTMLButtonElement | null) => void;
   children?: ReactNode;
 }) {
-  const when = stamp === "time" ? formatEntryTime(listing.date) : formatEntryDate(listing.date);
+  const when = stamp === "time" ? formatEntryTime(listing.date, listing.timeZone) : formatEntryDate(listing.date, listing.timeZone);
 
   return (
     <li
@@ -249,63 +252,49 @@ interface Division {
   listings: DeskListing[];
 }
 
-const MS_PER_DAY = 86_400_000;
-
 function buildDivisions(listings: DeskListing[], now: Date): Division[] {
-  const start = startOfDay(now);
-
+  const iso = now.toISOString();
+  const zones = new Set(listings.map((listing) => listing.timeZone ?? PLATFORM_DEFAULT_TIME_ZONE));
+  if (zones.size === 0) zones.add(PLATFORM_DEFAULT_TIME_ZONE);
+  // On a multi-metro desk, two different dates can both be Tonight.
+  const currentNights = Array.from(zones, (zone) => danceNightOf(iso, zone));
+  const start = currentNights.reduce((earliest, night) => Temporal.PlainDate.compare(night, earliest) < 0 ? night : earliest);
   const divisions: Division[] = Array.from({ length: DESK_DIVISIONS }, (_, offset) => {
-    const day = new Date(start);
-    day.setDate(start.getDate() + offset);
+    const day = start.add({ days: offset });
+    const isToday = currentNights.some((night) => night.equals(day));
     return {
-      day: offset === 0 ? "Tonight" : day.toLocaleDateString("en-US", { weekday: "long" }),
-      dateLabel: day.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
-      isToday: offset === 0,
+      day: isToday ? "Tonight" : formatNight(day.toString(), { weekday: "long" }),
+      dateLabel: formatNight(day.toString(), { month: "short", day: "numeric" }),
+      isToday,
       listings: [],
     };
   });
 
   for (const listing of listings) {
-    if (!listing.date) continue;
-    const parsed = new Date(listing.date);
-    if (Number.isNaN(parsed.getTime())) continue;
-    // Whole days between midnights, so a 23:30 event lands on its own
-    // night rather than being rounded into the next division.
-    const offset = Math.round((startOfDay(parsed).getTime() - start.getTime()) / MS_PER_DAY);
-    if (offset < 0 || offset >= DESK_DIVISIONS) continue;
-    divisions[offset].listings.push(listing);
+    const night = deskNight(listing.date, listing.timeZone);
+    if (!night) continue;
+    divisions[start.until(night).days]?.listings.push(listing);
   }
-
   for (const division of divisions) {
     division.listings.sort((a, b) => Date.parse(a.date ?? "") - Date.parse(b.date ?? ""));
   }
-
   return divisions;
 }
 
-function startOfDay(date: Date): Date {
-  const copy = new Date(date);
-  copy.setHours(0, 0, 0, 0);
-  return copy;
+function formatNight(date: string, options: Intl.DateTimeFormatOptions): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { ...options, timeZone: "UTC" });
 }
 
-function formatEntryDate(iso: string | null): string {
-  if (!iso) return "Date not set";
-  const parsed = new Date(iso);
-  if (Number.isNaN(parsed.getTime())) return "Date not set";
-  return parsed.toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  });
+function formatEntryDate(iso: string | null, timeZone?: string): string {
+  const night = deskNight(iso, timeZone);
+  return night ? formatNight(night.toString(), { weekday: "short", month: "short", day: "numeric" }) : "Date not set";
 }
 
-/** Column entries state the time; the division head owns the day. */
-function formatEntryTime(iso: string | null): string {
-  if (!iso) return "Time not set";
-  const parsed = new Date(iso);
-  if (Number.isNaN(parsed.getTime())) return "Time not set";
-  return parsed.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+function formatEntryTime(iso: string | null, timeZone = PLATFORM_DEFAULT_TIME_ZONE): string {
+  const parsed = iso && !isDeskDateOnly(iso) ? Date.parse(iso) : NaN;
+  return Number.isFinite(parsed)
+    ? new Date(parsed).toLocaleTimeString("en-US", { timeZone, hour: "numeric", minute: "2-digit" })
+    : "Time not set";
 }
 
 /* ── States ─────────────────────────────────────────────── */

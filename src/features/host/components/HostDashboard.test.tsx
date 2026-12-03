@@ -131,6 +131,21 @@ describe("HostDashboard", () => {
     mockEntityMemberships([]);
   });
 
+  it("sets a Los Angeles post-midnight event into the previous dance night", () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-04T08:00:00Z") });
+    try {
+      mockOwnerEvents({ submissions: [], approvedEvents: [{
+        ...nextApproved, city: "los-angeles", event_date: "2026-12-04T08:30:00Z",
+      }] });
+      renderDashboard();
+      const entry = week().getByText("Rooftop Social");
+      expect(entry.closest(".desk__division")).toHaveTextContent("Dec 3");
+      expect(entry.closest("li")).toHaveTextContent(/12:30\sAM/);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   function entries() {
     return within(screen.getByRole("region", { name: "Your entries" }));
   }

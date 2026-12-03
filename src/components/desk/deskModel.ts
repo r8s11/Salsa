@@ -1,4 +1,33 @@
 import type { EventSubmission } from "../../features/admin/model/submissions";
+import { danceNightOf } from "../../features/itineraries/model/week";
+import { PLATFORM_DEFAULT_TIME_ZONE, timeZoneForDisplay } from "../../shared/utils/timezone";
+import type { DatabaseEvent } from "../../features/events/model/types";
+import { toEventDateInstant } from "../../features/events/model/eventDateTime";
+import "temporal-polyfill/global";
+
+export function deskEventZone(event: Pick<DatabaseEvent, "time_zone" | "series_time_zone" | "venue_time_zone" | "city">): string {
+  return timeZoneForDisplay({ event: event.time_zone, series: event.series_time_zone, venue: event.venue_time_zone, metro: event.city });
+}
+
+export function deskNight(date: string | null, timeZone = PLATFORM_DEFAULT_TIME_ZONE) {
+  if (date && isDeskDateOnly(date)) {
+    try {
+      return Temporal.PlainDate.from(date);
+    } catch {
+      return null;
+    }
+  }
+  const timestamp = date ? Date.parse(date) : NaN;
+  return Number.isFinite(timestamp) ? danceNightOf(new Date(timestamp).toISOString(), timeZone) : null;
+}
+
+export function isDeskTonight(date: string | null, now: Date, timeZone: string): boolean {
+  return deskNight(date, timeZone)?.equals(danceNightOf(now.toISOString(), timeZone)) ?? false;
+}
+
+export function isDeskDateOnly(date: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(date);
+}
 
 /**
  * Non-component vocabulary of the listings desk. It lives outside the
@@ -21,6 +50,7 @@ export interface DeskListing {
   title: string;
   /** ISO timestamp. Positions the entry on the time axis. */
   date: string | null;
+  timeZone?: string;
   venue: string | null;
   state: DeskState;
   to?: string;
@@ -43,6 +73,7 @@ export interface DeskCount {
 export interface SubmissionView {
   title: string;
   date: string | null;
+  timeZone: string;
   venue: string | null;
   address: string | null;
   description: string | null;
@@ -61,9 +92,21 @@ export function readSubmission(submission: EventSubmission): SubmissionView {
     return typeof value === "string" && value.trim() ? value : null;
   };
 
+  const date = text("event_date");
+  const time = text("event_time");
+  const timeZone = timeZoneForDisplay({ event: text("time_zone"), series: text("series_time_zone"), venue: text("venue_time_zone"), metro: text("city") });
+  let instant = date;
+  if (date && isDeskDateOnly(date) && time && /^\d{2}:\d{2}$/.test(time)) {
+    try {
+      instant = toEventDateInstant(date, time, timeZone);
+    } catch {
+      // Unreviewed submissions can have invalid wall-clock fields.
+    }
+  }
   return {
     title: text("title") ?? "Untitled event",
-    date: text("event_date"),
+    date: instant,
+    timeZone,
     venue: text("location"),
     address: text("address"),
     description: text("description"),

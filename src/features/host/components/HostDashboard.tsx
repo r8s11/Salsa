@@ -23,7 +23,7 @@ import {
   DeskRule,
   DeskSkeleton,
 } from "../../../components/desk/Desk";
-import type { DeskCount, DeskListing, DeskState } from "../../../components/desk/deskModel";
+import { deskEventZone, isDeskTonight, type DeskCount, type DeskListing, type DeskState } from "../../../components/desk/deskModel";
 import "./HostDashboard.css";
 
 const ROLE_LABELS: Record<OrganizerMemberRole, string> = {
@@ -367,13 +367,14 @@ const HOST_STATE: Record<DatabaseEvent["status"], DeskState> = {
 
 function toHostListing(event: DatabaseEvent, now: Date): DeskListing {
   const state = HOST_STATE[event.status];
-  const isTonight =
-    state === "set" && new Date(event.event_date).toDateString() === now.toDateString();
+  const timeZone = deskEventZone(event);
+  const isTonight = state === "set" && isDeskTonight(event.event_date, now, timeZone);
 
   return {
     id: event.id,
     title: event.title,
     date: event.event_date,
+    timeZone,
     venue: event.location,
     state: isTonight ? "tonight" : state,
     to: `/host/events/${event.id}`,

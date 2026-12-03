@@ -18,7 +18,7 @@ import {
 } from "./Desk";
 import type { DeskCount, DeskListing } from "./deskModel";
 import Galley from "./Galley";
-import { readSubmission } from "./deskModel";
+import { deskEventZone, isDeskTonight, readSubmission } from "./deskModel";
 
 /**
  * The operator desk, shared by the admin and moderator overviews so both
@@ -96,7 +96,8 @@ export default function OperatorDesk({
               title: view.title,
               date: view.date,
               venue: view.venue,
-              state: isToday(view.date, today) ? "tonight" : "set",
+              timeZone: view.timeZone,
+              state: isDeskTonight(view.date, today, view.timeZone) ? "tonight" : "set",
             },
           ]);
           setArrivingId(submission.id);
@@ -270,21 +271,16 @@ export default function OperatorDesk({
   );
 }
 
-function isToday(iso: string | null, now: Date): boolean {
-  if (!iso) return false;
-  const parsed = new Date(iso);
-  if (Number.isNaN(parsed.getTime())) return false;
-  return parsed.toDateString() === now.toDateString();
-}
-
 function eventToListing(event: DatabaseEvent, now: Date): DeskListing {
   const missing = missingFields(event);
+  const timeZone = deskEventZone(event);
   return {
     id: event.id,
     title: event.title,
     date: event.event_date,
     venue: event.location,
-    state: isToday(event.event_date, now) ? "tonight" : "set",
+    timeZone,
+    state: isDeskTonight(event.event_date, now, timeZone) ? "tonight" : "set",
     to: `/admin/events?edit=${event.id}`,
     flags: missing.map((field) => MISSING_LABEL[field]),
   };

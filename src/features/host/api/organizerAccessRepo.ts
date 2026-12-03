@@ -127,7 +127,7 @@ export async function fetchOrganizerEvents(organizerId: string): Promise<Databas
   const { data, error } = await supabase
     .from("events")
     .select(
-      "*, event_taxonomy_terms(taxonomy_term_id, taxonomy_terms(id, name, slug, category, status))"
+      "*, venue_zone:venues!events_venue_id_fkey(timezone), event_taxonomy_terms(taxonomy_term_id, taxonomy_terms(id, name, slug, category, status))"
     )
     .eq("organizer_id", organizerId)
     .order("event_date", { ascending: false });

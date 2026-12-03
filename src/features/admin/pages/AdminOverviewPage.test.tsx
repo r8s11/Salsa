@@ -327,6 +327,25 @@ describe("AdminOverviewPage", () => {
     expect(within(column()).getByText("Friday Social")).toBeInTheDocument();
   });
 
+  it("uses the venue zone and separates starts at the dance-night cutoff", () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-04T08:00:00Z") });
+    try {
+      vi.mocked(useAdminEvents).mockReturnValue({ ...defaultEventsState, events: [
+        { ...baseEvent, id: "late", title: "Late Social", venue_time_zone: "America/Los_Angeles", event_date: "2026-12-04T12:59:00Z" },
+        { ...baseEvent, id: "early", title: "Morning Social", venue_time_zone: "America/Los_Angeles", event_date: "2026-12-04T13:00:00Z" },
+      ] });
+      renderPage();
+      const late = within(column()).getByText("Late Social");
+      const early = within(column()).getByText("Morning Social");
+      expect(late.closest(".desk__division")).toHaveTextContent(/TonightDec 3/);
+      expect(late.closest("li")).toHaveTextContent(/4:59\sAM/);
+      expect(early.closest(".desk__division")).toHaveTextContent("Dec 4");
+      expect(early.closest("li")).toHaveTextContent(/5:00\sAM/);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("reports a clear galley rather than an empty panel", () => {
     renderPage();
 

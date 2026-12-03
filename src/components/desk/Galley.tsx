@@ -224,6 +224,7 @@ function toListing(submission: EventSubmission): DeskListing {
     id: submission.id,
     title: view.title,
     date: view.date,
+    timeZone: view.timeZone,
     venue: view.venue,
     state: "unset",
     flags,

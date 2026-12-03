@@ -268,10 +268,14 @@ describe("ProfileEditPage", () => {
     const user = userEvent.setup();
     renderPage();
 
-    await user.click(
-      await screen.findByRole("switch", { name: "Show my activity numbers on my profile" })
-    );
-    await user.click(screen.getByRole("switch", { name: "Weekly digest of what's on" }));
+    const activity = await screen.findByRole("switch", { name: "Show my activity numbers on my profile" });
+    activity.focus();
+    await user.keyboard(" ");
+    const digest = screen.getByRole("switch", { name: "Weekly digest of what's on" });
+    digest.focus();
+    await user.keyboard("{Enter}");
+    expect(activity).toHaveAttribute("aria-checked", "false");
+    expect(digest).toHaveAttribute("aria-checked", "true");
 
     await user.click(screen.getByRole("button", { name: "Save Changes" }));
 

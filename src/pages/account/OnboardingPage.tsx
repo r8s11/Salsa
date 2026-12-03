@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } 
 import { useNavigate, useLocation } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { posthog } from "../../shared/analytics/posthog";
-import { Camera } from "lucide-react";
+import { Camera, ChevronDown } from "lucide-react";
 import { useAuth } from "../../contexts/useAuth";
 import { useOwnProfile } from "../../features/account/hooks/useOwnProfile";
 import {
@@ -445,21 +445,24 @@ export default function OnboardingPage() {
           <label htmlFor={cityId} className="onboarding-page__label">
             City <span aria-hidden="true">*</span>
           </label>
-          <select
-            id={cityId}
-            className="onboarding-page__input"
-            value={form.city}
-            onChange={(e) => patchForm({ city: e.target.value as City | "" })}
-            aria-invalid={cityMissing && error ? true : undefined}
-            aria-describedby={cityMissing && error ? cityErrorId : undefined}
-          >
-            <option value="">Choose your city</option>
-            {metros.map((metro) => (
-              <option key={metro.slug} value={metro.slug}>
-                {metro.name}
-              </option>
-            ))}
-          </select>
+          <div className="onboarding-page__city-select">
+            <select
+              id={cityId}
+              className="onboarding-page__input"
+              value={form.city}
+              onChange={(e) => patchForm({ city: e.target.value as City | "" })}
+              aria-invalid={cityMissing && error ? true : undefined}
+              aria-describedby={cityMissing && error ? cityErrorId : undefined}
+            >
+              <option value="">Choose your city</option>
+              {metros.map((metro) => (
+                <option key={metro.slug} value={metro.slug}>
+                  {metro.name}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={16} aria-hidden="true" />
+          </div>
           {cityMissing && error && (
             <p id={cityErrorId} className="onboarding-page__error" role="alert">
               Please choose a city.

@@ -197,6 +197,26 @@
   box-sizing: border-box;
 }
 
+.onboarding-page__city-select {
+  position: relative;
+  color: var(--text);
+}
+
+.onboarding-page__city-select select {
+  appearance: none;
+  min-height: 44px;
+  padding-inline-end: 2.5rem;
+  background: var(--surface);
+}
+
+.onboarding-page__city-select svg {
+  position: absolute;
+  inset-inline-end: 0.875rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
 .onboarding-page__input:focus-visible {
   border-color: var(--gold);
   box-shadow: 0 0 0 2px var(--gold-glow);

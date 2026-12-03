@@ -132,7 +132,7 @@ These need no session:
 | 70  | N      | done   | [Make poster extraction suggestions easy to verify](sessions/070-flyer-suggestions-review.md)                          | 68                                 | anthropic/claude-opus-5-5    | 2026-12-03 |
 | 71  | N      | done   | [Make a batch of posters easier to review](sessions/071-bulk-flyer-review-flow.md)                                     | 68, 70                             | anthropic/claude-opus-5-5    | 2026-12-03 |
 | 72  | N      | done   | [Show exactly what happened to each poster in a batch](sessions/072-bulk-flyer-save-outcomes.md)                       | 71                                 | anthropic/claude-opus-5-5    | 2026-12-03 |
-| 73  | O      | todo   | [Make “Post an event” easier to start](sessions/073-choose-a-posting-start.md) | 62, 64, 68, 146 | | |
+| 73  | O      | done   | [Make “Post an event” easier to start](sessions/073-choose-a-posting-start.md) | 62, 64, 68, 146 | openrouter/baidu/ernie-5.5-flash-preview:free | 2026-12-03 |
 | 74  | O      | todo   | [Make artist workshop requirements clear before publishing](sessions/074-artist-workshop-publishing.md)                | 62, 73                             |                              |            |
 | 75  | O      | todo   | [Distinguish weekly classes from one-off school events](sessions/075-school-timetable-and-event-entry.md)              | 61, 65, 73                         |                              |            |
 | 76  | O      | todo   | [Show managers what their listing edits affect](sessions/076-workspace-profile-public-preview.md) | 65, 143 | | |

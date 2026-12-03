@@ -530,29 +530,34 @@ describe("HostDashboard task-first next actions", () => {
     expect(within(panel).getByText("Friday Social")).toBeInTheDocument();
   });
 
-  it("leads an organizer with no drafts on posting a new event", async () => {
+  it("leads an organizer with no drafts on posting a new event under their own name", async () => {
     mockMyOrganizers({ data: [org] });
     renderDashboard();
 
     const panel = await screen.findByRole("region", { name: "Next steps" });
-    expect(within(panel).getByRole("link", { name: /Post an event/ })).toHaveAttribute(
+    expect(within(panel).getByText("Organizer · Havana Club")).toBeInTheDocument();
+    expect(within(panel).getByRole("link", { name: "Start from a blank form" })).toHaveAttribute(
       "href",
       "/host/events/new"
     );
+    expect(within(panel).getByRole("link", { name: "Bulk import posters" })).toHaveAttribute(
+      "href",
+      "/host/events/import-flyers"
+    );
   });
 
-  it("leads a listing-only owner on opening their listing, not the access request", async () => {
+  it("leads a listing-only owner on posting for that listing, not the access request", async () => {
     mockEntityMemberships([school]);
     renderDashboard();
 
     const panel = await screen.findByRole("region", { name: "Next steps" });
-    expect(within(panel).getByRole("link", { name: /Open workspace/ })).toHaveAttribute(
+    expect(within(panel).getByText("School · Salsa Academy · Boston")).toBeInTheDocument();
+    expect(within(panel).getByRole("link", { name: "Start with a poster" })).toHaveAttribute(
       "href",
-      "/host/schools/school-1"
+      "/submit?school=salsa-academy"
     );
-    expect(within(panel).getByText("Salsa Academy")).toBeInTheDocument();
     expect(screen.queryByText(/No organizer access yet/)).not.toBeInTheDocument();
-    expect(within(panel).queryByRole("link", { name: /Post an event/ })).not.toBeInTheDocument();
+    expect(within(panel).queryByRole("link", { name: /Request access/ })).not.toBeInTheDocument();
   });
 
   it("leads someone with no access on requesting it, distinct from a load failure", async () => {

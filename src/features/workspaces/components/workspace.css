@@ -61,6 +61,21 @@
   text-underline-offset: 3px;
 }
 
+/* ── Posting entry ────────────────────────────────────────── */
+.ws-posting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.ws-posting__who {
+  margin: 0;
+  font-size: var(--desk-agate);
+  color: var(--admin-text-secondary);
+  overflow-wrap: anywhere;
+}
+
 /* ── Section links ────────────────────────────────────────── */
 .ws-sections {
   display: flex;

@@ -5,7 +5,7 @@ import { Desk, DeskError, DeskSkeleton } from "../../../components/desk/Desk";
 import MarginMark from "../../../components/desk/MarginMark";
 import { WorkspaceAccessError } from "../api/workspacesRepo";
 import { errorMessage, useEntityWorkspace } from "../hooks/useEntityWorkspace";
-import { MANAGED_KIND_LABELS, type EntityWorkspace, type ManagedKind } from "../model";
+import { MANAGED_KIND_LABELS, postingPath, type EntityWorkspace, type ManagedKind } from "../model";
 import { PUBLIC_PATH_PREFIX } from "../offeringForm";
 import { WORKSPACE_ROLE_LABELS, workspaceSections } from "../workspaceSections";
 import { ContextHelp } from "../../help/ContextHelp";
@@ -99,6 +99,14 @@ export default function WorkspaceFrame({ kind, id, section, children, denied }: 
               ·
             </span>
             <span>Your role: {WORKSPACE_ROLE_LABELS[role]}</span>
+            {entity.city && (
+              <>
+                <span className="ws-masthead__sep" aria-hidden>
+                  ·
+                </span>
+                <span>{entity.city}</span>
+              </>
+            )}
             {live && (
               <>
                 <span className="ws-masthead__sep" aria-hidden>
@@ -113,7 +121,7 @@ export default function WorkspaceFrame({ kind, id, section, children, denied }: 
           {live && (
             <p className="ws-masthead__line">
               <Link
-                to={`/submit?${kind}=${encodeURIComponent(entity.slug)}${kind === "dj" ? `&djId=${encodeURIComponent(id)}` : ""}`}
+                to={postingPath(kind, id, entity.slug, role)}
                 className="desk__action"
               >
                 Post an event

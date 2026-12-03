@@ -109,6 +109,21 @@ export function publicEntityPath(kind: ManagedKind, slug: string): string {
 }
 
 /**
+ * Where a listing's posting entry starts. Owners and managers of an artist
+ * listing get its own composer; every other role starts on the flyer-first
+ * page, which files a reviewed suggestion rather than an event they own.
+ */
+export function postingPath(kind: ManagedKind, id: string, slug: string, role: WorkspaceRole): string {
+  if (kind === "instructor" && (role === "owner" || role === "manager")) {
+    return `${workspacePath("instructor", id, "events")}/new`;
+  }
+  const query = kind === "dj"
+    ? `?dj=${encodeURIComponent(slug)}&djId=${encodeURIComponent(id)}`
+    : `?${kind}=${encodeURIComponent(slug)}`;
+  return `/submit${query}`;
+}
+
+/**
  * owner/manager (and admins) edit the public profile. Every role, editors
  * included, may edit school offerings — editors exist for front-desk upkeep.
  */

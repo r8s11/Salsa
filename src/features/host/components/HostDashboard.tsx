@@ -7,10 +7,11 @@ import { useMyOrganizers } from "../hooks/useMyOrganizers";
 import { useMyOrganizerEvents } from "../hooks/useMyOrganizerEvents";
 import { useMyEntityMemberships } from "../../workspaces/hooks/useMyEntityMemberships";
 import { ContextHelp } from "../../help/ContextHelp";
-import { MANAGED_KIND_LABELS, MEMBER_ROLE_LABELS, canEditProfile, workspacePath } from "../../workspaces/model";
+import { MANAGED_KIND_LABELS, MEMBER_ROLE_LABELS, canEditProfile, postingPath, workspacePath } from "../../workspaces/model";
+import PostingStart from "../../workspaces/components/PostingStart";
 import type { OrganizerMemberRole } from "../api/organizerAccessRepo";
 import type { DatabaseEvent } from "../../events/model/types";
-import { deriveHostEventRows, findNextHostEvent, isUpcomingHostEvent } from "../model/hostEvents";
+import { deriveHostEventRows, isUpcomingHostEvent } from "../model/hostEvents";
 import MarginMark from "../../../components/desk/MarginMark";
 import {
   Desk,
@@ -57,11 +58,15 @@ export default function HostDashboard() {
   const membershipsSettled = !membershipsLoading && !membershipsError;
   const organizersSettled = !organizersLoading && !organizersError;
 
-  const canCreate = organizers.some(
-    (organizer) =>
-      organizer.organizerStatus === "active" &&
-      (organizer.memberRole === "owner" || organizer.memberRole === "manager")
-  );
+  // The organizer whose name a fresh event is filed under: the first one this
+  // caller may post for. Posting as a different organizer is a different entry.
+  const postingOrganizer =
+    organizers.find(
+      (organizer) =>
+        organizer.organizerStatus === "active" &&
+        (organizer.memberRole === "owner" || organizer.memberRole === "manager")
+    ) ?? null;
+  const canCreate = postingOrganizer !== null;
   const dashboardLoading = isLoading || organizerEvents.isLoading;
   const dashboardError = error || organizersError?.message || organizerEvents.error;
 
@@ -115,7 +120,6 @@ export default function HostDashboard() {
         .sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1))[0] ?? null,
     [ownedEvents]
   );
-  const nextEvent = useMemo(() => findNextHostEvent(ownedEvents, today), [ownedEvents, today]);
   const firstListing = entityMemberships[0] ?? null;
   const accessFailed = Boolean(membershipsError || organizersError);
   const accessLoading = membershipsLoading || organizersLoading;
@@ -185,19 +189,20 @@ export default function HostDashboard() {
             <ArrowRight size={16} aria-hidden />
           </Link>
         ) : canCreate ? (
-          <Link to="/host/events/new" className="host-desk__next-card">
-            <span className="host-desk__next-label">Post an event</span>
-            <span className="host-desk__next-name">
-              {nextEvent ? `Next up: ${nextEvent.title}` : "Create a new event for your organizer"}
-            </span>
-            <ArrowRight size={16} aria-hidden />
-          </Link>
+          <PostingStart
+            kindLabel="Organizer"
+            identity={postingOrganizer?.organizerName ?? "Your organizer"}
+            city={postingOrganizer?.primaryCity ?? null}
+            blank="/host/events/new"
+            bulk="/host/events/import-flyers"
+          />
         ) : firstListing ? (
-          <Link to={workspacePath(firstListing.kind, firstListing.id)} className="host-desk__next-card">
-            <span className="host-desk__next-label">Open workspace</span>
-            <span className="host-desk__next-name">{firstListing.name}</span>
-            <ArrowRight size={16} aria-hidden />
-          </Link>
+          <PostingStart
+            kindLabel={MANAGED_KIND_LABELS[firstListing.kind]}
+            identity={firstListing.name}
+            city={firstListing.city}
+            poster={postingPath(firstListing.kind, firstListing.id, firstListing.slug, firstListing.member_role)}
+          />
         ) : noAccess ? (
           <Link to="/contact" className="host-desk__next-card">
             <span className="host-desk__next-label">Request access</span>

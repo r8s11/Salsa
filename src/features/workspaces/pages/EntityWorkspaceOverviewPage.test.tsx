@@ -128,11 +128,25 @@ describe("EntityWorkspaceOverviewPage", () => {
       },
     };
     serve(artist);
+    const artistRender = renderWorkspacePage(
+      <WorkspaceFrame kind="instructor" id="instructor-1" section="Overview">{() => null}</WorkspaceFrame>,
+      "/host/instructors/instructor-1",
+      "/host/instructors/:id"
+    );
+    // An artist owner posts through their own composer, not a public suggestion.
+    expect(await screen.findByRole("link", { name: "Post an event" })).toHaveAttribute(
+      "href",
+      "/host/instructors/instructor-1/events/new"
+    );
+    artistRender.unmount();
+
+    serve({ ...artist, role: "editor" });
     renderWorkspacePage(
       <WorkspaceFrame kind="instructor" id="instructor-1" section="Overview">{() => null}</WorkspaceFrame>,
       "/host/instructors/instructor-1",
       "/host/instructors/:id"
     );
+    // An editor has no composer, so the flyer-first page files it for review.
     expect(await screen.findByRole("link", { name: "Post an event" })).toHaveAttribute(
       "href",
       "/submit?instructor=carla-reyes"

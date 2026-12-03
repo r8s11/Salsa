@@ -78,6 +78,31 @@ type ReconciliationState = {
 
 const hasReviewEntries = (review: EntityReview) => listReviewEntries(review).length > 0;
 
+/** What one listing's prefill set, so a switch to another listing can undo it. */
+type IdentityPrefill = {
+  kind: "venue" | "school" | "instructor" | "dj";
+  city: EventFormDraft["city"] | null;
+};
+
+/**
+ * Drops the city and review entry the previous listing prefilled. Values the
+ * submitter typed are kept: only what matches the prefill is removed.
+ */
+const dropIdentityPrefill = (draft: EventFormDraft, previous: IdentityPrefill): EventFormDraft => {
+  const next = { ...draft };
+  if (previous.city && next.city === previous.city) next.city = "";
+  const review = next.entity_review;
+  if (!review) return next;
+  const cleared: EntityReview = { ...review };
+  if (previous.kind === "venue" && cleared.venue?.state === "MATCHED") cleared.venue = null;
+  if (previous.kind === "school" && cleared.school?.state === "MATCHED") cleared.school = null;
+  if (previous.kind === "instructor") {
+    cleared.instructors = cleared.instructors.filter((item) => item.state !== "MATCHED");
+  }
+  next.entity_review = hasReviewEntries(cleared) ? cleared : undefined;
+  return next;
+};
+
 type FlyerItem = {
   id: string;
   file: File;
@@ -275,14 +300,26 @@ export function useSubmitEventForm(authenticatedSubmitterName: string | null = n
   const setEntityReview = (review: EntityReview) => {
     setForm((previous) => ({ ...previous, entity_review: review }));
   };
+  // The identity a prefill came from. Switching listings on this page must drop
+  // the previous listing's city and review entry, never carry them over.
+  const prefilledIdentity = useRef<{
+    key: string;
+    kind: "venue" | "school" | "instructor" | "dj";
+    city: EventFormDraft["city"] | null;
+  } | null>(null);
   const prefillWorkspaceContext = (
     kind: "venue" | "school" | "instructor" | "dj",
     entity: PublicEntityRef
   ) => {
-    setForm((previous) => {
-      const city =
-        entity.metro_slug ||
-        (entity.city?.toLowerCase().replace(/\s+/g, "-") as EventFormDraft["city"]);
+    const key = `${kind}:${entity.id}`;
+    const previous = prefilledIdentity.current;
+    const city =
+      entity.metro_slug ||
+      (entity.city?.toLowerCase().replace(/\s+/g, "-") as EventFormDraft["city"]);
+    prefilledIdentity.current = { key, kind, city: city ?? null };
+    setForm((previousForm) => {
+      const next =
+        previous && previous.key !== key ? dropIdentityPrefill(previousForm, previous) : previousForm;
       const match = {
         id: entity.id,
         name: entity.name,
@@ -292,13 +329,14 @@ export function useSubmitEventForm(authenticatedSubmitterName: string | null = n
         website: entity.website ?? null,
         instagram: entity.instagram ?? null,
       };
-      const review = previous.entity_review ?? emptyEntityReview();
-      let next = { ...previous };
+      // A copy: the previous state's review object is never mutated.
+      const review: EntityReview = { ...(next.entity_review ?? emptyEntityReview()) };
+      const draft = { ...next };
 
-      if (!next.city && city) next.city = city;
+      if (!draft.city && city) draft.city = city;
       if (kind === "venue") {
-        if (!next.location) next.location = entity.name;
-        if (!next.address && entity.address) next.address = entity.address;
+        if (!draft.location) draft.location = entity.name;
+        if (!draft.address && entity.address) draft.address = entity.address;
         if (!review.venue) {
           review.venue = chooseExisting(newReviewItem(entity.name), match);
           review.venue.state = "MATCHED";
@@ -315,8 +353,8 @@ export function useSubmitEventForm(authenticatedSubmitterName: string | null = n
           review.instructors = [item];
         }
       }
-      next.entity_review = hasReviewEntries(review) ? review : undefined;
-      return next;
+      draft.entity_review = hasReviewEntries(review) ? review : undefined;
+      return draft;
     });
   };
 

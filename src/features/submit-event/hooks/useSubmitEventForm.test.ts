@@ -8,6 +8,7 @@ import {
 } from "../../admin/api/submissionsRepo";
 import { notifySubmissionPublished, notifySubmissionReceived } from "../api/submissionNotification";
 import { useSubmitEventForm } from "./useSubmitEventForm";
+import type { PublicEntityRef } from "../../entities/model";
 import type { EntityReview, EntityReviewItem } from "../../entity-matching/entityReview";
 
 const CANONICAL = {
@@ -1766,6 +1767,37 @@ describe("useSubmitEventForm", () => {
       expect(result.current.isSubmitted).toBe(true);
       expect(result.current.submittedReview).toEqual(shown);
       expect(result.current.entityReview).toBeNull();
+    });
+  });
+
+  describe("switching the managed listing", () => {
+    const schoolA: PublicEntityRef = {
+      kind: "school",
+      id: "school-a",
+      name: "Salsa Academy",
+      slug: "salsa-academy",
+      description: null,
+      image_url: null,
+      city: "Boston",
+    };
+    const schoolB: PublicEntityRef = {
+      ...schoolA,
+      id: "school-b",
+      name: "Bachata Lab",
+      slug: "bachata-lab",
+      city: "Los Angeles",
+    };
+
+    it("drops the previous listing's city and review entry", () => {
+      const { result } = renderHook(() => useSubmitEventForm());
+
+      act(() => result.current.prefillWorkspaceContext("school", schoolA));
+      expect(result.current.form.city).toBe("boston");
+      expect(result.current.form.entity_review?.school?.candidate.name).toBe("Salsa Academy");
+
+      act(() => result.current.prefillWorkspaceContext("school", schoolB));
+      expect(result.current.form.city).toBe("los-angeles");
+      expect(result.current.form.entity_review?.school?.candidate.name).toBe("Bachata Lab");
     });
   });
 });

@@ -81,6 +81,25 @@
   outline-offset: 2px;
 }
 
+/* Focus lands here after Confirm or Skip; the ring shows for keyboard users only. */
+.bulk-flyers__detail-head h2:focus,
+.bulk-flyers__done:focus {
+  outline: none;
+}
+
+.bulk-flyers__detail-head h2:focus-visible,
+.bulk-flyers__done:focus-visible {
+  outline: 2px solid var(--admin-brand-ring);
+  outline-offset: 2px;
+}
+
+.bulk-flyers__done {
+  margin: 0;
+  color: var(--admin-text-primary);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
 .bulk-flyers__drop[data-disabled] {
   opacity: 0.6;
 }

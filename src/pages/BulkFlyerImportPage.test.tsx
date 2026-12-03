@@ -396,6 +396,55 @@ describe("BulkFlyerImportPage", () => {
     expect(detail("second-ready.png")).toBeInTheDocument();
   });
 
+  it("walks a mixed batch with focus on the next flyer and keeps each flyer's edits", async () => {
+    const user = userEvent.setup();
+    let brokenFails = true;
+    mocks.extractEventFromFlyer.mockImplementation(async (url: string) => {
+      if (url.includes("broken") && brokenFails) throw new Error("Analysis unavailable");
+      return extracted(url.includes("first") ? "First social" : url.includes("broken") ? "Recovered social" : "Third social");
+    });
+    renderPage("admin");
+    await user.upload(screen.getByLabelText("Flyer images"), [
+      new File(["one"], "first.png", { type: "image/png" }),
+      new File(["two"], "broken.png", { type: "image/png" }),
+      new File(["three"], "third.jpg", { type: "image/jpeg" }),
+    ]);
+    await waitFor(() => expect(screen.getByLabelText("Flyer images")).toBeEnabled());
+    const heading = (fileName: string) =>
+      within(detail(fileName)).getAllByRole("heading", { level: 2 })[0];
+
+    const title = screen.getByLabelText("Event Title *");
+    await user.clear(title);
+    await user.type(title, "First corrected");
+    await user.click(screen.getByRole("button", { name: "Confirm details against flyer" }));
+
+    // The failed flyer is next and stays recoverable.
+    await waitFor(() => expect(heading("broken.png")).toHaveFocus());
+    brokenFails = false;
+    await user.click(screen.getByRole("button", { name: "Retry analysis" }));
+    expect(await screen.findByLabelText("Event Title *")).toHaveValue("Recovered social");
+    await user.click(screen.getByRole("button", { name: "Confirm details against flyer" }));
+
+    await waitFor(() => expect(heading("third.jpg")).toHaveFocus());
+    await user.click(screen.getByRole("button", { name: "Confirm details against flyer" }));
+    const end = await screen.findByText(/All flyers are reviewed\. 3 flyers are confirmed/);
+    await waitFor(() => expect(end).toHaveFocus());
+
+    await user.click(await frame("first.png"));
+    expect(screen.getByLabelText("Event Title *")).toHaveValue("First corrected");
+    await waitFor(() => expect(heading("first.png")).toHaveFocus());
+    await user.click(await frame("broken.png"));
+    expect(screen.getByLabelText("Event Title *")).toHaveValue("Recovered social");
+
+    await user.click(within(saveBar()).getByRole("button", { name: "Save 3 as drafts" }));
+    await waitFor(() => expect(mocks.createEventAsAdmin).toHaveBeenCalledTimes(3));
+    expect(mocks.createEventAsAdmin.mock.calls.map(([payload]) => payload.title)).toEqual([
+      "First corrected",
+      "Recovered social",
+      "Third social",
+    ]);
+  });
+
   it("keeps validation errors readable when a rejected flyer has no preview", async () => {
     const user = userEvent.setup();
     renderPage("admin");

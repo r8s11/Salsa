@@ -111,6 +111,18 @@ function rowStatus(row: FlyerRow): { mark: DeskState | null; label: string } {
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
+/** A flyer still waiting on the reviewer: unconfirmed, or failed and recoverable. */
+const needsReview = (row: FlyerRow) =>
+  (row.state === "ready" && !row.reviewed) ||
+  row.state === "analysis-error" ||
+  row.state === "save-error";
+
+/** The next flyer after `id` that needs review, wrapping around the batch. */
+function nextToReview(rows: FlyerRow[], id: string): FlyerRow | undefined {
+  const index = rows.findIndex((row) => row.id === id);
+  return [...rows.slice(index + 1), ...rows.slice(0, index)].find(needsReview);
+}
+
 export default function BulkFlyerImportPage({ mode }: Props) {
   const { user, isAdmin } = useAuth();
   const { city } = useCity();
@@ -170,13 +182,23 @@ export default function BulkFlyerImportPage({ mode }: Props) {
     setRows((current) => current.map((row) => (row.id === id ? { ...row, ...change } : row)));
   };
 
-  /** Bring the detail back into view when a selection change happens below its top edge. */
-  const revealDetail = () => {
+  /**
+   * Moves keyboard focus to the review now on screen: the flyer's title, or the
+   * end-of-batch note. The scroll is instant (overriding the page's smooth
+   * scroll-behavior) because it repeats for every flyer in a batch.
+   */
+  const focusReview = (end: boolean) => {
     requestAnimationFrame(() => {
       const detail = detailRef.current;
-      if (!detail || detail.getBoundingClientRect().top >= 0) return;
-      const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-      detail.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+      if (!detail) return;
+      const target =
+        (end && detail.querySelector<HTMLElement>("[data-review-end]")) ||
+        detail.querySelector<HTMLElement>("[data-review-focus]");
+      if (!target) return;
+      target.focus({ preventScroll: true });
+      const { top, bottom } = target.getBoundingClientRect();
+      if (top < 0 || bottom > window.innerHeight)
+        detail.scrollIntoView({ block: "start", behavior: "instant" });
     });
   };
 
@@ -303,10 +325,9 @@ export default function BulkFlyerImportPage({ mode }: Props) {
 
   const skip = async (row: FlyerRow) => {
     updateRow(row.id, { state: "skipped", reviewed: false, error: null });
-    const next = rows.find(
-      (candidate) => candidate.id !== row.id && candidate.state === "ready" && !candidate.reviewed
-    );
+    const next = nextToReview(rows, row.id);
     if (next) setSelectedId(next.id);
+    focusReview(!next);
     if (row.url) {
       try {
         await removeEventFlyer(row.url);
@@ -329,14 +350,9 @@ export default function BulkFlyerImportPage({ mode }: Props) {
       return;
     }
     updateRow(row.id, { reviewed: true, error: null });
-    const index = rows.findIndex((candidate) => candidate.id === row.id);
-    const next = [...rows.slice(index + 1), ...rows.slice(0, index)].find(
-      (candidate) => candidate.state === "ready" && !candidate.reviewed
-    );
-    if (next) {
-      setSelectedId(next.id);
-      revealDetail();
-    }
+    const next = nextToReview(rows, row.id);
+    if (next) setSelectedId(next.id);
+    focusReview(!next);
   };
 
   const save = async (publish: boolean, retryRow?: FlyerRow) => {
@@ -464,6 +480,10 @@ export default function BulkFlyerImportPage({ mode }: Props) {
             ]
               .filter(Boolean)
               .join(" · ");
+  const endNote =
+    rows.length > 0 && confirmedCount > 0 && readingCount === 0 && !rows.some(needsReview)
+      ? `All flyers are reviewed. ${plural(confirmedCount, "flyer is", "flyers are")} confirmed and ready to save or publish below.`
+      : null;
 
   return (
     <div className="bulk-flyers desk">
@@ -579,7 +599,10 @@ export default function BulkFlyerImportPage({ mode }: Props) {
                     className="bulk-flyers__frame"
                     aria-current={selected?.id === row.id ? "true" : undefined}
                     aria-label={`${row.file.name}: ${status.label}`}
-                    onClick={() => setSelectedId(row.id)}
+                    onClick={() => {
+                      setSelectedId(row.id);
+                      focusReview(false);
+                    }}
                   >
                     <span className="bulk-flyers__frame-art">
                       {row.url ? <img src={row.url} alt="" /> : <span aria-hidden="true" />}
@@ -601,8 +624,10 @@ export default function BulkFlyerImportPage({ mode }: Props) {
 
       {selected && (
         <FlyerDetail
+          key={selected.id}
           ref={detailRef}
           row={selected}
+          endNote={endNote}
           mode={mode}
           saving={saving}
           danceStyles={danceStyles.terms}
@@ -675,6 +700,8 @@ export default function BulkFlyerImportPage({ mode }: Props) {
 type FlyerDetailProps = {
   ref: Ref<HTMLElement>;
   row: FlyerRow;
+  /** Shown once nothing in the batch needs review. */
+  endNote: string | null;
   mode: "host" | "admin";
   saving: boolean;
   danceStyles: EventTaxonomyTerm[];
@@ -690,6 +717,7 @@ type FlyerDetailProps = {
 function FlyerDetail({
   ref,
   row,
+  endNote,
   mode,
   saving,
   danceStyles,
@@ -734,13 +762,21 @@ function FlyerDetail({
         <header className="bulk-flyers__detail-head">
           <div>
             <p className="bulk-flyers__file">{row.file.name}</p>
-            <h2>{row.draft.title || "Untitled flyer"}</h2>
+            <h2 tabIndex={-1} data-review-focus>
+              {row.draft.title || "Untitled flyer"}
+            </h2>
           </div>
           <p className="bulk-flyers__detail-state">
             {status.mark && <MarginMark state={status.mark} />}
             {status.label}
           </p>
         </header>
+
+        {endNote && (
+          <p className="bulk-flyers__note bulk-flyers__done" tabIndex={-1} data-review-end>
+            {endNote}
+          </p>
+        )}
 
         {row.state === "processing" && (
           <p role="status" className="bulk-flyers__note">

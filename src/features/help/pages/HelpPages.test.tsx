@@ -17,9 +17,10 @@ it('offers all audience guides publicly', async()=>{
   open('/help');
   const roles = within(await screen.findByRole('navigation',{name:'Guides by role'}));
   expect(screen.getByRole('main')).toContainElement(roles.getByRole('heading',{name:'Guides by role'}));
-  for (const [name,slug] of [['Dancers and general users','dancers'],['DJs','djs'],['Venue owners and managers','venues'],['Organizers','organizers'],['Artists and instructors','artists'],['School owners and managers','schools'],['Listing access and teams','listing-access']]) {
-    expect(roles.getByRole('link',{name})).toHaveAttribute('href',`/help/${slug}`);
-  }
+  expect(roles.getAllByRole('link').map(link=>link.getAttribute('href'))).toEqual([
+    '/help/dancers', '/help/djs', '/help/venues', '/help/organizers',
+    '/help/artists', '/help/schools', '/help/listing-access',
+  ]);
 });
 it('loads a guide, metadata, contents and a deep heading anchor', async()=>{
   open('/help/schools#maintain-the-weekly-timetable');

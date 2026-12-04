@@ -80,7 +80,7 @@ export function InstructorProfile({ detail }: { detail: EntityDetail }) {
         actions={<EntityEditButton kind="instructor" id={entity.id} />}
         shareLabel={copied ? "Link copied" : "Share"}
         onShare={() => void share()}
-        avatar={{ photoUrl: entity.image_url, initials: initialsOf(entity.name), shape: "circle" }}
+        avatar={{ photoUrl: entity.image_url, position: entity.image_position, initials: initialsOf(entity.name), shape: "circle" }}
       />
 
       <ProfileMediaStrip items={media} label={`Photos from ${entity.name}'s nights`} />

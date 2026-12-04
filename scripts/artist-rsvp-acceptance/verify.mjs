@@ -14,7 +14,7 @@ const integrityObservations=process.argv.includes('--integrity-observations');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K102','K103','K104','K105','K106','K107','K108','K109'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K102','K103','K104','K105','K106','K107','K108','K109','K110'];
 if (integrityObservations && (serve || caseIndex !== -1)) throw Error('Choose one verification mode');
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
@@ -848,6 +848,26 @@ async R6(){const e=await rpc('organizer_create_event',users.organizer,{p_organiz
   await denied('entity_workspace',users.unrelated,{p_kind:'dj',p_id:djId});
   assert.equal((await http('rpc/entity_workspace',null,{p_kind:'dj',p_id:djId})).ok,false);
   assert.equal(sql("select has_function_privilege('anon','public.entity_workspace(text,uuid)','execute')::text||has_function_privilege('authenticated','public.entity_workspace(text,uuid)','execute')::text"),'falsetrue');
+ },
+ async K110(){
+  // Artist photo framing: an owner saves it, the workspace and the public page read it, bad formats are refused.
+  const owner={id:randomUUID(),email:'[EMAIL]',platform:'user'};
+  sql(`insert into auth.users(id,email,raw_app_meta_data,raw_user_meta_data) values(${q(owner.id)},${q(owner.email)},'{"role":"user"}','{"display_name":"K110 Owner"}'); update public.profiles set onboarding_completed_at=now() where id=${q(owner.id)};`);
+  const id=sql("insert into public.instructors(name,slug,status,city,image_url) values('K110 Artist','k110-artist','active','boston','https://img.example/a.jpg') returning id;");
+  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('instructor',${q(id)},${q(owner.id)},'owner','active');`);
+  await rpc('entity_profile_save',owner,{p_kind:'instructor',p_id:id,p_payload:{image_position:'30% 70%'}});
+  assert.equal(sql(`select image_position from public.instructors where id=${q(id)};`),'30% 70%');
+  const ws=await rpc('entity_workspace',owner,{p_kind:'instructor',p_id:id});
+  assert.equal(ws.entity.image_position,'30% 70%','workspace read keeps the framing');
+  const detail=await rpc('public_entity_detail',null,{p_kind:'instructor',p_slug:'k110-artist'});
+  assert.equal(detail.entity.image_position,'30% 70%','public page can crop the portrait');
+  // A malformed position is refused by the check constraint, not stored.
+  const bad=await http('rpc/entity_profile_save',jwt(owner),{p_kind:'instructor',p_id:id,p_payload:{image_position:'300% 10%'}});
+  assert.equal(bad.status,400,'out-of-range position is rejected');
+  assert.equal(sql(`select coalesce(image_position,'centred') from public.instructors where id=${q(id)};`),'30% 70%');
+  // Centring clears the value again.
+  await rpc('entity_profile_save',owner,{p_kind:'instructor',p_id:id,p_payload:{image_position:''}});
+  assert.equal(sql(`select coalesce(image_position,'centred') from public.instructors where id=${q(id)};`),'centred');
  },
 };
 async function browserStack(){

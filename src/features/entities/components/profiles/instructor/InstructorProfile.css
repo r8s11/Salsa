@@ -1,11 +1,18 @@
 /* Instructor profile: hero, photo strip, then a body column and a side column. */
 .inp {
-  min-height: 100vh;
-  padding-bottom: 72px;
+  /* dvh tracks the phone's visible area as the URL bar collapses. */
+  min-height: 100dvh;
+  /* Clear the home indicator on a phone. */
+  padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
   overflow-wrap: anywhere;
+}
+
+/* No double-tap wait on the page's links. */
+.inp a {
+  touch-action: manipulation;
 }
 
 .inp > .profile-media {
@@ -44,7 +51,7 @@
 .inp__body {
   margin: 0;
   max-width: 66ch;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.7;
   text-wrap: pretty;
 }
@@ -64,7 +71,17 @@
 .inp__note {
   margin: 0;
   color: var(--text-dim);
-  font-size: 13px;
+  font-size: 0.8125rem;
+}
+
+/* A fingertip is less precise than a mouse: 44px inline links. */
+@media (pointer: coarse) {
+  .inp__linked,
+  .inp__footer a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
 }
 
 /* The side column's cards sit tighter than page sections. */

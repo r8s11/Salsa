@@ -348,6 +348,8 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
       }
     }
     if (fields.some(({ key }) => key.startsWith(SOCIAL_PREFIX))) patch.social_links = social;
+    // The artist's photo is a URL, so its framing rides along with the save.
+    if (kind === "instructor") patch.image_position = draft.image_position ?? "";
     if (kind === "dj") {
       if (visitCounter !== undefined) patch.show_visit_counter = visitCounter;
       if (favoriteRecords) patch.favorite_records = favoriteRecords.map((record, index) => {
@@ -457,7 +459,7 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
                     {Object.entries(options!).map(([value,title])=><option key={value} value={value}>{title}</option>)}
                   </select> : type === "photo" ? <>
                     <input {...control} name={key} type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const file=e.target.files?.[0]; e.target.value=""; if(file) void stagePhoto(key,file);}} />
-                    {draft[key] && <ImagePositionPicker src={draft[key]} value={draft[PHOTO_POSITION[key]]} shape={key === "image_url" ? "portrait" : "cover"} label={label} onChange={value=>setField(PHOTO_POSITION[key],value)} />}
+                    {draft[key] && (type === "photo" || (kind === "instructor" && key === "image_url")) && <ImagePositionPicker src={draft[key]} value={draft[PHOTO_POSITION[key]]} shape={key === "image_url" ? "portrait" : "cover"} label={label} onChange={value=>setField(PHOTO_POSITION[key],value)} />}
                     {draft[key] && <button className="desk__action" type="button" onClick={()=>{clearPhoto(key);setField(key,"");setField(PHOTO_POSITION[key],"");}}>Remove {label.toLowerCase()}</button>}
                   </> : type === "textarea" || type === "lines" ? (
                     <textarea
@@ -470,15 +472,18 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
                       onChange={(event) => setField(key, event.target.value)}
                     />
                   ) : (
-                    <input
-                      {...control}
-                      name={key}
-                      className="admin-input"
-                      type={type === "url" || type === "tel" || type === "email" ? type : "text"}
-                      maxLength={maxLength}
-                      value={draft[key]}
-                      onChange={(event) => setField(key, event.target.value)}
-                    />
+                    <>
+                      <input
+                        {...control}
+                        name={key}
+                        className="admin-input"
+                        type={type === "url" || type === "tel" || type === "email" ? type : "text"}
+                        maxLength={maxLength}
+                        value={draft[key]}
+                        onChange={(event) => setField(key, event.target.value)}
+                      />
+                      {kind === "instructor" && key === "image_url" && draft[key] && <ImagePositionPicker src={draft[key]} value={draft.image_position} shape="portrait" label={label} onChange={value=>setField("image_position",value)} />}
+                    </>
                   )
                 }
               </WorkspaceField>

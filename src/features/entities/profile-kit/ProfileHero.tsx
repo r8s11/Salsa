@@ -19,6 +19,8 @@ type Props = {
   onShare: () => void;
   avatar: {
     photoUrl?: string | null;
+    /** CSS object-position, "x% y%"; centred when absent. */
+    position?: string | null;
     initials: string;
     /** circle for people, rounded for schools. */
     shape: "circle" | "rounded";
@@ -61,7 +63,7 @@ export default function ProfileHero({
 
       <div className={`pf-hero__avatar pf-hero__avatar--${avatar.shape}`}>
         {avatar.photoUrl ? (
-          <img src={avatar.photoUrl} alt={name} />
+          <img src={avatar.photoUrl} alt={name} style={avatar.position ? { objectPosition: avatar.position } : undefined} />
         ) : (
           <div className="pf-hero__avatar-empty" aria-hidden="true">
             <span>{avatar.initials}</span>

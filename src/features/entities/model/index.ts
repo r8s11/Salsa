@@ -22,6 +22,8 @@ export type PublicEntityRef = {
   slug: string;
   description: string | null;
   image_url: string | null;
+  /** CSS object-position for the portrait, "x% y%"; null or absent is centred. */
+  image_position?: string | null;
   specialties?: string[];
   linked_profile?: {
     kind: "dj" | "instructor" | "artist";

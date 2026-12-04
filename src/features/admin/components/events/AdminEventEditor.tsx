@@ -542,7 +542,10 @@ export default function AdminEventEditor({
       } else {
         setSaveMessage(
           intent === "publish"
-            ? "Published. Your event is live."
+            ? // Live only when the server returned the approved row.
+              result?.status === "approved"
+              ? "Published. Your event is live."
+              : "Saved, but publishing was not confirmed. Check the status before sharing."
             : saved?.status === "approved"
               ? "Changes saved to the live event."
               : "Draft saved to your account."

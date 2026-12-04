@@ -162,6 +162,19 @@ describe("Event Composer", () => {
     expect(onSubmit.mock.calls[onSubmit.mock.calls.length - 1]?.[3]).toBe("saved-event");
   });
 
+  it("does not call a publish live when the server returns a draft", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn().mockResolvedValue({ id: "saved-event", status: "draft" });
+    editor({ onSubmit });
+    await user.type(screen.getByLabelText("Event Title *"), "Salsa after work");
+    await user.click(screen.getByRole("button", { name: "Social" }));
+    fireEvent.change(screen.getByLabelText("Date *"), { target: { value: "2026-11-12" } });
+    await user.click(screen.getByRole("button", { name: "Publish event" }));
+    expect(await screen.findByText("Saved, but publishing was not confirmed. Check the status before sharing.")).toBeInTheDocument();
+    expect(screen.queryByText("Published. Your event is live.")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "View public event" })).not.toBeInTheDocument();
+  });
+
   it("previews current unsaved details without leaving the form", async () => {
     const user = userEvent.setup();
     editor();

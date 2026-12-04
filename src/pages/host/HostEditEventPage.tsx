@@ -86,7 +86,8 @@ export default function HostEditEventPage() {
   const [hasWriteAccess, setHasWriteAccess] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
   const [publishError, setPublishError] = useState<string | null>(null);
-  const [publishedEventId, setPublishedEventId] = useState<string | null>(null);
+  // Set when the publish call returned but a reread did not show the event as public.
+  const [publishUnconfirmed, setPublishUnconfirmed] = useState(false);
   const [acknowledgement, setAcknowledgement] = useState(emptyEventResponsibilityAck);
 
   const accessDenied = useMemo(() => {
@@ -209,10 +210,9 @@ export default function HostEditEventPage() {
       return;
     }
     setIsPublishing(true);
+    setPublishUnconfirmed(false);
     try {
       await publishOrganizerEvent(event.id, acknowledgement);
-      setPublishedEventId(event.id);
-      void refetch();
     } catch (publishFailure) {
       if (
         publishFailure instanceof OrganizerAccessError ||
@@ -225,6 +225,21 @@ export default function HostEditEventPage() {
       } else {
         setPublishError("We couldn't publish this event. It is still a draft. Please try again.");
       }
+      setIsPublishing(false);
+      return;
+    }
+    // Offer the public page only once the server shows the event as public. The
+    // event page then carries the share controls; a failed reread stays explicit.
+    try {
+      const reread = await refetch();
+      const status = reread?.data?.find((candidate) => candidate.id === event.id)?.status;
+      if (status === "approved") {
+        navigate(`/host/events/${event.id}`);
+        return;
+      }
+      setPublishUnconfirmed(true);
+    } catch {
+      setPublishUnconfirmed(true);
     } finally {
       setIsPublishing(false);
     }
@@ -315,11 +330,14 @@ export default function HostEditEventPage() {
         <p className="host-edit-event__event-title">{event.title}</p>
       </header>
 
-      {publishedEventId === event.id && (
+      {publishUnconfirmed && (
         <div className="host-edit-event__published" role="status">
-          <p>Event published. It is now live on SalsaSegura.</p>
-          <Link to={`/events/${event.id}`} className="admin-btn admin-btn--secondary">
-            View public event
+          <p>
+            Publish request sent, but we couldn&apos;t confirm the event is public yet. Open the
+            event to check its status before sharing.
+          </p>
+          <Link to={`/host/events/${event.id}`} className="admin-btn admin-btn--secondary">
+            Open event
           </Link>
         </div>
       )}

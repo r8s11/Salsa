@@ -136,7 +136,7 @@ These need no session:
 | 74  | O      | done   | [Make artist workshop requirements clear before publishing](sessions/074-artist-workshop-publishing.md)                | 62, 73                             | anthropic/claude-opus-5-5    | 2026-12-03 |
 | 75  | O      | todo   | [Distinguish weekly classes from one-off school events](sessions/075-school-timetable-and-event-entry.md)              | 61, 65, 73                         |                              |            |
 | 76  | O      | done   | [Show managers what their listing edits affect](sessions/076-workspace-profile-public-preview.md) | 65, 143 | anthropic/claude-opus-5-5    | 2026-12-03 |
-| 77  | O      | todo   | [Give saved and published events different next steps](sessions/077-publish-result-and-share.md)                       | 73, 74, 75                         |                              |            |
+| 77  | O      | done   | [Give saved and published events different next steps](sessions/077-publish-result-and-share.md)                       | 73, 74, 75                         | anthropic/claude-opus-5-5    | 2026-12-04 |
 | 78  | P      | todo   | [Make help navigable by task instead of job title](sessions/078-help-task-finder.md)                                   | 63                                 |                              |            |
 | 79  | P      | todo   | [Write a poster-to-listing quickstart](sessions/079-organizer-poster-quickstart.md) | 69, 72, 77, 78 | | |
 | 80  | P      | todo   | [Write first-job guides for artists and listing managers](sessions/080-managed-listings-quickstarts.md)                | 66, 74, 75, 76, 78                 |                              |            |

@@ -58,3 +58,48 @@ it("names the first unmet publish requirement, keeps the draft, then publishes",
   await user.click(screen.getByRole("button", { name: "Publish event" }));
   await waitFor(() => expect(api.createArtistEvent).toHaveBeenCalledWith("artist", expect.objectContaining({ rsvp_enabled: true, price_type: "free" }), true));
 });
+function renderSaved() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(<QueryClientProvider client={client}><MemoryRouter initialEntries={["/host/instructors/artist/events/event"]}><Routes><Route path="/host/instructors/:id/events/:eventId" element={<ArtistEventEditorPage />} /></Routes></MemoryRouter></QueryClientProvider>);
+}
+async function publishSaved(user: ReturnType<typeof userEvent.setup>) {
+  await screen.findByRole("heading", { name: "Edit artist event" });
+  for (const key of ["admission_payments", "signup_counts", "guest_notices"]) {
+    await user.click(document.getElementById(`event-responsibility-${key}`) as HTMLInputElement);
+  }
+  await user.click(screen.getByRole("button", { name: "Publish event" }));
+}
+it("says a saved draft stays private and offers no public link", async () => {
+  const user = userEvent.setup();
+  renderSaved();
+  await user.click(await screen.findByRole("button", { name: "Save draft" }));
+  expect(await screen.findByText("Draft saved. It stays private until you publish.")).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "View public event" })).not.toBeInTheDocument();
+});
+it("calls the event published only once the server returns it as public", async () => {
+  const user = userEvent.setup();
+  vi.mocked(api.getArtistEvent).mockResolvedValueOnce(saved).mockResolvedValue({ ...saved, status: "approved" });
+  vi.mocked(api.publishArtistEvent).mockResolvedValue();
+  renderSaved();
+  await publishSaved(user);
+  expect(await screen.findByText("Event published. It is live on SalsaSegura.")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "View public event" })).toHaveAttribute("href", "/events/event");
+});
+it("keeps the public link back when publishing is not confirmed", async () => {
+  const user = userEvent.setup();
+  vi.mocked(api.publishArtistEvent).mockResolvedValue();
+  renderSaved();
+  await publishSaved(user);
+  expect(await screen.findByText(/couldn’t confirm the event is public yet/)).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "View public event" })).not.toBeInTheDocument();
+});
+it("keeps the saved draft when publishing fails after the save", async () => {
+  const user = userEvent.setup();
+  vi.mocked(api.publishArtistEvent).mockRejectedValue(new Error("Publishing is paused."));
+  renderSaved();
+  await publishSaved(user);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Your changes are saved and the event is still a private draft. Publishing failed: Publishing is paused.");
+  expect(screen.getByText("Draft saved. It stays private until you publish.")).toBeInTheDocument();
+  expect(api.updateArtistEvent).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole("link", { name: "View public event" })).not.toBeInTheDocument();
+});

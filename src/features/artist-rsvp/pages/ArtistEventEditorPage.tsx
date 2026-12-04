@@ -30,6 +30,9 @@ function Editor({ artistId, event, userId }: { artistId: string; event?: ArtistE
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(location.state?.flyerWarning ?? null);
+  // What the last save asked for. The message reads the event the server returned,
+  // so "published" is never shown for an event that is not public.
+  const [outcome, setOutcome] = useState<"saved" | "publish" | null>(location.state?.outcome ?? null);
   const flyers = useHostFlyers(event ? eventFlyerList(event) : []);
   const base = `/host/instructors/${artistId}/events`;
   const canPublish = !event || event.status === "draft";
@@ -42,7 +45,7 @@ function Editor({ artistId, event, userId }: { artistId: string; event?: ArtistE
     e.preventDefault();
     if (busy) return;
     const publish = ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value === "publish";
-    setError(null); setMessage(null);
+    setError(null); setMessage(null); setOutcome(null);
     // The first unmet requirement is the operator's next action. Nothing is
     // written on this path, so the draft is never lost. A draft save does not
     // owe the publication acknowledgements.
@@ -57,9 +60,14 @@ function Editor({ artistId, event, userId }: { artistId: string; event?: ArtistE
       const kept = storedFlyerUrls(flyers.entries);
       const content = { ...draft, image_url: kept[0] ?? "", image_urls: kept };
       let eventId = event?.id;
+      let publishFailure: string | null = null;
       if (eventId) {
         await updateArtistEvent(eventId, artistEventPayload(content, settings, true));
-        if (publish) await publishArtistEvent(eventId, ack);
+        // The changes are saved; a refused publish leaves a private draft, not a lost one.
+        if (publish) {
+          try { await publishArtistEvent(eventId, ack); }
+          catch (failure) { publishFailure = failure instanceof Error ? failure.message : "Please try again."; }
+        }
       } else {
         eventId = await createArtistEvent(artistId, { ...artistEventPayload(content, settings), ...(publish ? { publication_ack: ack } : {}) }, publish);
       }
@@ -80,8 +88,13 @@ function Editor({ artistId, event, userId }: { artistId: string; event?: ArtistE
       flyers.reset(urls);
       setDraft((value) => ({ ...value, image_urls: urls, image_url: urls[0] ?? "" }));
       await refresh();
-      if (!event) navigate(`${base}/${eventId}`, { state: warning ? { flyerWarning: warning } : undefined });
-      else setMessage(warning ?? (publish ? "Event published." : "Event saved."));
+      const result = publish && !publishFailure ? "publish" : "saved";
+      if (!event) navigate(`${base}/${eventId}`, { state: { outcome: result, ...(warning ? { flyerWarning: warning } : {}) } });
+      else {
+        setOutcome(result);
+        setMessage(warning);
+        if (publishFailure) setError(`Your changes are saved and the event is still a private draft. Publishing failed: ${publishFailure}`);
+      }
     } catch (failure) { setError(failure instanceof Error ? failure.message : "We couldn’t save this event. Please try again."); }
     finally { setBusy(false); }
   };
@@ -90,6 +103,17 @@ function Editor({ artistId, event, userId }: { artistId: string; event?: ArtistE
     <header className="artist-rsvp-heading"><div><h2>{event ? "Edit artist event" : "Create artist event"}</h2><p>{event?.status === "approved" ? "Published event" : "Private draft until you publish"}. One dated event; no recurring registration.</p></div>{event?.rsvp_enabled && <Link to={`${base}/${event.id}/rsvps`}>Manage RSVPs</Link>}</header>
     {error && <p role="alert" className="admin-banner admin-banner--error">{error}</p>}
     {message && <p role="status">{message}</p>}
+    {outcome && (
+      <p role="status">
+        {outcome === "publish"
+          ? event?.status === "approved"
+            ? "Event published. It is live on SalsaSegura."
+            : "We couldn’t confirm the event is public yet. Refresh this page to check before sharing."
+          : event?.status === "approved"
+            ? "Changes saved to the published event."
+            : "Draft saved. It stays private until you publish."}
+      </p>
+    )}
     <form onSubmit={save} className="admin-card artist-event-editor" noValidate>
       <fieldset disabled={busy} className="artist-rsvp-fields">
         <EventForm draft={draft} onChange={updateDraft} capabilities={{ ...CAPABILITIES.organizerCreate, recurrence: false }} renderRsvpField={() => <ArtistRsvpSettings draft={draft} settings={settings} onChange={setSettings} hasSignups={(event?.rsvp_state_version ?? 0) > 0} onLinkChange={(link) => setDraft({ ...draft, rsvp_link: link })} />} renderFlyerField={() => <EventFlyersField items={flyers.items} onAddFiles={flyers.addFiles} onRemove={flyers.remove} onMove={flyers.move} disabled={busy} />} />

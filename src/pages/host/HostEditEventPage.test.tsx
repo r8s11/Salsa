@@ -589,7 +589,7 @@ describe("HostEditEventPage", () => {
     });
 
     it("U4 responsibility checklist publishes the draft only after all checks", async () => {
-      const refetch = vi.fn();
+      const refetch = vi.fn().mockResolvedValue({ data: [{ ...draftEvent, status: "approved" }] });
       vi.mocked(useMyOrganizerEvents).mockReturnValue({
         events: [draftEvent],
         isLoading: false,
@@ -605,14 +605,27 @@ describe("HostEditEventPage", () => {
       await acknowledgeResponsibilities(user);
       await user.click(screen.getByRole("button", { name: "Publish Event" }));
 
-      expect(await screen.findByRole("status")).toHaveTextContent(/event published/i);
+      // A confirmed publish opens the event page, which carries the share controls.
+      expect(await screen.findByText("Host Event Detail")).toBeInTheDocument();
       expect(publishOrganizerEvent).toHaveBeenCalledWith("event-1", { admission_payments: true, signup_counts: true, guest_notices: true, version: "2026-11-14" });
       expect(updateOrganizerEvent).not.toHaveBeenCalled();
       expect(refetch).toHaveBeenCalled();
-      expect(screen.getByRole("link", { name: "View public event" })).toHaveAttribute(
-        "href",
-        "/events/event-1"
-      );
+    });
+
+    it("offers no public link when the server does not yet show the event as public", async () => {
+      const refetch = vi.fn().mockResolvedValue({ data: [draftEvent] });
+      vi.mocked(useMyOrganizerEvents).mockReturnValue({ events: [draftEvent], isLoading: false, error: null, refetch });
+      publishOrganizerEvent.mockResolvedValue(undefined);
+      const user = userEvent.setup();
+      renderEdit();
+      await screen.findByDisplayValue("Havana Fridays");
+      await acknowledgeResponsibilities(user);
+      await user.click(screen.getByRole("button", { name: "Publish Event" }));
+
+      expect(await screen.findByRole("status")).toHaveTextContent(/couldn't confirm the event is public/i);
+      expect(screen.getByRole("link", { name: "Open event" })).toHaveAttribute("href", "/host/events/event-1");
+      expect(screen.queryByRole("link", { name: /public event/i })).not.toBeInTheDocument();
+      expect(publishOrganizerEvent).toHaveBeenCalledTimes(1);
     });
 
     it("saving changes never publishes", async () => {

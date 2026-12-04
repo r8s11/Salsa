@@ -10,8 +10,9 @@ export class UnsupportedMarkdownError extends Error {
   }
 }
 export interface GuideHeading { depth: 2 | 3 | 4; text: string; slug: string }
+export interface ParsedGuide { tokens: Token[]; headings: GuideHeading[] }
 const supported = new Set(['space', 'heading', 'paragraph', 'text', 'escape', 'strong', 'em', 'codespan', 'link', 'list', 'list_item', 'table', 'br']);
-export function parseGuide(source: string): { tokens: Token[]; headings: GuideHeading[] } {
+export function parseGuide(source: string): ParsedGuide {
   const tokens = marked.lexer(source);
   const headings: GuideHeading[] = [];
   const slug = headingSlugger();

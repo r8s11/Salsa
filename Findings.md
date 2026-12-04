@@ -43,3 +43,55 @@ Closed implemented or superseded work rather than duplicating it. No production 
 
 - Site-wide mobile baseline is missing: `index.html` has no `viewport-fit=cover`, one `theme-color` for both schemes, and no global `-webkit-tap-highlight-color: transparent` or `touch-action: manipulation` on controls. Session 78 scoped `touch-action` and coarse-pointer 44px targets to help navigation only; a site-wide baseline needs its own session and a real-phone check.
 - Headless WebKit here does not emulate `(pointer: coarse)`, so coarse-pointer target sizes cannot be measured in the browser tool; confirm the help navigation's 44px targets on a phone.
+
+## 2026-12-04 · impeccable layout — Help
+
+The public index now leads with task links and a role jump. Guides keep their contents beside the prose on desktop and above it on narrow screens. The canonical Markdown and role metadata are unchanged.
+
+### Recommended Actions
+
+1. For the next `/help` polish pass, verify the two-column phone contents with OS text scaling on a physical device (`src/features/help/help.css`). Desktop browser reflow checks are not a substitute for that input mode.
+2. Keep future guide tables inside their named, keyboard-focusable scroll regions. Check the widest new table at 320 px before publishing it (`src/features/help/markdown/MarkdownBlocks.tsx`).
+
+## 2026-12-04 · impeccable typeset — Help
+
+Help now separates guide subheads, metadata, navigation labels, and table text without changing copy or loading fonts.
+
+### Recommended Actions
+
+1. In the next `/help` polish pass, check long subheadings and permissions tables at increased OS text size on a physical phone.
+
+## 2026-12-04 · impeccable adapt — Help
+
+Two-column guide tables now fit narrow screens. Wider comparison tables retain their named, focusable horizontal scroll regions. Help navigation also keeps larger targets when a coarse pointer is available alongside a mouse.
+
+### Recommended Actions
+
+1. During `/help` polish, swipe the widest permissions table on iOS and Android. Verify horizontal table scrolling and vertical page scrolling with increased OS text size.
+
+## 2026-12-04 · impeccable polish — Help
+
+The Help index and guides now use the public layout's single main landmark. Context Help links meet the 44 px target on narrow screens even when the reported pointer is fine.
+
+### Recommended Actions
+
+1. Include the sign-in Help link and the four-column permissions table in the next physical-device accessibility smoke test. Check VoiceOver or TalkBack navigation and sideways table scrolling at increased text size.
+
+## 2026-12-04 · impeccable audit — Help
+
+Technical health: 15/20. Scope: public Help index, all seven guides, and source under `src/content/help/` and `src/features/help/`.
+
+### Recommended Actions
+
+1. **P1 · `$impeccable harden`:** Give the listing permissions matrix explicit Task row headers in `src/features/help/markdown/MarkdownBlocks.tsx`.
+2. **P2 · `$impeccable harden`:** Offer an All guides link on unknown `/help/:slug` routes while keeping the not-found state (`src/features/help/pages/HelpGuidePage.tsx`).
+3. **P3 · `$impeccable optimize`:** Share the parsed guide result between the contents list and article if modifying the renderer; no visible regression was observed.
+4. **P2 · `$impeccable polish`:** Keep labelled table regions keyboard-focusable only when they overflow. Verify keyboard and screen-reader navigation before re-running the audit.
+
+## 2026-12-04 · Help audit fixes — harden, optimize, polish
+
+Added Task row headers, Help-specific 404 recovery, shared parsed guide data, and tab stops only for overflowing tables. WebKit exposed the task row headers and keyboard scrolling worked on the narrow permissions matrix.
+
+### Recommended Actions
+
+1. Confirm task and role announcements with VoiceOver or TalkBack before re-running the full Help audit.

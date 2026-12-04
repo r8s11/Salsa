@@ -1,7 +1,7 @@
-import { createElement, Fragment, type ReactNode } from 'react';
+import { createElement, Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { Token, Tokens } from 'marked';
-import { parseGuide, UnsupportedMarkdownError, type GuideHeading } from './parseGuide';
+import { UnsupportedMarkdownError, type GuideHeading, type ParsedGuide } from './parseGuide';
 
 /** Walks tokens once so rendering stays free of mutated render state. */
 function indexGuide(tokens: Token[], headings: GuideHeading[]) {
@@ -28,8 +28,23 @@ function indexGuide(tokens: Token[], headings: GuideHeading[]) {
   return { headingByToken, tableLabelByToken };
 }
 
-export function MarkdownBlocks({ source }: { source: string }) {
-  const parsed = parseGuide(source);
+function ScrollableTable({ label, children }: { label: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [overflows, setOverflows] = useState(false);
+  useEffect(() => {
+    const region = ref.current!;
+    const measure = () => setOverflows(region.scrollWidth > region.clientWidth);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(region);
+    observer.observe(region.firstElementChild!);
+    return () => observer.disconnect();
+  }, []);
+  return <div ref={ref} className="help-table" role="region" tabIndex={overflows ? 0 : undefined} aria-label={label}>{children}</div>;
+}
+
+export function MarkdownBlocks({ parsed }: { parsed: ParsedGuide }) {
   const meta = indexGuide(parsed.tokens, parsed.headings);
   function renderTokens(tokens: Token[]): ReactNode {
     return tokens.map((token, key) => {
@@ -58,10 +73,13 @@ export function MarkdownBlocks({ source }: { source: string }) {
         }
         case 'table': {
           const table = token as Tokens.Table;
-          return <div key={key} className="help-table" role="region" tabIndex={0} aria-label={meta.tableLabelByToken.get(table)!}><table>
+          const hasTaskHeaders = table.header[0]?.text === 'Task';
+          return <ScrollableTable key={key} label={meta.tableLabelByToken.get(table)!}><table>
             <thead><tr>{table.header.map((cell,index)=><th key={index} scope="col">{renderTokens(cell.tokens)}</th>)}</tr></thead>
-            <tbody>{table.rows.map((row,index)=><tr key={index}>{row.map((cell,column)=><td key={column}>{renderTokens(cell.tokens)}</td>)}</tr>)}</tbody>
-          </table></div>;
+            <tbody>{table.rows.map((row,index)=><tr key={index}>{row.map((cell,column)=>hasTaskHeaders && column === 0
+              ? <th key={column} scope="row">{renderTokens(cell.tokens)}</th>
+              : <td key={column}>{renderTokens(cell.tokens)}</td>)}</tr>)}</tbody>
+          </table></ScrollableTable>;
         }
         default: throw new UnsupportedMarkdownError(token.type, token.raw);
       }

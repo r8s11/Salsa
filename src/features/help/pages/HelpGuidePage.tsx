@@ -12,7 +12,7 @@ import '../help.css';
 
 function Guide({guide}:{guide:GuideMeta}) {
   const { hash } = useLocation();
-  const source = useQuery({queryKey:['help-guide',guide.slug],queryFn:()=>loadGuideSource(guide.slug)});
+  const source = useQuery({queryKey:['help-guide',guide.slug],queryFn:()=>loadGuideSource(guide.slug),select:parseGuide});
   useDocumentMeta({title:guide.title,description:guide.description,canonical:canonicalUrl(guidePath(guide.slug)),robots:'index, follow'});
   useEffect(()=>{
     if (!source.data || !hash) return;
@@ -26,20 +26,25 @@ function Guide({guide}:{guide:GuideMeta}) {
     target.focus({preventScroll:true});
     target.scrollIntoView();
   },[source.data,hash]);
-  const headings = source.data ? parseGuide(source.data).headings.filter(h=>h.depth===2) : [];
-  return <main className="legal-page help-page"><article className="legal-page__inner">
-    <Link to="/help">All guides</Link>
+  const headings = source.data?.headings.filter(h=>h.depth===2) ?? [];
+  return <div className="legal-page help-page"><article className="legal-page__inner">
+    <Link className="help-back" to="/help">All guides</Link>
     <h1>{guide.title}</h1>
     <p className="legal-page__updated">Last reviewed: {new Date(guide.lastReviewed+'T12:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})}</p>
-    {source.isPending ? <p role="status">Loading guide…</p> : source.isError ? <p role="alert">We could not load this guide. <Link to="/contact">Contact Salsa Segura</Link>.</p> : <>
-      <nav aria-label="On this page" className="help-contents"><ul>{headings.map(heading=><li key={heading.slug}><a href={'#'+heading.slug}>{heading.text}</a></li>)}</ul></nav>
-      <MarkdownBlocks source={source.data} />
-    </>}
-    <nav aria-label="Other guides"><h2>Other guides</h2><ul>{GUIDES.filter(other=>other.slug!==guide.slug).map(other=><li key={other.slug}><Link to={guidePath(other.slug)}>{other.title}</Link></li>)}</ul></nav>
-  </article></main>;
+    <div className="help-reading">
+      {headings.length > 0 && <nav aria-labelledby="help-contents-title" className="help-contents">
+        <h2 id="help-contents-title">On this page</h2>
+        <ul>{headings.map(heading=><li key={heading.slug}><a href={'#'+heading.slug}>{heading.text}</a></li>)}</ul>
+      </nav>}
+      <div className="help-prose">
+        {source.isPending ? <p role="status">Loading guide…</p> : source.isError ? <p role="alert">We could not load this guide. <Link to="/contact">Contact Salsa Segura</Link>.</p> : <MarkdownBlocks parsed={source.data} />}
+        <nav aria-label="Other guides" className="help-related"><h2>Other guides</h2><ul>{GUIDES.filter(other=>other.slug!==guide.slug).map(other=><li key={other.slug}><Link to={guidePath(other.slug)}>{other.title}</Link></li>)}</ul></nav>
+      </div>
+    </div>
+  </article></div>;
 }
 export default function HelpGuidePage() {
   const {slug} = useParams<{slug:string}>();
   const guide = guideBySlug(slug);
-  return guide ? <Guide key={guide.slug} guide={guide} /> : <NotFoundPage />;
+  return guide ? <Guide key={guide.slug} guide={guide} /> : <NotFoundPage recovery={{to:'/help', label:'All guides'}} />;
 }

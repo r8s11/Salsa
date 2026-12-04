@@ -1,4 +1,4 @@
-import { useEffect, useRef, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, type FormEvent, type ReactNode } from "react";
 
 type OfferingFormShellProps = {
   /** Names the form for assistive technology, e.g. "New class". */
@@ -11,6 +11,8 @@ type OfferingFormShellProps = {
   invalidAttempt: number;
   onSubmit: () => void;
   onCancel: () => void;
+  /** One line read before the fields, e.g. which dates a save changes. */
+  note?: string;
   children: ReactNode;
 };
 
@@ -23,9 +25,11 @@ export default function OfferingFormShell({
   invalidAttempt,
   onSubmit,
   onCancel,
+  note,
   children,
 }: OfferingFormShellProps) {
   const formRef = useRef<HTMLFormElement>(null);
+  const noteId = useId();
 
   useEffect(() => {
     if (invalidAttempt === 0) return;
@@ -42,12 +46,18 @@ export default function OfferingFormShell({
       ref={formRef}
       className="ws-form"
       aria-label={label}
+      aria-describedby={note ? noteId : undefined}
       noValidate
       onSubmit={handleSubmit}
       onKeyDown={(event) => {
         if (event.key === "Escape" && !pending) onCancel();
       }}
     >
+      {note && (
+        <p id={noteId} className="ws-note">
+          {note}
+        </p>
+      )}
       <div className="ws-form__grid">{children}</div>
       {error && (
         <p className="ws-form__alert" role="alert">

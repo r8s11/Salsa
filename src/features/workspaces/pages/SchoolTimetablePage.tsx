@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { Plus } from "lucide-react";
 import AdminConfirmDialog from "../../admin/components/common/AdminConfirmDialog";
 import MarginMark from "../../../components/desk/MarginMark";
@@ -15,6 +15,7 @@ import {
   CLASS_LEVEL_LABELS,
   WEEKDAY_LABELS,
   formatCents,
+  postingPath,
   type ClassLevel,
   type EntityWorkspace,
   type OfferingStatus,
@@ -91,12 +92,54 @@ function TimetableBody({ workspace }: { workspace: Extract<EntityWorkspace, { ki
 
   return (
     <div className="ws-body">
+      <section className="ws-starts" aria-labelledby="ws-starts-title">
+        <h2 id="ws-starts-title" className="ws-add__title">
+          What are you adding?
+        </h2>
+        <div className="ws-starts__grid">
+          <div className="ws-start">
+            <h3 className="ws-row__title">Weekly class</h3>
+            <p id="ws-start-weekly" className="ws-note">
+              Same day and time every week. It shows in the timetable on your public page and on the
+              calendar each week. To change or cancel one date later, open Dates under the class.
+            </p>
+            <button
+              type="button"
+              className="desk__action desk__action--set"
+              aria-describedby="ws-start-weekly"
+              disabled={editing?.mode === "new"}
+              onClick={() => setEditing({ mode: "new", weekday: 1 })}
+            >
+              <Plus size={14} aria-hidden /> Add a weekly class
+            </button>
+          </div>
+          <div className="ws-start">
+            <h3 className="ws-row__title">One-off event</h3>
+            <p id="ws-start-one-off" className="ws-note">
+              A workshop, bootcamp or social on one date. It shows on the calendar on that date only,
+              never in the weekly timetable. The form tells you whether it publishes now or goes to
+              review first.
+            </p>
+            {workspace.entity.status === "active" ? (
+              <Link
+                to={postingPath("school", schoolId, workspace.entity.slug, workspace.role)}
+                className="desk__action"
+                aria-describedby="ws-start-one-off"
+              >
+                Post a one-off event
+              </Link>
+            ) : (
+              <p className="ws-note">You can post one once this listing is published.</p>
+            )}
+          </div>
+        </div>
+      </section>
+
       {rowError && (
         <p className="ws-status ws-status--error" role="alert">
           {rowError}
         </p>
       )}
-
       {WEEKDAYS.map((day) => {
         const dayClasses = classes.filter((entry) => entry.weekday === day);
         const adding = editing?.mode === "new" && editing.weekday === day;
@@ -312,6 +355,11 @@ function ClassEditor({
       pending={save.isPending}
       error={serverError}
       invalidAttempt={attempt}
+      note={
+        existing
+          ? "Saving changes every week of this class. To change only one date, or one date and every later date, cancel and use Dates under the class instead."
+          : undefined
+      }
       onSubmit={() => void submit()}
       onCancel={onClose}
     >
@@ -320,6 +368,8 @@ function ClassEditor({
           <input
             {...control}
             className="admin-input"
+            // A new class opens from a start button that disables itself; take focus here.
+            autoFocus={!existing}
             value={form.title}
             onChange={(event) => set("title", event.target.value)}
           />

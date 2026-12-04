@@ -52,7 +52,8 @@ describe("SchoolTimetablePage", () => {
 
     await screen.findByText("Salsa On2 Fundamentals");
     const days = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent);
-    expect(days).toEqual(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]);
+    // The two starts sit above the week; the week follows as seven days.
+    expect(days).toEqual(["What are you adding?", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]);
     const monday = screen.getByRole("region", { name: "Monday" });
     expect(within(monday).getByText("No classes.")).toBeInTheDocument();
   });
@@ -75,6 +76,42 @@ describe("SchoolTimetablePage", () => {
 
     expect(await screen.findByText(/Paused — hidden from the public page/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Resume Salsa On2 Fundamentals" })).toBeInTheDocument();
+  });
+
+  it("offers a weekly class and a one-off event as separate, named starts", async () => {
+    const user = userEvent.setup();
+    serve(schoolWorkspace());
+    renderTimetable();
+
+    const starts = await screen.findByRole("region", { name: "What are you adding?" });
+    // A one-off workshop goes to the dated event form, scoped to this school.
+    const oneOff = within(starts).getByRole("link", { name: "Post a one-off event" });
+    expect(oneOff).toHaveAttribute("href", "/submit?school=salsa-academy");
+    expect(oneOff).toHaveAccessibleDescription(/calendar on that date only, never in the weekly timetable/);
+
+    // A weekly class opens the timetable's own class editor, ready to type.
+    await user.click(within(starts).getByRole("button", { name: "Add a weekly class" }));
+    const form = screen.getByRole("form", { name: "New class on Monday" });
+    expect(within(form).getByLabelText("Title")).toHaveFocus();
+    await user.type(within(form).getByLabelText("Title"), "Salsa Basics");
+    await user.selectOptions(within(form).getByLabelText("Day"), "5");
+    await user.click(within(form).getByRole("button", { name: "Add class" }));
+    await waitFor(() => expect(calls("school_offering_save")).toHaveLength(1));
+    expect(calls("school_offering_save")[0][1]).toMatchObject({ p_type: "class", p_payload: { weekday: 5 } });
+
+    // Private lessons and price plans keep their own pages.
+    const nav = screen.getByRole("navigation", { name: "Listing pages" });
+    expect(within(nav).getByRole("link", { name: "Privates" })).toHaveAttribute("href", "/host/schools/school-1/privates");
+    expect(within(nav).getByRole("link", { name: "Prices" })).toHaveAttribute("href", "/host/schools/school-1/prices");
+  });
+
+  it("holds the one-off start until the listing is published", async () => {
+    serve(schoolWorkspace({ entity: { ...schoolWorkspace().entity, status: "needs_review" } }));
+    renderTimetable();
+
+    const starts = await screen.findByRole("region", { name: "What are you adding?" });
+    expect(within(starts).queryByRole("link", { name: "Post a one-off event" })).not.toBeInTheDocument();
+    expect(within(starts).getByText("You can post one once this listing is published.")).toBeInTheDocument();
   });
 
   it("saves a new class in place, converting the drop-in price to cents", async () => {
@@ -155,6 +192,8 @@ describe("SchoolTimetablePage", () => {
 
     await user.click(await screen.findByRole("button", { name: "Edit Salsa On2 Fundamentals" }));
     const form = screen.getByRole("form", { name: "Edit Salsa On2 Fundamentals" });
+    // The whole-class editor says it changes every week and where one date is changed instead.
+    expect(form).toHaveAccessibleDescription(/Saving changes every week of this class.*use Dates under the class/);
     const room = within(form).getByLabelText("Room");
     await user.clear(room);
     await user.type(room, "Studio C");
@@ -317,6 +356,23 @@ describe("SchoolTimetablePage dates", () => {
       p_scope: "future",
       p_changes: { start_time: "20:00" },
     });
+  });
+
+  it("changes one date only, leaving the class and its later dates alone", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    serve(schoolWorkspace({ offerings: { classes: [schoolClass()] } }));
+    renderTimetable();
+
+    await user.click(await screen.findByRole("button", { name: /^Dates/ }));
+    await user.click(screen.getByRole("button", { name: "Change Tue, Dec 15" }));
+    const form = screen.getByRole("form", { name: "Change Tue, Dec 15" });
+    fireEvent.change(within(form).getByLabelText("Start time"), { target: { value: "20:00" } });
+    await user.click(within(form).getByRole("button", { name: "Save change" }));
+
+    await waitFor(() => expect(calls("school_class_change_save")).toHaveLength(1));
+    expect(calls("school_class_change_save")[0][1]).toMatchObject({ p_local_date: "2026-12-15", p_scope: "occurrence" });
+    // The weekly base is never rewritten for a one-date change.
+    expect(calls("school_offering_save")).toHaveLength(0);
   });
 
   it("cancels one date without touching the others, and lists it as cancelled with a restore", async () => {

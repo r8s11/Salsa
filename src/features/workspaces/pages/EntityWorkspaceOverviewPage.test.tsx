@@ -84,7 +84,7 @@ describe("EntityWorkspaceOverviewPage", () => {
       "/host/schools/school-1",
       "/host/schools/:id"
     );
-    expect(await screen.findByRole("link", { name: "Post an event" })).toHaveAttribute(
+    expect(await screen.findByRole("link", { name: "Post a one-off event" })).toHaveAttribute(
       "href",
       "/submit?school=salsa-academy"
     );

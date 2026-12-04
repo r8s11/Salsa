@@ -124,7 +124,7 @@ export default function WorkspaceFrame({ kind, id, section, children, denied }: 
                 to={postingPath(kind, id, entity.slug, role)}
                 className="desk__action"
               >
-                Post an event
+                {kind === "school" ? "Post a one-off event" : "Post an event"}
               </Link>
             </p>
           )}

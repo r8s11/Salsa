@@ -466,6 +466,25 @@
   padding-bottom: var(--space-sm);
 }
 
+/* Two plainly named starts above the week: a weekly class or a one-off event. */
+.ws-starts {
+  padding-bottom: var(--space-md);
+  border-bottom: 2px solid var(--desk-rule-strong);
+}
+
+.ws-starts__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-md) var(--space-lg);
+}
+
+.ws-start {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 4px;
+}
+
 .ws-toolbar {
   display: flex;
   flex-wrap: wrap;

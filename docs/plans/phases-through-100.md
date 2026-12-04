@@ -140,7 +140,7 @@ These need no session:
 | 78  | P      | done   | [Make help navigable by task instead of job title](sessions/078-help-task-finder.md)                                   | 63                                 | anthropic/claude-opus-5-5    | 2026-12-04 |
 | 79  | P      | todo   | [Write a poster-to-listing quickstart](sessions/079-organizer-poster-quickstart.md) | 69, 72, 77, 78 | | |
 | 80  | P      | todo   | [Write first-job guides for artists and listing managers](sessions/080-managed-listings-quickstarts.md)                | 66, 74, 75, 76, 78                 |                              |            |
-| 81  | P      | todo   | [Give dance professionals a clear reason to join](sessions/081-partner-invitation-page.md)                             | 66, 78, 79, 80                     |                              |            |
+| 81  | P      | done   | [Give dance professionals a clear reason to join](sessions/081-partner-invitation-page.md)                             | 66, 78, 79, 80                     | openrouter/baidu/ernie-5.5-flash-preview:free | 2026-12-03 |
 | 82  | P      | todo   | [Prepare a partner launch kit and validate the join journey](sessions/082-partner-launch-kit-and-pilot.md)             | 77, 79, 80, 81                     |                              |            |
 | 83  | Q      | todo   | [Give beginners a first-night starting point](sessions/083-first-night-starter.md)                                     | —                                  |                              |            |
 | 84  | Q      | todo   | [Put published weekend picks where locals will find them](sessions/084-published-weekend-picks.md)                     | —                                  |                              |            |

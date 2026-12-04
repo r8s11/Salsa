@@ -331,6 +331,9 @@ function AboutPage() {
               <ButtonLink to="/request-listing" variant="ghost">
                 Request a listing
               </ButtonLink>
+              <ButtonLink to="/dance-professionals" variant="ghost">
+                For dance professionals
+              </ButtonLink>
             </div>
           </div>
         </div>

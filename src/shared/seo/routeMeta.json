@@ -19,6 +19,11 @@
     "title": "Dance Calendar — Salsa, Bachata & Latin Dance Events",
     "description": "Browse upcoming salsa, bachata, and Latin dance socials, classes, and workshops across Greater Boston and New York City."
   },
+  "danceProfessionals": {
+    "path": "/dance-professionals",
+    "title": "For Dance Professionals",
+    "description": "Keep your school, venue, artist or DJ listing current, make your dates easy to find, and share one public page. Claims and requests are reviewed by a person."
+  },
   "about": {
     "path": "/about",
     "title": "About Salsa Segura",

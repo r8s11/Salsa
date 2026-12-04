@@ -8,6 +8,7 @@ import AppErrorBoundary from "../components/layout/AppErrorBoundary";
 
 // Lazy-loaded pages for better initial bundle size
 const AboutPage = lazy(() => import("../pages/AboutPage"));
+const DanceProfessionalsPage = lazy(() => import("../pages/DanceProfessionalsPage"));
 const ContactPage = lazy(() => import("../pages/ContactPage"));
 const PrivacyPage = lazy(() => import("../pages/PrivacyPage"));
 const DataDeletionPage = lazy(() => import("../pages/DataDeletionPage"));
@@ -352,6 +353,7 @@ function App() {
             <Route path="/" element={<MainLayout />}>
               <Route index element={<HomePage />} />
               <Route path="about" element={<AboutPage />} />
+              <Route path="dance-professionals" element={<DanceProfessionalsPage />} />
               <Route path="contact" element={<ContactPage />} />
               <Route path="privacy" element={<PrivacyPage />} />
               <Route path="data-deletion" element={<DataDeletionPage />} />

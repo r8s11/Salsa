@@ -36,20 +36,17 @@ Artists managing events owned by their own listing use [Artist workspace → Eve
 
 ## Create an event
 
-1. Select **Create event** from the Host desk or open [Create event](https://www.salsasegura.com/host/events/new).
-2. Check **Creating event for**. Choose an organizer if more than one is available.
-3. Complete the event's title, city, date, start time, location, and other fields. Correct any errors shown before saving.
-4. Choose the event types and dance styles. If several types apply, the first selected type is the primary category used for calendar coloring.
-5. Enter price and ticket/RSVP information accurately. Use a complete link to the actual booking or ticket page. Adding a link does not make Salsa Segura the ticket seller.
-6. Add host and contact details where appropriate. Check venue/address spelling, and NYC borough/neighborhood choices when applicable.
-7. Optionally add flyer images. JPEG, PNG, and WebP files up to 5 MB each are supported. Keep the primary flyer first and use the reorder controls when needed.
-8. Check recurrence. Use the weekly option only for an event that actually repeats; do not use it just to avoid creating different dated events.
-9. Choose:
-   - **Save Draft** to keep the event off the public calendar.
-   - **Publish Event** to publish a complete event immediately under your organizer access.
-10. Check the event detail page and its status. For an approved event, open its public link and check the result.
+### From your first poster to a draft
 
-If the event saves but a flyer fails, read the warning. Open the saved event and add the flyer there; do not create a second event just to retry the image upload.
+1. Pick a legible JPEG, PNG, or WebP, up to 5 MB per file. Have the actual event date, local start time, and full venue address handy. Verify anything the poster leaves out with the host.
+2. From [My Events](https://www.salsasegura.com/host/events), choose **Create event** for one listing, even if it has several poster images. For several distinct events with one poster each, use [Import Flyers](#import-flyers).
+3. Check **Creating event for**. If you manage more than one organizer, select the one hosting this event.
+4. Enter the title, city, date, start time, venue name and street address. Double-check the day, time, and venue against the poster, including the borough or neighborhood where applicable.
+5. Choose the event types and dance styles. The first event type controls the calendar color. Add accurate prices and the actual ticket or RSVP link. Use weekly recurrence only if the event repeats weekly.
+6. Add the poster under **Event flyers**. Put the main image first if you add more than one. If a file is rejected, use the message to correct the format or size and select it again; you can save without a flyer.
+7. Select **Save Draft**. Check the saved event in **My Events**: a **Draft** is private. When you're ready to go live, follow [Publish a saved draft](#publish-a-saved-draft) and check the public listing.
+
+If the event saves but the flyer fails, open the saved event, select **Edit Event**, add the corrected file, and select **Save Changes**. Do not create a second event to retry the flyer.
 
 ### Before you publish
 
@@ -73,9 +70,9 @@ Saving or importing a draft does not publish it, and **Save Changes** never publ
 2. Select **Edit Event**.
 3. If you changed anything, select **Save Changes** first. Publishing is blocked while the form has unsaved changes.
 4. Complete all three **Before you publish** acknowledgements, then select **Publish Event**.
-5. Wait for **Event published. It is now live on SalsaSegura.**, then use **View public event** to check the result.
+5. Check that the event is **Approved** in [My Events](https://www.salsasegura.com/host/events). On the event detail page, use **View public event** to check that the listing opens and shows the right poster, date, time, and venue.
 
-**Publish Event** appears only on drafts, and only for active Owner or Manager members of the event's organizer. If publishing fails, the event stays a draft; read the message and try again. Do not create a duplicate live event.
+**Publish Event** appears only on drafts, and only for active Owners or Managers of the event's organizer. If the app cannot confirm publication, open the existing event from **My Events** and check its status and public link. If it is still a draft, resolve the error and retry on that draft. Do not create a duplicate.
 
 ## Find and edit your events
 
@@ -119,16 +116,14 @@ If only some rows fail, keep a record of the successful ones before retrying. Do
 
 ## Import flyers
 
-1. Open [Import Flyers](https://www.salsasegura.com/host/events/import-flyers) and choose the organizer.
-2. Add the flyer images. Allow the upload and extraction to finish.
-3. Open each flyer and compare the extracted title, date, time, city, venue, price, recurrence, and contact information with the actual flyer.
-4. Correct errors and review any proposed listing matches. If extraction fails, use **Retry analysis** or **Continue manually** as offered.
-5. Select **Confirm details against flyer** after reviewing each flyer. Changing a confirmed row's details requires confirming it again.
-6. Use **Skip this flyer** for anything that should not become an event.
-7. Save the confirmed flyers as drafts, or use **Publish** when they are ready to go live. Read the displayed count before acting.
-8. Check saved/published results and retry only failed items. A confirmed flyer is ready to save; confirmation itself is not publication.
+1. Open [Import Flyers](https://www.salsasegura.com/host/events/import-flyers), choose the organizer, and select **Choose flyer images**. Add one JPEG, PNG, or WebP up to 5 MB per event.
+2. Open each flyer after analysis. Verify the exact date, local start time, city, venue name, and full address against the poster. Review price, recurrence, contact details, and any suggested listing matches. Correct anything wrong or missing.
+3. If a file is rejected, correct its format or size and add it again. If analysis fails, choose **Retry analysis** or **Continue manually** when offered.
+4. Select **Confirm details against flyer** for each reviewed flyer. Confirm it again after changing any details. Choose **Skip this flyer** for anything you do not want to save.
+5. Check the count and choose **Save 1 as draft** or **Save N as drafts**, depending on how many you confirmed. To publish directly instead, complete [the publication acknowledgements](#before-you-publish) and choose **Publish 1 event** or **Publish N events**.
+6. Check **Save results**. Use **Open draft** to check a private draft or **View event** to verify a published listing.
 
-Always review extracted information. Flyer text and matching suggestions can be incomplete or wrong.
+If a batch has mixed results, leave **Draft saved** and **Published** rows alone. For **Save failed**, choose **Review**, correct the problem, and select **Retry save** on that row. For **Not confirmed**, choose **Check events list** first. Only select **Not in the list: save again** if the event is absent. Then review any remaining posters the batch did not send.
 
 ## Maintain organizer details
 

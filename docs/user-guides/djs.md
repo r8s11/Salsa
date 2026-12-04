@@ -1,17 +1,18 @@
 # DJs
 
-Maintain your DJ listing, help dancers find your music and links, list your residencies, take booking inquiries, and check the performances associated with your profile. Last checked December 1, 2026.
+Maintain your DJ listing, help dancers find your music and links, list your residencies, take booking inquiries, and check the performances associated with your profile. Last checked December 3, 2026.
 
 Your DJ listing is separate from your personal Salsa Segura account. Editing your personal profile does not update the DJ page.
 
-## Get access
+## Your first job
 
-1. Find yourself in the [DJ directory](https://www.salsasegura.com/djs) and open your public profile.
-2. Sign in, then use **Claim this profile** near the bottom of the page.
-3. Explain how an administrator can confirm your authority through an independently known DJ channel. Do not send identity documents or passwords.
-4. After approval, select **Manage this listing** at the top of your public profile. You can also open the listing under **Your listings** on your profile (**Me**) or on the [Host desk](https://www.salsasegura.com/host).
+1. **Get access.** [Claim your profile](listing-access.md#submit-a-claim) (**This is me** or **I manage it**) from the [DJ directory](https://www.salsasegura.com/djs). Explain how an administrator can confirm your authority through an independently known DJ channel; do not send identity documents or passwords. Not listed? [Request the listing](listing-access.md#request-a-missing-listing) instead of claiming someone else's, then claim it once added. An administrator verifies every DJ claim, so nothing is automatic.
+2. **Open the workspace** with **Manage this listing** on your public profile, or from **Your listings** on your profile (**Me**) or the [Host desk](https://www.salsasegura.com/host).
+3. **[Fill in your profile](#update-your-dj-profile)** and select **Save profile**. Only the verified Owner (or an administrator) can edit a DJ profile. It is public once the listing is **Published**.
+4. **Optional:** [pick your Top 7](#pick-your-top-7), [list residencies](#list-your-residencies), [turn on booking inquiries](#take-booking-inquiries), or [post a night](#post-a-night-invite-performers-and-join-a-lineup).
+5. **Teammates:** an Owner can add a Manager from **Team** ([steps](listing-access.md#add-a-teammate)). A Manager can send requests but cannot edit the profile, residencies or Top 7, and cannot read booking inquiries. DJ ownership itself cannot be added there; a new owner submits a verified claim.
 
-See [listing access and teams](listing-access.md) for pending or rejected claims and for giving a manager access. If no listing exists, search the directory first, then use **Not listed? Request a listing** at the bottom of it rather than claiming someone else's profile. [How listing requests work](listing-access.md#request-a-missing-listing).
+A DJ listing does not take bookings or payments for you, give you rights over an event that mentions you, or grant artist RSVP rosters. A credit on a night is a public lineup line only; see [Post a night](#post-a-night-invite-performers-and-join-a-lineup).
 
 ## Update your DJ profile
 
@@ -88,7 +89,7 @@ Salsa Segura reviews every request, and the event's organizer keeps control of t
 
 Posting does not need a claimed DJ listing: any signed-in member can post their own event. Your DJ workspace only prefills the form.
 
-1. In your DJ workspace, select **Post a night**. The form opens with your DJ page as context. This never adds you to the lineup and never gives you rights over a venue, school or organizer.
+1. In your published DJ workspace, select **Post an event**. The form opens with your DJ page as context. This never adds you to the lineup and never gives you rights over a venue, school or organizer.
 2. Fill in the night. If a public night with the same date and venue or title words exists, choose **Open and request a role** instead of posting a copy. It opens **Requests** with the event prefilled. Choose **This is a different event** to keep posting; a second room at the same time is allowed.
 3. Publish it. Anyone can then open the public event page, which keeps the same address after edits.
 

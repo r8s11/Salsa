@@ -1,8 +1,18 @@
 # Claim a listing and manage its team
 
-For school owners, venue owners and managers, artists, DJs, and the people who manage their listings. Last checked locally November 11, 2026.
+For school owners, venue owners and managers, artists, DJs, and the people who manage their listings. Last checked locally December 3, 2026.
 
 A listing workspace is separate from your personal profile and organizer membership. For organizer-owned events, use the [organizer guide](organizers.md). Active artist Owners and Managers can also [publish their own artist events and manage private RSVPs](artists.md#create-and-publish-an-artist-event) without organizer membership; production availability depends on rollout.
+
+## First job: get access to your listing
+
+1. Search the right directory ([schools](https://www.salsasegura.com/schools), [venues](https://www.salsasegura.com/venues), [artists](https://www.salsasegura.com/instructors) or [DJs](https://www.salsasegura.com/djs)).
+2. **Found it?** [Submit a claim](#submit-a-claim). **Not there?** [Request a missing listing](#request-a-missing-listing). A request only adds the listing; you still claim it afterwards.
+3. Check the outcome under **Account → Listing claims** (`/account/claims`) or **Your listing requests** on the request page. Both are status screens. Salsa Segura reviews every claim and request by hand, so nothing is automatic and an email is not promised.
+4. Once a claim is **Approved**, select **Open workspace** there, or **Manage this listing** at the top of the public page. Your listing also appears under **Your listings** on your profile (**Me**) and on the [Host desk](https://www.salsasegura.com/host).
+5. Owners add colleagues from **Team** ([steps](#add-a-teammate)). Then follow the guide for your listing: [schools](schools.md#your-first-job), [venues](venues.md#your-first-job), [artists](artists.md#your-first-job) or [DJs](djs.md#your-first-job).
+
+Access to a listing does not give you control of anyone's events, take payments, reserve places for dancers or approve itself. The next sections cover the details and the exceptions.
 
 ## Find the right listing
 
@@ -33,7 +43,7 @@ You need to be signed in. Schools, venues, artists, and DJs can be requested; or
 
 Nothing is published before Salsa Segura reviews the request. A request for a name that already exists in the same city is refused; search for that listing and claim it.
 
-An approved request shows **Listing added** with a **Claim it** link. Approval adds the listing; it does not make you its owner. Follow the link and [submit a claim](#submit-a-claim) to manage it.
+An approved request shows **Listing added** with a **View listing** link. Approval adds the listing; it does not make you its owner. Open the listing and [submit a claim](#submit-a-claim) to manage it, if the page offers a claim button.
 
 ## Submit a claim
 
@@ -53,16 +63,28 @@ A pending claim does not grant editing access. Open **Account → Listing claims
 ### After review
 
 - **Waiting for review:** no action is needed yet.
-- **Approved:** select **Open workspace** to manage that listing. If access was later removed, the page explains that access changed and offers **View listing to claim again** instead.
-- **Not approved:** read the reviewer's note when shown, then use **View listing to claim again** to open the existing claim form. Correct your explanation before sending another claim.
-- **Withdrawn:** historical state only, with no note or next action. Withdrawing a pending claim is not currently available.
+- **Approved:** select **Open workspace** to manage that listing. If access was later removed, the page explains that access changed and offers **View listing** instead.
+- **Not approved:** select **View listing** and use its claim button to open the claim form again. Correct your explanation before sending another claim.
+- **Withdrawn:** historical state only, with no next action. Withdrawing a pending claim is not currently available.
 - **Listing archived:** the listing is no longer listed; no claim or workspace action is offered.
 
-Claims appear newest first under **Waiting for review** and **Decided**. Approved and rejected claims show any reviewer's note as plain text. A newer waiting claim or accessible approval suppresses older actions for the same listing. If you already manage the listing, use its workspace instead of sending another claim.
+Claims appear newest first under **Waiting for review** and **Decided**. The claim list does not show a reviewer's note, so a rejected claim gives no reason there. A newer waiting claim or accessible approval suppresses older actions for the same listing. If you already manage the listing, use its workspace instead of sending another claim.
 
 Each listing has one owner through claims. Once a claim is approved, the listing shows no claim button and accepts no new claims; ask the owner to add you from **Team**. A claim that was already waiting is still reviewed and grants Manager access at most. Selecting a relationship on the claim form is not a guarantee of a particular permission level.
 
 For DJs, an administrator must verify ownership through an independent channel. An existing owner's access is never transferred by approving another claim. An administrator can revoke access from **Workspace → Team** and must record a reason.
+
+## What shows publicly
+
+The top of every workspace shows the listing's state and **Your role**.
+
+| State | What it means |
+| --- | --- |
+| **Published** | The public page is live. **View public page** and **Post an event** appear in the workspace. |
+| **Awaiting review** | Salsa Segura has not approved the listing yet. Saved changes stay private and the profile page says **Not public until Salsa Segura approves it**. |
+| **Not public** or **Archived** | There is no public page to link to. Contact Salsa Segura about the listing's status. |
+
+On the **Profile** page, **Saved.** with a **View your public page** link means the change is live. **Unsaved changes. Your public page still shows the last saved version.** means visitors still see the old text. Each field says whether it is public. Phone, postal code, and a venue's address line 2 are not shown on the public page; Salsa Segura staff can see them.
 
 ## Understand listing permissions
 
@@ -118,10 +140,10 @@ Owners and Managers have a **Requests** section in the listing workspace. Editor
 | Status | Meaning |
 | --- | --- |
 | **Waiting for review** | Salsa Segura has not decided yet. Select **Withdraw** if you no longer need it. |
-| **Listing added** | The missing listing is in the directory. Use **Claim it** to ask to manage it. |
+| **Listing added** | The missing listing is in the directory. Use **View listing**, then claim it to ask to manage it. |
 | **Event linked** | The event now appears on the artist or DJ profile. |
 | **Change made** | The name, city, or page address was updated. |
-| **Not approved** | The request was declined. Read the **Note** if one is shown. |
+| **Not approved** | The request was declined and no change was made. Send a new request with corrected details; the status list does not show a reviewer's note. |
 | **Withdrawn** | You withdrew it. |
 
 You can have 10 requests waiting for review at a time. Withdraw one or wait for a decision before sending another. A repeat of a request that is still waiting is refused.

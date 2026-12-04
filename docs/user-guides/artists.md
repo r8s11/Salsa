@@ -1,18 +1,23 @@
 # Artists and instructors
 
-Maintain your teaching profile, publish dated artist events, and manage private RSVPs. Last checked locally November 15, 2026; production rollout and live email remain unverified. See [implementation status](improvements.md#verification-and-rollout).
+Maintain your teaching profile, publish dated artist events, and manage private RSVPs. Last checked locally December 3, 2026; production rollout and live email remain unverified. See [implementation status](improvements.md#verification-and-rollout).
 
 Salsa Segura uses **Artist** for this listing type in the workspace, while the directory and some links use **instructor**. This is separate from your personal account profile.
 
-## Get access to your artist profile
+## Your first job
 
-1. Find your listing in the [artist/instructor directory](https://www.salsasegura.com/instructors).
-2. Open the profile and check that it represents you.
-3. Sign in and select **Claim this profile** near the bottom.
-4. Choose **This is me** or **I manage it**, add a useful verification message, and select **Submit claim**.
-5. Once approved, select **Manage this listing** at the top of your public page. You can also open the Artist listing under **Your listings** on your profile (**Me**) or on the [Host desk](https://www.salsasegura.com/host).
+1. **Get access.** [Claim your profile](listing-access.md#submit-a-claim) (**This is me** or **I manage it**) in the [artist/instructor directory](https://www.salsasegura.com/instructors). Not listed? [Request the listing](listing-access.md#request-a-missing-listing) with your professional name, city and website, say which schools or events you teach with, then claim it once added. Review is manual; a pending claim grants nothing.
+2. **Open the workspace** with **Manage this listing** on your public page, or from **Your listings** on your profile (**Me**) or the [Host desk](https://www.salsasegura.com/host).
+3. **[Fill in your profile](#update-your-public-information)** (Owner or Manager) and select **Save profile**. It is public only once the listing is **Published**.
+4. **Check your public page** on a phone, then [check where you are listed](#check-where-you-are-listed).
+5. **Optional:** [publish a dated artist event](#create-and-publish-an-artist-event), [ask to be credited on a night](#lineups-and-profile-links), or let an Owner add a Manager from **Team** ([steps](listing-access.md#add-a-teammate)).
 
-[Listing access and teams](listing-access.md) explains pending/rejected claims and permissions. If you do not have a listing, search the directory first, then use **Not listed? Request a listing** at the bottom of it. Enter your professional name, city, and website, and say which schools or events you teach with under **Anything that helps us verify it**. [How listing requests work](listing-access.md#request-a-missing-listing).
+Boundaries that save a wrong turn:
+
+- **Roster.** Only active Owners and Managers of the artist that owns an event see its private RSVPs. Posters, editors, lineup credits and school managers do not.
+- **Workshops.** A workshop you publish from the artist workspace must collect website-managed RSVPs, and its publish requirements are listed on the form. A workshop posted elsewhere is not yours to publish.
+- **Schools.** Teaching at a school gives you no access to its timetable or workspace. Weekly classes are the school's [timetable](schools.md#maintain-the-weekly-timetable); a one-off school event is a [separate post](schools.md#weekly-classes-and-one-off-events).
+- **Not offered:** lesson booking, payments, automatic approval or recurring registration.
 
 ## Update your public information
 
@@ -68,7 +73,7 @@ Active Owners and Managers of this artist can use **Events** without organizer m
 5. Optionally set a positive whole-number **Main-list signup limit**. This counts signups before acceptance, not payments, attendance, outside sales or venue capacity.
 6. Add flyers if needed, with the primary image first. If an upload fails after saving, reopen the existing event and retry; do not create a duplicate.
 7. Select **Save draft** to keep it private, even with incomplete responsibility acknowledgements.
-8. To publish, review and check all three **Before you publish** acknowledgements, then select **Publish event**. They cover admission/external payments, the limits of signup counts, and notices triggered by acceptance or schedule changes.
+8. To publish, review **Publish requirements**, which lists what is still missing (complete details, RSVPs on for a workshop, Free or Paid, a payment link for Paid, a valid signup limit), and check all three **Before you publish** acknowledgements. Select **Publish event**. If something is unmet, the button names the first missing item and moves you to it without saving anything. The acknowledgements cover admission/external payments, the limits of signup counts, and notices triggered by acceptance or schedule changes.
 9. Open the public event and use its sharing controls. Saving a draft alone does not publish it.
 
 ## Lineups and profile links

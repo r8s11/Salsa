@@ -1,13 +1,15 @@
 # School owners and managers
 
-Maintain your school listing, weekly timetable, private lessons, and prices. Last checked locally November 9, 2026; see [implementation status](improvements.md#verification-and-rollout) for rollout prerequisites.
+Maintain your school listing, weekly timetable, private lessons, and prices. Last checked locally December 3, 2026; see [implementation status](improvements.md#verification-and-rollout) for rollout prerequisites.
 
-## Get started
+## Your first job
 
-1. Find the school in [Schools](https://www.salsasegura.com/schools) and open its public page.
-2. Sign in, then select **Claim this school**. Follow [listing access and teams](listing-access.md) to submit the claim and check its review status.
-3. After approval, select **Manage this listing** at the top of the school's page. You can also select the school under **Your listings** on your profile (**Me**) or on the [Host desk](https://www.salsasegura.com/host).
-4. Check the sections available for your role.
+1. **Get access.** [Claim the school](listing-access.md#submit-a-claim) (**I own it**, **I manage it** or **I work there**) from its page in [Schools](https://www.salsasegura.com/schools). Not listed? [Request it](listing-access.md#request-a-missing-listing) and claim it once added. Review is manual; a pending claim grants nothing.
+2. **Open the workspace** with **Manage this listing** on the school's page, or from **Your listings** on your profile (**Me**) or the [Host desk](https://www.salsasegura.com/host). The top shows **Your role** and whether the listing is **Published**.
+3. **Owners and Managers: [update the profile](#update-the-school-profile).**
+4. **Add your weekly classes** under **Timetable → Add a weekly class** ([steps](#add-a-class)). One date later is changed from **Dates** under that class.
+5. **Add a one-off event** (a workshop, bootcamp or social on one date) with **Post a one-off event**, shown once the listing is published. It is [not part of the timetable](#weekly-classes-and-one-off-events).
+6. **Add private lessons and prices** under **Privates** and **Prices**, then [check the public result](#check-the-public-result). Owners can add front-desk staff as Editors from **Team** ([steps](listing-access.md#add-a-teammate)).
 
 | Role | School profile | Timetable, Privates, Prices | Team |
 | --- | --- | --- | --- |
@@ -22,7 +24,7 @@ You can give front-desk staff Editor access to maintain offerings without giving
 Owner or Manager access is required.
 
 1. Select **Profile**.
-2. Update **Description**, **Image link**, **Website**, **Instagram**, **Phone**, **Street address**, and **Postal code** as needed.
+2. Update **Description**, **Image link**, **Website**, **Instagram**, **Phone**, **Street address**, and **Postal code** as needed. Phone and postal code are not shown publicly; street address is.
 3. Use complete web addresses for Website and Image link. Image link expects a hosted photo URL, not a file upload; use an image you have the rights to publish.
 4. Select **Save profile** and wait for **Saved.**
 5. Open the school's public page to check the result and test its contact links.
@@ -31,14 +33,25 @@ The school's name, city, public page address, and listing status are managed by 
 
 If your school is not in the directory, use **Not listed? Request a listing** at the bottom of [Schools](https://www.salsasegura.com/schools) before anything else.
 
+## Weekly classes and one-off events
+
+| | Weekly class | One-off event |
+| --- | --- | --- |
+| What it is | The same day and time every week | A workshop, bootcamp or social on one date |
+| Where you add it | **Timetable → Add a weekly class** | **Post a one-off event** (published listings only) |
+| Where it shows | The timetable on the public school page and the calendar each week | The calendar on that date only, never the timetable |
+| Changing it | **Edit** for every date; **Dates** for one date or this and later dates | Edit that event like any other posted event |
+
+Posting a one-off event uses the ordinary event form with the school as context. It publishes or goes to review exactly as any posted event does; the form says which. It does not make you an organizer. The [organizer guide](organizers.md) covers organizer-owned events, and an active Owner or Manager of a separate artist listing can instead [create an artist-owned event and collect RSVPs](artists.md#create-and-publish-an-artist-event); school access alone does not grant that.
+
 ## Maintain the weekly timetable
 
-A timetable class repeats each week. It is one class that appears on both the public school page and the public calendar for each of its dates, in the school's local time. It does not reserve a student's place or process payment, and the calendar shows a class date by opening the school page, which owns the timetable. Use the [organizer guide](organizers.md) for organizer-owned dated workshops and socials. An active Owner or Manager of a separate artist listing can instead [create an artist-owned event and collect RSVPs](artists.md#create-and-publish-an-artist-event); school access alone does not grant that permission.
+A timetable class repeats each week. It is one class that appears on both the public school page and the public calendar for each of its dates, in the school's local time. It does not reserve a student's place or process payment, and the calendar shows a class date by opening the school page, which owns the timetable.
 
 ### Add a class
 
 1. Open **Timetable**.
-2. Find the day and select **Add class**.
+2. Under **What are you adding?**, select **Add a weekly class**, or find the day and select **Add class**.
 3. Complete the class fields:
 
    | Field | How to use it |

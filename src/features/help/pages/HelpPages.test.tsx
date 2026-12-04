@@ -35,7 +35,7 @@ it('leads the help index with tasks that point at guide sections, before the rol
   const tasks = await screen.findByRole('heading',{level:2,name:'Start with a task'});
   const roles = screen.getByRole('heading',{level:2,name:'Guides by role'});
   expect(tasks.compareDocumentPosition(roles) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  for (const [name,href] of [['Submit a claim','/help/listing-access#submit-a-claim'],['post a single event','/help/dancers#suggest-an-event'],['import several flyers at once','/help/organizers#import-flyers'],['get started with your school','/help/schools#get-started']]) {
+  for (const [name,href] of [['Submit a claim','/help/listing-access#submit-a-claim'],['post a single event','/help/dancers#suggest-an-event'],['import several flyers at once','/help/organizers#import-flyers'],['your first job as a school manager','/help/schools#your-first-job']]) {
     expect(screen.getByRole('link',{name})).toHaveAttribute('href',href);
   }
 });

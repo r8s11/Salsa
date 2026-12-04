@@ -1,18 +1,18 @@
 # Venue owners and managers
 
-Maintain a venue listing and help dancers find the events linked to your location. Last checked locally November 11, 2026.
+Maintain a venue listing and help dancers find the events linked to your location. Last checked locally December 3, 2026.
 
 A venue listing and an organizer are different things. Access to your venue workspace does not give you control of every promoter's event at the venue.
 
-## Get access to the venue
+## Your first job
 
-1. Open [Venues](https://www.salsasegura.com/venues), find your location, and check that it is the right listing.
-2. Sign in and select **Claim this venue** on its public page.
-3. Choose **I own it**, **I manage it**, or **I work there**. Add details that help verify your connection.
-4. Select **Submit claim** and follow its review status under **Account → Listing claims**.
-5. After approval, use **Manage this listing** at the top of the venue's page. You can also find the venue under **Your listings** on your profile (**Me**) or on the [Host desk](https://www.salsasegura.com/host).
+1. **Get access.** [Claim the venue](listing-access.md#submit-a-claim) (choose **I own it**, **I manage it** or **I work there**) or, if it is missing, [request it](listing-access.md#request-a-missing-listing) and claim it once added. Review is manual, so a pending claim grants nothing yet.
+2. **Open the workspace** with **Manage this listing** on the venue's public page, or from **Your listings** on your profile (**Me**) or the [Host desk](https://www.salsasegura.com/host). The top shows **Your role** and whether the listing is **Published**.
+3. **Owners and Managers: [check the profile](#keep-venue-details-current)** and select **Save profile**.
+4. **Check the public page.** Only **Published** listings have one; while **Awaiting review**, saved text stays private.
+5. **Owners: add staff** from **Team** ([steps](listing-access.md#add-a-teammate)). **Editors** can open only the overview of a venue; they cannot change its profile.
 
-[Listing access and teams](listing-access.md) explains the full claim process and team permissions. If the venue is missing, search the directory first, then use **Not listed? Request a listing** at the bottom of it and enter the correct name, city, and website. [How listing requests work](listing-access.md#request-a-missing-listing). If it is duplicated, [contact Salsa Segura](https://www.salsasegura.com/contact).
+What this does not give you: control of any promoter's events at the venue, room booking, ticket sales or payments. A claim or listing request is not approved automatically. If the venue is duplicated, [contact Salsa Segura](https://www.salsasegura.com/contact).
 
 ## Keep venue details current
 
@@ -49,7 +49,7 @@ If you also run the events, follow the [organizer guide](organizers.md). You nee
 
 An artist may also manage a dated event through their own [artist workspace](artists.md#create-and-publish-an-artist-event). Venue membership does not grant access to that artist's guest contacts. Public signup counts are not venue-capacity or verified-admission figures; coordinate actual capacity and entry arrangements directly with the event host.
 
-For events run by an outside promoter, ask the promoter to maintain the event listing. You can suggest a missing event through [Submit an event](https://www.salsasegura.com/submit), but submitting it does not make you its organizer. A single event from a signed-in account with a confirmed email goes live straight away; others are reviewed first.
+For events run by an outside promoter, ask the promoter to maintain the event listing. You can suggest a missing event through [Submit an event](https://www.salsasegura.com/submit), or select **Post an event** at the top of a published venue workspace, which opens the same form with the venue as context. Either way it does not make you the organizer. A single event from a signed-in account with a confirmed email goes live straight away; others are reviewed first.
 
 The venue workspace does not provide room reservations, venue booking, ticket sales, or a direct editor for every event held there.
 

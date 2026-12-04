@@ -3,6 +3,7 @@ import Hero from "../components/marketing/Hero";
 import Events from "../features/events/components/Events";
 import HomeCta from "../components/marketing/HomeCta";
 import FirstNight from "../components/marketing/FirstNight";
+import WeekendPicks from "../components/marketing/WeekendPicks";
 import { useCity } from "../contexts/useCity";
 import { useMetroName } from "../features/metros/hooks/useMetros";
 import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
@@ -26,6 +27,7 @@ function HomePage() {
     <>
       <Hero />
       <Events />
+      <WeekendPicks />
       <FirstNight />
       <HomeCta />
     </>

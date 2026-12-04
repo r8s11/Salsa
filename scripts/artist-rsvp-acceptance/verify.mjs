@@ -880,6 +880,11 @@ async function browserStack(){
  // A night published by an ordinary member (session 50), editable only by them.
  sql(`update auth.users set email_confirmed_at=now() where id=${q(users.unrelated.id)};`);
  const memberNight=await rpc('member_publish_event',users.unrelated,{p_request_id:randomUUID(),p_payload:{title:'Member salsa night',event_type:'social',city:'boston',event_date:base.event_date,publication_ack:ack}});
+ // Session 84: a published weekend itinerary for the current dance week, so the homepage strip has a live case.
+ const weekendWeek=sql("select to_char(date_trunc('week', now() at time zone 'America/New_York')::date,'YYYY-MM-DD')");
+ const weekendEvent=sql(`insert into public.events(title,slug,event_type,city,event_date,status) values('Weekend picks fixture','weekend-picks-fixture','social','new-york-city',(date_trunc('week', now() at time zone 'America/New_York') + interval '5 days 23 hours') at time zone 'America/New_York','approved') returning id;`);
+ const weekendItinerary=sql(`insert into public.itineraries(city,week_start,time_zone,title,description,status,published_at) values('new-york-city',${q(weekendWeek)},'America/New_York','Weekend picks fixture','Five nights to dance','published',now()) returning id;`);
+ sql(`insert into public.itinerary_items(itinerary_id,event_id,role,position) values(${q(weekendItinerary)},${q(weekendEvent)},'featured',1);`);
  // Session 52: the fixture "editor" member can be granted edit access by username.
  sql(`update auth.users set email_confirmed_at=now() where id=${q(users.editor.id)}; update public.profiles set username='fixture_editor' where id=${q(users.editor.id)};`);
  // A DJ listing that member manages (session 51 workspace entry point).

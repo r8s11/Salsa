@@ -3,6 +3,7 @@ import type { EventFormDraft } from "../events/components/EventForm";
 import { draftToOrganizerCreatePayload, draftToOrganizerUpdatePayload } from "../events/components/EventForm";
 import { selectedEventTypes } from "../events/model/eventTypeSelection";
 import { validateAdminEventForm } from "../admin/model/adminEventForm";
+import { hasEventResponsibilityAck, type EventResponsibilityAck } from "../events/model/eventResponsibility";
 
 export const RSVP_ROLES = ["leader", "follower", "undecided"] as const;
 export type RsvpRole = (typeof RSVP_ROLES)[number];
@@ -30,14 +31,72 @@ export function validArtistUrl(value: string): boolean {
   try { const url = new URL(value); return ["http:", "https:"].includes(url.protocol) && !!url.hostname && !url.username && !url.password; }
   catch { return false; }
 }
-export function validateArtistEvent(draft: EventFormDraft, settings: ArtistRsvpSettings): string | null {
+export type ArtistPublishRequirement = {
+  key: "details" | "workshop_rsvp" | "price" | "payment_link" | "limit" | "acknowledgements";
+  /** What is missing, in the operator's words. */
+  label: string;
+  met: boolean;
+  /** Element to focus when this is the first unmet requirement; "" when none. */
+  focus: string;
+};
+
+/**
+ * Every requirement to publish, in the order the operator meets them. The
+ * editor lists them and `validateArtistEvent` returns the first unmet one, so
+ * the two cannot disagree. A null `ack` leaves the acknowledgements out, which
+ * is the save-a-draft path.
+ */
+export function artistPublishRequirements(
+  draft: EventFormDraft,
+  settings: ArtistRsvpSettings,
+  ack: EventResponsibilityAck | null
+): ArtistPublishRequirement[] {
   const canonical = validateAdminEventForm(draft);
-  if (canonical) return canonical;
-  if (requiresArtistRsvp(draft) && !settings.rsvp_enabled) return "Workshops require website-managed RSVPs.";
-  if (settings.rsvp_enabled && !draft.price_type) return "Choose Free or Paid for website-managed RSVPs.";
-  if (settings.rsvp_enabled && draft.price_type === "paid" && !validArtistUrl(draft.rsvp_link)) return "Paid RSVPs require an HTTP(S) artist payment link without credentials.";
-  if (settings.rsvp_limit !== null && (!Number.isSafeInteger(settings.rsvp_limit) || settings.rsvp_limit < 1)) return "Main-list limit must be a positive whole number.";
-  return null;
+  const requirements: ArtistPublishRequirement[] = [
+    {
+      key: "details",
+      label: canonical ?? "Event details are complete",
+      met: !canonical,
+      focus: !draft.title.trim() ? "#event-title" : !draft.event_date ? "#event-date" : "#artist-payment-link",
+    },
+    {
+      key: "workshop_rsvp",
+      label: "Workshops require website-managed RSVPs.",
+      met: !requiresArtistRsvp(draft) || settings.rsvp_enabled,
+      focus: "#artist-rsvp-enabled",
+    },
+    {
+      key: "price",
+      label: "Choose Free or Paid for website-managed RSVPs.",
+      met: !settings.rsvp_enabled || Boolean(draft.price_type),
+      focus: "",
+    },
+    {
+      key: "payment_link",
+      label: "Paid RSVPs require an HTTP(S) artist payment link without credentials.",
+      met: !(settings.rsvp_enabled && draft.price_type === "paid") || validArtistUrl(draft.rsvp_link),
+      focus: "#artist-payment-link",
+    },
+    {
+      key: "limit",
+      label: "Main-list limit must be a positive whole number.",
+      met: settings.rsvp_limit === null || (Number.isSafeInteger(settings.rsvp_limit) && settings.rsvp_limit >= 1),
+      focus: "#artist-rsvp-limit",
+    },
+  ];
+  if (ack) {
+    requirements.push({
+      key: "acknowledgements",
+      label: "Complete all three responsibility acknowledgements before publishing.",
+      met: hasEventResponsibilityAck(ack),
+      focus: "#event-responsibility-admission_payments",
+    });
+  }
+  return requirements;
+}
+
+export function validateArtistEvent(draft: EventFormDraft, settings: ArtistRsvpSettings): string | null {
+  return artistPublishRequirements(draft, settings, null).find((item) => !item.met)?.label ?? null;
 }
 export function artistEventPayload(draft: EventFormDraft, settings: ArtistRsvpSettings, editing = false) {
   const { recurrence: _recurrence, ...canonical } = editing ? draftToOrganizerUpdatePayload(draft) : draftToOrganizerCreatePayload({ ...draft, series_id: undefined });

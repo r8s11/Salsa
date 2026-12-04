@@ -39,3 +39,22 @@ it("U2 category collection includes secondary Workshop and reloads saved setting
   await user.click(screen.getByRole("button", { name: "Save draft" }));
   await waitFor(() => expect(api.updateArtistEvent).toHaveBeenCalledWith("event", expect.objectContaining({ location: "Preserved hall", dance_styles: ["salsa"], rsvp_limit: 12 })));
 });
+it("names the first unmet publish requirement, keeps the draft, then publishes", async () => {
+  const user = userEvent.setup();
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(<QueryClientProvider client={client}><MemoryRouter initialEntries={["/host/instructors/artist/events/new"]}><Routes><Route path="/host/instructors/:id/events/new" element={<ArtistEventEditorPage />} /><Route path="/host/instructors/:id/events/:eventId" element={<ArtistEventEditorPage />} /></Routes></MemoryRouter></QueryClientProvider>);
+  await user.click(await screen.findByRole("button", { name: "Workshop" }));
+  await user.type(screen.getByLabelText("Event Title *"), "Partnerworkshop");
+  await user.type(screen.getByLabelText("Date *"), "2099-12-05");
+  expect(screen.getByText("Publish requirements")).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Publish event" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Choose Free or Paid for website-managed RSVPs.");
+  expect(api.createArtistEvent).not.toHaveBeenCalled();
+  expect(screen.getByLabelText("Event Title *")).toHaveValue("Partnerworkshop");
+  await user.click(screen.getByRole("button", { name: "Free" }));
+  for (const key of ["admission_payments", "signup_counts", "guest_notices"]) {
+    await user.click(document.getElementById(`event-responsibility-${key}`) as HTMLInputElement);
+  }
+  await user.click(screen.getByRole("button", { name: "Publish event" }));
+  await waitFor(() => expect(api.createArtistEvent).toHaveBeenCalledWith("artist", expect.objectContaining({ rsvp_enabled: true, price_type: "free" }), true));
+});

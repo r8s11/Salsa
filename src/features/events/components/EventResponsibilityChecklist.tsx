@@ -8,7 +8,7 @@ export default function EventResponsibilityChecklist({ value, onChange, disabled
       <legend>Before you publish</legend>
       {EVENT_RESPONSIBILITIES.map(([key, label]) => (
         <label key={key} className="event-responsibility__check">
-          <input type="checkbox" checked={value[key]} onChange={(event) => onChange({ ...value, [key]: event.target.checked })} />
+          <input id={`event-responsibility-${key}`} type="checkbox" checked={value[key]} onChange={(event) => onChange({ ...value, [key]: event.target.checked })} />
           <span>{label}</span>
         </label>
       ))}

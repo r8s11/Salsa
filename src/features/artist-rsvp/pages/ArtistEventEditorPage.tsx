@@ -8,14 +8,14 @@ import EventFlyersField from "../../events/components/EventFlyersField";
 import EventResponsibilityChecklist from "../../events/components/EventResponsibilityChecklist";
 import EventShareControls from "../../events/components/EventShareControls";
 import { buildPublicEventUrl } from "../../events/model/eventSharing";
-import { emptyEventResponsibilityAck, hasEventResponsibilityAck } from "../../events/model/eventResponsibility";
+import { emptyEventResponsibilityAck } from "../../events/model/eventResponsibility";
 import { eventFlyerList, flyerPayload } from "../../events/model/eventFlyers";
 import { uploadEventFlyers, removeEventFlyer } from "../../events/api/eventFlyers";
 import { useHostFlyers, storedFlyerUrls, finalFlyerUrls } from "../../host/hooks/useHostFlyers";
 import { buildAdminFormFromEvent, buildEmptyAdminForm } from "../../admin/model/adminEventForm";
 import { createArtistEvent, publishArtistEvent, updateArtistEvent } from "../api";
 import { useArtistEvent, useArtistEvents, useRefreshArtistRsvp } from "../hooks";
-import { artistEventPayload, requiresArtistRsvp, validateArtistEvent, type ArtistEvent, type ArtistRsvpSettings as Settings } from "../model";
+import { artistEventPayload, artistPublishRequirements, requiresArtistRsvp, type ArtistEvent, type ArtistRsvpSettings as Settings } from "../model";
 import ArtistRsvpSettings from "../components/ArtistRsvpSettings";
 import "../artist-rsvp.css";
 
@@ -33,6 +33,7 @@ function Editor({ artistId, event, userId }: { artistId: string; event?: ArtistE
   const flyers = useHostFlyers(event ? eventFlyerList(event) : []);
   const base = `/host/instructors/${artistId}/events`;
   const canPublish = !event || event.status === "draft";
+  const blockers = artistPublishRequirements(draft, settings, ack).filter((item) => !item.met);
   const updateDraft = (value: EventFormDraft) => {
     setDraft(value);
     if (requiresArtistRsvp(value)) setSettings((current) => ({ ...current, rsvp_enabled: true }));
@@ -41,10 +42,16 @@ function Editor({ artistId, event, userId }: { artistId: string; event?: ArtistE
     e.preventDefault();
     if (busy) return;
     const publish = ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value === "publish";
-    const validation = validateArtistEvent(draft, settings);
     setError(null); setMessage(null);
-    if (validation) { setError(validation); e.currentTarget.querySelector<HTMLInputElement>(!draft.title.trim() ? "#event-title" : !draft.event_date ? "#event-date" : "#artist-payment-link")?.focus(); return; }
-    if (publish && !hasEventResponsibilityAck(ack)) { setError("Complete all three responsibility acknowledgements before publishing."); return; }
+    // The first unmet requirement is the operator's next action. Nothing is
+    // written on this path, so the draft is never lost. A draft save does not
+    // owe the publication acknowledgements.
+    const unmet = artistPublishRequirements(draft, settings, publish ? ack : null).find((item) => !item.met);
+    if (unmet) {
+      setError(unmet.label);
+      if (unmet.focus) e.currentTarget.querySelector<HTMLElement>(unmet.focus)?.focus();
+      return;
+    }
     setBusy(true);
     try {
       const kept = storedFlyerUrls(flyers.entries);
@@ -86,9 +93,28 @@ function Editor({ artistId, event, userId }: { artistId: string; event?: ArtistE
     <form onSubmit={save} className="admin-card artist-event-editor" noValidate>
       <fieldset disabled={busy} className="artist-rsvp-fields">
         <EventForm draft={draft} onChange={updateDraft} capabilities={{ ...CAPABILITIES.organizerCreate, recurrence: false }} renderRsvpField={() => <ArtistRsvpSettings draft={draft} settings={settings} onChange={setSettings} hasSignups={(event?.rsvp_state_version ?? 0) > 0} onLinkChange={(link) => setDraft({ ...draft, rsvp_link: link })} />} renderFlyerField={() => <EventFlyersField items={flyers.items} onAddFiles={flyers.addFiles} onRemove={flyers.remove} onMove={flyers.move} disabled={busy} />} />
-        {canPublish && <EventResponsibilityChecklist value={ack} onChange={setAck} disabled={busy} />}
+        {canPublish && (
+          <div className="artist-publish">
+            <h3>Publish requirements</h3>
+            {blockers.length === 0 ? (
+              <p>Everything is set. Publish when you are ready.</p>
+            ) : (
+              <ul className="artist-publish__list">
+                {blockers.map((item, index) => (
+                  <li
+                    key={item.key}
+                    className={index === 0 ? "artist-publish__item artist-publish__item--next" : "artist-publish__item"}
+                  >
+                    {item.label}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <EventResponsibilityChecklist value={ack} onChange={setAck} disabled={busy} />
+          </div>
+        )}
         {event?.rsvp_enabled && <p>Date/time changes notify current guests. Cancellation withdraws artist acceptances. Delivered email cannot be recalled.</p>}
-        <div className="artist-rsvp-actions"><button className="admin-btn admin-btn--secondary" type="submit" value="draft" disabled={busy}>{busy ? "Saving…" : event?.status === "approved" ? "Save changes" : "Save draft"}</button>{canPublish && <button className="admin-btn admin-btn--primary" type="submit" value="publish" disabled={busy || !hasEventResponsibilityAck(ack)}>Publish event</button>}</div>
+        <div className="artist-rsvp-actions"><button className="admin-btn admin-btn--secondary" type="submit" value="draft" disabled={busy}>{busy ? "Saving…" : event?.status === "approved" ? "Save changes" : "Save draft"}</button>{canPublish && <button className="admin-btn admin-btn--primary" type="submit" value="publish" disabled={busy}>Publish event</button>}</div>
       </fieldset>
     </form>
     {event?.status === "approved" && <><Link to={`/events/${event.slug || event.id}`}>View public event</Link><EventShareControls url={buildPublicEventUrl(event.slug || event.id)} title={event.title} location={event.location} /></>}

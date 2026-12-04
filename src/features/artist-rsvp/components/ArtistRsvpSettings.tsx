@@ -8,7 +8,7 @@ export default function ArtistRsvpSettings({ draft, settings, onChange, onLinkCh
   const required = requiresArtistRsvp(draft);
   return <fieldset className="artist-rsvp-settings">
     <legend>Website-managed RSVPs</legend>
-    <label className="artist-rsvp-check"><input type="checkbox" checked={settings.rsvp_enabled || required} disabled={required || hasSignups} onChange={(e) => onChange({ ...settings, rsvp_enabled: e.target.checked })} />Collect RSVPs on Salsa Segura</label>
+    <label className="artist-rsvp-check"><input id="artist-rsvp-enabled" type="checkbox" checked={settings.rsvp_enabled || required} disabled={required || hasSignups} onChange={(e) => onChange({ ...settings, rsvp_enabled: e.target.checked })} />Collect RSVPs on Salsa Segura</label>
     {required && <p>Workshops require website-managed RSVPs.</p>}
     {hasSignups && <p>Signups exist. Close new signups instead of disabling collection.</p>}
     {settings.rsvp_enabled && <>

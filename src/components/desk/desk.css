@@ -107,6 +107,9 @@
   display: flex;
   align-items: center;
   padding: 2px var(--space-md);
+}
+
+.desk__counts > li + li {
   border-left: 1px solid var(--desk-rule);
 }
 
@@ -685,7 +688,7 @@ a.desk__count:hover .desk__count-figure {
   align-items: center;
   gap: var(--space-md);
   padding: var(--space-md) 0;
-  border-top: 2px solid var(--desk-killed);
+  border-top: 1px solid var(--desk-killed);
   color: var(--admin-text-primary);
   font-size: var(--desk-agate);
 }

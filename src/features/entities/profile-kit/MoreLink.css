@@ -1,4 +1,7 @@
 .pf-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 12.5px;

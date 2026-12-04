@@ -3,7 +3,7 @@
 import { EventType, ScheduleXEvent } from "../types/events";
 import { scheduleXEventTypes } from "../features/events/model/eventTypeDisplay";
 
-export type TypeFilter = "all" | EventType;
+export type TypeFilter = "all" | "live-music" | EventType;
 
 export type PriceFilter = "all" | "free";
 
@@ -17,7 +17,11 @@ export function filterEventsByPrice(events: ScheduleXEvent[], filter: PriceFilte
 
 /** Matches ANY of an event's categories, not only the primary calendar color. */
 export function filterEventsByType(events: ScheduleXEvent[], filter: TypeFilter): ScheduleXEvent[] {
-  return filter === "all"
-    ? events
-    : events.filter((e) => scheduleXEventTypes(e).includes(filter));
+  if (filter === "all") return events;
+  return events.filter((event) => {
+    const types = scheduleXEventTypes(event);
+    return filter === "live-music"
+      ? types.includes("live_music") || types.includes("concert")
+      : types.includes(filter);
+  });
 }

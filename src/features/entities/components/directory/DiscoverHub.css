@@ -55,7 +55,16 @@
   text-decoration: none;
   white-space: nowrap;
 }
-.discover-scene__nights:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+@media (hover: hover) and (pointer: fine) {
+  .discover-scene__nights:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+}
+.discover-scene__music {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-lg);
+}
+.discover-scene__music a { touch-action: manipulation; }
+.discover-scene__music a:active { text-decoration: underline; }
 
 .discover-scene__picker {
   display: flex;

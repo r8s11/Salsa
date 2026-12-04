@@ -55,6 +55,7 @@ import { sortCalendarEvents } from "./model/calendarEvents";
 
 const TYPE_OPTIONS: { value: TypeFilter; label: string }[] = [
   { value: "all", label: "All" },
+  { value: "live-music", label: "Live bands & concerts" },
   ...EVENT_TYPES.map((type) => ({ value: type, label: EVENT_TYPE_LABELS[type] })),
 ];
 
@@ -79,20 +80,27 @@ export default function Calendar() {
   const [hasSidebar, setHasSidebar] = useState(() => window.matchMedia(SIDEBAR_QUERY).matches);
   const pageRef = useRef<HTMLDivElement>(null);
   const [selectedEvent, setSelectedEvent] = useState<ScheduleXEvent | null>(null);
-  const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedType = searchParams.get("type");
+  const typeFilter = TYPE_OPTIONS.find(({ value }) => value === requestedType)?.value ?? "all";
+  const setTypeFilter = (next: TypeFilter) => setSearchParams((params) => {
+    const updated = new URLSearchParams(params);
+    if (next === "all") updated.delete("type");
+    else updated.set("type", next);
+    return updated;
+  });
   const [styleFilter, setStyleFilter] = useState<string>("all");
   const [priceFilter, setPriceFilter] = useState<PriceFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [submissionOpen, setSubmissionOpen] = useState(false);
   const [isCompact, setIsCompact] = useState(initialCompact);
   const [activeView, setActiveView] = useState<CalendarView>(
-    initialCompact ? "list" : "month-grid"
+    typeFilter === "live-music" ? "cards" : initialCompact ? "list" : "month-grid"
   );
   const [visibleDate, setVisibleDate] = useState<Temporal.PlainDate>(() =>
     Temporal.Now.plainDateISO()
   );
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
   const { city, setCity } = useCity();
   const {
     events: eventList,
@@ -136,7 +144,7 @@ export default function Calendar() {
   }, [eventList, typeFilter, styleFilter, priceFilter, searchQuery]);
 
   const schoolClassEvents = useMemo<CalendarOccurrence[]>(() => {
-    if (priceFilter === "free") return [];
+    if (priceFilter === "free" || typeFilter === "live-music") return [];
     const query = foldForSearch(searchQuery.trim());
     return schoolClassesToCalendarEvents(schoolClasses, Temporal.Now.plainDateISO()).filter(
       (event) =>
@@ -145,8 +153,7 @@ export default function Calendar() {
           (value) => value && foldForSearch(value).includes(query)
         )
     );
-  }, [schoolClasses, priceFilter, searchQuery]);
-
+  }, [schoolClasses, priceFilter, searchQuery, typeFilter]);
   const expandedEvents = useMemo(() => {
     const now = Temporal.Now.instant();
     const cutoff = now.add({ hours: 12 * 7 * 24 });
@@ -331,7 +338,7 @@ export default function Calendar() {
   usePeriodTravel(pageRef, visibleDate, periodTitle);
   const eventsInStyleContext = filterEventsByDanceStyle(eventList, styleFilter);
   const typeCountsInStyleContext = countEventsByType(eventsInStyleContext);
-  const sidebarTypeOptions = TYPE_OPTIONS.filter((option) => option.value !== "all").map(
+  const sidebarTypeOptions = TYPE_OPTIONS.filter((option) => option.value !== "all" && option.value !== "live-music").map(
     (option) => ({
       value: option.value as EventType,
       label: option.label,

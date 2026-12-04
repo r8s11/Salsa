@@ -141,6 +141,20 @@ beforeEach(() => {
 });
 
 describe("Calendar", () => {
+  it("opens the music link with only live music and concerts, including secondary categories", async () => {
+    useEvents.mockReturnValue({
+      events: [event, { ...event, id: "band", calendarId: "live_music" }, {
+        ...event, id: "concert", eventTypes: ["social", "concert"],
+      }],
+      loading: false, fetching: false, loadFailed: false,
+    });
+    renderCalendar("/calendar?city=boston&type=live-music");
+    expect(screen.getByRole("button", { name: "Live bands & concerts" })).toHaveAttribute("aria-pressed", "true");
+    await waitFor(() => expect(eventsService.set.mock.lastCall?.[0].map(({ id }: { id: string }) => id)).toEqual(["band", "concert"]));
+    fireEvent.click(screen.getByRole("button", { name: "Live bands & concerts" }));
+    expect(screen.getByLabelText("Current calendar URL")).toHaveTextContent("/calendar?city=boston");
+  });
+
   it("keeps an expanded event reachable and restores its focus after closing details", async () => {
     const client = new QueryClient({
       defaultOptions: { queries: { staleTime: Infinity, retry: false } },

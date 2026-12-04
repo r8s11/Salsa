@@ -61,7 +61,7 @@ export default function CalendarSidebar({
         <p className="sidebar-section-label">What's on</p>
         <RubberSegment
           className="sidebar-rows"
-          items={["all", ...typeOptions.map((option) => option.value)]}
+          items={["all", "live-music", ...typeOptions.map((option) => option.value)]}
           value={typeFilter}
           itemSelector=".sidebar-row"
           fitHeight
@@ -86,6 +86,14 @@ export default function CalendarSidebar({
                 />
               ))}
             </span>
+          </button>
+          <button
+            type="button"
+            className={`sidebar-row ${typeFilter === "live-music" ? "sidebar-row-active" : ""}`}
+            aria-pressed={typeFilter === "live-music"}
+            onClick={() => onTypeFilterChange(typeFilter === "live-music" ? "all" : "live-music")}
+          >
+            <span className="sidebar-row-label">Live bands &amp; concerts</span>
           </button>
           {typeOptions.map((option) => {
             const pressed = typeFilter === option.value;

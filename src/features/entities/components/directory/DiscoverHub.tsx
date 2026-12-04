@@ -250,7 +250,7 @@ export function DiscoverHub({ focus }: { focus?: PublicEntityKind }) {
 
   const visibleQueries = extraKind ? extra : everywhere;
   const settled = visibleQueries.every((query) => !query.isPending);
-  if (settled && visibleQueries.every((query) => !query.error && (query.data?.length ?? 0) === 0)) {
+  if (focus && settled && visibleQueries.every((query) => !query.error && (query.data?.length ?? 0) === 0)) {
     return (
       <p className="discover-hub__empty">
         Nothing is listed in the directory yet. The <Link to="/calendar">calendar</Link> has every approved night.
@@ -283,6 +283,16 @@ export function DiscoverHub({ focus }: { focus?: PublicEntityKind }) {
             <ArrowUpRight aria-hidden="true" size={16} />
           </Link>
         </header>
+        {!focus && (
+          <nav className="discover-scene__music" aria-label="Music discovery">
+            <Link className="discover-scene__nights" to={`/calendar?${new URLSearchParams(metro ? { city: metro, type: "live-music" } : { type: "live-music" })}`}>
+              Live bands &amp; concerts <ArrowUpRight aria-hidden="true" size={16} />
+            </Link>
+            <Link className="discover-scene__nights" to={metro ? `/djs?${new URLSearchParams({ metro })}` : "/djs"}>
+              Find DJs <ArrowUpRight aria-hidden="true" size={16} />
+            </Link>
+          </nav>
+        )}
         <div className="discover-scene__picker" role="group" aria-label="Show the scene for a city">
           <span>Browse now:</span>
           {activeCities.activeMetros.map((entry) => (

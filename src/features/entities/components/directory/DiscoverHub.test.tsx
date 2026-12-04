@@ -59,6 +59,8 @@ describe("Discover city choices", () => {
     expect(cityState.setCity).not.toHaveBeenCalled();
     fireEvent.click(within(picker).getByRole("button", { name: "Miami" }));
     expect(cityState.setCity).toHaveBeenCalledWith("miami");
+    expect(screen.getByRole("link", { name: "Live bands & concerts" })).toHaveAttribute("href", "/calendar?city=miami&type=live-music");
+    expect(screen.getByRole("link", { name: "Find DJs" })).toHaveAttribute("href", "/djs?metro=miami");
     expect(screen.getByRole("heading", { name: "Miami", level: 2 })).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole("link", { name: /Boston School/ })).not.toBeInTheDocument());
     fireEvent.click(within(picker).getByRole("button", { name: "Every city" }));

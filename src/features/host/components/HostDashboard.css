@@ -242,6 +242,21 @@
    Single measure, thumb-first. Rules divide; nothing lifts.
    Agate governs rows only: hit areas grow, type does not. */
 @media (max-width: 639.98px) {
+  a.host-desk__next-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-xs) var(--space-md);
+  }
+
+  a.host-desk__next-card .host-desk__next-name {
+    grid-column: 1;
+  }
+
+  a.host-desk__next-card svg {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
   .host-desk__organizers {
     margin-top: var(--space-lg);
     padding-bottom: max(var(--space-md), env(safe-area-inset-bottom));

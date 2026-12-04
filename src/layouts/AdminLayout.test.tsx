@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, within, type RenderResult } from "@testing-library/react";
+import { act, render, screen, within, type RenderResult } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -186,6 +186,34 @@ describe("AdminLayout", () => {
 
     await user.click(burger);
     expect(burger).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("releases the page when the open drawer gives way to the desktop sidebar", async () => {
+    const desktop = Object.assign(new EventTarget(), { matches: false, media: "(min-width: 1024px)" });
+    const originalMatchMedia = window.matchMedia.bind(window);
+    const matchMedia = vi.spyOn(window, "matchMedia").mockImplementation((query) =>
+      query === desktop.media ? (desktop as MediaQueryList) : originalMatchMedia(query)
+    );
+    const user = userEvent.setup();
+    const view = renderLayout();
+
+    try {
+      const main = screen.getByRole("main");
+      const burger = screen.getByRole("button", { name: "Open navigation" });
+      await user.click(burger);
+      expect(screen.getByRole("dialog", { name: "Navigation" })).toBeVisible();
+      expect(main).toHaveAttribute("inert");
+
+      act(() => {
+        desktop.matches = true;
+        desktop.dispatchEvent(new Event("change"));
+      });
+      expect(main).not.toHaveAttribute("inert");
+      expect(burger).toHaveAttribute("aria-expanded", "false");
+    } finally {
+      view.unmount();
+      matchMedia.mockRestore();
+    }
   });
 
   it("provides a close control inside the mobile navigation drawer", async () => {

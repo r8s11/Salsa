@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Outlet, Link, useLocation } from "react-router-dom";
 import { ChevronRight, Globe2, LogOut, Menu, Palette, Settings2, X } from "lucide-react";
 import { useAuth } from "../contexts/useAuth";
@@ -41,6 +41,18 @@ export default function AdminLayout() {
   });
 
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+  const drawerId = useId();
+  useEffect(() => {
+    if (!drawerOpen) return;
+    // CSS hides the drawer at this breakpoint; its focus trap must stop too.
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const dismissOnDesktop = () => {
+      if (desktop.matches) closeDrawer();
+    };
+    desktop.addEventListener("change", dismissOnDesktop);
+    dismissOnDesktop();
+    return () => desktop.removeEventListener("change", dismissOnDesktop);
+  }, [drawerOpen, closeDrawer]);
   const drawerRef = useRef<HTMLDivElement>(null);
   const {
     onKeyDown: onDrawerKeyDown,
@@ -118,6 +130,7 @@ export default function AdminLayout() {
       <div className="admin-drawer" data-open={drawerOpen} onClick={onDrawerBackdropClick}>
         <div
           ref={drawerRef}
+          id={drawerId}
           className="admin-drawer__panel"
           role="dialog"
           aria-modal="true"
@@ -146,14 +159,15 @@ export default function AdminLayout() {
             onClick={() => setDrawerOpen((open) => !open)}
             aria-label="Open navigation"
             aria-expanded={drawerOpen}
+            aria-controls={drawerId}
           >
-            <Menu size={20} />
+            <Menu size={20} aria-hidden="true" />
           </button>
           <nav className="admin-breadcrumbs" aria-label="Breadcrumb">
             {!isHostRoute && pathname !== "/admin" && (
               <>
                 <span className="admin-breadcrumbs__crumb">{rolePrefix}</span>
-                <ChevronRight size={14} className="admin-breadcrumbs__sep" />
+                <ChevronRight size={14} className="admin-breadcrumbs__sep" aria-hidden="true" />
               </>
             )}
             <span className="admin-breadcrumbs__crumb admin-breadcrumbs__current">

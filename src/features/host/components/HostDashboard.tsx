@@ -162,7 +162,7 @@ export default function HostDashboard() {
         actions={
           <div className="desk__actions">
             {canCreate && (
-              <Link to="/host/events/new" className="desk__action desk__action--set">
+              <Link to="/host/events/new" className="desk__action desk__action--primary">
                 <Plus size={15} aria-hidden /> Create event
               </Link>
             )}

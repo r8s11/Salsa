@@ -4,6 +4,12 @@
    leaks into the public "Electric Noir" site.
    ======================================== */
 
+html:has(.admin-shell),
+.admin-shell {
+  --admin-header-h: 64px;
+  --admin-chrome-h: var(--admin-header-h);
+}
+
 .admin-shell {
   --admin-background: #f8fafc;
   --admin-surface: #ffffff;
@@ -87,7 +93,6 @@
      360px so enlarged text keeps its room without eating the page. */
   --admin-sidebar-w: clamp(260px, 16.25rem, 360px);
   --admin-rail-w: 72px;
-  --admin-header-h: 64px;
   --admin-content-max: 1440px;
   --admin-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
   --admin-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);

@@ -213,6 +213,7 @@ a.desk__count:hover .desk__count-figure {
 }
 
 .desk__measure-link {
+  grid-column: -2 / -1;
   justify-self: end;
   font-size: var(--desk-label);
   font-weight: 600;
@@ -752,6 +753,7 @@ a.desk__count:hover .desk__count-figure {
 
   .desk__measure-head {
     grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
   }
 
   .desk__measure-note {
@@ -759,10 +761,8 @@ a.desk__count:hover .desk__count-figure {
     grid-row: 2;
   }
 
-  .desk__measure-link {
-    grid-column: 2;
+  .desk__measure-head:has(.desk__measure-note) .desk__measure-link {
     grid-row: 1 / span 2;
-    align-self: center;
   }
 
   .desk__detail {

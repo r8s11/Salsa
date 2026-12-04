@@ -66,9 +66,9 @@ const PROFILE_FIELDS: Record<ManagedKind, FieldSpec[]> = {
     IMAGE,
     WEBSITE,
     INSTAGRAM,
-    { key: "phone", label: "Phone", kind: "tel" },
-    { key: "address_line1", label: "Street address" },
-    { key: "postal_code", label: "Postal code" },
+    { key: "phone", label: "Phone", kind: "tel", hint: "Not shown on your public page. Salsa Segura staff can see it." },
+    { key: "address_line1", label: "Street address", hint: "Shown on your public page." },
+    { key: "postal_code", label: "Postal code", hint: "Not shown on your public page. Salsa Segura staff can see it." },
   ],
   venue: [
     { key: "description", label: "Description", kind: "textarea", maxLength: 1200, hint: "Shown on your public page. Plain text, up to 1,200 characters." },
@@ -393,6 +393,9 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
   };
 
   const publicPath = `${PUBLIC_PATH_PREFIX[kind]}/${entity.slug}`;
+  // A public URL is offered only for a published listing; an unpublished
+  // listing's address is shown as text so nothing private is linked.
+  const live = entity.status === "active";
 
   return (
     <div className={`ws-body ${kind === "dj" ? "ws-dj-editor" : "ws-body--measure"}`}>
@@ -401,9 +404,18 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
         <dd>{entity.name}</dd>
         <dt>City</dt>
         <dd>{entity.city ?? "—"}</dd>
-        <dt>Address</dt>
+        <dt>Page address</dt>
         <dd>
-          <Link to={publicPath}>{publicPath}</Link>
+          {live ? (
+            <Link to={publicPath}>{publicPath}</Link>
+          ) : (
+            <>
+              <span>{publicPath}</span>{" "}
+              <span className="ws-identity__private">
+                {entity.status === "needs_review" ? "· Not public until Salsa Segura approves it" : "· Not public"}
+              </span>
+            </>
+          )}
         </dd>
       </dl>
       <p className="ws-note">
@@ -529,7 +541,19 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
               </p>
             ) : (
               <p className="ws-status" role="status">
-                {outcome === "saved" ? "Saved." : kind === "dj" && dirty ? "Unsaved changes" : ""}
+                {outcome === "saved" ? (
+                  live ? (
+                    <>
+                      Saved. <Link to={publicPath}>View your public page</Link>
+                    </>
+                  ) : (
+                    "Saved. The listing stays private until it is published."
+                  )
+                ) : dirty ? (
+                  live ? "Unsaved changes. Your public page still shows the last saved version." : "Unsaved changes."
+                ) : (
+                  ""
+                )}
               </p>
             )}
           </div>

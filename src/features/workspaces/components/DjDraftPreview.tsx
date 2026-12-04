@@ -14,7 +14,8 @@ export function DjDraftPreview({workspace,draft,picks,records}:Props) {
   const existing = useEntityDetail('dj',workspace.entity.slug).data;
   const list = (text:string, separator:string) => text.split(separator).map(s=>s.trim()).filter(Boolean);
   return <section className="ws-dj-preview" id="dj-section-preview" tabIndex={-1} aria-labelledby="ws-dj-preview-title">
-    <h2 id="ws-dj-preview-title">Live profile preview</h2>
+    <h2 id="ws-dj-preview-title">Preview of your changes</h2>
+    <p className="ws-note">Includes unsaved edits. Visitors see your page as it was last saved.</p>
     <DjProfileSurface preview detail={{
       entity:{...workspace.entity,kind:'dj',description:draft.description,image_url:draft.image_url,website:draft.website,instagram:draft.instagram,music_url:null},
       upcoming:existing?.upcoming ?? workspace.upcoming.map(e=>({...e,city:e.city ?? ''})), past:existing?.past ?? [], related:existing?.related ?? [],

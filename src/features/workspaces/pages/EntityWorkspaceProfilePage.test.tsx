@@ -115,7 +115,46 @@ describe("EntityWorkspaceProfilePage", () => {
 
     expect(await screen.findByText(/Website must be a full link/)).toBeInTheDocument();
     expect(screen.getByLabelText("Website")).toHaveFocus();
+    // The typed value survives the refusal, and nothing was saved.
+    expect(screen.getByLabelText("Website")).toHaveValue("academy.example");
+    expect(screen.getByText("Unsaved changes. Your public page still shows the last saved version.")).toBeInTheDocument();
     expect(rpc).not.toHaveBeenCalledWith("entity_profile_save", expect.anything());
+  });
+
+  it("points a saved published listing at its public page", async () => {
+    const user = userEvent.setup();
+    serve(schoolWorkspace());
+    renderProfile();
+
+    await user.type(await screen.findByLabelText("Website"), "https://academy.example");
+    await user.click(screen.getByRole("button", { name: "Save profile" }));
+
+    expect(await screen.findByRole("link", { name: "View your public page" })).toHaveAttribute("href", "/s/salsa-academy");
+  });
+
+  it("never links an unpublished listing to a public address", async () => {
+    const user = userEvent.setup();
+    const workspace = schoolWorkspace();
+    serve({ ...workspace, entity: { ...workspace.entity, status: "needs_review" } } as EntityWorkspace);
+    renderProfile();
+
+    await screen.findByRole("form", { name: "Public profile" });
+    expect(screen.queryByRole("link", { name: "/s/salsa-academy" })).not.toBeInTheDocument();
+    expect(screen.getByText(/Not public until Salsa Segura approves it/)).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText("Website"), "https://academy.example");
+    await user.click(screen.getByRole("button", { name: "Save profile" }));
+    expect(await screen.findByText("Saved. The listing stays private until it is published.")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /public page/ })).not.toBeInTheDocument();
+  });
+
+  it("tells a school manager which contact fields stay off the public page", async () => {
+    serve(schoolWorkspace());
+    renderProfile();
+
+    await screen.findByRole("form", { name: "Public profile" });
+    expect(screen.getByLabelText("Phone")).toHaveAccessibleDescription(/Not shown on your public page/);
+    expect(screen.getByLabelText("Street address")).toHaveAccessibleDescription("Shown on your public page.");
   });
 
   it("keeps an editor out of the form", async () => {

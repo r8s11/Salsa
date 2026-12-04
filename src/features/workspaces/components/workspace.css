@@ -209,6 +209,11 @@
   overflow-wrap: anywhere;
 }
 
+.ws-identity__private {
+  color: var(--admin-text-secondary);
+  font-size: var(--desk-agate);
+}
+
 /* ── Forms ────────────────────────────────────────────────── */
 .ws-form {
   display: grid;

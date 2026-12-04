@@ -18,7 +18,13 @@ function Guide({guide}:{guide:GuideMeta}) {
     if (!source.data || !hash) return;
     let id: string;
     try { id = decodeURIComponent(hash.slice(1)); } catch { return; }
-    document.getElementById(id)?.scrollIntoView();
+    const target = document.getElementById(id);
+    if (!target) return;
+    // Move the keyboard start point to the section, not just the viewport, so
+    // Tab continues from the heading a help link pointed at.
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex','-1');
+    target.focus({preventScroll:true});
+    target.scrollIntoView();
   },[source.data,hash]);
   const headings = source.data ? parseGuide(source.data).headings.filter(h=>h.depth===2) : [];
   return <main className="legal-page help-page"><article className="legal-page__inner">

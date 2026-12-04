@@ -1,5 +1,12 @@
 .help-page { overflow-wrap: anywhere; }
 .help-page h2, .help-page h3, .help-page h4 { scroll-margin-top: 7rem; }
+.help-page :is(h2, h3, h4)[tabindex="-1"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.help-tasks li + li { margin-top: 0.75rem; }
+/* Help navigation lists are tap targets: no double-tap zoom delay, and finger-sized on touch. */
+.help-page nav a, .help-tasks a { touch-action: manipulation; }
+@media (pointer: coarse) {
+  .help-page nav a { display: inline-flex; align-items: center; min-height: 44px; }
+}
 .help-contents { border-block: 1px solid var(--border); padding-block: 1rem; margin-block: 2rem; }
 .help-guides > ul { list-style: none; padding: 0; }
 .help-guides > ul > li { padding-block: 1rem; border-bottom: 1px solid var(--border); }

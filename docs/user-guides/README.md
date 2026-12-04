@@ -4,6 +4,13 @@ Practical help for using the Salsa Segura web app. Artist RSVP and publication-c
 
 Start at [Salsa Segura](https://www.salsasegura.com). You do not need an account to browse public events and listings. Sign in when you want to manage your profile, track your submissions, or manage a listing you represent.
 
+## Start with a task
+
+- **Claim a listing:** [Submit a claim](listing-access.md#submit-a-claim) for a school, venue, artist or DJ you represent. Not listed yet? [Request a missing listing](listing-access.md#request-a-missing-listing).
+- **Post an event:** any signed-in member can [post a single event](dancers.md#suggest-an-event). Organizers [create an event](organizers.md#create-an-event), DJs [post a night](djs.md#post-a-night-invite-performers-and-join-a-lineup), and artists [create an artist event](artists.md#create-and-publish-an-artist-event).
+- **Upload posters:** [add a flyer to one event](dancers.md#suggest-an-event). Organizer owners and managers can [import several flyers at once](organizers.md#import-flyers).
+- **Manage a school:** [get started with your school](schools.md#get-started), then [keep the weekly timetable current](schools.md#maintain-the-weekly-timetable).
+
 ## Choose your guide
 
 | You want to… | Read |

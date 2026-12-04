@@ -27,6 +27,17 @@ it('loads a guide, metadata, contents and a deep heading anchor', async()=>{
   expect(document.title).toContain('School owners and managers');
   expect(within(screen.getByRole('navigation',{name:'On this page'})).getByRole('link',{name:'Maintain the weekly timetable'})).toHaveAttribute('href','#maintain-the-weekly-timetable');
   expect(scroll).toHaveBeenCalledTimes(1);
+  // Keyboard users continue from the linked section, not the top of the page.
+  expect(screen.getByRole('heading',{level:2,name:'Maintain the weekly timetable'})).toHaveFocus();
+});
+it('leads the help index with tasks that point at guide sections, before the role guides', async()=>{
+  open('/help');
+  const tasks = await screen.findByRole('heading',{level:2,name:'Start with a task'});
+  const roles = screen.getByRole('heading',{level:2,name:'Guides by role'});
+  expect(tasks.compareDocumentPosition(roles) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  for (const [name,href] of [['Submit a claim','/help/listing-access#submit-a-claim'],['post a single event','/help/dancers#suggest-an-event'],['import several flyers at once','/help/organizers#import-flyers'],['get started with your school','/help/schools#get-started']]) {
+    expect(screen.getByRole('link',{name})).toHaveAttribute('href',href);
+  }
 });
 it.each(['/help/nope','/help/%2e%2e%2fsecret','/help/dancers/extra'])('rejects malformed guide route %s',async path=>{
   open(path);

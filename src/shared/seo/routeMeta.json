@@ -61,9 +61,10 @@
     "description": "Dance lessons are not listed yet. Browse current salsa and bachata events on the Salsa Segura calendar.",
     "robots": "noindex, follow"
   },
+  "metroVisitAdvice": "Event times are local to the venue. Open a listing for the address and directions, then confirm admission with the host.",
   "prerenderedMetros": [
-    { "slug": "boston", "name": "Boston" },
-    { "slug": "new-york-city", "name": "New York City" }
+    { "slug": "boston", "name": "Boston", "visitArea": "The Boston metro covers the wider area, including Cambridge and Somerville. Check the venue’s city before you travel." },
+    { "slug": "new-york-city", "name": "New York City", "visitArea": "The NYC metro is the whole area. Brooklyn and Queens are boroughs within NYC; filter by borough to narrow your search." }
   ],
   "directories": [
     {

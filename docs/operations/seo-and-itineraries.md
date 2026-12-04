@@ -27,6 +27,8 @@ For a no-JavaScript check, use the production nginx routing or request
 `/path/index.html` explicitly in `vite preview`; its SPA fallback does not
 resolve extensionless directory routes the same way as the production hosts.
 
+The Boston and NYC metro snapshots include the same visitor guidance as the live pages and link to `/calendar?city=<metro>`. The client uses that query to scope the calendar without saving the metro. Itinerary links appear in the live section only when the current published week has an upcoming weekend pick. Metro pages keep `/events/<metro>` as their canonical; the calendar keeps `/calendar`.
+
 Route metadata retains the branded social image when no page artwork is supplied.
 Robots directives are created even when absent from the HTML shell and restored
 on navigation. Event JSON-LD includes every available flyer, including a single

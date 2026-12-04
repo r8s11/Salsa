@@ -146,7 +146,7 @@ export default function ItineraryView({ itinerary, schedule, cityName, neighbour
         // Publishing needs an item, so this only happens once every listed event has gone.
         <p className="itinerary-empty">
           Every event on this week&apos;s list has been cancelled or removed.{" "}
-          <Link to="/calendar">Check the calendar</Link> for what&apos;s on.
+          <Link to={`/calendar?city=${itinerary.city}`}>Check the calendar</Link> for what&apos;s on.
         </p>
       )}
 

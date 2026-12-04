@@ -295,9 +295,11 @@ function stablePage(route, data) {
       };
     case "metro": {
       const events = data.loaded ? eventItems(upcomingEvents(data, (event) => event.city === route.metro)) : [];
+      const visit = routeMeta.prerenderedMetros.find(({ slug }) => slug === route.metro);
       return {
         ...base,
         body: pageMain(route.title, `<p>${escapeHtml(route.description)}</p>`,
+          visit ? `<section><h2>Visiting ${escapeHtml(route.name)}?</h2>${paragraphs(visit.visitArea)}${paragraphs(routeMeta.metroVisitAdvice)}<p>${link(`/calendar?city=${route.metro}`, `Open the ${route.name} calendar`)}</p></section>` : "",
           data.loaded && !events.length ? `<p>No upcoming ${escapeHtml(route.name)} events are listed right now.</p>` : section("Upcoming events", events),
           asOfNote(data), exploreLinks(data)),
       };

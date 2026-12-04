@@ -27,6 +27,7 @@ function Events() {
   const {
     city,
     source,
+    calendarPath = "/calendar",
     activeMetros,
     activeMetrosLoading,
     activeMetrosLoadFailed,
@@ -182,7 +183,7 @@ function Events() {
               >
                 Try again
               </Button>
-              <ButtonLink to="/calendar" variant="secondary">
+              <ButtonLink to={calendarPath} variant="secondary">
                 Full calendar
               </ButtonLink>
             </div>
@@ -305,7 +306,7 @@ function Events() {
 
           {upcomingEvents.length > 0 && (
             <div className="events-footer">
-              <ButtonLink to="/calendar" variant="secondary">
+              <ButtonLink to={calendarPath} variant="secondary">
                 Full calendar
               </ButtonLink>
             </div>

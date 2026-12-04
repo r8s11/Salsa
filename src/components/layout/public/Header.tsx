@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { resolveIdentity } from "../../../features/account/model/account";
 import { useAuth } from "../../../contexts/useAuth";
+import { useCity } from "../../../contexts/useCity";
 import { useEscapeKey } from "../../../features/calendar/hooks/useEscapeKey";
 import { useOwnProfile } from "../../../features/account/hooks/useOwnProfile";
 import MetroExplorer from "../../../features/metros/components/MetroExplorer";
@@ -52,6 +53,7 @@ function Header() {
   const { profile } = useOwnProfile(user?.id);
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { calendarPath = "/calendar" } = useCity();
   const { cart, setOpen: setCartOpen } = useCart();
   const cartCount = cart?.totalQuantity ?? 0;
   const shopRef = useRef<HTMLLIElement>(null);
@@ -269,7 +271,7 @@ function Header() {
             if (to !== "/shop") {
               return (
                 <li key={to}>
-                  <NavLink to={to} onClick={closeNavigation}>
+                  <NavLink to={to === "/calendar" ? calendarPath : to} onClick={closeNavigation}>
                     <span className="nav-links__num" aria-hidden="true">
                       {ordinal}
                     </span>

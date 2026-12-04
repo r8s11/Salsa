@@ -71,6 +71,20 @@ describe("prerendered metro page", () => {
     expect(unloaded).not.toContain("No upcoming");
     expect(unloaded).toContain("Salsa &amp; Bachata Events in Boston");
   });
+
+  it.each([
+    ["boston", "Boston", "Cambridge and Somerville"],
+    ["new-york-city", "New York City", "Brooklyn and Queens are boroughs"],
+  ])("includes the %s visitor steps and canonical even without a feed", (slug, name, area) => {
+    const html = render(buildPage(route(`/events/${slug}`), data({ loaded: false })));
+    const app = appContent(html);
+    expect(app).toContain(`<h2>Visiting ${name}?</h2>`);
+    expect(app).toContain(area);
+    expect(app).toContain("confirm admission with the host");
+    expect(app).toContain(`<a href="/calendar?city=${slug}">Open the ${name} calendar</a>`);
+    expect(app).not.toContain("/itineraries/");
+    expect(html).toContain(`<link rel="canonical" href="https://www.salsasegura.com/events/${slug}" />`);
+  });
 });
 
 describe("prerendered event page", () => {

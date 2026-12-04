@@ -18,7 +18,7 @@ vi.mock("../features/metros/hooks/useMetros", () => ({
   }),
 }));
 // HomePage owns document metadata; this mock isolates route selection.
-vi.mock("./HomePage", () => ({ default: () => <main>Metro home</main> }));
+vi.mock("./HomePage", () => ({ default: ({ metro }: { metro: string }) => <main>Metro home: {metro}</main> }));
 vi.mock("./EventDetailPage", () => ({ default: () => <main>Event detail</main> }));
 
 function Path() {
@@ -40,20 +40,21 @@ function renderAt(path: string) {
 beforeEach(() => setCity.mockClear());
 
 describe("/events/:id", () => {
-  it("serves a metro home at its canonical slug and selects that metro", async () => {
+  it("serves a canonical metro home without saving it as a preference", async () => {
     renderAt("/events/miami");
-    expect(await screen.findByText("Metro home")).toBeInTheDocument();
+    expect(await screen.findByText("Metro home: miami")).toBeInTheDocument();
+    expect(setCity).not.toHaveBeenCalled();
   });
 
   it("collapses aliases onto the canonical metro URL", async () => {
     renderAt("/events/nyc");
-    expect(await screen.findByText("Metro home")).toBeInTheDocument();
+    expect(await screen.findByText("Metro home: new-york-city")).toBeInTheDocument();
     expect(screen.getByTestId("path")).toHaveTextContent("/events/new-york-city");
   });
 
   it("preserves a borough filter when canonicalizing a NYC alias", async () => {
     renderAt("/events/nyc?borough=queens");
-    expect(await screen.findByText("Metro home")).toBeInTheDocument();
+    expect(await screen.findByText("Metro home: new-york-city")).toBeInTheDocument();
     expect(screen.getByTestId("path")).toHaveTextContent("/events/new-york-city?borough=queens");
   });
 

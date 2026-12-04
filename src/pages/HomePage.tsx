@@ -1,4 +1,3 @@
-import { useLocation } from "react-router-dom";
 import Hero from "../components/marketing/Hero";
 import Events from "../features/events/components/Events";
 import HomeCta from "../components/marketing/HomeCta";
@@ -10,25 +9,25 @@ import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
 import { canonicalUrl } from "../utils/seo";
 import routeMeta from "../shared/seo/routeMeta.json";
 
-function HomePage() {
-  const location = useLocation();
-  const { city } = useCity();
+function HomePage({ metro }: { metro?: string }) {
+  const { calendarPath } = useCity();
   const metroName = useMetroName();
-  const cityName = location.pathname.startsWith("/events/") && city ? metroName(city) : null;
-  const cityPath = location.pathname.replace(/\/+$/, "") || "/";
+  const cityName = metro ? metroName(metro) : null;
+  const visiting = routeMeta.prerenderedMetros.some(({ slug }) => slug === metro);
 
   useDocumentMeta({
     title: cityName ? routeMeta.metroHome.title.replace("{city}", cityName) : routeMeta.home.title,
     description: cityName ? routeMeta.metroHome.description.replace("{city}", cityName) : routeMeta.home.description,
-    canonical: canonicalUrl(cityName ? cityPath : routeMeta.home.path),
+    canonical: canonicalUrl(metro ? `/events/${metro}` : routeMeta.home.path),
   });
 
   return (
     <>
       <Hero />
+      {visiting && <WeekendPicks visiting />}
       <Events />
-      <WeekendPicks />
-      <FirstNight />
+      {!visiting && <WeekendPicks />}
+      <FirstNight calendarPath={calendarPath} />
       <HomeCta />
     </>
   );

@@ -22,7 +22,7 @@ const wallKey = (dt: Temporal.PlainDateTime) =>
 
 function Hero() {
   const isMetroLanding = useLocation().pathname.startsWith("/events/");
-  const { city, subLocation, neighborhood, source } = useCity();
+  const { city, subLocation, neighborhood, source, calendarPath = "/calendar" } = useCity();
   const { events, loading, loadFailed } = useEvents();
   const metroLabel = city ? metroLabelFromSlug(city) : null;
   const cityLabel = neighborhoodLabel(neighborhood) ?? subLocationLabel(subLocation) ?? metroLabel;
@@ -328,7 +328,7 @@ function Hero() {
             <a href="#events" className="ui-button ui-button--primary hero-btn hero-btn--primary">
               See upcoming events
             </a>
-            <ButtonLink to="/calendar" variant="secondary" className="hero-btn hero-btn--secondary">
+            <ButtonLink to={calendarPath} variant="secondary" className="hero-btn hero-btn--secondary">
               Full calendar
             </ButtonLink>
           </div>

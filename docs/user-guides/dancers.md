@@ -14,6 +14,12 @@ The homepage also supports city and neighborhood discovery. In NYC, borough sele
 
 If no results appear, clear your search and filters and check another date. An empty result is not a statement that every venue in the city is closed.
 
+## Dance while visiting
+
+Open [Boston](https://www.salsasegura.com/events/boston) or [New York City](https://www.salsasegura.com/events/new-york-city) and look for **Visiting?**. Open the city's calendar to browse your dates, or use **See the weekend picks** when a current plan is available. Browsing either way does not change your saved city.
+
+The metro is the wider area, not the venue's exact location. For NYC, narrow the list by borough if it helps. Event times are local to the venue. Open the event for its address and directions, and confirm admission with the host.
+
 ## Your first night
 
 You do not need an account to browse the calendar or read this checklist.

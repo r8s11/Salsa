@@ -6,6 +6,7 @@ import FloatingCityPill from "../components/layout/public/FloatingCityPill";
 import SkipLink from "../shared/a11y/SkipLink";
 import CartProvider from "../features/shopify/cart/CartProvider";
 import CartDrawer from "../features/shopify/cart/CartDrawer";
+import PublicMetroScope from "./PublicMetroScope";
 
 /**
  * First focusable element on every public page. The home page's job is the
@@ -26,19 +27,21 @@ function PublicSkipLink() {
 
 function MainLayout() {
   return (
-    <CartProvider>
-      <PublicSkipLink />
-      <div className="app-layout">
-        <Header />
-        <main id="main-content" className="page-content">
-          <Outlet />
-        </main>
-        <Footer />
-      </div>
-      <FloatingCityPill />
-      <MobileTabBar />
-      <CartDrawer />
-    </CartProvider>
+    <PublicMetroScope>
+      <CartProvider>
+        <PublicSkipLink />
+        <div className="app-layout">
+          <Header />
+          <main id="main-content" className="page-content">
+            <Outlet />
+          </main>
+          <Footer />
+        </div>
+        <FloatingCityPill />
+        <MobileTabBar />
+        <CartDrawer />
+      </CartProvider>
+    </PublicMetroScope>
   );
 }
 

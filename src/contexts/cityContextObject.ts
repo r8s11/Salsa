@@ -11,6 +11,8 @@ export type CityContextValue = {
   subLocation: SubLocation | null;
   /** Selected neighborhood within the current city/borough; null includes all. */
   neighborhood: string | null;
+  /** Calendar link for a destination read from the current public URL, not a saved choice. */
+  calendarPath?: string;
   /** Why this metro was chosen (explicit pick, profile, location, …). */
   source: MetroSource;
   /** True until the first choice is known; render skeletons, not a guess. */

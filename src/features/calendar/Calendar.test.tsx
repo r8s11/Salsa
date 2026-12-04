@@ -423,14 +423,6 @@ describe("Calendar", () => {
     expect(removeMediaListener).toHaveBeenCalled();
   });
 
-  it("honors a different valid city query once and ignores matching or invalid cities", () => {
-    renderCalendar("/calendar?city=new-york-city");
-    expect(setCity).toHaveBeenCalledWith("new-york-city");
-    vi.clearAllMocks();
-    renderCalendar("/calendar?city=boston");
-    renderCalendar("/calendar?city=invalid");
-    expect(setCity).not.toHaveBeenCalled();
-  });
   it("renders the desktop sidebar with the What's on group and event count footer", () => {
     renderCalendar();
     expect(screen.getByRole("complementary", { name: "Calendar filters" })).toBeInTheDocument();

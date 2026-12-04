@@ -22,7 +22,7 @@ import { fetchPublicSchoolClasses } from "../workspaces/api/workspacesRepo";
 import { schoolClassesToCalendarEvents } from "./model/schoolClasses";
 import { timeZoneForDisplay } from "../../shared/utils/timezone";
 import { useCity } from "../../contexts/useCity";
-import { useActiveMetros, useMetroName, useMetros } from "../metros/hooks/useMetros";
+import { useActiveMetros, useMetroName } from "../metros/hooks/useMetros";
 import EventModal from "../events/components/event-modal/EventModal";
 import EventCard from "../events/components/EventCard";
 import CalendarListView from "./components/CalendarListView";
@@ -75,7 +75,6 @@ function foldForSearch(value: string): string {
 
 export default function Calendar() {
   const { activeMetros } = useActiveMetros();
-  const { metros, loading: metrosLoading } = useMetros();
   const [initialCompact] = useState(() => window.matchMedia(COMPACT_QUERY).matches);
   const [hasSidebar, setHasSidebar] = useState(() => window.matchMedia(SIDEBAR_QUERY).matches);
   const pageRef = useRef<HTMLDivElement>(null);
@@ -120,7 +119,6 @@ export default function Calendar() {
     return () => document.body.classList.remove("calendar-page-open");
   }, []);
   const eventListRef = useRef<CalendarOccurrence[]>(eventList);
-  const cityParameterHandled = useRef(false);
   const [eventsService] = useState(() => createEventsServicePlugin());
   const [calendarControls] = useState(() => createCalendarControlsPlugin());
   const filteredEvents = useMemo(() => {
@@ -251,19 +249,6 @@ export default function Calendar() {
     mediaQuery.addEventListener("change", handleChange);
     return () => mediaQuery.removeEventListener("change", handleChange);
   }, []);
-
-  useEffect(() => {
-    if (cityParameterHandled.current || metrosLoading) return;
-    cityParameterHandled.current = true;
-    const requestedCity = searchParams.get("city");
-    if (
-      requestedCity &&
-      metros.some((metro) => metro.slug === requestedCity) &&
-      requestedCity !== city
-    ) {
-      setCity(requestedCity);
-    }
-  }, [city, searchParams, setCity, metrosLoading, metros]);
 
   useEffect(() => {
     eventsService.set(

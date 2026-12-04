@@ -1,6 +1,5 @@
-import { useLayoutEffect, useMemo, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Navigate, useParams } from "react-router-dom";
-import { useCity } from "../../../contexts/useCity";
 import NotFoundPage from "../../../pages/NotFoundPage";
 import { useDocumentMeta } from "../../../shared/seo/useDocumentMeta";
 import { useMetroName, useMetros } from "../../metros/hooks/useMetros";
@@ -42,7 +41,6 @@ function Status({ role, children }: { role: "status" | "alert"; children: ReactN
 }
 
 function PublishedItinerary({ city, weekStart }: { city: string; weekStart: string }) {
-  const { setCity } = useCity();
   const metroName = useMetroName();
   const { itinerary, items, events, neighbours, loading, error } = usePublishedItinerary(city, weekStart);
   const cityName = metroName(city);
@@ -50,11 +48,6 @@ function PublishedItinerary({ city, weekStart }: { city: string; weekStart: stri
     () => (itinerary ? buildSchedule({ ...itinerary, items }, events) : null),
     [itinerary, items, events]
   );
-
-  // Visiting a metro's itinerary is an explicit metro choice, as on /events/<metro>.
-  useLayoutEffect(() => {
-    setCity(city);
-  }, [city, setCity]);
 
   if (loading) return <Status role="status">Loading itinerary…</Status>;
   if (error) return <Status role="alert">We couldn&apos;t load this itinerary. Please try again.</Status>;

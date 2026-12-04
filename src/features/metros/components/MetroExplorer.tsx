@@ -21,9 +21,9 @@ import { neighborhoodLabel, neighborhoodsForLocation, type Neighborhood } from "
 import type { ActiveLocation } from "../model/activeLocation";
 import "./MetroExplorer.css";
 
-/** Home and metro-home routes navigate on pick; every other page stays put. */
+/** Leave URL-scoped discovery pages when the visitor explicitly picks another area. */
 function isDiscoveryPath(pathname: string): boolean {
-  return pathname === "/" || /^\/events\/[a-z0-9-]+\/?$/.test(pathname);
+  return pathname === "/" || /^\/events\/[a-z0-9-]+\/?$/.test(pathname) || pathname.startsWith("/itineraries/");
 }
 
 interface MetroExplorerProps {

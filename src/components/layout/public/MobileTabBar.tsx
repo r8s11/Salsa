@@ -11,7 +11,7 @@ import "./MobileTabBar.css";
 
 function MobileTabBar() {
   const { user } = useAuth();
-  const { city } = useCity();
+  const { city, calendarPath = "/calendar" } = useCity();
   const metroName = useMetroName();
   const { pathname } = useLocation();
   const { cart, setOpen: setCartOpen } = useCart();
@@ -25,7 +25,7 @@ function MobileTabBar() {
   const inShop = pathname === "/shop" || pathname.startsWith("/shop/");
   const tabs: DockItemData[] = [
     { to: "/", label: "Home", icon: Home, end: true },
-    { to: "/calendar", label: "Calendar", icon: CalendarDays, end: false },
+    { to: calendarPath, label: "Calendar", icon: CalendarDays, end: false },
     inShop
       ? {
           id: "cart",

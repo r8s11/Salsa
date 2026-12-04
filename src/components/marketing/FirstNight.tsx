@@ -7,7 +7,7 @@ import "./FirstNight.css";
  * (classes and workshops are event types there) and at the checklist, and it
  * makes no level claim: the host writes the level in the listing.
  */
-export default function FirstNight() {
+export default function FirstNight({ calendarPath = "/calendar" }: { calendarPath?: string }) {
   return (
     <section className="first-night" aria-labelledby="first-night-title">
       <div className="container first-night__inner">
@@ -20,7 +20,7 @@ export default function FirstNight() {
           checklist without an account.
         </p>
         <div className="first-night__actions">
-          <Link className="first-night__link first-night__link--primary" to="/calendar">
+          <Link className="first-night__link first-night__link--primary" to={calendarPath}>
             Find a class or workshop <ArrowRight size={18} aria-hidden="true" />
           </Link>
           <Link className="first-night__link" to="/help/dancers#your-first-night">

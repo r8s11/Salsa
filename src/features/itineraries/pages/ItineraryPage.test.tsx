@@ -5,10 +5,8 @@ import type { DatabaseEvent } from "../../../types/events";
 import type { Itinerary, ItineraryItem } from "../model/types";
 import ItineraryPage from "./ItineraryPage";
 
-const setCity = vi.fn();
 const usePublishedItinerary = vi.fn();
 
-vi.mock("../../../contexts/useCity", () => ({ useCity: () => ({ setCity }) }));
 vi.mock("../../metros/hooks/useMetros", () => ({
   useMetros: () => ({
     metros: [
@@ -108,7 +106,6 @@ function renderAt(path: string) {
 }
 
 beforeEach(() => {
-  setCity.mockClear();
   usePublishedItinerary.mockReset();
   usePublishedItinerary.mockReturnValue(weekFixture());
 });
@@ -176,7 +173,7 @@ describe("ItineraryPage", () => {
     expect(screen.getByText(/Every event on this week's list has been cancelled or removed./)).toHaveTextContent(
       "Every event on this week's list has been cancelled or removed. Check the calendar for what's on."
     );
-    expect(screen.getByRole("link", { name: "Check the calendar" })).toHaveAttribute("href", "/calendar");
+    expect(screen.getByRole("link", { name: "Check the calendar" })).toHaveAttribute("href", "/calendar?city=new-york-city");
     expect(screen.queryByRole("navigation", { name: "Nights this week" })).not.toBeInTheDocument();
     expect(document.querySelector("[id^='night-']")).toBeNull();
   });
@@ -193,7 +190,6 @@ describe("ItineraryPage", () => {
   it("renders the week strip and navigates to the featured event", () => {
     const router = renderAt("/itineraries/new-york-city/2026-11-09");
 
-    expect(setCity).toHaveBeenCalledWith("new-york-city");
     const strip = screen.getByRole("navigation", { name: "Nights this week" });
     const anchors = Array.from(strip.querySelectorAll("a")).map((a) => a.getAttribute("href"));
     expect(anchors).toEqual(NIGHTS.map((day) => `#night-2026-11-${day}`));

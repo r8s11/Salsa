@@ -29,16 +29,16 @@ function Guide({guide}:{guide:GuideMeta}) {
   const headings = source.data?.headings.filter(h=>h.depth===2) ?? [];
   return <div className="legal-page help-page"><article className="legal-page__inner">
     <Link className="help-back" to="/help">All guides</Link>
-    <h1>{guide.title}</h1>
+    <h1 lang={guide.lang}>{guide.title}</h1>
     <p className="legal-page__updated">Last reviewed: {new Date(guide.lastReviewed+'T12:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})}</p>
     <div className="help-reading">
       {headings.length > 0 && <nav aria-labelledby="help-contents-title" className="help-contents">
         <h2 id="help-contents-title">On this page</h2>
-        <ul>{headings.map(heading=><li key={heading.slug}><a href={'#'+heading.slug}>{heading.text}</a></li>)}</ul>
+        <ul lang={guide.lang}>{headings.map(heading=><li key={heading.slug}><a href={'#'+heading.slug}>{heading.text}</a></li>)}</ul>
       </nav>}
       <div className="help-prose">
-        {source.isPending ? <p role="status">Loading guide…</p> : source.isError ? <p role="alert">We could not load this guide. <Link to="/contact">Contact Salsa Segura</Link>.</p> : <MarkdownBlocks parsed={source.data} />}
-        <nav aria-label="Other guides" className="help-related"><h2>Other guides</h2><ul>{GUIDES.filter(other=>other.slug!==guide.slug).map(other=><li key={other.slug}><Link to={guidePath(other.slug)}>{other.title}</Link></li>)}</ul></nav>
+        {source.isPending ? <p role="status">Loading guide…</p> : source.isError ? <p role="alert">We could not load this guide. <Link to="/contact">Contact Salsa Segura</Link>.</p> : <div lang={guide.lang}><MarkdownBlocks parsed={source.data} /></div>}
+        <nav aria-label="Other guides" className="help-related"><h2>Other guides</h2><ul>{GUIDES.filter(other=>other.slug!==guide.slug).map(other=><li key={other.slug}><Link to={guidePath(other.slug)} lang={other.lang}>{other.title}</Link></li>)}</ul></nav>
       </div>
     </div>
   </article></div>;

@@ -28,7 +28,7 @@ export default function HelpIndexPage() {
   const [tasks, reference] = source.data ? splitTasks(source.data) : ['', ''];
   const roles = <nav aria-labelledby="help-roles" className="help-guides">
     <h2 id="help-roles" tabIndex={-1}>Guides by role</h2>
-    <ul>{GUIDES.map(guide=><li key={guide.slug}><Link to={guidePath(guide.slug)}>{guide.title}</Link><p>{guide.description}</p></li>)}</ul>
+    <ul>{GUIDES.map(guide=><li key={guide.slug} lang={guide.lang}><Link to={guidePath(guide.slug)}>{guide.title}</Link><p>{guide.description}</p></li>)}</ul>
   </nav>;
   return <div className="legal-page help-page"><article className="legal-page__inner">
     <h1>Help</h1>

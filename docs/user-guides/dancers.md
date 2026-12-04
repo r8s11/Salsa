@@ -32,6 +32,8 @@ You do not need an account to browse the calendar or read this checklist.
 
 If a listing does not name a level, treat it as unlabelled rather than beginner-friendly.
 
+A short Spanish version of this checklist is in the [Spanish quickstart](primera-noche.md). The rest of the site may still be in English.
+
 ## Tickets, calendars, and sharing
 
 From the event preview:

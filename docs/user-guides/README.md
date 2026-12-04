@@ -23,6 +23,7 @@ Start at [Salsa Segura](https://www.salsasegura.com). You do not need an account
 | Maintain an artist profile, publish dated events, or manage private RSVPs | [Artists and instructors](artists.md) |
 | Maintain a school's profile, weekly classes, private lessons, and prices | [School owners and managers](schools.md) |
 | Claim a listing or give someone access to its workspace | [Listing access and teams](listing-access.md) |
+| Read a short first-night quickstart in Spanish | [Tu primera noche (en español)](primera-noche.md) |
 
 The [improvement tracker](improvements.md) records locally implemented fixes, rollout prerequisites, and plans for proposed additions. Planned additions are not available features.
 

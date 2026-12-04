@@ -19,8 +19,15 @@ it('offers all audience guides publicly', async()=>{
   expect(screen.getByRole('main')).toContainElement(roles.getByRole('heading',{name:'Guides by role'}));
   expect(roles.getAllByRole('link').map(link=>link.getAttribute('href'))).toEqual([
     '/help/dancers', '/help/djs', '/help/venues', '/help/organizers',
-    '/help/artists', '/help/schools', '/help/listing-access',
+    '/help/artists', '/help/schools', '/help/listing-access', '/help/primera-noche',
   ]);
+});
+it('marks the Spanish quickstart content as Spanish', async()=>{
+  open('/help/primera-noche');
+  const heading = await screen.findByRole('heading',{level:2,name:'Elige tu ciudad'});
+  expect(heading.closest('[lang]')).toHaveAttribute('lang','es');
+  expect(screen.getByRole('heading',{level:1})).toHaveAttribute('lang','es');
+  expect(screen.getByRole('link',{name:'Your first night'})).toHaveAttribute('href','/help/dancers#your-first-night');
 });
 it('loads a guide, metadata, contents and a deep heading anchor', async()=>{
   open('/help/schools#maintain-the-weekly-timetable');

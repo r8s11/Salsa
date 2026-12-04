@@ -26,6 +26,9 @@ export default function FirstNight({ calendarPath = "/calendar" }: { calendarPat
           <Link className="first-night__link" to="/help/dancers#your-first-night">
             Your first night: what to check
           </Link>
+          <Link className="first-night__link" to="/help/primera-noche" lang="es">
+            Tu primera noche: guía en español
+          </Link>
         </div>
       </div>
     </section>

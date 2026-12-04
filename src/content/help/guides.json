@@ -48,6 +48,14 @@
       "description": "Request or claim a listing and understand workspace permissions.",
       "audience": "Claim a listing and manage its team",
       "lastReviewed": "2026-12-03"
+    },
+    {
+      "slug": "primera-noche",
+      "title": "Tu primera noche (en español)",
+      "description": "Elige tu ciudad, encuentra clases y sociales, y confirma la entrada antes de ir.",
+      "audience": "Bailarines que leen en español",
+      "lastReviewed": "2026-12-04",
+      "lang": "es"
     }
   ]
 }

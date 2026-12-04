@@ -14,6 +14,18 @@ The homepage also supports city and neighborhood discovery. In NYC, borough sele
 
 If no results appear, clear your search and filters and check another date. An empty result is not a statement that every venue in the city is closed.
 
+## Your first night
+
+You do not need an account to browse the calendar or read this checklist.
+
+- **Level is the host's label, not the event type.** A class is not automatically a beginner class. Read the level in the listing title and description; if it does not say, ask the host before you travel.
+- **Lesson or social.** A class teaches a step; a social is open dancing. Many nights run both, so check which start time belongs to which.
+- **What to ask the host.** Is the lesson included with entry, do you need a partner, what should you wear, is there a beginner table or a host who will dance with newcomers, and when does the social start.
+- **Entry and cost.** Free or paid is on the listing. A listing is not a reservation and does not prove the door is open; confirm with the host.
+- **Getting home.** Check the address and the last entry time before you leave.
+
+If a listing does not name a level, treat it as unlabelled rather than beginner-friendly.
+
 ## Tickets, calendars, and sharing
 
 From the event preview:

@@ -15,7 +15,7 @@ import "temporal-polyfill/global";
 import "./Calendar.css";
 import "@schedule-x/theme-default/dist/index.css";
 import { ScheduleXEvent, CALENDARS_CONFIG, EventType, EVENT_TYPES, EVENT_TYPE_LABELS } from "../../types/events";
-import { filterEventsByType, TypeFilter } from "../../utils/filterEvents";
+import { filterEventsByPrice, filterEventsByType, PriceFilter, TypeFilter } from "../../utils/filterEvents";
 import { getUpcomingSeriesDates } from "../../utils/series";
 import { useQuery } from "@tanstack/react-query";
 import { fetchPublicSchoolClasses } from "../workspaces/api/workspacesRepo";
@@ -82,6 +82,7 @@ export default function Calendar() {
   const [selectedEvent, setSelectedEvent] = useState<ScheduleXEvent | null>(null);
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [styleFilter, setStyleFilter] = useState<string>("all");
+  const [priceFilter, setPriceFilter] = useState<PriceFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [submissionOpen, setSubmissionOpen] = useState(false);
   const [isCompact, setIsCompact] = useState(initialCompact);
@@ -124,17 +125,20 @@ export default function Calendar() {
   const [calendarControls] = useState(() => createCalendarControlsPlugin());
   const filteredEvents = useMemo(() => {
     const query = foldForSearch(searchQuery.trim());
-    return filterEventsByDanceStyle(filterEventsByType(eventList, typeFilter), styleFilter).filter(
+    return filterEventsByPrice(
+      filterEventsByDanceStyle(filterEventsByType(eventList, typeFilter), styleFilter),
+      priceFilter,
+    ).filter(
       (event) =>
         !query ||
         [event.title, event.location, event.description, ...(event.danceStyles ?? [])].some(
           (value) => value && foldForSearch(value).includes(query)
         )
     );
-  }, [eventList, typeFilter, styleFilter, searchQuery]);
+  }, [eventList, typeFilter, styleFilter, priceFilter, searchQuery]);
 
   const schoolClassEvents = useMemo<CalendarOccurrence[]>(() => {
-    if (typeFilter !== "all" && typeFilter !== "class") return [];
+    if (priceFilter === "free") return [];
     const query = foldForSearch(searchQuery.trim());
     return schoolClassesToCalendarEvents(schoolClasses, Temporal.Now.plainDateISO()).filter(
       (event) =>
@@ -143,7 +147,7 @@ export default function Calendar() {
           (value) => value && foldForSearch(value).includes(query)
         )
     );
-  }, [schoolClasses, typeFilter, searchQuery]);
+  }, [schoolClasses, priceFilter, searchQuery]);
 
   const expandedEvents = useMemo(() => {
     const now = Temporal.Now.instant();
@@ -353,7 +357,8 @@ export default function Calendar() {
   const weekEventCount = countEventsInRange(expandedEvents, today, today.add({ days: 6 }));
   const sidebarEventCountLabel = formatEventCountLabel(weekEventCount);
   const FilterPanel = isCompact ? "details" : "div";
-  const activeFilterCount = Number(typeFilter !== "all") + Number(styleFilter !== "all");
+  const activeFilterCount =
+    Number(typeFilter !== "all") + Number(styleFilter !== "all") + Number(priceFilter !== "all");
 
   return (
     <div className="calendar-page" ref={pageRef}>
@@ -402,6 +407,8 @@ export default function Calendar() {
             styleOptions={sidebarStyleOptions}
             styleFilter={styleFilter}
             onStyleFilterChange={setStyleFilter}
+            priceFilter={priceFilter}
+            onPriceFilterChange={setPriceFilter}
             eventCountLabel={sidebarEventCountLabel}
           />
         )}
@@ -445,6 +452,24 @@ export default function Calendar() {
                       </button>
                     ))}
                   </div>
+                  <div className="pill-group calendar-price-pills" role="group" aria-label="Filter by price">
+                    <button
+                      type="button"
+                      className={`pill ${priceFilter === "all" ? "pill-active-type" : ""}`}
+                      aria-pressed={priceFilter === "all"}
+                      onClick={() => setPriceFilter("all")}
+                    >
+                      Every price
+                    </button>
+                    <button
+                      type="button"
+                      className={`pill ${priceFilter === "free" ? "pill-active-type" : ""}`}
+                      aria-pressed={priceFilter === "free"}
+                      onClick={() => setPriceFilter(priceFilter === "free" ? "all" : "free")}
+                    >
+                      Free
+                    </button>
+                  </div>
                   <label className="calendar-style-select">
                     Dance style
                     <select
@@ -474,6 +499,7 @@ export default function Calendar() {
               onClearFilter={() => {
                 setTypeFilter("all");
                 setStyleFilter("all");
+                setPriceFilter("all");
                 setSearchQuery("");
               }}
             />

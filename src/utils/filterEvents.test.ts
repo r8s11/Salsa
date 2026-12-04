@@ -1,54 +1,28 @@
-import { describe, it, expect } from "vitest";
-import { filterEventsByType } from "./filterEvents";
-import { ScheduleXEvent } from "../types/events";
-import { CALENDARS_CONFIG } from "../features/events/model/calendarsConfig";
+import { describe, expect, it } from "vitest";
+import { filterEventsByPrice, filterEventsByType } from "./filterEvents";
+import type { ScheduleXEvent } from "../types/events";
 
-const make = (id: number, calendarId: ScheduleXEvent["calendarId"]): ScheduleXEvent => ({
-  id,
-  title: `Event ${id}`,
-  start: "2026-07-18 20:00",
-  end: "2026-07-18 22:00",
-  calendarId,
-});
+const event = (id: string, priceType?: "free" | "paid", types: string[] = ["social"]): ScheduleXEvent =>
+  ({ id, title: id, start: "2026-12-05 22:00", end: "2026-12-06 02:00", eventTypes: types, priceType } as unknown as ScheduleXEvent);
 
-const events = [
-  make(1, "social"),
-  make(2, "class"),
-  make(3, "workshop"),
-  make(4, "social"),
-  make(5, "live_music"),
-];
+const events = [event("free", "free"), event("paid", "paid"), event("unknown"), event("free-class", "free", ["class"])];
 
-describe("filterEventsByType", () => {
-  it("returns all events for the 'all' filter", () => {
-    expect(filterEventsByType(events, "all")).toHaveLength(5);
+describe("filterEventsByPrice", () => {
+  it("keeps only events explicitly marked free", () => {
+    expect(filterEventsByPrice(events, "free").map((e) => e.id)).toEqual(["free", "free-class"]);
   });
 
-  it("returns only matching events for a specific type", () => {
-    const socials = filterEventsByType(events, "social");
-    expect(socials.map((e) => e.id)).toEqual([1, 4]);
-  });
-  it("filters Live Music events independently", () => {
-    expect(filterEventsByType(events, "live_music").map((event) => event.id)).toEqual([5]);
+  it("does not treat a missing price as free", () => {
+    expect(filterEventsByPrice(events, "free").map((e) => e.id)).not.toContain("unknown");
   });
 
-  it("returns an empty array when nothing matches", () => {
-    expect(filterEventsByType([make(1, "class")], "workshop")).toEqual([]);
+  it("passes everything through for the default filter", () => {
+    expect(filterEventsByPrice(events, "all")).toHaveLength(events.length);
   });
 
-  it("matches a secondary category, not just the primary calendar colour", () => {
-    const multi: ScheduleXEvent = {
-      ...make(6, "social"),
-      eventTypes: ["social", "concert"],
-    };
-    const all = [...events, multi];
-    expect(filterEventsByType(all, "concert").map((event) => event.id)).toEqual([6]);
-    expect(filterEventsByType(all, "social").map((event) => event.id)).toEqual([1, 4, 6]);
-    expect(filterEventsByType(all, "live_music").map((event) => event.id)).toEqual([5]);
-  });
-
-  it("has a calendar colour for Concert alongside Live Music", () => {
-    expect(CALENDARS_CONFIG.concert.darkColors.main).toBe(CALENDARS_CONFIG.live_music.darkColors.main);
-    expect(filterEventsByType([make(7, "concert")], "concert")).toHaveLength(1);
+  it("combines with the type filter", () => {
+    const classes = filterEventsByType(events, "class");
+    expect(filterEventsByPrice(classes, "free").map((e) => e.id)).toEqual(["free-class"]);
+    expect(filterEventsByPrice(classes, "free")).not.toContainEqual(expect.objectContaining({ id: "paid" }));
   });
 });

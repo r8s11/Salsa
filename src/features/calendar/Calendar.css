@@ -255,13 +255,17 @@
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
+  /* No double-tap wait on a filter pill. */
+  touch-action: manipulation;
   transition:
     color 160ms ease-out,
     background 160ms ease-out;
 }
-.pill:hover {
-  color: var(--text);
-  background: var(--surface-high);
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover {
+    color: var(--text);
+    background: var(--surface-high);
+  }
 }
 .calendar-city-switch {
   padding: 4px;

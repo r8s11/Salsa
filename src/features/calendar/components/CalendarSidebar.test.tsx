@@ -17,6 +17,8 @@ const baseProps = {
   styleOptions: ["Bachata", "Salsa"],
   styleFilter: "all",
   onStyleFilterChange: vi.fn(),
+  priceFilter: "all" as const,
+  onPriceFilterChange: vi.fn(),
   eventCountLabel: "3 events this week",
 };
 

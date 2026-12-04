@@ -8,7 +8,7 @@ import type { CSSProperties } from "react";
 import RubberSegment from "../../../components/ui/RubberSegment";
 import { CALENDARS_CONFIG } from "../../events/model/calendarsConfig";
 import { EventType } from "../../events/model/types";
-import { TypeFilter } from "../../../utils/filterEvents";
+import { PriceFilter, TypeFilter } from "../../../utils/filterEvents";
 
 interface TypeOption {
   value: EventType;
@@ -26,6 +26,8 @@ interface Props {
   styleOptions: string[];
   styleFilter: string;
   onStyleFilterChange: (next: string) => void;
+  priceFilter: PriceFilter;
+  onPriceFilterChange: (next: PriceFilter) => void;
   eventCountLabel: string;
 }
 
@@ -38,6 +40,8 @@ export default function CalendarSidebar({
   styleOptions,
   styleFilter,
   onStyleFilterChange,
+  priceFilter,
+  onPriceFilterChange,
   eventCountLabel,
 }: Props) {
   const total = totalCount;
@@ -153,6 +157,34 @@ export default function CalendarSidebar({
           </RubberSegment>
         </div>
       )}
+
+      <div className="sidebar-group" role="group" aria-label="Price">
+        <p className="sidebar-section-label">Price</p>
+        <RubberSegment
+          className="sidebar-rows"
+          items={["all", "free"]}
+          value={priceFilter}
+          itemSelector=".sidebar-row"
+          fitHeight
+        >
+          <button
+            type="button"
+            className={`sidebar-row ${priceFilter === "all" ? "sidebar-row-active" : ""}`}
+            aria-pressed={priceFilter === "all"}
+            onClick={() => onPriceFilterChange("all")}
+          >
+            <span className="sidebar-row-label">Every price</span>
+          </button>
+          <button
+            type="button"
+            className={`sidebar-row ${priceFilter === "free" ? "sidebar-row-active" : ""}`}
+            aria-pressed={priceFilter === "free"}
+            onClick={() => onPriceFilterChange(priceFilter === "free" ? "all" : "free")}
+          >
+            <span className="sidebar-row-label">Free</span>
+          </button>
+        </RubberSegment>
+      </div>
 
       <p className="sidebar-footer">{eventCountLabel}</p>
     </aside>

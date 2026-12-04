@@ -30,7 +30,7 @@ import PersonalCreditRequest from "../features/events/components/PersonalCreditR
 import { entityHref } from "../features/entities/model";
 import { useMetroName } from "../features/metros/hooks/useMetros";
 import {
-  buildNativeSharePayload,
+  buildEventInvite,
   buildPublicEventUrl,
 } from "../features/events/model/eventSharing";
 import { downloadIcs, mapsUrl } from "../utils/ics";
@@ -185,7 +185,15 @@ export default function EventDetailPage() {
   const captureShare = (method: "copy_link" | "native_share" | "whatsapp" | "story") =>
     posthog.capture("event_shared", { ...eventProperties, method });
 
+  const invite = buildEventInvite({
+    title: event.title,
+    start: scheduleEvent.start,
+    city: metroName(event.city),
+    publicUrl: shareUrl,
+  });
+
   const handleCopyLink = async (
+    value = shareUrl,
     successMessage = "Event link copied.",
     failureMessage = "Could not copy event link.",
     track = true
@@ -193,8 +201,8 @@ export default function EventDetailPage() {
     if (track) void recordEventTouch(event.id, "share", event.city);
     try {
       if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
+      await navigator.clipboard.writeText(value);
+      if (value === shareUrl) setCopied(true);
       captureShare("copy_link");
       setShareFeedback({ kind: "status", message: successMessage });
       setTimeout(() => setCopied(false), 2000);
@@ -203,28 +211,30 @@ export default function EventDetailPage() {
     }
   };
 
+  // Invite a friend: the native sheet gets the invite sentence and the public
+  // link; without one, the invite is copied. Nothing is sent automatically.
   const handleShare = async () => {
     void recordEventTouch(event.id, "share", event.city);
     setShareFeedback(null);
     if (!navigator.share) {
-      await handleCopyLink("Event link copied. Paste it into Instagram.", "Could not copy event link.", false);
+      await handleCopyLink(
+        invite.clipboard,
+        "Invite copied. Paste it to a friend.",
+        "Could not copy the invite. Use Copy link instead.",
+        false
+      );
       return;
     }
 
     try {
-      await navigator.share(
-        buildNativeSharePayload({
-          title: event.title,
-          location: event.location,
-          publicUrl: shareUrl,
-        })
-      );
+      await navigator.share({ title: invite.title, text: invite.text, url: invite.url });
       captureShare("native_share");
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
       await handleCopyLink(
-        "Couldn't open sharing. Event link copied. Paste it into Instagram.",
-        "Couldn't share or copy the event link.",
+        invite.clipboard,
+        "Couldn't open sharing, so the invite was copied. Paste it to a friend.",
+        "Couldn't share or copy the invite. Use Copy link instead.",
         false
       );
     }
@@ -463,7 +473,7 @@ export default function EventDetailPage() {
                     <LinkIcon size={14} aria-hidden="true" /> {copied ? "Copied" : "Copy link"}
                   </Button>
                   <Button variant="ghost" size="compact" onClick={handleShare}>
-                    <Share2 size={14} aria-hidden="true" /> Share
+                    <Share2 size={14} aria-hidden="true" /> Invite a friend
                   </Button>
                   <ButtonLink href={whatsappHref} external variant="ghost" size="compact" onClick={() => {
                     void recordEventTouch(event.id, "share", event.city);

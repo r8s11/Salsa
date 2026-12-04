@@ -10,12 +10,14 @@ export async function sharePosterFile(input: {
   filename: string;
   title: string;
   url: string;
+  /** Invite sentence; the URL is appended so image targets keep the link. */
+  text?: string;
 }): Promise<PosterShareOutcome> {
   const file = new File([input.blob], input.filename, { type: "image/png" });
   const shareData = {
     files: [file],
     title: input.title,
-    text: `${input.title} — ${input.url}`,
+    text: `${input.text ?? input.title} — ${input.url}`,
     url: input.url,
   };
 

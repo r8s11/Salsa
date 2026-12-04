@@ -233,7 +233,7 @@ describe("EventDetailPage", () => {
     expect(screen.getByRole("button", { name: /instagram story/i })).toBeInTheDocument();
     expect(screen.getByText("Share this night")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Copy link" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Share" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Invite a friend" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "WhatsApp" })).toBeInTheDocument();
   });
 
@@ -340,28 +340,61 @@ describe("EventDetailPage", () => {
 
     renderPage();
     await screen.findByRole("heading", { name: "Havana Nights" });
-    await user.click(screen.getByRole("button", { name: "Share" }));
+    await user.click(screen.getByRole("button", { name: "Invite a friend" }));
 
     expect(share).toHaveBeenCalledWith({
       title: "Havana Nights",
-      text: "Join us for Havana Nights at Grand Ballroom.",
+      text: "Come dance with me at Havana Nights, Friday, October 23 at 9:00 PM in Boston.",
       url: "https://www.salsasegura.com/events/event-1",
     });
   });
 
-  it("copies the event URL and explains the Instagram fallback when native sharing is unavailable", async () => {
+  it("copies the invite when native sharing is unavailable", async () => {
     const user = userEvent.setup();
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator", { ...navigator, share: undefined, clipboard: { writeText } });
 
     renderPage();
     await screen.findByRole("heading", { name: "Havana Nights" });
-    await user.click(screen.getByRole("button", { name: "Share" }));
+    await user.click(screen.getByRole("button", { name: "Invite a friend" }));
 
-    expect(writeText).toHaveBeenCalledWith("https://www.salsasegura.com/events/event-1");
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Event link copied. Paste it into Instagram."
+    expect(writeText).toHaveBeenCalledWith(
+      "Come dance with me at Havana Nights, Friday, October 23 at 9:00 PM in Boston.\nhttps://www.salsasegura.com/events/event-1"
     );
+    expect(screen.getByRole("status")).toHaveTextContent("Invite copied. Paste it to a friend.");
+    // Copy link stays a separate, link-only action.
+    expect(screen.getByRole("button", { name: "Copy link" })).toBeInTheDocument();
+  });
+
+  it("reports a failed copy without claiming success", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockRejectedValue(new Error("denied"));
+    vi.stubGlobal("navigator", { ...navigator, share: undefined, clipboard: { writeText } });
+
+    renderPage();
+    await screen.findByRole("heading", { name: "Havana Nights" });
+    await user.click(screen.getByRole("button", { name: "Invite a friend" }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Could not copy the invite. Use Copy link instead."
+    );
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Copied" })).not.toBeInTheDocument();
+  });
+
+  it("stays silent when the native share sheet is cancelled", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn();
+    const share = vi.fn().mockRejectedValue(new DOMException("cancel", "AbortError"));
+    vi.stubGlobal("navigator", { ...navigator, share, clipboard: { writeText } });
+
+    renderPage();
+    await screen.findByRole("heading", { name: "Havana Nights" });
+    await user.click(screen.getByRole("button", { name: "Invite a friend" }));
+
+    expect(writeText).not.toHaveBeenCalled();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("wraps tabs in a tablist with correct aria attributes", async () => {
@@ -506,7 +539,7 @@ describe("EventDetailPage", () => {
 
     renderPage();
     await screen.findByRole("heading", { name: "Havana Nights" });
-    await user.click(screen.getByRole("button", { name: "Share" }));
+    await user.click(screen.getByRole("button", { name: "Invite a friend" }));
 
     expect(share).toHaveBeenCalledOnce();
     expect(recordEventTouch).toHaveBeenCalledWith("event-1", "share", event.city);

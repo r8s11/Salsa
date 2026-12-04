@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildEventInvite,
   buildEventPromoCaption,
   buildNativeSharePayload,
   buildPublicEventUrl,
@@ -81,5 +82,26 @@ describe("eventSharing", () => {
     expect(links.facebook).toBe(
       "https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.salsasegura.com%2Fevents%2Fevent-123"
     );
+  });
+
+  it("invites with the local start date, city and canonical link", () => {
+    const invite = buildEventInvite({
+      title: "Late Bachata",
+      start: "2026-10-24 23:30",
+      city: "New York City",
+      publicUrl: "https://www.salsasegura.com/events/late-bachata",
+    });
+    // An overnight night keeps the day it starts on, in the event's own zone.
+    expect(invite.text).toBe(
+      "Come dance with me at Late Bachata, Saturday, October 24 at 11:30 PM in New York City."
+    );
+    expect(invite.url).toBe("https://www.salsasegura.com/events/late-bachata");
+    expect(invite.clipboard).toBe(`${invite.text}\nhttps://www.salsasegura.com/events/late-bachata`);
+  });
+
+  it("omits facts it does not have", () => {
+    expect(
+      buildEventInvite({ title: "Social", start: "", city: "", publicUrl: "https://x.test/events/1" }).text
+    ).toBe("Come dance with me at Social.");
   });
 });

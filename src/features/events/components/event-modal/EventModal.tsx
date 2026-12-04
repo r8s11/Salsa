@@ -31,7 +31,8 @@ import EventLineup from "../EventLineup";
 import { downloadIcs, mapsUrl, googleCalendarUrl } from "../../../../utils/ics";
 import { getUpcomingSeriesDates } from "../../../../utils/series";
 import { useShareablePoster } from "../../../calendar/hooks/useShareablePoster";
-import { buildPublicEventUrl } from "../../model/eventSharing";
+import { buildEventInvite, buildPublicEventUrl } from "../../model/eventSharing";
+import { metroLabelFromSlug } from "../../../metros/model/metro";
 import { buildShortEventUrl, shortEventLabel } from "../../model/shortLink";
 import { sharePosterFile } from "../../model/sharePosterFile";
 import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog";
@@ -191,6 +192,12 @@ function EventModalDialog({ event, onClose }: { event: ScheduleXEvent; onClose: 
   }, [view]);
 
   const canonicalUrl = buildPublicEventUrl(event.slug || String(event.id));
+  const invite = buildEventInvite({
+    title: event.title,
+    start: String(event.start),
+    city: metroLabelFromSlug(event.city),
+    publicUrl: canonicalUrl,
+  });
 
   // Clear the "Copied" and drag-close timers on close/unmount.
   useEffect(() => {
@@ -408,6 +415,7 @@ function EventModalDialog({ event, onClose }: { event: ScheduleXEvent; onClose: 
         filename: posterFilename(event, posterFormat),
         title: event.title,
         url: canonicalUrl,
+        text: invite.text,
       });
 
       if (outcome === "needs_fresh_tap" || outcome === "failed") {

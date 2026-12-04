@@ -51,3 +51,57 @@ export function buildShareDestinations(input: EventShareInput): {
     facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(input.publicUrl)}`,
   };
 }
+
+/**
+ * Local wall-clock label for a Schedule-X start ("YYYY-MM-DD HH:mm", already in
+ * the event's display zone). Formatted in UTC so the viewer's own zone never
+ * shifts it; an overnight night keeps the day it starts on.
+ */
+export function formatInviteDate(start: string): string | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(start);
+  if (!match) return null;
+  const [, y, mo, d, h, mi] = match;
+  const instant = new Date(Date.UTC(+y, +mo - 1, +d, h ? +h : 0, mi ? +mi : 0));
+  const day = instant.toLocaleDateString("en-US", {
+    timeZone: "UTC",
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  });
+  if (!h) return day;
+  const time = instant.toLocaleTimeString("en-US", {
+    timeZone: "UTC",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  return `${day} at ${time}`;
+}
+
+export type EventInvite = {
+  title: string;
+  /** Invite sentence without the link, for share targets that add the URL. */
+  text: string;
+  url: string;
+  /** Invite sentence plus link, for the clipboard. */
+  clipboard: string;
+};
+
+/** A short friend invite: event name, local date, city and the public link. */
+export function buildEventInvite(input: {
+  title: string;
+  start: string;
+  city?: string | null;
+  publicUrl: string;
+}): EventInvite {
+  const date = formatInviteDate(input.start);
+  let text = `Come dance with me at ${input.title}`;
+  if (date) text += `, ${date}`;
+  if (input.city) text += ` in ${input.city}`;
+  text += ".";
+  return {
+    title: input.title,
+    text,
+    url: input.publicUrl,
+    clipboard: `${text}\n${input.publicUrl}`,
+  };
+}

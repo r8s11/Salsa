@@ -65,6 +65,7 @@ describe("PublicEntityPage", () => {
     expect(screen.getByRole("link", { name: /Next up.*Salsa Night/ })).toHaveAttribute("href", "/events/salsa-night");
     expect(screen.getAllByRole("link", { name: /Salsa Circle/ })[0]).toHaveAttribute("href", "/o/salsa-circle");
     expect(screen.queryByRole("heading", { name: "Past nights" })).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Visit and access" })).toHaveTextContent("Ask the venue");
   });
 
   it("caps a venue's past events at 6", async () => {
@@ -76,7 +77,7 @@ describe("PublicEntityPage", () => {
   });
 
   it("shows a venue's description, photo and only its public contact fields", async () => {
-    rpc.mockResolvedValueOnce({ data: { ...detail, entity: {
+    rpc.mockResolvedValueOnce({ data: { ...detail, venue_visit_access_note: "Two steps at the <front> door.", entity: {
       ...detail.entity, kind: "venue", name: "Havana Club", description: "Latin nights since 1998",
       image_url: "https://img.example/club.jpg", address: "5 Main St",
       website: "https://havana.example", instagram: "@havanaclub",
@@ -88,6 +89,10 @@ describe("PublicEntityPage", () => {
     expect(screen.getByText("5 Main St, Boston, MA, US")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Website" })).toHaveAttribute("href", "https://havana.example");
     expect(screen.getByRole("link", { name: "Instagram" })).toHaveAttribute("href", "https://www.instagram.com/havanaclub/");
+    const access = screen.getByRole("region", { name: "Visit and access" });
+    expect(access).toHaveTextContent("Provided by the venue");
+    expect(access).toHaveTextContent("Two steps at the <front> door.");
+    expect(access).not.toHaveTextContent("Ask the venue");
     expect(screen.queryByText(/617-555-0100|02110|Suite 2/)).not.toBeInTheDocument();
   });
 

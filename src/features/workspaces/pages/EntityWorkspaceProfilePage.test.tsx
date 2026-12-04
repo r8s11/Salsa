@@ -172,6 +172,9 @@ describe("EntityWorkspaceProfilePage", () => {
     expect(description).toHaveAttribute("maxlength", "1200");
     expect(description).toHaveAccessibleDescription(/Shown on your public page/);
     expect(screen.getByLabelText("Street address")).toHaveValue("5 Main St");
+    const access = screen.getByLabelText("Visit and access note");
+    expect(access).toHaveAttribute("maxlength", "600");
+    expect(access).toHaveAccessibleDescription(/Public on a published listing/);
     expect(screen.getByLabelText("Street address")).toHaveAccessibleDescription(/Shown on your public page/);
     expect(screen.getByLabelText("Image link")).toHaveAccessibleDescription(/written permission to publish/);
     for (const label of ["Phone", "Address line 2", "Postal code"]) {

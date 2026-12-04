@@ -64,6 +64,7 @@ describe("EntityWorkspaceOverviewPage", () => {
         instagram: null,
         phone: null,
         description: null,
+        visit_access_note: null,
         image_url: null,
       },
     };
@@ -100,7 +101,7 @@ describe("EntityWorkspaceOverviewPage", () => {
         id: "venue-1", name: "Havana Club", slug: "havana-club", status: "active",
         city: "boston", state_region: null, country: null, address_line1: "5 Main St",
         address_line2: null, postal_code: null, website: null, instagram: null,
-        phone: null, description: null, image_url: null,
+        phone: null, description: null, visit_access_note: null, image_url: null,
       },
     };
     serve(venue);

@@ -62,6 +62,7 @@ export type EntityDetail = {
   upcoming: EventSummary[];
   past: EventSummary[];
   related: PublicEntityRef[];
+  venue_visit_access_note?: string | null;
   /** DJ pages only; absent until the DJ profile migration is applied. */
   dj_profile?: DjProfileExtras | null;
 };

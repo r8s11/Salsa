@@ -12,7 +12,7 @@ import { ProfileLinks, ProfileNext, ProfileShell, type ProfileLink } from "./Pro
 
 /** Venue pages share the school and instructor profile frame: hero, door card, nights, past. */
 export function VenueProfile({ detail }: { detail: EntityDetail }) {
-  const { entity, upcoming, past } = detail;
+  const { entity, upcoming, past, venue_visit_access_note: accessNote } = detail;
   const { website, instagram } = entityExternalLinks(entity);
   const { metros } = useMetros();
   const location = entityLocation(entity, metros);
@@ -71,6 +71,17 @@ export function VenueProfile({ detail }: { detail: EntityDetail }) {
       }
       side={
         <>
+          <section className="profile__card" aria-labelledby="venue-access">
+            <h2 id="venue-access">Visit and access</h2>
+            {accessNote ? (
+              <div className="profile__venue-access">
+                <p>{accessNote}</p>
+                <p className="profile__empty">Provided by the venue. Confirm details before you go.</p>
+              </div>
+            ) : (
+              <p className="profile__empty">Ask the venue</p>
+            )}
+          </section>
           <EntityDjLinks kind="venue" slug={entity.slug} djs={djs} />
           {related.length > 0 && (
             <aside className="profile__card" aria-labelledby="venue-related">

@@ -216,6 +216,14 @@
 }
 .profile__card h2 { margin: 0; font-size: 1.5rem; }
 
+.profile__venue-access {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.profile__venue-access > p:first-child { margin: 0; white-space: pre-line; }
+
 .profile__card-link {
   display: inline-flex;
   align-items: center;

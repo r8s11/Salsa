@@ -10,6 +10,8 @@ import AdminEntityTeamSection from "../components/AdminEntityTeamSection";
 import { AdminPendingListingRequestsNote } from "../components/AdminPendingListingRequestsNote";
 import AdminEntityPendingSubmissions from "../components/AdminEntityPendingSubmissions";
 import AdminEntitySelect from "../components/AdminEntitySelect";
+import AdminEntityImageField from "../components/AdminEntityImageField";
+import { useAdminEntityImage } from "../hooks/useAdminEntityImage";
 import { useAdminEntity, useAdminEntityActions, useAdminEntityDirectory, useAdminVenueOptions } from "../hooks/useAdminEntities";
 import {
   buildEntityForm,
@@ -67,6 +69,10 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [mergeId, setMergeId] = useState("");
   const [validationError, setValidationError] = useState<{ field: string; message: string } | null>(null);
+  const image = useAdminEntityImage();
+  const [savingImage, setSavingImage] = useState(false);
+  const [imageError, setImageError] = useState<string | null>(null);
+  const savingEntity = savingImage || actions.isSaving;
   const editButton = useRef<HTMLButtonElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -100,6 +106,8 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
   const beginEdit = () => {
     setForm(buildEntityForm(entity));
     setValidationError(null);
+    image.choose(null);
+    setImageError(null);
     moveFocus.current = true;
     setEditing(true);
   };
@@ -110,7 +118,7 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
   const update = (field: keyof EntityForm, value: string) => setForm((current) => ({ ...current, [field]: value }));
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (actions.isSaving) return;
+    if (savingEntity) return;
     const invalid = validateEntityForm(form) ?? (unregisteredCity ? {
       field: kind === "school" ? "metro" : "city",
       message: kind === "school"
@@ -123,14 +131,39 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
     }
     setValidationError(null);
     if (creating) setPendingAction("create");
-    else void actions.save({ id, payload: entityPayload(kind, form) }).then((saved) => {
-      setEditing(false);
-      navigate(`${basePath}/${saved.id}`, { replace: true });
-    }).catch(() => undefined);
+    else void saveEntity(id);
   };
+
+  async function saveEntity(entityId: string | null) {
+    if (savingEntity) return;
+    setImageError(null);
+    let imageUrl = form.image_url;
+    if (image.file) {
+      setSavingImage(true);
+      try {
+        imageUrl = await image.resolve(imageUrl);
+      } catch (error) {
+        setImageError(error instanceof Error ? error.message : "Couldn’t upload the image. Try again.");
+        setSavingImage(false);
+        return;
+      }
+    }
+    try {
+      const saved = await actions.save({
+        id: entityId,
+        payload: entityPayload(kind, { ...form, image_url: imageUrl }),
+      });
+      if (entityId) setEditing(false);
+      navigate(`${basePath}/${saved.id}`, { replace: true });
+    } catch {
+      // The mutation exposes its own save error to the form and confirmation.
+    } finally {
+      setSavingImage(false);
+    }
+  }
   const confirmAction = () => {
     if (pendingAction === "create") {
-      void actions.save({ id: null, payload: entityPayload(kind, form) }).then((saved) => navigate(`${basePath}/${saved.id}`, { replace: true })).catch(() => undefined);
+      void saveEntity(null);
     } else if (pendingAction === "archive" && id) {
       void actions.archive(id).then(() => setPendingAction(null)).catch(() => undefined);
     } else if (pendingAction === "merge" && id && mergeId) {
@@ -186,7 +219,7 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
           </div>}
         </aside>}
         <div className="admin-entity-page__main">
-          {editing ? <form ref={formRef} className="admin-card admin-form admin-entity-page__form" onSubmit={submit} noValidate aria-busy={actions.isSaving || undefined}
+          {editing ? <form ref={formRef} className="admin-card admin-form admin-entity-page__form" onSubmit={submit} noValidate aria-busy={savingEntity || undefined}
             onChange={(event) => {
               if (validationError && (event.target as HTMLElement).id === `entity-${validationError.field}`) setValidationError(null);
             }}>
@@ -235,11 +268,14 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
           {kind === "school" && <div className="admin-field"><label htmlFor="entity-phone">Phone</label><input id="entity-phone" type="tel" className="admin-input" value={form.phone} onChange={(event) => update("phone", event.target.value)} /></div>}
           {kind !== "series" && <div className="admin-field"><label htmlFor="entity-website">Website</label><input id="entity-website" type="url" className="admin-input" value={form.website ?? ""} onChange={(event) => update("website", event.target.value)} {...validationProps("website")} /></div>}
           {kind !== "series" && <div className="admin-field"><label htmlFor="entity-instagram">Instagram</label><input id="entity-instagram" className="admin-input" value={form.instagram ?? ""} onChange={(event) => update("instagram", event.target.value)} /></div>}
-          <div className="admin-field"><label htmlFor="entity-image">{kind === "organizer" ? "Logo URL" : "Image URL"}</label><input id="entity-image" type="url" className="admin-input" value={form.image_url ?? ""} onChange={(event) => update("image_url", event.target.value)} {...validationProps("image")} /></div>
+          <AdminEntityImageField id="entity-image" label={kind === "organizer" ? "Logo" : "Image"}
+            imageUrl={form.image_url} file={image.file} disabled={savingEntity}
+            onFile={(file) => { image.choose(file); setImageError(null); }} onClear={image.clear}
+            onRemoveImage={() => { update("image_url", ""); setImageError(null); }} />
         </fieldset>
         {validationError && <p id="entity-validation-error" className="admin-field__error" role="alert">{validationError.message}</p>}
-        {actions.error && <p className="admin-field__error" role="alert">{actions.error}</p>}
-        <div className="admin-form__actions"><button type="submit" className="admin-btn admin-btn--primary" disabled={actions.isSaving}>{creating ? "Continue to create" : "Save changes"}</button>{!creating && <button type="button" className="admin-btn admin-btn--secondary" onClick={cancelEdit}>Cancel</button>}</div>
+        {!pendingAction && (imageError || actions.error) && <p className="admin-field__error" role="alert">{imageError || actions.error}</p>}
+        <div className="admin-form__actions"><button type="submit" className="admin-btn admin-btn--primary" disabled={savingEntity}>{creating ? "Continue to create" : "Save changes"}</button>{!creating && <button type="button" className="admin-btn admin-btn--secondary" onClick={cancelEdit} disabled={savingEntity}>Cancel</button>}</div>
       </form> : current && <>
           <section className="admin-card admin-entity-page__sheet" aria-labelledby="entity-details-title">
             <h2 id="entity-details-title">Details</h2>
@@ -260,7 +296,7 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
         </>}
         </div>
       </div>
-      {pendingAction === "create" && <AdminConfirmDialog title={`Create ${labels.singular.toLowerCase()}?`} body={`Create “${form.name.trim()}” as an explicit ${labels.singular.toLowerCase()} record? No account or membership will be created.`} confirmLabel={`Create ${labels.singular.toLowerCase()}`} busyLabel="Creating…" isBusy={actions.isSaving} tone="neutral" error={actions.error} onConfirm={confirmAction} onCancel={() => setPendingAction(null)} />}
+      {pendingAction === "create" && <AdminConfirmDialog title={`Create ${labels.singular.toLowerCase()}?`} body={`Create “${form.name.trim()}” as an explicit ${labels.singular.toLowerCase()} record? No account or membership will be created.`} confirmLabel={`Create ${labels.singular.toLowerCase()}`} busyLabel="Creating…" isBusy={savingEntity} tone="neutral" error={imageError || actions.error} onConfirm={confirmAction} onCancel={() => { setPendingAction(null); setImageError(null); }} />}
       {pendingAction === "archive" && current && <AdminConfirmDialog title={`Archive ${labels.singular.toLowerCase()}?`} body={`Archive “${current.name}”? This keeps the record and linked events but removes it from public active listings.`} confirmLabel={`Archive ${labels.singular.toLowerCase()}`} isBusy={actions.isSaving} error={actions.error} onConfirm={confirmAction} onCancel={() => setPendingAction(null)} />}
       {pendingAction === "merge" && current && <div className="admin-confirm-dialog__overlay" onClick={mergeDialog.onBackdropClick}>
         <section ref={mergeDialogRef} className="admin-confirm-dialog admin-card" role="dialog" aria-modal="true" aria-labelledby="entity-merge-title" onKeyDown={mergeDialog.onKeyDown} onClick={mergeDialog.onDialogClick}>

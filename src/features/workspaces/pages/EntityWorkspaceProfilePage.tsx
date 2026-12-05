@@ -127,7 +127,7 @@ function readField(entity: ProfileEntity, key: string): string {
   }
   // Before the turntable existed, a DJ had one featured link.
   const value = key === "music_links" && !Array.isArray(fields.music_links) ? fields.music_url : fields[key];
-  if (Array.isArray(value)) return value.join(key === "specialties" ? ", " : "\n");
+  if (Array.isArray(value)) return value.join("\n");
   return typeof value === "string" ? value : "";
 }
 
@@ -228,6 +228,9 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
   const [draft, setDraft] = useState<Record<string, string>>(saved);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [outcome, setOutcome] = useState<"idle" | "saved">("idle");
+  const [specialty, setSpecialty] = useState("");
+  const specialtyInput = useRef<HTMLInputElement>(null);
+  const specialties = kind === "dj" && draft.specialties ? draft.specialties.split("\n") : [];
 
   const [picks, setPicks] = useState<WorkspaceTopFriend[]>();
   const [favoriteRecords, setFavoriteRecords] = useState<DjFavoriteRecord[]>();
@@ -242,7 +245,7 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
     const images = staged.current;
     return () => { for (const {url} of images.values()) URL.revokeObjectURL(url); };
   }, []);
-  const dirty = picks !== undefined || favoriteRecords !== undefined ||
+  const dirty = picks !== undefined || favoriteRecords !== undefined || Boolean(specialty.trim()) ||
     (visitCounter ?? savedVisitCounter) !== savedVisitCounter ||
     fields.some(({ key }) => draft[key].trim() !== saved[key].trim());
   useDjUnsavedWarning(kind === "dj" && dirty);
@@ -270,6 +273,7 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
     for (const key of staged.current.keys()) clearPhoto(key);
     setFavoriteRecords(undefined);
     setVisitCounter(undefined);
+    setSpecialty("");
     setDraft(saved); setPicks(undefined); setErrors({}); setOutcome("idle"); setUploadError(""); save.reset();
   }
 
@@ -279,6 +283,18 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
     setOutcome("idle");
     save.reset();
   };
+
+  function addSpecialty() {
+    const entry = specialty.trim();
+    if (!entry || specialties.length >= 8) return;
+    if (specialties.some((item) => item.toLowerCase() === entry.toLowerCase())) {
+      setErrors((current) => ({ ...current, specialties: "That specialty is already on the list." }));
+    } else {
+      setField("specialties", [...specialties, entry].join("\n"));
+      setSpecialty("");
+    }
+    specialtyInput.current?.focus();
+  }
 
   function changeRecords(next: DjFavoriteRecord[]) {
     setFavoriteRecords(next);
@@ -318,6 +334,7 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
         }
       } else if (type === "commas") {
         const items = value.split(",").map((item) => item.trim()).filter(Boolean);
+        if (kind === "dj" && key === "specialties" && specialty.trim()) items.push(specialty.trim());
         if (key === "specialties" && kind === "instructor") {
           const allowed = new Set(["instructor", "musician", "dance_performer", "Instructor", "Musician", "Dance performer"]);
           const specialtyKeys = items.map((item) => ({
@@ -389,6 +406,7 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
       setPicks(undefined);
       setFavoriteRecords(undefined);
       setVisitCounter(undefined);
+      setSpecialty("");
       setOutcome("saved");
     } catch (error) {
       setUploadError(errorMessage(error)); setOutcome("idle");
@@ -462,6 +480,40 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
                     <input {...control} name={key} type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const file=e.target.files?.[0]; e.target.value=""; if(file) void stagePhoto(key,file);}} />
                     {draft[key] && (type === "photo" || (kind === "instructor" && key === "image_url")) && <ImagePositionPicker src={draft[key]} value={draft[PHOTO_POSITION[key]]} shape={key === "image_url" ? "portrait" : "cover"} label={label} onChange={value=>setField(PHOTO_POSITION[key],value)} />}
                     {draft[key] && <button className="desk__action" type="button" onClick={()=>{clearPhoto(key);setField(key,"");setField(PHOTO_POSITION[key],"");}}>Remove {label.toLowerCase()}</button>}
+                  </> : kind === "dj" && key === "specialties" ? <>
+                    <input
+                      {...control}
+                      ref={specialtyInput}
+                      className="admin-input"
+                      name={key}
+                      maxLength={40}
+                      value={specialty}
+                      onChange={(event) => {
+                        setSpecialty(event.target.value);
+                        setErrors((current) => ({ ...current, specialties: "" }));
+                        setOutcome("idle");
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                        event.preventDefault();
+                        addSpecialty();
+                      }}
+                    />
+                    <button type="button" className="desk__action" onClick={addSpecialty}
+                      disabled={!specialty.trim() || specialties.length >= 8}>Add specialty</button>
+                    {specialties.length > 0 && (
+                      <ul className="ws-compact-list">
+                        {specialties.map((item, index) => (
+                          <li key={index}>
+                            {item}{" "}
+                            <button type="button" className="desk__action" aria-label={`Remove ${item}`} onClick={() => {
+                              setField(key, specialties.filter((_, i) => i !== index).join("\n"));
+                              specialtyInput.current?.focus();
+                            }}>Remove</button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </> : type === "textarea" || type === "lines" ? (
                     <textarea
                       {...control}

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   fetchDirectory: vi.fn(),
   fetchDetail: vi.fn(),
   saveEntity: vi.fn(),
+  uploadAdminEntityImage: vi.fn(),
   mergeEntities: vi.fn(),
   useDirectory: vi.fn(),
   directory: [] as AdminEntityRow[],
@@ -24,6 +25,7 @@ vi.mock("../api/entitiesRepo", () => ({
   fetchAdminEntityDirectory: (...args: unknown[]) => mocks.fetchDirectory(...args),
   fetchAdminEntityDetail: (...args: unknown[]) => mocks.fetchDetail(...args),
   saveAdminEntity: (...args: unknown[]) => mocks.saveEntity(...args),
+  uploadAdminEntityImage: mocks.uploadAdminEntityImage,
   mergeAdminEntities: (...args: unknown[]) => mocks.mergeEntities(...args),
 }));
 
@@ -95,6 +97,7 @@ afterEach(() => {
   mocks.fetchDirectory.mockReset();
   mocks.fetchDetail.mockReset();
   mocks.saveEntity.mockReset();
+  mocks.uploadAdminEntityImage.mockReset();
   mocks.useDirectory.mockReset();
 });
 describe("AdminEntityDirectoryPage", () => {
@@ -139,6 +142,28 @@ describe("AdminEntity creation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continue to create" }));
     expect(screen.getByRole("dialog", { name: "Create school?" })).toBeVisible();
     expect(mocks.saveEntity).not.toHaveBeenCalled();
+  });
+
+  it("stages an organizer logo until confirmation and keeps it available after an upload failure", async () => {
+    const user = userEvent.setup();
+    const file = new File(["fixture"], "logo.webp", { type: "image/webp" });
+    const url = "https://fixture.example/logo.webp";
+    mocks.uploadAdminEntityImage.mockRejectedValueOnce(new Error("Upload unavailable")).mockResolvedValueOnce(url);
+    mocks.saveEntity.mockResolvedValue({ id: "organizer-9" });
+    renderCreate("organizer");
+    await user.type(screen.getByRole("textbox", { name: "Name" }), "Salsa Lab");
+    await user.upload(screen.getByLabelText("Logo"), file);
+    await user.click(screen.getByRole("button", { name: "Continue to create" }));
+    const dialog = screen.getByRole("dialog", { name: "Create organizer?" });
+    expect(mocks.uploadAdminEntityImage).not.toHaveBeenCalled();
+    const confirm = within(dialog).getByRole("button", { name: "Create organizer" });
+    await user.click(confirm);
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Upload unavailable");
+    expect(mocks.saveEntity).not.toHaveBeenCalled();
+    await user.click(confirm);
+    await waitFor(() => expect(mocks.saveEntity).toHaveBeenCalledWith({
+      id: null, payload: expect.objectContaining({ image_url: url }),
+    }));
   });
 
   it("picks the city from registered metros and sends its slug", () => {

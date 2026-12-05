@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   fetchAdminEntityDirectory: vi.fn(),
   fetchAdminEntityDetail: vi.fn(),
   saveAdminEntity: vi.fn(),
+  uploadAdminEntityImage: vi.fn(),
   createVenue: vi.fn(),
 }));
 vi.mock("../../../entity-matching/entityReviewClient", () => ({
@@ -23,6 +24,7 @@ vi.mock("../../entities/api/entitiesRepo", () => ({
   fetchAdminEntityDirectory: mocks.fetchAdminEntityDirectory,
   fetchAdminEntityDetail: mocks.fetchAdminEntityDetail,
   saveAdminEntity: mocks.saveAdminEntity,
+  uploadAdminEntityImage: mocks.uploadAdminEntityImage,
 }));
 
 const match = { id: "e-1", name: "Salsa House", address: "10 Main St", city: "Boston" };
@@ -123,6 +125,25 @@ describe("ComposerEntitySelect", () => {
     expect(onSelect).toHaveBeenCalledWith(
       expect.objectContaining({ id: "created", name: "New Org" })
     );
+  });
+
+  it("uploads a selected series image only on save and attaches the returned URL", async () => {
+    const user = userEvent.setup();
+    renderSelect("series");
+    const file = new File(["fixture"], "series.png", { type: "image/png" });
+    const url = "https://fixture.example/series.png";
+    mocks.uploadAdminEntityImage.mockResolvedValue(url);
+    await user.type(screen.getByRole("combobox", { name: "Series" }), "New Series");
+    await user.click(await screen.findByRole("button", { name: /Create series/ }));
+    await user.upload(screen.getByLabelText("Image"), file);
+    expect(mocks.uploadAdminEntityImage).not.toHaveBeenCalled();
+    const save = screen.getByRole("button", { name: /Save new series/ });
+    await waitFor(() => expect(save).toBeEnabled());
+    await user.click(save);
+    await waitFor(() => expect(mocks.saveAdminEntity).toHaveBeenCalledWith(
+      "series", null, expect.objectContaining({ image_url: url })
+    ));
+    expect(mocks.uploadAdminEntityImage).toHaveBeenCalledWith(file);
   });
 
   it("fails closed when duplicate lookup fails", async () => {

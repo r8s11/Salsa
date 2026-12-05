@@ -25,7 +25,7 @@ Only the verified Owner or a platform administrator can edit a DJ profile.
    | --- | --- |
    | Stage display name, Tagline, Personal status | Choose a public stage name and two short lines. Your directory name and URL stay unchanged. |
    | About me | Your DJ background, musical approach, and useful information for dancers or hosts. It appears in your **Blurbs**. |
-   | Specialties | Up to 8 styles or skills, separated by commas, such as `Salsa dura, Bachata, Vinyl`. |
+   | Specialties | Enter a style or skill, such as Salsa dura, and select **Add specialty**. Add up to 8. Select **Remove** beside an item to take it off the list. |
    | Influences and Interests | Short free text, up to 1,000 characters each. Leave both empty to hide the **Interests** panel. |
    | Profile and cover photographs | Choose a JPEG, PNG or WebP you have rights to publish, up to 8 MiB. Preview or remove it before saving. |
    | Public booking email | Optional address for booking inquiries. It is public and never taken from your login. Clear it to remove the link. |

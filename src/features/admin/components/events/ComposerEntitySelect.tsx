@@ -15,6 +15,8 @@ import {
   fetchAdminEntityDirectory,
   saveAdminEntity,
 } from "../../entities/api/entitiesRepo";
+import AdminEntityImageField from "../../entities/components/AdminEntityImageField";
+import { useAdminEntityImage } from "../../entities/hooks/useAdminEntityImage";
 import {
   buildEntityForm,
   entityPayload,
@@ -118,6 +120,7 @@ export default function ComposerEntitySelect({
     city,
     status: "active",
   }));
+  const image = useAdminEntityImage();
   const [venueForm, setVenueForm] = useState<VenueForm>(() => ({ ...buildEmptyVenueForm(), city }));
   const [acknowledged, setAcknowledged] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -249,6 +252,7 @@ export default function ComposerEntitySelect({
     if (!canCreateFromQuery) return;
     setName(query.trim());
     setEntityForm({ ...buildEntityForm(null), name: query.trim(), city, status: "active" });
+    image.choose(null);
     setVenueForm({ ...buildEmptyVenueForm(), name: query.trim(), city });
     setAcknowledged(false);
     setCreateError(null);
@@ -275,7 +279,12 @@ export default function ComposerEntitySelect({
           : await saveAdminEntity(
               kind as EntityKind,
               null,
-              entityPayload(kind as EntityKind, { ...entityForm, name, status: "active" })
+              entityPayload(kind as EntityKind, {
+                ...entityForm,
+                name,
+                status: "active",
+                image_url: await image.resolve(entityForm.image_url),
+              })
             );
       const selected =
         kind === "venue" ? fromVenue(row as VenueDetailRow) : fromEntity(row as AdminEntityRow);
@@ -466,15 +475,9 @@ export default function ComposerEntitySelect({
                           onChange={(event) => updateEntityField("description", event.target.value)}
                         />
                       </label>
-                      <label className="admin-field">
-                        <span>Image URL</span>
-                        <input
-                          className="admin-input"
-                          type="url"
-                          value={entityForm.image_url}
-                          onChange={(event) => updateEntityField("image_url", event.target.value)}
-                        />
-                      </label>
+                      <AdminEntityImageField label="Image" imageUrl={entityForm.image_url}
+                        file={image.file} disabled={saving} onFile={image.choose} onClear={image.clear}
+                        onRemoveImage={() => updateEntityField("image_url", "")} />
                     </>
                   )}
                 </div>

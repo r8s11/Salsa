@@ -93,6 +93,13 @@ describe("EventForm", () => {
     expect(screen.queryByRole("heading", { name: "Your info" })).not.toBeInTheDocument();
   });
 
+  it("does not offer artwork entry without a caller-provided flyer uploader", () => {
+    render(<EventForm draft={draft} onChange={vi.fn()} capabilities={CAPABILITIES.organizerCreate} />);
+
+    expect(screen.queryByRole("heading", { name: "Artwork" })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Image URL")).not.toBeInTheDocument();
+  });
+
   it("omits artwork for moderation submission edits without a canonical event id", () => {
     render(
       <EventForm

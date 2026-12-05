@@ -300,7 +300,7 @@ describe("EntityWorkspaceProfilePage", () => {
     const payload = rpc.mock.calls.find(([fn]) => fn === "entity_profile_save")?.[1].p_payload;
     expect(payload).toMatchObject({
       music_links: ["https://www.youtube.com/watch?v=abcdefghijk", "https://www.mixcloud.com/dj-luna/friday-social/", "https://dj-luna.bandcamp.com/album/dura"],
-      specialties: ["Salsa dura", "Bachata", "Timba"],
+      specialties: ["Salsa dura", "Bachata", "Vinyl"],
       social_links: { tiktok: "https://www.tiktok.com/@djluna" },
     });
     expect(payload).not.toHaveProperty("music_url");

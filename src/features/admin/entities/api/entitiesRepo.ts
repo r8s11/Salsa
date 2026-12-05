@@ -1,4 +1,5 @@
 import { supabase } from "../../../../lib/supabase";
+import { validateEventFlyer } from "../../../events/api/eventFlyers";
 import type { AdminDjEventCandidate, AdminEntityRow, EntityKind, EntityStatus } from "../model";
 
 export interface EntityDirectoryParams {
@@ -23,6 +24,18 @@ export async function fetchAdminEntityDetail(kind: EntityKind, id: string): Prom
   if (!data) return null;
   const row = Array.isArray(data) ? data[0] : data;
   return (row ?? null) as unknown as AdminEntityRow | null;
+}
+
+export async function uploadAdminEntityImage(file: File): Promise<string> {
+  const invalid = validateEventFlyer(file);
+  if (invalid) throw new Error(invalid);
+
+  const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
+  const path = `${crypto.randomUUID()}.${extension}`;
+  const bucket = supabase.storage.from("listing-images");
+  const { error } = await bucket.upload(path, file, { contentType: file.type, upsert: false });
+  if (error) throw new Error("Couldn’t upload the image. Try again.");
+  return bucket.getPublicUrl(path).data.publicUrl;
 }
 
 export async function saveAdminEntity(kind: EntityKind, id: string | null, payload: Record<string, unknown>): Promise<AdminEntityRow> {

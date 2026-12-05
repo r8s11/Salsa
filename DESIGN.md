@@ -410,3 +410,5 @@ New DJ work reuses these five values instead of adding further off-scale ones. A
 - Do not use color alone to distinguish event types or review states.
 - Do not use glyphs or emoji in place of drawn icons.
 - Do not nest operator cards or apply public glow and gradients to the Desk.
+- Never ask users to enter comma-separated values. Let them add, select, and remove items individually.
+- Never ask users to enter an image URL. Offer file upload or a picker for existing images.

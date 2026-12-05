@@ -34,6 +34,10 @@
   ],
   "narrative": {
     "northStar": "Three worlds, one dance publication",
-    "overview": "Ritmo Vivo serves dancers in the public guide and shop. The Listings Desk is the work surface for operators. The Sleeve is exported artwork, not a site UI theme."
+    "overview": "Ritmo Vivo serves dancers in the public guide and shop. The Listings Desk is the work surface for operators. The Sleeve is exported artwork, not a site UI theme.",
+    "donts": [
+      "Never ask users to enter comma-separated values. Let them add, select, and remove items individually.",
+      "Never ask users to enter an image URL. Offer file upload or a picker for existing images."
+    ]
   }
 }

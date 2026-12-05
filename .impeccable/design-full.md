@@ -1965,6 +1965,8 @@ removed and selection changes land at once.
 - **Don't** show Sleeve outside event/itinerary exports, itinerary
   link card, and their explicit modal/editor thumbnails or previews.
 - **Don't** add shadow anywhere on poster; Sleeve prints flat.
+- Never ask users to enter comma-separated values. Let them add, select, and remove items individually.
+- Never ask users to enter an image URL. Offer file upload or a picker for existing images.
 
 ### Profile edit access
 

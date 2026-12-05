@@ -167,6 +167,43 @@
   gap: var(--space-xs);
 }
 
+.inq-book__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.inq-book__close {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--space-sm);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Beside the name: the button and its one-line explanation. */
+.inp-hero__book {
+  display: grid;
+  gap: var(--space-xs);
+  margin-top: var(--space-sm);
+}
+
+.inp-hero__book .inq-hint {
+  max-width: 46ch;
+  margin: 0;
+}
+
+.inp-hero__book .inq-book__cta button,
+.inq-book__close {
+  min-height: 44px;
+}
+
 /* Conversation */
 .inq-thread {
   display: grid;

@@ -13,7 +13,13 @@ export type ProfileServiceArea = { metro_slug: string; metro_name: string; neigh
 export type ProfileTraining = { title: string; source: string | null; year_from: number | null; year_to: number | null };
 export type ProfileCertification = { title: string; source: string | null; year: number | null };
 
+export type ProfileGalleryItem = { id?: string; url: string; alt: string; position?: number };
+export type ProfileVideoItem = { provider: "youtube" | "vimeo"; video_id: string; title: string | null; position?: number };
+
 export type PublicInstructorProfile = {
+  /** Hero portrait and wide cover, set by the image function. */
+  photo_url?: string;
+  cover_url?: string;
   introduction?: string;
   biography?: string;
   philosophy?: string;
@@ -26,6 +32,9 @@ export type PublicInstructorProfile = {
   service_areas?: ProfileServiceArea[];
   training?: ProfileTraining[];
   certifications?: ProfileCertification[];
+  gallery?: ProfileGalleryItem[];
+  videos?: ProfileVideoItem[];
+  links?: Record<string, string>;
   specialties: string[];
   listed_by_instructor: true;
 };

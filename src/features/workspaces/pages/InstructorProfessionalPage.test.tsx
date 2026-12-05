@@ -134,6 +134,22 @@ describe("InstructorProfessionalPage", () => {
     });
   });
 
+  it("shows unsaved edits without opening inquiry, claim or share controls or making RPCs", async () => {
+    serve("owner", emptyProfile, {
+      public_instructor_teaching: () => ({ data: { offers: [], hours: [], time_zone: null, intake: "open" }, error: null }),
+    });
+    renderPage();
+    await userEvent.type(await screen.findByLabelText("Introduction"), "Draft introduction");
+    const count = rpc.mock.calls.length;
+    await userEvent.click(screen.getByRole("button", { name: "Preview profile" }));
+    const preview = within(screen.getByRole("region", { name: "Preview" }));
+    expect(preview.getByText(/Preview, not published/)).toBeInTheDocument();
+    expect(preview.getByText("Draft introduction")).toBeInTheDocument();
+    expect(preview.getByText("Book Instructor").closest("button")).toBeDisabled();
+    expect(preview.queryByRole("form")).not.toBeInTheDocument();
+    expect(rpc).toHaveBeenCalledTimes(count);
+  });
+
   it("shows editors the access message, not the editors", async () => {
     serve("editor");
     renderPage();

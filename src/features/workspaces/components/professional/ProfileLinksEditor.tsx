@@ -1,3 +1,4 @@
+import { useProfilePreviewDraft } from "./profilePreviewDraft";
 import { useState } from "react";
 import { SOCIAL_NETWORKS, socialLink, type SocialNetwork } from "../../../entities/model/dj/socialLinks";
 import { useSaveInstructorLinks } from "../../hooks/useInstructorMedia";
@@ -18,6 +19,12 @@ export default function ProfileLinksEditor({ instructorId, media, onDirtyChange 
   const [errors, setErrors] = useState<Partial<Record<ProfileSocialNetwork, string>>>({});
   const [done, setDone] = useState(false);
   const dirty = (Object.keys(EMPTY) as ProfileSocialNetwork[]).some((key) => draft[key].trim() !== saved[key].trim());
+  useProfilePreviewDraft(() => ({
+    links: Object.fromEntries(SOCIAL_NETWORKS.flatMap(({ key }) => {
+      const url = socialLink(key, draft[key]);
+      return url ? [[key, url]] : [];
+    })),
+  }));
 
   function submit() {
     const found: Partial<Record<ProfileSocialNetwork, string>> = {};

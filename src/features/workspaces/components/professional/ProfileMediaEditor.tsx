@@ -1,3 +1,4 @@
+import { useProfilePreviewDraft } from "./profilePreviewDraft";
 import { useRef, useState } from "react";
 import { uploadInstructorPhoto } from "../../api/instructorMedia";
 import { useSaveInstructorGallery, useSaveInstructorVideos } from "../../hooks/useInstructorMedia";
@@ -91,6 +92,7 @@ function Gallery({ instructorId, media, onDirtyChange }: { instructorId: string;
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [done, setDone] = useState(false);
   const dirty = !samePhotos(rows, savedRows);
+  useProfilePreviewDraft(() => ({ gallery: rows.map(({ url, alt }) => ({ url, alt: alt.trim() })) }));
   const move = (index: number, by: -1 | 1) => {
     setDone(false);
     setRows((current) => {
@@ -166,6 +168,12 @@ function Videos({ instructorId, media, onDirtyChange }: { instructorId: string; 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [done, setDone] = useState(false);
   const dirty = JSON.stringify(rows) !== JSON.stringify(savedRows);
+  useProfilePreviewDraft(() => ({
+    videos: rows.flatMap(({ url, title }) => {
+      const video = parseVideoLink(url);
+      return video ? [{ ...video, title: title.trim() || null }] : [];
+    }),
+  }));
   const move = (index: number, by: -1 | 1) => {
     setDone(false);
     setRows((current) => {

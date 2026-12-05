@@ -14,7 +14,7 @@ const integrityObservations=process.argv.includes('--integrity-observations');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K108P','K109','K110'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K108P','K119','K109','K110'];
 if (integrityObservations && (serve || caseIndex !== -1)) throw Error('Choose one verification mode');
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
@@ -932,6 +932,55 @@ async R6(){const e=await rpc('organizer_create_event',users.organizer,{p_organiz
   assert.equal(sql("select count(*) from information_schema.role_table_grants where table_schema='public' and grantee in ('PUBLIC','anon','authenticated') and table_name in ('languages','instructor_profiles','instructor_profile_styles','instructor_profile_languages','instructor_service_areas','instructor_training_entries')"),'0');
   assert.equal(sql("select count(*) from pg_class where relname in ('languages','instructor_profiles','instructor_profile_styles','instructor_profile_languages','instructor_service_areas','instructor_training_entries') and not relrowsecurity"),'0');
   for(const table of ['instructor_profiles','languages'])assert.equal((await http(table,jwt(users.owner))).ok,false);
+  assert.equal(sql("select array_to_string(array_agg(column_name::text order by ordinal_position),',') from information_schema.columns where table_schema='public' and table_name='public_instructors'"),'kind,id,name,slug,description,image_url,city,state_region,country,address,website,instagram,metro_slug');
+ },
+
+ async K119(){
+  // Session 119: profile media. Owner/manager write; caps, alt text and the provider allowlist enforced by SQL.
+  const media=u=>rpc('instructor_media_manage',u,{p_instructor_id:artist});
+  const pub=()=>rpc('public_instructor_profile',null,{p_slug:'ari-rivera'});
+  const gallery=(u,p)=>rpc('instructor_gallery_save',u,{p_instructor_id:artist,p_photos:p});
+  const videos=(u,p)=>rpc('instructor_videos_save',u,{p_instructor_id:artist,p_videos:p});
+  const links=(u,p)=>rpc('instructor_links_save',u,{p_instructor_id:artist,p_links:p});
+  const base=sql("select id from public.instructors where slug='ari-rivera'");
+  const url=`http://localhost/storage/v1/object/public/instructor-photos/${base}/portrait/a.jpg`;
+  const member={id:randomUUID(),email:'[EMAIL]',platform:'user'},schoolManager={id:randomUUID(),email:'[EMAIL]',platform:'user'};
+  for(const u of [member,schoolManager])sql(`insert into auth.users(id,email,raw_app_meta_data,raw_user_meta_data) values(${q(u.id)},${q(u.email)},'{"role":"user"}','{"display_name":"K119"}'); update public.profiles set onboarding_completed_at=now() where id=${q(u.id)};`);
+  const school=sql("insert into public.schools(name,slug,status,city) values('K119 School','k119-school','active','boston') returning id;");
+  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('school',${q(school)},${q(schoolManager.id)},'manager','active');`);
+  assert.deepEqual((await media(users.owner)).gallery,[]);assert.equal((await pub()).gallery,undefined);
+  // Alt text is required; a foreign URL and an over-cap list are refused.
+  for(const bad of [[{url,alt:'  '}],[{url,alt:'x'.repeat(251)}],[{url:'https://evil.example/a.jpg',alt:'Dancer'}],Array.from({length:13},()=>({url,alt:'Dancer'}))])
+   assert.equal((await denied('instructor_gallery_save',users.owner,{p_instructor_id:artist,p_photos:bad})).code,'22023');
+  await gallery(users.owner,[{url,alt:'Teaching on2'},{url:url.replace('a.jpg','b.jpg'),alt:'Partner work'}]);
+  await gallery(users.manager,[{url:url.replace('a.jpg','b.jpg'),alt:'Partner work'},{url,alt:'Teaching on2'}]);
+  assert.deepEqual((await pub()).gallery.map(p=>p.alt),['Partner work','Teaching on2']);
+  // Videos: allowlist and id shape; order persists; no markup is stored.
+  for(const bad of [[{provider:'vimeo',video_id:'<script>'}],[{provider:'dailymotion',video_id:'x'}],[{provider:'youtube',video_id:'../../etc'}],[{provider:'youtube',video_id:'ok',title:'x'.repeat(161)}],Array.from({length:7},()=>({provider:'youtube',video_id:'ok1'})),[{provider:'youtube',video_id:'ok1'},{provider:'youtube',video_id:'ok1'}]])
+   assert.equal((await denied('instructor_videos_save',users.owner,{p_instructor_id:artist,p_videos:bad})).code,'22023');
+  await videos(users.owner,[{provider:'youtube',video_id:'abc_1',title:'Basic turn'},{provider:'vimeo',video_id:'76979871'}]);
+  await videos(users.manager,[{provider:'vimeo',video_id:'76979871'},{provider:'youtube',video_id:'abc_1',title:'Basic turn'}]);
+  assert.deepEqual((await pub()).videos.map(v=>[v.provider,v.video_id]),[['vimeo','76979871'],['youtube','abc_1']]);
+  // Links: canonicalised; unknown network and off-site paste refused; a bad link keeps the saved map.
+  for(const bad of [{myspace:'https://x'},{youtube:'https://vimeo.com/1'},{tiktok:'http://tiktok.com/@a'},{facebook:'https://www.facebook.com/'},{spotify:'https://open.spotify.com/album/1'},{bandcamp:'https://www.bandcamp.com'}])
+  await links(users.owner,{youtube:'https://m.youtube.com/@NiaCruz',soundcloud:'https://soundcloud.com/nia',mixcloud:'https://www.mixcloud.com/nia/',bandcamp:'https://nia.bandcamp.com',spotify:'https://open.spotify.com/intl-de/artist/abc'});
+  assert.deepEqual((await pub()).links,{youtube:'https://www.youtube.com/@NiaCruz',soundcloud:'https://soundcloud.com/nia',mixcloud:'https://www.mixcloud.com/nia/',bandcamp:'https://nia.bandcamp.com',spotify:'https://open.spotify.com/artist/abc'});
+  await links(users.manager,{youtube:'https://www.youtube.com/@NiaCruz'});
+  assert.deepEqual((await pub()).links,{youtube:'https://www.youtube.com/@NiaCruz'});
+  // Only owner and manager (and admins) write or read the team view.
+  for(const actor of [null,member,users.editor,users.unrelated,schoolManager,users.inactive]){
+   await denied('instructor_media_manage',actor,{p_instructor_id:artist});
+   await denied('instructor_gallery_save',actor,{p_instructor_id:artist,p_photos:[]});
+   await denied('instructor_videos_save',actor,{p_instructor_id:artist,p_videos:[]});
+   await denied('instructor_links_save',actor,{p_instructor_id:artist,p_links:{}});
+   assert.equal((await http('rpc/instructor_photo_authorize',actor,{p_id:artist})).ok,false);
+  }
+  await denied('instructor_intake_set',users.manager,{p_instructor_id:artist,p_intake:'open'});
+  // Grants and tables.
+  assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and grantee in ('PUBLIC','anon') and routine_name in ('instructor_media_manage','instructor_gallery_save','instructor_videos_save','instructor_links_save','instructor_photo_authorize','instructor_gallery_json','instructor_videos_json','instructor_social_link','instructor_social_links_json')"),'0');
+  assert.equal(sql("select count(*) from information_schema.role_table_grants where table_schema='public' and grantee in ('PUBLIC','anon','authenticated') and table_name in ('instructor_gallery_photos','instructor_videos','instructor_social_links')"),'0');
+  assert.equal(sql("select count(*) from pg_class where relname in ('instructor_gallery_photos','instructor_videos','instructor_social_links') and not relrowsecurity"),'0');
+  assert.equal((await http('instructor_gallery_photos',jwt(users.owner))).ok,false);
   assert.equal(sql("select array_to_string(array_agg(column_name::text order by ordinal_position),',') from information_schema.columns where table_schema='public' and table_name='public_instructors'"),'kind,id,name,slug,description,image_url,city,state_region,country,address,website,instagram,metro_slug');
  },
  async K109(){

@@ -545,6 +545,19 @@ export type InstructorProfileManage = {
   options: { languages: { code: string; name: string }[]; neighborhoods: ProfileNeighborhoodOption[] };
 };
 
+/** One gallery photo as the listing team sees it. */
+export type ProfileGalleryPhoto = { id?: string; url: string; alt: string; position?: number };
+export type ProfileVideoProvider = "youtube" | "vimeo";
+export type ProfileVideo = { provider: ProfileVideoProvider; video_id: string; title: string | null; position?: number };
+export type ProfileSocialNetwork = "facebook" | "tiktok" | "youtube" | "soundcloud" | "mixcloud" | "spotify" | "apple_music" | "bandcamp";
+export type InstructorMediaManage = {
+  photo_url: string | null;
+  cover_url: string | null;
+  gallery: ProfileGalleryPhoto[];
+  videos: ProfileVideo[];
+  links: Partial<Record<ProfileSocialNetwork, string>>;
+};
+
 const USD_WHOLE = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const USD_CENTS = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2 });
 

@@ -1,3 +1,5 @@
+import { useState } from "react";
+import Button from "../../../../../../components/ui/Button";
 import type { TeachingLevel } from "../../../../model/teaching";
 import type { PublicInstructorProfile } from "../../../../model/professionalProfile";
 import ProfileSection from "../../../../profile-kit/ProfileSection";
@@ -168,29 +170,47 @@ export function GallerySection({ profile }: { profile: PublicInstructorProfile |
   );
 }
 
-const EMBED: Record<"youtube" | "vimeo", (id: string) => string> = {
-  youtube: (id) => `https://www.youtube-nocookie.com/embed/${id}`,
-  vimeo: (id) => `https://player.vimeo.com/video/${id}`,
-};
+function ProfileVideo({ src, href, provider, title }: {
+  src: string;
+  href: string;
+  provider: string;
+  title: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const toggleLabel = open ? "Hide player" : "Show player";
+  return (
+    <>
+      <div className="inp-sec__video-actions">
+        <a className="inp__linked" href={href} aria-label={`Watch on ${provider}: ${title}`}>Watch on {provider}</a>
+        <Button variant="secondary" aria-expanded={open} aria-label={`${toggleLabel}: ${title}`} onClick={() => setOpen(!open)}>
+          {toggleLabel}
+        </Button>
+      </div>
+      {/* A blocked iframe can still report load. Keep the direct link independent of the player. */}
+      {open && <iframe className="inp-sec__embed" src={src} title={title} referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />}
+    </>
+  );
+}
 
 /** Embeds only a parsed provider and id from the allowlist, never raw markup. */
 export function VideosSection({ profile, preview }: { profile: PublicInstructorProfile | null; preview: boolean }) {
-  const videos = (profile?.videos ?? []).flatMap((video) => {
-    const id = video.video_id;
-    const src = video.provider === "youtube" && /^[\w-]{1,40}$/.test(id)
-      ? EMBED.youtube(id)
-      : video.provider === "vimeo" && /^\d{1,40}$/.test(id) ? EMBED.vimeo(id) : null;
-    return src ? [{ ...video, src }] : [];
+  const videos = (profile?.videos ?? []).flatMap(({ provider, video_id: id, title }) => {
+    if (provider === "youtube" && /^[\w-]{1,40}$/.test(id)) {
+      return [{ id, provider: "YouTube", title: title ?? "YouTube video", src: `https://www.youtube-nocookie.com/embed/${id}`, href: `https://www.youtube.com/watch?v=${id}` }];
+    }
+    if (provider === "vimeo" && /^\d{1,40}$/.test(id)) {
+      return [{ id, provider: "Vimeo", title: title ?? "Vimeo video", src: `https://player.vimeo.com/video/${id}`, href: `https://vimeo.com/${id}` }];
+    }
+    return [];
   });
   if (videos.length === 0) return null;
   return (
     <ProfileSection id="inp-videos" title="Videos">
       <ul className="inp-sec__videos">
         {videos.map((video) => (
-          <li key={`${video.provider}-${video.video_id}`}>
-            {!preview && <iframe className="inp-sec__embed" src={video.src} title={video.title ?? "Instructional video"} loading="lazy" referrerPolicy="no-referrer" allowFullScreen onError={(event) => { event.currentTarget.hidden = true; }} />}
-            {preview && !video.title && <span>{video.provider === "youtube" ? "YouTube video" : "Vimeo video"}</span>}
-            {video.title && <p className="inp-sec__caption">{video.title}</p>}
+          <li key={`${video.provider}-${video.id}`}>
+            <p className="inp-sec__caption">{video.title}</p>
+            {!preview && <ProfileVideo {...video} />}
           </li>
         ))}
       </ul>

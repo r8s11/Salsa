@@ -54,8 +54,39 @@ it("shows independent experience and alt text; only allows provider IDs in embed
   const photo = screen.getByRole("img", { name: "Partner work" });
   fireEvent.error(photo);
   expect(photo).not.toBeVisible();
+  expect(screen.queryByText("Unlisted")).not.toBeInTheDocument();
+  expect(screen.queryByText("Bad ID")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Show player: Basic turn" }));
   expect(screen.getByTitle("Basic turn")).toHaveAttribute("src", "https://www.youtube-nocookie.com/embed/abc_1");
   expect(document.querySelectorAll("iframe")).toHaveLength(1);
+});
+
+it.each([
+  ["youtube", "abc_1", "YouTube", "https://www.youtube.com/watch?v=abc_1"],
+  ["vimeo", "12345", "Vimeo", "https://vimeo.com/12345"],
+] as const)("offers a direct %s link even when the frame reports no error", (provider, video_id, name, href) => {
+  show({ videos: [{ provider, video_id, title: "Partner turn" }] });
+  const watch = screen.getByRole("link", { name: `Watch on ${name}: Partner turn` });
+  expect(watch).toHaveAttribute("href", href);
+  expect(screen.queryByTitle("Partner turn")).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("button", { name: "Show player: Partner turn" }));
+  const frame = screen.getByTitle("Partner turn");
+  expect(frame).toHaveAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+  fireEvent.load(frame); // A blocked frame can still report load.
+  expect(watch).toBeVisible();
+
+  fireEvent.click(screen.getByRole("button", { name: "Hide player: Partner turn" }));
+  expect(frame).not.toBeInTheDocument();
+  expect(watch).toBeVisible();
+});
+
+it("keeps video playback and outbound links out of draft preview", () => {
+  show({ videos: [{ provider: "vimeo", video_id: "12345", title: "Partner turn" }] }, { preview: true });
+  expect(screen.getByText("Partner turn")).toBeVisible();
+  expect(screen.queryByTitle("Partner turn")).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: /Watch on Vimeo/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /Show player/ })).not.toBeInTheDocument();
 });
 
 it("closes a booking with Escape and restores focus without sending", () => {

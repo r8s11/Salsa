@@ -30,6 +30,31 @@ async function call<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   return data as T;
 }
 
+/**
+ * The one answer for an assign or revoke the server refused as a whole: a
+ * selected conversation is closed, missing, or not the caller's. It never says
+ * which, and nothing was changed.
+ */
+export class InquirySelectionRefusedError extends Error {
+  constructor() {
+    super("Nothing was changed. One or more selected conversations can’t be changed.");
+    this.name = "InquirySelectionRefusedError";
+  }
+}
+
+// 42501: the generic owner-only refusal; 55000: a closed conversation in the selection.
+const SELECTION_REFUSED_CODES = new Set(["42501", "55000", "P0002", "22P02"]);
+
+async function selectionCall<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase.rpc(fn, args);
+  if (error) {
+    if (error.code && SELECTION_REFUSED_CODES.has(error.code)) throw new InquirySelectionRefusedError();
+    // 22023 carries a message written for the owner, such as "No member has that username".
+    throw new Error(error.message || "Something went wrong. Try again.");
+  }
+  return data as T;
+}
+
 export type PageCursor = { created_at: string; id: string };
 export const INQUIRY_PAGE_SIZE = 20;
 
@@ -48,13 +73,35 @@ export const replyToMyInquiry = (id: string, body: string, clientKey: string) =>
 export const cancelMyInquiry = (id: string) => call<InquiryThread>("my_instructor_inquiry_cancel", { p_inquiry_id: id });
 
 // Verified instructor
-export const fetchInstructorInbox = (instructorId: string, status: InquiryStatus | null, before?: PageCursor) =>
-  call<InquirySummary[]>("instructor_inquiry_inbox", { p_instructor_id: instructorId, p_status: status, ...cursorArgs(before) });
+export type AssignmentFilter = "all" | "assigned" | "unassigned";
+export const fetchInstructorInbox = (instructorId: string, status: InquiryStatus | null, before?: PageCursor, assignment: AssignmentFilter = "all") =>
+  call<InquirySummary[]>("instructor_inquiry_inbox", {
+    p_instructor_id: instructorId,
+    p_status: status,
+    ...cursorArgs(before),
+    p_assigned: assignment === "all" ? null : assignment === "assigned",
+  });
 export const readProviderInquiry = (id: string) => call<InquiryThread>("instructor_inquiry_read", { p_inquiry_id: id });
 export const replyToProviderInquiry = (id: string, body: string, clientKey: string) =>
   call<InquiryThread>("instructor_inquiry_reply", { p_inquiry_id: id, p_body: body, p_client_key: clientKey });
 export const setProviderInquiryStatus = (id: string, status: ProviderMove) =>
   call<InquiryThread>("instructor_inquiry_set_status", { p_inquiry_id: id, p_status: status });
+
+export type AssignResult = { assigned: number; replaced: number; unchanged: number };
+/** Owner only. All or nothing: any refused conversation rolls the whole call back. */
+export const assignInquiries = (inquiryIds: string[], username: string) =>
+  selectionCall<AssignResult>("instructor_inquiry_assign", { p_inquiry_ids: inquiryIds, p_username: username });
+/** Owner only. Returns how many conversations lost their delegate. */
+export const revokeInquiries = (inquiryIds: string[]) =>
+  selectionCall<number>("instructor_inquiry_revoke", { p_inquiry_ids: inquiryIds });
+
+// Delegate: only the conversations assigned to the caller right now, keyed by assignment time.
+export const fetchAssignedInquiries = (before?: PageCursor) =>
+  call<InquirySummary[]>("my_assigned_inquiries", {
+    p_limit: INQUIRY_PAGE_SIZE,
+    p_before: before?.created_at ?? null,
+    p_before_id: before?.id ?? null,
+  });
 
 export type InquiryFormPayload = {
   instructor_slug: string;

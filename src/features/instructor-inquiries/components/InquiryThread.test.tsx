@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { InquiryThread } from "./InquiryThread";
+import { InquiryHandledBy } from "./InquiryHandledBy";
 import type { InquiryThread as Thread } from "../api/inquiryApi";
 import { INQUIRY_STATUSES, MOVE_LABELS, providerMoves, type InquirySide } from "../model";
 
@@ -70,5 +71,43 @@ describe("InquiryThread", () => {
     show("responded", "provider");
     const accept = screen.getByRole("button", { name: "Mark accepted" });
     expect(document.getElementById(accept.getAttribute("aria-describedby")!)).toHaveTextContent("No time is confirmed and nothing is reserved.");
+  });
+
+  it.each(["responded", "accepted"])("gives a delegate reply, accept and decline only (from %s)", (status) => {
+    render(
+      <MemoryRouter>
+        <InquiryThread thread={{ ...base, status }} side="provider" providerRole="delegate" onReply={vi.fn(async () => undefined)} onStatus={vi.fn(async () => undefined)} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByLabelText("Your message")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: MOVE_LABELS.completed })).toBeNull();
+    expect(screen.queryByRole("button", { name: MOVE_LABELS.cancelled })).toBeNull();
+    if (status === "responded") {
+      expect(screen.getByRole("button", { name: MOVE_LABELS.accepted })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: MOVE_LABELS.declined })).toBeInTheDocument();
+    }
+    expect(screen.queryByRole("heading", { name: "Handled by" })).toBeNull();
+  });
+
+  it("shows the owner which delegate replied and who handles the conversation", () => {
+    const thread: Thread = {
+      ...base,
+      messages: [...base.messages, { seq: 3, side: "provider", role: "delegate", author: "Inquiry Fixture", replied_by: "dana_helper", mine: false, body: "Team reply", created_at: "2026-12-02T17:00:00Z" }],
+      assignee: { username: "dana_helper", assigned_at: "2026-12-02T16:30:00Z" },
+      assignment_history: [{ delegate: "dana_helper", assigned_by: "owner", assigned_at: "2026-12-02T16:30:00Z", ended_at: null, ended_by: null, ended_reason: null }],
+    };
+    render(
+      <MemoryRouter>
+        <InquiryThread thread={thread} side="provider" onReply={vi.fn(async () => undefined)} onStatus={vi.fn(async () => undefined)} />
+        <InquiryHandledBy thread={thread} onAssign={vi.fn(async () => undefined)} onRevoke={vi.fn(async () => undefined)} />
+      </MemoryRouter>,
+    );
+    const team = screen.getByText("Team reply").closest("li")!;
+    expect(within(team).getByText("Replied by @dana_helper")).toBeInTheDocument();
+    const panel = screen.getByRole("heading", { name: "Handled by" }).closest("section")!;
+    expect(within(panel).getByText("@dana_helper")).toBeInTheDocument();
+    expect(within(panel).getByRole("button", { name: "Reassign…" })).toBeInTheDocument();
+    expect(within(panel).getByRole("button", { name: "Revoke…" })).toBeInTheDocument();
+    expect(within(panel).getByRole("listitem")).toHaveTextContent(/@dana_helper assigned by @owner.*Current\./);
   });
 });

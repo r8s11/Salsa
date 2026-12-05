@@ -13,6 +13,7 @@ import {
   type InquirySide,
   type InquiryStatus,
   type ProviderMove,
+  type ProviderRole,
 } from "../model";
 import { InquiryReplyForm } from "./InquiryReplyForm";
 import { InquiryRequestSummary } from "./InquiryRequestSummary";
@@ -32,6 +33,8 @@ const CONFIRM_COPY: Record<ProviderMove | "cancel", string> = {
 type InquiryThreadProps = {
   thread: Thread;
   side: InquirySide;
+  /** Provider side: a delegate sees only the moves a delegate may make. */
+  providerRole?: ProviderRole;
   onReply: (body: string, clientKey: string) => Promise<unknown>;
   /** Provider status moves; omitted on the student side. */
   onStatus?: (move: ProviderMove) => Promise<unknown>;
@@ -41,13 +44,13 @@ type InquiryThreadProps = {
 };
 
 /** One conversation for guest, member and desk alike: the request, the messages, and the moves this side may make. */
-export function InquiryThread({ thread, side, onReply, onStatus, onCancel, busy = false }: InquiryThreadProps) {
+export function InquiryThread({ thread, side, providerRole = "instructor", onReply, onStatus, onCancel, busy = false }: InquiryThreadProps) {
   const id = useId();
   const [pending, setPending] = useState<Pending | null>(null);
   const [error, setError] = useState<string | null>(null);
   const confirm = useRef<HTMLParagraphElement>(null);
   const closed = isTerminal(thread.status);
-  const moves = side === "provider" && onStatus ? providerMoves(thread.status) : [];
+  const moves = side === "provider" && onStatus ? providerMoves(thread.status, providerRole) : [];
   const canCancel = side === "requester" && onCancel && requesterCanCancel(thread.status);
 
   useEffect(() => {
@@ -94,6 +97,9 @@ export function InquiryThread({ thread, side, onReply, onStatus, onCancel, busy 
                   <strong>{message.mine ? "You" : message.author}</strong>
                   <time dateTime={message.created_at}>{formatMoment(message.created_at)}</time>
                 </p>
+                {message.replied_by && !message.mine && (
+                  <p className="inq-message__by">Replied by @{message.replied_by}</p>
+                )}
                 <p className="inq-message__body">{message.body}</p>
               </li>
             ))}

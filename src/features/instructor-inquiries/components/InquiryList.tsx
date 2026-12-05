@@ -10,9 +10,11 @@ type Props = {
   pages: ReturnType<typeof useInquiryPages>;
   hrefFor: (inquiry: InquirySummary) => string;
   empty: string;
+  /** Provider rows for a delegate also name the instructor they handle the conversation for. */
+  showInstructor?: boolean;
 };
 
-export function InquiryList({ side, pages, hrefFor, empty }: Props) {
+export function InquiryList({ side, pages, hrefFor, empty, showInstructor = false }: Props) {
   if (pages.isPending) return <p className="inq-hint" role="status">Loading inquiries…</p>;
   if (pages.isError) {
     return (
@@ -37,6 +39,7 @@ export function InquiryList({ side, pages, hrefFor, empty }: Props) {
                   <InquiryStatusBadge status={inquiry.status} />
                 </span>
                 <span>{facts}</span>
+                {showInstructor && <span className="inq-hint">For {inquiry.instructor.name}</span>}
                 <span className="inq-hint">Last activity {formatMoment(inquiry.updated_at)}</span>
               </Link>
             </li>

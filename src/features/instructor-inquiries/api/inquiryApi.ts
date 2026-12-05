@@ -19,6 +19,8 @@ export type InquiryMessage = {
   side: "requester" | "provider";
   role: "requester" | "instructor" | "delegate";
   author: string;
+  /** Owner view only: the username of the delegate who wrote a team reply. */
+  replied_by?: string | null;
   mine: boolean;
   body: string;
   created_at: string;
@@ -57,6 +59,23 @@ export type InquiryThread = {
   message_count: number;
   messages: InquiryMessage[];
   events: InquiryEvent[];
+  /** Owner view only: the current delegate, or null when nobody is assigned. */
+  assignee?: InquiryAssignee | null;
+  /** Owner view only, thread reads: every grant on this inquiry, oldest first. */
+  assignment_history?: InquiryAssignmentRecord[];
+  /** Delegate list only: when the current grant started. */
+  assigned_at?: string;
+};
+
+export type InquiryAssignee = { username: string | null; assigned_at: string };
+
+export type InquiryAssignmentRecord = {
+  delegate: string | null;
+  assigned_by: string | null;
+  assigned_at: string;
+  ended_at: string | null;
+  ended_by: string | null;
+  ended_reason: "revoked" | "replaced" | "authority_ended" | null;
 };
 
 export type InquiryExchangeResult = {

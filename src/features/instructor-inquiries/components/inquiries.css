@@ -384,3 +384,242 @@
     transition: none !important;
   }
 }
+
+/* ── Delegation (session 107) ── */
+.inq-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.inq-filters .inq-filter {
+  flex: 1 1 12rem;
+}
+
+.inq-success {
+  margin: 0;
+  color: var(--success);
+  font-size: 0.875rem;
+}
+
+.inq-bulk {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--border-md);
+  border-radius: var(--radius-md);
+  background: var(--surface-high);
+}
+
+.inq-bulk__count {
+  margin: 0 auto 0 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The whole label is the 44px target; the native box keeps its platform look. */
+.inq-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--text);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.inq-check input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--gold-light);
+  cursor: pointer;
+}
+
+.inq-check input:focus-visible {
+  outline: 3px solid var(--gold-glow);
+  outline-offset: 2px;
+}
+
+.inq-row--select {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--space-xs);
+}
+
+.inq-check--row {
+  justify-content: center;
+  padding-top: var(--space-xs);
+}
+
+.inq-message__by {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.inq-handled {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--border-md);
+  border-radius: var(--radius-md);
+}
+
+.inq-handled p {
+  margin: 0;
+}
+
+.inq-handled__history-title {
+  margin: var(--space-sm) 0 0;
+  color: var(--text-bright);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+}
+
+.inq-handled__history {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding-left: 1.25rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.inq-assigned {
+  display: grid;
+  gap: var(--space-sm);
+  margin-top: var(--space-xl);
+}
+
+.inq-assigned h2 {
+  margin: 0;
+  color: var(--text-bright);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+/* Native modal dialog: the browser supplies focus containment, inert page and Esc. */
+.inq-dialog {
+  box-sizing: border-box;
+  margin: auto;
+  width: min(30rem, calc(100vw - 2 * var(--space-md)));
+  max-height: calc(100dvh - 2 * var(--space-md));
+  padding: 0;
+  border: 1px solid var(--border-md);
+  border-radius: var(--radius-lg);
+  background: var(--surface-high);
+  color: var(--text);
+  overflow-y: auto;
+}
+
+.inq-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.inq-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+}
+
+/* Occasional and blocking: a short, centred entrance; it leaves at once. */
+.inq-dialog[open] {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@starting-style {
+  .inq-dialog[open] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.inq-dialog__body {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+}
+
+.inq-dialog__body h1 {
+  margin: 0;
+  color: var(--text-bright);
+  font-family: var(--font-display);
+  font-size: var(--font-size-card-title);
+}
+
+.inq-dialog__copy,
+.inq-dialog__copy p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.inq-dialog__copy {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.inq-dialog input[type="text"],
+.inq-dialog input:not([type]) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--border-md);
+  border-radius: var(--radius);
+  background: var(--field-glass);
+  color: var(--text);
+  font: inherit;
+}
+
+.inq-dialog input:focus-visible {
+  outline: 3px solid var(--gold-glow);
+  outline-offset: 2px;
+}
+
+.inq-dialog__actions {
+  justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+  .inq-dialog__body {
+    padding: var(--space-md);
+  }
+
+  .inq-dialog__actions > * {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inq-dialog[open] {
+    transform: none;
+    transition: opacity 150ms ease;
+  }
+
+  @starting-style {
+    .inq-dialog[open] {
+      transform: none;
+    }
+  }
+}
+
+/* Results take focus only so the keyboard is not lost after a dialog closes. */
+.inq-bulk ~ .inq-success:focus,
+.inq-bulk ~ .inq-error:focus,
+.inq-handled .inq-success:focus,
+.inq-handled .inq-error:focus {
+  outline: none;
+}

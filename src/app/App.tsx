@@ -115,6 +115,7 @@ const GuestInquiryAccessPage = lazy(
 const GuestInquiryPage = lazy(() => import("../features/instructor-inquiries/pages/GuestInquiryPage"));
 const MyInquiriesPage = lazy(() => import("../features/instructor-inquiries/pages/MyInquiriesPage"));
 const MyInquiryPage = lazy(() => import("../features/instructor-inquiries/pages/MyInquiryPage"));
+const AssignedInquiryPage = lazy(() => import("../features/instructor-inquiries/pages/AssignedInquiryPage"));
 const InstructorInquiriesPage = lazy(() => import("../features/instructor-inquiries/pages/InstructorInquiriesPage"));
 const InstructorInquiryPage = lazy(() => import("../features/instructor-inquiries/pages/InstructorInquiryPage"));
 import RequireAuth from "../features/auth/components/RequireAuth";
@@ -427,6 +428,7 @@ function App() {
               <Route path="account/claims" element={<RequireAuth><RequireOnboarding><MyClaimsPage /></RequireOnboarding></RequireAuth>} />
               <Route path="account/inquiries" element={<RequireAuth><RequireOnboarding><MyInquiriesPage /></RequireOnboarding></RequireAuth>} />
               <Route path="account/inquiries/:inquiryId" element={<RequireAuth><RequireOnboarding><MyInquiryPage /></RequireOnboarding></RequireAuth>} />
+              <Route path="account/assigned-inquiries/:inquiryId" element={<RequireAuth><RequireOnboarding><AssignedInquiryPage /></RequireOnboarding></RequireAuth>} />
               <Route path="inquiries/open" element={<GuestInquiryAccessPage />} />
               <Route path="inquiries/:inquiryId" element={<GuestInquiryPage />} />
               <Route

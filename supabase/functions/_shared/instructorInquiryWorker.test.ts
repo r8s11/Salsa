@@ -57,4 +57,11 @@ Deno.test("permanent provider failures are not retried", async () => {
   t.deps.send = async () => ({ data: null, error: { name: "provider_error" }, httpStatus: 400 });
   await t.run();
   assert.deepEqual(t.finished.at(-1), { status: "failed", failure: "permanent" });
+});Deno.test("a provider notice whose recipient lost the role by send time is suppressed", async () => {
+  const delegateClaim: InstructorInquiryClaim = { ...claim("delegate-reply"), kind: "provider_reply", target_type: "delegate", facts: { ...facts, kind: "provider_reply" } };
+  const t = setup(delegateClaim);
+  t.suppress();
+  await t.run();
+  assert.equal(t.sent.length, 0);
+  assert.deepEqual(t.finished.at(-1), { status: "suppressed", failure: "superseded" });
 });

@@ -56,3 +56,17 @@ if (typeof window.matchMedia !== "function") {
     },
   });
 }
+
+// jsdom has HTMLDialogElement but no modal behaviour. Model only what components
+// rely on: showModal opens, close closes and fires "close".
+if (typeof HTMLDialogElement !== "undefined" && typeof HTMLDialogElement.prototype.showModal !== "function") {
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement, returnValue?: string) {
+    if (!this.hasAttribute("open")) return;
+    if (returnValue !== undefined) this.returnValue = returnValue;
+    this.removeAttribute("open");
+    this.dispatchEvent(new Event("close"));
+  };
+}

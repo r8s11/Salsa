@@ -1,4 +1,4 @@
-import { instructorInquiryEmail, type InstructorInquiryFacts, type InstructorInquiryNotificationKind } from "./instructorInquiryEmail.ts";
+import { instructorInquiryEmail, type InstructorInquiryFacts, type InstructorInquiryNotificationKind, type InstructorInquiryTarget } from "./instructorInquiryEmail.ts";
 import { classifyResendFailure, type EmailContent, type ResendResult } from "./emailLayout.ts";
 import { matchesSecret } from "./schedulerSecret.ts";
 
@@ -10,7 +10,7 @@ export interface InstructorInquiryClaim {
   token: string;
   kind: InstructorInquiryNotificationKind;
   recipient_email: string;
-  target_type: "guest" | "member" | "provider";
+  target_type: InstructorInquiryTarget;
   facts: InstructorInquiryFacts;
   links: Array<{ inquiry_id: string; token_hash: string; expires_at: string }>;
   idempotency_key: string;

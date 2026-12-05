@@ -12,6 +12,8 @@ export type InquirySummary = Omit<InquiryThread, "messages" | "events">;
 export const INQUIRY_STATUSES: readonly InquiryStatus[] = ["new", "viewed", "responded", "accepted", "declined", "completed", "cancelled"];
 
 export const MY_INQUIRIES_KEY = ["my-instructor-inquiries"] as const;
+/** Conversations an instructor assigned to the signed-in member. */
+export const MY_ASSIGNED_INQUIRIES_KEY = ["my-assigned-inquiries"] as const;
 /** Every inbox page and filter for one listing shares this prefix. */
 export const instructorInboxKey = (instructorId: string) => ["instructor-inquiry-inbox", instructorId] as const;
 
@@ -59,8 +61,15 @@ const PROVIDER_MOVES: Record<InquiryStatus, ProviderMove[]> = {
   cancelled: [],
 };
 
-export function providerMoves(status: string): ProviderMove[] {
-  return PROVIDER_MOVES[status as InquiryStatus] ?? [];
+/** Who acts on the provider side: the verified instructor, or a delegate on one assigned conversation. */
+export type ProviderRole = "instructor" | "delegate";
+
+/** A delegate may accept or decline; completing and cancelling stay with the instructor. */
+const DELEGATE_MOVES: readonly ProviderMove[] = ["accepted", "declined"];
+
+export function providerMoves(status: string, role: ProviderRole = "instructor"): ProviderMove[] {
+  const moves = PROVIDER_MOVES[status as InquiryStatus] ?? [];
+  return role === "delegate" ? moves.filter((move) => DELEGATE_MOVES.includes(move)) : moves;
 }
 
 /** The student may cancel any open or accepted inquiry. */

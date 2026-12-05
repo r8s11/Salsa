@@ -30,3 +30,16 @@ Deno.test("requester links route by recipient rather than notification kind", ()
     assert.match(guest.text, /https:\/\/site\.test\/inquiries\/open#t=private/);
   }
 });
+Deno.test("delegate notices carry a count and a link, never text, a student name or an address", () => {
+  const assigned = instructorInquiryEmail("delegate_assigned", { ...facts, inquiry_id: undefined, kind: "delegate_assigned", count: 3 }, "https://site.test", [], "delegate");
+  assert.equal(assigned.subject, "3 conversations were assigned to you");
+  assert.match(assigned.text, /https:\/\/site\.test\/account\/inquiries(?!\/)/);
+  for (const value of [assigned.subject, assigned.html, assigned.text]) {
+    assert.ok(!value.includes("@") && !value.includes("#t=") && !value.includes("q-1"));
+  }
+  const reply = instructorInquiryEmail("provider_reply", { ...facts, kind: "provider_reply" }, "https://site.test", [], "delegate");
+  assert.match(reply.text, /https:\/\/site\.test\/account\/assigned-inquiries\/q-1/);
+  assert.ok(!reply.text.includes("/host/"));
+  const owner = instructorInquiryEmail("provider_reply", { ...facts, kind: "provider_reply" }, "https://site.test", [], "provider");
+  assert.match(owner.text, /\/host\/instructors\/i-1\/inquiries\/q-1/);
+});

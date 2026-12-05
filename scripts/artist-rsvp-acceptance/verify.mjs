@@ -14,7 +14,7 @@ const integrityObservations=process.argv.includes('--integrity-observations');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K108','K109','K110'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K109','K110'];
 if (integrityObservations && (serve || caseIndex !== -1)) throw Error('Choose one verification mode');
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
@@ -908,6 +908,174 @@ async R6(){const e=await rpc('organizer_create_event',users.organizer,{p_organiz
   await rpc('entity_profile_save',owner,{p_kind:'instructor',p_id:id,p_payload:{image_position:''}});
   assert.equal(sql(`select coalesce(image_position,'centred') from public.instructors where id=${q(id)};`),'centred');
  },
+ // Session 107 (named K107D: K107 is the school-class case). Per-inquiry delegation.
+ async K107D(){
+  const member=(k,username)=>{const u={id:randomUUID(),email:`${k}@fixture.example`,platform:'user',username};sql(`insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data) values(${q(u.id)},${q(u.email)},now(),'{"role":"user"}','{"display_name":"K107D"}'); update public.profiles set onboarding_completed_at=now(),username=${q(username)} where id=${q(u.id)};`);return u;};
+  const [O,O2,B,D1,D2,R,M,E,S,U,MZ]=['o','o2','b','d1','d2','r','m','e','s','u','mz'].map(k=>member(`k107d-${k}`,`k107d${k}`));
+  const listing=(slug,controller,others=[])=>{const id=sql(`insert into public.instructors(name,slug,status,city,controller_user_id) values(${q(`Teacher ${slug}`)},${q(slug)},'active','boston',${q(controller.id)}) returning id;`);
+   for(const [u,role] of [[controller,'owner'],...others])sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('instructor',${q(id)},${q(u.id)},${q(role)},'active');`);
+   sql(`insert into public.instructor_teaching(instructor_id,intake,time_zone) values(${q(id)},'open','America/New_York');`);return id;};
+  const X=listing('k107d-x',O,[[M,'manager'],[E,'editor']]),Y=listing('k107d-y',B),Z=listing('k107d-z',MZ);
+  const school=sql("insert into public.schools(name,slug,status,city) values('K107D School','k107d-school','active','boston') returning id;");
+  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('school',${q(school)},${q(S.id)},'manager','active');`);
+  const make=(instr,requester,status='new')=>sql(`insert into public.instructor_inquiries(instructor_id,requester_user_id,email_key,requester_name,service,participants,format,status) values(${q(instr)},${q(requester.id)},${q(hash(requester.email))},'Rita Requester','private_lesson',1,'virtual',${q(status)}) returning id;`);
+  const [Q1,Q2,Q3]=[1,2,3].map(()=>make(X,R)),Q4=make(X,R,'cancelled'),Q5=make(Y,MZ),Q6=make(X,D2);
+  const outputs=[];
+  const call=async(name,user,args)=>{const r=await http(`rpc/${name}`,typeof user==='string'?user:user?jwt(user):null,args);outputs.push(JSON.stringify(r.data));return r;};
+  const ok=async(name,user,args)=>{const r=await call(name,user,args);assert.ok(r.ok,`${name}: ${JSON.stringify(r.data)}`);return r.data;};
+  const fail=async(name,user,args,code)=>{const r=await call(name,user,args);assert.equal(r.ok,false,`${name} should fail`);if(code)assert.equal(r.data?.code,code,`${name}: ${JSON.stringify(r.data)}`);return r.data;};
+  const assign=(ids,username,actor=O)=>ok('instructor_inquiry_assign',actor,{p_inquiry_ids:ids,p_username:username});
+  const snapshot=()=>sql(`select coalesce(string_agg(inquiry_id||':'||delegate_user_id||':'||coalesce(ended_reason,'-'),'|' order by id),'') from public.instructor_inquiry_assignments`);
+  const current=id=>sql(`select coalesce((select delegate_user_id::text from public.instructor_inquiry_assignments where inquiry_id=${q(id)} and ended_at is null),'none')`);
+  const notFound=async(user,id)=>{for(const [name,args] of [['instructor_inquiry_read',{p_inquiry_id:id}],['instructor_inquiry_reply',{p_inquiry_id:id,p_body:'Hello'}],['instructor_inquiry_set_status',{p_inquiry_id:id,p_status:'declined'}]]){const d=await fail(name,user,args,'P0002');assert.equal(d.message,'Inquiry not found.');}};
+  const listed=async user=>(await ok('my_assigned_inquiries',user,{})).map(x=>x.id).sort();
+
+  // 1. Grants: the table is closed; authenticated executes only the client RPCs.
+  for(const tok of [null,jwt(U),jwt(O)])assert.equal((await http('instructor_inquiry_assignments',tok)).ok,false);
+  assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and grantee in ('PUBLIC','anon') and (routine_name like '%instructor_inquir%' or routine_name like 'my_assigned_inquir%')"),'0');
+  assert.equal(sql("select string_agg(distinct routine_name,',' order by routine_name) from information_schema.routine_privileges where routine_schema='public' and grantee='authenticated' and (routine_name like '%instructor_inquir%' or routine_name like 'my_assigned_inquir%')"),
+   'instructor_inquiry_assign,instructor_inquiry_inbox,instructor_inquiry_read,instructor_inquiry_reply,instructor_inquiry_revoke,instructor_inquiry_set_status,my_assigned_inquiries,my_instructor_inquiries,my_instructor_inquiry,my_instructor_inquiry_cancel,my_instructor_inquiry_reply');
+  assert.equal((await http('rpc/instructor_inquiry_assign',null,{p_inquiry_ids:[Q1],p_username:'k107dd1'})).ok,false);
+
+  // 2. O assigns Q1-Q3 to D1 in one call; D1 reaches exactly those.
+  assert.deepEqual(await assign([Q1,Q2,Q3],'@K107DD1'),{assigned:3,replaced:0,unchanged:0});
+  assert.deepEqual(await listed(D1),[Q1,Q2,Q3].sort());
+  const notice=JSON.parse(sql(`select row_to_json(n) from public.instructor_inquiry_notifications n where kind='delegate_assigned' and recipient_id=${q(D1.id)}`));
+  assert.equal(notice.facts.count,3);assert.equal(notice.inquiry_id,null);
+  assert.deepEqual(Object.keys(notice.facts).sort(),['count','instructor_id','instructor_name','instructor_slug','kind']);
+  const claimed=await rpc('instructor_inquiry_notification_claim',service,{p_id:notice.id,p_links:[]});
+  assert.equal(claimed.recipient_email,D1.email);assert.equal(claimed.target_type,'delegate');
+  for(const id of [Q4,Q5])await notFound(D1,id);
+
+  // 3. D1 reads, replies, accepts and declines; may not complete or cancel; owner-only calls are refused.
+  assert.equal((await ok('instructor_inquiry_read',D1,{p_inquiry_id:Q1})).status,'viewed');
+  const replied=await ok('instructor_inquiry_reply',D1,{p_inquiry_id:Q1,p_body:'Hi from the team.'});
+  assert.equal(replied.status,'responded');assert.equal(replied.messages.at(-1).mine,true);
+  assert.equal(sql(`select author_role||'|'||author_user_id from public.instructor_inquiry_messages where inquiry_id=${q(Q1)} order by seq desc limit 1`),`delegate|${D1.id}`);
+  assert.equal(sql(`select string_agg(to_status||':'||actor_role,',' order by seq) from public.instructor_inquiry_events where inquiry_id=${q(Q1)}`),'viewed:delegate,responded:delegate');
+  assert.equal((await ok('instructor_inquiry_set_status',D1,{p_inquiry_id:Q1,p_status:'accepted'})).status,'accepted');
+  for(const s of ['completed','cancelled'])await fail('instructor_inquiry_set_status',D1,{p_inquiry_id:Q1,p_status:s},'55000');
+  await ok('instructor_inquiry_reply',D1,{p_inquiry_id:Q2,p_body:'Reply'});
+  assert.equal((await ok('instructor_inquiry_set_status',D1,{p_inquiry_id:Q2,p_status:'declined'})).status,'declined');
+  const refusals={};
+  for(const [k,u] of Object.entries({D1,M,E,S,U})){
+   const a=await fail('instructor_inquiry_assign',u,{p_inquiry_ids:[Q3],p_username:'k107dd2'},'42501');
+   const v=await fail('instructor_inquiry_revoke',u,{p_inquiry_ids:[Q3]},'42501');
+   const i=await fail('instructor_inquiry_inbox',u,{p_instructor_id:X},'P0002');
+   refusals[k]=[a.message,v.message,i.message].join('|');}
+  assert.equal(new Set(Object.values(refusals)).size,1,'delegate is refused exactly like M, E, S and U');
+
+  // 4. Whole-call rejections change nothing.
+  const before=snapshot();
+  assert.equal((await fail('instructor_inquiry_assign',O,{p_inquiry_ids:[Q3,Q4],p_username:'k107dd2'},'55000')).code,'55000');
+  const foreign=await fail('instructor_inquiry_assign',O,{p_inquiry_ids:[Q3,Q5],p_username:'k107dd2'},'42501');
+  const unknown=await fail('instructor_inquiry_assign',O,{p_inquiry_ids:[Q3,randomUUID()],p_username:'k107dd2'},'42501');
+  assert.equal(foreign.message,unknown.message);
+  await fail('instructor_inquiry_revoke',O,{p_inquiry_ids:[Q3,Q5]},'42501');
+  await fail('instructor_inquiry_assign',O,{p_inquiry_ids:[Q3,Q6],p_username:'k107dd2'},'22023');
+  for(const ids of [[],Array.from({length:51},()=>randomUUID())]){await fail('instructor_inquiry_assign',O,{p_inquiry_ids:ids,p_username:'k107dd2'},'22023');await fail('instructor_inquiry_revoke',O,{p_inquiry_ids:ids},'22023');}
+  // A second owner is never eligible (the extra owner is removed again: provider notices need a sole owner).
+  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('instructor',${q(X)},${q(O2.id)},'owner','active');`);
+  for(const name of ['k107do','k107do2','nobody-here'])await fail('instructor_inquiry_assign',O,{p_inquiry_ids:[Q3],p_username:name},'22023');
+  sql(`delete from public.entity_members where entity_kind='instructor' and entity_id=${q(X)} and user_id=${q(O2.id)};`);
+  assert.equal(snapshot(),before,'rejected calls changed nothing');
+  assert.deepEqual(await assign([Q3,Q3],'k107dd1'),{assigned:0,replaced:0,unchanged:1});
+
+  // 12a. A student reply after assignment notifies the delegate, not the owner.
+  await ok('my_instructor_inquiry_reply',R,{p_inquiry_id:Q1,p_body:'Great, thank you.'});
+  const replyNotice=sql(`select id from public.instructor_inquiry_notifications where inquiry_id=${q(Q1)} and kind='provider_reply' and status='pending'`);
+  const recipient=()=>JSON.parse(sql(`select coalesce(public.instructor_inquiry_notification_recipient(${q(replyNotice)}),'null'::jsonb)`));
+  assert.deepEqual([recipient().user_id,recipient().target_type],[D1.id,'delegate']);
+
+  // 5. Reassigning Q1 to D2 replaces D1 in the same statement.
+  assert.deepEqual(await assign([Q1],'k107dd2'),{assigned:1,replaced:1,unchanged:0});
+  assert.equal(sql(`select string_agg(delegate_user_id||':'||coalesce(ended_reason,'current'),',' order by assigned_at) from public.instructor_inquiry_assignments where inquiry_id=${q(Q1)}`),`${D1.id}:replaced,${D2.id}:current`);
+  await notFound(D1,Q1);const missing=randomUUID();await notFound(D1,missing);
+  assert.ok(!(await listed(D1)).includes(Q1));
+  assert.equal((await ok('instructor_inquiry_read',D2,{p_inquiry_id:Q1})).id,Q1);
+  assert.deepEqual(await assign([Q1],'k107dd2'),{assigned:0,replaced:0,unchanged:1});
+  assert.equal(recipient().user_id,D2.id,'pending reply notice now goes to D2');
+  assert.equal(sql(`select count(*) from public.instructor_inquiry_notifications where kind='delegate_assigned' and recipient_id=${q(D2.id)}`),'1');
+
+  // 6. Revoke.
+  assert.equal(await ok('instructor_inquiry_revoke',O,{p_inquiry_ids:[Q2]}),1);
+  assert.equal(sql(`select ended_reason from public.instructor_inquiry_assignments where inquiry_id=${q(Q2)}`),'revoked');
+  await notFound(D1,Q2);
+  assert.equal(await ok('instructor_inquiry_revoke',O,{p_inquiry_ids:[Q4]}),0);
+
+  // 7. One current row per inquiry; concurrent assigns leave exactly one.
+  assert.throws(()=>sql(`insert into public.instructor_inquiry_assignments(inquiry_id,delegate_user_id,assigned_by) values(${q(Q1)},${q(D1.id)},${q(O.id)});`),/instructor_inquiry_assignments_current_idx/);
+  const race=await Promise.all([http('rpc/instructor_inquiry_assign',jwt(O),{p_inquiry_ids:[Q3],p_username:'k107dd2'}),http('rpc/instructor_inquiry_assign',jwt(O),{p_inquiry_ids:[Q3],p_username:'k107dd1'})]);
+  assert.ok(race.every(r=>r.ok),JSON.stringify(race.map(r=>r.data)));
+  assert.equal(sql(`select count(*) from public.instructor_inquiry_assignments where inquiry_id=${q(Q3)} and ended_at is null`),'1');
+  assert.equal(sql(`select count(*) from public.instructor_inquiry_assignments where inquiry_id=${q(Q3)} and ended_at is not null and ended_reason<>'replaced'`),'0');
+  assert.equal(sql("select count(*) from (select inquiry_id from public.instructor_inquiry_assignments where ended_at is null group by inquiry_id having count(*)>1) x"),'0');
+
+  // 8. A revoke or reassign holding the row wins over a delegate reply that starts during it.
+  const held=(statement)=>new Promise((yes,no)=>{const p=spawn(join(bin,'psql'),['-X','-qAt','-v','ON_ERROR_STOP=1'],{env:pgEnv});let err='';p.stderr.on('data',d=>err+=d);p.on('close',c=>c===0?yes():no(Error(err)));
+   p.stdin.end(`begin; select set_config('request.jwt.claims',${q(JSON.stringify({sub:O.id,role:'authenticated'}))},true); ${statement}; select pg_sleep(2); commit;`);});
+  for(const [label,statement,expectReason] of [['revoke',id=>`select public.instructor_inquiry_revoke(array[${q(id)}]::uuid[])`,'revoked'],['reassign',id=>`select public.instructor_inquiry_assign(array[${q(id)}]::uuid[],'k107dd2')`,'replaced']]){
+   const Qr=make(X,R);await assign([Qr],'k107dd1');
+   const holding=held(statement(Qr));await new Promise(r=>setTimeout(r,500));
+   const reply=await http('rpc/instructor_inquiry_reply',jwt(D1),{p_inquiry_id:Qr,p_body:`Racing ${label}`});await holding;
+   assert.equal(reply.ok,false,label);assert.equal(reply.data.code,'P0002',label);
+   assert.equal(sql(`select count(*) from public.instructor_inquiry_messages where inquiry_id=${q(Qr)} and author_user_id=${q(D1.id)}`),'0',label);
+   assert.equal(sql(`select ended_reason from public.instructor_inquiry_assignments where inquiry_id=${q(Qr)} and delegate_user_id=${q(D1.id)}`),expectReason);}
+
+  // 10. History and labels: only the owner sees who acted.
+  const ownerView=await ok('instructor_inquiry_read',O,{p_inquiry_id:Q1});
+  assert.equal(ownerView.assignee.username,'k107dd2');
+  assert.deepEqual(ownerView.assignment_history.map(h=>[h.delegate,h.assigned_by,h.ended_by,h.ended_reason]),[['k107dd1','k107do','k107do','replaced'],['k107dd2','k107do',null,null]]);
+  const teamMessage=ownerView.messages.find(m=>m.role==='delegate');
+  assert.equal(teamMessage.replied_by,'k107dd1');assert.equal(teamMessage.mine,false);assert.equal(teamMessage.author,'Teacher k107d-x');
+  const studentView=await ok('my_instructor_inquiry',R,{p_inquiry_id:Q1});
+  const d2View=await ok('instructor_inquiry_read',D2,{p_inquiry_id:Q1});
+  for(const view of [studentView,d2View]){
+   for(const key of ['assignee','assignment_history'])assert.equal(Object.hasOwn(view,key),false);
+   assert.ok(!JSON.stringify(view).includes('k107dd1'),'no other delegate username');
+   const m=view.messages.find(x=>x.role==='delegate');assert.equal(m.author,'Teacher k107d-x team');assert.equal(Object.hasOwn(m,'replied_by')&&m.replied_by!==null,false);}
+  const inboxRows=await ok('instructor_inquiry_inbox',O,{p_instructor_id:X,p_assigned:true});
+  assert.ok(inboxRows.every(r=>r.assignee));assert.ok(inboxRows.some(r=>r.id===Q1&&r.assignee.username==='k107dd2'));
+  assert.ok((await ok('instructor_inquiry_inbox',O,{p_instructor_id:X,p_assigned:false})).every(r=>r.assignee===null));
+  assert.ok(sql(`select count(*) from public.audit_logs where action in ('instructor_inquiry.assigned','instructor_inquiry.revoked') and entity_id=${q(X)}`)>0);
+
+  // 12b. Notices follow authority.
+  const d1Pending=()=>sql(`select id from public.instructor_inquiry_notifications where kind='delegate_assigned' and recipient_id=${q(D1.id)} and status='pending' order by created_at desc limit 1`);
+  const allowed=id=>sql(`select public.instructor_inquiry_notification_allowed(${q(id)})`);
+  const Qn=make(X,R);await assign([Qn],'k107dd1');const pendingD1=d1Pending();assert.equal(allowed(pendingD1),'t');
+  const d1Rows=sql(`select string_agg(quote_literal(inquiry_id),',') from public.instructor_inquiry_assignments a join public.instructor_inquiries q on q.id=a.inquiry_id where a.delegate_user_id=${q(D1.id)} and a.ended_at is null and q.instructor_id=${q(X)}`);
+  await ok('instructor_inquiry_revoke',O,{p_inquiry_ids:d1Rows.split(',').map(x=>x.replaceAll("'",''))});
+  assert.equal(allowed(pendingD1),'f','pending notice to a former delegate is suppressed');
+  await ok('instructor_inquiry_revoke',O,{p_inquiry_ids:[Q1]});
+  assert.deepEqual([recipient().user_id,recipient().target_type],[O.id,'provider'],'after revoke the reply notice goes to the owner');
+
+  // 13. Multi-role member: owner of Z, delegate on one X inquiry, requester on Q5. No call mixes them.
+  const Qz=make(Z,R),Qm=make(X,R);await assign([Qm],'k107dmz');
+  assert.deepEqual((await ok('instructor_inquiry_inbox',MZ,{p_instructor_id:Z})).map(x=>x.id),[Qz]);
+  await fail('instructor_inquiry_inbox',MZ,{p_instructor_id:X},'P0002');
+  assert.deepEqual(await listed(MZ),[Qm]);
+  assert.deepEqual((await ok('my_instructor_inquiries',MZ,{})).map(x=>x.id),[Q5]);
+  await notFound(MZ,Q5);
+  await fail('my_instructor_inquiry',MZ,{p_inquiry_id:Qm},'P0002');
+  await fail('instructor_inquiry_assign',MZ,{p_inquiry_ids:[Qm],p_username:'k107dd2'},'42501');
+  assert.equal((await ok('instructor_inquiry_read',MZ,{p_inquiry_id:Qm})).id,Qm);
+
+  // 9. Ending authority ends the grant; restoring the condition does not revive it.
+  for(const [label,end,restore] of [
+   ['controller',`update public.instructors set controller_user_id=null where id=${q(X)}`,`update public.instructors set controller_user_id=${q(O.id)} where id=${q(X)}`],
+   ['membership',`update public.entity_members set status='removed' where entity_kind='instructor' and entity_id=${q(X)} and user_id=${q(O.id)}`,`update public.entity_members set status='active' where entity_kind='instructor' and entity_id=${q(X)} and user_id=${q(O.id)}`],
+   // The team guard normally forbids archiving a staffed listing; bypass it to prove the grant ends on archive alone.
+   ['archive',`alter table public.instructors disable trigger instructors_block_archive_with_team; update public.instructors set status='archived' where id=${q(X)}; alter table public.instructors enable trigger instructors_block_archive_with_team`,`update public.instructors set status='active' where id=${q(X)}`],
+   ['deactivate',`update public.profiles set status='suspended' where id=${q(D1.id)}`,`update public.profiles set status='active' where id=${q(D1.id)}`]]){
+   const Qa=make(X,R);await assign([Qa],'k107dd1');assert.equal((await ok('instructor_inquiry_read',D1,{p_inquiry_id:Qa})).id,Qa);
+   sql(end+';');await notFound(D1,Qa);
+   sql(restore+';');await notFound(D1,Qa);assert.equal(current(Qa),'none',label);
+   assert.equal(sql(`select ended_reason from public.instructor_inquiry_assignments where inquiry_id=${q(Qa)}`),'authority_ended',label);
+   await assign([Qa],'k107dd1');assert.equal((await ok('instructor_inquiry_read',D1,{p_inquiry_id:Qa})).id,Qa,`${label}: explicit reassignment restores access`);}
+
+  // 11. No email address in any output.
+  assert.ok(outputs.every(o=>!o.includes('@fixture')),'no email address in RPC output');
+ },
 };
 async function browserStack(){
  const paid=await create();for(let i=0;i<28;i++)await submit(paid,`browser-${i}@fixture.example`);
@@ -950,9 +1118,13 @@ async function browserStack(){
 sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('school',${q(school)},${q(users.schoolManager.id)},'manager','active');`);
  const venue=sql("insert into public.venues(name,slug,status,city,address_line1) values('Fixture Venue','fixture-venue','active','boston','5 Main St') returning id;");
  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role) values('venue',${q(venue)},${q(users.manager.id)},'manager');`);
+ // Session 107: two delegate members and four requester inquiries on the exchange fixture (one already cancelled).
+ for(const [key,username] of [['delegateOne','fixture_d1'],['delegateTwo','fixture_d2']]){users[key]={id:randomUUID(),email:`${key.toLowerCase()}@fixture.example`,platform:'user'};sql(`insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data) values(${q(users[key].id)},${q(users[key].email)},now(),'{"role":"user"}','{"display_name":"Fixture Delegate"}'); update public.profiles set onboarding_completed_at=now(),username=${q(username)} where id=${q(users[key].id)};`);}
+ sql(`update public.profiles set username='fixture_owner' where id=${q(users.owner.id)} and username is null;`);
+ const delegation=Object.fromEntries([['q1','Ana Learner','new'],['q2','Ben Learner','new'],['q3','Cy Learner','new'],['q4','Dee Learner','cancelled']].map(([k,name,status])=>[k,sql(`insert into public.instructor_inquiries(instructor_id,requester_user_id,email_key,requester_name,service,participants,format,status,created_at) values(${q(inquiryInstructor)},${q(users.requester.id)},${q(hash(users.requester.email))},${q(name)},'private_lesson',1,'virtual',${q(status)},now()-interval '1 hour') returning id;`)]));
  const session=u=>({access_token:jwt(u),refresh_token:`local-fixture-${u.id}`,expires_in:86400,expires_at:Math.floor(Date.now()/1000)+86400,token_type:'bearer',user:{id:u.id,email:u.email,aud:'authenticated',role:'authenticated',app_metadata:{role:u.platform,provider:'email',providers:['email']},user_metadata:{display_name:'Fixture User'},created_at:'2026-11-15T00:00:00Z',email_confirmed_at:'2026-11-15T00:00:00Z'}});
  const sessions=Object.fromEntries(Object.entries(users).map(([key,u])=>[key,session(u)]));
- const fixture={artist,organizer,dj,secondDj,inquiryInstructor,secondInstructor,school,venue,events:{paid,free,closed,waiting,orgDraft,memberNight},sessions};
+ const fixture={artist,organizer,dj,secondDj,inquiryInstructor,secondInstructor,school,venue,delegation,events:{paid,free,closed,waiting,orgDraft,memberNight},sessions};
  const guestPort=await port(),inquiryPort=await port();
  gateway=createHttpServer(async(request,response)=>{
   const origin=request.headers.origin;

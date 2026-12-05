@@ -70,7 +70,7 @@ function initialFields(criteria: TeachingCriteria | undefined): Fields {
     level: criteria?.level ?? "",
     participants: "",
     preferred_date: criteria?.date ?? "",
-    preferred_time: "",
+    preferred_time: criteria?.date ? criteria.time ?? "" : "",
     time_zone: browserZone(),
     format: criteria?.delivery ?? "",
     location: "",
@@ -130,6 +130,7 @@ export function InstructorInquiryForm({ slug, instructorName, criteria }: Props)
   const member = Boolean(user);
   const styles = useDanceStyleOptions();
   const [fields, setFields] = useState<Fields>(() => initialFields(criteria));
+  const [schedule, setSchedule] = useState(Boolean(criteria?.date));
   const [errors, setErrors] = useState<Errors>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [paused, setPaused] = useState(false);
@@ -147,7 +148,9 @@ export function InstructorInquiryForm({ slug, instructorName, criteria }: Props)
     if (receipt) receiptHeading.current?.focus();
   }, [receipt]);
 
-  const searchedStyle = criteria?.style ? styles.data?.find((style) => style.slug === criteria.style)?.id ?? "" : "";
+  const searchedStyle = criteria?.style
+    ? styles.data?.find((style) => style.slug === criteria.style)?.id ?? ""
+    : "";
   const styleValue = fields.style_id ?? searchedStyle;
 
   const set = (key: keyof Fields) => (event: { target: { value: string } }) => {
@@ -291,6 +294,8 @@ export function InstructorInquiryForm({ slug, instructorName, criteria }: Props)
         </div>
       </div>
 
+      {!schedule && <Button type="button" onClick={() => setSchedule(true)}>Add preferred date or time</Button>}
+      {schedule && (
       <fieldset className="inq-fieldset">
         <legend>When <span className="inq-optional">(optional)</span></legend>
         <div className="inq-grid">
@@ -312,6 +317,7 @@ export function InstructorInquiryForm({ slug, instructorName, criteria }: Props)
           {fieldError("time_zone")}
         </div>
       </fieldset>
+      )}
 
       <div className="inq-grid">
         <div className="inq-field">

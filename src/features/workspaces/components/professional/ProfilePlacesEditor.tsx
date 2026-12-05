@@ -1,3 +1,4 @@
+import { useProfilePreviewDraft } from "./profilePreviewDraft";
 import { useState } from "react";
 import { useMetros } from "../../../metros/hooks/useMetros";
 import { useSaveProfileSelections } from "../../hooks/useInstructorProfessionalProfile";
@@ -33,6 +34,14 @@ export default function ProfilePlacesEditor({ instructorId, profile, options, on
     primary !== (profile.primary_metro_slug ?? "") ||
     JSON.stringify(places) !== JSON.stringify(placesFrom(profile));
   const touch = () => setDone(false);
+  useProfilePreviewDraft(() => ({
+    languages: options.languages.filter(({ code }) => languages.includes(code)),
+    primary_metro: metros.find(({ slug }) => slug === primary),
+    service_areas: places.filter(({ metro_slug }) => metro_slug).map(({ metro_slug, neighborhood }) => ({
+      metro_slug, neighborhood: neighborhood || null,
+      metro_name: metros.find(({ slug }) => slug === metro_slug)?.name ?? slugLabel(metro_slug),
+    })),
+  }));
 
   function submit() {
     const keys = places.map(placeKey);

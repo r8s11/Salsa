@@ -64,8 +64,9 @@ describe("InstructorInquiryForm", () => {
     expect(screen.getByText("Replies arrive in your account.")).toBeInTheDocument();
   });
 
-  it("shows the time zone the preferred time is read in", () => {
+  it("shows the time zone when scheduling is requested", async () => {
     show();
+    await userEvent.click(screen.getByRole("button", { name: "Add preferred date or time" }));
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     expect(screen.getByLabelText("Time zone")).toHaveValue(zone);
     expect(screen.getByText(`The time above is read in this zone: ${zone}.`)).toBeInTheDocument();
@@ -77,8 +78,14 @@ describe("InstructorInquiryForm", () => {
     expect(screen.getByLabelText(/Your level/)).toHaveValue("beginner");
     expect(screen.getByLabelText("Type of lesson")).toHaveValue("");
     expect(screen.getByLabelText("Format")).toHaveValue("");
-    expect(screen.getByLabelText("Preferred date")).toHaveValue("");
+    expect(screen.queryByLabelText("Preferred date")).not.toBeInTheDocument();
     expect(screen.getByLabelText("Participants")).toHaveValue(null);
+  });
+
+  it("opens scheduling with the searched date and time already filled", () => {
+    show({ date: "2027-01-12", time: "19:30" });
+    expect(screen.getByLabelText("Preferred date")).toHaveValue("2027-01-12");
+    expect(screen.getByLabelText("Preferred time")).toHaveValue("19:30");
   });
 
   it("keeps every answer and says so when the instructor paused while the form was open", async () => {

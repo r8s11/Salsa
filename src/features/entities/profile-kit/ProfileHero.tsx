@@ -16,7 +16,9 @@ type Props = {
   /** Extra pills beside Share: the edit control, for the workspace preview. */
   actions?: ReactNode;
   shareLabel: string;
-  onShare: () => void;
+  onShare?: () => void;
+  /** Beside the name: the inquiry entry and its one-line explanation. */
+  children?: ReactNode;
   avatar: {
     photoUrl?: string | null;
     /** CSS object-position, "x% y%"; centred when absent. */
@@ -40,6 +42,7 @@ export default function ProfileHero({
   shareLabel,
   onShare,
   avatar,
+  children,
 }: Props) {
   return (
     <section className="pf-hero">
@@ -47,6 +50,7 @@ export default function ProfileHero({
         <Breadcrumbs items={crumbs} />
         <ProfileEyebrow text={eyebrow} verified={verified} />
         <h1 id={titleId} className="pf-hero__name">{name}</h1>
+        {children}
         {tagline && <p className="pf-hero__tagline">{tagline}</p>}
         <div className="pf-hero__pills">
           {pills.map((p) => (
@@ -55,15 +59,15 @@ export default function ProfileHero({
             </a>
           ))}
           {actions}
-          <button type="button" className="pf-hero__pill pf-hero__pill--gold" onClick={onShare}>
+          {onShare && <button type="button" className="pf-hero__pill pf-hero__pill--gold" onClick={onShare}>
             ↗ {shareLabel}
-          </button>
+          </button>}
         </div>
       </div>
 
       <div className={`pf-hero__avatar pf-hero__avatar--${avatar.shape}`}>
         {avatar.photoUrl ? (
-          <img src={avatar.photoUrl} alt={name} style={avatar.position ? { objectPosition: avatar.position } : undefined} />
+          <img src={avatar.photoUrl} alt={name} style={avatar.position ? { objectPosition: avatar.position } : undefined} onError={(event) => { event.currentTarget.hidden = true; }} />
         ) : (
           <div className="pf-hero__avatar-empty" aria-hidden="true">
             <span>{avatar.initials}</span>

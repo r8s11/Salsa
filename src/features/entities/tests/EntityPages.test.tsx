@@ -301,7 +301,7 @@ describe("instructor surfaces", () => {
 
     expect(await screen.findByText("No classes scheduled")).toBeInTheDocument();
     expect(screen.getByRole("article", { name: "Ana Rivera" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Where Ana teaches" })).toHaveTextContent("No locations linked");
+    expect(screen.queryByRole("region", { name: "Where Ana teaches" })).not.toBeInTheDocument();
   });
 
   it("caps past nights at 6 and groups related items by kind with styles as chips", async () => {
@@ -331,7 +331,11 @@ describe("instructor surfaces", () => {
     rpc.mockImplementation((name: string) =>
       Promise.resolve(
         name === "public_instructor_teaching"
-          ? { data: { offers: [offer, { ...offer, id: "o2", service: "group_class", audience: "group", price_cents: 2500, price_currency: "USD", price_unit: "per_person" }], hours: [], time_zone: null, intake: "off" }, error: null }
+          ? { data: { offers: [
+              offer,
+              { ...offer, id: "o2", service: "group_class", audience: "group", price_cents: 2500, price_currency: "USD", price_unit: "per_person" },
+              { ...offer, id: "o3", title: "Intro session", delivery: "virtual", price_cents: 0, price_currency: "USD", price_unit: "per_person" },
+            ], hours: [], time_zone: null, intake: "off" }, error: null }
           : { data: { ...detail, entity: teacher }, error: null },
       ),
     );
@@ -340,9 +344,10 @@ describe("instructor surfaces", () => {
     const lessons = (await screen.findByRole("heading", { name: "Lessons" })).closest("section")!;
     await waitFor(() => expect(within(lessons).getByRole("heading", { name: "Private lessons" })).toBeInTheDocument());
     expect(within(lessons).getByText("Private · In person · Beginner · Boston")).toBeInTheDocument();
-    expect(within(lessons).getByText("Price not listed")).toBeInTheDocument();
+    expect(within(lessons).getByText("Price on request")).toBeInTheDocument();
     expect(within(lessons).getByText("$25 per person")).toBeInTheDocument();
-    expect(within(lessons).getByText("Usual hours not listed.")).toBeInTheDocument();
+    expect(within(lessons).getByText("$0 per person")).toBeInTheDocument();
+    expect(within(lessons).queryByRole("heading", { name: "Usual hours" })).not.toBeInTheDocument();
     expect(within(lessons).getByText("Not taking inquiries on Salsa Segura yet")).toBeInTheDocument();
     expect(within(lessons).queryByRole("button")).toBeNull();
     expect(within(lessons).queryByRole("link")).toBeNull();
@@ -376,7 +381,7 @@ describe("instructor surfaces", () => {
     );
     renderRoute(<PublicEntityPage kind="instructor" />, "/i/ana-rivera", "/i/:slug");
 
-    await screen.findAllByText("Not listed");
+    await screen.findByRole("heading", { level: 1, name: teacher.name });
     expect(screen.queryByRole("heading", { name: "Lessons" })).not.toBeInTheDocument();
   });
 
@@ -390,22 +395,22 @@ describe("instructor surfaces", () => {
         ),
       );
       const view = renderRoute(<PublicEntityPage kind="instructor" />, "/i/ana-rivera", "/i/:slug");
-      await screen.findAllByText("Not listed");
+      await screen.findByRole("heading", { level: 1, name: teacher.name });
       return view;
     };
 
     const open = await show("open");
     expect(await screen.findByRole("button", { name: "Book Instructor" })).toBeInTheDocument();
-    expect(screen.getByText("This starts an inquiry. It does not reserve a time.")).toBeInTheDocument();
+    expect(screen.getByText("This starts an inquiry about lessons. It does not reserve a time.")).toBeInTheDocument();
     open.unmount();
 
     const paused = await show("paused");
-    expect(await screen.findByText("Not taking new inquiries right now.")).toBeInTheDocument();
+    expect(await screen.findByText("Not taking new requests right now.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Book Instructor" })).toBeNull();
     paused.unmount();
 
     await show("off");
-    await waitFor(() => expect(screen.queryByText("Not taking new inquiries right now.")).toBeNull());
+    await waitFor(() => expect(screen.queryByText("Not taking new requests right now.")).toBeNull());
     expect(screen.queryByRole("button", { name: "Book Instructor" })).toBeNull();
   });
 

@@ -1,3 +1,4 @@
+import { useProfilePreviewDraft } from "./profilePreviewDraft";
 import { useState } from "react";
 import { useSaveProfileTraining } from "../../hooks/useInstructorProfessionalProfile";
 import type { ManagedInstructorProfile, ProfileEntry, ProfileEntryKind } from "../../model";
@@ -59,6 +60,13 @@ export default function ProfileTrainingEditor({ instructorId, profile, onDirtyCh
   const [errors, setErrors] = useState<RowErrors[]>([]);
   const [done, setDone] = useState(false);
   const dirty = JSON.stringify(rows) !== JSON.stringify(rowsFrom(profile));
+  useProfilePreviewDraft(() => {
+    const entries = trainingInput(rows.filter(({ title }) => title.trim())).entries ?? [];
+    return {
+      training: entries.filter(({ kind }) => kind === "training"),
+      certifications: entries.filter(({ kind }) => kind === "certification").map(({ title, source, year_to }) => ({ title, source, year: year_to })),
+    };
+  });
 
   const update = (next: Row[]) => {
     setDone(false);

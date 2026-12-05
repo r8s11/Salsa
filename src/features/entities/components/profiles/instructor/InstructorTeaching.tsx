@@ -1,4 +1,3 @@
-import { useInstructorTeaching } from "../../../hooks/useInstructorTeaching";
 import {
   AUDIENCE_LABELS,
   DELIVERY_LABELS,
@@ -24,8 +23,7 @@ function offerFacts(offer: TeachingOffer): string[] {
 }
 
 /** What the instructor teaches, usual hours and whether inquiries are open. Renders nothing until something is set. */
-export function InstructorTeaching({ slug }: { slug: string }) {
-  const { data } = useInstructorTeaching(slug);
+export function InstructorTeaching({ teaching: data }: { teaching: PublicTeaching | null }) {
   if (!data || !isMeaningful(data)) return null;
   const days = hoursByDay(data.hours);
   return (
@@ -43,17 +41,14 @@ export function InstructorTeaching({ slug }: { slug: string }) {
                 </ul>
               )}
               {offer.description && <p className="teaching__description">{offer.description}</p>}
-              <p className="teaching__price">{formatOfferPrice(offer)}</p>
+              <p className="teaching__price">{offer.price_cents === null ? "Price on request" : formatOfferPrice(offer)}</p>
             </li>
           ))}
         </ul>
       )}
-      <div className="teaching__hours">
-        <h3>Usual hours</h3>
-        {days.length === 0 || !data.time_zone ? (
-          <p className="profile__empty">Usual hours not listed.</p>
-        ) : (
-          <>
+      {days.length > 0 && data.time_zone && (
+        <div className="teaching__hours">
+          <h3>Usual hours</h3>
             <dl>
               {days.map(({ day, windows }) => (
                 <div key={day}>
@@ -63,11 +58,10 @@ export function InstructorTeaching({ slug }: { slug: string }) {
               ))}
             </dl>
             <p className="teaching__note">
-              Times in {zoneLabel(data.time_zone)}. Usual hours show typical availability, not booked or reserved times.
+              Times in {zoneLabel(data.time_zone)}. Availability is typical, not guaranteed.
             </p>
-          </>
-        )}
-      </div>
+        </div>
+      )}
     </ProfileSection>
   );
 }

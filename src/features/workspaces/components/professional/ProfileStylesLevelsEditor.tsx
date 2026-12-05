@@ -1,3 +1,4 @@
+import { useProfilePreviewDraft } from "./profilePreviewDraft";
 import { useState } from "react";
 import type { TeachingLevel } from "../../../entities/model/teaching";
 import { useDanceStyleOptions } from "../../hooks/useDanceStyleOptions";
@@ -18,6 +19,13 @@ export default function ProfileStylesLevelsEditor({ instructorId, profile, onDir
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
   const dirty = !sameSet(styleIds, profile.style_ids) || !sameSet(levels, profile.levels);
+  useProfilePreviewDraft(() => ({
+    levels,
+    styles: (styles.data ?? []).filter(({ id }) => styleIds.includes(id)).map((style) => {
+      const parent = styles.data?.find(({ id }) => id === style.parent_id);
+      return { ...style, parent_slug: parent?.slug ?? null, parent_name: parent?.name ?? null };
+    }),
+  }));
 
   function submit() {
     if (styleIds.length > 20) {

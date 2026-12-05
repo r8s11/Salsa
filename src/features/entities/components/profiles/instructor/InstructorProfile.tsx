@@ -1,13 +1,12 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Image, Pencil } from "lucide-react";
 import { useDocumentMeta } from "../../../../../shared/seo/useDocumentMeta";
 import { canonicalUrl } from "../../../../../utils/seo";
 import { entityExternalLinks } from "../../../model/externalLinks";
 import { entityLocation, eventDateParts, eventSummaryTimeZone } from "../../../model/format";
 import { useMetros } from "../../../../metros/hooks/useMetros";
 import { useInstructorTeaching } from "../../../hooks/useInstructorTeaching";
-import { LEVEL_LABELS, type TeachingLevel } from "../../../model/teaching";
+import { useInstructorProfile } from "../../../hooks/useInstructorProfile";
 import { ENTITY_LABELS, entityHref, profileMedia, type EntityDetail } from "../../../model";
 import { EntityClaimControl } from "../../../../workspaces/components/public/EntityClaimControl";
 import { EntityEditButton } from "../EntityEditButton";
@@ -15,11 +14,7 @@ import { InstructorTeaching } from "./InstructorTeaching";
 import { InstructorBookButton, InstructorInquiryPanel } from "../../../../instructor-inquiries/components/InstructorInquiryEntry";
 import ActionGrid from "../../../profile-kit/ActionGrid";
 import CardLabel from "../../../profile-kit/CardLabel";
-import ChipList from "../../../profile-kit/ChipList";
-import EmptyBlock from "../../../profile-kit/EmptyBlock";
 import EmptyNote from "../../../profile-kit/EmptyNote";
-import LevelGrid from "../../../profile-kit/LevelGrid";
-import type { Level, LevelName } from "../../../profile-kit/profileTypes";
 import MoreLink from "../../../profile-kit/MoreLink";
 import ProfileCard from "../../../profile-kit/ProfileCard";
 import ProfileHero from "../../../profile-kit/ProfileHero";
@@ -30,99 +25,95 @@ import { initialsOf } from "../../../profile-kit/profileUtils";
 import { useShareLink } from "../../../profile-kit/useShareLink";
 import { ProfileMediaStrip } from "../ProfileMediaStrip";
 import { PAST_LIMIT } from "../ProfileParts";
+import { AboutSection, BackgroundSection, EmptySlot, GallerySection, PlacesSection, PracticeSection, VideosSection } from "./sections/ProfileSections";
+import { SafeImage, type InstructorRenderProps } from "./sections/profileTypes";
 import "./InstructorProfile.css";
 
-const SPECIALTY_LABELS: Record<string, string> = { instructor: "Instructor", musician: "Musician", dance_performer: "Dance performer" };
-const LEVELS: TeachingLevel[] = ["beginner", "intermediate", "advanced"];
-
 export function InstructorProfile({ detail }: { detail: EntityDetail }) {
-  const { entity, upcoming, past, related } = detail;
-  const { website, instagram } = entityExternalLinks(entity);
-  const { metros } = useMetros();
-  const location = entityLocation(entity, metros);
+  const { entity } = detail;
   const { data: teaching } = useInstructorTeaching(entity.slug);
-  const [booking, setBooking] = useState(false);
-  const { copied, share } = useShareLink(entityHref(entity));
+  const { data: profile } = useInstructorProfile(entity.slug);
   useDocumentMeta({
     title: entity.name,
-    description: entity.description ?? `Classes, workshops, and events with ${entity.name} on Salsa Segura.`,
+    description: profile?.introduction ?? entity.description ?? `Classes, workshops, and events with ${entity.name} on Salsa Segura.`,
     canonical: canonicalUrl(entityHref(entity)),
     robots: "index, follow",
-    image: entity.image_url,
+    image: profile?.photo_url ?? entity.image_url,
   });
+  return <InstructorProfileView detail={detail} data={{ teaching: teaching ?? null, profile: profile ?? null }} />;
+}
+
+/**
+ * The public instructor page from given data. With `preview`, nothing is live:
+ * the inquiry button is inert and no form opens.
+ */
+export function InstructorProfileView({ detail, data, preview = false }: InstructorRenderProps) {
+  const { entity, upcoming, past, related } = detail;
+  const { teaching, profile } = data;
+  const { website, instagram } = entityExternalLinks(entity);
+  const { metros } = useMetros();
+  const location = profile?.primary_metro?.name ?? entityLocation(entity, metros);
+  const [booking, setBooking] = useState(false);
+  const bookButton = useRef<HTMLButtonElement>(null);
+  const { copied, state: shareState, share } = useShareLink(entityHref(entity), entity.name);
 
   const first = entity.name.split(" ")[0];
-  const styles = related.filter((item) => item.kind === "style");
-  const specialties = (entity.specialties ?? []).filter((specialty) =>
-    specialty === "instructor" || specialty === "musician" || specialty === "dance_performer"
-  );
+  const styles = related.filter((item) => item.kind === "style").map((style) => ({ id: style.id, name: style.name, href: entityHref(style) }));
+  const specialties = profile?.specialties ?? entity.specialties ?? [];
   const places = related.filter((item) => item.kind !== "style");
   const media = profileMedia(detail);
   const socials = [
     ...(instagram ? [{ key: "instagram", label: "Instagram", href: instagram }] : []),
     ...(website ? [{ key: "website", label: "Website", href: website }] : []),
+    ...Object.entries(profile?.links ?? {}).map(([network, href]) => ({ key: network, label: network.replaceAll("_", " "), href })),
   ];
-  const offers = teaching?.offers ?? [];
-  const levels: Level[] = LEVELS.flatMap((level) => {
-    const count = offers.filter((offer) => offer.levels.includes(level) || offer.levels.includes("all_levels")).length;
-    const name = LEVEL_LABELS[level] as LevelName;
-    return count > 0 ? [{ name, offered: true, note: `${count} ${count === 1 ? "offer" : "offers"}` }] : [];
-  });
+  const offeredLevels = [...new Set((teaching?.offers ?? []).flatMap((offer) => offer.levels))];
+  const heroStyles = profile?.styles?.map(({ name }) => name) ?? styles.map(({ name }) => name);
+
+  function dismiss() {
+    setBooking(false);
+    bookButton.current?.focus();
+  }
 
   return (
-    <article className="inp" aria-labelledby="instructor-profile-title">
+    <article className="inp" aria-labelledby="instructor-profile-title" inert={preview || undefined}>
       <ProfileHero
         crumbs={[{ label: "Directory", to: "/discover" }, { label: "Instructors", to: "/instructors" }]}
         eyebrow={`Instructor${location ? ` · ${location}` : ""}`}
         name={entity.name}
         titleId="instructor-profile-title"
         pills={socials.slice(0, 3).map((s) => ({ key: s.key, label: s.label, href: s.href }))}
-        actions={<EntityEditButton kind="instructor" id={entity.id} />}
-        shareLabel={copied ? "Link copied" : "Share"}
-        onShare={() => void share()}
-        avatar={{ photoUrl: entity.image_url, position: entity.image_position, initials: initialsOf(entity.name), shape: "circle" }}
-      />
+        actions={preview ? undefined : <EntityEditButton kind="instructor" id={entity.id} />}
+        shareLabel={copied ? (shareState === "shared" ? "Shared" : "Link copied") : "Share"}
+        onShare={preview ? undefined : () => void share()}
+        avatar={{ photoUrl: profile?.photo_url ?? entity.image_url, position: entity.image_position, initials: initialsOf(entity.name), shape: "circle" }}
+      >
+        {heroStyles.length > 0 && <p className="inp__body">{heroStyles.join(" · ")}</p>}
+        <InstructorBookButton intake={teaching?.intake} inert={preview} expanded={booking} trigger={bookButton} onOpen={() => booking ? dismiss() : setBooking(true)} />
+        {/* Session 120: save control beside the identity. */}
+        <EmptySlot id="inp-save-slot" />
+      </ProfileHero>
+
+      <p className="inp__share-status" role="status" aria-live="polite">
+        {preview ? "" : shareState === "failed" ? "Sharing failed. Copy the address from the bar instead." : shareState === "copied" ? "Link copied." : shareState === "shared" ? "Shared." : ""}
+      </p>
+
+      {profile?.cover_url && <div className="inp__cover"><SafeImage src={profile.cover_url} alt={`${entity.name}'s cover`} /></div>}
 
       <ProfileMediaStrip items={media} label={`Photos from ${entity.name}'s nights`} />
 
       <div className="inp__grid">
         <div className="inp__left">
-          {booking && <InstructorInquiryPanel slug={entity.slug} name={entity.name} />}
+          {!preview && booking && teaching?.intake === "open" && <InstructorInquiryPanel slug={entity.slug} name={entity.name} onDismiss={dismiss} />}
 
-          <ProfileSection id="inp-about" title={`About ${first}`}>
-            {entity.description ? (
-              <p className="inp__body">{entity.description}</p>
-            ) : (
-              <EmptyBlock icon={<Pencil size={20} />} title="No introduction yet" text="This instructor hasn't added an introduction." />
-            )}
-          </ProfileSection>
+          <AboutSection profile={profile} first={first} description={entity.description} />
 
-          <ProfileSection id="inp-styles" title="Styles & levels">
-            {styles.length > 0 ? (
-              <ChipList items={styles.map((style) => ({ label: style.name, to: entityHref(style) }))} />
-            ) : (
-              <EmptyNote title="No styles listed" text="No dance styles are listed on this profile yet." />
-            )}
-            {teaching && <LevelGrid levels={levels} />}
-            {specialties.length > 0 && (
-              <section aria-labelledby="instructor-specialties">
-                <h3 id="instructor-specialties">Artist specialties</h3>
-                <ul className="profile__styles">
-                  {specialties.map((specialty) => (
-                    <li key={specialty}>{SPECIALTY_LABELS[specialty] ?? specialty}</li>
-                  ))}
-                </ul>
-              </section>
-            )}
-          </ProfileSection>
+          <PracticeSection profile={profile} styles={styles} specialties={specialties} levelsFromOffers={offeredLevels} />
 
-          {media.length === 0 && (
-            <ProfileSection id="inp-media" title="Clips & photos">
-              <EmptyBlock icon={<Image size={20} />} title="No media yet" text="Photos appear here when linked events have flyers." />
-            </ProfileSection>
-          )}
-
-          <InstructorTeaching slug={entity.slug} />
+          <InstructorTeaching teaching={teaching} />
+          <BackgroundSection profile={profile} />
+          <GallerySection profile={profile} />
+          <VideosSection profile={profile} preview={preview} />
         </div>
 
         <aside className="inp__side" aria-label={`Visiting ${entity.name}`}>
@@ -144,32 +135,15 @@ export function InstructorProfile({ detail }: { detail: EntityDetail }) {
             empty={<EmptyNote title="No classes scheduled" text="Nothing coming up. Check the full calendar or reach out directly." />}
           />
 
-          <ProfileSection id="inp-where" title={`Where ${first} teaches`} size="md" className="inp__where">
-            {places.length > 0 ? (
-              <RowList
-                dense
-                items={places.map((place) => ({
-                  id: place.id,
-                  href: entityHref(place),
-                  title: place.name,
-                  meta: ENTITY_LABELS[place.kind],
-                  when: "",
-                  dot: place.kind === "school" ? "gold" : "red",
-                }))}
-              />
-            ) : (
-              <EmptyNote title="No locations linked" text="No schools or venues are listed on this profile yet." />
-            )}
-          </ProfileSection>
+          <PlacesSection
+            first={first}
+            profile={profile}
+            places={places.map((place) => ({ id: place.id, href: entityHref(place), title: place.name, meta: ENTITY_LABELS[place.kind], dot: place.kind === "school" ? "gold" : "red" }))}
+          />
 
-          <ProfileCard as="section" variant="line" labelledBy="inp-contact">
+          {(socials.length > 0 || entity.linked_profile) && <ProfileCard as="section" variant="line" labelledBy="inp-contact">
             <CardLabel id="inp-contact">Contact &amp; socials</CardLabel>
-            <InstructorBookButton slug={entity.slug} onOpen={() => setBooking(true)} />
-            {socials.length > 0 ? (
-              <ActionGrid hover="red" items={socials} />
-            ) : (
-              <EmptyNote title="No contact links" text="No website or social links are listed." />
-            )}
+            {socials.length > 0 && <ActionGrid hover="red" items={socials} />}
             {entity.linked_profile && (
               <Link
                 className="inp__linked"
@@ -184,7 +158,10 @@ export function InstructorProfile({ detail }: { detail: EntityDetail }) {
                 DJ profile: {entity.linked_profile.name}
               </Link>
             )}
-          </ProfileCard>
+          </ProfileCard>}
+
+          {/* Session 114: affiliated schools. */}
+          <EmptySlot id="inp-affiliated-schools-slot" />
         </aside>
 
         {past.length > 0 && (
@@ -211,8 +188,9 @@ export function InstructorProfile({ detail }: { detail: EntityDetail }) {
         {entity.origin === "flyer" && (
           <p className="inp__note">Added from an event flyer after review. Details have not been independently verified.</p>
         )}
-        <EntityClaimControl kind="instructor" entity={entity} />
+        {!preview && <EntityClaimControl kind="instructor" entity={entity} />}
       </footer>
     </article>
   );
 }
+

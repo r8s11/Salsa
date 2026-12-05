@@ -1,3 +1,4 @@
+import { useProfilePreviewDraft } from "./profilePreviewDraft";
 import { useState } from "react";
 import { useSaveProfileBasics } from "../../hooks/useInstructorProfessionalProfile";
 import type { ManagedInstructorProfile, ProfileBasicsInput } from "../../model";
@@ -57,6 +58,13 @@ export default function ProfileBasicsEditor({ instructorId, profile, onDirtyChan
   const [errors, setErrors] = useState<Partial<Record<keyof Draft, string>>>({});
   const [done, setDone] = useState(false);
   const dirty = (Object.keys(draft) as (keyof Draft)[]).some((key) => draft[key].trim() !== saved[key].trim());
+  useProfilePreviewDraft(() => ({
+    introduction: draft.introduction.trim() || undefined,
+    biography: draft.biography.trim() || undefined,
+    philosophy: draft.philosophy.trim() || undefined,
+    years_dancing: parseYears(draft.years_dancing) ?? undefined,
+    years_teaching: parseYears(draft.years_teaching) ?? undefined,
+  }));
   const set = (key: keyof Draft, value: string) => {
     setDone(false);
     setDraft((current) => ({ ...current, [key]: value }));

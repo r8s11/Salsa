@@ -1,5 +1,9 @@
 import { useCallback, useState } from "react";
 import { useParams } from "react-router-dom";
+import { InstructorProfileView } from "../../entities/components/profiles/instructor/InstructorProfile";
+import { useInstructorTeaching } from "../../entities/hooks/useInstructorTeaching";
+import type { PublicInstructorProfile } from "../../entities/model/professionalProfile";
+import { ProfilePreviewDraft } from "../components/professional/profilePreviewDraft";
 import { WorkspaceAccessError } from "../api/workspacesRepo";
 import ProfileBasicsEditor from "../components/professional/ProfileBasicsEditor";
 import ProfilePlacesEditor from "../components/professional/ProfilePlacesEditor";
@@ -23,7 +27,7 @@ export default function InstructorProfessionalPage() {
   return (
     <WorkspaceFrame kind="instructor" id={id} section="Professional profile">
       {(workspace) =>
-        canEditProfile(workspace.role) ? (
+        workspace.kind === "instructor" && canEditProfile(workspace.role) ? (
           <ProfessionalBody key={`${workspace.entity.id}:${workspace.role}`} workspace={workspace} />
         ) : (
           <p className="ws-note" role="status">{ACCESS_MESSAGE}</p>
@@ -33,10 +37,13 @@ export default function InstructorProfessionalPage() {
   );
 }
 
-function ProfessionalBody({ workspace }: { workspace: EntityWorkspace }) {
+function ProfessionalBody({ workspace }: { workspace: Extract<EntityWorkspace, { kind: "instructor" }> }) {
   const instructorId = workspace.entity.id;
   const query = useManageInstructorProfile(instructorId);
   const mediaQuery = useManageInstructorMedia(instructorId);
+  const [draftReaders] = useState(() => new Set<() => Partial<PublicInstructorProfile>>());
+  const [preview, setPreview] = useState<PublicInstructorProfile | null>(null);
+  const teaching = useInstructorTeaching(workspace.entity.slug).data ?? null;
   const [dirtyGroups, setDirtyGroups] = useState<Record<string, boolean>>({});
   const onDirtyChange = useCallback((group: string, dirty: boolean) => {
     setDirtyGroups((current) => (current[group] === dirty ? current : { ...current, [group]: dirty }));
@@ -47,7 +54,7 @@ function ProfessionalBody({ workspace }: { workspace: EntityWorkspace }) {
   if (query.isError || mediaQuery.isError) {
     return (
       <p className={(query.error ?? mediaQuery.error) instanceof WorkspaceAccessError ? "ws-note" : "ws-status ws-status--error"} role={(query.error ?? mediaQuery.error) instanceof WorkspaceAccessError ? "status" : "alert"}>
-        {(query.error ?? mediaQuery.error) instanceof WorkspaceAccessError ? ACCESS_MESSAGE : errorMessage(query.error)}
+        {(query.error ?? mediaQuery.error) instanceof WorkspaceAccessError ? ACCESS_MESSAGE : errorMessage(query.error ?? mediaQuery.error)}
       </p>
     );
   }
@@ -55,6 +62,7 @@ function ProfessionalBody({ workspace }: { workspace: EntityWorkspace }) {
   const media = mediaQuery.data;
   const props = { instructorId, profile, onDirtyChange };
   return (
+    <ProfilePreviewDraft.Provider value={draftReaders}>
     <div className="ws-body ws-body--measure ws-teaching ws-professional">
       <p className="ws-note">Each part saves on its own. Offers and usual hours are on the Profile page.</p>
       <ProfileBasicsEditor {...props} />
@@ -63,6 +71,26 @@ function ProfessionalBody({ workspace }: { workspace: EntityWorkspace }) {
       <ProfileTrainingEditor {...props} />
       <ProfileMediaEditor instructorId={instructorId} media={media} profile={profile} onDirtyChange={onDirtyChange} />
       <ProfileLinksEditor instructorId={instructorId} media={media} onDirtyChange={onDirtyChange} />
+      <section className="ws-teaching__part" aria-labelledby="instructor-preview">
+        <h2 id="instructor-preview">Preview</h2>
+        <button type="button" className="desk__action" aria-expanded={preview !== null} onClick={() => setPreview(preview ? null : Object.assign({
+          listed_by_instructor: true,
+          specialties: workspace.entity.specialties ?? [],
+          photo_url: media.photo_url ?? undefined,
+          cover_url: media.cover_url ?? undefined,
+        }, ...Array.from(draftReaders, (read) => read())))}>
+          {preview ? "Close preview" : "Preview profile"}
+        </button>
+        {preview && <>
+          <p className="ws-note">Preview, not published. Close and reopen it to see newer edits.</p>
+          <InstructorProfileView preview data={{ profile: preview, teaching }} detail={{
+            entity: { ...workspace.entity, kind: "instructor" },
+            upcoming: workspace.upcoming.map((event) => ({ ...event, city: event.city ?? "" })),
+            past: [], related: [],
+          }} />
+        </>}
+      </section>
     </div>
+    </ProfilePreviewDraft.Provider>
   );
 }

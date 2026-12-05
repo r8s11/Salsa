@@ -190,9 +190,21 @@
 }
 
 .inp-sec__gallery li:has(img[hidden]),
-.inp-sec__videos li:has(iframe[hidden]),
 .inp .pf-hero__avatar:has(img[hidden]) {
   display: none;
+}
+
+.inp-sec__video-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.inp-sec__embed {
+  display: block;
+  min-block-size: 200px;
+  margin-block-start: var(--space-sm);
 }
 
 .inp-sec__places li {
@@ -203,6 +215,7 @@
   gap: var(--space-xs) var(--space-sm);
 }
 
+.inp-sec__video-actions a,
 .inp-sec__chips a,
 .inp-sec__places a,
 .inp .pf-hero__pill,

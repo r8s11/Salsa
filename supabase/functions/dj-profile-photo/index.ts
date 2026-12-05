@@ -1,7 +1,6 @@
 import { cleanJpeg, readPhoto, photoHash } from '../_shared/profilePhoto.ts';
 export { cleanJpeg };
 
-const LIMIT = 4 * 1024 * 1024;
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, x-client-info, content-type, x-dj-id, x-photo-slot', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (body: object, status = 200) => Response.json(body, { status, headers: cors });
 

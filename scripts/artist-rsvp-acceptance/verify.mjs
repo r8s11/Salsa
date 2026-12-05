@@ -14,7 +14,7 @@ const integrityObservations=process.argv.includes('--integrity-observations');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K108P','K119','K109','K110'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K108P','K119','K109','K110','K112'];
 if (integrityObservations && (serve || caseIndex !== -1)) throw Error('Choose one verification mode');
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
@@ -982,6 +982,115 @@ async R6(){const e=await rpc('organizer_create_event',users.organizer,{p_organiz
   assert.equal(sql("select count(*) from pg_class where relname in ('instructor_gallery_photos','instructor_videos','instructor_social_links') and not relrowsecurity"),'0');
   assert.equal((await http('instructor_gallery_photos',jwt(users.owner))).ok,false);
   assert.equal(sql("select array_to_string(array_agg(column_name::text order by ordinal_position),',') from information_schema.columns where table_schema='public' and table_name='public_instructors'"),'kind,id,name,slug,description,image_url,city,state_region,country,address,website,instagram,metro_slug');
+ },
+ async K112(){
+  const people=Object.fromEntries(['school-owner','school-manager','member','delegate','foreign-manager','other-owner'].map(name=>[name,{id:randomUUID(),email:`k112-${name}@fixture.example`,platform:'user'}]));
+  for(const [name,actor] of Object.entries(people))sql(`insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data) values(${q(actor.id)},${q(actor.email)},now(),'{"role":"user"}','{"display_name":"K112 Actor"}'); update public.profiles set onboarding_completed_at=now(),username=${name==='delegate'?q('k112delegate'):'null'} where id=${q(actor.id)};`);
+  const [SO,SM,member,delegate,foreignManager,otherOwner]=Object.values(people);
+  const addMember=(kind,id,actor,role)=>sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values(${q(kind)},${q(id)},${q(actor.id)},${q(role)},'active');`);
+  const addSchool=slug=>{const id=sql(`insert into public.schools(name,slug,status,city) values(${q(slug)},${q(slug)},'active','boston') returning id;`);addMember('school',id,SO,'owner');addMember('school',id,SM,'manager');return id;};
+  const instructor=sql(`insert into public.instructors(name,slug,status,city,controller_user_id) values('K112 Instructor','k112-instructor','active','boston',${q(users.owner.id)}) returning id;`);
+  addMember('instructor',instructor,users.owner,'owner');
+  addMember('instructor',instructor,users.manager,'manager');
+  addMember('instructor',instructor,users.editor,'editor');
+  const school=addSchool('k112-school');
+  const other=sql("insert into public.instructors(name,slug,status,city) values('Other K112','k112-other','active','boston') returning id;");
+  addMember('instructor',other,otherOwner,'owner');
+  addMember('instructor',other,foreignManager,'manager');
+  const pair={p_school_id:school,p_instructor_id:instructor};
+  const fn=op=>`school_instructor_relationship_${op}`;
+  const propose=(op,actor,revision,roles,p=pair)=>rpc(fn(op),actor,{...p,p_revision:revision,p_roles:roles});
+  const decide=(op,actor,side,revision,p=pair)=>rpc(fn(op),actor,{...p,p_side:side,p_revision:revision});
+  const reject=(op,actor,args)=>denied(fn(op),actor,{...pair,...args});
+  const current=(s=school)=>sql(`select public.school_instructor_is_current_appointment(${q(s)},${q(instructor)});`);
+  const schoolList=()=>rpc(fn('list_for_school'),SM,{p_school_id:school});
+  const learner=sql(`insert into public.instructor_inquiries(instructor_id,requester_user_id,email_key,requester_name,service,participants,format,status,created_at) values(${q(instructor)},${q(member.id)},${q(hash(member.email))},'K112 Student','private_lesson',1,'virtual','new',now()-interval '1 hour') returning id;`);
+  await rpc('instructor_inquiry_assign',users.owner,{p_inquiry_ids:[learner],p_username:'k112delegate'});
+  assert.equal((await rpc('instructor_inquiry_read',delegate,{p_inquiry_id:learner})).status,'viewed');
+  for(const actor of [null,member,delegate,foreignManager,otherOwner,users.editor,users.admin]){
+   const args={...pair,p_revision:0,p_roles:['instructor']};
+   assert.equal((await http(`rpc/${fn('request')}`,actor?jwt(actor):null,args)).ok,false);
+   assert.equal((await http(`rpc/${fn('list_for_school')}`,actor?jwt(actor):null,{p_school_id:school})).ok,false);
+  }
+  assert.equal((await reject('request',users.owner,{p_revision:0,p_roles:['guest']})).code,'22023');
+  assert.equal((await reject('request',users.owner,{p_revision:0,p_roles:[]})).code,'22023');
+  assert.equal((await reject('request',users.owner,{p_school_id:randomUUID(),p_revision:0,p_roles:['instructor']})).code,'22023');
+  assert.deepEqual(await schoolList(),[]);
+  const [request,invite]=await Promise.all([
+   propose('request',users.manager,0,['instructor']),
+   propose('invite',SO,0,['guest_instructor']),
+  ]);
+  assert.deepEqual(request,invite);
+  assert.equal(request.revision,1);
+  assert.equal((await schoolList()).length,1);
+  assert.equal(current(),'f');
+  const fromSchool=request.status==='invited_by_school';
+  const receiver=fromSchool?users.owner:SM;
+  const receiverSide=fromSchool?'instructor':'school';
+  const sender=fromSchool?SO:users.manager;
+  const senderSide=fromSchool?'school':'instructor';
+  assert.equal((await reject('approve',sender,{p_side:senderSide,p_revision:1})).code,'42501');
+  const withdrawn=await decide('withdraw',sender,senderSide,1);
+  assert.equal(withdrawn.status,'ended');
+  assert.equal((await reject('approve',receiver,{p_side:receiverSide,p_revision:1})).code,'40001');
+  assert.equal((await reject('request',users.owner,{p_revision:0,p_roles:['instructor']})).code,'40001');
+  const pending=await propose('request',users.owner,withdrawn.revision,['founder']);
+  const declined=await decide('decline',SO,'school',pending.revision);
+  assert.equal(declined.status,'declined');
+  assert.equal((await reject('request',users.owner,{p_revision:withdrawn.revision,p_roles:['founder']})).code,'40001');
+  const again=await propose('request',users.owner,declined.revision,['founder']);
+  const founder=await decide('approve',SM,'school',again.revision);
+  assert.equal(current(),'f');
+  const collaboration=await propose('invite',SO,founder.revision,['collaborator']);
+  assert.deepEqual(collaboration.roles,['founder']);
+  const collaborator=await decide('approve',users.manager,'instructor',collaboration.revision);
+  assert.equal(current(),'f');
+  const guestProposal=await propose('invite',SO,collaborator.revision,['guest_instructor']);
+  const guest=await decide('approve',users.manager,'instructor',guestProposal.revision);
+  assert.equal(current(),'f');
+  const appointment=await propose('request',users.manager,guest.revision,['instructor','founder']);
+  const confirmed=await decide('approve',SM,'school',appointment.revision);
+  assert.equal(current(),'t');
+  assert.equal((await schoolList())[0].current_teaching_appointment,true);
+  assert.equal((await rpc(fn('list_for_instructor'),users.manager,{p_instructor_id:instructor}))[0].school_id,school);
+  const edit=await propose('invite',SO,confirmed.revision,['founder']);
+  assert.equal(current(),'t');
+  const keep=await decide('decline',users.owner,'instructor',edit.revision);
+  assert.deepEqual(keep.roles,['founder','instructor']);
+  for(const actor of [SO,SM]){
+   await denied('instructor_inquiry_inbox',actor,{p_instructor_id:instructor});
+   await denied('instructor_inquiry_read',actor,{p_inquiry_id:learner});
+   await denied('instructor_inquiry_reply',actor,{p_inquiry_id:learner,p_body:'No grant'});
+   await denied('instructor_profile_basics_save',actor,{p_instructor_id:instructor,p_payload:{biography:'No grant'}});
+  }
+  const ended=await decide('end',users.owner,'instructor',keep.revision);
+  assert.equal(ended.status,'ended');
+  assert.equal(current(),'f');
+  const [stored]=await schoolList();
+  assert.equal(stored.history.length,ended.revision);
+  assert.equal(stored.history.at(-1).action,'end');
+  assert.equal(stored.history.at(-1).actor_user_id,users.owner.id);
+  // An account managing both listings still cannot consent to its own proposal.
+  addMember('school',school,users.owner,'manager');
+  const dualProposal=await propose('request',users.owner,ended.revision,['instructor']);
+  assert.equal((await reject('approve',users.owner,{p_side:'school',p_revision:dualProposal.revision})).code,'42501');
+  const restored=await decide('approve',SO,'school',dualProposal.revision);
+  const remove=await propose('invite',SO,restored.revision,['former_instructor','student_trainee']);
+  assert.equal(current(),'t');
+  const removed=await decide('approve',users.manager,'instructor',remove.revision);
+  assert.equal(current(),'f');
+  const schoolEnd=await decide('end',SM,'school',removed.revision);
+  assert.equal(schoolEnd.status,'ended');
+  assert.equal((await schoolList())[0].history.length,schoolEnd.revision);
+  const grants=sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and (routine_name like 'school_instructor_relationship_%' or routine_name='school_instructor_is_current_appointment') and grantee in ('PUBLIC','anon')");
+  assert.equal(grants,'0');
+  assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and grantee='authenticated' and (routine_name like 'school_instructor_relationship_%' or routine_name='school_instructor_is_current_appointment')"),'8');
+  assert.equal(sql("select count(*) from information_schema.role_table_grants where table_schema='public' and table_name in ('school_instructor_relationships','school_instructor_relationship_history') and grantee in ('PUBLIC','anon','authenticated')"),'0');
+  assert.equal(sql("select count(*) from pg_class where relname in ('school_instructor_relationships','school_instructor_relationship_history') and relrowsecurity"),'2');
+  for(const table of ['school_instructor_relationships','school_instructor_relationship_history']){
+   assert.equal((await http(table,jwt(SO))).ok,false);
+   assert.equal((await http(table,null)).ok,false);
+  }
  },
  async K109(){
   // Every workspace kind returns a non-null entity with its later-patch fields (the replay once passed with a null DJ entity).

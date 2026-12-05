@@ -85,4 +85,35 @@ describe("EventJoinRequests", () => {
       p_listing_id: "dj-1",
     });
   });
+
+  it("reports an approved request whose credit was removed without offering another removal", async () => {
+    rpc.mockImplementation((name: string) => {
+      if (name === "my_event_credit_requests") {
+        return Promise.resolve({
+          data: [{
+            id: "request-1",
+            event_id: "event-1",
+            event_title: "Friday Social",
+            event_date: "2026-12-04T23:00:00Z",
+            role: "dj",
+            listing_kind: "dj",
+            listing_id: "dj-1",
+            status: "removed",
+            created_at: "2026-12-01T12:00:00Z",
+          }],
+          error: null,
+        });
+      }
+      if (name === "my_event_credit_invites") {
+        return Promise.resolve({ data: [], error: null });
+      }
+      return Promise.resolve({ data: null, error: null });
+    });
+
+    renderDesk();
+
+    expect(await screen.findByText("Removed from the lineup")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Remove credit" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Withdraw" })).not.toBeInTheDocument();
+  });
 });

@@ -14,7 +14,7 @@ const integrityObservations=process.argv.includes('--integrity-observations');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K108P','K119','K109','K110','K112'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K108P','K119','K109','K110','K112','K163'];
 if (integrityObservations && (serve || caseIndex !== -1)) throw Error('Choose one verification mode');
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
@@ -833,6 +833,47 @@ async R6(){const e=await rpc('organizer_create_event',users.organizer,{p_organiz
   assert.equal((await http('rpc/school_class_change_save',null,{p_school_id:school,p_series_id:classId,p_local_date:t5,p_scope:'occurrence',p_changes:{cancelled:true}})).ok,false);
   assert.equal((await http('school_class_changes?select=id',null)).ok,false,'table is not client-readable');
  },
+// Session 163: an approved request whose credit was removed reads as removed, not as a current credit.
+async K163(){
+ const member=k=>({id:randomUUID(),email:`${k}@fixture.example`,platform:'user'});
+ const poster=member('k163-poster'),djRep=member('k163-dj'),stranger=member('k163-stranger');
+ for(const [u,name] of [[poster,'k163poster'],[djRep,'k163dj'],[stranger,'k163stranger']])sql(`insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data) values(${q(u.id)},${q(u.email)},now(),'{"role":"user"}','{"display_name":"K163 Member"}'); update public.profiles set onboarding_completed_at=now(),username=${q(name)} where id=${q(u.id)};`);
+ const djId=sql("insert into public.djs(name,slug,status) values('DJ Removed','dj-removed-k163','active') returning id;");
+ sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('dj',${q(djId)},${q(djRep.id)},'owner','active');`);
+ const night={title:'Removed credit night',event_type:'social',city:'boston',event_date:base.event_date,publication_ack:ack};
+ const publish=t=>rpc('member_publish_event',poster,{p_request_id:randomUUID(),p_payload:{...night,title:t}});
+ const event=await publish('Removed credit night'),other=await publish('Still listed night');
+ const ask=(eid)=>rpc('event_credit_request',djRep,{p_event_id:eid,p_role:'dj',p_listing_kind:'dj',p_listing_id:djId,p_note:null});
+ const mine=()=>rpc('my_event_credit_requests',djRep,{});
+ const lineup=eid=>rpc('public_event_lineup',null,{p_event_id:eid});
+ // A pending request is still pending.
+ assert.equal(await ask(event),'requested');
+ let rows=await mine();
+ assert.equal(rows.length,1);
+ assert.equal(rows[0].status,'pending');
+ const first=rows[0].id;
+ // Approval makes it a current credit.
+ assert.equal(await rpc('event_credit_request_decide',poster,{p_request_id:first,p_approve:true}),'approved');
+ assert.equal((await mine())[0].status,'approved');
+ assert.ok((await lineup(event)).some(x=>x.name==='DJ Removed'&&x.role==='dj'));
+ // A second night's approved request stays current after the first credit is removed.
+ assert.equal(await ask(other),'requested');
+ const second=(await mine()).find(x=>x.event_id===other).id;
+ await rpc('event_credit_request_decide',poster,{p_request_id:second,p_approve:true});
+ // Self-removal keeps the request row but the credit is gone.
+ await rpc('event_credit_remove_self',djRep,{p_event_id:event,p_listing_kind:'dj',p_listing_id:djId});
+ rows=await mine();
+ assert.equal(rows.find(x=>x.event_id===event).status,'removed');
+ assert.equal(rows.find(x=>x.event_id===other).status,'approved');
+ assert.deepEqual(await lineup(event),[]);
+ assert.ok((await lineup(other)).some(x=>x.name==='DJ Removed'));
+ // A removed listing asking again is a fresh pending request, never a current credit.
+ assert.equal(await ask(event),'requested');
+ assert.equal((await mine()).find(x=>x.event_id===event).status,'pending');
+ assert.deepEqual(await lineup(event),[]);
+ // The private request list is never another member's.
+ assert.deepEqual(await rpc('my_event_credit_requests',stranger,{}),[]);
+},
  // Session 62: release check. Posting never rewrites existing URLs, and no posting role reads an artist roster.
  async K108(){
   const member=k=>({id:randomUUID(),email:`${k}@fixture.example`,platform:'user'});

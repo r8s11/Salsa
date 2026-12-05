@@ -90,7 +90,7 @@ export interface MyCreditRequest {
   role: CreditRole;
   listing_kind: CreditListingKind | null;
   listing_id: string | null;
-  status: "pending" | "approved" | "declined" | "withdrawn";
+  status: "pending" | "approved" | "declined" | "withdrawn" | "removed";
   created_at: string;
 }
 

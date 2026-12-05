@@ -23,6 +23,7 @@ const STATUS_WORDS: Record<string, string> = {
   approved: "On the lineup",
   declined: "Declined",
   withdrawn: "Withdrawn",
+  removed: "Removed from the lineup",
 };
 
 /**

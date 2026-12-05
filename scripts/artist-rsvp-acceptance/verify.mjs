@@ -14,7 +14,7 @@ const integrityObservations=process.argv.includes('--integrity-observations');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K109','K110'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K108P','K109','K110'];
 if (integrityObservations && (serve || caseIndex !== -1)) throw Error('Choose one verification mode');
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
@@ -862,6 +862,77 @@ async R6(){const e=await rpc('organizer_create_event',users.organizer,{p_organiz
   for(const key of Object.keys(lineup[0]))assert.ok(!/email|phone|contact|requested_by|user_id|note/i.test(key),`public lineup exposes ${key}`);
   assert.equal(sql(`select count(*) from public.event_editors where event_id=${q(event)}`),'1');
   assert.equal((await roster(legacy)).rows.length,1);
+ },
+ async K108P(){
+  // Session 108: structured professional profile. Only owner and manager write; anon reads public fields of active listings.
+  const prof=()=>rpc('public_instructor_profile',null,{p_slug:'ari-rivera'});
+  const manage=u=>rpc('instructor_profile_manage',u,{p_instructor_id:artist});
+  const basics=(u,payload)=>rpc('instructor_profile_basics_save',u,{p_instructor_id:artist,p_payload:payload});
+  const picks=(u,payload)=>rpc('instructor_profile_selections_save',u,{p_instructor_id:artist,p_payload:payload});
+  const training=(u,entries)=>rpc('instructor_profile_training_save',u,{p_instructor_id:artist,p_entries:entries});
+  const salsa=sql("select id from public.taxonomy_terms where category='dance_style' and slug='salsa'");
+  const sub=sql(`insert into public.taxonomy_terms(category,name,slug,status,parent_id) values('dance_style','K108 On2','k108-on2','active',${q(salsa)}) returning id;`);
+  const retired=sql("insert into public.taxonomy_terms(category,name,slug,status) values('dance_style','K108 Retired','k108-retired','archived') returning id;");
+  const member={id:randomUUID(),email:'k108p-member@fixture.example',platform:'user'},schoolManager={id:randomUUID(),email:'k108p-school@fixture.example',platform:'user'};
+  for(const u of [member,schoolManager])sql(`insert into auth.users(id,email,raw_app_meta_data,raw_user_meta_data) values(${q(u.id)},${q(u.email)},'{"role":"user"}','{"display_name":"K108P"}'); update public.profiles set onboarding_completed_at=now() where id=${q(u.id)};`);
+  const school=sql("insert into public.schools(name,slug,status,city) values('K108P School','k108p-school','active','boston') returning id;");
+  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('school',${q(school)},${q(schoolManager.id)},'manager','active');`);
+  // Nothing set: unknown values are absent, never 0 or empty text.
+  const empty=await prof();assert.equal(empty.years_dancing,undefined);assert.equal(empty.years_teaching,undefined);assert.equal(empty.biography,undefined);assert.equal(empty.styles,undefined);assert.deepEqual(empty.specialties,['instructor']);
+  // Years are independent; blank text saves as absent.
+  await basics(users.owner,{introduction:'  Patient on2 teacher.  ',biography:'   ',years_teaching:6});
+  let p=await prof();assert.equal(p.introduction,'Patient on2 teacher.');assert.equal(p.years_teaching,6);assert.equal(p.years_dancing,undefined);assert.equal(p.biography,undefined);
+  await basics(users.manager,{introduction:'Patient on2 teacher.',years_dancing:0,years_teaching:null});
+  p=await prof();assert.equal(p.years_dancing,0);assert.equal(p.years_teaching,undefined);
+  // Selections: styles with a substyle, levels, languages, metro and places; partial keys leave the rest alone.
+  await picks(users.owner,{style_ids:[salsa,sub,sub],levels:['advanced','beginner','advanced']});
+  await picks(users.manager,{language_codes:['es','en'],primary_metro_slug:'new-york-city',service_areas:[{metro_slug:'new-york-city',neighborhood:'harlem'},{metro_slug:'boston',neighborhood:null}]});
+  p=await prof();
+  assert.deepEqual(p.styles.map(s=>[s.slug,s.parent_slug??null]),[['salsa',null],['k108-on2','salsa']]);
+  assert.deepEqual(p.levels,['beginner','advanced']);assert.deepEqual(p.languages.map(l=>l.code),['en','es']);
+  assert.equal(p.primary_metro.slug,'new-york-city');assert.deepEqual(p.service_areas.map(a=>[a.metro_slug,a.neighborhood]),[['new-york-city','harlem'],['boston',null]]);
+  assert.ok(!('style_ids' in p)&&!('entries' in p)&&!('primary_metro_slug' in p),'public read omits team ids');
+  // A bad group save changes nothing in that group.
+  const before=JSON.stringify(await manage(users.owner));
+  for(const bad of [{style_ids:[salsa,randomUUID()]},{style_ids:[retired]},{style_ids:['not-a-uuid']},{levels:['beginner','expert']},{language_codes:['en','xx']},{primary_metro_slug:'atlantis'},
+   {service_areas:[{metro_slug:'boston',neighborhood:'harlem'}]},{service_areas:[{metro_slug:'boston'},{metro_slug:'boston'}]},{language_codes:['en'],service_areas:[{metro_slug:'atlantis'}]},{color:'red'}])
+   assert.equal((await denied('instructor_profile_selections_save',users.owner,{p_instructor_id:artist,p_payload:bad})).code,'22023');
+  for(const bad of [{years_dancing:-1},{years_teaching:2.5},{years_teaching:'6'},{introduction:'x'.repeat(301)},{biography:7}])
+   assert.equal((await denied('instructor_profile_basics_save',users.owner,{p_instructor_id:artist,p_payload:{introduction:'Changed',years_teaching:9,...bad}})).code,'22023');
+  assert.equal(JSON.stringify(await manage(users.owner)),before);
+  // Training order persists; certifications keep one year; a bad entry keeps the saved list.
+  const entries=[{kind:'training',title:'Mambo intensive',source:'A studio',year_from:2015,year_to:2017},{kind:'certification',title:'Teacher course',source:'An academy',year_to:2019},{kind:'training',title:'Bachata lab'}];
+  await training(users.owner,entries);
+  await training(users.manager,[entries[2],entries[0],entries[1]]);
+  p=await prof();assert.deepEqual(p.training.map(e=>e.title),['Bachata lab','Mambo intensive']);assert.deepEqual(p.certifications,[{title:'Teacher course',source:'An academy',year:2019}]);
+  assert.deepEqual((await manage(users.owner)).profile.entries.map(e=>e.title),['Bachata lab','Mambo intensive','Teacher course']);
+  for(const bad of [[...entries,{kind:'training',title:'  '}],[{kind:'certification',title:'X',year_from:2010}],[{kind:'training',title:'X',year_from:2020,year_to:2010}],[{kind:'award',title:'X'}],Array.from({length:31},()=>entries[2])])
+   assert.equal((await denied('instructor_profile_training_save',users.owner,{p_instructor_id:artist,p_entries:bad})).code,'22023');
+  assert.deepEqual((await prof()).training.map(e=>e.title),['Bachata lab','Mambo intensive']);
+  // Only owner and manager (and platform admins) write or read the team view.
+  for(const actor of [null,member,users.editor,users.unrelated,schoolManager,users.inactive]){
+   await denied('instructor_profile_manage',actor,{p_instructor_id:artist});
+   await denied('instructor_profile_basics_save',actor,{p_instructor_id:artist,p_payload:{introduction:'Hijack'}});
+   await denied('instructor_profile_selections_save',actor,{p_instructor_id:artist,p_payload:{levels:[]}});
+   await denied('instructor_profile_training_save',actor,{p_instructor_id:artist,p_entries:[]});
+  }
+  assert.equal((await prof()).introduction,'Patient on2 teacher.');
+  // A manager edits the profile but never intake or the controller.
+  await denied('instructor_intake_set',users.manager,{p_instructor_id:artist,p_intake:'open'});
+  await denied('admin_instructor_controller_set',users.manager,{p_instructor_id:artist,p_user_id:users.manager.id});
+  // Archived listing: nothing public, even with a stored profile.
+  const gone=sql("insert into public.instructors(name,slug,status) values('K108P Gone','k108p-gone','active') returning id;");
+  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('instructor',${q(gone)},${q(users.unrelated.id)},'owner','active');`);
+  await rpc('instructor_profile_basics_save',users.unrelated,{p_instructor_id:gone,p_payload:{introduction:'Hidden soon'}});
+  assert.equal((await rpc('public_instructor_profile',null,{p_slug:'k108p-gone'})).introduction,'Hidden soon');
+  sql(`delete from public.entity_members where entity_kind='instructor' and entity_id=${q(gone)}; update public.instructors set status='archived' where id=${q(gone)}`);
+  assert.equal(await rpc('public_instructor_profile',null,{p_slug:'k108p-gone'}),null);
+  // Grants: no anon/public execute on writes or helpers; no client grant on new tables.
+  assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and grantee in ('PUBLIC','anon') and routine_name in ('instructor_profile_manage','instructor_profile_basics_save','instructor_profile_selections_save','instructor_profile_training_save','instructor_profile_json','instructor_profile_text','instructor_profile_int')"),'0');
+  assert.equal(sql("select count(*) from information_schema.role_table_grants where table_schema='public' and grantee in ('PUBLIC','anon','authenticated') and table_name in ('languages','instructor_profiles','instructor_profile_styles','instructor_profile_languages','instructor_service_areas','instructor_training_entries')"),'0');
+  assert.equal(sql("select count(*) from pg_class where relname in ('languages','instructor_profiles','instructor_profile_styles','instructor_profile_languages','instructor_service_areas','instructor_training_entries') and not relrowsecurity"),'0');
+  for(const table of ['instructor_profiles','languages'])assert.equal((await http(table,jwt(users.owner))).ok,false);
+  assert.equal(sql("select array_to_string(array_agg(column_name::text order by ordinal_position),',') from information_schema.columns where table_schema='public' and table_name='public_instructors'"),'kind,id,name,slug,description,image_url,city,state_region,country,address,website,instagram,metro_slug');
  },
  async K109(){
   // Every workspace kind returns a non-null entity with its later-patch fields (the replay once passed with a null DJ entity).

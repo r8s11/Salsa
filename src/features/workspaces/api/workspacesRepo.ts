@@ -12,6 +12,11 @@ import type {
   EntityWorkspace,
   ManagedKind,
   InstructorTeachingManage,
+  InstructorProfileManage,
+  ManagedInstructorProfile,
+  ProfileBasicsInput,
+  ProfileEntry,
+  ProfileSelectionsInput,
   TeachingOfferInput,
   OfferingType,
   PricePlanInput,
@@ -245,4 +250,24 @@ export function saveInstructorHours(instructorId: string, timeZone: string | nul
 /** Only the verified instructor opens intake; returns what students now see. */
 export function setInstructorIntake(instructorId: string, intake: TeachingIntake): Promise<TeachingIntake> {
   return call<TeachingIntake>("instructor_intake_set", { p_instructor_id: instructorId, p_intake: intake });
+}
+
+/** The professional profile and its pick lists; owners and managers only. */
+export function fetchInstructorProfileManage(instructorId: string): Promise<InstructorProfileManage> {
+  return call<InstructorProfileManage>("instructor_profile_manage", { p_instructor_id: instructorId });
+}
+
+/** Replaces the basics group; null clears a field. Returns the saved profile. */
+export function saveInstructorProfileBasics(instructorId: string, input: ProfileBasicsInput): Promise<ManagedInstructorProfile> {
+  return call<ManagedInstructorProfile>("instructor_profile_basics_save", { p_instructor_id: instructorId, p_payload: input });
+}
+
+/** Changes only the keys present, all or nothing. Returns the saved profile. */
+export function saveInstructorProfileSelections(instructorId: string, input: ProfileSelectionsInput): Promise<ManagedInstructorProfile> {
+  return call<ManagedInstructorProfile>("instructor_profile_selections_save", { p_instructor_id: instructorId, p_payload: input });
+}
+
+/** Replaces the ordered training and certification list. Returns the saved profile. */
+export function saveInstructorProfileTraining(instructorId: string, entries: ProfileEntry[]): Promise<ManagedInstructorProfile> {
+  return call<ManagedInstructorProfile>("instructor_profile_training_save", { p_instructor_id: instructorId, p_entries: entries });
 }

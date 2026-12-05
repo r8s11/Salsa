@@ -233,6 +233,7 @@ const WORKSPACE_SECTION_ICON: Record<WorkspaceSectionLink["key"], NavItem["icon"
   privates: UserRound,
   prices: Tags,
   profile: Pencil,
+  professional: UserRound,
   requests: MessageSquarePlus,
   team: UsersRound,
   events: CalendarDays,

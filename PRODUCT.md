@@ -14,13 +14,13 @@ Event organizers are a supported audience who submit and manage dance events. Sc
 
 ## Product Purpose
 
-Salsa Segura is a city-scoped guide for discovering salsa and bachata events, classes, workshops, and live music. It also provides submission and organizer workflows so the local calendar can be maintained by the community and reviewed before publication.
+Salsa Segura is a global calendar for salsa and bachata events, classes, workshops, and live music. Dancers browse by city. Community submissions and organizer tools keep local listings current, with review where required before publication.
 
 Success means dancers can find relevant local events with confidence, while organizers can contribute and manage their events through the appropriate authenticated workflow.
 
 ## Positioning
 
-Salsa Segura is a trusted local guide: public event listings are curated through an approval workflow rather than exposing every submission directly.
+Salsa Segura pairs a global calendar with local discovery. Coverage follows published events rather than a fixed list of cities. Unpublished submissions do not appear on the public calendar.
 
 ## Operating Context
 
@@ -29,7 +29,7 @@ Salsa Segura is a trusted local guide: public event listings are curated through
 - Organizers manage events subject to authenticated ownership and active organization membership.
 - School, venue, artist and DJ managers act through `entity_members` (owner / manager / editor), granted by an admin-approved listing claim. A school's weekly classes are one series shown on both the school page and the calendar.
 - Moderators review submissions and approve or reject them before public publication.
-- Boston and New York City are explicit discovery contexts.
+- Any city with at least one upcoming public event appears in calendar city discovery. Cities without upcoming public events do not appear there. Boston and New York City follow the same rule as every other city.
 
 ## Capabilities and Constraints
 
@@ -66,7 +66,7 @@ Salsa Segura is a trusted local guide: public event listings are curated through
 ## Product Principles
 
 1. Make local dance discovery trustworthy.
-2. Keep city context explicit and useful.
+2. Let public event listings determine which cities appear. Keep the selected city explicit.
 3. Separate public visibility from submission and moderation state.
 4. Respect organizer ownership and authenticated authority.
 5. Keep the web experience accessible and usable across screen sizes.

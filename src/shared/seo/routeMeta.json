@@ -8,7 +8,7 @@
   "home": {
     "path": "/",
     "title": "Find Salsa & Bachata Events",
-    "description": "Find salsa, bachata, and Latin dance socials, classes, and workshops across Greater Boston and New York City."
+    "description": "Find salsa, bachata, and Latin dance socials, classes, and workshops by city. Cities appear on the calendar when they have upcoming events."
   },
   "metroHome": {
     "title": "Salsa & Bachata Events in {city}",
@@ -17,7 +17,7 @@
   "calendar": {
     "path": "/calendar",
     "title": "Dance Calendar — Salsa, Bachata & Latin Dance Events",
-    "description": "Browse upcoming salsa, bachata, and Latin dance socials, classes, and workshops across Greater Boston and New York City."
+    "description": "Browse upcoming salsa, bachata, and Latin dance events by city. The calendar shows cities with upcoming public listings."
   },
   "danceProfessionals": {
     "path": "/dance-professionals",
@@ -32,7 +32,7 @@
   "contact": {
     "path": "/contact",
     "title": "Contact Salsa Segura",
-    "description": "Get in touch with Salsa Segura about salsa and bachata event listings across Greater Boston and New York City."
+    "description": "Get in touch with Salsa Segura about salsa and bachata listings in your city."
   },
   "privacy": {
     "path": "/privacy",

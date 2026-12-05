@@ -62,7 +62,7 @@ export function generateEventsListStructuredData(events: ScheduleXEvent[]) {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "Upcoming Dance Events",
-    description: "Salsa, bachata, and Latin dance events in Greater Boston & NYC",
+    description: "Upcoming salsa, bachata, and Latin dance events on the Salsa Segura calendar",
     numberOfItems: events.length,
     itemListElement: events.slice(0, 10).map((event, index) => ({
       "@type": "ListItem",

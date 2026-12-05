@@ -1,16 +1,9 @@
-import jpeg from 'npm:jpeg-js@0.4.4';
+import { cleanJpeg, readPhoto, photoHash } from '../_shared/profilePhoto.ts';
+export { cleanJpeg };
 
 const LIMIT = 4 * 1024 * 1024;
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, x-client-info, content-type, x-dj-id, x-photo-slot', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (body: object, status = 200) => Response.json(body, { status, headers: cors });
-
-/** Re-encode pixels only. Neither EXIF nor arbitrary trailing bytes are stored. */
-export function cleanJpeg(bytes: Uint8Array): Uint8Array {
-  if (bytes.length > LIMIT || bytes[0] !== 0xff || bytes[1] !== 0xd8) throw Error('Expected JPEG.');
-  const pixels = jpeg.decode(bytes, { useTArray: true, maxResolutionInMP: 2, maxMemoryUsageInMB: 64, tolerantDecoding: false });
-  if (pixels.width > 1600 || pixels.height > 1600) throw Error('Image too large.');
-  return new Uint8Array(jpeg.encode({ width: pixels.width, height: pixels.height, data: pixels.data }, 82).data);
-}
 
 export async function handlePhoto(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
@@ -23,19 +16,11 @@ export async function handlePhoto(req: Request): Promise<Response> {
   const auth = await fetch(`${url}/rest/v1/rpc/dj_photo_authorize`, { method:'POST', headers:{apikey, authorization:bearer, 'content-type':'application/json'}, body:JSON.stringify({p_id:id}) });
   if (!auth.ok) return json({error:'Only the DJ owner or an administrator can upload photos.'}, 403);
   if (req.headers.get('content-type') !== 'image/jpeg' || !req.body) return json({error:'Choose a supported photo.'}, 415);
-  const reader = req.body.getReader();
-  const chunks: Uint8Array[] = []; let length = 0;
-  while (true) {
-    const { value, done } = await reader.read(); if (done) break;
-    length += value.length;
-    if (length > LIMIT) { await reader.cancel(); return json({error:'Photo exceeds 4 MiB.'}, 413); }
-    chunks.push(value);
-  }
-  const bytes = new Uint8Array(length); let offset = 0;
-  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
+  let bytes: Uint8Array;
+  try { bytes = await readPhoto(req); } catch (e) { return json({error: e instanceof Error ? e.message : 'Choose a supported photo.'}, 415); }
   let clean: Uint8Array;
   try { clean = cleanJpeg(bytes); } catch { return json({error:'Unreadable or oversized photo.'}, 422); }
-  const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array(clean))), x => x.toString(16).padStart(2,'0')).join('');
+  const hash = await photoHash(clean);
   const path = `dj-photos/${id}/${slot}/${hash}.jpg`;
   const service = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   const stored = await fetch(`${url}/storage/v1/object/${path}`, {method:'POST', headers:{apikey:service, authorization:`Bearer ${service}`, 'content-type':'image/jpeg', 'x-upsert':'true'}, body:new Uint8Array(clean)});

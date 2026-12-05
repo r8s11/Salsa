@@ -13,6 +13,10 @@ import type {
   ManagedKind,
   InstructorTeachingManage,
   InstructorProfileManage,
+  InstructorMediaManage,
+  ProfileGalleryPhoto,
+  ProfileVideo,
+  ProfileSocialNetwork,
   ManagedInstructorProfile,
   ProfileBasicsInput,
   ProfileEntry,
@@ -270,4 +274,24 @@ export function saveInstructorProfileSelections(instructorId: string, input: Pro
 /** Replaces the ordered training and certification list. Returns the saved profile. */
 export function saveInstructorProfileTraining(instructorId: string, entries: ProfileEntry[]): Promise<ManagedInstructorProfile> {
   return call<ManagedInstructorProfile>("instructor_profile_training_save", { p_instructor_id: instructorId, p_entries: entries });
+}
+
+/** The media groups and the current photo/cover; owners and managers only. */
+export function fetchInstructorMedia(instructorId: string): Promise<InstructorMediaManage> {
+  return call<InstructorMediaManage>("instructor_media_manage", { p_instructor_id: instructorId });
+}
+
+/** Replaces the gallery order and alt text. */
+export function saveInstructorGallery(instructorId: string, photos: ProfileGalleryPhoto[]): Promise<ProfileGalleryPhoto[]> {
+  return call<ProfileGalleryPhoto[]>("instructor_gallery_save", { p_instructor_id: instructorId, p_photos: photos });
+}
+
+/** Replaces the ordered instructional video list. */
+export function saveInstructorVideos(instructorId: string, videos: ProfileVideo[]): Promise<ProfileVideo[]> {
+  return call<ProfileVideo[]>("instructor_videos_save", { p_instructor_id: instructorId, p_videos: videos });
+}
+
+/** Replaces the social link map; the server canonicalises or refuses each value. */
+export function saveInstructorLinks(instructorId: string, links: Partial<Record<ProfileSocialNetwork, string>>): Promise<Partial<Record<ProfileSocialNetwork, string>>> {
+  return call<Partial<Record<ProfileSocialNetwork, string>>>("instructor_links_save", { p_instructor_id: instructorId, p_links: links });
 }

@@ -43,6 +43,8 @@ function serve(role: WorkspaceRole, profile: ManagedInstructorProfile = emptyPro
   rpc.mockImplementation((fn: string, args: Record<string, unknown>) => {
     if (overrides[fn]) return Promise.resolve(overrides[fn](args));
     if (fn === "entity_workspace") return Promise.resolve({ data: workspace(role), error: null });
+    if (fn === "instructor_media_manage")
+      return Promise.resolve({ data: { photo_url: null, cover_url: null, gallery: [], videos: [], links: {} }, error: null });
     if (fn === "instructor_profile_manage")
       return Promise.resolve({
         data: { profile, options: { languages: [{ code: "en", name: "English" }, { code: "es", name: "Spanish" }], neighborhoods: [{ metro_slug: "boston", borough: null, slug: "back-bay" }] } },

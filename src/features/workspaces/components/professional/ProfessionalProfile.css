@@ -94,3 +94,54 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.ws-media__slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.ws-media__slot {
+  display: grid;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.ws-media__preview {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.ws-media__list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ws-media__row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--space-sm);
+  align-items: start;
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--desk-rule);
+}
+
+.ws-media__row .ws-row__actions,
+.ws-media__row .ws-field {
+  grid-column: 1 / -1;
+}
+
+.ws-media__thumb {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+@media (max-width: 640px) {
+  .ws-media__slots,
+  .ws-media__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

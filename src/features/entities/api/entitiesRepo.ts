@@ -14,6 +14,7 @@ import {
   type VenueResidentDj,
 } from "../model";
 import { hasTeachingCriteria, type PublicTeaching, type TeachingCriteria } from "../model/teaching";
+import type { PublicInstructorProfile } from "../model/professionalProfile";
 import { metroTimeZone } from "../../../shared/utils/timezone";
 
 export type EntityDirectoryParams = {
@@ -50,6 +51,13 @@ export async function fetchInstructorTeaching(slug: string): Promise<PublicTeach
   const { data, error } = await supabase.rpc("public_instructor_teaching", { p_slug: slug });
   if (error) throw new Error(error.message);
   return (data as PublicTeaching | null) ?? null;
+}
+
+/** Structured professional profile on /i/:slug. Null when the listing is not public. */
+export async function fetchInstructorProfile(slug: string): Promise<PublicInstructorProfile | null> {
+  const { data, error } = await supabase.rpc("public_instructor_profile", { p_slug: slug });
+  if (error) throw new Error(error.message);
+  return (data as PublicInstructorProfile | null) ?? null;
 }
 
 export async function fetchEntityDirectory(params: EntityDirectoryParams): Promise<PublicEntityRef[]> {

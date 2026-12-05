@@ -43,10 +43,12 @@ export function workspaceSections(
     sections.push({ key: "events", label: "Events", to: workspacePath(kind, id, "events") });
   }
   if (canEditProfile(role)) {
-    sections.push(
-      { key: "profile", label: "Profile", to: workspacePath(kind, id, "profile") },
-      { key: "requests", label: "Requests", to: workspacePath(kind, id, "requests") }
-    );
+    sections.push({ key: "profile", label: "Profile", to: workspacePath(kind, id, "profile") });
+    // The structured professional profile: owners, managers and admins, like the server.
+    if (kind === "instructor") {
+      sections.push({ key: "professional", label: "Professional profile", to: workspacePath(kind, id, "professional") });
+    }
+    sections.push({ key: "requests", label: "Requests", to: workspacePath(kind, id, "requests") });
   }
   // DJ profile edits are Owner/admin only (Phase 2); booking inquiries belong to the owner alone.
   if (kind === "dj" && (role === "owner" || role === "admin")) {

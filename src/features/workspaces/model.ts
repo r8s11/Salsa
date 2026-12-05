@@ -47,7 +47,7 @@ export const WORKSPACE_SEGMENTS: Record<ManagedKind, string> = {
   dj: "djs",
 };
 
-export type WorkspaceSection = "timetable" | "privates" | "prices" | "profile" | "requests" | "team" | "events" | "residencies" | "bookings" | "guestbook" | "stats" | "inquiries";
+export type WorkspaceSection = "timetable" | "privates" | "prices" | "profile" | "professional" | "requests" | "team" | "events" | "residencies" | "bookings" | "guestbook" | "stats" | "inquiries";
 
 /** A DJ residency as its owner edits it; `verified` is set only by an administrator. */
 export type WorkspaceResidency = {
@@ -495,6 +495,54 @@ export type TeachingOfferInput = {
   price_unit: PriceUnit | null;
   private_price_cents: number | null;
   private_notes: string | null;
+};
+
+/** One line of the instructor's own history; nothing here is verified. */
+export type ProfileEntryKind = "training" | "certification";
+export type ProfileEntry = {
+  kind: ProfileEntryKind;
+  title: string;
+  /** Where or with whom (training), or the issuer (certification). */
+  source: string | null;
+  /** Training only. */
+  year_from: number | null;
+  /** End year for training; the year for a certification. */
+  year_to: number | null;
+};
+
+export type ProfileBasicsInput = {
+  introduction: string | null;
+  biography: string | null;
+  philosophy: string | null;
+  years_dancing: number | null;
+  years_teaching: number | null;
+};
+
+export type ProfileServiceAreaInput = { metro_slug: string; neighborhood: string | null };
+
+/** Partial: only keys present change, in one transaction. */
+export type ProfileSelectionsInput = Partial<{
+  style_ids: string[];
+  levels: TeachingLevel[];
+  language_codes: string[];
+  primary_metro_slug: string | null;
+  service_areas: ProfileServiceAreaInput[];
+}>;
+
+/** instructor_profile_manage: the professional profile with the ids editors need. */
+export type ManagedInstructorProfile = ProfileBasicsInput & {
+  levels: TeachingLevel[];
+  primary_metro_slug: string | null;
+  style_ids: string[];
+  language_codes: string[];
+  service_areas: (ProfileServiceAreaInput & { metro_name: string })[];
+  entries: ProfileEntry[];
+};
+
+export type ProfileNeighborhoodOption = { metro_slug: string; borough: string | null; slug: string };
+export type InstructorProfileManage = {
+  profile: ManagedInstructorProfile;
+  options: { languages: { code: string; name: string }[]; neighborhoods: ProfileNeighborhoodOption[] };
 };
 
 const USD_WHOLE = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });

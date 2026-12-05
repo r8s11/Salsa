@@ -35,7 +35,10 @@ function installRpc() {
       return { data: args.p_status ? scoped.filter((r) => r.status === args.p_status) : scoped, error: null };
     }
     if (fn === "admin_entity_directory") {
-      return { data: [{ id: "dj-9", kind: "dj", name: "DJ Fuego", slug: "dj-fuego", status: "active", city: "Boston" }], error: null };
+      return { data: [
+        { id: "dj-9", kind: "dj", name: "DJ Fuego", slug: "dj-fuego", status: "active", city: "Boston" },
+        { id: "dj-10", kind: "dj", name: "DJ Fuego (pending)", slug: "dj-fuego-pending", status: "needs_review", city: "Boston" },
+      ], error: null };
     }
     if (fn === "admin_review_listing_request") {
       if (reviewError) return { data: null, error: reviewError };

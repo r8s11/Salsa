@@ -369,7 +369,7 @@ function CreatedListingSelect(props: { kind: ManagedKind; label: string; value: 
   const { kind, label, value, onChange } = props;
   const isVenue = kind === "venue";
   // Venues have their own admin directory; the other kinds share one.
-  const directory = useAdminEntityDirectory(isVenue ? "school" : kind, "", "active", !isVenue);
+  const directory = useAdminEntityDirectory(isVenue ? "school" : kind, "", null, !isVenue);
   const venues = useAdminVenueOptions(isVenue);
   const options: { id: string; name: string; city: string | null }[] = isVenue ? venues : (directory.rows ?? []);
 

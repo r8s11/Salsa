@@ -3,11 +3,14 @@ import { useMyOrganizers } from "./useMyOrganizers";
 import { fetchOrganizerEvents } from "../api/organizerAccessRepo";
 import type { DatabaseEvent } from "../../events/model/types";
 
+export const organizerEventsKey = (organizerIds: readonly string[]) =>
+  ["my-organizer-events", organizerIds] as const;
+
 export function useMyOrganizerEvents() {
   const { data: organizers = [], isLoading: organizersLoading } = useMyOrganizers();
   const organizerIds = organizers.map((organizer) => organizer.organizerId);
   const query = useQuery({
-    queryKey: ["my-organizer-events", organizerIds],
+    queryKey: organizerEventsKey(organizerIds),
     queryFn: async () => {
       const eventLists = await Promise.all(organizerIds.map(fetchOrganizerEvents));
       const byId = new Map<string, DatabaseEvent>();

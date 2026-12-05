@@ -2,8 +2,10 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { posthog } from "../../shared/analytics/posthog";
 import { Link, useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../contexts/useAuth";
 import { useMyOrganizers } from "../../features/host/hooks/useMyOrganizers";
+import { organizerEventsKey } from "../../features/host/hooks/useMyOrganizerEvents";
 import { ContextHelp } from "../../features/help/ContextHelp";
 import {
   createOrganizerEvent,
@@ -33,6 +35,7 @@ export default function HostCreateEventPage() {
   const { user } = useAuth();
   const { city } = useCity();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const {
     data: organizers = [],
     isLoading,
@@ -117,6 +120,11 @@ export default function HostCreateEventPage() {
               : "Event saved, but the flyer couldn't be uploaded. You can add it later.";
         }
       }
+      await queryClient.invalidateQueries({
+        queryKey: organizerEventsKey(organizers.map((organizer) => organizer.organizerId)),
+        exact: true,
+        refetchType: "all",
+      });
       navigate(`/host/events/${eventId}`, {
         state: flyerWarning ? { flyerWarning } : undefined,
       });

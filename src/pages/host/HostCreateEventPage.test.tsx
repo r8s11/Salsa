@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { CityProvider } from "../../contexts/CityContext";
 import HostCreateEventPage from "./HostCreateEventPage";
 import { EVENT_RESPONSIBILITIES } from "../../features/events/model/eventResponsibility";
@@ -36,11 +37,13 @@ vi.mock("../../features/events/api/eventFlyers", async (importOriginal) => ({
 
 function renderPage() {
   return render(
-    <CityProvider>
-      <MemoryRouter>
-        <HostCreateEventPage />
-      </MemoryRouter>
-    </CityProvider>
+    <QueryClientProvider client={new QueryClient()}>
+      <CityProvider>
+        <MemoryRouter>
+          <HostCreateEventPage />
+        </MemoryRouter>
+      </CityProvider>
+    </QueryClientProvider>
   );
 }
 

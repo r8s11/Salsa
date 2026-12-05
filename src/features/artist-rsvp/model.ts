@@ -99,7 +99,9 @@ export function validateArtistEvent(draft: EventFormDraft, settings: ArtistRsvpS
   return artistPublishRequirements(draft, settings, null).find((item) => !item.met)?.label ?? null;
 }
 export function artistEventPayload(draft: EventFormDraft, settings: ArtistRsvpSettings, editing = false) {
-  const { recurrence: _recurrence, ...canonical } = editing ? draftToOrganizerUpdatePayload(draft) : draftToOrganizerCreatePayload({ ...draft, series_id: undefined });
+  const { recurrence: _recurrence, ...canonical } = editing
+    ? draftToOrganizerUpdatePayload(draft)
+    : draftToOrganizerCreatePayload(draft);
   return { ...canonical, ...settings };
 }
 export function countRoles(rows: readonly RsvpRow[], confirmed = false): RoleTotals {

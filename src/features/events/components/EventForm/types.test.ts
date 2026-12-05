@@ -202,6 +202,16 @@ describe("EventForm adapters", () => {
     expect(payload).toHaveProperty("venue_id", "venue-1");
   });
 
+  it.each([
+    ["", null],
+    ["series-1", "series-1"],
+  ])("omits series_id (%j) from organizer creates but keeps the admin value", (seriesId, adminValue) => {
+    const withSeries = { ...draft, series_id: seriesId };
+
+    expect(draftToOrganizerCreatePayload(withSeries)).not.toHaveProperty("series_id");
+    expect(draftToAdminPayload(withSeries)).toHaveProperty("series_id", adminValue);
+  });
+
   describe("multiple event types", () => {
     const multi: EventFormDraft = {
       ...draft,

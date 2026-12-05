@@ -236,13 +236,14 @@ export function draftToAdminPayload(draft: EventFormDraft): AdminEventPayload {
     ...(draft.entity_review ? { entity_review: draft.entity_review } : {}),
   };
 }
-export type OrganizerCreateDraftPayload = Omit<AdminEventPayload, "taxonomy_term_ids"> & {
+export type OrganizerCreateDraftPayload = Omit<AdminEventPayload, "series_id" | "taxonomy_term_ids"> & {
   dance_styles: string[];
 };
 
 /** Maps the host form to the canonical organizer RPC payload. */
 export function draftToOrganizerCreatePayload(draft: EventFormDraft): OrganizerCreateDraftPayload {
-  const { taxonomy_term_ids: _taxonomyTermIds, ...payload } = draftToAdminPayload(draft);
+  const { series_id: _seriesId, taxonomy_term_ids: _taxonomyTermIds, ...payload } =
+    draftToAdminPayload(draft);
   return { ...payload, dance_styles: draft.dance_styles };
 }
 

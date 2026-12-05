@@ -17,9 +17,9 @@ export default function PrivacyPage() {
 
         <h2>Who we are</h2>
         <p>
-          Salsa Segura is a calendar and directory of salsa, bachata, and Latin dance events in
-          Greater Boston and New York City, at salsasegura.com. Questions about this policy or your
-          data: <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+          Salsa Segura is a global calendar and directory for salsa, bachata, and Latin dance at
+          salsasegura.com. Questions about this policy or your data:{" "}
+          <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
         </p>
 
         <h2>What we collect</h2>

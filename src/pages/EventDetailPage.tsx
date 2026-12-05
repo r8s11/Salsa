@@ -103,7 +103,7 @@ export default function EventDetailPage() {
     title: event?.title ?? (!isLoading && !error ? "Event not found" : "Dance event"),
     description:
       event?.description ??
-      "Find salsa, bachata, and Latin dance events in Greater Boston and New York City.",
+      "Find salsa, bachata, and Latin dance events by city on Salsa Segura.",
     canonical: event ? canonicalUrl(`/events/${event.slug || event.id}`) : undefined,
     image: event?.image_url ?? event?.poster_image_url,
     robots: event ? "index, follow" : "noindex, follow",

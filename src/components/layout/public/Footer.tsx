@@ -70,7 +70,7 @@ function Footer() {
             <Link to="/" className="footer-brand" aria-label="Salsa Segura home">
               <SalsaSeguraLogo size="lg" />
             </Link>
-            <p className="footer-location">Greater Boston &amp; NYC</p>
+            <p className="footer-location">Salsa &amp; bachata events by city</p>
           </div>
 
           <nav className="footer-links" aria-label="Footer">

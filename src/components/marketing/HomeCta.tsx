@@ -16,8 +16,8 @@ function HomeCta() {
           Put your night on the record.
         </h2>
         <p className="home-cta__body">
-          Hosting a social, class, or workshop? Send us the details. We review every submission, and
-          once it&rsquo;s approved your night spins for dancers across Greater Boston and NYC.
+          Hosting a social, class, or workshop? Share the details so dancers can find your event
+          on the calendar for your city.
         </p>
         <div className="home-cta__actions">
           <ButtonLink to={submitTo} variant="primary" className="home-cta__btn">

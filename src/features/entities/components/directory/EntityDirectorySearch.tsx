@@ -1,8 +1,6 @@
 import { LayoutGrid } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
 import { ENTITY_GLYPHS } from "../../model/entityGlyphs";
 import { useState, type FormEvent } from "react";
-import { fetchDirectoryMetros } from "../../api/entitiesRepo";
 import { useMetros } from "../../../metros/hooks/useMetros";
 import { NYC_SUBLOCATIONS } from "../../../metros/model/sublocation";
 import type { DirectorySearch } from "../../hooks/useEntityDirectory";
@@ -29,8 +27,8 @@ type Props = {
   /** Restores the fields when the form remounts after a search changed outside it. */
   initial?: DirectorySearch;
   onSearch: (search: DirectorySearch) => void;
-  browseKind?: PublicEntityKind | "";
-  onKindChange?: (kind: PublicEntityKind | "") => void;
+  browseKind?: PublicEntityKind | undefined;
+  onKindChange?: (kind: PublicEntityKind | undefined) => void;
 };
 
 export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onKindChange }: Props) {
@@ -44,18 +42,10 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
     setTeaching((current) => ({ ...current, [key]: value || undefined }));
   const styles = useDanceStyleOptions();
   const { metros } = useMetros();
-  // Discover hub only: a typed directory page keeps every metro. One request answers which
-  // metros list the chosen kind.
-  const selectedKind = kind ? "" : draftKind;
-  const { data: citiesWithKind } = useQuery({
-    queryKey: ["public-entity-directory-cities", selectedKind, metros.map((metro) => metro.slug)],
-    queryFn: () => fetchDirectoryMetros(selectedKind as PublicEntityKind, metros.map((metro) => metro.slug)),
-    enabled: Boolean(selectedKind) && metros.length > 0,
-    staleTime: 5 * 60_000,
-  });
-  // Until the lookup answers (or if it fails), every metro stays available.
-  const cityOptions = selectedKind && citiesWithKind ? metros.filter((metro) => citiesWithKind.has(metro.slug)) : metros;
-  const city = metros.length === 0 || cityOptions.some((metro) => metro.slug === draftCity) ? draftCity : "";
+  // Any metro can be chosen for any kind. A search that finds nothing there
+  // reports an honest empty state instead of silently changing the city.
+  const cityOptions = metros;
+  const city = draftCity;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -70,7 +60,13 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
     const Glyph = value ? ENTITY_GLYPHS[value] : LayoutGrid;
     return (
       <label key={value} className="ss-chip" title={label}>
-        <input type="radio" name="entity-kind" value={value} checked={draftKind === value} onChange={() => (onKindChange ?? setSearchKind)(value)} />
+        <input
+          type="radio"
+          name="entity-kind"
+          value={value}
+          checked={draftKind === value}
+          onChange={() => (onKindChange ? onKindChange(value === "" ? undefined : value) : setSearchKind(value))}
+        />
         <Glyph size={16} aria-hidden="true" />
         <span>{label}</span>
       </label>
@@ -90,7 +86,7 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
         />
       </label>
       <label>
-        <span>{kind ? "Metropolitan area" : "Metropolitan area for Search"}</span>
+        <span>Metropolitan area</span>
         <select aria-label="Metropolitan area" aria-description={kind ? undefined : "Applies when you press Search."} value={city} onChange={(event) => { setDraftCity(event.target.value); setDraftBorough(""); }}>
           <option value="">All cities</option>
           {cityOptions.map((metro) => <option key={metro.slug} value={metro.slug}>{metro.name}</option>)}

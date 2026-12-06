@@ -63,10 +63,9 @@ describe("Discover city choices", () => {
     expect(screen.getByRole("link", { name: "Find DJs" })).toHaveAttribute("href", "/djs?metro=miami");
     expect(screen.getByRole("heading", { name: "Miami", level: 2 })).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole("link", { name: /Boston School/ })).not.toBeInTheDocument());
-    fireEvent.click(within(picker).getByRole("button", { name: "Every city" }));
-    expect(screen.getByRole("heading", { name: "Every city", level: 2 })).toBeInTheDocument();
+    fireEvent.click(within(picker).getByRole("button", { name: "All cities" }));
+    expect(screen.getByRole("heading", { name: "All cities", level: 2 })).toBeInTheDocument();
     expect(await screen.findByRole("link", { name: /Boston School/ })).toBeInTheDocument();
-    expect(cityState.setCity).toHaveBeenCalledTimes(1);
   });
 
   it("distinguishes first loading, failure, retrying, and confirmed zero inventory", async () => {
@@ -77,7 +76,7 @@ describe("Discover city choices", () => {
     expect(screen.getByText("Loading cities with upcoming nights…")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Boston" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Miami" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Every city" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "All cities" })).toBeInTheDocument();
     await act(async () => rejectInitial(new Error("offline")));
     expect(await screen.findByRole("alert")).toHaveTextContent("We couldn’t load cities with upcoming nights.");
     vi.mocked(fetchActiveMetros).mockImplementationOnce(() => new Promise((resolve, reject) => { resolveInitial = resolve; rejectInitial = reject; }));
@@ -95,21 +94,21 @@ describe("Discover city choices", () => {
     expect(await screen.findByText("No cities have upcoming nights right now. You can still browse the directory.")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("heading", { name: "Boston", level: 2 })).toHaveFocus());
-    fireEvent.click(screen.getByRole("button", { name: "Every city" }));
-    expect(screen.getByRole("heading", { name: "Every city", level: 2 })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "All cities" }));
+    expect(screen.getByRole("heading", { name: "All cities", level: 2 })).toBeInTheDocument();
     expect(cityState.setCity).not.toHaveBeenCalled();
   });
 
   it("retains cached active city choices when a refresh fails", async () => {
     const client = mount();
     expect(await screen.findByRole("button", { name: "Miami" })).toBeInTheDocument();
-    act(() => screen.getByRole("button", { name: "Every city" }).focus());
+    act(() => screen.getByRole("button", { name: "All cities" }).focus());
     vi.mocked(fetchActiveMetros).mockRejectedValueOnce(new Error("offline"));
     await act(async () => { await client.invalidateQueries({ queryKey: ACTIVE_METROS_QUERY_KEY }); });
     expect(await screen.findByRole("alert")).toHaveTextContent("We couldn’t load cities with upcoming nights.");
     expect(screen.getByRole("button", { name: "Miami" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Boston" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Every city" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "All cities" })).toHaveFocus();
   });
 });
 
@@ -143,11 +142,11 @@ describe("Discover type focus", () => {
     fireEvent.click(await screen.findByRole("button", { name: "New York City" }));
     expect(screen.getByRole("radio", { name: "School" })).toBeChecked();
     expect(screen.getByRole("heading", { name: "New York City", level: 2 })).toHaveClass("discover-scene__title--compact");
-    fireEvent.click(screen.getByRole("button", { name: "Every city" }));
+    fireEvent.click(screen.getByRole("button", { name: "All cities" }));
     expect(screen.getByRole("radio", { name: "School" })).toBeChecked();
-    expect(screen.getByRole("heading", { name: "Every city", level: 2 })).toHaveClass("discover-scene__title--compact");
+    expect(screen.getByRole("heading", { name: "All cities", level: 2 })).toHaveClass("discover-scene__title--compact");
     fireEvent.click(screen.getByRole("radio", { name: "All kinds" }));
-    expect(screen.getByRole("heading", { name: "Every city", level: 2 })).not.toHaveClass("discover-scene__title--compact");
+    expect(screen.getByRole("heading", { name: "All cities", level: 2 })).not.toHaveClass("discover-scene__title--compact");
     fireEvent.click(screen.getByRole("radio", { name: "School" }));
     fireEvent.click(screen.getByRole("button", { name: "Search" }));
     expect(screen.getByRole("radio", { name: "School" })).toBeChecked();

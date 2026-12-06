@@ -32,7 +32,7 @@ export function EntityDirectorySections({ label, search, onSeeAll }: Props) {
   const retry = () => results.forEach((result) => { if (result.error) void result.refetch(); });
 
   return (
-    <section className="entity-directory__results" aria-label={label} aria-live="polite" aria-busy={isPending}>
+    <section className="entity-directory__results" aria-label={label} tabIndex={-1} aria-busy={isPending}>
       {isPending ? (
         <>
           <p className="entity-directory__loading" role="status">Loading results…</p>

@@ -253,6 +253,12 @@
   grid-template-columns: minmax(0, 1fr) repeat(2, minmax(10rem, 0.4fr)) auto;
 }
 .entity-directory--main .ss-kinds { padding-top: var(--space-xs); }
+.entity-directory--main .ss-chip {
+  min-height: 36px;
+  padding: 0.2rem 0.6rem;
+}
+.entity-directory--main .ss-chip > span { font-size: 0.75rem; }
+.entity-directory--main .ss-more > summary { font-size: 0.75rem; }
 .entity-directory__search .ss-more > summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
 @media (max-width: 760px) {

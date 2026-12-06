@@ -12,16 +12,15 @@ import { EntityDirectorySections } from "./EntityDirectorySections";
 import { MANAGED_KINDS } from "../../../workspaces/model";
 import "./EntityDirectoryPage.css";
 
-
 export default function EntityDirectoryPage({ kind }: { kind?: PublicEntityKind }) {
   const path = kind ? ENTITY_DIRECTORY_PATHS[kind] : "/discover";
   const label = kind ? `${ENTITY_LABELS[kind]} directory` : "Discover dance communities";
   const resultLabel = kind ? ENTITY_COLLECTIONS[kind] : "results";
   const directory = useEntityDirectory(kind);
-  const [searchKey, setSearchKey] = useState(0);
-  // Discover hub: the chip chosen in the search form, applied before Search is pressed.
-  const [focusKind, setFocusKind] = useState<PublicEntityKind | "">("");
   const sectionRef = useRef<HTMLElement>(null);
+  // Browse kind lives in page state only: picking a shelf keeps the hub open,
+  // it does not run a search or touch the URL.
+  const [browseKind, setBrowseKind] = useState<PublicEntityKind | undefined>(undefined);
   useDocumentMeta({
     title: label,
     description: routeMeta.directories.find((entry) => entry.path === path)?.description
@@ -32,16 +31,18 @@ export default function EntityDirectoryPage({ kind }: { kind?: PublicEntityKind 
 
   function backToHub() {
     directory.clearSearch();
-    setFocusKind("");
-    setSearchKey((key) => key + 1);
+    setBrowseKind(undefined);
     requestAnimationFrame(() => sectionRef.current?.querySelector<HTMLInputElement>("input[type=search]")?.focus());
   }
 
   // "See all venues" narrows the same search to that kind, form included.
   function seeAll(nextKind: PublicEntityKind) {
     directory.submitSearch({ ...directory.search, kind: nextKind });
-    setSearchKey((key) => key + 1);
-    requestAnimationFrame(() => sectionRef.current?.querySelector(".entity-directory__results")?.scrollIntoView({ block: "start" }));
+    requestAnimationFrame(() => {
+      const results = sectionRef.current?.querySelector<HTMLElement>(".entity-directory__results");
+      results?.scrollIntoView({ block: "start" });
+      results?.focus();
+    });
   }
 
   return (
@@ -63,7 +64,14 @@ export default function EntityDirectoryPage({ kind }: { kind?: PublicEntityKind 
           </>
         )}
       </header>
-      <EntityDirectorySearch key={`${searchKey}:${directory.active}:${directory.defaultCity}:${directory.searchKey}`} kind={kind} initial={directory.search} onSearch={directory.submitSearch} browseKind={directory.active ? undefined : focusKind} onKindChange={directory.active ? undefined : setFocusKind} />
+      <EntityDirectorySearch
+        key={directory.searchKey}
+        kind={kind}
+        initial={directory.search}
+        onSearch={directory.submitSearch}
+        browseKind={browseKind}
+        onKindChange={!kind ? setBrowseKind : undefined}
+      />
       {directory.active ? (
         <>
           {!kind && (
@@ -76,7 +84,7 @@ export default function EntityDirectoryPage({ kind }: { kind?: PublicEntityKind 
             : <EntityDirectorySections label={label} search={directory.search} onSeeAll={seeAll} />}
         </>
       ) : (
-        <DiscoverHub focus={focusKind || undefined} />
+        <DiscoverHub focus={browseKind} />
       )}
       {kind && <p className="entity-directory__all"><Link to="/discover">Search every category</Link></p>}
       {(!kind || MANAGED_KINDS.some((managed) => managed === kind)) && (

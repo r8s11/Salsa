@@ -562,7 +562,7 @@ describe("EntityDirectoryPage", () => {
 
     expect(await screen.findByRole("link", { name: /Tomás Rivera/ })).toHaveAttribute("href", "/i/tomas-rivera");
     expect(screen.getByRole("link", { name: /Bachata Lab/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Every city" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "All cities" })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("filters the cross-kind directory by query and canonical metro city", async () => {
@@ -582,25 +582,19 @@ describe("EntityDirectoryPage", () => {
     expect(await screen.findByText(/nothing is listed in the directory yet/i)).toBeInTheDocument();
   });
 
-  it("narrows the city list to cities that have the chosen type", async () => {
-    rpc.mockImplementation((name: string, args: { p_kind: string | null; p_cities?: string[] }) =>
-      Promise.resolve({ data: name === "public_entity_directory_metros" ? (args.p_kind === "venue" ? ["boston"] : []) : [], error: null }));
-
-    renderRoute(<EntityDirectoryPage />, "/discover", "*");
+  it("keeps a committed city when a kind is chosen instead of silently resetting it", async () => {
+    renderRoute(<EntityDirectoryPage />, "/discover?city=miami", "*");
 
     const cities = screen.getByRole("combobox", { name: /metropolitan area/i });
-    fireEvent.change(cities, { target: { value: "miami" } });
+    expect(cities).toHaveValue("miami");
     expect(within(cities).getByRole("option", { name: "Miami" })).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole("radio", { name: "Venue" }));
 
-    await waitFor(() => expect(within(cities).queryByRole("option", { name: "Miami" })).not.toBeInTheDocument());
-    expect(within(cities).getByRole("option", { name: "Boston" })).toBeInTheDocument();
-    // Miami had no venues, so the stale choice falls back to every city.
-    expect(cities).toHaveValue("");
-    // One request answers for every metro, instead of one probe per metro.
-    const probes = rpc.mock.calls.filter(([name]) => name === "public_entity_directory_metros");
-    expect(probes).toEqual([["public_entity_directory_metros", { p_kind: "venue", p_cities: ["boston", "miami"] }]]);
-    expect(rpc.mock.calls.filter(([name, args]) => name === "public_entity_directory" && args.p_limit === 1)).toHaveLength(0);
+    expect(cities).toHaveValue("miami");
+    expect(within(cities).getByRole("option", { name: "Miami" })).toBeInTheDocument();
+    // No per-kind city probe: any metro can be paired with any kind.
+    expect(rpc.mock.calls.filter(([name]) => name === "public_entity_directory_metros")).toHaveLength(0);
   });
 
   it("keeps DJs a direct choice while events remain available under More types", async () => {

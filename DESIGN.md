@@ -231,6 +231,17 @@ typography:
     fontWeight: "600"
     lineHeight: "1.15"
     fontFeature: '"tnum", "lnum"'
+  directory-display:
+    fontFamily: Epilogue
+    fontSize: "clamp(2.25rem, 6vw, 4.5rem)"
+    fontWeight: "700"
+    lineHeight: "1.2"
+    letterSpacing: -0.02em
+  directory-section-head:
+    fontFamily: Epilogue
+    fontSize: "clamp(1.25rem, 2.5vw, 1.7rem)"
+    fontWeight: "600"
+    lineHeight: "1.25"
   poster-condensed-bold:
     fontFamily: Barlow Condensed
     fontWeight: "800"

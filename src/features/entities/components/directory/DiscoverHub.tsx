@@ -289,7 +289,7 @@ export function DiscoverHub({ focus }: { focus?: PublicEntityKind }) {
       <section className="discover-scene" aria-labelledby="discover-scene-title">
         <header className="discover-scene__head">
           <h2 ref={sceneHeadingRef} tabIndex={-1} id="discover-scene-title" className={focus ? "discover-scene__title discover-scene__title--compact" : "discover-scene__title"} aria-live="polite">
-            {choosing ? "Finding your city…" : (metroName ?? "Every city")}
+            {choosing ? "Finding your city…" : (metroName ?? "All cities")}
           </h2>
           <Link className="discover-scene__nights" to={metro ? entityHref({ kind: "city", slug: metro }) : "/calendar"}>
             {metroName ? `Upcoming nights in ${metroName}` : "Open the calendar"}
@@ -305,7 +305,7 @@ export function DiscoverHub({ focus }: { focus?: PublicEntityKind }) {
             </button>
           ))}
           <button type="button" className="discover-chip" aria-pressed={!metro && !choosing} onClick={showEverywhere}>
-            Every city
+            All cities
           </button>
         </div>
         {(activeCities.error || activeCities.loadFailed) ? (

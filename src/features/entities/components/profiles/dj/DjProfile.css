@@ -30,7 +30,7 @@
 .dj-retro[data-header="solid"] { --dj-header: none; }
 .dj-retro[data-header="stripe"] { --dj-header: repeating-linear-gradient(135deg, transparent 0 5px, var(--border) 5px 6px); }
 .dj-retro[data-theme="classic-vinyl"] .dj-retro__panel > :is(h1,h2),
-.dj-retro[data-theme="golden-era"] .dj-retro__panel > :is(h1,h2) { font-family: Georgia, serif; }
+.dj-retro[data-theme="golden-era"] .dj-retro__panel > :is(h1,h2) { font-family: var(--font-display); }
 
 .dj-retro ul { margin: 0; padding: 0; list-style: none; }
 .dj-retro ::selection { background: var(--red); color: #fff; }

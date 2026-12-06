@@ -39,33 +39,50 @@ function readTeaching(params: URLSearchParams): TeachingCriteria {
   };
 }
 
-function writeParams(search: DirectorySearch): URLSearchParams {
-  const next = new URLSearchParams();
-  if (search.query) next.set("q", search.query);
+function writeParams(params: URLSearchParams, routeKind: PublicEntityKind | undefined, search: DirectorySearch): URLSearchParams {
+  const next = new URLSearchParams(params);
+  if (search.query) next.set("q", search.query); else next.delete("q");
   // An empty city is an explicit "all cities", distinct from the remembered metro.
   next.set("city", search.city);
+  if (search.borough) next.set("borough", search.borough); else next.delete("borough");
+  // On the cross-kind /discover page the kind travels in the URL so a search
+  // survives Back, refresh, and sharing. Typed pages keep kind in their route.
+  if (!routeKind) {
+    if (search.kind) next.set("kind", search.kind); else next.delete("kind");
+  }
   for (const [key, name] of Object.entries(PARAM) as [keyof TeachingCriteria, string][]) {
     const value = search.teaching?.[key];
     if (value === true) next.set(name, "1");
     else if (typeof value === "string" && value) next.set(name, value);
+    else next.delete(name);
   }
   return next;
 }
 
 export function useEntityDirectory(kind?: PublicEntityKind) {
-  const { city } = useCity();
+  const { city: appCity } = useCity();
   const [params, setParams] = useSearchParams();
   const requestedCity = params.get("city");
-  const [submitted, setSubmitted] = useState<DirectorySearch | null>(null);
-  const defaultCity = requestedCity ?? city ?? "";
-  // The instructor directory keeps its whole search in the URL; other kinds keep it in state.
-  const inUrl = kind === "instructor";
-  const search: DirectorySearch = inUrl
-    ? { query: params.get("q") ?? "", city: defaultCity, kind, teaching: readTeaching(params) }
-    : submitted ?? { query: "", city: defaultCity, kind };
+  const routeKind = kind;
+  const urlKind = params.get("kind") as PublicEntityKind | undefined;
+  const resolvedKind = routeKind ?? urlKind;
+  const defaultCity = requestedCity ?? appCity ?? "";
+  const defaultBorough = params.get("borough") || undefined;
+  const search: DirectorySearch = {
+    query: params.get("q") ?? "",
+    city: defaultCity,
+    borough: defaultBorough,
+    kind: resolvedKind,
+    teaching: resolvedKind === "instructor" ? readTeaching(params) : undefined,
+  };
   const [offset, setOffset] = useState(0);
   const limit = ENTITY_DIRECTORY_PAGE_SIZE;
-  const active = Boolean(kind) || submitted !== null || requestedCity !== null;
+  const teachingSet = Object.values(search.teaching ?? {}).some(
+    (value) => value === true || (typeof value === "string" && Boolean(value)),
+  );
+  // The cross-kind hub stays open while browsing; only an explicit choice
+  // (query, city, borough, teaching criteria, or a route kind) shows results.
+  const active = Boolean(routeKind) || params.has("city") || Boolean(params.get("q")) || Boolean(params.get("borough")) || teachingSet;
   const { data = [], isPending, error, refetch } = useQuery({
     queryKey: ["public-entity-directory", search.kind ?? null, search.query, search.city || null, search.borough || null, search.teaching ?? null, limit, offset],
     queryFn: () => fetchEntityDirectory({ ...search, limit, offset }),
@@ -74,17 +91,17 @@ export function useEntityDirectory(kind?: PublicEntityKind) {
   });
 
   function submitSearch(next: DirectorySearch) {
-    if (inUrl) setParams(writeParams(next));
-    else setSubmitted(next);
+    setParams(writeParams(params, routeKind, { ...next, kind: routeKind ? undefined : next.kind ?? resolvedKind }));
     setOffset(0);
   }
 
   return {
     defaultCity,
+    defaultBorough,
     active,
     search,
     /** Changes whenever the URL-held search changes, so the form can re-seed itself. */
-    searchKey: inUrl ? params.toString() : "",
+    searchKey: params.toString(),
     entities: data,
     isPending,
     error,
@@ -104,12 +121,13 @@ export function useEntityDirectory(kind?: PublicEntityKind) {
       }
     },
     clearSearch() {
-      setSubmitted(null);
-      if (requestedCity !== null) {
-        const next = new URLSearchParams(params);
-        next.delete("city");
-        setParams(next, { replace: true });
-      }
+      const next = new URLSearchParams(params);
+      next.delete("q");
+      next.delete("city");
+      next.delete("borough");
+      if (!routeKind) next.delete("kind");
+      for (const name of Object.values(PARAM)) next.delete(name);
+      setParams(next, { replace: true });
       setOffset(0);
     },
   };

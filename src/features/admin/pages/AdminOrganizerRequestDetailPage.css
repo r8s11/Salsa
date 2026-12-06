@@ -184,7 +184,6 @@
 .admin-organizer-request-detail-page__blockquote {
   margin: 0;
   padding: 16px 20px;
-  border-left: 3px solid var(--admin-border);
   background: var(--admin-surface-secondary);
   font-style: italic;
   color: var(--admin-text-secondary);

@@ -74,15 +74,6 @@
   font-weight: 600;
 }
 
-/* Sensitive rows get a left accent border */
-.admin-activity-table__row--sensitive {
-  border-left: 3px solid var(--admin-danger);
-}
-
-.admin-activity-table__row--sensitive td {
-  padding-left: 9px;
-}
-
 /* Target cell */
 .admin-activity-table__target {
   color: var(--admin-text-strong);
@@ -139,9 +130,7 @@
   border-right: none;
 }
 
-.admin-activity-cards__item--sensitive {
-  border-left: 3px solid var(--admin-danger);
-}
+
 
 .admin-activity-cards__head {
   display: flex;

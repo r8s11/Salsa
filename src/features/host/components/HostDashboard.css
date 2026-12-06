@@ -73,6 +73,15 @@
   background: var(--admin-surface-subtle);
 }
 
+.host-desk__next-card:focus-visible {
+  outline: 2px solid CanvasText;
+  outline-offset: 3px;
+}
+
+.host-desk__next-card:active {
+  transform: scale(0.98);
+}
+
 .host-desk__next-card:hover .host-desk__next-name {
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -153,6 +162,15 @@
   background: var(--admin-surface-secondary);
 }
 
+.host-desk__row-action:focus-visible {
+  outline: 2px solid CanvasText;
+  outline-offset: 3px;
+}
+
+.host-desk__row-action:active {
+  transform: scale(0.97);
+}
+
 .host-desk__organizer .host-desk__row-action {
   margin-left: 12px;
 }
@@ -193,6 +211,15 @@
 .host-desk__listing-main a:hover .host-desk__listing-name {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.host-desk__listing-main a:focus-visible {
+  outline: 2px solid CanvasText;
+  outline-offset: 3px;
+}
+
+.host-desk__listing-main a:active {
+  transform: scale(0.98);
 }
 
 .host-desk__listing-kind {
@@ -313,5 +340,46 @@
   .host-desk__organizer,
   .host-desk__listing a {
     min-height: 44px;
+  }
+}
+
+/* Host desk entrance — one authored moment, staggered by section.
+   Compositor-safe (translate/opacity), off under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .host-desk__next,
+  .host-desk__listings,
+  .host-desk__organizers {
+    animation: host-section-appear 0.4s ease-out both;
+  }
+  .host-desk__next { animation-delay: 0.08s; }
+  .host-desk__listings { animation-delay: 0.16s; }
+  .host-desk__organizers { animation-delay: 0.24s; }
+
+  @keyframes host-section-appear {
+    from { opacity: 0; translate: 0 8px; }
+  }
+
+  /* Managed-workspace rows rise in rhythm beneath their heading. */
+  .host-desk__listing {
+    animation: host-listing-appear 0.35s ease-out both;
+    animation-delay: calc(var(--host-sibling-index, 1) * 0.05s);
+  }
+
+  @supports (animation-delay: calc(sibling-index() * 0.05s)) {
+    .host-desk__listing {
+      animation-delay: calc(sibling-index() * 0.05s);
+    }
+  }
+
+  @supports not (animation-delay: calc(sibling-index() * 0.05s)) {
+    .host-desk__listing:nth-child(1) { animation-delay: 0.05s; }
+    .host-desk__listing:nth-child(2) { animation-delay: 0.1s; }
+    .host-desk__listing:nth-child(3) { animation-delay: 0.15s; }
+    .host-desk__listing:nth-child(4) { animation-delay: 0.2s; }
+    .host-desk__listing:nth-child(5) { animation-delay: 0.25s; }
+  }
+
+  @keyframes host-listing-appear {
+    from { opacity: 0; translate: 0 6px; }
   }
 }

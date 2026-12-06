@@ -68,7 +68,7 @@
   gap: 8px;
   min-height: 36px;
   padding: 4px 6px;
-  border-radius: calc(var(--admin-radius) - 2px);
+  border-radius: var(--radius-sm);
   font-size: 0.875rem;
   cursor: pointer;
 }

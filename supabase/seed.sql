@@ -135,3 +135,83 @@ update public.events
     case when (title || ' ' || coalesce(description, '')) ~* 'zouk' then 'zouk' end,
     case when (title || ' ' || coalesce(description, '')) ~* 'afro[ -]?cuban|rumba' then 'afro-cuban' end
   ], null);
+
+-- ============================================================
+-- Local dev entity seed: organizers, venues, instructors, schools, DJs
+-- Idempotent via ON CONFLICT (slug) DO NOTHING so repeated resets are safe.
+-- Linked to seeded events so the host desk and public entity surfaces have
+-- something to display without creating new events.
+-- ============================================================
+
+insert into public.organizers (name, slug, description, website, instagram, organizer_type, primary_city, status) values
+  ('Studio Azul', 'studio-azul', 'Boston-based salsa and bachata dance studio.', 'https://studioazul.test', '@studioazul', 'dance-studio', 'boston', 'active'),
+  ('Mambo City Promotions', 'mambo-city', 'NYC on2 promoter with weekly socials and workshops.', 'https://mambo-city.test', '@mambocity', 'promoter', 'new-york-city', 'active'),
+  ('Salsa y Control', 'salsa-y-control', 'Boston salsa school and social host.', 'https://salsaycontrol.test', '@salsaycontrol', 'dance-studio', 'boston', 'active')
+on conflict (slug) do nothing;
+
+insert into public.venues (name, slug, address_line1, city, state_region, postal_code, country, website, instagram, phone, status) values
+  ('Dance Union', 'dance-union', '16 Bow St', 'Somerville', 'MA', '02143', 'US', null, '@danceunion', null, 'active'),
+  ('You Should Be Dancing', 'you-should-be-dancing', '412 8th Ave', 'New York', 'NY', '10001', 'US', null, '@ysbd', null, 'active'),
+  ('Metromovers', 'metromovers', '373 Somerville Ave', 'Somerville', 'MA', '02145', 'US', null, '@metromovers', null, 'active'),
+  ('Havana Club at Villa Victoria', 'havana-club', '85 W Newton St', 'Boston', 'MA', '02118', 'US', null, '@havanaclubboston', null, 'active')
+on conflict (slug) do nothing;
+
+insert into public.instructors (name, slug, organization, city, website, instagram, status, source_type) values
+  ('Ana Lucia', 'ana-lucia', 'Studio Azul', 'Boston', null, '@ana_lucia', 'active', 'admin'),
+  ('Marcus Rivera', 'marcus-rivera', null, 'New York City', null, '@marcus_r', 'active', 'admin'),
+  ('Keiko Tanaka', 'keiko-tanaka', 'Studio Azul', 'Boston', null, '@keiko_t', 'active', 'admin')
+on conflict (slug) do nothing;
+
+insert into public.schools (name, slug, address_line1, city, website, instagram, status, source_type) values
+  ('Salsa y Control', 'salsa-y-control', '1 Westinghouse Plaza', 'Boston', null, '@salsaycontrol', 'active', 'admin'),
+  ('Masacote Dance Studio', 'masacote', '25 Chester St', 'Somerville', null, '@masacote', 'active', 'admin')
+on conflict (slug) do nothing;
+
+insert into public.djs (name, slug, description, city, website, instagram, status) values
+  ('DJ Sol', 'dj-sol', 'Boston bachata and salsa selector.', 'Boston', null, '@djsol', 'active'),
+  ('DJ Luna', 'dj-luna', 'NYC on2 and classic salsa DJ.', 'New York City', null, '@djluna', 'active')
+on conflict (slug) do nothing;
+
+-- Link seeded events to their organizing entity (Boston -> Studio Azul, NYC -> Mambo City).
+update public.events
+  set organizer_id = (select id from public.organizers where slug = 'studio-azul')
+  where city = 'boston' and organizer_id is null;
+update public.events
+  set organizer_id = (select id from public.organizers where slug = 'mambo-city')
+  where city = 'new-york-city' and organizer_id is null;
+
+-- Link seeded events to instructors, schools, and DJs that actually appear at them.
+insert into public.event_instructors (event_id, instructor_id, position)
+  select e.id, i.id, 0
+  from public.events e
+  join public.instructors i on i.slug = 'ana-lucia'
+  where e.city = 'boston' and e.title in ('Bachata Sensual Social', 'Timba Thursdays')
+  on conflict (event_id, instructor_id) do nothing;
+
+insert into public.event_instructors (event_id, instructor_id, position)
+  select e.id, i.id, 0
+  from public.events e
+  join public.instructors i on i.slug = 'marcus-rivera'
+  where e.city = 'new-york-city' and e.title in ('Mambo City Friday', 'Rumba y Timbal Workshop')
+  on conflict (event_id, instructor_id) do nothing;
+
+insert into public.event_schools (event_id, school_id)
+  select e.id, s.id
+  from public.events e
+  join public.schools s on s.slug = 'salsa-y-control'
+  where e.city = 'boston' and e.title = 'Beginner Salsa Class'
+  on conflict (event_id, school_id) do nothing;
+
+insert into public.event_djs (event_id, dj_id, position)
+  select e.id, d.id, 0
+  from public.events e
+  join public.djs d on d.slug = 'dj-sol'
+  where e.city = 'boston' and e.title = 'Timba Thursdays'
+  on conflict (event_id, dj_id) do nothing;
+
+insert into public.event_djs (event_id, dj_id, position)
+  select e.id, d.id, 0
+  from public.events e
+  join public.djs d on d.slug = 'dj-luna'
+  where e.city = 'new-york-city' and e.title = 'Sunday Salsa Social'
+  on conflict (event_id, dj_id) do nothing;

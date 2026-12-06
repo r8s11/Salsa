@@ -117,7 +117,7 @@
   min-height: 34px;
   padding: 0 14px;
   border: 0;
-  border-radius: calc(var(--admin-radius) - 2px);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--admin-text-muted);
   font-family: var(--font-ui);
@@ -335,7 +335,7 @@
 .itinerary-schedule__thumb {
   width: 56px;
   aspect-ratio: 4 / 5;
-  border-radius: calc(var(--admin-radius) - 2px);
+  border-radius: var(--radius-sm);
   background: var(--admin-surface-secondary);
   overflow: hidden;
 }
@@ -538,7 +538,7 @@
   min-height: 40px;
   padding: 0 12px;
   border: 0;
-  border-radius: calc(var(--admin-radius) - 2px);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--admin-text-muted);
   font-family: var(--font-ui);

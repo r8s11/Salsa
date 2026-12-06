@@ -171,6 +171,15 @@ a.desk__count:hover .desk__count-figure {
   color: var(--admin-brand-text);
 }
 
+a.desk__count:focus-visible {
+  outline: 2px solid CanvasText;
+  outline-offset: 3px;
+}
+
+a.desk__count:active {
+  transform: scale(0.98);
+}
+
 /* A count that just changed pulses once, so a decision made
    in the galley is visibly the same event as the count
    dropping. One propagation, not two coincidences. */
@@ -258,6 +267,15 @@ a.desk__count:hover .desk__count-figure {
   text-underline-offset: 3px;
 }
 
+.desk__measure-link:focus-visible {
+  outline: 2px solid CanvasText;
+  outline-offset: 3px;
+}
+
+.desk__measure-link:active {
+  transform: scale(0.98);
+}
+
 /* ── Listing rows ─────────────────────────────────────────
    The hanging margin carries the proof mark. Content hangs
    to its right on one consistent indent, so a column of
@@ -330,6 +348,15 @@ a.desk__count:hover .desk__count-figure {
   text-underline-offset: 3px;
 }
 
+.desk__entry-title a:focus-visible {
+  outline: 2px solid CanvasText;
+  outline-offset: 3px;
+}
+
+.desk__entry-title a:active {
+  transform: scale(0.98);
+}
+
 /* The title is the control that opens the entry in place. It stays
    type, never a button: a galley of buttons stops reading as a column. */
 .desk__entry-open {
@@ -345,6 +372,15 @@ a.desk__count:hover .desk__count-figure {
 .desk__entry-open:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.desk__entry-open:focus-visible {
+  outline: 2px solid CanvasText;
+  outline-offset: 3px;
+}
+
+.desk__entry-open:active {
+  transform: scale(0.98);
 }
 
 .desk__entry-meta {
@@ -472,6 +508,15 @@ a.desk__count:hover .desk__count-figure {
   border-color: var(--admin-text-secondary);
 }
 
+.desk__action:focus-visible:not(:disabled) {
+  outline: 2px solid CanvasText;
+  outline-offset: 3px;
+}
+
+.desk__action:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
 .desk__action--primary {
   border-color: var(--admin-brand);
   background: var(--admin-brand);
@@ -482,6 +527,15 @@ a.desk__count:hover .desk__count-figure {
   border-color: var(--admin-brand-solid-hover);
   background: var(--admin-brand-solid-hover);
   color: #fff;
+}
+
+.desk__action--primary:focus-visible:not(:disabled) {
+  outline: 2px solid CanvasText;
+  outline-offset: 3px;
+}
+
+.desk__action--primary:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .desk__action:disabled {
@@ -499,6 +553,15 @@ a.desk__count:hover .desk__count-figure {
   border-color: var(--desk-set);
 }
 
+.desk__action--set:focus-visible:not(:disabled) {
+  outline: 2px solid CanvasText;
+  outline-offset: 3px;
+}
+
+.desk__action--set:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
 .desk__action--kill {
   border-color: var(--desk-killed);
   color: var(--desk-killed);
@@ -507,6 +570,15 @@ a.desk__count:hover .desk__count-figure {
 .desk__action--kill:hover:not(:disabled) {
   background: var(--desk-killed-ink);
   border-color: var(--desk-killed);
+}
+
+.desk__action--kill:focus-visible:not(:disabled) {
+  outline: 2px solid CanvasText;
+  outline-offset: 3px;
+}
+
+.desk__action--kill:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 /* ── Focus swells, the rest compresses ────────────────────

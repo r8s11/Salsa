@@ -9,7 +9,7 @@
 }
 
 .admin-overview .desk__date {
-  font-size: 2.25rem;
+  font-size: 2rem;
   line-height: 1.05;
   letter-spacing: -0.035em;
   text-wrap: balance;
@@ -70,14 +70,57 @@
   }
 
   .admin-overview .desk__date {
-    font-size: 1.75rem;
+    font-size: 1.5rem;
   }
 
   .admin-overview .desk__count-figure {
-    font-size: 1.75rem;
+    font-size: 1.5rem;
   }
 
   .admin-overview .desk__counts > li {
     padding: 10px 10px 0 0;
+  }
+}
+
+/* Admin desk entrance — one authored moment, staggered by measure.
+   Compositor-safe (translate/opacity), off under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .admin-overview .desk__measures > .desk__measure {
+    animation: admin-measure-appear 0.4s ease-out both;
+  }
+  .admin-overview .desk__measures > .desk__measure:first-child {
+    animation-delay: 0.08s;
+  }
+  .admin-overview .desk__measures > .desk__measure:last-child {
+    animation-delay: 0.16s;
+  }
+
+  @keyframes admin-measure-appear {
+    from { opacity: 0; translate: 0 8px; }
+  }
+
+  /* Galley rows rise in rhythm beneath the rule. The set column keeps its
+     own data-arriving entrance, so stagger only the galley list. */
+  .admin-overview .desk__list--galley > li {
+    animation: admin-row-appear 0.35s ease-out both;
+    animation-delay: calc(var(--admin-sibling-index, 1) * 0.05s);
+  }
+
+  @supports (animation-delay: calc(sibling-index() * 0.05s)) {
+    .admin-overview .desk__list--galley > li {
+      animation-delay: calc(sibling-index() * 0.05s);
+    }
+  }
+
+  @supports not (animation-delay: calc(sibling-index() * 0.05s)) {
+    .admin-overview .desk__list--galley > li:nth-child(1) { animation-delay: 0.05s; }
+    .admin-overview .desk__list--galley > li:nth-child(2) { animation-delay: 0.1s; }
+    .admin-overview .desk__list--galley > li:nth-child(3) { animation-delay: 0.15s; }
+    .admin-overview .desk__list--galley > li:nth-child(4) { animation-delay: 0.2s; }
+    .admin-overview .desk__list--galley > li:nth-child(5) { animation-delay: 0.25s; }
+  }
+
+  @keyframes admin-row-appear {
+    from { opacity: 0; translate: 0 6px; }
   }
 }

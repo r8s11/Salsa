@@ -102,7 +102,7 @@ export default function Galley({
 
   return (
     <>
-      <ul className="desk__list" data-has-open={openId ? "true" : undefined}>
+      <ul className="desk__list desk__list--galley" data-has-open={openId ? "true" : undefined}>
         {submissions.map((submission) => {
           const listing = toListing(submission);
           const isOpen = openId === submission.id;

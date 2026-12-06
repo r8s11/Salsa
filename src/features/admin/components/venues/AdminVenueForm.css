@@ -62,7 +62,6 @@
 
 .admin-venue-form__duplicate-list li {
   padding: 6px 8px;
-  border-left: 2px solid var(--admin-warning-border);
   background: var(--admin-warning-tint);
   border-radius: var(--radius-sm);
   font-size: 0.875rem;

@@ -33,7 +33,7 @@ a.admin-metric-card:hover {
 
 .admin-metric-card__value {
   font-family: var(--font-display);
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.1;
   color: var(--admin-text-strong);

@@ -95,3 +95,51 @@ Added Task row headers, Help-specific 404 recovery, shared parsed guide data, an
 ### Recommended Actions
 
 1. Confirm task and role announcements with VoiceOver or TalkBack before re-running the full Help audit.
+
+## 2026-12-06 — Entity profiles gallery idea
+
+- Public entity profile pages (schools, venues, artists, DJs) currently show a single portrait/fallback art plus text facts. A documented picture gallery (event flyers, venue interiors, headshots) and optional video gallery (class clips, live-music sets, practice footage) would let profiles show more evidence of what a night is actually like. Scope: add gallery slots to `EntityWorkspaceOverviewPage`/`public entity detail` surfaces and decide whether media comes from event flyers, direct uploads, or linked hosts; keep photo fallback art and documented DJ sleeve values untouched.
+- Decide whether galleries live behind the workspace claim (management-only upload) or appear publicly, and whether video is embedded (YouTube/Vimeo-style) or self-hosted through Supabase Storage. Leave profile card radius and entity-component type sizes to session 8's existing widening.
+
+## 2026-12-06 — Profile gallery handoff (`~/Downloads/handoff 2`)
+
+A complete picture/video gallery system already exists in handoff and can be incorporated into entity profile pages:
+
+- `MediaGrid` — featured video + photos + "+N more" (instructor/school pages). Scrollable five-up `PhotoStrip` (mobile) with `MediaPlaceholder` + `PlayBadge` empty states. Missing images fall back to initials, gradient tiles, or a labelled placeholder; nothing breaks on a missing URL.
+- `TurntablePlayer` — sandboxed lazy `<iframe>` embed (DJ page), built from a server-side `embedUrl`; accept URLs only, never HTML. Shows a link card when no embed URL exists.
+- Empty-state contract: pass `isOwner` to show "Add …" CTAs inside empty sections; public visitors see a neutral message. DJ page shows seven empty Top 7 slots for owners.
+- Preview assets: `*-full.png` (populated), `*-empty.png` (new owner, no data), `*-mobile.png` (390px).
+- No new dependencies; BEM-style classes with `pf-` shared prefix plus page roots (`djp`/`inp`/`scp`). Theming reads `--pf-accent`, `--pf-accent-2`, `--pf-on-accent`, `--pf-card` with fallbacks to site tokens.
+- Integration points: `.pf-map__slot` (`data-map-slot`) in `MapCard` is a static map placeholder; DJ themes swap CSS variables via `data-theme` only; owner edit links point to `/dj/page`, `/instructor/page`, `/school/page`.
+- Event/class dates arrive as ISO strings, formatted client-side; fictional preview data lives in `preview/main.tsx` (not part of the handoff).
+
+### Recommended Actions
+
+1. Decide whether to adopt `MediaGrid`/`PhotoStrip` for schools/venues/artists and `TurntablePlayer` for DJs, or keep the current single-portrait layout.
+2. Wire gallery uploads through Supabase Storage (existing shop/storage path) or keep embed-only video; gate uploads behind the workspace claim.
+3. If adopted, map handoff routes (`/u/:slug`, `/instructors/:slug`, `/schools/:slug`) to the site's existing public entity routes.
+
+## 2026-12-06 — Artist profile mockup review (Downloads image)
+
+Compared the attached performer profile mockup ("Duo Clave") against current public profile surfaces (`DjProfile`, `InstructorProfile`, `SchoolProfile`, `VenueProfile` and shared `profile-kit`). The mockup shows a single-portrait hero plus: role/location badges ("PERFORMER · BOSTON"), verified badge, tagline, social chips (Instagram, YouTube, Share), a five-up labeled media gallery (Stage shot, Lift, Performance video, Backstage, Festival crowd) with a centered featured video, "Our story", "Styles & levels" with offered/not-offered states (Beginner/Intermediate/Advanced), "Performances" leading with a featured video card plus duration ("Weekender 2025 · 3:10") and "+31 more", "Upcoming shows (Next 30 days)" with a Full calendar link, "Where they perform", a map of upcoming/recent stages (red = upcoming, grey = past) with a DIRECTIONS button, and contact/socials (Instagram, YouTube, TikTok, Email).
+
+Already covered: hero photo/position, verified badge, city, tagline/bio, social chips + share, dance style chips, about section, upcoming/past performances, played-at places, media strip, contact grid, booking email, followers/guestbook (DJ only).
+
+Missing or beneficial to add to the corresponding profiles:
+
+- Map of upcoming & recent stages (red upcoming / grey past) with a DIRECTIONS link — `SchoolProfile` already renders `VenueMapCard`; `DjProfile` and `InstructorProfile` side panels lack it. Add a map slot.
+- Featured video card with duration leading the Performances section — `DjUpcoming`/`DjPastShows` list performances but there is no featured video card with duration.
+- Labeled five-up media gallery with "+N more" overflow and empty-state labels — `ProfileMediaStrip` is a simpler scrollable strip; the mockup's gallery has named slots and an overflow count.
+- "Styles & levels" with level states (offered / not offered) — `InstructorProfile` `PracticeSection` has `levelsFromOffers`; the DJ profile has style chips only, no levels.
+- "Next 30 days" label on the upcoming shows panel.
+- Embedded video/turntable-style player for performance clips — `DjMusicPlayer` handles music links only.
+
+Decide scope: adopt gallery/map/featured-video for performer profiles; keep photo fallback art and documented DJ sleeve values untouched; gate direct media uploads behind the workspace claim if added.  
+  
+**Recommended implementation (not applied)**
+
+Shared entity_media asset registry with actual foreign keys or a canonical entity registry and integrity-enforced associations, not unvalidated polymorphic IDs. Fields: id, entity association, role (primary/logo/cover/gallery), source_page_url, source_image_url, creator, license_code, license_url, rights_basis, attribution_text, evidence_url, match_confidence, review_status, reviewer, reviewed_at, storage_bucket/path, checksum, MIME, dimensions, byte size, alt_text, crop/position, created_at, updated_at, last_verified_at, change_note. Keep unique primary per entity and role, deduplicate hashes, preserve current image_url/logo_url compatibility while moving toward a canonical media reference. Store pending assets privately, publish only approved objects, display attribution with public image, restrict writes/reviews by RLS and authorized roles. Existing listing-images accepts JPEG/PNG/WebP up to 5 MiB; DJ/instructor photo buckets currently JPEG-only up to 4 MiB. Reuse current workflows, do not modify storage metadata directly. Use authenticated Storage API; resize to appropriate 1200px target, record changes, verify served URL and image display.
+
+## Additional data quality
+
+Prioritize missing descriptions for venues, then schools and organizers; normalize website and social URLs; validate city/metro/borough consistency; review venue and school address and coordinates; record source provenance and last_verified_at for core fields; use a completeness dashboard and review queue. Do not fill unverified personal data. Run pilot of three licensed candidates, then expand in reviewable batches.

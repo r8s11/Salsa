@@ -20,7 +20,7 @@
   margin: 0.2rem 0 0;
   color: var(--admin-text-strong);
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-size: 2rem;
   line-height: 1.05;
 }
 
@@ -216,7 +216,7 @@
 
 .admin-submission-detail-page__error {
   margin: 0;
-  color: var(--admin-danger, #c33);
+  color: var(--admin-danger);
 }
 
 .admin-submission-detail-page__actions {

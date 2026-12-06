@@ -16,7 +16,7 @@
   margin-block: 1rem 1.5rem;
 }
 .admin-entity-page__identity { min-width: 0; }
-.admin-entity-page__header h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.2rem); line-height: 1.1; overflow-wrap: anywhere; }
+.admin-entity-page__header h1 { margin: 0; font-size: 2rem; line-height: 1.1; overflow-wrap: anywhere; }
 /* Record identity, the same pairing as a directory row: state pill, then the public slug in the Identifier face. */
 .admin-entity-page__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .75rem; margin: .6rem 0 0; color: var(--admin-text-muted); }
 .admin-entity-page__tally { margin: .4rem 0 0; color: var(--admin-text-muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
@@ -31,7 +31,7 @@
 .admin-entity-page__filters .admin-btn { min-height: 44px; }
 
 .admin-entity-page__state { margin: 0; padding: 3rem 1rem; text-align: center; color: var(--admin-text-muted); }
-.admin-entity-page__state h2 { margin: 0 0 .4rem; font-size: 1.05rem; color: var(--admin-text-strong); }
+.admin-entity-page__state h2 { margin: 0 0 .4rem; font-size: 1rem; color: var(--admin-text-strong); }
 .admin-entity-page__state p { margin: 0 0 1rem; }
 .admin-entity-page__state p:last-child { margin-bottom: 0; }
 

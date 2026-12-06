@@ -217,14 +217,6 @@ export default function HostDashboard() {
           </Link>
         )}
       </section>
-      {!organizersLoading && !membershipsLoading && !organizersError && !membershipsError && (
-        <ContextHelp context={{
-          surface: "host-desk",
-          hasOrganizerAccess: organizers.length > 0,
-          canCreateEvents: canCreate,
-          hasListings,
-        }} />
-      )}
 
       {dashboardError && <DeskError message="We couldn't load your events." onRetry={refetchAll} />}
 
@@ -233,6 +225,14 @@ export default function HostDashboard() {
           <h2 id="host-listings" className="desk__measure-title">
             Your listings
           </h2>
+          {!organizersLoading && !membershipsLoading && !organizersError && !membershipsError && (
+            <ContextHelp context={{
+              surface: "host-desk",
+              hasOrganizerAccess: organizers.length > 0,
+              canCreateEvents: canCreate,
+              hasListings,
+            }} />
+          )}
 
           {membershipsLoading ? (
             <DeskSkeleton rows={2} />
@@ -242,7 +242,7 @@ export default function HostDashboard() {
               onRetry={() => void refetchMemberships()}
             />
           ) : (
-            <ul className="desk__list">
+            <ul className="desk__list" role="list">
               {entityMemberships.map((membership) => (
                 <li key={`${membership.kind}:${membership.id}`} className="host-desk__listing">
                   <div className="host-desk__listing-main">
@@ -316,11 +316,19 @@ export default function HostDashboard() {
           <h2 id="host-organizers" className="desk__measure-title">
             Your organizers
           </h2>
+          {!organizersLoading && !membershipsLoading && !organizersError && !membershipsError && (
+            <ContextHelp context={{
+              surface: "host-desk",
+              hasOrganizerAccess: organizers.length > 0,
+              canCreateEvents: canCreate,
+              hasListings,
+            }} />
+          )}
 
           {organizersLoading ? (
             <DeskSkeleton rows={2} />
           ) : organizers.length > 0 ? (
-            <ul className="desk__list">
+            <ul className="desk__list" role="list">
               {organizers.map((organizer) => (
                 <li key={organizer.organizerId} className="host-desk__organizer">
                   <Building2 size={16} aria-hidden />

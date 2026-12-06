@@ -183,7 +183,11 @@ password_requirements = ""
 [auth.hook.send_email]
 enabled = true
 uri = "http://host.docker.internal:54331/functions/v1/send-auth-email"
-secrets = "v1,whsec_c3VwYWJhc2UtbG9jYWwtZGV2LXNlY3JldC1rZXktMjAyNg=="
+# Read from the environment, never committed. Export the rotated value in the
+# environment that runs `supabase start`, set it on the deployed project's
+# function secrets, and register the same value in the Supabase dashboard
+# (Authentication > Hooks) so the hosted hook signs with it.
+secrets = "env(SEND_EMAIL_HOOK_SECRET)"
 
 [auth.rate_limit]
 # Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.

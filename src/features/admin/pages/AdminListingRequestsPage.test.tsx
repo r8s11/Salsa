@@ -148,7 +148,10 @@ describe("AdminListingRequestsPage", () => {
     expect(within(entry).getByRole("alert")).toHaveTextContent("Choose the listing you created for this request.");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
-    await userEvent.selectOptions(await within(entry).findByLabelText(`Listing created for: ${MISSING}`), await within(entry).findByRole("option", { name: /DJ Fuego/ }));
+    const select = await within(entry).findByLabelText(`Listing created for: ${MISSING}`);
+    // A listing still in review must be offered, so staff can approve what they just created.
+    expect(within(select).getByRole("option", { name: "DJ Fuego (pending) · Boston" })).toBeInTheDocument();
+    await userEvent.selectOptions(select, within(select).getByRole("option", { name: "DJ Fuego · Boston" }));
     await userEvent.click(within(entry).getByRole("button", { name: `Approve: ${MISSING}` }));
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Approve request" }));
 

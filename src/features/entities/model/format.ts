@@ -43,6 +43,35 @@ export function entityLocation(
   return [entity.address, city, entity.state_region, entity.country].filter(Boolean).join(", ");
 }
 
+// A start at or after 5pm is a night out; earlier the same day is "today".
+const EVENING_STARTS_AT_HOUR = 17;
+
+/**
+ * How soon a listing happens, in the event's own zone: "Tonight", "Today",
+ * "Tomorrow", the weekday inside the coming week, otherwise "Thu, Oct 22".
+ * Counted from today's date in that same zone, never the viewer's.
+ */
+export function eventNightLabel(
+  event: Pick<EventSummary, "event_date" | "city" | "venue_time_zone">
+): string | null {
+  try {
+    const zone = displayZone(eventSummaryTimeZone(event));
+    const zoned = Temporal.Instant.from(event.event_date).toZonedDateTimeISO(zone);
+    const daysAway = Temporal.Now.plainDateISO(zone).until(zoned.toPlainDate(), { largestUnit: "days" }).days;
+    if (daysAway === 0) return zoned.hour >= EVENING_STARTS_AT_HOUR ? "Tonight" : "Today";
+    if (daysAway === 1) return "Tomorrow";
+    if (daysAway > 1 && daysAway < 7) return zoned.toLocaleString(undefined, { weekday: "long" });
+    return zoned.toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric" });
+  } catch {
+    return null;
+  }
+}
+
+/** Bonds the label to the dancer's own evening: the next night is worth noticing. */
+export function isImminentNight(label: string | null): boolean {
+  return label === "Tonight" || label === "Tomorrow" || label === "Today";
+}
+
 export function eventDateParts(
   value: string,
   timeZone: string | null | undefined

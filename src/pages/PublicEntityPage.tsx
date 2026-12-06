@@ -11,7 +11,14 @@ import { VenueProfile } from "../features/entities/components/profiles/VenueProf
 import { EntityEditButton } from "../features/entities/components/profiles/EntityEditButton";
 import { EntityDjLinks } from "../features/entities/components/profiles/EntityDjLinks";
 import { entityExternalLinks } from "../features/entities/model/externalLinks";
-import { entityLocation, eventDateParts, eventSummaryTimeZone, formatEventDate } from "../features/entities/model/format";
+import {
+  entityLocation,
+  eventDateParts,
+  eventNightLabel,
+  eventSummaryTimeZone,
+  formatEventDate,
+  isImminentNight,
+} from "../features/entities/model/format";
 import { useMetros } from "../features/metros/hooks/useMetros";
 import {
   ENTITY_LABELS,
@@ -36,7 +43,16 @@ import { Icon } from "@iconify/react";
 import arrowRightUp from "@iconify-icons/solar/arrow-right-up-bold-duotone";
 import "./PublicEntityPage.css";
 
-function EventList({ title, events }: { title: string; events: EventSummary[] }) {
+function EventList({
+  title,
+  events,
+  showWhen = false,
+}: {
+  title: string;
+  events: EventSummary[];
+  /** Lead each row with how soon it is ("Tonight", "Tomorrow", the weekday). */
+  showWhen?: boolean;
+}) {
   return (
     <section
       className="public-entity-page__events"
@@ -47,20 +63,37 @@ function EventList({ title, events }: { title: string; events: EventSummary[] })
         <p className="public-entity-page__empty">No {title.toLowerCase()} events listed.</p>
       ) : (
         <ul>
-          {events.map((event) => (
-            <li key={event.id}>
-              <Link
-                className="public-entity-page__event"
-                to={entityHref({ kind: "event", slug: event.slug })}
-              >
-                {event.image_url && <img src={event.image_url} alt="" loading="lazy" />}
-                <span className="public-entity-page__event-copy">
-                  <strong>{event.title}</strong>
-                  <span>{formatEventDate(event.event_date, eventSummaryTimeZone(event))}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
+          {events.map((event) => {
+            const zone = eventSummaryTimeZone(event);
+            const night = showWhen ? eventNightLabel(event) : null;
+            // The label already says which day it is, so an upcoming row only needs the time.
+            const when = night ? (eventDateParts(event.event_date, zone)?.time ?? "") : formatEventDate(event.event_date, zone);
+            return (
+              <li key={event.id}>
+                <Link
+                  className="public-entity-page__event"
+                  to={entityHref({ kind: "event", slug: event.slug })}
+                >
+                  {event.image_url && <img src={event.image_url} alt="" loading="lazy" decoding="async" />}
+                  <span className="public-entity-page__event-copy">
+                    <strong>{event.title}</strong>
+                    <span className="public-entity-page__event-when">
+                      {night && (
+                        <span
+                          className={`public-entity-page__event-night${
+                            isImminentNight(night) ? " public-entity-page__event-night--soon" : ""
+                          }`}
+                        >
+                          {night} ·{" "}
+                        </span>
+                      )}
+                      {when}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>
@@ -89,7 +122,7 @@ function ArtistProfile({ kind, detail }: { kind: PublicEntityKind; detail: Entit
   const { website, instagram } = entityExternalLinks(entity);
   const musicUrl = entity.music_url;
   const location = entityLocation(entity, metros);
-  const { state, share } = useShareLink(entityHref(entity), entity.name);
+  const { copied, state, share } = useShareLink(entityHref(entity), entity.name);
   const [failedHero, setFailedHero] = useState<string | null>(null);
 
   const categoryLabel = entity.category ?? ENTITY_LABELS[kind];
@@ -106,15 +139,19 @@ function ArtistProfile({ kind, detail }: { kind: PublicEntityKind; detail: Entit
 
   const upcomingItems = upcoming.slice(0, 4).map((event) => {
     const parts = eventDateParts(event.event_date, eventSummaryTimeZone(event));
+    const night = eventNightLabel(event);
     return {
       id: event.id,
       href: entityHref({ kind: "event", slug: event.slug }),
       top: parts?.month ?? "",
       day: parts?.day ?? "",
       title: event.title,
-      meta: parts?.time ?? "",
+      // The date badge already carries month and day, so only the imminent nights are worth spelling out.
+      meta: isImminentNight(night) ? [night, parts?.time].filter(Boolean).join(" · ") : (parts?.time ?? ""),
     };
   });
+  const soonest = upcoming[0] ? eventNightLabel(upcoming[0]) : null;
+  const upcomingNote = isImminentNight(soonest) ? (soonest ?? "Next 30 days") : "Next 30 days";
 
   return (
     <article className="artist-page" aria-labelledby="artist-page-title">
@@ -123,6 +160,8 @@ function ArtistProfile({ kind, detail }: { kind: PublicEntityKind; detail: Entit
           className="artist-page__hero"
           src={entity.image_url}
           alt=""
+          fetchPriority="high"
+          decoding="async"
           style={{ objectPosition: entity.image_position ?? undefined }}
           onError={() => setFailedHero(entity.image_url ?? null)}
         />
@@ -142,10 +181,24 @@ function ArtistProfile({ kind, detail }: { kind: PublicEntityKind; detail: Entit
               {a.label}
             </a>
           ))}
-          <button type="button" className={`artist-page__action artist-page__action--share${state !== "idle" ? " artist-page__action--done" : ""}`} onClick={share} disabled={state !== "idle"}>
-            {state === "copied" ? "Copied" : state === "shared" ? "Shared" : "Share"}
+          <button
+            type="button"
+            className={`artist-page__action artist-page__action--share${copied ? " artist-page__action--done" : ""}`}
+            onClick={share}
+            disabled={copied}
+          >
+            {state === "copied" ? "Link copied" : state === "shared" ? "Shared" : "Share"}
           </button>
         </div>
+        <p className="artist-page__share-status" role="status" aria-live="polite">
+          {state === "failed"
+            ? "Sharing failed. Copy the address from the bar instead."
+            : state === "copied"
+              ? "Link copied."
+              : state === "shared"
+                ? "Shared."
+                : ""}
+        </p>
         {entity.description && <p className="artist-page__description">{entity.description}</p>}
         {entity.origin === "flyer" && (
           <p className="artist-page__note">Added from an event flyer after review. Business details have not been independently verified.</p>
@@ -153,7 +206,7 @@ function ArtistProfile({ kind, detail }: { kind: PublicEntityKind; detail: Entit
       </header>
 
       <div className="artist-page__body">
-        <main className="artist-page__main">
+        <div className="artist-page__main">
           <ProfileMediaStrip items={profileMedia(detail)} label={`${entity.name} photos`} />
           {entity.description && (
             <ProfileSection id="artist-our-story" title="Our story">
@@ -172,18 +225,18 @@ function ArtistProfile({ kind, detail }: { kind: PublicEntityKind; detail: Entit
               <p className="artist-page__empty">No events listed yet.</p>
             ) : (
               <>
-                <EventList title="Upcoming" events={upcoming} />
+                <EventList title="Upcoming" events={upcoming} showWhen />
                 <EventList title="Past" events={past} />
               </>
             )}
           </ProfileSection>
-        </main>
+        </div>
 
-        <aside className="artist-page__aside">
+        <aside className="artist-page__aside" aria-label={`${entity.name} shows, places and contact`}>
           <UpcomingCard
             id="artist-upcoming"
             title="Upcoming shows"
-            note="Next 30 days"
+            note={upcomingNote}
             items={upcomingItems}
             empty={<p className="artist-page__empty">No upcoming shows.</p>}
             moreHref="/discover"
@@ -274,7 +327,14 @@ export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
   return (
     <article className="public-entity-page" aria-labelledby="public-entity-title">
       {entity.image_url && entity.image_url !== failedHero && (
-        <img className="public-entity-page__hero" src={entity.image_url} alt="" onError={() => setFailedHero(entity.image_url ?? null)} />
+        <img
+          className="public-entity-page__hero"
+          src={entity.image_url}
+          alt=""
+          fetchPriority="high"
+          decoding="async"
+          onError={() => setFailedHero(entity.image_url ?? null)}
+        />
       )}
       <header className="public-entity-page__intro">
         <h1 id="public-entity-title">{entity.name}</h1>
@@ -314,7 +374,7 @@ export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
             <p className="public-entity-page__empty">No events listed yet.</p>
           ) : (
             <>
-              <EventList title="Upcoming" events={data.upcoming} />
+              <EventList title="Upcoming" events={data.upcoming} showWhen />
               <EventList title="Past" events={data.past} />
             </>
           )}

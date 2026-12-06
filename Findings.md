@@ -119,6 +119,60 @@ A complete picture/video gallery system already exists in handoff and can be inc
 2. Wire gallery uploads through Supabase Storage (existing shop/storage path) or keep embed-only video; gate uploads behind the workspace claim.
 3. If adopted, map handoff routes (`/u/:slug`, `/instructors/:slug`, `/schools/:slug`) to the site's existing public entity routes.
 
+## 2026-12-06 — Adapt pass, PublicEntityPage + Breadcrumbs
+
+Measured with headless Chrome at 320×800, 844×390 (landscape), 768×1024, 320 with a 32px root font, on both branches. Fixes:
+
+- Hero height is now capped by the viewport (`70vh` alongside the existing width caps). At 844×390 the hero was 398 px tall inside a 390 px viewport, so no content was visible on first paint; it is 273 px now. Desktop keeps its 576 px cap.
+- The two-column body collapses at 900 px, not 760. At 768 the side panel left the reading column 306 px wide; it is 568 px now. Tablet keeps one column below 900.
+- Event rows cap the thumbnail column in px (`clamp(88px, 7rem, 112px)`, `clamp(72px, 5.5rem, 88px)` under 480) and size the image by the column's aspect ratio. With a 32px root font the 7rem thumbnail grew to 224 px, leaving the title a 24 px column and the row 1791 px tall; the row is now 498 px.
+- The share button uses `min-inline-size: min(10rem, 100%)` so it cannot overflow its row when text scales (320 → 272).
+- Hover states (event lift, action chip, breadcrumb link) sit behind `@media (hover: hover)`, so a tap does not leave a row stuck in its hover tint, and the lift also stays behind the reduced-motion guard.
+
+Residual at 200% text: 58 px of horizontal scroll comes from `.mobile-tab-bar`, site chrome outside this page.
+
+## 2026-12-06 — Polish pass, PublicEntityPage + Breadcrumbs
+
+Breadcrumbs (`profile-kit/Breadcrumbs.tsx`, `.css`) now mark the trailing crumb with `aria-current="page"`, wrap instead of overflowing on long entity names, hover to `--text-bright` rather than a literal `#fff`, and show the house `--gold-light` focus ring. The link's 44 px target is unchanged.
+
+The artist profile shares that focus ring, names its `<aside>`, and its share control now behaves like the instructor page's: "Link copied"/"Shared" labels, a `role="status"` line for the result, an enabled retry when sharing fails (it used to stay disabled with no message), and a `--done` tint only on success. Event thumbnails decode async. Hover lifts and chip transitions moved behind `prefers-reduced-motion: no-preference`; the colour change still happens instantly. The artist empty state is left-aligned like the public branch's.
+
+Verified in Chrome at 1280 and 390 px with the entity RPC stubbed: `aria-current="page"` = "Duo Clave", share button background transparent, status line collapsed (`display: none`) until it has text, aside labelled "Duo Clave shows, places and contact", one `main`.
+
+Still open, needs a product decision rather than polish: the eyebrow above the h1, the description printed twice, and the organizer branch having neither breadcrumbs nor a share action.
+
+## 2026-12-06 — Delight pass, PublicEntityPage
+
+Delight thesis: make the next night feel imminent. Upcoming rows now lead with how soon they are — "Tonight", "Today", "Tomorrow", the weekday, then the date — computed in the event's own zone from a shared `eventNightLabel` in `entities/model/format.ts`. Imminent labels are gold; the Upcoming shows panel's note switches from "Next 30 days" to the imminent label. Derived from `event_date` only, so no new claims.
+
+`SchoolProfile` keeps its private `nightDate`, which also returns the date badge parts; folding it onto the shared helper is still open.
+
+### Verified in the browser (2026-12-06)
+
+Checked `/a/duo-clave` and `/o/brasa-socials-nyc` at 1280 and 390 px, with the entity RPC stubbed to a same-day event (dev data has no upcoming events and no artists). Confirmed: `Tonight · 8:30 PM` renders in `--gold` (computed `rgb(233, 195, 73)`), `Tomorrow` follows, the Upcoming shows note reads "Tonight", sidebar metas read "Tonight · 8:30 PM", and the page has one `main` landmark.
+
+Two defects the view exposed, now fixed: the Share button had no background, so the `<button>` fell back to the UA button face and its pale label was unreadable; and upcoming rows repeated the full calendar date after the label ("Tonight · Dec 6, 2026, 8:30 PM"), which wrapped on phones — the label now carries the day and the row shows only the time. The zone test now fixes the clock, because relative labels depend on today.
+
+Still open: the eyebrow above the h1, the description printed twice, and the organizer page's lack of a share action.
+
+## 2026-12-06 — PublicEntityPage audit fixes
+
+Audit (15/20) fixes applied: the artist branch's `<main>` became a `<div>`, so `MainLayout` again owns the page's only main landmark. Both profile heroes reserve a 2:1 box (3:2 under 760 px) before load and load with `fetchPriority="high"` and `decoding="async"`, which removes the hero-driven layout shift; no resized image URL is available, so the source upload is still served at full size. Related-entity rows and artist action buttons now meet 44 px.
+
+Still open from the audit: description rendered twice, eyebrow kicker, unnamed aside, ungated hover motion, artist focus ring, duplicated page roots.
+
+### Recommended Actions
+
+1. View `/a/:slug` and an organizer page at 390 and 1280 px; the hero crop and the aspect-ratio boxes were not checked in a browser.
+
+## 2026-12-06 — PublicEntityPage foundation pass
+
+`PublicEntityPage.css` now maps its headings to documented steps: the page and artist `h1` share `display-lg` metrics (weight 800, 1.1 leading, −0.02em tracking) with the size capped at 4.5rem, and the event/related `h2` takes `headline-lg` weight and leading. The artist profile's `h1` had no rule at all, so it rendered at browser default size and family. The share-confirmed button now uses `--gold-dim` instead of a literal gold tint. `impeccable detect` reports no findings for the file.
+
+### Recommended Actions
+
+1. View `/a/:slug` and an organizer page at 390 and 1280 px; the heading change was not checked in a browser.
+
 ## 2026-12-06 — Artist profile mockup review (Downloads image)
 
 Compared the attached performer profile mockup ("Duo Clave") against current public profile surfaces (`DjProfile`, `InstructorProfile`, `SchoolProfile`, `VenueProfile` and shared `profile-kit`). The mockup shows a single-portrait hero plus: role/location badges ("PERFORMER · BOSTON"), verified badge, tagline, social chips (Instagram, YouTube, Share), a five-up labeled media gallery (Stage shot, Lift, Performance video, Backstage, Festival crowd) with a centered featured video, "Our story", "Styles & levels" with offered/not-offered states (Beginner/Intermediate/Advanced), "Performances" leading with a featured video card plus duration ("Weekender 2025 · 3:10") and "+31 more", "Upcoming shows (Next 30 days)" with a Full calendar link, "Where they perform", a map of upcoming/recent stages (red = upcoming, grey = past) with a DIRECTIONS button, and contact/socials (Instagram, YouTube, TikTok, Email).
@@ -135,11 +189,72 @@ Missing or beneficial to add to the corresponding profiles:
 - Embedded video/turntable-style player for performance clips — `DjMusicPlayer` handles music links only.
 
 Decide scope: adopt gallery/map/featured-video for performer profiles; keep photo fallback art and documented DJ sleeve values untouched; gate direct media uploads behind the workspace claim if added.  
-  
+
 **Recommended implementation (not applied)**
 
 Shared entity_media asset registry with actual foreign keys or a canonical entity registry and integrity-enforced associations, not unvalidated polymorphic IDs. Fields: id, entity association, role (primary/logo/cover/gallery), source_page_url, source_image_url, creator, license_code, license_url, rights_basis, attribution_text, evidence_url, match_confidence, review_status, reviewer, reviewed_at, storage_bucket/path, checksum, MIME, dimensions, byte size, alt_text, crop/position, created_at, updated_at, last_verified_at, change_note. Keep unique primary per entity and role, deduplicate hashes, preserve current image_url/logo_url compatibility while moving toward a canonical media reference. Store pending assets privately, publish only approved objects, display attribution with public image, restrict writes/reviews by RLS and authorized roles. Existing listing-images accepts JPEG/PNG/WebP up to 5 MiB; DJ/instructor photo buckets currently JPEG-only up to 4 MiB. Reuse current workflows, do not modify storage metadata directly. Use authenticated Storage API; resize to appropriate 1200px target, record changes, verify served URL and image display.
 
 ## Additional data quality
 
-Prioritize missing descriptions for venues, then schools and organizers; normalize website and social URLs; validate city/metro/borough consistency; review venue and school address and coordinates; record source provenance and last_verified_at for core fields; use a completeness dashboard and review queue. Do not fill unverified personal data. Run pilot of three licensed candidates, then expand in reviewable batches.
+Prioritize missing descriptions for venues, then schools and organizers; normalize website and social URLs; validate city/metro/borough consistency; review venue and school address and coordinates; record source provenance and last_verified_at for core fields; use a completeness dashboard and review queue. Do not fill unverified personal data. Run pilot of three licensed candidates, then expand in reviewable batches.  
+
+ **3. Recommended dedicated database table**
+
+I recommend introducing an `entity_media` registry rather than relying exclusively on individual `image_url` columns.
+
+
+| Proposed field     | Purpose                                            |
+| ------------------ | -------------------------------------------------- |
+| Entity reference   | Link to an existing entity with enforced integrity |
+| `media_type`       | Portrait, logo, cover or gallery                   |
+| `source_url`       | Original source                                    |
+| `storage_path`     | Supabase-hosted image                              |
+| `creator`          | Photographer or copyright owner                    |
+| `license`          | Usage rights                                       |
+| `attribution`      | Required public credit                             |
+| `review_status`    | Pending, approved or rejected                      |
+| `match_confidence` | Confidence in entity matching                      |
+| `last_verified_at` | Last verification date                             |
+| `alt_text`         | Accessibility                                      |
+| `checksum`         | Duplicate image detection                          |
+
+
+Your database already has `listing-images`, `dj-photos`, and `instructor-photos` storage buckets. We should reuse them where appropriate rather than rebuild the storage infrastructure.
+
+## **4. Recommended development backlog**
+
+
+| Priority | Task                                                    |
+| -------- | ------------------------------------------------------- |
+| P0       | Implement the shared entity media registry              |
+| P0       | Build an authenticated image import workflow            |
+| P1       | Add an admin image review dashboard                     |
+| P1       | Collect missing entity photos                           |
+| P1       | Enrich missing descriptions and social links            |
+| P2       | Validate addresses, websites and geographic assignments |
+| P2       | Introduce entity completeness scores                    |
+| P2       | Enable entity owners to replace and manage photographs  |
+
+
+My recommendation is to make this a broader **Entity Enrichment System**, not just an image collection project. Every existing entity should gradually become a complete, trustworthy, independently useful profile.
+
+The dedicated notebook is saved. The schema recommendations are documented but have not been applied to production.  
+  
+  
+**Questions**  
+  
+1. If dance style is the most native thing on this page, why is it a browsable entity list and not a filter on results? Is "Browse
+
+   by style" a discovery path or a dead end?
+
+2. Is the kind chip row a filter or a form? It does both, instantly and on submit, and the interface never says so. Which one
+
+   should it be?
+
+3. What is this page's single job above the fold: find a person, find a place, or survey a city's scene? It currently answers all
+
+   three before the user has chosen one.
+
+4. For a two-sided directory, why does the owner's path ("Request a listing") get the same weight as "Search every category", and
+
+   no "Claim this listing" at all?

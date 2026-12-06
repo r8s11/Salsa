@@ -9,7 +9,8 @@
 .public-entity-page__hero {
   display: block;
   width: 100%;
-  max-height: min(38rem, 62vw);
+  aspect-ratio: 2 / 1;
+  max-height: min(38rem, 62vw, 70vh);
   object-fit: cover;
   border-radius: var(--radius-lg);
   margin-bottom: clamp(1.75rem, 4vw, 3rem);
@@ -27,12 +28,14 @@
   font-weight: 700;
 }
 
-.public-entity-page h1 {
+.public-entity-page h1,
+.artist-page h1 {
   margin: 0 0 1rem;
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, 6vw, 4.75rem);
-  line-height: 1.08;
-  letter-spacing: -0.035em;
+  font-size: clamp(2.25rem, 6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -60,7 +63,9 @@
 }
 
 .public-entity-page a:focus-visible,
-.public-entity-page button:focus-visible {
+.public-entity-page button:focus-visible,
+.artist-page a:focus-visible,
+.artist-page button:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
@@ -86,6 +91,8 @@
   margin: 0 0 1.25rem;
   font-family: var(--font-display);
   font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .public-entity-page__events ul,
@@ -99,25 +106,24 @@
 
 .public-entity-page__event {
   display: grid;
-  grid-template-columns: 7rem minmax(0, 1fr);
+  /* Capped in px so text scaling cannot eat the title column. */
+  grid-template-columns: clamp(88px, 7rem, 112px) minmax(0, 1fr);
   gap: 1rem;
   min-height: 7rem;
   padding: 0.75rem;
   border-radius: var(--radius-md);
   background: var(--surface);
   text-decoration: none;
-  transition:
-    background-color 160ms ease,
-    transform 160ms ease;
 }
 
-.public-entity-page__event:hover {
-  background: var(--surface-high);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .public-entity-page__event:hover {
+    background: var(--surface-high);
+  }
 }
 .public-entity-page__event img {
-  width: 7rem;
-  height: 5.5rem;
+  width: 100%;
+  aspect-ratio: 7 / 5.5;
   border-radius: var(--radius);
   object-fit: cover;
   background: var(--surface-high);
@@ -137,6 +143,14 @@
 .public-entity-page__event-copy span {
   color: var(--text-muted);
   font-size: 0.875rem;
+}
+.public-entity-page__event-copy .public-entity-page__event-night {
+  color: var(--text-muted);
+  font-weight: 700;
+}
+/* The night a dancer could actually go out: the one word worth colouring. */
+.public-entity-page__event-copy .public-entity-page__event-night--soon {
+  color: var(--gold);
 }
 .public-entity-page__empty {
   color: var(--text-muted);
@@ -169,8 +183,10 @@
 .public-entity-page__djs .public-entity-page__related-list svg { color: var(--gold); }
 .public-entity-page__related-list a {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  min-height: 44px;
   padding-block: 0.55rem;
 }
 .public-entity-page__related-list span {
@@ -253,6 +269,9 @@
 }
 
 @media (max-width: 760px) {
+  .public-entity-page__hero {
+    aspect-ratio: 3 / 2;
+  }
   .public-entity-page__body {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -267,12 +286,8 @@
 
 @media (max-width: 480px) {
   .public-entity-page__event {
-    grid-template-columns: 5.5rem minmax(0, 1fr);
+    grid-template-columns: clamp(72px, 5.5rem, 88px) minmax(0, 1fr);
     gap: 0.75rem;
-  }
-  .public-entity-page__event img {
-    width: 5.5rem;
-    height: 5rem;
   }
 }
 .artist-page {
@@ -286,7 +301,8 @@
 .artist-page__hero {
   display: block;
   width: 100%;
-  max-height: min(40rem, 62vw);
+  aspect-ratio: 2 / 1;
+  max-height: min(40rem, 62vw, 70vh);
   object-fit: cover;
   object-position: 50% 20%;
   border-radius: var(--radius-lg);
@@ -323,31 +339,64 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 1.125rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  background: transparent;
   color: var(--text);
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
-  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
 }
 
-.artist-page__action:hover {
-  border-color: var(--gold);
-  color: var(--gold);
+@media (hover: hover) {
+  .artist-page__action:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
 }
 
 .artist-page__action--share {
-  min-width: 10rem;
+  min-inline-size: min(10rem, 100%);
   justify-content: center;
 }
 
 .artist-page__action--done {
   border-color: var(--gold);
   color: var(--gold);
-  background: rgba(233, 195, 73, 0.1);
+  background: var(--gold-dim);
+}
+
+/* Announced result of the share control; silent and out of the flow until it has something to say. */
+.artist-page__share-status {
+  margin: 0.5rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.artist-page__share-status:empty {
+  display: none;
+}
+
+/* The same lift on the event rows and the action chips; the state change itself is never delayed. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .public-entity-page__event {
+    transition:
+      background-color 160ms ease,
+      transform 160ms ease;
+  }
+
+  .public-entity-page__event:hover {
+    transform: translateY(-2px);
+  }
+
+  .artist-page__action {
+    transition:
+      border-color 160ms ease,
+      color 160ms ease,
+      background-color 160ms ease;
+  }
 }
 
 .artist-page__body {
@@ -365,7 +414,6 @@
 
 .artist-page__empty {
   color: var(--text-muted);
-  text-align: center;
 }
 
 .artist-page__location {
@@ -441,6 +489,14 @@
 }
 
 @media (max-width: 760px) {
+  .artist-page__hero {
+    aspect-ratio: 3 / 2;
+  }
+}
+
+/* Tablets stay single-column: the side panel squeezes the reading column below ~900px. */
+@media (max-width: 900px) {
+  .public-entity-page__body,
   .artist-page__body {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -94,7 +94,7 @@ const PROFILE_FIELDS: Record<ManagedKind, FieldSpec[]> = {
     { key: "tagline", label: "Tagline", maxLength: 140 },
     { key: "personal_status", label: "Personal status", maxLength: 140, hint: "A short update for visitors." },
     { key: "description", label: "About me", kind: "textarea", hint: "Shown in your Blurbs." },
-    { key: "specialties", label: "Specialties", kind: "commas", hint: "Up to 8, separated by commas, like Salsa dura, Bachata, Timba." },
+    { key: "specialties", label: "Specialties", kind: "commas", hint: "Up to 8, added one at a time, like Salsa dura or Bachata." },
     { key: "influences", label: "Influences", kind: "textarea", maxLength: 1000, hint: "Who shaped your sound. Up to 1,000 characters." },
     { key: "interests", label: "Interests", kind: "textarea", maxLength: 1000, hint: "Anything else you want dancers to know. Up to 1,000 characters." },
     { key: "image_url", label: "Profile photograph", kind: "photo", hint: "After choosing a photo, drag it to frame your face in the square." },
@@ -333,7 +333,8 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
           normalized[key] = hrefs.join("\n");
         }
       } else if (type === "commas") {
-        const items = value.split(",").map((item) => item.trim()).filter(Boolean);
+        // DJ specialties are chips stored one per line; other kinds take a comma list.
+        const items = value.split(/[\n,]/).map((item) => item.trim()).filter(Boolean);
         if (kind === "dj" && key === "specialties" && specialty.trim()) items.push(specialty.trim());
         if (key === "specialties" && kind === "instructor") {
           const allowed = new Set(["instructor", "musician", "dance_performer", "Instructor", "Musician", "Dance performer"]);

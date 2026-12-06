@@ -293,14 +293,16 @@ describe("EntityWorkspaceProfilePage", () => {
     expect(rpc).not.toHaveBeenCalledWith("entity_profile_save", expect.anything());
 
     fireEvent.change(music, { target: { value: "https://youtu.be/abcdefghijk?si=tracking\n\nhttps://mixcloud.com/dj-luna/friday-social\nhttps://dj-luna.bandcamp.com/album/dura" } });
-    fireEvent.change(screen.getByRole("textbox", {name:"Specialties"}), { target: { value: " Salsa dura, Bachata ,, Timba" } });
+    const specialties = screen.getByRole("textbox", { name: "Specialties" });
+    await userEvent.type(specialties, " Salsa dura{Enter}");
+    await userEvent.type(specialties, " Bachata{Enter}");
     fireEvent.change(screen.getByLabelText("TikTok"), { target: { value: "https://tiktok.com/@djluna?lang=en" } });
     await userEvent.click(save);
     expect(await screen.findByText("Saved.")).toBeVisible();
     const payload = rpc.mock.calls.find(([fn]) => fn === "entity_profile_save")?.[1].p_payload;
     expect(payload).toMatchObject({
       music_links: ["https://www.youtube.com/watch?v=abcdefghijk", "https://www.mixcloud.com/dj-luna/friday-social/", "https://dj-luna.bandcamp.com/album/dura"],
-      specialties: ["Salsa dura", "Bachata", "Vinyl"],
+      specialties: ["Salsa dura", "Bachata"],
       social_links: { tiktok: "https://www.tiktok.com/@djluna" },
     });
     expect(payload).not.toHaveProperty("music_url");

@@ -130,14 +130,14 @@ export default function HostDashboard() {
       id: "unset",
       value: unsetCount,
       label: unsetCount === 1 ? "awaiting review" : "awaiting review",
-      work: unsetCount > 0,
+      tone: "unset",
       to: "/host/events",
     },
     {
       id: "standing",
       value: standingCount,
       label: standingCount === 1 ? "draft" : "drafts",
-      work: standingCount > 0,
+      tone: "standing",
       to: "/host/events?filter=drafts",
     },
     {

@@ -59,10 +59,18 @@ export interface DeskListing {
   flyerUrl?: string | null;
 }
 
+/**
+ * What a count's figure is coloured by. The tone names the kind of
+ * attention behind the number, using the state vocabulary rather than a
+ * second palette: unset is work awaiting a decision, review is a queue to
+ * read, alert is something stopped or flagged, standing is held. A count
+ * with no tone reports a total and stays ink.
+ */
+export type DeskCountTone = "unset" | "review" | "alert" | "standing";
+
 export interface DeskCount {
   id: string;
-  /** Counts that represent work carry the unset colour. */
-  work?: boolean;
+  tone?: DeskCountTone;
   value: number;
   label: string;
   to?: string;

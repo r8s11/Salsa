@@ -3,16 +3,18 @@
   display: inline-flex;
 }
 
+/* The badge only renders when there are issues, so it always wears the
+   warning trio: the same colour the desk uses for work still to be done. */
 .admin-shell .admin-quality-badge__trigger {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   min-height: 28px;
   padding: 4px 8px;
-  border: 1px solid var(--admin-border);
+  border: 1px solid var(--admin-warning-border);
   border-radius: var(--radius-full);
-  background: var(--admin-surface-secondary);
-  color: var(--admin-text-secondary);
+  background: var(--admin-warning-tint);
+  color: var(--admin-warning);
   font-family: var(--font-ui);
   font-size: 0.75rem;
   font-weight: 600;
@@ -22,7 +24,7 @@
 
 .admin-shell .admin-quality-badge__trigger:hover,
 .admin-shell .admin-quality-badge__trigger[aria-expanded="true"] {
-  border-color: var(--admin-text-muted);
+  border-color: var(--admin-warning);
 }
 
 .admin-shell .admin-quality-badge__popover {

@@ -110,8 +110,12 @@ export default function ClassDates({ entry, school }: { entry: SchoolClass; scho
                 <p className={`ws-dates__line${occurrence.cancelled ? " ws-dates__line--cancelled" : ""}`}>
                   <span className="ws-dates__date">{label}</span>
                   <span>{formatTimeRange(occurrence.start.slice(11), minutesBetween(occurrence.start, occurrence.end))}</span>
-                  {occurrence.cancelled && <span className="ws-row__flag">Cancelled</span>}
-                  {!occurrence.cancelled && changed(occurrence.date) && <span className="ws-row__flag">Changed</span>}
+                  {occurrence.cancelled && (
+                    <span className="ws-row__flag ws-row__flag--killed">Cancelled</span>
+                  )}
+                  {!occurrence.cancelled && changed(occurrence.date) && (
+                    <span className="ws-row__flag ws-row__flag--unset">Changed</span>
+                  )}
                 </p>
                 {!isEditing && (
                   <span className="ws-dates__actions">

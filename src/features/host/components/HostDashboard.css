@@ -4,7 +4,7 @@
 .host-desk__organizers {
   margin-top: var(--space-xl);
   padding-top: var(--space-md);
-  border-top: 2px solid var(--desk-rule-strong);
+  border-top: 1px solid var(--desk-rule);
 }
 
 /* More space above a heading than below it. */
@@ -47,11 +47,13 @@
 }
 
 /* ── Next steps: the task-first lead ─────────────────────
-   One card naming the next action for the caller's real access. */
+   One ruled row naming the next action for the caller's real
+   access. The desk's standing rule already opens the band, so
+   this section adds no rule of its own and the row carries no
+   ground, border or radius: the desk divides, it does not lift. */
 .host-desk__next {
   margin-top: var(--space-lg);
   padding-top: var(--space-md);
-  border-top: 2px solid var(--desk-rule-strong);
 }
 
 .host-desk__next .desk__measure-title {
@@ -60,18 +62,15 @@
 
 .host-desk__next-card {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid var(--admin-border-md);
-  border-radius: var(--radius-md);
-  background: var(--admin-surface-secondary);
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 12px 0;
   color: var(--admin-text-secondary);
   text-decoration: none;
 }
 
 .host-desk__next-card:hover {
-  border-color: var(--admin-brand);
+  background: var(--admin-surface-subtle);
 }
 
 .host-desk__next-card:hover .host-desk__next-name {
@@ -108,6 +107,10 @@
 .host-desk__next-card--error p {
   margin: 0;
   color: var(--admin-danger);
+}
+
+.host-desk__next-card--error button {
+  flex-shrink: 0;
 }
 
 /* Per-row actions sit beside the listing/organizer they act on. */
@@ -158,7 +161,7 @@
 .host-desk__listings {
   margin-top: var(--space-lg);
   padding-top: var(--space-md);
-  border-top: 2px solid var(--desk-rule-strong);
+  border-top: 1px solid var(--desk-rule);
 }
 
 .host-desk__listings .desk__measure-title {
@@ -173,7 +176,10 @@
   border-bottom: none;
 }
 
-.host-desk__listing a {
+/* Scope the row link to the identity cell. Bare `.host-desk__listing a`
+   also matched the action links beside it, overriding their horizontal
+   padding and leaving the buttons flush against their own borders. */
+.host-desk__listing-main a {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -184,7 +190,7 @@
   text-decoration: none;
 }
 
-.host-desk__listing a:hover .host-desk__listing-name {
+.host-desk__listing-main a:hover .host-desk__listing-name {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -209,6 +215,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  /* The row's own mark and its words carry the same Unset colour, so the
+     listing awaiting review reads as work from either end of the line. */
+  color: var(--desk-unset);
   font-size: var(--desk-label);
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -267,9 +276,32 @@
     gap: 12px;
   }
 
-  .host-desk__listing a {
+  .host-desk__listing {
+    gap: 0 12px;
+  }
+
+  /* Once the identity wraps, the role follows the name instead of
+     orphaning itself at the far right, and the row's actions start at
+     the row's own left edge rather than indenting under the name. */
+  .host-desk__listing-role {
+    margin-left: 0;
+  }
+
+  .host-desk__listing-main a {
     min-height: 44px;
     align-items: center;
+  }
+
+  .host-desk__listing-actions {
+    width: 100%;
+    margin-top: 6px;
+    margin-left: 0;
+  }
+
+  .host-desk__listing-actions .host-desk__row-action {
+    flex: 1 1 8rem;
+    justify-content: center;
+    min-height: 44px;
   }
 
   .host-desk__note {

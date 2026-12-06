@@ -76,6 +76,7 @@ export default function WorkspaceFrame({ kind, id, section, children, denied }: 
   const { entity, role } = workspace;
   const live = entity.status === "active";
   const awaitingReview = entity.status === "needs_review";
+  const state = live ? "set" : awaitingReview ? "unset" : "standing";
   const status = live
     ? "Published"
     : awaitingReview
@@ -90,32 +91,22 @@ export default function WorkspaceFrame({ kind, id, section, children, denied }: 
             {MANAGED_KIND_LABELS[kind]} · {section}
           </p>
           <h1 className="ws-masthead__name">{entity.name}</h1>
-          <p className="ws-masthead__line">
-            <span className="ws-masthead__status">
-              <MarginMark state={live ? "set" : awaitingReview ? "unset" : "standing"} />
+          {/* One line of facts. Each separator belongs to the item after it, so
+              a fact that wraps never leaves a stray dot ending the line. */}
+          <p className="ws-masthead__line ws-masthead__meta">
+            <span className="ws-masthead__status" data-state={state}>
+              <MarginMark state={state} />
               {status}
             </span>
-            <span className="ws-masthead__sep" aria-hidden>
-              ·
-            </span>
             <span>Your role: {WORKSPACE_ROLE_LABELS[role]}</span>
-            {entity.city && (
-              <>
-                <span className="ws-masthead__sep" aria-hidden>
-                  ·
-                </span>
-                <span>{entity.city}</span>
-              </>
-            )}
+            {entity.city && <span>{entity.city}</span>}
             {live && (
-              <>
-                <span className="ws-masthead__sep" aria-hidden>
-                  ·
-                </span>
-                <Link to={`${PUBLIC_PATH_PREFIX[kind]}/${entity.slug}`} className="ws-masthead__public">
-                  View public page <ExternalLink size={12} aria-hidden />
-                </Link>
-              </>
+              <Link
+                to={`${PUBLIC_PATH_PREFIX[kind]}/${entity.slug}`}
+                className="ws-masthead__public"
+              >
+                View public page <ExternalLink size={12} aria-hidden />
+              </Link>
             )}
           </p>
           {live && (

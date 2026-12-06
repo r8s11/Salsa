@@ -48,7 +48,7 @@ export function DeskRule({
               {count.label}
             </>
           );
-          const className = `desk__count${count.work ? " desk__count--work" : ""}`;
+          const className = `desk__count${count.tone ? ` desk__count--${count.tone}` : ""}`;
           return (
             <li key={count.id}>
               {count.to ? (
@@ -77,11 +77,14 @@ export function DeskMeasures({ children }: { children: ReactNode }) {
 export function DeskMeasure({
   title,
   note,
+  noteTone,
   link,
   children,
 }: {
   title: string;
   note?: string;
+  /** A note that reports work takes the Unset colour; descriptive notes stay quiet. */
+  noteTone?: "unset";
   link?: { to: string; label: string };
   children: ReactNode;
 }) {
@@ -93,7 +96,13 @@ export function DeskMeasure({
         <h2 id={headingId} className="desk__measure-title">
           {title}
         </h2>
-        {note && <span className="desk__measure-note">{note}</span>}
+        {note && (
+          <span
+            className={`desk__measure-note${noteTone ? ` desk__measure-note--${noteTone}` : ""}`}
+          >
+            {note}
+          </span>
+        )}
         {link && (
           <Link className="desk__measure-link" to={link.to}>
             {link.label}

@@ -41,6 +41,8 @@
   color: var(--admin-text-secondary);
 }
 
+/* The status words take their state colour, so the masthead states what the
+   listing is from across the desk without reading the mark beside it. */
 .ws-masthead__status {
   display: inline-flex;
   align-items: center;
@@ -49,7 +51,24 @@
   color: var(--admin-text-primary);
 }
 
-.ws-masthead__sep {
+.ws-masthead__status[data-state="set"] {
+  color: var(--desk-set);
+}
+
+.ws-masthead__status[data-state="unset"] {
+  color: var(--desk-unset);
+}
+
+.ws-masthead__status[data-state="standing"] {
+  color: var(--admin-text-secondary);
+}
+
+/* The dot is drawn by the item it separates from the previous one, so it
+   travels with that item when the line wraps instead of being stranded at
+   the right margin. */
+.ws-masthead__meta > * + *::before {
+  content: "·";
+  margin-right: 6px;
   color: var(--admin-text-subtle);
 }
 
@@ -356,6 +375,16 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--desk-standing);
+}
+
+/* A dropped or moved date is a state, not a note: it takes the same colours
+   as the marks on the row it belongs to. */
+.ws-row__flag--killed {
+  color: var(--desk-killed);
+}
+
+.ws-row__flag--unset {
+  color: var(--desk-unset);
 }
 
 /* ── Class dates: one date, or this date and later ───────── */
@@ -721,6 +750,19 @@
   font-size: var(--desk-agate);
   font-weight: 700;
   color: var(--admin-text-secondary);
+}
+
+/* Unanswered work is Unset, answered is Set, and anything archived or hidden
+   steps back to the neutral held colour. Booking and guestbook statuses
+   share one vocabulary. */
+.ws-inquiry__status[data-status="new"],
+.ws-inquiry__status[data-status="pending"] {
+  color: var(--desk-unset);
+}
+
+.ws-inquiry__status[data-status="replied"],
+.ws-inquiry__status[data-status="visible"] {
+  color: var(--desk-set);
 }
 
 .ws-inquiry__meta {

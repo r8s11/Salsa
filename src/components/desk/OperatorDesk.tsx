@@ -196,7 +196,7 @@ export default function OperatorDesk({
       id: "unset",
       value: pending.length,
       label: pending.length === 1 ? "entry unset" : "entries unset",
-      work: pending.length > 0,
+      tone: "unset",
       settled: arrivingId !== null,
       to: "/admin/submissions",
     },
@@ -204,7 +204,7 @@ export default function OperatorDesk({
       id: "organizers",
       value: organizerRequestCount,
       label: organizerRequestCount === 1 ? "organizer request" : "organizer requests",
-      work: organizerRequestCount > 0,
+      tone: "review",
       to: "/admin/organizer-requests",
     },
   ];
@@ -214,7 +214,7 @@ export default function OperatorDesk({
       id: "flagged",
       value: flaggedUserCount,
       label: flaggedUserCount === 1 ? "flagged account" : "flagged accounts",
-      work: flaggedUserCount > 0,
+      tone: "alert",
       to: "/admin/users?status=flagged",
     });
   }
@@ -238,6 +238,7 @@ export default function OperatorDesk({
         <DeskMeasure
           title="Galley"
           note={pending.length > 0 ? "Awaiting decision" : undefined}
+          noteTone="unset"
           link={{ to: "/admin/submissions", label: "All submissions" }}
         >
           <Galley

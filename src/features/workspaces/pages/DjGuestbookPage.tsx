@@ -45,7 +45,9 @@ function GuestbookBody({ id }: { id: string }) {
       <h2 id="ws-guestbook-comments">Comments</h2>
       {items.length === 0 ? <p className="ws-note">No comments yet.</p> : <ul className="ws-list">{items.map((item) => <li key={item.id} className="ws-row ws-inquiry">
         <div className="ws-row__body">
-          <p className="ws-inquiry__status">{STATUS_LABELS[item.status]}</p>
+          <p className="ws-inquiry__status" data-status={item.status}>
+            {STATUS_LABELS[item.status]}
+          </p>
           <p className="ws-row__title">{item.author_name ?? "A member"}{item.author_username ? ` · @${item.author_username}` : ""}</p>
           <p className="ws-inquiry__message">{item.body}</p>
         </div>

@@ -30,7 +30,9 @@ function InquiryRow({ inquiry, busy, onStatus, onDelete }: { inquiry: BookingInq
   return (
     <li className={`ws-row ws-inquiry${inquiry.status === "archived" ? " ws-row--paused" : ""}`}>
       <div className="ws-row__body">
-        <p className="ws-inquiry__status">{STATUS_LABELS[inquiry.status]}</p>
+        <p className="ws-inquiry__status" data-status={inquiry.status}>
+          {STATUS_LABELS[inquiry.status]}
+        </p>
         <p className="ws-row__time">{eventDay(inquiry.event_date)} · {TYPE_LABELS.get(inquiry.event_type) ?? inquiry.event_type}</p>
         <p className="ws-row__title">{inquiry.name}{inquiry.organization ? ` · ${inquiry.organization}` : ""}</p>
         <p className="ws-row__meta ws-inquiry__meta">

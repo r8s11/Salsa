@@ -1,0 +1,99 @@
+.entity-switcher {
+  padding-top: 1rem;
+  border-top: 1px solid var(--admin-border);
+}
+
+.entity-switcher__heading {
+  margin: 0 0 0.75rem;
+  padding: 0 1rem;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--admin-text-secondary);
+}
+
+.entity-switcher__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entity-switcher__item {
+  margin: 0 0 0.5rem;
+}
+
+.entity-switcher__row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.625rem 1rem;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  background: var(--admin-surface);
+  color: var(--admin-text-primary);
+  text-decoration: none;
+  font-size: 0.875rem;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.entity-switcher__row:hover {
+  border-color: var(--admin-border-hover, var(--admin-text-secondary));
+  background: var(--admin-surface-secondary);
+  text-decoration: none;
+}
+
+.entity-switcher__row:focus-visible {
+  outline: 2px solid var(--admin-focus-ring, #2563eb);
+  outline-offset: 2px;
+}
+
+.entity-switcher__row--profile {
+  padding-left: 1rem;
+  font-size: 0.8125rem;
+}
+
+.entity-switcher__icon {
+  flex: none;
+  color: var(--admin-text-secondary);
+}
+
+.entity-switcher__row-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.entity-switcher__name {
+  display: block;
+  color: var(--admin-text-primary);
+  font-weight: 600;
+}
+
+.entity-switcher__kind {
+  display: block;
+  color: var(--admin-text-secondary);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.entity-switcher__row--profile .entity-switcher__label {
+  color: var(--admin-text-secondary);
+}
+
+@media (max-width: 640px) {
+  .entity-switcher__heading {
+    padding: 0 0.75rem;
+    font-size: 0.8rem;
+  }
+  .entity-switcher__row {
+    padding: 0.5rem 0.75rem;
+  }
+  .entity-switcher__row--profile {
+    padding-left: 0.75rem;
+  }
+}

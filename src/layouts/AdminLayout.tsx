@@ -6,6 +6,7 @@ import AdminThemeOptions from "../features/admin/components/shell/AdminThemeOpti
 import AdminSidebar from "../features/admin/components/shell/AdminSidebar";
 import AdminRoleBadge from "../features/admin/components/users/AdminRoleBadge";
 import AccountAvatar from "../components/layout/AccountAvatar";
+import EntitySwitcher from "../features/admin/components/shell/EntitySwitcher";
 import { useOwnProfile } from "../features/account/hooks/useOwnProfile";
 import { resolveIdentity } from "../features/account/model/account";
 import { useAccessibleDialog } from "../shared/a11y/useAccessibleDialog";
@@ -258,6 +259,8 @@ export default function AdminLayout() {
                 <ChevronRight size={16} className="admin-account__arrow" aria-hidden="true" />
               </Link>
             </div>
+            <EntitySwitcher />
+
             <div className="admin-account__preferences">
               <details className="admin-account__appearance">
                 <summary className="admin-account__row" aria-label="Appearance">

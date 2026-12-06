@@ -252,7 +252,36 @@
   align-self: center;
 }
 .composer-save-status strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 0.875rem;
+}
+
+/* The bar reports one state: whether the listing is live. Published takes the
+   table's success hue with a filled dot; Draft keeps its hollow ring. The word
+   itself carries the state, the shape carries it in greyscale. */
+.admin-shell .admin-event-editor .admin-form__actions[data-state="published"] {
+  border-color: var(--admin-success-border);
+}
+.admin-form__actions[data-state="published"] .composer-save-status > strong {
+  color: var(--admin-success);
+}
+.admin-form__actions[data-state="published"] .composer-save-status > strong::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--admin-success-strong);
+  flex-shrink: 0;
+}
+.admin-form__actions[data-state="draft"] .composer-save-status > strong::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--admin-text-muted);
+  flex-shrink: 0;
 }
 .composer-save-status span {
   font-size: 0.8125rem;

@@ -91,6 +91,8 @@ colors:
   admin-text-primary-dark: "#f1f5f9"
   admin-text-secondary-dark: "#94a3b8"
   admin-brand-text-dark: "#fb7185"
+  admin-selection-tint: "rgba(225, 29, 72, 0.07)"
+  admin-selection-tint-dark: "rgba(225, 29, 72, 0.16)"
   admin-danger-dark: "#f87171"
   admin-success-dark: "#34d399"
   admin-warning-dark: "#fbbf24"
@@ -349,7 +351,7 @@ The [full design reference](.impeccable/design-full.md) preserves detailed rules
 
 - **Ritmo Vivo:** deep navy surfaces, pale text, rose primary actions, and gold secondary accents. See [`src/styles/global.css`](src/styles/global.css) and the [shop palette](src/features/shopify/shop.css).
 - **Event types:** reuse the color families in [`calendarsConfig.ts`](src/features/events/model/calendarsConfig.ts). Keep a visible text label alongside color.
-- **Listings Desk:** use [`admin.css`](src/styles/admin.css) for operator surfaces and state colors. Reserve state colors for their named states.
+- **Listings Desk:** use [`admin.css`](src/styles/admin.css) for operator surfaces and state colors. Reserve state colors for their named states. Row selection is the operator's own choice, not a state an entry reports, so it takes `--admin-selection-tint` (brand rose) rather than a status tint; the bulk bar wears the same tint while a selection exists.
 - **The Sleeve:** use the [poster palette](src/features/events/components/event-modal/ShareableEventPoster.css) for export artwork only. Keep its dark, cream, rose, and mustard fields out of app controls.
 - **Confirmation and focus:** `--success` (confirmation text) and `--gold-glow` (field focus ring) in `src/styles/global.css`.
 - **Form feedback:** use `--field-glass` for input fill, `--error-notice-fill` and `--error-notice-border` for error notices, and `--skeleton-highlight` and `--skeleton-base` for loading placeholders.

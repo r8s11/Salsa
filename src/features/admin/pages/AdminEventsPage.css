@@ -10,6 +10,34 @@
   padding: 48px 32px;
 }
 
+/* One mark per empty state: the tint names the state, the icon repeats it.
+   Neutral surfaces for a filter result, which is not a state of the work. */
+.admin-events-page__empty-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--admin-radius);
+  background: var(--admin-surface-secondary);
+  color: var(--admin-text-muted);
+}
+
+.admin-events-page__empty--new .admin-events-page__empty-mark {
+  background: var(--admin-brand-tint);
+  color: var(--admin-brand-text);
+}
+
+.admin-events-page__empty--clear .admin-events-page__empty-mark {
+  background: var(--admin-success-tint);
+  color: var(--admin-success);
+}
+
+.admin-events-page__empty--quiet .admin-events-page__empty-mark {
+  background: var(--admin-warning-tint);
+  color: var(--admin-warning);
+}
+
 .admin-events-page__empty h2 {
   margin: 0;
   font-family: var(--font-display);

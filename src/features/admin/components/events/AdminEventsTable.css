@@ -125,8 +125,11 @@
   opacity: 0.6;
 }
 
-.admin-events-table tr[data-selected] {
-  background: var(--admin-surface-subtle);
+/* Selection carries the brand rose: it is what the bulk decisions act on, and
+   a pale grey row was invisible next to the status badges. */
+.admin-events-table tr[data-selected],
+.admin-events-table tbody tr[data-selected]:hover {
+  background: var(--admin-selection-tint);
 }
 
 /* ----------------------------------------
@@ -141,7 +144,7 @@
   width: 18px;
   height: 18px;
   margin: 0;
-  accent-color: var(--admin-text-strong);
+  accent-color: var(--admin-brand);
   cursor: pointer;
 }
 
@@ -221,6 +224,13 @@
 .admin-events-cards__item:first-child {
   padding-top: 0;
   border-top: 0;
+}
+
+.admin-events-cards__item[data-selected] {
+  padding-inline: 12px;
+  margin-inline: -12px;
+  border-radius: var(--admin-radius);
+  background: var(--admin-selection-tint);
 }
 
 .admin-events-cards__summary {
@@ -397,9 +407,12 @@
     background: var(--admin-surface-subtle);
   }
 
-  .admin-events-table tbody tr:hover .admin-events-table__col--actions,
-  .admin-events-table tbody tr[data-selected] .admin-events-table__col--actions {
+  .admin-events-table tbody tr:hover .admin-events-table__col--actions {
     background: var(--admin-surface-subtle);
+  }
+
+  .admin-events-table tbody tr[data-selected] .admin-events-table__col--actions {
+    background: var(--admin-selection-tint);
   }
 }
 

@@ -39,6 +39,15 @@ export function workspaceSections(
       { key: "prices", label: "Prices", to: workspacePath(kind, id, "prices") }
     );
   }
+  // The roster is the school-instructor relationship list; the server reads and
+  // writes it for owners and managers only, so editors never see the link.
+  if ((kind === "school" || kind === "instructor") && role !== "editor") {
+    sections.push(
+      kind === "school"
+        ? { key: "roster", label: "Roster", to: workspacePath(kind, id, "roster") }
+        : { key: "schools", label: "Schools", to: workspacePath(kind, id, "schools") }
+    );
+  }
   if (kind === "instructor" && (role === "owner" || role === "manager")) {
     sections.push({ key: "events", label: "Events", to: workspacePath(kind, id, "events") });
   }

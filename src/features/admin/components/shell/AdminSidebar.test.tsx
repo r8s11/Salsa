@@ -680,6 +680,7 @@ describe("AdminSidebar listing workspaces", () => {
       "Timetable",
       "Privates",
       "Prices",
+      "Roster",
       "Profile",
       "Requests",
       "Team",

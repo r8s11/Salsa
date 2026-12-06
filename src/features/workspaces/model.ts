@@ -47,7 +47,7 @@ export const WORKSPACE_SEGMENTS: Record<ManagedKind, string> = {
   dj: "djs",
 };
 
-export type WorkspaceSection = "timetable" | "privates" | "prices" | "profile" | "professional" | "requests" | "team" | "events" | "residencies" | "bookings" | "guestbook" | "stats" | "inquiries";
+export type WorkspaceSection = "timetable" | "privates" | "prices" | "roster" | "schools" | "profile" | "professional" | "requests" | "team" | "events" | "residencies" | "bookings" | "guestbook" | "stats" | "inquiries";
 
 /** A DJ residency as its owner edits it; `verified` is set only by an administrator. */
 export type WorkspaceResidency = {
@@ -135,6 +135,85 @@ export function canEditProfile(role: WorkspaceRole): boolean {
 export function canManageTeam(role: WorkspaceRole): boolean {
   return role === "admin" || role === "owner";
 }
+
+/**
+ * School–instructor relationships, read from either desk. Mirrors
+ * supabase/migrations/20261205120100_school_instructor_relationships.sql; the
+ * RPCs there decide every transition and the roles it accepts.
+ */
+export type SchoolRelationshipSide = "school" | "instructor";
+
+export type SchoolRelationshipState =
+  | "requested_by_instructor"
+  | "invited_by_school"
+  | "confirmed"
+  | "declined"
+  | "ended";
+
+export type SchoolRelationshipRole =
+  | "founder"
+  | "instructor"
+  | "guest_instructor"
+  | "former_instructor"
+  | "student_trainee"
+  | "collaborator";
+
+export const SCHOOL_RELATIONSHIP_ROLES: readonly SchoolRelationshipRole[] = [
+  "founder",
+  "instructor",
+  "guest_instructor",
+  "former_instructor",
+  "student_trainee",
+  "collaborator",
+];
+
+export const SCHOOL_RELATIONSHIP_ROLE_LABELS: Record<SchoolRelationshipRole, string> = {
+  founder: "Founder",
+  instructor: "Instructor",
+  guest_instructor: "Guest instructor",
+  former_instructor: "Former instructor",
+  student_trainee: "Student trainee",
+  collaborator: "Collaborator",
+};
+
+export const SCHOOL_RELATIONSHIP_ROLE_MEANINGS: Record<SchoolRelationshipRole, string> = {
+  founder: "Started the school or directs it.",
+  instructor: "Teaches there now; this is the only role shown as a current teacher.",
+  guest_instructor: "Teaches occasional workshops, not a standing class.",
+  former_instructor: "Taught there before and has since moved on.",
+  student_trainee: "Learns or trains there as a student.",
+  collaborator: "Works with the school on events or projects.",
+};
+
+export type SchoolRelationshipHistoryEntry = {
+  school_id: string;
+  instructor_id: string;
+  revision: number;
+  actor_user_id: string;
+  actor_side: SchoolRelationshipSide;
+  action: "request" | "invite" | "approve" | "decline" | "withdraw" | "end";
+  occurred_at: string;
+  before_state: Record<string, unknown> | null;
+  after_state: Record<string, unknown>;
+};
+
+export type SchoolRelationship = {
+  school_id: string;
+  instructor_id: string;
+  status: SchoolRelationshipState;
+  roles: SchoolRelationshipRole[];
+  proposed_roles: SchoolRelationshipRole[] | null;
+  proposed_by_side: SchoolRelationshipSide | null;
+  proposed_by_user_id: string | null;
+  revision: number;
+  updated_at: string;
+  school_name: string;
+  school_slug: string;
+  instructor_name: string;
+  instructor_slug: string;
+  current_teaching_appointment: boolean;
+  history: SchoolRelationshipHistoryEntry[];
+};
 
 export type EntityMembership = {
   kind: ManagedKind;

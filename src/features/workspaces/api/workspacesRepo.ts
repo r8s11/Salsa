@@ -1,6 +1,9 @@
 import { supabase } from "../../../lib/supabase";
 import type {
   AdminEntityClaim,
+  SchoolRelationship,
+  SchoolRelationshipRole,
+  SchoolRelationshipSide,
   BookingInbox,
   BookingInquiryStatus,
   ClaimRelationship,
@@ -289,6 +292,99 @@ export function saveInstructorGallery(instructorId: string, photos: ProfileGalle
 /** Replaces the ordered instructional video list. */
 export function saveInstructorVideos(instructorId: string, videos: ProfileVideo[]): Promise<ProfileVideo[]> {
   return call<ProfileVideo[]>("instructor_videos_save", { p_instructor_id: instructorId, p_videos: videos });
+}
+
+/** One desk's roster: the same rows read from the school or the instructor side. */
+export function fetchSchoolRelationships(
+  side: SchoolRelationshipSide,
+  listingId: string
+): Promise<SchoolRelationship[]> {
+  const fn =
+    side === "school"
+      ? "school_instructor_relationship_list_for_school"
+      : "school_instructor_relationship_list_for_instructor";
+  return call<SchoolRelationship[]>(fn, side === "school" ? { p_school_id: listingId } : { p_instructor_id: listingId });
+}
+
+/** The instructor side asks; only the school can approve it. */
+export function requestSchoolRelationship(
+  schoolId: string,
+  instructorId: string,
+  revision: number,
+  roles: SchoolRelationshipRole[]
+): Promise<SchoolRelationship> {
+  return call<SchoolRelationship>("school_instructor_relationship_request", {
+    p_school_id: schoolId,
+    p_instructor_id: instructorId,
+    p_revision: revision,
+    p_roles: roles,
+  });
+}
+
+/** The school side offers; only the instructor can approve it. */
+export function inviteSchoolRelationship(
+  schoolId: string,
+  instructorId: string,
+  revision: number,
+  roles: SchoolRelationshipRole[]
+): Promise<SchoolRelationship> {
+  return call<SchoolRelationship>("school_instructor_relationship_invite", {
+    p_school_id: schoolId,
+    p_instructor_id: instructorId,
+    p_revision: revision,
+    p_roles: roles,
+  });
+}
+
+function decideSchoolRelationship(
+  fn: string,
+  schoolId: string,
+  instructorId: string,
+  side: SchoolRelationshipSide,
+  revision: number
+): Promise<SchoolRelationship> {
+  return call<SchoolRelationship>(fn, {
+    p_school_id: schoolId,
+    p_instructor_id: instructorId,
+    p_side: side,
+    p_revision: revision,
+  });
+}
+
+export function approveSchoolRelationship(
+  schoolId: string,
+  instructorId: string,
+  side: SchoolRelationshipSide,
+  revision: number
+): Promise<SchoolRelationship> {
+  return decideSchoolRelationship("school_instructor_relationship_approve", schoolId, instructorId, side, revision);
+}
+
+export function declineSchoolRelationship(
+  schoolId: string,
+  instructorId: string,
+  side: SchoolRelationshipSide,
+  revision: number
+): Promise<SchoolRelationship> {
+  return decideSchoolRelationship("school_instructor_relationship_decline", schoolId, instructorId, side, revision);
+}
+
+export function withdrawSchoolRelationship(
+  schoolId: string,
+  instructorId: string,
+  side: SchoolRelationshipSide,
+  revision: number
+): Promise<SchoolRelationship> {
+  return decideSchoolRelationship("school_instructor_relationship_withdraw", schoolId, instructorId, side, revision);
+}
+
+export function endSchoolRelationship(
+  schoolId: string,
+  instructorId: string,
+  side: SchoolRelationshipSide,
+  revision: number
+): Promise<SchoolRelationship> {
+  return decideSchoolRelationship("school_instructor_relationship_end", schoolId, instructorId, side, revision);
 }
 
 /** Replaces the social link map; the server canonicalises or refuses each value. */

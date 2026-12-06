@@ -232,6 +232,8 @@ const WORKSPACE_SECTION_ICON: Record<WorkspaceSectionLink["key"], NavItem["icon"
   timetable: CalendarClock,
   privates: UserRound,
   prices: Tags,
+  roster: UsersRound,
+  schools: GraduationCap,
   profile: Pencil,
   professional: UserRound,
   requests: MessageSquarePlus,

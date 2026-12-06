@@ -50,6 +50,8 @@ const WORKSPACE_SECTION_LABEL: Record<string, string> = {
   timetable: "Timetable",
   privates: "Privates",
   prices: "Prices",
+  roster: "Roster",
+  schools: "Schools",
   profile: "Profile",
   requests: "Requests",
   team: "Team",

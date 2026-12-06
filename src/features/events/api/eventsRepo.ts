@@ -409,6 +409,8 @@ export async function deleteEventForUser(id: string): Promise<void> {
   if (error) throw new Error(error.message);
 }
 
+/**
+ * Creates an event from the Desk.
  * Returns the new event's id; throws `UncertainWriteError` when the outcome is
  * unknown. Reusing `requestId` after a lost response returns the same event
  * instead of creating another, so a retry is safe.

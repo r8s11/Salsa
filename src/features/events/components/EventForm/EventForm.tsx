@@ -397,36 +397,6 @@ export default function EventForm({
             <FormFieldError id="event-time-zone-error" message={timeZoneError} />
           </div>
         )}
-        {draft.event_type === "class" || draft.event_type === "workshop" ? (
-          <div className="event-form__field">
-            <label htmlFor="educational-format">Educational format</label>
-            <select
-              id="educational-format"
-              value={draft.educational_format ?? ""}
-              onChange={(event) =>
-                update("educational_format", event.target.value as EventFormDraft["educational_format"])
-              }
-            >
-              <option value="">No format</option>
-              {EDUCATIONAL_FORMATS.map((format) => (
-                <option key={format} value={format}>
-                  {EDUCATIONAL_FORMAT_LABELS[format]}
-                </option>
-              ))}
-            </select>
-          </div>
-        ) : null}
-        {draft.recurrence === "weekly" && (
-          <div className="event-form__field">
-            <label htmlFor="recurrence-end">Repeats until</label>
-            <input
-              id="recurrence-end"
-              type="date"
-              value={draft.recurrence_end_date ?? ""}
-              onChange={(event) => update("recurrence_end_date", event.target.value)}
-            />
-          </div>
-        )}
       </section>
       <section className="event-form__section event-form__section--where">
         <h2>Where</h2>

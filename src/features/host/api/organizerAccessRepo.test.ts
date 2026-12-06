@@ -80,6 +80,8 @@ describe("fetchMyOrganizers", () => {
 describe("fetchOrganizerEvents", () => {
   beforeEach(() => {
     mocks.from.mockReset();
+    mocks.rpc.mockReset();
+    mocks.rpc.mockResolvedValue({ data: [], error: null });
   });
 
   it("returns the organizer's events after a membership check", async () => {
@@ -93,6 +95,40 @@ describe("fetchOrganizerEvents", () => {
     expect(result).toEqual([eventRow]);
     expect(mocks.from).toHaveBeenNthCalledWith(1, "organizer_members");
     expect(mocks.from).toHaveBeenNthCalledWith(2, "events");
+    expect(mocks.rpc).toHaveBeenCalledWith("host_event_venue_zones");
+  });
+
+  it("carries the venue zone the caller cannot read directly", async () => {
+    mocks.from
+      .mockReturnValueOnce(chain({ data: memberRow, error: null }))
+      .mockReturnValueOnce(chain({ data: [{ id: "evt-1", title: "Salsa Night" }], error: null }));
+    mocks.rpc.mockResolvedValue({ data: [{ event_id: "evt-1", timezone: "America/Los_Angeles" }], error: null });
+
+    const result = await fetchOrganizerEvents("org-1");
+
+    expect(result[0]).toMatchObject({ id: "evt-1", venue_time_zone: "America/Los_Angeles" });
+  });
+
+  it("keeps the event's own zone over the venue zone", async () => {
+    mocks.from
+      .mockReturnValueOnce(chain({ data: memberRow, error: null }))
+      .mockReturnValueOnce(
+        chain({ data: [{ id: "evt-1", venue_time_zone: "America/Chicago" }], error: null })
+      );
+    mocks.rpc.mockResolvedValue({ data: [{ event_id: "evt-1", timezone: "America/Los_Angeles" }], error: null });
+
+    const result = await fetchOrganizerEvents("org-1");
+
+    expect(result[0]).toMatchObject({ venue_time_zone: "America/Chicago" });
+  });
+
+  it("fails instead of silently falling back when the zone read fails", async () => {
+    mocks.from
+      .mockReturnValueOnce(chain({ data: memberRow, error: null }))
+      .mockReturnValueOnce(chain({ data: [{ id: "evt-1" }], error: null }));
+    mocks.rpc.mockResolvedValue({ data: null, error: { message: "permission denied" } });
+
+    await expect(fetchOrganizerEvents("org-1")).rejects.toThrow("permission denied");
   });
 
   it("denies organizers without an active membership and never queries events", async () => {
@@ -101,6 +137,7 @@ describe("fetchOrganizerEvents", () => {
     await expect(fetchOrganizerEvents("org-other")).rejects.toBeInstanceOf(OrganizerAccessError);
     expect(mocks.from).toHaveBeenCalledTimes(1);
     expect(mocks.from).toHaveBeenCalledWith("organizer_members");
+    expect(mocks.rpc).not.toHaveBeenCalled();
   });
 });
 
@@ -177,10 +214,21 @@ describe("createOrganizerEvent", () => {
       )
     ).resolves.toBe("evt-new");
     expect(mocks.rpc).toHaveBeenCalledWith("organizer_create_event", {
+      p_request_id: expect.any(String),
       p_organizer_id: "org-1",
       p_payload: { title: "Salsa Night", event_type: "social", dance_styles: [] },
       p_publish: true,
     });
+  });
+
+  it("reuses an unchanged request id so a retry cannot create a second event", async () => {
+    mocks.rpc.mockResolvedValue({ data: "evt-new", error: null });
+    const payload = { title: "Salsa Night", event_type: "social" as const, dance_styles: [] };
+
+    await createOrganizerEvent("org-1", payload, true, "req-1");
+    await createOrganizerEvent("org-1", payload, true, "req-1");
+
+    expect(mocks.rpc.mock.calls.map(([, args]) => args.p_request_id)).toEqual(["req-1", "req-1"]);
   });
 
   it("forwards the full event type list without stripping it", async () => {
@@ -195,6 +243,7 @@ describe("createOrganizerEvent", () => {
     await createOrganizerEvent("org-1", payload, false);
 
     expect(mocks.rpc).toHaveBeenCalledWith("organizer_create_event", {
+      p_request_id: expect.any(String),
       p_organizer_id: "org-1",
       p_payload: payload,
       p_publish: false,

@@ -409,13 +409,18 @@ export async function deleteEventForUser(id: string): Promise<void> {
   if (error) throw new Error(error.message);
 }
 
-/** Returns the new event's id; throws `UncertainWriteError` when the outcome is unknown. */
+ * Returns the new event's id; throws `UncertainWriteError` when the outcome is
+ * unknown. Reusing `requestId` after a lost response returns the same event
+ * instead of creating another, so a retry is safe.
+ */
 export async function createEventAsAdmin(
   payload: AdminEventPayload,
   submitter: { id: string; email: string | null },
-  publish = true
+  publish = true,
+  requestId: string = crypto.randomUUID()
 ): Promise<string> {
   const { data, error, status } = await supabase.rpc("save_event_with_entities", {
+    p_request_id: requestId,
     p_event_id: null,
     p_payload: {
       ...payload,

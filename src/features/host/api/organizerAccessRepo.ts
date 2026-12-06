@@ -116,11 +116,19 @@ export async function assertOrganizerAccess(organizerId: string): Promise<Organi
   return membership;
 }
 
+type OrganizerEventRow = NonNullable<Parameters<typeof projectEventTaxonomy>[0]>[number] & {
+  id: string;
+};
+
 /**
  * Canonical organizer event read. Membership is verified first so an
  * unauthorized organizer id produces an explicit denial instead of an
  * unexplained empty list; the events select RLS policy is the second,
  * database-side enforcement of the same rule.
+ *
+ * The venue zone comes from `host_event_venue_zones()` rather than a venues
+ * embed: `public.venues` is admin-only, so the embed resolved to null for
+ * ordinary Host users and the Desk fell back to the metro zone (session 146).
  */
 export async function fetchOrganizerEvents(organizerId: string): Promise<DatabaseEvent[]> {
   await assertOrganizerAccess(organizerId);
@@ -128,12 +136,30 @@ export async function fetchOrganizerEvents(organizerId: string): Promise<Databas
   const { data, error } = await supabase
     .from("events")
     .select(
-      "*, venue_zone:venues!events_venue_id_fkey(timezone), event_taxonomy_terms(taxonomy_term_id, taxonomy_terms(id, name, slug, category, status))"
+      "*, event_taxonomy_terms(taxonomy_term_id, taxonomy_terms(id, name, slug, category, status))"
     )
     .eq("organizer_id", organizerId)
     .order("event_date", { ascending: false });
   if (error) throw new Error(error.message);
-  return projectEventTaxonomy(data as Parameters<typeof projectEventTaxonomy>[0]);
+
+  const { data: zones, error: zoneError } = await supabase.rpc("host_event_venue_zones");
+  if (zoneError) throw new Error(zoneError.message);
+
+  const zoneByEvent = new Map(
+    (zones as { event_id: string; timezone: string }[] | null)?.map((zone) => [
+      zone.event_id,
+      zone.timezone,
+    ]) ?? []
+  );
+  const rows = (data as OrganizerEventRow[] | null) ?? [];
+  return projectEventTaxonomy(
+    rows.map((event) => ({
+      ...event,
+      ...(event.venue_time_zone ? {} : zoneByEvent.has(event.id)
+        ? { venue_time_zone: zoneByEvent.get(event.id) }
+        : {}),
+    }))
+  );
 }
 
 /**
@@ -177,13 +203,19 @@ export type OrganizerEventCreatePayload = Omit<OrganizerEventUpdatePayload, "dan
   publication_ack?: EventResponsibilityAck;
 };
 
-/** Returns the new event's id; throws `UncertainWriteError` when the outcome is unknown. */
+/**
+ * Returns the new event's id; throws `UncertainWriteError` when the outcome is
+ * unknown. Reusing `requestId` after a lost response returns the same event
+ * instead of creating another, so a retry is safe.
+ */
 export async function createOrganizerEvent(
   organizerId: string,
   payload: OrganizerEventCreatePayload,
-  publish: boolean
+  publish: boolean,
+  requestId: string = crypto.randomUUID()
 ): Promise<string> {
   const { data, error, status } = await supabase.rpc("organizer_create_event", {
+    p_request_id: requestId,
     p_organizer_id: organizerId,
     p_payload: payload,
     p_publish: publish,

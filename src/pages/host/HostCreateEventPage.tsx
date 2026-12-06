@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { UncertainWriteError } from "../../features/events/api/uncertainWrite";
 import { posthog } from "../../shared/analytics/posthog";
 import { Link, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
@@ -53,6 +54,12 @@ export default function HostCreateEventPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [acknowledgement, setAcknowledgement] = useState(emptyEventResponsibilityAck);
+  /**
+   * One id per create attempt: a retry after a lost response reuses it, so the
+   * RPC returns the event it already created instead of making a second one.
+   * A confirmed save starts a fresh attempt.
+   */
+  const requestIdRef = useRef<string>(crypto.randomUUID());
 
   const selectedOrganizerId =
     organizerId || (manageable.length === 1 ? manageable[0].organizerId : "");
@@ -88,8 +95,10 @@ export default function HostCreateEventPage() {
       const eventId = await createOrganizerEvent(
         selectedOrganizerId,
         { ...draftToOrganizerCreatePayload(form), ...(shouldPublish ? { publication_ack: acknowledgement } : {}) },
-        shouldPublish
+        shouldPublish,
+        requestIdRef.current
       );
+      requestIdRef.current = crypto.randomUUID();
       const files = flyers.entries.flatMap((entry) => (entry.file ? [entry.file] : []));
       posthog.capture("host_event_created", {
         event_id: eventId,
@@ -129,7 +138,12 @@ export default function HostCreateEventPage() {
         state: flyerWarning ? { flyerWarning } : undefined,
       });
     } catch (submissionError) {
-      if (
+      if (submissionError instanceof UncertainWriteError) {
+        // Retrying is safe because this attempt keeps its request id.
+        setError(
+          "We couldn't confirm this save. The connection dropped, so the event may already exist — trying again will not create a second one."
+        );
+      } else if (
         submissionError instanceof OrganizerAccessError ||
         (submissionError instanceof Error &&
           /permission|owner or manager|organizer access/i.test(submissionError.message))

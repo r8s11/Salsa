@@ -14,7 +14,7 @@ const integrityObservations=process.argv.includes('--integrity-observations');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K108P','K119','K109','K110','K112','K163'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K108P','K119','K109','K110','K112','K155','K163'];
 if (integrityObservations && (serve || caseIndex !== -1)) throw Error('Choose one verification mode');
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
@@ -833,6 +833,41 @@ async R6(){const e=await rpc('organizer_create_event',users.organizer,{p_organiz
   assert.equal((await http('rpc/school_class_change_save',null,{p_school_id:school,p_series_id:classId,p_local_date:t5,p_scope:'occurrence',p_changes:{cancelled:true}})).ok,false);
   assert.equal((await http('school_class_changes?select=id',null)).ok,false,'table is not client-readable');
  },
+// Session 155: a create retried after a lost response returns the event it already made.
+async K155(){
+ const req=()=>randomUUID();
+ const orgPayload={title:'K155 retry night',event_type:'social',city:'boston',event_date:base.event_date};
+ const organizerRequest=req();
+ const createOrganizerRetry=id=>rpc('organizer_create_event',users.organizer,{p_request_id:id,p_organizer_id:organizer,p_payload:orgPayload,p_publish:false});
+ const a=await createOrganizerRetry(organizerRequest);
+ // A lost response resends the same attempt: one event, returned twice.
+ assert.equal(await createOrganizerRetry(organizerRequest),a,'a retry returns the first event');
+ assert.equal(sql(`select count(*) from public.events where title='K155 retry night'`),'1');
+ assert.equal(sql(`select count(*) from public.event_create_requests where actor_id=${q(users.organizer.id)} and request_id=${q(organizerRequest)}`),'1');
+ // A retry still answers with that event after it changed status.
+ await rpc('organizer_publish_event',users.organizer,{p_event_id:a,p_ack:ack});
+ assert.equal(await createOrganizerRetry(organizerRequest),a,'a retry returns the same event whatever its status');
+ // A fresh attempt has a fresh id and makes its own event.
+ const other=await createOrganizerRetry(req());
+ assert.notEqual(other,a,'a new request id creates another event');
+ // The admin create path deduplicates the same way.
+ const adminPayload={title:'K155 admin retry',event_type:'social',city:'boston',event_date:base.event_date};
+ const adminRequest=req();
+ const createAdminRetry=id=>rpc('save_event_with_entities',users.admin,{p_request_id:id,p_event_id:null,p_payload:adminPayload,p_publish:false});
+ const admin1=await createAdminRetry(adminRequest);
+ assert.equal(await createAdminRetry(adminRequest),admin1,'the admin retry returns the first event');
+ assert.equal(sql(`select count(*) from public.events where title='K155 admin retry'`),'1');
+ // Editing an existing event is not a create: it writes no request record.
+ await rpc('save_event_with_entities',users.admin,{p_request_id:req(),p_event_id:admin1,p_payload:{title:'K155 admin retry, edited'},p_publish:null});
+ assert.equal(sql(`select title from public.events where id=${q(admin1)}`),'K155 admin retry, edited');
+ assert.equal(sql(`select count(*) from public.event_create_requests where event_id=${q(admin1)}`),'1');
+ // A request id is required, and the write paths keep their own authorization.
+ await assert.rejects(()=>createOrganizerRetry(null),/request id/);
+ await denied('save_event_with_entities',users.organizer,{p_request_id:req(),p_event_id:null,p_payload:adminPayload,p_publish:false});
+ assert.equal((await http('rpc/organizer_create_event',null,{p_request_id:req(),p_organizer_id:organizer,p_payload:orgPayload,p_publish:false})).ok,false,'anon cannot create');
+ // The request records are never client-readable.
+ assert.equal((await http('event_create_requests?select=*',jwt(users.organizer))).ok,false);
+},
 // Session 163: an approved request whose credit was removed reads as removed, not as a current credit.
 async K163(){
  const member=k=>({id:randomUUID(),email:`${k}@fixture.example`,platform:'user'});

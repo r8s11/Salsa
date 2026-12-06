@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   fetchAllEvents,
@@ -41,10 +42,21 @@ export function useAdminEvents() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["events"] }),
   });
 
+  /** Kept across retries so a resubmit after a lost response cannot create a second event. */
+  const createRequestId = useRef<string | null>(null);
+
   const saveMutation = useMutation({
     mutationFn: async ({ id, payload }: { id: string | null; payload: AdminEventPayload }) => {
-      if (id === null) await createEventAsAdmin(payload, { id: user!.id, email: user!.email ?? null });
-      else await updateEvent(id, payload);
+      if (id === null) {
+        createRequestId.current ??= crypto.randomUUID();
+        await createEventAsAdmin(
+          payload,
+          { id: user!.id, email: user!.email ?? null },
+          true,
+          createRequestId.current
+        );
+        createRequestId.current = null;
+      } else await updateEvent(id, payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["events"] });

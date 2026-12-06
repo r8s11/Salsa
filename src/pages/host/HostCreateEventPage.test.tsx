@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { CityProvider } from "../../contexts/CityContext";
 import HostCreateEventPage from "./HostCreateEventPage";
 import { EVENT_RESPONSIBILITIES } from "../../features/events/model/eventResponsibility";
+import { UncertainWriteError } from "../../features/events/api/uncertainWrite";
 
 const mocks = vi.hoisted(() => ({
   useAuth: vi.fn(),
@@ -65,12 +66,12 @@ describe("HostCreateEventPage", () => {
     await user.click(screen.getByRole("button", { name: "Social" }));
     await user.type(screen.getByLabelText("Date *"), "2099-10-24");
     await user.click(screen.getByRole("button", { name: "Save Draft" }));
-    await waitFor(() => expect(mocks.createOrganizerEvent).toHaveBeenCalledWith("org-1", expect.not.objectContaining({ publication_ack: expect.anything() }), false));
+    await waitFor(() => expect(mocks.createOrganizerEvent).toHaveBeenCalledWith("org-1", expect.not.objectContaining({ publication_ack: expect.anything() }), false, expect.any(String)));
     for (const [,label] of EVENT_RESPONSIBILITIES.slice(0,2)) await user.click(screen.getByLabelText(label));
     expect(publish).toBeDisabled();
     await user.click(screen.getByLabelText(EVENT_RESPONSIBILITIES[2][1]));
     await user.click(publish);
-    await waitFor(() => expect(mocks.createOrganizerEvent).toHaveBeenLastCalledWith("org-1", expect.objectContaining({ publication_ack: { admission_payments: true, signup_counts: true, guest_notices: true, version: "2026-11-14" } }), true));
+    await waitFor(() => expect(mocks.createOrganizerEvent).toHaveBeenLastCalledWith("org-1", expect.objectContaining({ publication_ack: { admission_payments: true, signup_counts: true, guest_notices: true, version: "2026-11-14" } }), true, expect.any(String)));
   });
 
   it("uses the only active manageable organizer without showing a selector", async () => {
@@ -185,7 +186,8 @@ describe("HostCreateEventPage", () => {
     expect(mocks.createOrganizerEvent).toHaveBeenCalledWith(
       "org-2",
       expect.objectContaining({ title: "Tuesday Social", dance_styles: ["salsa"] }),
-      false
+      false,
+      expect.any(String)
     );
   });
 
@@ -218,7 +220,8 @@ describe("HostCreateEventPage", () => {
     expect(mocks.createOrganizerEvent).toHaveBeenLastCalledWith(
       "org-1",
       expect.objectContaining({ city: "new-york-city", sublocation: "brooklyn" }),
-      false
+      false,
+      expect.any(String)
     );
 
     await user.selectOptions(screen.getByLabelText("City *"), "boston");
@@ -227,7 +230,8 @@ describe("HostCreateEventPage", () => {
     expect(mocks.createOrganizerEvent).toHaveBeenLastCalledWith(
       "org-1",
       expect.objectContaining({ city: "boston", sublocation: null }),
-      false
+      false,
+      expect.any(String)
     );
   });
 
@@ -259,6 +263,40 @@ describe("HostCreateEventPage", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(/don't have permission/i);
     expect(mocks.createOrganizerEvent).toHaveBeenCalledTimes(1);
   });
+  it("keeps one request id so a retry after a lost response cannot create a second event", async () => {
+    const user = userEvent.setup();
+    mocks.useAuth.mockReturnValue({ user: { id: "user-1", email: "host@example.com" } });
+    mocks.useMyOrganizers.mockReturnValue({
+      data: [
+        {
+          organizerId: "org-1",
+          organizerName: "Boston Salsa Collective",
+          organizerStatus: "active",
+          memberRole: "owner",
+        },
+      ],
+      isLoading: false,
+      error: null,
+    });
+    mocks.createOrganizerEvent
+      .mockRejectedValueOnce(new UncertainWriteError())
+      .mockResolvedValueOnce("evt-1");
+
+    renderPage();
+    await user.type(screen.getByLabelText("Event Title *"), "Tuesday Social");
+    await user.click(screen.getByRole("button", { name: "Social" }));
+    await user.type(screen.getByLabelText("Date *"), "2099-10-24");
+    await user.click(screen.getByRole("button", { name: "Save Draft" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/may already exist/i);
+    await user.click(screen.getByRole("button", { name: "Save Draft" }));
+
+    await waitFor(() => expect(mocks.createOrganizerEvent).toHaveBeenCalledTimes(2));
+    const requestIds = mocks.createOrganizerEvent.mock.calls.map((call) => call[3]);
+    expect(requestIds[0]).toEqual(expect.any(String));
+    expect(requestIds[1]).toBe(requestIds[0]);
+  });
+
   it("keeps a created event when flyer attachment fails and cleans up the uploaded object", async () => {
     const user = userEvent.setup();
     mocks.useAuth.mockReturnValue({ user: { id: "user-1", email: "host@example.com" } });

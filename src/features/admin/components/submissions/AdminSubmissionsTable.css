@@ -36,25 +36,24 @@
 }
 
 .admin-submissions-table td:first-child {
-  padding-left: 15px;
-  border-left: 3px solid transparent;
+  padding-left: 18px;
 }
 
-.admin-submissions-table tr[data-status="pending"] td:first-child,
-.admin-submissions-table tr[data-status="needs_information"] td:first-child {
-  border-left-color: var(--admin-warning-dot);
+.admin-submissions-table tr[data-status="pending"],
+.admin-submissions-table tr[data-status="needs_information"] {
+  background: var(--admin-warning-tint);
 }
 
-.admin-submissions-table tr[data-status="in_review"] td:first-child {
-  border-left-color: var(--admin-information);
+.admin-submissions-table tr[data-status="in_review"] {
+  background: var(--admin-information-tint);
 }
 
-.admin-submissions-table tr[data-status="approved"] td:first-child {
-  border-left-color: var(--admin-success);
+.admin-submissions-table tr[data-status="approved"] {
+  background: var(--admin-success-tint);
 }
 
-.admin-submissions-table tr[data-status="rejected"] td:first-child {
-  border-left-color: var(--admin-danger);
+.admin-submissions-table tr[data-status="rejected"] {
+  background: var(--admin-danger-tint);
 }
 
 .admin-submissions-table tbody tr:last-child td {
@@ -172,26 +171,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 12px;
-    padding: 18px 18px 18px 15px;
+    padding: 18px;
     border-bottom: 1px solid var(--admin-border);
-    border-left: 3px solid transparent;
-  }
-
-  .admin-submissions-table tr[data-status="pending"],
-  .admin-submissions-table tr[data-status="needs_information"] {
-    border-left-color: var(--admin-warning-dot);
-  }
-
-  .admin-submissions-table tr[data-status="in_review"] {
-    border-left-color: var(--admin-information);
-  }
-
-  .admin-submissions-table tr[data-status="approved"] {
-    border-left-color: var(--admin-success);
-  }
-
-  .admin-submissions-table tr[data-status="rejected"] {
-    border-left-color: var(--admin-danger);
   }
 
   .admin-submissions-table tbody tr:last-child {

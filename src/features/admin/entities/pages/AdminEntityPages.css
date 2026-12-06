@@ -42,9 +42,8 @@
 .admin-entity-page__row { border-bottom: 1px solid var(--admin-border); }
 .admin-entity-page__row:last-child { border-bottom: 0; }
 .admin-entity-page__row:hover { background: var(--admin-surface-subtle); }
-/* State rule on the leading edge: a row that needs a decision is findable by shape, not only by its badge. */
-.admin-entity-page__row--needs_review > th { box-shadow: inset 3px 0 var(--admin-warning-dot); }
-.admin-entity-page__row--suspended > th { box-shadow: inset 3px 0 var(--admin-danger); }
+.admin-entity-page__row--needs_review { background: var(--admin-warning-tint); }
+.admin-entity-page__row--suspended { background: var(--admin-danger-tint); }
 .admin-entity-page__row--archived { color: var(--admin-text-muted); }
 
 .admin-entity-page__cell-name { min-width: 14rem; }
@@ -125,8 +124,6 @@
   .admin-entity-page__table tbody { display: block; }
   .admin-entity-page__row { display: grid; grid-template-columns: auto auto 1fr auto; grid-template-areas: "name name name status" "city events . ." "quality quality quality quality"; gap: .35rem .75rem; padding: .9rem 1rem; }
   .admin-entity-page__table tbody th, .admin-entity-page__table td { padding: 0; }
-  .admin-entity-page__row--needs_review { box-shadow: inset 3px 0 var(--admin-warning-dot); }
-  .admin-entity-page__row--suspended { box-shadow: inset 3px 0 var(--admin-danger); }
   .admin-entity-page__row > th { grid-area: name; min-width: 0; box-shadow: none; }
   .admin-entity-page__cell-status { grid-area: status; width: auto; }
   .admin-entity-page__table .admin-entity-page__cell-city { grid-area: city; color: var(--admin-text-muted); font-size: .8125rem; }

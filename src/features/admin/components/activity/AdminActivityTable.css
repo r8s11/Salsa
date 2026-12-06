@@ -74,6 +74,10 @@
   font-weight: 600;
 }
 
+.admin-activity-table__row--sensitive {
+  background: var(--admin-danger-tint);
+}
+
 /* Target cell */
 .admin-activity-table__target {
   color: var(--admin-text-strong);
@@ -130,7 +134,10 @@
   border-right: none;
 }
 
-
+.admin-activity-cards__item--sensitive {
+  background: var(--admin-danger-tint);
+  border-color: var(--admin-danger-border);
+}
 
 .admin-activity-cards__head {
   display: flex;

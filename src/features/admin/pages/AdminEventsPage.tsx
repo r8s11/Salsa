@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
-import { Check, Plus, Upload, X } from "lucide-react";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { useAdminEvents } from "../hooks/useAdminEvents";
 import { useQueryClient } from "@tanstack/react-query";
 import { saveComposerEvent, verifyComposerPublication } from "../api/eventComposerRepo";
@@ -36,20 +35,20 @@ import {
 import { useListState, usePageWindow } from "../hooks/useListState";
 import { buildAdminFormFromEvent, buildEmptyAdminForm } from "../model/adminEventForm";
 import type { AdminEventForm as AdminEventFormValues } from "../model/adminEventForm";
-import AdminPageHeader from "../components/shell/AdminPageHeader";
+import AdminEventsHeader from "../components/events/AdminEventsHeader";
+import AdminEventsTableCard from "../components/events/AdminEventsTableCard";
+import AdminEventDecisionDialog from "../components/events/AdminEventDecisionDialog";
 import AdminViewTabs from "../components/shell/AdminViewTabs";
-import AdminEventsToolbar from "../components/events/AdminEventsToolbar";
+import AdminEventsFilterBar from "../components/events/AdminEventsFilterBar";
+import AdminEventsDock from "../components/events/AdminEventsDock";
 import AdminEventsFilterDrawer from "../components/events/AdminEventsFilterDrawer";
-import AdminEventsTable, {
-  type FocusRequest,
-  type RowAction,
-  type TableSelection,
+import type {
+  FocusRequest,
+  RowAction,
+  TableSelection,
 } from "../components/events/AdminEventsTable";
-import AdminPagination from "../components/common/AdminPagination";
-import AdminUndoNotice from "../components/events/AdminUndoNotice";
 import AdminEventEditor from "../components/events/AdminEventEditor";
-import AdminConfirmDialog from "../components/common/AdminConfirmDialog";
-import AdminDuplicateEventDialog from "../components/events/AdminDuplicateEventDialog";
+import AdminEventsDialogs from "../components/events/AdminEventsDialogs";
 import "./AdminEventsPage.css";
 
 type AdminEventsView =
@@ -810,30 +809,7 @@ export default function AdminEventsPage() {
 
   return (
     <>
-      <AdminPageHeader
-        title="Events"
-        description="Manage events appearing on the SalsaSegura calendar."
-        actions={
-          <>
-            <Link to="/admin/events/import" className="admin-btn admin-btn--secondary">
-              <Upload size={16} />
-              Import Events
-            </Link>
-            <Link to="/admin/events/import-flyers" className="admin-btn admin-btn--secondary">
-              <Upload size={16} />
-              Import Flyers
-            </Link>
-            <button
-              type="button"
-              className="admin-btn admin-btn--primary"
-              onClick={() => setFormView({ mode: "create" })}
-            >
-              <Plus size={16} />
-              Create Event
-            </button>
-          </>
-        }
-      />
+      <AdminEventsHeader onCreate={() => setFormView({ mode: "create" })} />
 
       {!isLoading && error && (
         <div className="admin-banner admin-banner--error" role="alert">
@@ -872,43 +848,17 @@ export default function AdminEventsPage() {
             onChange={(nextView) => list.change({ view: nextView })}
           />
 
-          <div className="admin-card admin-events-page__toolbar-card">
-            <AdminEventsToolbar
-              filters={filters}
-              onFiltersChange={handleFiltersChange}
-              sort={sort}
-              onSortChange={(nextSort) => list.change({ sort: nextSort })}
-              drawerFilterCount={drawerFilterCount}
-              onOpenDrawer={() => setDrawerOpen(true)}
-            />
+          <AdminEventsFilterBar
+            filters={filters}
+            onFiltersChange={handleFiltersChange}
+            sort={sort}
+            onSortChange={(nextSort) => list.change({ sort: nextSort })}
+            drawerFilterCount={drawerFilterCount}
+            onOpenDrawer={() => setDrawerOpen(true)}
+            chips={chips}
+            onClearAll={clearAllFilters}
+          />
 
-            {chips.length > 0 && (
-              <div className="admin-events-page__chips">
-                {chips.map((chip) => (
-                  <div key={chip.key} className="admin-chip admin-filter-chip">
-                    <span>{chip.label}</span>
-                    <button
-                      type="button"
-                      className="admin-filter-chip-dismiss"
-                      aria-label={`Remove ${chip.label} filter`}
-                      onClick={chip.onRemove}
-                    >
-                      <X size={14} />
-                    </button>
-                  </div>
-                ))}
-                {chips.length >= 2 && (
-                  <button
-                    type="button"
-                    className="admin-btn admin-btn--ghost admin-events-page__clear-all"
-                    onClick={clearAllFilters}
-                  >
-                    Clear all
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
 
           <p
             role="status"
@@ -919,151 +869,62 @@ export default function AdminEventsPage() {
             {total} event{total === 1 ? "" : "s"}
           </p>
 
-          <div
-            className="admin-card admin-events-page__table-card"
-            role="tabpanel"
-            aria-labelledby={`admin-view-tab-${view}`}
-          >
-            {isLoading ? (
-              <div className="admin-events-page__skeleton" aria-busy="true">
-                <p role="status" className="admin-events-page__status">
-                  Loading events…
-                </p>
-                {Array.from({ length: size }, (_, index) => (
-                  <div key={index} className="admin-events-page__skeleton-row" aria-hidden="true">
-                    <span className="admin-skeleton admin-events-page__skeleton-thumb" />
-                    <span className="admin-events-page__skeleton-lines">
-                      <span className="admin-skeleton admin-events-page__skeleton-line" />
-                      <span className="admin-skeleton admin-events-page__skeleton-line admin-events-page__skeleton-line--short" />
-                    </span>
-                    <span className="admin-skeleton admin-events-page__skeleton-pill" />
-                  </div>
-                ))}
-              </div>
-            ) : emptyDb ? (
-              <div className="admin-events-page__empty">
-                <h2>No events yet</h2>
-                <p>Create the first SalsaSegura event.</p>
-                <button
-                  type="button"
-                  className="admin-btn admin-btn--primary"
-                  onClick={() => setFormView({ mode: "create" })}
-                >
-                  <Plus size={16} />
-                  Create Event
-                </button>
-              </div>
-            ) : total === 0 && !noFiltersActive ? (
-              <div className="admin-events-page__empty">
-                <h2>No events match your filters.</h2>
-                <p>Try adjusting your filters or clearing them.</p>
-                <button
-                  type="button"
-                  className="admin-btn admin-btn--ghost"
-                  onClick={clearAllFilters}
-                >
-                  Clear Filters
-                </button>
-              </div>
-            ) : total === 0 && view === "upcoming" ? (
-              <div className="admin-events-page__empty">
-                <h2>No upcoming events</h2>
-                <p>Nothing is scheduled from today onward.</p>
-                <button
-                  type="button"
-                  className="admin-btn admin-btn--primary"
-                  onClick={() => setFormView({ mode: "create" })}
-                >
-                  <Plus size={16} />
-                  Create Event
-                </button>
-              </div>
-            ) : total === 0 && view === "pending" ? (
-              <div className="admin-events-page__empty">
-                <h2>Nothing waiting for review</h2>
-                <p>Every submission has been handled.</p>
-              </div>
-            ) : total === 0 ? (
-              <div className="admin-events-page__empty">
-                <h2>No {VIEW_LABEL[view]} events</h2>
-              </div>
-            ) : (
-              <>
-                <AdminEventsTable
-                  events={pagedEvents}
-                  duplicateIds={duplicateIds}
-                  sort={sort}
-                  onSortChange={handleTableSortChange}
-                  onAction={handleRowAction}
-                  busy={busy}
-                  busyIds={bulkBusyIds}
-                  errorId={errorId}
-                  error={rowError}
-                  selection={selection}
-                  focusRequest={focusRequest}
-                  hideCity={Boolean(filters.city)}
-                />
-                <AdminPagination
-                  page={currentPage}
-                  pageCount={pageCount}
-                  total={total}
-                  from={from}
-                  to={to}
-                  size={size}
-                  onPageChange={(nextPage) => list.change({ page: nextPage })}
-                  onSizeChange={(nextSize) => list.change({ size: nextSize })}
-                />
-              </>
-            )}
-          </div>
+          <AdminEventsTableCard
+            view={view}
+            isLoading={isLoading}
+            size={size}
+            emptyKind={
+              emptyDb
+                ? "no-events"
+                : noFiltersActive
+                  ? view === "upcoming"
+                    ? "no-upcoming"
+                    : view === "pending"
+                      ? "no-pending"
+                      : "no-view"
+                  : "no-match"
+            }
+            viewLabel={VIEW_LABEL[view]}
+            onCreate={() => setFormView({ mode: "create" })}
+            onClearFilters={clearAllFilters}
+            events={pagedEvents}
+            duplicateIds={duplicateIds}
+            sort={sort}
+            onSortChange={handleTableSortChange}
+            onAction={handleRowAction}
+            busy={busy}
+            busyIds={bulkBusyIds}
+            errorId={errorId}
+            error={rowError}
+            selection={selection}
+            focusRequest={focusRequest}
+            hideCity={Boolean(filters.city)}
+            page={currentPage}
+            pageCount={pageCount}
+            total={total}
+            from={from}
+            to={to}
+            pageSize={size}
+            onPageChange={(nextPage) => list.change({ page: nextPage })}
+            onSizeChange={(nextSize) => list.change({ size: nextSize })}
+          />
 
-          <div className="admin-events-dock">
-            {/* Always mounted so assistive tech announces each outcome as it changes. */}
-            <div role="status" aria-live="polite" className="admin-visually-hidden">
-              {notice?.message ?? ""}
-            </div>
-            {selection && selectedOnPage.length > 0 && (
-              <div className="admin-events-bulkbar" role="region" aria-label="Bulk decisions">
-                <p className="admin-events-bulkbar__count">{selectedOnPage.length} selected</p>
-                <div className="admin-events-bulkbar__actions">
-                  <button
-                    type="button"
-                    className="admin-events-decision admin-events-decision--approve"
-                    disabled={bulkBusyIds.size > 0}
-                    onClick={() => void runBulk("approve")}
-                  >
-                    <Check size={14} aria-hidden="true" />
-                    Approve {selectedOnPage.length}
-                  </button>
-                  <button
-                    type="button"
-                    className="admin-events-decision admin-events-decision--reject"
-                    disabled={bulkBusyIds.size > 0}
-                    onClick={() => setBulkRejectOpen(true)}
-                  >
-                    <X size={14} aria-hidden="true" />
-                    Reject {selectedOnPage.length}
-                  </button>
-                  <button
-                    type="button"
-                    className="admin-btn admin-btn--ghost"
-                    disabled={bulkBusyIds.size > 0}
-                    onClick={() => setSelectedIds(new Set())}
-                  >
-                    Clear selection
-                  </button>
-                </div>
-              </div>
-            )}
-            {notice && (
-              <AdminUndoNotice
-                key={notice.id}
-                message={notice.message}
-                onUndo={notice.undo ?? undefined}
-                onDismiss={() => setNotice(null)}
-              />
-            )}
-          </div>
+          <AdminEventsDock
+            message={notice?.message ?? ""}
+            bulk={
+              selection && selectedOnPage.length > 0
+                ? {
+                    count: selectedOnPage.length,
+                    busy: bulkBusyIds.size > 0,
+                    onApprove: () => void runBulk("approve"),
+                    onReject: () => setBulkRejectOpen(true),
+                    onClear: () => setSelectedIds(new Set()),
+                  }
+                : null
+            }
+            notice={notice}
+            onDismissNotice={() => setNotice(null)}
+          />
         </>
       )}
 
@@ -1077,78 +938,33 @@ export default function AdminEventsPage() {
       />
 
       {pendingAction && (
-        <AdminConfirmDialog
-          title={
-            pendingAction.kind === "take-down"
-              ? "Take down this event?"
-              : pendingAction.kind === "reject"
-              ? "Reject this event?"
-              : pendingAction.kind === "cancel"
-                ? "Cancel this event?"
-                : pendingAction.kind === "archive"
-                  ? "Archive this event?"
-                  : "Delete this event?"
-          }
-          body={
-            pendingAction.kind === "take-down"
-              ? `"${pendingAction.event.title}" will be archived and hidden from the public. Your reason is recorded in the audit log and is not shown to the submitter.`
-              : pendingAction.kind === "reject"
-              ? `"${pendingAction.event.title}" will be hidden from the public calendar. You can approve it again later.`
-              : pendingAction.kind === "cancel"
-                ? `"${pendingAction.event.title}" will be marked cancelled. It stays visible in the admin list and is removed from the public calendar.`
-                : pendingAction.kind === "archive"
-                  ? `"${pendingAction.event.title}" will be moved to Archived and hidden from the main event list. You can restore it later.`
-                  : `"${pendingAction.event.title}" will be permanently deleted. This cannot be undone.`
-          }
-          confirmLabel={
-            pendingAction.kind === "take-down"
-              ? "Take down"
-              : pendingAction.kind === "reject"
-              ? "Reject event"
-              : pendingAction.kind === "cancel"
-                ? "Cancel event"
-                : pendingAction.kind === "archive"
-                  ? "Archive event"
-                  : "Delete event"
-          }
-          tone={pendingAction.kind === "archive" ? "neutral" : "danger"}
-          cancelLabel={pendingAction.kind === "cancel" ? "Keep event" : undefined}
-          reasonField={
-            pendingAction.kind === "take-down"
-              ? { label: "Reason for taking this down", required: true }
-              : pendingAction.kind === "cancel"
-              ? { label: "Reason (optional)", required: false }
-              : undefined
-          }
-          error={pendingAction.kind === "take-down" ? takeDownError : undefined}
-          isBusy={isPendingActionBusy}
+        <AdminEventDecisionDialog
+          kind={pendingAction.kind}
+          event={pendingAction.event}
+          busy={isPendingActionBusy}
+          error={takeDownError}
           onConfirm={confirmPendingAction}
           onCancel={() => setPendingAction(null)}
         />
       )}
 
-      {bulkRejectOpen && (
-        <AdminConfirmDialog
-          title={`Reject ${selectedOnPage.length} event${selectedOnPage.length === 1 ? "" : "s"}?`}
-          body="They will be hidden from the public calendar. You can approve them again later."
-          confirmLabel={`Reject ${selectedOnPage.length}`}
-          cancelLabel="Keep reviewing"
-          tone="danger"
-          isBusy={bulkBusyIds.size > 0}
-          onConfirm={() => {
+      <AdminEventsDialogs
+        bulkReject={{
+          open: bulkRejectOpen,
+          count: selectedOnPage.length,
+          busy: bulkBusyIds.size > 0,
+          onConfirm: () => {
             setBulkRejectOpen(false);
             void runBulk("reject");
-          }}
-          onCancel={() => setBulkRejectOpen(false)}
-        />
-      )}
-
-      {duplicatingEvent && (
-        <AdminDuplicateEventDialog
-          event={duplicatingEvent}
-          isBusy={isDuplicating}
-          error={duplicateError}
-          onConfirm={(input) => {
+          },
+          onCancel: () => setBulkRejectOpen(false),
+        }}
+        duplicate={{
+          event: duplicatingEvent,
+          busy: isDuplicating,
+          error: duplicateError,
+          onConfirm: (input) => {
+            if (!duplicatingEvent) return;
             duplicate(
               {
                 source: duplicatingEvent,
@@ -1157,10 +973,16 @@ export default function AdminEventsPage() {
               },
               { onSuccess: () => setDuplicatingEvent(null) }
             );
-          }}
-          onCancel={() => setDuplicatingEvent(null)}
-        />
-      )}
+          },
+          onCancel: () => setDuplicatingEvent(null),
+        }}
+        removeFlyer={{
+          event: pendingRemoveFlyer,
+          busy: flyerBusy?.action === "remove-flyer",
+          onConfirm: confirmRemoveFlyer,
+          onCancel: () => setPendingRemoveFlyer(null),
+        }}
+      />
 
       {/* Hidden file input for quick flyer upload/replace */}
       <input
@@ -1171,17 +993,6 @@ export default function AdminEventsPage() {
         onChange={handleFlyerFileChange}
       />
 
-      {pendingRemoveFlyer && (
-        <AdminConfirmDialog
-          title="Remove flyer"
-          body={`Remove the flyer from "${pendingRemoveFlyer.title}"? The event will show the default image.`}
-          confirmLabel="Remove flyer"
-          tone="danger"
-          isBusy={flyerBusy?.id === pendingRemoveFlyer.id && flyerBusy.action === "remove-flyer"}
-          onConfirm={confirmRemoveFlyer}
-          onCancel={() => setPendingRemoveFlyer(null)}
-        />
-      )}
     </>
   );
 }

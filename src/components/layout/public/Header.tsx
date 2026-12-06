@@ -27,6 +27,7 @@ import { useAccessibleDialog } from "../../../shared/a11y/useAccessibleDialog";
 import { useHostCapabilities } from "../../../features/host/hooks/useHostCapabilities";
 import NotificationBell from "../../../features/notifications/components/NotificationBell";
 import "./Header.css";
+import "./Header.shop.css";
 
 const PRIMARY_LINKS = [
   { to: "/calendar", label: "Calendar" },

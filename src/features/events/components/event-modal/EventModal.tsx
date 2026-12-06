@@ -51,6 +51,7 @@ import Button from "../../../../components/ui/Button";
 import IconButton from "../../../../components/ui/IconButton";
 import ButtonLink from "../../../../components/ui/ButtonLink";
 import "./EventModal.css";
+import "./EventModal.mobile.css";
 
 // The full poster carries the QR encoder; it loads only when a dancer opens
 // the preview. The thumbnail uses SleeveCover, which does not need it.

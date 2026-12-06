@@ -13,6 +13,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import "temporal-polyfill/global";
 import "./Calendar.css";
+import "./Calendar.responsive.css";
 import "@schedule-x/theme-default/dist/index.css";
 import { ScheduleXEvent, CALENDARS_CONFIG, EventType, EVENT_TYPES, EVENT_TYPE_LABELS } from "../../types/events";
 import { filterEventsByPrice, filterEventsByType, PriceFilter, TypeFilter } from "../../utils/filterEvents";

@@ -1,10 +1,13 @@
 import type { FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowLeft, CalendarDays, FilePlus2, ImageUp, Sparkles } from "lucide-react";
-import AdminConfirmDialog from "../common/AdminConfirmDialog";
-import ComposerEntitySelect from "./ComposerEntitySelect";
-import EventOrganizerPanel from "./EventOrganizerPanel";
+import type { AdminEventEditorProps } from "./AdminEventEditorProps";
+import ComposerSeries from "./ComposerSeries";
+import ComposerDialogs from "./ComposerDialogs";
+import { useComposerRecovery } from "./useComposerRecovery";
+import ComposerIntro from "./ComposerIntro";
+import ComposerSaveBar from "./ComposerSaveBar";
+import ComposerConnections from "./ComposerConnections";
+import ComposerFields from "./ComposerFields";
 import { setEventOrganizer } from "../../api/organizerAssignmentRepo";
 import { organizerAccessErrorMessage } from "../../model/organizerAccess";
 import type { ComposerEntity, ComposerEntityKind } from "./ComposerEntitySelect";
@@ -12,14 +15,8 @@ import { fetchAdminEntityDetail, saveAdminEntity } from "../../entities/api/enti
 import { fetchVenueDetail } from "../../api/venuesRepo";
 import { applySeriesToComposer, readComposerRecovery } from "../../model/eventComposerDraft";
 import type { ComposerIntent, ComposerSaved } from "../../model/eventComposerDraft";
-import type { DatabaseEvent } from "../../../events/model/types";
-import { eventTypeLabels } from "../../../events/model/eventTypeDisplay";
-import { selectedEventTypes } from "../../../events/model/eventTypeSelection";
 import { validateSubmitFormFields } from "../../../submit-event/model/validation";
 import type { SubmitFieldErrors } from "../../../submit-event/model/validation";
-import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog";
-import type { EventTaxonomyTerm } from "../../../events/model/types";
-import EventForm, { CAPABILITIES } from "../../../events/components/EventForm";
 import type { AdminEventForm } from "../../model/adminEventForm";
 import { validateAdminEventForm } from "../../model/adminEventForm";
 import { useActiveTaxonomyTerms } from "../../hooks/useAdminTaxonomy";
@@ -29,13 +26,8 @@ import {
   removeItem,
 } from "../../../entity-matching/entityReviewState";
 import { venueDisplayAddress } from "../../model/venuesQuery";
-import EventFlyersField from "../../../events/components/EventFlyersField";
-import FlyerExtractionPanel from "../../../flyer-extraction/FlyerExtractionPanel";
 import { extractEventFromFlyer } from "../../../flyer-extraction/client";
 import { applyExtractionToDraft, type PrefillResult } from "../../../flyer-extraction/prefill";
-import EntityReviewSection from "../../../entity-matching/EntityReviewSection";
-import EntityLinkSummary from "../../../entity-matching/EntityLinkSummary";
-import { EntityFieldAssist } from "../../../entity-matching/EntityMatchAssist";
 import { reconcileEntities } from "../../../entity-matching/entityReviewClient";
 import {
   acceptKeptValue,
@@ -73,25 +65,7 @@ import "./AdminEventEditor.css";
 type VenueField = "location" | "address";
 type HostField = "contact_website" | "contact_instagram";
 
-type Props = {
-  initial: AdminEventForm;
-  initialTaxonomyTerms: EventTaxonomyTerm[];
-  heading: string;
-  isSaving: boolean;
-  error: string | null;
-  eventId?: string;
-  initialStatus?: DatabaseEvent["status"];
-  initialOrganizerId?: string | null;
-  seriesEvents?: DatabaseEvent[];
-  flyerOwnerId?: string | null;
-  onSubmit: (
-    form: AdminEventForm,
-    flyer: File | null,
-    intent?: ComposerIntent,
-    eventId?: string
-  ) => Promise<ComposerSaved | void>;
-  onCancel: () => void;
-};
+type Props = AdminEventEditorProps;
 
 export default function AdminEventEditor({
   initial,
@@ -566,41 +540,18 @@ export default function AdminEventEditor({
     void persist(saved?.status === "approved" ? "save" : "draft");
   };
 
-  useEffect(() => {
-    if (!recoveryKey) return;
-    const snapshot = { version: 1, form, edited: [...edited.current] };
-    const writeRecovery = () => {
-      if (discardRecovery.current) return null;
-      try {
-        localStorage.setItem(
-          recoveryKey,
-          JSON.stringify({ ...snapshot, saved: persistedEvent.current })
-        );
-        return null;
-      } catch {
-        return "Device saving is unavailable. Save to your account before leaving.";
-      }
-    };
-    // Coalesce typing; flush the latest snapshot on navigation or page closure.
-    const timer = window.setTimeout(() => setStorageError(writeRecovery()), 150);
-    window.addEventListener("pagehide", writeRecovery);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("pagehide", writeRecovery);
-      writeRecovery();
-    };
-  }, [form, saved, recoveryKey]);
-
-  useEffect(() => {
-    const beforeUnload = (event: BeforeUnloadEvent) => {
-      if (storageError || flyerUploading || busy) {
-        event.preventDefault();
-        event.returnValue = "";
-      }
-    };
-    window.addEventListener("beforeunload", beforeUnload);
-    return () => window.removeEventListener("beforeunload", beforeUnload);
-  }, [storageError, flyerUploading, busy]);
+  useComposerRecovery({
+    recoveryKey,
+    form,
+    saved,
+    edited,
+    discardRecovery,
+    persistedEvent,
+    storageError,
+    flyerUploading,
+    busy,
+    setStorageError,
+  });
 
   useEffect(() => {
     if (
@@ -627,20 +578,21 @@ export default function AdminEventEditor({
     if (validationError || error) bannerRef.current?.focus();
   }, [validationError, error]);
 
+  const discardDraft = () => {
+    discardRecovery.current = true;
+    if (recoveryKey) {
+      try {
+        localStorage.removeItem(recoveryKey);
+      } catch {
+        /* Account save is already complete. */
+      }
+    }
+    onCancel();
+  };
   const requestCancel = () => {
     const dirty = selectedFlyer !== null || JSON.stringify(form) !== lastRemoteForm.current;
     if (dirty) setDiscardOpen(true);
-    else {
-      discardRecovery.current = true;
-      if (recoveryKey) {
-        try {
-          localStorage.removeItem(recoveryKey);
-        } catch {
-          /* Account save is already complete. */
-        }
-      }
-      onCancel();
-    }
+    else discardDraft();
   };
 
   const review = form.entity_review ?? emptyEntityReview();
@@ -932,555 +884,112 @@ export default function AdminEventEditor({
   return (
     <>
       <form className="admin-form admin-event-editor" onSubmit={submit} noValidate>
-        <div className="admin-form__header">
-          <button
-            type="button"
-            className="admin-btn admin-btn--ghost admin-event-editor__back"
-            onClick={requestCancel}
-            disabled={locked}
-          >
-            <ArrowLeft size={16} aria-hidden="true" />
-            Events
-          </button>
-          <h1>{_eventId ? heading : "Event composer"}</h1>
-          <p>Create the listing, connect its people and place, then publish here.</p>
-        </div>
-        {!_eventId && (
-          <div className="composer-entry" role="group" aria-label="Start your event">
-            {(
-              [
-                ["flyer", ImageUp, "Upload Flyer", "Read details from your artwork"],
-                [
-                  "series",
-                  CalendarDays,
-                  "Create from Series",
-                  "Reuse a night’s details and artwork",
-                ],
-                ["blank", FilePlus2, "Start Blank", "Enter a new event yourself"],
-              ] as const
-            ).map(([method, Icon, title, description]) => (
-              <button
-                key={method}
-                type="button"
-                aria-label={title}
-                aria-pressed={entry === method}
-                disabled={locked}
-                onClick={() => {
-                  setEntry(method);
-                  if (method === "flyer") {
-                    artworkRef.current?.scrollIntoView?.({ block: "center" });
-                    artworkRef.current
-                      ?.querySelector<HTMLInputElement>('input[type="file"]')
-                      ?.click();
-                  }
-                  if (method === "series") {
-                    seriesRef.current?.scrollIntoView?.({ block: "center" });
-                    seriesRef.current?.querySelector<HTMLInputElement>("input")?.focus();
-                  }
-                }}
-              >
-                <Icon size={20} aria-hidden="true" />
-                <span>
-                  <strong>{title}</strong>
-                  <small>{description}</small>
-                </span>
-              </button>
-            ))}
-          </div>
-        )}
-        <div className="composer-series" ref={seriesRef}>
-          <ComposerEntitySelect
-            kind="series"
-            label="Event series"
-            value={
-              selectedSeries ??
-              (form.series_id ? { id: form.series_id, name: "Loading series…" } : null)
-            }
-            city={form.city}
-            disabled={locked}
-            onSelect={(entity) => void selectSeries(entity)}
-          />
-          <p>Optional. Reuse details and artwork; every occurrence needs its own date.</p>
-        </div>
-        {storageError && (
-          <p className="admin-banner admin-banner--error" role="alert">
-            {storageError}
-          </p>
-        )}
+        <ComposerIntro
+          _eventId={_eventId}
+          heading={heading}
+          requestCancel={requestCancel}
+          locked={locked}
+          entry={entry}
+          setEntry={setEntry}
+          artworkRef={artworkRef}
+          seriesRef={seriesRef}
+        />
+        <ComposerSeries
+          seriesRef={seriesRef}
+          selectedSeries={selectedSeries}
+          seriesId={form.series_id}
+          city={form.city}
+          locked={locked}
+          onSelectSeries={selectSeries}
+          storageError={storageError}
+        />
         <fieldset className="composer-fields" disabled={locked}>
-          <legend className="sr-only">Event details</legend>
-          {(validationError || error) && (
-            <div
-              ref={bannerRef}
-              tabIndex={-1}
-              className="admin-banner admin-banner--error"
-              role="alert"
-            >
-              <p>{validationError || error}</p>
-            </div>
-          )}
-          <EventForm
-            draft={form}
-            onChange={handleFormChange}
-            capabilities={CAPABILITIES.admin}
-            taxonomyTerms={{
-              danceStyles: danceStyles.terms,
-              attributes: attributes.terms,
-              archived,
-            }}
-            errors={fieldErrors}
-            renderFieldAssist={(field) =>
-              field === "host" && (
-                <EntityFieldAssist
-                  kind="organizer"
-                  text={form.host}
-                  fieldId="event-host"
-                  searchEnabled={review.organizer?.decision !== "existing"}
-                  disabled={locked}
-                  onPick={linkHostOrganizer}
-                  prefill={
-                    hostFill && review.organizer?.selected_id === hostFill.organizerId
-                      ? hostFill.prefill
-                      : null
-                  }
-                  onUndo={undoHostFill}
-                  onAcceptKept={acceptHostValue}
-                />
-              )
-            }
-            renderVenueField={() => (
-              <>
-                <ComposerEntitySelect
-                  kind="venue"
-                  value={entityValue("venue")}
-                  city={form.city}
-                  disabled={locked}
-                  onSelect={(entity) => selectEntity("venue", entity)}
-                />
-                <label>
-                  Venue name
-                  <input
-                    id="event-location"
-                    name="location"
-                    value={form.location}
-                    onChange={(event) =>
-                      handleFormChange({ ...form, location: event.target.value })
-                    }
-                  />
-                </label>
-                <label>
-                  Address
-                  <input
-                    id="event-address"
-                    name="address"
-                    value={form.address}
-                    onChange={(event) => handleFormChange({ ...form, address: event.target.value })}
-                  />
-                </label>
-                <EntityFieldAssist
-                  kind="venue"
-                  text={form.location}
-                  fieldId="event-location"
-                  searchEnabled={!form.venue_id}
-                  disabled={locked}
-                  onPick={(match) => void pickTypedVenue(match)}
-                  prefill={
-                    venueFill && form.venue_id === venueFill.venueId ? venueFill.prefill : null
-                  }
-                  onUndo={undoVenueFill}
-                  onAcceptKept={acceptVenueValue}
-                  picking={venuePick.loading}
-                  pickError={venuePick.error}
-                />
-              </>
-            )}
-            renderFlyerField={() => (
-              <div ref={artworkRef}>
-                <EventFlyersField
-                  items={flyerItems}
-                  onAddFiles={(files) => void handleAddFlyers(files)}
-                  onRemove={removeFlyer}
-                  onMove={moveFlyer}
-                  onRetry={retryFlyer}
-                  disabled={locked}
-                />
-                {form.image_url && (
-                  <fieldset className="composer-flyer-scope">
-                    <legend>Is this flyer for one event or the series?</legend>
-                    <label>
-                      <input
-                        type="radio"
-                        name="flyer-scope"
-                        value="event"
-                        checked={flyerScope === "event"}
-                        onChange={() => setFlyerScope("event")}
-                      />
-                      This event only
-                    </label>
-                    <label>
-                      <input
-                        type="radio"
-                        name="flyer-scope"
-                        value="series"
-                        checked={flyerScope === "series"}
-                        disabled={!form.series_id}
-                        onChange={() => setFlyerScope("series")}
-                        aria-describedby="composer-flyer-scope-help"
-                      />
-                      Series default
-                    </label>
-                    <p id="composer-flyer-scope-help">
-                      {form.series_id
-                        ? "Series default is applied when you Save or Publish. Future events created from this series reuse the flyer; existing events keep their artwork."
-                        : "Choose an Event series above to use this flyer as its default."}
-                    </p>
-                  </fieldset>
-                )}
-                {form.image_url && extractionStatus === "idle" && (
-                  <>
-                    <button
-                      type="button"
-                      className="admin-btn admin-btn--secondary"
-                      onClick={() => void handleExtractFlyer()}
-                      disabled={
-                        locked || !flyerUrls.length || flyerUploading || extractionAttempts >= 3
-                      }
-                    >
-                      <Sparkles size={16} aria-hidden /> Analyze flyer
-                    </button>
-                    {extractionAttempts >= 3 && (
-                      <p className="admin-banner" role="status">
-                        No analysis attempts left for this flyer. Enter the details yourself; the
-                        flyer stays attached.
-                      </p>
-                    )}
-                  </>
-                )}
-                {extractionStatus !== "idle" && (
-                  <>
-                    <FlyerExtractionPanel
-                      status={extractionStatus}
-                      result={extractionResult}
-                      error={extractionError}
-                      onRetry={() => void handleExtractFlyer()}
-                      onDismiss={dismissExtractionError}
-                      remainingRetries={Math.max(0, 3 - extractionAttempts)}
-                      imageUrl={form.image_url}
-                      entered={form}
-                    />
-                    {reconciliation.status === "loading" && (
-                      <div className="admin-banner" role="status">
-                        Checking the venue, organizer, instructors and school against existing
-                        records…
-                      </div>
-                    )}
-                    {reconciliation.status === "error" && (
-                      <div className="admin-banner" role="status">
-                        We couldn&apos;t check these against existing records. Review them below.
-                      </div>
-                    )}
-                    {extractionStatus === "success" && (
-                      <button
-                        type="button"
-                        className="admin-btn admin-btn--primary"
-                        onClick={applyExtraction}
-                      >
-                        Use These Details
-                      </button>
-                    )}
-                    {extractionStatus === "success" && prefillFeedback && (
-                      <div className="admin-banner" role="status">
-                        {prefillFeedback.filled.length > 0
-                          ? "Filled " +
-                            prefillFeedback.filled.join(", ").toLowerCase() +
-                            " from your flyer — review below."
-                          : "No details were found; continue manually."}
-                        {prefillFeedback.skipped.length > 0 &&
-                          " Could not determine: " +
-                            prefillFeedback.skipped.join(", ").toLowerCase() +
-                            "."}
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            )}
-          />
-          <section className="composer-relationships">
-            <h2>People & organizations</h2>
-            <p>Link existing listings or create a missing one without leaving this event.</p>
-            <div className="composer-relationships__grid">
-              <div id="composer-organized-by">
-                <ComposerEntitySelect
-                  kind="organizer"
-                  label="Organized By"
-                  value={entityValue("organizer")}
-                  city={form.city}
-                  disabled={locked || organizerBusy}
-                  onSelect={requestOrganizer}
-                />
-                {organizerError && (
-                  <p role="alert" className="admin-field__error">
-                    {organizerError}
-                  </p>
-                )}
-              </div>
-              <ComposerEntitySelect
-                kind="school"
-                value={entityValue("school")}
-                city={form.city}
-                disabled={locked}
-                onSelect={(entity) => selectEntity("school", entity)}
-              />
-              {review.instructors.map(
-                (item, index) =>
-                  item.decision !== "removed" && (
-                    <ComposerEntitySelect
-                      key={index}
-                      kind="instructor"
-                      label={`Instructor ${index + 1}`}
-                      value={entityValue("instructor", index)}
-                      city={form.city}
-                      disabled={locked}
-                      onSelect={(entity) => selectEntity("instructor", entity, index)}
-                    />
-                  )
-              )}
-              {review.instructors.filter((item) => item.decision !== "removed").length < 10 && (
-                <ComposerEntitySelect
-                  kind="instructor"
-                  label="Add instructor"
-                  value={null}
-                  city={form.city}
-                  disabled={locked}
-                  onSelect={(entity) => {
-                    if (!entity) return;
-                    const removed = review.instructors.findIndex(
-                      (item) => item.decision === "removed"
-                    );
-                    selectEntity(
-                      "instructor",
-                      entity,
-                      removed < 0 ? review.instructors.length : removed
-                    );
-                  }}
-                />
-              )}
-            </div>
-            <EventOrganizerPanel organizer={entityValue("organizer")} onChoose={chooseOrganizer} />
-          </section>
-          {suggestions && (
-            <details className="composer-suggestions" open>
-              <summary>Review suggested entities</summary>
-              <EntityReviewSection
-                review={review}
-                onChange={(next) => {
-                  edited.current.add("entity_review");
-                  setForm((current) => ({ ...current, entity_review: next }));
-                }}
-                disabled={locked}
-                mode="authorized"
-              />
-            </details>
-          )}
-          <EntityLinkSummary
-            review={form.entity_review}
-            mode="authorized"
-            directVenue={form.venue_id ? form.location || "Selected venue" : null}
-            typedVenue={form.location}
-            onChange={(next) => {
-              edited.current.add("entity_review");
-              setForm((current) => ({ ...current, entity_review: next }));
-            }}
-            disabled={locked}
-            pendingNote="Undecided items are not linked when you save, and Publish waits until each one is resolved or removed."
-            emptyText="No venue, organizer, instructor or school is linked yet."
+        <ComposerFields
+          form={form}
+          handleFormChange={handleFormChange}
+          taxonomyTerms={{
+            danceStyles: danceStyles.terms,
+            attributes: attributes.terms,
+            archived,
+          }}
+          fieldErrors={fieldErrors}
+          validationError={validationError}
+          error={error}
+          bannerRef={bannerRef}
+          locked={locked}
+          review={review}
+          linkHostOrganizer={linkHostOrganizer}
+          hostFill={hostFill}
+          acceptHostValue={acceptHostValue}
+          undoHostFill={undoHostFill}
+          entityValue={entityValue}
+          selectEntity={selectEntity}
+          pickTypedVenue={pickTypedVenue}
+          venueFill={venueFill}
+          venuePick={venuePick}
+          undoVenueFill={undoVenueFill}
+          acceptVenueValue={acceptVenueValue}
+          flyerItems={flyerItems}
+          handleAddFlyers={handleAddFlyers}
+          removeFlyer={removeFlyer}
+          moveFlyer={moveFlyer}
+          retryFlyer={retryFlyer}
+          flyerScope={flyerScope}
+          setFlyerScope={setFlyerScope}
+          extractionStatus={extractionStatus}
+          handleExtractFlyer={handleExtractFlyer}
+          flyerUrls={flyerUrls}
+          flyerUploading={flyerUploading}
+          extractionAttempts={extractionAttempts}
+          extractionResult={extractionResult}
+          extractionError={extractionError}
+          dismissExtractionError={dismissExtractionError}
+          reconciliation={reconciliation}
+          applyExtraction={applyExtraction}
+          prefillFeedback={prefillFeedback}
+          artworkRef={artworkRef}
+        />
+          <ComposerConnections
+            review={review}
+            form={form}
+            locked={locked}
+            setForm={setForm}
+            edited={edited}
+            suggestions={suggestions}
+            entityValue={entityValue}
+            selectEntity={selectEntity}
+            requestOrganizer={requestOrganizer}
+            organizerBusy={organizerBusy}
+            organizerError={organizerError}
+            chooseOrganizer={chooseOrganizer}
           />
         </fieldset>
-        <div
-          className={`admin-form__actions${saved?.status === "approved" ? " admin-form__actions--published" : ""}`}
-        >
-          <div className="composer-save-status" role="status" aria-live="polite">
-            <strong>
-              {busy ? "Saving…" : saved?.status === "approved" ? "Published" : "Draft"}
-            </strong>
-            <span>
-              {saveMessage ||
-                (recoveryKey
-                  ? "Changes save automatically on this device."
-                  : "Save to keep your event.")}
-            </span>
-            {saved?.status === "approved" && (
-              <Link
-                className="composer-public-link"
-                to={saved.publicUrl ?? `/events/${saved.id}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                View public event
-              </Link>
-            )}
-            <button
-              type="button"
-              className="admin-btn admin-btn--ghost composer-exit"
-              onClick={requestCancel}
-              disabled={locked}
-            >
-              Cancel
-            </button>
-          </div>
-          <button
-            type="button"
-            className="admin-btn admin-btn--secondary"
-            onClick={() => setPreviewOpen(true)}
-            disabled={locked}
-          >
-            Preview event
-          </button>
-          <button
-            type="submit"
-            className={`admin-btn admin-btn--${saved?.status === "approved" ? "primary" : "secondary"}`}
-            disabled={locked}
-          >
-            {busy ? "Saving…" : saved?.status === "approved" ? "Save changes" : "Save draft"}
-          </button>
-          {saved?.status !== "approved" && (
-            <button
-              type="button"
-              className="admin-btn admin-btn--primary"
-              disabled={locked}
-              onClick={() => void persist("publish")}
-            >
-              Publish event
-            </button>
-          )}
-        </div>
+        <ComposerSaveBar
+          busy={busy}
+          saved={saved}
+          saveMessage={saveMessage}
+          recoveryKey={recoveryKey}
+          requestCancel={requestCancel}
+          locked={locked}
+          setPreviewOpen={setPreviewOpen}
+          persist={persist}
+        />
       </form>
-      {organizerChange && (
-        <AdminConfirmDialog
-          title={
-            organizerChange.entity
-              ? `Change organizer to ${organizerChange.entity.name}?`
-              : "Remove the organizer?"
-          }
-          body={`This event currently belongs to ${entityValue("organizer")?.name ?? "another organizer"}. ${
-            organizerChange.entity
-              ? `Its team will lose access to this event and ${organizerChange.entity.name}'s team will gain it.`
-              : "Its team will lose access to this event."
-          } Status, schedule and other links stay the same.`}
-          confirmLabel={organizerChange.entity ? "Change organizer" : "Remove organizer"}
-          tone="neutral"
-          initialFocus="cancel"
-          isBusy={organizerBusy}
-          error={organizerError}
-          onConfirm={() => void applyOrganizer(organizerChange.entity, true)}
-          onCancel={() => {
-            setOrganizerChange(null);
-            setOrganizerError(null);
-          }}
-        />
-      )}
-      {previewOpen && <ComposerPreview form={form} onClose={() => setPreviewOpen(false)} />}
-      {discardOpen && (
-        <AdminConfirmDialog
-          title="Discard changes?"
-          body="Discard this device’s unsaved changes? Any draft already saved to your account will remain."
-          confirmLabel="Discard changes"
-          cancelLabel="Keep editing"
-          tone="danger"
-          isBusy={false}
-          onConfirm={() => {
-            if (recoveryKey) {
-              discardRecovery.current = true;
-              try {
-                localStorage.removeItem(recoveryKey);
-              } catch {
-                /* Device storage may be unavailable. */
-              }
-            }
-            onCancel();
-          }}
-          onCancel={() => setDiscardOpen(false)}
-        />
-      )}
+      <ComposerDialogs
+        organizerChange={organizerChange}
+        organizerBusy={organizerBusy}
+        organizerError={organizerError}
+        entityValue={entityValue}
+        applyOrganizer={applyOrganizer}
+        setOrganizerChange={setOrganizerChange}
+        setOrganizerError={setOrganizerError}
+        discardOpen={discardOpen}
+        onDiscard={discardDraft}
+        setDiscardOpen={setDiscardOpen}
+        previewOpen={previewOpen}
+        setPreviewOpen={setPreviewOpen}
+        form={form}
+      />
     </>
-  );
-}
-
-function ComposerPreview({ form, onClose }: { form: AdminEventForm; onClose: () => void }) {
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const dialog = useAccessibleDialog({ dialogRef, onDismiss: onClose });
-  return (
-    <div className="composer-preview-overlay" onClick={dialog.onBackdropClick}>
-      <div
-        className="composer-preview admin-card"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="composer-preview-title"
-        ref={dialogRef}
-        onKeyDown={dialog.onKeyDown}
-        onClick={dialog.onDialogClick}
-      >
-        <div className="composer-preview__heading">
-          <h2 id="composer-preview-title">Event preview</h2>
-          <button type="button" className="admin-btn admin-btn--secondary" onClick={onClose}>
-            Back to editing
-          </button>
-        </div>
-        <p className="composer-preview__note">
-          Preview of your current edits. Nothing is published by opening this preview.
-        </p>
-        {form.image_url && (
-          <img src={form.image_url} alt={`Artwork for ${form.title || "this event"}`} />
-        )}
-        <h3>{form.title || "Untitled event"}</h3>
-        <dl>
-          <div>
-            <dt>When</dt>
-            <dd>
-              {form.event_date || "Choose an occurrence date"}
-              {form.event_time && ` · ${form.event_time}`} · America/New_York
-            </dd>
-          </div>
-          <div>
-            <dt>Where</dt>
-            <dd>
-              {form.location || "Venue not specified"}
-              {form.address && ` · ${form.address}`}
-            </dd>
-          </div>
-          <div>
-            <dt>Admission</dt>
-            <dd>
-              {form.price_type === "free"
-                ? "Free"
-                : form.price_type === "paid"
-                  ? `$${form.price_amount}`
-                  : "Not specified"}
-            </dd>
-          </div>
-          <div>
-            <dt>Type & city</dt>
-            <dd>
-              {eventTypeLabels(selectedEventTypes(form)).join(", ") || "Not specified"} ·{" "}
-              {form.city || "Choose a city"}
-            </dd>
-          </div>
-          {listReviewEntries(form.entity_review ?? emptyEntityReview())
-            .filter(({ item }) => item.decision === "existing")
-            .map(({ kind, index, item }) => (
-              <div key={`${kind}-${index}`}>
-                <dt>{kind}</dt>
-                <dd>
-                  {item.matches.find((match) => match.id === item.selected_id)?.name ??
-                    item.candidate.name}
-                </dd>
-              </div>
-            ))}
-        </dl>
-        <p className="composer-preview__description">{form.description || "No description yet."}</p>
-        {form.rsvp_link && <p>RSVP: {form.rsvp_link}</p>}
-      </div>
-    </div>
   );
 }

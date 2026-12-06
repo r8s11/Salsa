@@ -5,6 +5,7 @@ import IconButton from "../ui/IconButton";
 import { Diamond, Pause, Play } from "lucide-react";
 import { Fragment, useMemo, useEffect, useRef, useState, type CSSProperties } from "react";
 import "./Hero.css";
+import "./Hero.responsive.css";
 import { useEvents } from "../../features/events/hooks/useEvent";
 import { useCity } from "../../contexts/useCity";
 import { metroLabelFromSlug, metroShortCode } from "../../features/metros/model/metro";

@@ -11,15 +11,27 @@ import { VenueProfile } from "../features/entities/components/profiles/VenueProf
 import { EntityEditButton } from "../features/entities/components/profiles/EntityEditButton";
 import { EntityDjLinks } from "../features/entities/components/profiles/EntityDjLinks";
 import { entityExternalLinks } from "../features/entities/model/externalLinks";
-import { entityLocation, eventSummaryTimeZone, formatEventDate } from "../features/entities/model/format";
+import { entityLocation, eventDateParts, eventSummaryTimeZone, formatEventDate } from "../features/entities/model/format";
 import { useMetros } from "../features/metros/hooks/useMetros";
 import {
   ENTITY_LABELS,
   entityHref,
+  profileMedia,
+  type EntityDetail,
   type EventSummary,
   type PublicEntityKind,
   type PublicEntityRef,
 } from "../features/entities/model";
+import Breadcrumbs from "../features/entities/profile-kit/Breadcrumbs";
+import ProfileEyebrow from "../features/entities/profile-kit/ProfileEyebrow";
+import ProfileSection from "../features/entities/profile-kit/ProfileSection";
+import ProfileCard from "../features/entities/profile-kit/ProfileCard";
+import ChipList from "../features/entities/profile-kit/ChipList";
+import UpcomingCard from "../features/entities/profile-kit/UpcomingCard";
+import ActionGrid from "../features/entities/profile-kit/ActionGrid";
+import { ProfileMediaStrip } from "../features/entities/components/profiles/ProfileMediaStrip";
+import MoreLink from "../features/entities/profile-kit/MoreLink";
+import { useShareLink } from "../features/entities/profile-kit/useShareLink";
 import { Icon } from "@iconify/react";
 import arrowRightUp from "@iconify-icons/solar/arrow-right-up-bold-duotone";
 import "./PublicEntityPage.css";
@@ -70,6 +82,143 @@ function EntityLinks({ entities }: { entities: PublicEntityRef[] }) {
   );
 }
 
+/** Public performer/artist page: hero, story, styles, performances, and a sidebar of shows, venues and contacts. */
+function ArtistProfile({ kind, detail }: { kind: PublicEntityKind; detail: EntityDetail }) {
+  const { entity, upcoming, past, related } = detail;
+  const { metros } = useMetros();
+  const { website, instagram } = entityExternalLinks(entity);
+  const musicUrl = entity.music_url;
+  const location = entityLocation(entity, metros);
+  const { state, share } = useShareLink(entityHref(entity), entity.name);
+  const [failedHero, setFailedHero] = useState<string | null>(null);
+
+  const categoryLabel = entity.category ?? ENTITY_LABELS[kind];
+  const metro = metros.find((m) => m.slug === entity.city);
+  const metroName = metro?.name ?? entity.city?.replace(/-/g, " ") ?? "";
+  const eyebrow = metroName ? `${categoryLabel} · ${metroName}` : categoryLabel;
+
+  const styles = (entity.specialties ?? []).slice(0, 8);
+  const actions = [
+    ...(instagram ? [{ key: "instagram", label: "Instagram", href: instagram }] : []),
+    ...(website ? [{ key: "website", label: "Website", href: website }] : []),
+    ...(musicUrl ? [{ key: "music", label: "Music", href: musicUrl }] : []),
+  ];
+
+  const upcomingItems = upcoming.slice(0, 4).map((event) => {
+    const parts = eventDateParts(event.event_date, eventSummaryTimeZone(event));
+    return {
+      id: event.id,
+      href: entityHref({ kind: "event", slug: event.slug }),
+      top: parts?.month ?? "",
+      day: parts?.day ?? "",
+      title: event.title,
+      meta: parts?.time ?? "",
+    };
+  });
+
+  return (
+    <article className="artist-page" aria-labelledby="artist-page-title">
+      {entity.image_url && entity.image_url !== failedHero && (
+        <img
+          className="artist-page__hero"
+          src={entity.image_url}
+          alt=""
+          style={{ objectPosition: entity.image_position ?? undefined }}
+          onError={() => setFailedHero(entity.image_url ?? null)}
+        />
+      )}
+      <header className="artist-page__intro">
+        <Breadcrumbs items={[
+          { label: "Directory", to: "/discover" },
+          { label: "Artists", to: "/artists" },
+          { label: entity.name },
+        ]} />
+        <ProfileEyebrow text={eyebrow} />
+        <h1 id="artist-page-title">{entity.name}</h1>
+        <EntityEditButton kind="artist" id={entity.id} />
+        <div className="artist-page__actions">
+          {actions.map((a) => (
+            <a key={a.key} href={a.href} className="artist-page__action" target="_blank" rel="noopener noreferrer">
+              {a.label}
+            </a>
+          ))}
+          <button type="button" className={`artist-page__action artist-page__action--share${state !== "idle" ? " artist-page__action--done" : ""}`} onClick={share} disabled={state !== "idle"}>
+            {state === "copied" ? "Copied" : state === "shared" ? "Shared" : "Share"}
+          </button>
+        </div>
+        {entity.description && <p className="artist-page__description">{entity.description}</p>}
+        {entity.origin === "flyer" && (
+          <p className="artist-page__note">Added from an event flyer after review. Business details have not been independently verified.</p>
+        )}
+      </header>
+
+      <div className="artist-page__body">
+        <main className="artist-page__main">
+          <ProfileMediaStrip items={profileMedia(detail)} label={`${entity.name} photos`} />
+          {entity.description && (
+            <ProfileSection id="artist-our-story" title="Our story">
+              <ProfileCard variant="filled" className="artist-page__story">
+                {entity.description}
+              </ProfileCard>
+            </ProfileSection>
+          )}
+          {styles.length > 0 && (
+            <ProfileSection id="artist-styles" title="Styles & levels">
+              <ChipList items={styles.map((s) => ({ label: s }))} label="Dance styles" />
+            </ProfileSection>
+          )}
+          <ProfileSection id="artist-performances" title="Performances" aside={<MoreLink to="/discover">Full calendar →</MoreLink>}>
+            {upcoming.length === 0 && past.length === 0 ? (
+              <p className="artist-page__empty">No events listed yet.</p>
+            ) : (
+              <>
+                <EventList title="Upcoming" events={upcoming} />
+                <EventList title="Past" events={past} />
+              </>
+            )}
+          </ProfileSection>
+        </main>
+
+        <aside className="artist-page__aside">
+          <UpcomingCard
+            id="artist-upcoming"
+            title="Upcoming shows"
+            note="Next 30 days"
+            items={upcomingItems}
+            empty={<p className="artist-page__empty">No upcoming shows.</p>}
+            moreHref="/discover"
+          />
+          {(location || related.length > 0) && (
+            <ProfileSection id="artist-where" title="Where they perform">
+              {location && <p className="artist-page__location">{location}</p>}
+              {related.length > 0 && (
+                <>
+                  <h3 className="artist-page__related-label">Related</h3>
+                  <EntityLinks entities={related} />
+                </>
+              )}
+            </ProfileSection>
+          )}
+          {actions.length > 0 && (
+            <ProfileSection id="artist-contact" title="Contact & socials">
+              <ActionGrid items={actions} />
+            </ProfileSection>
+          )}
+        </aside>
+      </div>
+
+      <footer className="artist-page__footer">
+        <Link className="artist-page__browse" to="/discover">
+          <span className="artist-page__browse-label">
+            Discover dance <span className="artist-page__browse-accent">communities</span>
+          </span>
+          <Icon icon={arrowRightUp} width={32} height={32} aria-hidden="true" />
+        </Link>
+      </footer>
+    </article>
+  );
+}
+ 
 export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
   const { slug = "" } = useParams<{ slug: string }>();
   const { data, isPending, error, refetch } = useEntityDetail(kind, slug);
@@ -115,6 +264,7 @@ export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
   if (kind === "instructor") return <InstructorProfile detail={data} />;
   if (kind === "dj") return <DjProfile detail={data} />;
   if (kind === "venue") return <VenueProfile detail={data} />;
+  if (kind === "artist") return <ArtistProfile kind={kind} detail={data} />;
 
   const { website, instagram } = entityExternalLinks(entity);
   const location = entityLocation(entity, metros);

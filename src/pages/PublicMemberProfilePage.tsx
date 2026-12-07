@@ -7,11 +7,11 @@ import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
 import { canonicalUrl } from "../utils/seo";
 import { fetchPublicMemberProfile } from "../features/account/api/publicMemberProfile";
 import {
-  initialsFor,
   isDisplayablePhotoUrl,
   resolveIdentity,
 } from "../features/account/model/account";
 import { profileStyleLabels } from "../features/account/model/publicProfile";
+import { initials } from "../shared/utils/initials";
 import { DANCE_STYLES } from "../features/admin/model/eventsQuery";
 import "./account/ProfilePage.css";
 import "./PublicMemberProfilePage.css";
@@ -152,7 +152,7 @@ export default function PublicMemberProfilePage() {
               />
             ) : (
               <div className="profile-avatar-large" aria-hidden="true">
-                {initialsFor(identity)}
+                {initials(identity.name)}
               </div>
             )}
           </div>

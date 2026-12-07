@@ -718,7 +718,7 @@ describe("Header", () => {
 
     renderHeader();
     const trigger = screen.getByLabelText("Open account menu");
-    const img = trigger.querySelector("img.account-avatar");
+    const img = trigger.querySelector("img");
     expect(img).toHaveAttribute("src", "https://example.com/sofia.jpg");
   });
 

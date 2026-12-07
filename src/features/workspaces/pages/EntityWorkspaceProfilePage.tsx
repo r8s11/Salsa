@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { featuredMusic } from "../../entities/model/dj/featuredMusic";
+import { linkedProfileHref } from "../../entities/model";
 import { SOCIAL_NETWORKS, socialLink, type SocialNetwork } from "../../entities/model/dj/socialLinks";
 import DjTopSevenEditor from "../components/DjTopSevenEditor";
 import { DjDraftPreview } from "../components/DjDraftPreview";
@@ -179,7 +180,7 @@ function ProfileLinkDesk({ kind, entity }: {
       {linked && (
         <p>
           Linked profile:{" "}
-          <Link to={linked.kind === "dj" ? `/dj/${linked.slug}` : linked.kind === "instructor" ? `/i/${linked.slug}` : `/a/${linked.slug}`}>
+          <Link to={linkedProfileHref(linked)}>
             {linked.name}
           </Link>
         </p>

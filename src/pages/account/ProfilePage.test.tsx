@@ -296,7 +296,7 @@ describe("ProfilePage", () => {
     fireEvent.error(screen.getByRole("presentation", { hidden: true }));
 
     expect(container.querySelector("img")).toBeNull();
-    expect(screen.getByText("M")).toBeInTheDocument();
+    expect(screen.getByText("MS")).toBeInTheDocument();
   });
 
   it("attempts a fresh load when the saved photo URL changes after a failure", () => {
@@ -335,7 +335,7 @@ describe("ProfilePage", () => {
     const { container } = renderPage();
 
     expect(container.querySelector("img")).toBeNull();
-    expect(screen.getByText("M")).toBeInTheDocument();
+    expect(screen.getByText("MS")).toBeInTheDocument();
   });
 
   it("keeps the existing email-derived fallback when no profile row exists", () => {

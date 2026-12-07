@@ -312,7 +312,7 @@ describe("EventModal", () => {
     const link = screen.getByLabelText(/Open .* in Maps/i);
     expect(link).toHaveAttribute(
       "href",
-      expect.stringContaining("https://maps.google.com/maps?q=")
+      expect.stringContaining("https://www.google.com/maps/search/?api=1&query=")
     );
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");

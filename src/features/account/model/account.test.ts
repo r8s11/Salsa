@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { initials } from "../../../shared/utils/initials";
 import {
   capabilityCardsFor,
   resolveIdentity,
-  initialsFor,
-  avatarInitials,
   resolveAvatarIdentity,
   isDisplayablePhotoUrl,
   memberSinceLabel,
@@ -48,46 +47,6 @@ describe("resolveIdentity", () => {
   });
 });
 
-describe("initialsFor", () => {
-  it("takes the first letter of the resolved name", () => {
-    expect(initialsFor({ name: "Maria Santos", usernameLine: null, usernameMissing: false })).toBe(
-      "M"
-    );
-  });
-
-  it("skips a leading @ when the name is a username fallback", () => {
-    expect(initialsFor({ name: "@mariasalsa", usernameLine: null, usernameMissing: false })).toBe(
-      "M"
-    );
-  });
-});
-
-describe("avatarInitials", () => {
-  it("takes the first letter of up to two whitespace-separated words", () => {
-    expect(avatarInitials("Sofia Martinez")).toBe("SM");
-  });
-
-  it("takes the single initial of a one-word name", () => {
-    expect(avatarInitials("Roosevelt")).toBe("R");
-  });
-
-  it("takes the first character of an email address", () => {
-    expect(avatarInitials("dancefan@example.com")).toBe("D");
-  });
-
-  it("strips a leading @ from a username", () => {
-    expect(avatarInitials("@sofia")).toBe("S");
-  });
-
-  it("returns ? for blank input", () => {
-    expect(avatarInitials("  ")).toBe("?");
-  });
-
-  it("never returns more than two characters", () => {
-    expect(avatarInitials("Maria Elena Rodriguez Santos")).toHaveLength(2);
-  });
-});
-
 describe("resolveAvatarIdentity", () => {
   it("prefers display_name over username and email", () => {
     expect(
@@ -113,7 +72,7 @@ describe("resolveAvatarIdentity", () => {
   it("falls back to the safe generic name when nothing is available", () => {
     expect(resolveAvatarIdentity({ display_name: null, username: null }, null)).toEqual({
       name: SAFE_NAME_FALLBACK,
-      initials: avatarInitials(SAFE_NAME_FALLBACK),
+      initials: initials(SAFE_NAME_FALLBACK),
     });
   });
 

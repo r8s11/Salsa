@@ -9,7 +9,6 @@ import {
   capabilityCardsFor,
   ROLE_LABEL,
   resolveIdentity,
-  initialsFor,
   memberSinceLabel,
   statusMessageFor,
   type AccountStatus,
@@ -26,6 +25,7 @@ import {
 import { friendlyAuthError } from "../../features/auth/model/authUtils";
 import FormFieldError from "../../shared/forms/FormFieldError";
 import { fieldErrorProps } from "../../shared/forms/fieldErrorProps";
+import { initials } from "../../shared/utils/initials";
 import Button from "../../components/ui/Button";
 import ButtonLink from "../../components/ui/ButtonLink";
 import "./AccountPage.css";
@@ -456,7 +456,7 @@ export default function AccountPage() {
               className="account-page__avatar account-page__avatar--initials"
               aria-hidden="true"
             >
-              {initialsFor(identity)}
+              {initials(identity.name)}
             </span>
           )}
 

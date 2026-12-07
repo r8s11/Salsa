@@ -228,7 +228,7 @@ describe("EventDetailPage", () => {
     expect(screen.getByText("Map preview")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /get directions/i })).toHaveAttribute(
       "href",
-      expect.stringContaining("maps.google.com")
+      expect.stringContaining("https://www.google.com/maps/search/?api=1&query=")
     );
     expect(screen.getByRole("button", { name: /instagram story/i })).toBeInTheDocument();
     expect(screen.getByText("Share this night")).toBeInTheDocument();

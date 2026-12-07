@@ -497,7 +497,6 @@ function Header() {
                   displayName={profile?.display_name}
                   username={profile?.username}
                   email={user.email}
-                  size={48}
                 />
                 <div className="account-menu__identity-copy">
                   <strong className="account-menu__name" title={identity.name}>

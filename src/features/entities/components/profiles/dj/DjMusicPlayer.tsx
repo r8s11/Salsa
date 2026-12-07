@@ -82,7 +82,7 @@ export function DjMusicPlayer({ links, onPlay }: { links: readonly (string | nul
           </a>
         )}
         {current.embed && (
-          <a className="dj-retro__open" href={current.href} target="_blank" rel="noopener noreferrer" onClick={onPlay}>
+          <a className="pf-link dj-retro__open" href={current.href} target="_blank" rel="noopener noreferrer" onClick={onPlay}>
             Open on {current.provider} <ArrowUpRight size={14} aria-hidden="true" />
           </a>
         )}

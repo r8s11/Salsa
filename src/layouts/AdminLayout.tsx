@@ -204,7 +204,6 @@ export default function AdminLayout() {
                 displayName={profile?.display_name}
                 username={profile?.username}
                 email={user?.email}
-                size={32}
               />
             </span>
           </summary>
@@ -216,7 +215,6 @@ export default function AdminLayout() {
                   displayName={profile?.display_name}
                   username={profile?.username}
                   email={user?.email}
-                  size={48}
                 />
               </span>
               <div className="admin-account__identity-copy">

@@ -243,8 +243,9 @@ html:has(.admin-shell) {
   color: var(--admin-brand-text);
   background: var(--admin-brand-tint);
   font: inherit;
+  width: 100%;
+  height: 100%;
 }
-
 .admin-account__menu {
   position: absolute;
   top: calc(100% + 8px);

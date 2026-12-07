@@ -83,7 +83,7 @@ Iconify Solar and Lucide icons, PostHog analytics, Shopify Storefront API.
 - `src/features/<feature>/`: feature modules with their own `api/`, `model/`, `hooks/` and
   `components/`. Features: account, admin, auth, calendar, entities, entity-matching, events,
   flyer-extraction, founder, host, metros, search, shopify, submit-event, workspaces.
-- `src/components/`: cross-feature UI only (`ui/`, `layout/`, `marketing/`, `desk/`).
+- `src/components/`: cross-feature UI only, the site's component library (`ui/`, `layout/`, `marketing/`, `desk/`, `profile/`). `profile/` holds the profile kit shared by every public entity page and the instructor sections under `profile/sections/`.
 - `src/shared/`: cross-feature code (`a11y/`, `analytics/`, `forms/`, `hooks/`, `seo/`, `utils/`).
 - `src/contexts/`: Auth, City and Theme providers with `useAuth` / `useCity` / `useTheme`.
 - `src/app/`: `App.tsx` (routes) and `providers.tsx`

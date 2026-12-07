@@ -62,7 +62,9 @@ describe("PublicEntityPage", () => {
     expect(screen.getByText("Community dance school")).toBeInTheDocument();
     const upcoming = screen.getByRole("heading", { name: "Upcoming nights" }).closest("section")!;
     expect(within(upcoming).getByRole("link", { name: /Salsa Night/ })).toHaveAttribute("href", "/events/salsa-night");
-    expect(screen.getByRole("link", { name: /Next up.*Salsa Night/ })).toHaveAttribute("href", "/events/salsa-night");
+    // One profile frame for school, venue, instructor and DJ.
+    expect(document.querySelector(".pf-hero")).not.toBeNull();
+    expect(document.querySelector(".profile__hero")).toBeNull();
     expect(screen.getAllByRole("link", { name: /Salsa Circle/ })[0]).toHaveAttribute("href", "/o/salsa-circle");
     expect(screen.queryByRole("heading", { name: "Past nights" })).not.toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Visit and access" })).toHaveTextContent("Ask the venue");
@@ -85,7 +87,7 @@ describe("PublicEntityPage", () => {
     } }, error: null });
     renderRoute(<PublicEntityPage kind="venue" />, "/v/havana-club", "/v/:slug");
     expect(await screen.findByText("Latin nights since 1998")).toBeInTheDocument();
-    expect(document.querySelector("img.profile__photo")).toHaveAttribute("src", "https://img.example/club.jpg");
+    expect(document.querySelector(".pf-hero__avatar img")).toHaveAttribute("src", "https://img.example/club.jpg");
     expect(screen.getByText("5 Main St, Boston, MA, US")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Website" })).toHaveAttribute("href", "https://havana.example");
     expect(screen.getByRole("link", { name: "Instagram" })).toHaveAttribute("href", "https://www.instagram.com/havanaclub/");
@@ -100,8 +102,9 @@ describe("PublicEntityPage", () => {
     rpc.mockResolvedValueOnce({ data: { ...detail, entity: { ...detail.entity, kind: "venue", image_url: "https://img.example/gone.jpg" } }, error: null });
     renderRoute(<PublicEntityPage kind="venue" />, "/v/ritmo-vivo", "/v/:slug");
     expect(await screen.findByRole("heading", { name: "Ritmo Vivo" })).toBeInTheDocument();
-    fireEvent.error(document.querySelector("img.profile__photo")!);
-    expect(document.querySelector("img.profile__photo")).toBeNull();
+    fireEvent.error(document.querySelector(".pf-hero__avatar img")!);
+    expect(document.querySelector(".pf-hero__avatar img")).toBeNull();
+    expect(document.querySelector(".pf-hero__avatar-empty")).toHaveTextContent("RV");
     expect(screen.getByText("Community dance school")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Ritmo Vivo" })).toBeInTheDocument();
   });
@@ -200,13 +203,14 @@ describe("School profile", () => {
     renderRoute(<PublicEntityPage kind="school" />);
 
     expect(await screen.findByRole("heading", { level: 1, name: "Ritmo Vivo" })).toBeInTheDocument();
-    expect(screen.getByText("Dance school in Boston, MA")).toBeInTheDocument();
+    expect(screen.getByText(/Dance school/)).toBeInTheDocument();
+    expect(screen.getAllByText("Boston, MA").length).toBeGreaterThan(0);
     const classes = screen.getByRole("heading", { name: "Upcoming classes" }).closest("section")!;
-    const next = within(classes).getByRole("link", { name: /Salsa Night.*Tonight · 10:00 PM/ });
+    const next = within(classes).getByRole("link", { name: /Salsa Night/ });
     expect(next).toHaveAttribute("href", "/events/salsa-night");
-    // Phones lead with the next class inside the hero (hidden on desktop by CSS).
-    const hero = screen.getByRole("banner");
-    expect(within(hero).getByRole("link", { name: /Next class · Tonight · 10:00 PM.*Salsa Night/ })).toHaveAttribute("href", "/events/salsa-night");
+    // The hero leads with the next class at every screen size.
+    const hero = document.querySelector(".pf-hero") as HTMLElement;
+    expect(within(hero).getByRole("link", { name: "Salsa Night" })).toHaveAttribute("href", "/events/salsa-night");
     const location = screen.getByRole("region", { name: "Where" });
     expect(within(location).getByText("1 Main St")).toBeInTheDocument();
     const directions = within(location).getByRole("link", { name: "Get directions" });
@@ -222,10 +226,10 @@ describe("School profile", () => {
     expect(await screen.findByRole("heading", { name: "About the school" })).toBeInTheDocument();
     expect(screen.getByText("Community dance school")).toBeInTheDocument();
     const classes = screen.getByRole("heading", { name: "Upcoming classes" }).closest("section")!;
-    expect(within(classes).getByRole("link", { name: /On2 Level 1.*Tuesday · 7:30 PM/ })).toHaveAttribute("href", "/events/on2-level-1");
-    expect(screen.getByRole("link", { name: "Ana Ferrer" })).toHaveAttribute("href", "/i/ana-ferrer");
+    expect(within(classes).getByRole("link", { name: /On2 Level 1/ })).toHaveAttribute("href", "/events/on2-level-1");
+    expect(screen.getByRole("link", { name: /Ana Ferrer/ })).toHaveAttribute("href", "/i/ana-ferrer");
     expect(screen.getByRole("link", { name: "Salsa" })).toHaveAttribute("href", "/styles/salsa");
-    expect(screen.getByRole("link", { name: "Salsa Circle" })).toHaveAttribute("href", "/o/salsa-circle");
+    expect(screen.getByRole("link", { name: /Salsa Circle/ })).toHaveAttribute("href", "/o/salsa-circle");
     expect(screen.getByRole("link", { name: "More dancing in Boston" })).toHaveAttribute("href", "/cities/boston");
   });
 
@@ -242,9 +246,9 @@ describe("School profile", () => {
     const classes = await screen.findByRole("region", { name: "Upcoming classes" });
     expect(within(classes).getAllByRole("listitem")).toHaveLength(3);
     if (count > 3) {
-      expect(within(classes).getByRole("link", { name: "All events" })).toHaveAttribute("href", "/calendar");
+      expect(within(classes).getByRole("link", { name: /Full calendar/ })).toHaveAttribute("href", "/calendar");
     } else {
-      expect(within(classes).queryByRole("link", { name: "All events" })).not.toBeInTheDocument();
+      expect(within(classes).queryByRole("link", { name: /Full calendar/ })).not.toBeInTheDocument();
     }
   });
 
@@ -259,8 +263,8 @@ describe("School profile", () => {
 
     renderRoute(<PublicEntityPage kind="school" />);
 
-    expect(await screen.findByText("Dance school")).toBeInTheDocument();
-    expect(screen.getByText("No classes on the calendar right now.")).toBeInTheDocument();
+    expect(await screen.findByText(/Dance school/)).toBeInTheDocument();
+    expect(screen.getByText("No classes scheduled")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "About the school" })).not.toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Where" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Directions|Instagram|Website/ })).not.toBeInTheDocument();

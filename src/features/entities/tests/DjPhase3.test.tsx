@@ -163,7 +163,7 @@ describe("DJ profile details", () => {
     const milestone = nights >= 100 ? 100 : nights >= 50 ? 50 : nights >= 10 ? 10 : 0;
     const badges = screen.queryAllByText(/Played \d+\+ nights/);
     expect(badges.map((badge) => badge.textContent)).toEqual(milestone ? [`Played ${milestone}+ nights`] : []);
-    expect(screen.queryByText("✓ Verified")).not.toBeInTheDocument();
+    expect(screen.queryByText("Verified")).not.toBeInTheDocument();
     expect(screen.queryByText("Member since")).not.toBeInTheDocument();
   });
 
@@ -181,7 +181,7 @@ describe("DJ profile details", () => {
       ],
     });
     renderRoute(<PublicEntityPage kind="dj" />, "/dj/dj-luz", "/dj/:slug");
-    expect(await screen.findByText("✓ Verified")).toBeVisible();
+    expect(await screen.findByText("Verified")).toBeVisible();
     expect(screen.getByText("Resident at Gold Room")).toBeVisible();
     expect(screen.queryByText("Resident at Club Azul")).not.toBeInTheDocument();
     expect(screen.queryByText("Resident at Casa Roja")).not.toBeInTheDocument();
@@ -250,7 +250,7 @@ describe("DJ residencies", () => {
     const reported = within(panel).getByRole("list", { name: "Reported residencies" });
     expect(within(reported).getByRole("link")).toHaveAttribute("href", "/v/club-azul");
     expect(within(reported).getByText("Former")).toBeInTheDocument();
-    expect(screen.getByText("✓ Verified")).toBeInTheDocument();
+    expect(screen.getByText("Verified")).toBeInTheDocument();
   });
 });
 
@@ -358,7 +358,7 @@ describe("venue pages link their DJs", () => {
     expect(within(djs).getByRole("link", { name: /Luz/ })).toHaveTextContent("Resident DJ · Thursdays · verified");
     expect(within(djs).getByRole("link", { name: /DJ Sol/ })).toHaveAttribute("href", "/dj/dj-sol");
     expect(within(djs).queryAllByRole("link")).toHaveLength(2);
-    const related = screen.getByRole("heading", { name: "Listed alongside" }).closest("aside")!;
+    const related = screen.getByRole("heading", { name: "Listed alongside" }).closest("section")!;
     expect(within(related).queryByText(/DJ Sol|DJ Luz/)).toBeNull();
   });
 });

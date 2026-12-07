@@ -1,0 +1,39 @@
+.pf-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pf-chips__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  box-sizing: border-box;
+  padding: 9px 16px;
+  border-radius: var(--radius-full);
+  background: var(--surface-high);
+  border: 1px solid var(--border-md);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--text-bright);
+  text-decoration: none;
+}
+/* A chip that navigates says so in the link colour; a plain chip is metadata. */
+a.pf-chips__chip {
+  color: var(--gold);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pf-chips__chip {
+    transition: border-color 160ms ease;
+  }
+}
+@media (hover: hover) {
+  a.pf-chips__chip:hover {
+    border-color: var(--gold);
+  }
+}

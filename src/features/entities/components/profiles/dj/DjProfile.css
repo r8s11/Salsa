@@ -3,7 +3,7 @@
 .dj-retro {
   --dj-pad: 0.75rem;
   --dj-rule: var(--red);
-  --dj-header: linear-gradient(180deg, rgb(255 255 255 / 0.07), transparent);
+  --dj-header: linear-gradient(180deg, var(--dj-sheen), transparent);
   --dj-grooves: repeating-radial-gradient(ellipse at 100% 0, transparent 0 4px, var(--border) 5px, transparent 6px);
   --dj-dots: radial-gradient(var(--border-md) 1px, transparent 1px) 0 0 / 8px 8px;
   background: var(--dj-pattern, none);
@@ -22,7 +22,7 @@
 .dj-retro[data-theme="neon-nights"] { --dj-rule: var(--red-bright); --dj-header: linear-gradient(120deg, var(--blue-deep), var(--bg) 75%); --dj-pattern: var(--dj-dots); }
 .dj-retro[data-theme="golden-era"] { --dj-rule: var(--gold-light); --dj-header: linear-gradient(90deg, var(--on-gold), var(--bg)); }
 .dj-retro[data-accent="berry"] { --dj-rule: var(--red-bright); }
-.dj-retro[data-accent="teal"] { --dj-rule: #72d9ca; }
+.dj-retro[data-accent="teal"] { --dj-rule: var(--dj-accent-teal); }
 .dj-retro[data-accent="gold"] { --dj-rule: var(--gold); }
 .dj-retro[data-pattern="plain"] { --dj-pattern: none; }
 .dj-retro[data-pattern="dots"] { --dj-pattern: var(--dj-dots); }
@@ -33,7 +33,7 @@
 .dj-retro[data-theme="golden-era"] .dj-retro__panel > :is(h1,h2) { font-family: Georgia, serif; }
 
 .dj-retro ul { margin: 0; padding: 0; list-style: none; }
-.dj-retro ::selection { background: var(--red); color: #fff; }
+.dj-retro ::selection { background: var(--red); color: var(--on-rose); }
 
 .dj-retro a:focus-visible,
 .dj-retro button:focus-visible {
@@ -221,17 +221,6 @@
 }
 .dj-retro__status strong { color: var(--gold); font-weight: 700; }
 
-.dj-retro .profile__next {
-  border-radius: 8px;
-  padding: 0.625rem;
-  background: var(--surface-high);
-  border: 1px solid var(--border-md);
-  color: var(--text);
-}
-.dj-retro .profile__next:hover { border-color: var(--gold); }
-.dj-retro .profile__next .profile__date { background: var(--red-dim); }
-.dj-retro .profile__next .profile__date-month { color: var(--tertiary); }
-
 /* ---- Contact: a two-up button grid, like the classic box ---- */
 
 .dj-retro__contact > ul {
@@ -249,7 +238,7 @@
   padding: 0.375rem 0.5rem;
   border: 1px solid var(--border-md);
   border-radius: var(--radius);
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent), var(--surface-high);
+  background: linear-gradient(180deg, var(--dj-sheen-soft), transparent), var(--surface-high);
   color: var(--gold);
   font-size: 0.875rem;
   font-weight: 600;
@@ -304,9 +293,6 @@
 
 /* ---- Venues and residencies ---- */
 
-.dj-retro .profile__places { border: 0; border-radius: 0; margin-inline: calc(-1 * var(--dj-pad)); }
-.dj-retro .profile__place { padding-inline: var(--dj-pad); }
-
 /* ---- About ---- */
 
 .dj-retro__panel h3 {
@@ -326,16 +312,6 @@
   text-wrap: pretty;
 }
 
-.dj-retro__styles { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: -0.375rem; }
-.dj-retro__styles .style-chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  text-decoration: none;
-  transition: background-color 160ms ease;
-}
-.dj-retro__styles .style-chip:hover { background: rgb(255 182 144 / 0.28); }
-
 /* ---- Interests: the old two-column table ---- */
 
 .dj-retro__interests dl { display: grid; gap: 0.25rem; margin: 0; }
@@ -346,7 +322,7 @@
   padding: 0.4375rem 0.5rem;
   border-bottom: 1px dotted var(--border-md);
   border-radius: var(--radius-sm);
-  background: rgb(11 19 38 / 0.4);
+  background: var(--dj-inset);
 }
 .dj-retro__interests dl > div:last-child { border-bottom: 0; }
 .dj-retro__interests dt { color: var(--tertiary); font-size: 0.875rem; font-weight: 700; }
@@ -423,18 +399,6 @@
   list-style: none;
 }
 
-/* ---- Dated rows ---- */
-
-.dj-retro .profile__nights { gap: 0; }
-.dj-retro .profile__night {
-  margin-inline: calc(-0.5 * var(--dj-pad));
-  padding: 0.5rem calc(0.5 * var(--dj-pad));
-  border-bottom: 1px dotted var(--border-md);
-  border-radius: 8px;
-}
-.dj-retro .profile__nights li:last-child .profile__night { border-bottom: 0; }
-.dj-retro .profile__date { border-radius: 8px; }
-
 /* ---- Performances: date tile, the night, its flyer ---- */
 
 .dj-retro__count { color: var(--text-dim); font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -454,8 +418,32 @@
   transition: background-color 160ms ease;
 }
 .dj-gigs li:last-child .dj-gig { border-bottom: 0; }
-.dj-gig:hover { background: rgb(255 255 255 / 0.05); }
+.dj-gig:hover { background: var(--dj-row-hover); }
 .dj-gig:hover strong { color: var(--gold-light); }
+/* The date tile: the badge carries the day and month; the row carries the night. */
+.dj-gig__date {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-height: 3.25rem;
+  padding-block: 0.4rem;
+  border: 1px solid var(--red-border);
+  border-radius: var(--radius-md);
+  background: var(--red-dim);
+  line-height: 1;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.dj-gig__date-day { font-family: var(--font-display); font-size: 1.375rem; font-weight: 900; color: var(--text-bright); }
+.dj-gig__date-month {
+  margin-top: 0.3rem;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--red-bright);
+}
+.dj-gig--past .dj-gig__date { border-color: var(--border); background: var(--surface); }
+
 .dj-gig__copy { display: grid; gap: 0.1875rem; min-width: 0; }
 .dj-gig__copy strong { font-family: var(--font-display); font-size: 0.9375rem; font-weight: 700; line-height: 1.25; }
 .dj-gig__copy span { color: var(--text-muted); font-size: 0.8125rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
@@ -523,8 +511,8 @@
 }
 
 .dj-retro__contact .dj-retro__contact-book { grid-column: 1 / -1; }
-.dj-retro__contact .dj-retro__contact-book a { border-color: transparent; background: var(--red-deep); color: #fff; font-weight: 800; }
-.dj-retro__contact .dj-retro__contact-book a:hover { border-color: var(--gold); color: #fff; }
+.dj-retro__contact .dj-retro__contact-book a { border-color: transparent; background: var(--red-deep); color: var(--on-rose); font-weight: 800; }
+.dj-retro__contact .dj-retro__contact-book a:hover { border-color: var(--gold); color: var(--on-rose); }
 
 /* ---- Residencies: verified rows apart from the DJ's own report ---- */
 
@@ -600,7 +588,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius);
   background: var(--red-deep);
-  color: #fff;
+  color: var(--on-rose);
   font: inherit;
   font-weight: 800;
   cursor: pointer;
@@ -629,7 +617,7 @@
   transition: border-color 160ms ease, background-color 160ms ease;
 }
 .dj-retro__records button:hover { border-color: var(--gold); }
-.dj-retro__records button[aria-pressed="true"] { border-color: var(--red); background: var(--red-deep); color: #fff; }
+.dj-retro__records button[aria-pressed="true"] { border-color: var(--red); background: var(--red-deep); color: var(--on-rose); }
 
 /* Touch targets: the picker buttons are 36px on fine pointers, 44px on touch. */
 @media (pointer: coarse) {
@@ -646,7 +634,7 @@
   border: 1px solid var(--border-md);
   border-radius: 10px;
   background: linear-gradient(180deg, var(--surface-high), var(--bg));
-  box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.35);
+  box-shadow: inset 0 2px 6px var(--dj-shadow);
   color: var(--text);
   font: inherit;
   font-family: var(--font-display);
@@ -685,9 +673,9 @@
   width: 1rem;
   height: 1rem;
   padding: 0.625rem;
-  border-radius: 9999px;
+  border-radius: var(--radius-full);
   background: var(--red-deep);
-  color: #fff;
+  color: var(--on-rose);
 }
 
 .dj-retro__music iframe {
@@ -706,10 +694,6 @@
   align-items: center;
   gap: 0.25rem;
   min-height: 44px;
-  color: var(--gold);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
 }
 .dj-retro__open:hover { color: var(--gold-light); }
 
@@ -719,11 +703,6 @@
 
 .dj-retro__footer { margin-top: 1.25rem; }
 .dj-retro__footer .entity-claim-control { margin-top: 0; }
-
-@media (max-width: 420px) {
-  .dj-retro .profile__next { grid-template-columns: 3.25rem minmax(0, 1fr); }
-  .dj-retro .profile__next-arrow { display: none; }
-}
 
 @media (max-width: 360px) {
   .dj-retro__contact ul { grid-template-columns: minmax(0, 1fr); }
@@ -739,7 +718,6 @@
   .dj-retro__contact button,
   .dj-retro__copy button,
   .dj-retro__friend,
-  .dj-retro__styles .style-chip,
   .dj-gig,
   .dj-retro__button,
   .dj-book__submit { transition: none; }
@@ -750,17 +728,17 @@
 .djp {
   --pf-accent: var(--red);
   --pf-accent-2: var(--red-bright);
-  --pf-on-accent: #fff;
+  --pf-on-accent: var(--on-rose);
   --pf-card: var(--surface);
   width: auto;
   max-width: none;
   padding: 0;
   background: radial-gradient(ellipse 75% 34rem at 18% 0%, var(--red-dim), transparent), var(--dj-pattern, none), var(--bg);
 }
-.djp[data-theme="classic-vinyl"] { --pf-accent: var(--gold); --pf-accent-2: var(--gold-light); --pf-on-accent: #1a120b; }
-.djp[data-theme="neon-nights"] { --pf-accent: var(--red-bright); --pf-accent-2: #f0abfc; --pf-on-accent: #04121a; }
-.djp[data-theme="golden-era"] { --pf-accent: var(--gold-light); --pf-accent-2: var(--gold); --pf-on-accent: #1a120b; }
-.djp[data-accent="teal"] { --pf-accent: #72d9ca; }
+.djp[data-theme="classic-vinyl"] { --pf-accent: var(--gold); --pf-accent-2: var(--gold-light); --pf-on-accent: var(--dj-on-gold); }
+.djp[data-theme="neon-nights"] { --pf-accent: var(--red-bright); --pf-accent-2: var(--dj-accent-lilac); --pf-on-accent: var(--dj-on-teal); }
+.djp[data-theme="golden-era"] { --pf-accent: var(--gold-light); --pf-accent-2: var(--gold); --pf-on-accent: var(--dj-on-gold); }
+.djp[data-accent="teal"] { --pf-accent: var(--dj-accent-teal); }
 .djp[data-accent="gold"] { --pf-accent: var(--gold); }
 
 .djp__wrap {
@@ -868,11 +846,6 @@
 .dj-retro__linked {
   margin: 0;
   font-size: 14px;
-}
-.dj-retro__linked a {
-  color: var(--gold);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
 }
 .djp .pf-actions {
   display: grid;

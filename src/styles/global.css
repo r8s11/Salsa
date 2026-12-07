@@ -56,6 +56,10 @@
      legible. Wide heroes fade left to right; 860px and below, bottom to top. */
   --gradient-hero-scrim: linear-gradient(90deg, rgb(11 19 38 / 0.9) 0%, rgb(11 19 38 / 0.54) 55%, rgb(11 19 38 / 0.18) 100%);
   --gradient-hero-scrim-narrow: linear-gradient(0deg, rgb(11 19 38 / 0.9) 0%, rgb(11 19 38 / 0.5) 100%);
+  /* Placeholder art before a portrait loads, or when it never does. One navy to
+     plum ground for people and places, one violet for a Top 7 feature tile. */
+  --gradient-portrait: linear-gradient(140deg, #1b2542, #2a1730);
+  --gradient-portrait-violet: linear-gradient(140deg, #4a1d6e, #1a2440);
 
   /* Accent — Indigo (class events) */
   --blue: #7c93e9;
@@ -88,6 +92,18 @@
   --text-dim-glass: #c5a3a4; /* AA-safe (5.98:1) on the .card glass composite */
   --text-bright: #ffffff; /* brightest text on dark grounds: headings, date tiles, hovered rows */
   --on-rose: #ffffff; /* AA foreground on --red and --red-deep (4.70:1 / 5.92:1) */
+
+  /* DJ retro page: the accent swatches a DJ may pick for their own page, and the
+     glass tints drawn over the page ground. Kept apart from the site accents so a
+     theme change here never repaints the rest of the site. */
+  --dj-accent-teal: #72d9ca;
+  --dj-accent-lilac: #f0abfc;
+  --dj-on-teal: #04121a; /* AA foreground on --dj-accent-teal */
+  --dj-on-gold: #1a120b; /* AA foreground on --gold-light */
+  --dj-sheen: rgba(255, 255, 255, 0.07);
+  --dj-sheen-soft: rgba(255, 255, 255, 0.06);
+  --dj-inset: rgba(11, 19, 38, 0.4);
+  --dj-shadow: rgba(0, 0, 0, 0.35);
 
   /* Typography */
   --font-display: "Epilogue", "Helvetica Neue", sans-serif;

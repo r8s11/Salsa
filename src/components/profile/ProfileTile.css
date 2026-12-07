@@ -1,0 +1,81 @@
+.pf-tile {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 18px 10px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--pf-card, var(--surface));
+  border: 1px solid var(--border);
+  text-align: center;
+  color: var(--text);
+  text-decoration: none;
+}
+.pf-tile--person {
+  gap: 10px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pf-tile {
+    transition:
+      border-color 160ms ease,
+      color 160ms ease;
+  }
+}
+@media (hover: hover) {
+  .pf-tile:hover {
+    border-color: var(--pf-accent, var(--red));
+    color: var(--text-bright);
+  }
+}
+.pf-tile strong {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.pf-tile__meta {
+  margin-top: -4px;
+  font-size: 12px;
+}
+.pf-tile__rank {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--pf-accent-2, var(--red-bright));
+}
+.pf-tile__art {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gradient-portrait-violet);
+  border: 1px solid var(--border-md);
+}
+.pf-tile--person .pf-tile__art {
+  width: 76px;
+  height: 76px;
+  background: var(--gradient-portrait);
+}
+.pf-tile__art--rounded {
+  border-radius: var(--radius-lg);
+}
+.pf-tile__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pf-tile__art > span {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 22px;
+  color: var(--text-bright);
+}
+.pf-tile--person .pf-tile__art > span {
+  color: var(--gold);
+}

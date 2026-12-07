@@ -239,22 +239,324 @@ Your database already has `listing-images`, `dj-photos`, and `instructor-photos`
 My recommendation is to make this a broader **Entity Enrichment System**, not just an image collection project. Every existing entity should gradually become a complete, trustworthy, independently useful profile.
 
 The dedicated notebook is saved. The schema recommendations are documented but have not been applied to production.  
-  
-  
+
 **Questions**  
-  
+
 1. If dance style is the most native thing on this page, why is it a browsable entity list and not a filter on results? Is "Browse
 
    by style" a discovery path or a dead end?
-
 2. Is the kind chip row a filter or a form? It does both, instantly and on submit, and the interface never says so. Which one
 
    should it be?
-
 3. What is this page's single job above the fold: find a person, find a place, or survey a city's scene? It currently answers all
 
    three before the user has chosen one.
-
 4. For a two-sided directory, why does the owner's path ("Request a listing") get the same weight as "Search every category", and
 
    no "Claim this listing" at all?
+
+## 2026-12-06 — Entity directory P1/P2 fixes (impeccable critique follow-up)
+
+Impeccable critique on `src/features/entities/components/directory/EntityDirectoryPage.tsx` (2026-12-06T21-17-10Z, score 26/40) found five priority issues: two P1s (search state lost on Back/refresh/share; two city pickers / three names / silent city reset), two P2s (discover first-screen cognitive load; accessible names / live regions / focus), one P3 (typography drift vs DESIGN.md directory-display/directory-section-head).
+
+Top three addressed, in commit `99f5da5` feat(directory): persist search in URL, unify city term, demote kind chips:
+
+- **[P1] Search state now URL-backed for all kinds.** `useEntityDirectory` keeps `q`, `city`, `borough`, `kind`, and instructor teaching criteria in URL search params (`writeParams`), so a search survives Back, refresh, and sharing. Page-local `browseKind` state keeps hub shelf browsing from running a search or touching the URL.
+- **[P1] City unification.** Any metro can pair with any kind — removed the per-kind `fetchDirectoryMetros` probe that silently reset a committed city when a kind had no results there. A search that finds nothing reports an honest empty state instead. Metro select visible label matches its `aria-label` ("Metropolitan area"). Hub heading and button unified to "All cities", matching the search shell.
+- **[P2] Cognitive load on /discover first screen.** Kind chips demoted below query + city + Search (smaller chips, secondary group); `seeAll` scrolls into and focuses the results section (`tabIndex={-1}`); dropped the over-broad `aria-live="polite"` from the results grid wrapper.
+
+Constraints honored: "Discover the scene" branding copy, hub chapters, and instructor fit criteria via `history.state` preserved.
+
+Deferred to follow-up pass: remaining P2 accessibility items (label-in-name on metro select is fixed via label text; focus/state recovery after "See all" done) and P3 typography drift vs DESIGN.md `directory-display` / `directory-section-head`.
+
+Verification: 53/53 tests pass across `useEntityDirectory`, `DiscoverHub`, `EntityPages`, `EntityDirectoryResults`, `entitiesRepo`; `tsc -b` clean; ESLint clean on all changed TS/TSX. Two tests updated that codified the old defective behavior ("Every city" term, silent city reset on kind choice).
+
+Append new findings below.
+
+## 2026-12-06 — Reference capture: events calendar UI (Downloads image)
+
+Dark-mode events calendar discovery surface captured from the attached image (1568×1305):
+
+- Top nav: ABOUT / CONTACT / SHOP (dropdown), an NYC city pill with location pin + chevron, red `ADD EVENT` button, bell icon, profile avatar
+- "Events near me" dropdown: geolocation consent line ("Uses your approximate area once. Nothing is stored."), city pills each with upcoming-event count — New York City NY (35 upcoming, selected with checkmark), Boston MA (12 upcoming), Orlando FL (cut off at bottom); "NYC boroughs" submenu entry collapsed beneath NYC
+- Date strip: TUE 1 … SUN 6 across the top of the calendar grid; SUN 6 highlighted in a purple circle as the selected day
+- Right of the dropdown: red `+ NEW EVENT` pill button; Week / List / Cards view toggles below it
+
+This is reference capture for calendar/discovery UI patterns (city selection with event counts, date strip with selected-day highlight, week/list/card toggles). Not yet compared against the current `/discover` design or the directory P1/P2 fixes just shipped (commit `99f5da5`).
+
+## 2026-12-06 — Profile kit polish (impeccable polish)
+
+Scope: `src/features/entities/profile-kit/` — the shared kit behind the instructor, school and DJ pages and the artist branch. Refinement only; no component API removed except one never-used field.
+
+Defects fixed (not cosmetic):
+
+- `ChipList.css` carried a verbatim duplicate of `.pf-chips__chip` and of its hover rule; the second copy also repeated four declarations inside the first. Removed.
+- `ProfileHero` now falls back to the initials block when the portrait 404s. Before, the `<img>` was merely hidden, so the instructor hero kept an empty circle (and its own CSS hid the whole avatar, leaving a hole).
+- `ProfileLinkCard` hardcoded `id="dj-url"`, a DJ-page name in a shared component that would collide if the card ever rendered twice. It now takes a generated id.
+- `useShareLink` left its 1.8s reset timer running after unmount and started a second timer on retry; it now clears on unmount and before rescheduling.
+- Empty and verified marks were text glyphs (`✓`). `LevelGrid` and `VerifiedBadge` now draw `Check` / `BadgeCheck` from the icon set the profiles already use, per DESIGN.md's "no glyphs in place of icons".
+- `ActionGrid` had an `icon` string slot that no call site filled and that invited exactly that glyph use; removed.
+
+System drift, fixed at the token level:
+
+- **Type steps:** hero name and DJ identity name now use display-lg metrics (800, 1.1, −0.02em); section titles map to headline-lg 32/700 and headline-md 24/600 instead of 34/900 and 24/900. The two profile branches finally share one heading ramp.
+- **Radii:** bare `px` radii (20, 18, 16, 14, 12, 10, 28, 22) snapped to the scale, cards to `--radius-lg` per DESIGN.md, the hero portrait to `--radius-xl`.
+- **Colour:** literal white alphas, `#fff`, `#7d6a73`, `rgba(225,29,72,…)` and the gold alphas replaced by existing tokens (`--border*`, `--row-hover*`, `--field-glass`, `--text-dim`, `--text-bright`, `--red-dim`, `--red-border`, `--gold-dim`).
+- **Missing token:** the same navy-to-plum placeholder gradient was declared verbatim in three components. Added `--gradient-portrait` and `--gradient-portrait-violet` to `src/styles/global.css`.
+- **Elevation:** the hero portrait and DJ photo carried a 1px border plus a `0 24px 60px` black shadow (invisible on `--bg`, and the craft floor's ghost-card pattern). Border kept, shadow dropped.
+- **Interaction:** hover states are now behind `(hover: hover)` and colour transitions behind `(prefers-reduced-motion: no-preference)`; one gold focus ring replaces the mix of site rose, gold and gold-light that depended on which page a kit control stood on; action pills and grid items gained a 44px target; long network labels wrap.
+
+Verification: `tsc -b` clean, ESLint clean, 161/161 entity tests (three DJ assertions updated from `✓ Verified` to `Verified` because the glyph is gone). Rendered `/i/ana-rivera` with a stubbed `public_entity_detail` at 1280×1000 and 390×844: no horizontal overflow, one `main`, hero 72px/800 desktop and 46.8px/800 on the phone, section titles 32/700 and 28/700, cards `16px`/`24px`, portrait circle with the portrait gradient and initials fallback, no shadow. Not viewed: the DJ sleeve page (its kit pieces are covered by tests but DjIdentity/ProfileLinkCard were not screenshotted).
+
+Append new findings below.
+
+## 2026-12-06 — Profile frame unification (impeccable P1–P3 follow-up)
+
+Scope: the public entity profiles. The earlier audit found three frames for one job — instructor and DJ on `pf-*`, school and venue on `ProfileShell`, artist and the organizer/series branch on page-local classes. All six now render one frame.
+
+What changed:
+
+- **One frame.** `ProfileShell.tsx` / `ProfileShell.css` deleted. `school`, `venue`, `artist` and the `organizer`/`series` branch render `pf-page` + `ProfileHero` + photo strip + two-column kit grid. `ProfileHero` gained a `note` slot so a flyer-provenance line sits under the tagline instead of between the location and the tagline.
+- **One chip.** Every `style-chip` row is gone; styles, specialties and related styles render `ChipList`. `Chip` gained an optional `id` because the key was the display label.
+- **One portrait.** New `ProfileAvatar` owns the photo and its initials fallback; `ProfileHero`, `DjIdentity`, `ProfileTile` and `InstructorPortrait` use it. `initialsOf` is the only initials rule (the instructor portrait used one letter), and the hero portrait is decorative (`alt=""`) because the name is the `h1` beside it.
+- **One date rule.** School's private `nightDate` formatter is gone; rows come from `profileRowItems.ts` on the shared `eventDateParts` / `eventNightLabel`.
+- **DJ palette.** All literal colours in `DjProfile.css` replaced by `--dj-*` tokens (accent swatches, sheen, inset, shadow) added to `global.css`; dead `.profile__*` overrides and `.dj-retro__styles` removed. The performance date tile is now `dj-gig__date`.
+- **Focus.** The artist share pill no longer sets `disabled` after a copy, which dropped focus to the document.
+
+Decisions worth knowing:
+
+- The school's phone-only hero "next class" lead was kept as a small hero line at every width rather than dropped, so the next class is still on the first screen.
+- Venue outbound links and every profile's share moved into the hero pills; the old door card's content now lives in the side cards, so nothing factual was lost.
+- The artist page's duplicate description was removed: the tagline carries it, the "Our story" card that repeated it is gone.
+- `PublicEntityPage.css` was trimmed to the event rows, DJ list and closing invitation; the hero/body/intro classes it no longer renders are deleted.
+
+Verification: `tsc -b` clean, ESLint clean, 673 tests across `src/features/entities` and `src/pages` (45 files), including the new `SchoolVenueProfile.test.tsx` and updated `EntityPages` / `DjPhase3` assertions. Rendered with stubbed `public_entity_detail` at 1440×900 and 390×844: `/s/ritmo-academy`, `/v/havana-club`, `/a/marisol-vega`, `/o/salsa-circle` all show `.pf-hero`, zero horizontal overflow, gold link chips (`rgb(233, 195, 73)`), 96px phone portrait and 208px desktop portrait, and the initials fallback where a photo is missing.
+
+Still open, recorded rather than fixed:
+
+- The instructor page keeps its own `.inp` page frame, which now duplicates `.pf-page` almost verbatim. Collapsing it would also move the workspace preview, so it is a separate change.
+- A city that is not in the loaded metros list still renders its raw slug in the location line (`boston, MA` when the metro lookup has not resolved). Pre-existing, and honest rather than wrong, but lowercase looks like a bug next to a title-cased hero.
+- `RowList` inside a `ProfileCard` reads as a box in a box on the school's "Where classes meet" / "Listed with" cards. A borderless `dense` variant may be worth a token.
+- The claim control's one-sided gold bar (workspace `EntityClaimControl`) is still there; it now shows on more pages because more pages render a footer.
+
+## 2026-12-06 — Profile kit duplicate-code sweep (impeccable, salsa-profile-kit-dedupe)
+
+Scope: `src/components/profile/` (kit, `sections/`) and `src/components/` (ui, desk, layout, marketing) for duplicate implementations. Review only; no edits in this run.
+
+Fixed earlier this session (same day, separate run):
+
+- Linked-profile kind→path ternary in `InstructorProfile.tsx`, `DjProfile.tsx`, `EntityWorkspaceProfilePage.tsx` → one `linkedProfileHref()` in `entities/model/index.ts`.
+- Instructor `.inp` page frame duplicated `.pf-page` → instructor renders the shared frame; `InstructorProfile.css` 162 → 77 lines.
+- Training / Certifications block copied twice in `ProfileSections.tsx` → one `EntryList`, meta joined once.
+- Two Google Maps URL conventions (`maps.google.com/maps?q=` vs `google.com/maps/search/?api=1`) → one `mapsHref(query)` in `utils/ics.ts`; `mapsUrl` wraps it.
+- `sections/profileTypes.tsx` shadowed `profile/profileTypes.ts` by basename → renamed `sectionTypes.tsx`.
+
+Open in this sweep (not fixed):
+
+1. **Share-status line + label copied 6×.** The same `role="status"` paragraph and the same `shareLabel={copied ? (shareState === "shared" ? "Shared" : "Link copied") : "Share"}` expression appear in `SchoolProfile.tsx:86,105`, `VenueProfile.tsx:53,66`, `InstructorProfile.tsx:87,98`, `DjProfile`, and `PublicEntityPage.tsx:181,305,323`. The state machine lives in `useShareLink`. Fix: export a `shareStatusText(state)` (and a `ShareStatus` component) from the same module. Watch: `PublicEntityPage:123` destructures as `state`, the others as `shareState`; instructor suppresses it in `preview`.
+2. **Initials rule implemented 3×.** `initialsOf` (`profileUtils.ts`, first letter of 2 words, no `@` strip, no fallback), `avatarInitials` (`account/model/account.ts:132`, strips `@`, returns `"?"`), and a first-letter-only `initialsFor` (`account.ts:122` and a second one in `admin/model/usersQuery.ts:153`). `AccountAvatar.tsx` also hand-rolls the photo/initials fallback that `ProfileAvatar` already owns. Fix: one `initials(name)` in a shared util with the account rules, `ProfileAvatar` and `AccountAvatar` both on it.
+3. **Gold-underline link rule repeated.** `color: var(--gold); font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em` is declared in `profile.css:35` (`.pf-page__next a`), `profile.css:93` (`.pf-page__more`), `ProfileSections.css:4` (`.pf-sec__link`), `InstructorProfile.css:4` (`.inp__linked`), `DjProfile.css:854` (`.dj-retro__linked a`), plus 10 more outside the kit. The last two are byte-identical to `.pf-sec__link`. Fix: one `.pf-link` utility in `profile.css`; page rules keep only size or weight overrides.
+4. **Empty-state photo fallback hand-rolled beside `SafeImage`.** `ProfileMediaStrip.tsx` keeps its own `failed` Set and filter; `SafeImage` (`sections/sectionTypes.tsx`) does the same job with `onError → hidden` for `GallerySection`. Two mechanisms for "drop a broken image". Fix: `ProfileMediaStrip` uses `SafeImage`-style failure handling, or `SafeImage` grows a `onFail` callback and both use it.
+5. **Empty-state placeholder pair overlaps by design.** `EmptyBlock` (`pf-empty`, icon + title + text) and `EmptyNote` (`pf-empty-note`, title + text + cta) share the dashed border and title/body structure. Not identical: block is for a whole section, note for a slot in a card. Acceptable, but the dashed-border tokens are declared twice; a shared `.pf-empty-surface` base would remove that.
+6. **Row shapes repeated.** `.pf-upcoming__body` and `.pf-rows__body` declare the identical five declarations (`display/flex-direction/gap:4px/flex:1/min-width:0`); `.pf-upcoming__event` repeats 6 of `.pf-rows__row`'s declarations. `.pf-actions__item` and `.pf-btn` share 9. Candidates for shared base classes, lowest priority, since each component is genuinely different in padding and radius.
+7. **Dead kit CSS.** `.pf-btn` and `.pf-btn--sm` (`profile.css:149-190`) have no consumer: every `pf-btn` hit is the stylesheet and its focus-visible selector. The `.pf-page` frame, hero pill and action item cover the uses. Fix: delete `.pf-btn*` rules or move buttons onto them.
+8. **ResidencyRow re-implements RowList markup.** `DjPerformances.tsx:74-88` writes `pf-rows__row`, `pf-rows__dot`, `pf-rows__body`, `pf-rows__when` by hand, with a raw `<a href>` instead of `Link`. `RowList` renders exactly this shape. Fix: map residencies to `RowItem[]` and use `RowList`.
+9. **`UpcomingCard`'s more-link bypassed.** `DjPerformances.tsx:69` hand-writes `<Link className="pf-more pf-upcoming__more">Full calendar →</Link>` where `UpcomingCard` renders the same via `MoreLink`; `InstructorProfile.tsx:174` also repeats the literal. Fix: reuse `MoreLink` with the same class, or a constant for `"/calendar"` + label.
+
+Verification of the earlier fixes: `npx tsc -b` exit 0; `npx vitest run src/utils/ics.test.ts src/features/events/components/event-modal/EventModal.test.tsx src/features/entities/tests/EntityPages.test.tsx` 107/107 passed; `npx eslint` on every changed file with `--max-warnings 0` exit 0.  
+  
+**SalsaSegura — School & Performance Team Findings**
+
+## **1. Executive summary**
+
+The existing database supports dance schools, instructors and artists independently. However, it lacks the relationships and media infrastructure necessary to properly showcase dance performance teams within school profiles.
+
+A school should be more than a business listing. It should showcase its instructors, performance teams, classes, achievements and community.
+
+## **2. Current findings**
+
+
+| Area                | Finding                                                        | Priority |
+| ------------------- | -------------------------------------------------------------- | -------- |
+| School pictures     | 74 schools missing primary pictures at the latest audit        | High     |
+| Performance teams   | No dedicated school-to-team relationship                       | High     |
+| Artist directory    | Only four active artist records at the latest audit            | High     |
+| Dance performers    | Only one registered individual dance performer                 | High     |
+| School galleries    | No dedicated gallery table                                     | High     |
+| Cover photographs   | No dedicated school cover image field                          | Medium   |
+| Photo attribution   | No shared media attribution registry                           | High     |
+| Social media        | Missing Instagram information across the audited schools       | Medium   |
+| Performance history | Existing event-to-artist relationship can be reused            | Medium   |
+| Ownership           | Existing entity claim infrastructure can potentially be reused | Medium   |
+
+
+## **3. Recommended entity architecture**
+
+Performance teams should be registered as group artists, rather than introducing another independent entity type that duplicates the existing artist model.  
+  
+![](data:image/svg+xml;charset=utf-8,%3Csvg%20font-family%3D%22-apple-system%2C%20%26quot%3Bsystem-ui%26quot%3B%2C%20%26quot%3BSegoe%20UI%26quot%3B%2C%20sans-serif%22%20font-weight%3D%22430%22%20data-d-component%3D%22svg%22%20fill%3D%22currentColor%22%20style%3D%22color%3Argb(255%2C%20255%2C%20255)%22%20viewBox%3D%220%200%20340%20280%22%20width%3D%22100%25%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20x%3D%2295%22%20y%3D%228%22%20width%3D%22150%22%20height%3D%2243%22%20rx%3D%228%22%20fill%3D%22%232563eb%22%20fill-opacity%3D%22.13%22%20stroke%3D%22%232563eb%22%2F%3E%3Ctext%20x%3D%22170%22%20y%3D%2226%22%20font-size%3D%2213%22%20font-weight%3D%22bold%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3EDance%20School%3C%2Ftext%3E%3Ctext%20x%3D%22170%22%20y%3D%2240%22%20font-size%3D%2210%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3EExisting%20schools%20entity%3C%2Ftext%3E%3Cpath%20d%3D%22M170%2051%20V72%20H56%20V90%20M170%2072%20V90%20M170%2072%20H284%20V90%22%20stroke%3D%22currentColor%22%20stroke-opacity%3D%22.45%22%20fill%3D%22none%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%2290%22%20width%3D%22108%22%20height%3D%2242%22%20rx%3D%226%22%20fill%3D%22%2364748b%22%20fill-opacity%3D%22.10%22%20stroke%3D%22%2364748b%22%2F%3E%3Ctext%20x%3D%2257%22%20y%3D%22114%22%20font-size%3D%2210.5%22%20font-weight%3D%22600%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3EInstructors%3C%2Ftext%3E%3Crect%20x%3D%22116%22%20y%3D%2290%22%20width%3D%22108%22%20height%3D%2242%22%20rx%3D%226%22%20fill%3D%22%2364748b%22%20fill-opacity%3D%22.10%22%20stroke%3D%22%2364748b%22%2F%3E%3Ctext%20x%3D%22170%22%20y%3D%22114%22%20font-size%3D%2210.5%22%20font-weight%3D%22600%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3EPerformance%20teams%3C%2Ftext%3E%3Crect%20x%3D%22229%22%20y%3D%2290%22%20width%3D%22108%22%20height%3D%2242%22%20rx%3D%226%22%20fill%3D%22%2364748b%22%20fill-opacity%3D%22.10%22%20stroke%3D%22%2364748b%22%2F%3E%3Ctext%20x%3D%22283%22%20y%3D%22114%22%20font-size%3D%2210.5%22%20font-weight%3D%22600%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3EClasses%3C%2Ftext%3E%3Cpath%20d%3D%22M170%20132%20V153%22%20stroke%3D%22currentColor%22%20stroke-opacity%3D%22.5%22%2F%3E%3Crect%20x%3D%22103%22%20y%3D%22153%22%20width%3D%22134%22%20height%3D%2244%22%20rx%3D%227%22%20fill%3D%22%2316a34a%22%20fill-opacity%3D%22.1%22%20stroke%3D%22%2316a34a%22%2F%3E%3Ctext%20x%3D%22170%22%20y%3D%22171%22%20font-size%3D%2212%22%20font-weight%3D%22600%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3EArtist%20profiles%3C%2Ftext%3E%3Ctext%20x%3D%22170%22%20y%3D%22185%22%20font-size%3D%2210%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3EGroup%20%C2%B7%20Dance%20performer%3C%2Ftext%3E%3Cpath%20d%3D%22M170%20197%20V212%20H57%20V228%20M170%20212%20V228%20M170%20212%20H283%20V228%22%20stroke%3D%22currentColor%22%20stroke-opacity%3D%22.45%22%20fill%3D%22none%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%22228%22%20width%3D%22108%22%20height%3D%2237%22%20rx%3D%226%22%20stroke%3D%22%2364748b%22%20fill%3D%22%2364748b%22%20fill-opacity%3D%22.10%22%2F%3E%3Ctext%20x%3D%2257%22%20y%3D%22250%22%20font-size%3D%2211%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3ETeam%20members%3C%2Ftext%3E%3Crect%20x%3D%22116%22%20y%3D%22228%22%20width%3D%22108%22%20height%3D%2237%22%20rx%3D%226%22%20stroke%3D%22%2364748b%22%20fill%3D%22%2364748b%22%20fill-opacity%3D%22.10%22%2F%3E%3Ctext%20x%3D%22170%22%20y%3D%22250%22%20font-size%3D%2211%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3EMedia%20gallery%3C%2Ftext%3E%3Crect%20x%3D%22229%22%20y%3D%22228%22%20width%3D%22108%22%20height%3D%2237%22%20rx%3D%226%22%20stroke%3D%22%2364748b%22%20fill%3D%22%2364748b%22%20fill-opacity%3D%22.10%22%2F%3E%3Ctext%20x%3D%22283%22%20y%3D%22250%22%20font-size%3D%2211%22%20text-anchor%3D%22middle%22%20fill%3D%22currentColor%22%3EPerformances%3C%2Ftext%3E%3C%2Fsvg%3E)
+
+This architecture allows a performance team to have its own identity while remaining associated with one or multiple schools.
+
+## **4. Recommended database additions**
+
+### `school_performance_teams`
+
+Connect existing school records to group artist profiles.
+
+
+| Field               | Purpose                                             |
+| ------------------- | --------------------------------------------------- |
+| `id`                | Unique relationship ID                              |
+| `school_id`         | References schools                                  |
+| `artist_id`         | References artists                                  |
+| `relationship_type` | Resident team, affiliated or independent            |
+| `level`             | Student, amateur, semi-professional or professional |
+| `status`            | Active, inactive or archived                        |
+| `featured`          | Feature team on school profile                      |
+| `position`          | Carousel display order                              |
+| `source_url`        | Affiliation evidence                                |
+| `verified_at`       | Last verification date                              |
+| `created_at`        | Record creation date                                |
+| `updated_at`        | Record modification date                            |
+
+
+### `artist_members`
+
+Supports individual dancers belonging to performance teams.
+
+
+| Field              | Purpose                                    |
+| ------------------ | ------------------------------------------ |
+| `group_artist_id`  | Performance team                           |
+| `member_artist_id` | Individual performer                       |
+| `role`             | Dancer, director, choreographer or captain |
+| `joined_at`        | Membership start                           |
+| `left_at`          | Membership end                             |
+| `status`           | Current membership status                  |
+
+
+### `entity_media`
+
+A shared media registry for schools, performers and other existing entities, with integrity-enforced entity references.
+
+
+| Field             | Purpose                   |
+| ----------------- | ------------------------- |
+| Entity reference  | Media ownership           |
+| `media_type`      | Image or video            |
+| `media_role`      | Primary, cover or gallery |
+| `storage_path`    | Supabase Storage location |
+| `source_url`      | Original media source     |
+| `copyright_owner` | Rights holder             |
+| `license`         | Usage authorization       |
+| `attribution`     | Photographer credit       |
+| `review_status`   | Moderation status         |
+| `position`        | Gallery order             |
+| `alt_text`        | Accessibility             |
+
+
+## **5. Recommended school profile experience**
+
+[SYC Teams — Salsa y Control](https://images.openai.com/static-rsc-4/y4q92UFfkapIiKzd6tQTieODZOUbTL2TsnOnjvIGn5tumT9b_XZXJTR55fH4EMJvdwS4i9HnWpZk5uCZrfbihJQh0G5TWgnr2umHtLm5Rdraey4QC3BKlhV18eW45CGU3Kg4UsdFPblRSFzMnWKQPP3RZSGlJZEqghBtBJLuXIE?purpose=inline)
+
+[salsaycontrol.com](http://salsaycontrol.com)
+
+# **Salsa y Control**
+
+Boston, Massachusetts · Salsa & Bachata
+
+Overview
+
+Classes
+
+Instructors
+
+++Teams++
+
+Gallery
+
+### **Performance teams**
+
+[SYC Teams — Salsa y Control](https://images.openai.com/static-rsc-4/4qZ3Gj2fIb0yMUJKMuNk21oXnTe4ugohFeNXjSv76GSGP4j52C_wj__NbUfjELDNxwve-lMHBFm9nIQdoLZTED1wp_R2PfYRB_ct00hcrFClY1s4l0FEjTILxeg_xyoO4kSUIm5z9Y3R4MWN_XNPJN_jzQDK0JrWgfEfw1csYaA?purpose=inline)
+
+**SyC Picante**
+
+View team profile
+
+[SYC Teams — Salsa y Control](https://images.openai.com/static-rsc-4/YeORyGtoKKAsdt2wBtk3CqUAt0WRee3u-odtu4_-DjgQVg1hXLT9pUkGi3TbHKs4Ttu2KghNwSqBvrYwaGCFx5yv7gFJnykCUEwDLL8XCQEg9HOknJqjQvLNONWtwCYCaQ7MOrUh-t17OpKMhtK6BXuvEIWrt-GDmqerwyK_kxw?purpose=inline)
+
+**SyC Sabor**
+
+View team profile
+
+[SYC Teams — Salsa y Control](https://images.openai.com/static-rsc-4/m3coQyMtvTASFNMvFPimfmzEjq0t8Xu6AacYbRXe_yHKHO8TNDmXILid0CxuODR_KY7SxzNe3iMsngIVrZPRZTa5jqV8DQnSPlLLsdpTUqNgH1dVFfYs6LWXBEh7jDu5kirePTG9cf-x_iEfq58JwkvJJw8my5k6pzb-qU63Mp4?purpose=inline)
+
+**SyC Sazón**
+
+View team profile
+
+### **Upcoming classes**
+
+Automatically populated from the school's class schedule.
+
+Illustrative school profile concept, not the current production interface.
+
+## **6. Initial performance team candidates**
+
+
+| School               | Team                  | Market |
+| -------------------- | --------------------- | ------ |
+| Salsa y Control      | SyC Picante           | Boston |
+| Salsa y Control      | SyC Sabor             | Boston |
+| Salsa y Control      | SyC Sazón             | Boston |
+| Cucala Dance Company | Performance Company   | NYC    |
+| Yamuleé              | Yamuleé Dance Company | NYC    |
+| Balmir               | Balmir Dance Company  | NYC    |
+
+
+Confirm current team names, affiliations, activity and image permissions before publishing.
+
+## **7. Implementation phases**
+
+### **Development checklist**
+
+0 of 7
+
+**Phase 1 — Database foundation**
+
+Create relationship tables, constraints, permissions and indexes.
+
+**Phase 2 — Data enrichment**
+
+Register existing performance teams and associate them with their schools.
+
+**Phase 3 — Media management**
+
+Implement authorized photo imports, galleries and attribution.
+
+**Phase 4 — School carousel**
+
+Display linked performance teams dynamically on school pages.
+
+**Phase 5 — Performer profiles**
+
+Add members, biographies, videos, upcoming performances and booking options.
+
+**Phase 6 — Owner management**
+
+Allow authorized school and team managers to maintain their information.
+
+**Phase 7 — Discovery**
+
+Enable users to discover performance teams by city, dance style and upcoming events.
+
+## **8. Strategic recommendation**
+
+The biggest opportunity is connecting SalsaSegura's existing entities into a **dance community directory**, not simply adding more pictures.
+
+A dancer discovering a school should be able to explore its instructors, performance teams and upcoming events. Similarly, someone watching a performance should be able to find the team, its school and available training opportunities.
+
+This creates meaningful discovery paths while encouraging schools and performers to claim and maintain their own profiles.
+
+**Implementation status:** These are findings from the existing database and proposed improvements. The new relationship tables, performance team records, media registry and school carousels have not yet been implemented.

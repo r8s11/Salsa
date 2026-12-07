@@ -10,7 +10,7 @@ import {
   type PublicTeaching,
   type TeachingOffer,
 } from "../../../model/teaching";
-import ProfileSection from "../../../profile-kit/ProfileSection";
+import ProfileSection from "@/components/profile/ProfileSection";
 import "./InstructorTeaching.css";
 
 function offerFacts(offer: TeachingOffer): string[] {

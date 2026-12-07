@@ -4,11 +4,13 @@ import { History } from "lucide-react";
 import { entityHref, type DjPerformance, type DjResidency } from "../../../model";
 import { formatPerformanceWhen, performancePlace, performanceTypes, performanceWhen } from "../../../model/dj/djPerformances";
 import { DJ_PERFORMANCE_PAGE_SIZE, useDjPerformances } from "../../../hooks/useDjPerformances";
-import CardLabel from "../../../profile-kit/CardLabel";
-import EmptyBlock from "../../../profile-kit/EmptyBlock";
-import EmptyNote from "../../../profile-kit/EmptyNote";
-import ProfileCard from "../../../profile-kit/ProfileCard";
-import ProfileSection from "../../../profile-kit/ProfileSection";
+import CardLabel from "@/components/profile/CardLabel";
+import EmptyBlock from "@/components/profile/EmptyBlock";
+import EmptyNote from "@/components/profile/EmptyNote";
+import ProfileCard from "@/components/profile/ProfileCard";
+import ProfileSection from "@/components/profile/ProfileSection";
+import RowList, { type RowItem } from "@/components/profile/RowList";
+import { CalendarMoreLink } from "@/components/profile/MoreLink";
 
 type Scope = "upcoming" | "past";
 
@@ -19,10 +21,10 @@ function PerformanceRow({ performance, scope, onEventClick }: { performance: DjP
   const { day, month, line } = formatPerformanceWhen(when, scope);
   const types = performanceTypes(performance);
   return (
-    <Link className="dj-gig" to={entityHref({ kind: "event", slug: performance.slug })} onClick={onEventClick}>
-      <time className="profile__date" dateTime={when.at.toInstant().toString()}>
-        <span className="profile__date-day">{day}</span>
-        <span className="profile__date-month">{month}</span>
+    <Link className={`dj-gig${scope === "past" ? " dj-gig--past" : ""}`} to={entityHref({ kind: "event", slug: performance.slug })} onClick={onEventClick}>
+      <time className="dj-gig__date" dateTime={when.at.toInstant().toString()}>
+        <span className="dj-gig__date-day">{day}</span>
+        <span className="dj-gig__date-month">{month}</span>
       </time>
       <span className="dj-gig__copy">
         <strong>{performance.title}</strong>
@@ -66,25 +68,23 @@ export function DjUpcoming({ slug, name, onEventClick }: { slug: string; name: s
           ))}
         </ul>
       )}
-      <Link className="pf-more pf-upcoming__more" to="/calendar">Full calendar →</Link>
+      <CalendarMoreLink className="pf-upcoming__more" />
     </ProfileCard>
   );
 }
 
-function ResidencyRow({ residency }: { residency: DjResidency }) {
-  const where = residency.venue.city?.replace(/-/g, " ");
-  return (
-    <li>
-      <a className="pf-rows__row" href={entityHref(residency.venue)}>
-        <span className="pf-rows__dot pf-rows__dot--accent" />
-        <span className="pf-rows__body">
-          <strong>{residency.venue.name}</strong>
-          <span className="pf-muted">{[residency.schedule_note, where].filter(Boolean).join(" · ")}</span>
-        </span>
-        <span className="pf-rows__when">{residency.status === "ongoing" ? "Ongoing" : "Former"}</span>
-      </a>
-    </li>
-  );
+function residencyItems(residencies: DjResidency[]): RowItem[] {
+  return residencies.map((residency) => {
+    const where = residency.venue.city?.replace(/-/g, " ");
+    return {
+      id: residency.id,
+      href: entityHref(residency.venue),
+      title: residency.venue.name,
+      meta: [residency.schedule_note, where].filter(Boolean).join(" · "),
+      when: residency.status === "ongoing" ? "Ongoing" : "Former",
+      dot: "accent",
+    };
+  });
 }
 
 export function DjPastShows({
@@ -122,16 +122,8 @@ export function DjPastShows({
       {residencies.length > 0 && (
         <div className="dj-residencies__group">
           <h3>Residencies</h3>
-          {verified.length > 0 && (
-            <ul className="pf-rows" aria-label="Verified residencies">
-              {verified.map((item) => <ResidencyRow key={item.id} residency={item} />)}
-            </ul>
-          )}
-          {reported.length > 0 && (
-            <ul className="pf-rows" aria-label="Reported residencies">
-              {reported.map((item) => <ResidencyRow key={item.id} residency={item} />)}
-            </ul>
-          )}
+          {verified.length > 0 && <RowList label="Verified residencies" items={residencyItems(verified)} />}
+          {reported.length > 0 && <RowList label="Reported residencies" items={residencyItems(reported)} />}
         </div>
       )}
       <section ref={panel} id="dj-past-shows" aria-busy={isPending || isPlaceholderData}>

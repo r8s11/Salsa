@@ -1,0 +1,40 @@
+.pf-levels {
+  display: grid;
+  /* Fit the levels to the column: three across on a wide section, two on a
+     phone, so "Intermediate" never breaks mid-word. */
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pf-levels__item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-md);
+  color: var(--text-dim);
+}
+.pf-levels__item strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 14px;
+}
+.pf-levels__item span {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.pf-levels__item--on {
+  background: var(--red-dim);
+  border: 1px solid var(--red-border);
+  color: var(--text-bright);
+}
+.pf-levels__item--on strong svg {
+  flex: none;
+  color: var(--red-bright);
+}

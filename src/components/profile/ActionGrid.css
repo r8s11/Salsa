@@ -1,0 +1,30 @@
+.pf-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-sm);
+}
+.pf-actions__item {
+  justify-content: flex-start;
+  min-width: 0;
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  background: var(--field-glass);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+  .pf-actions--gold .pf-actions__item:hover {
+    border-color: var(--gold);
+    color: var(--text-bright);
+  }
+  .pf-actions--red .pf-actions__item:hover {
+    border-color: var(--red);
+    color: var(--text-bright);
+  }
+}
+.pf-actions__item[aria-pressed="true"] {
+  border-color: var(--pf-accent, var(--red));
+  color: var(--text-bright);
+}

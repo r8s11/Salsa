@@ -11,8 +11,8 @@ import {
   postDjGuestbookComment,
 } from "../../../api/entitiesRepo";
 import type { DjGuestbookComment } from "../../../model";
-import EmptyBlock from "../../../profile-kit/EmptyBlock";
-import ProfileSection from "../../../profile-kit/ProfileSection";
+import EmptyBlock from "@/components/profile/EmptyBlock";
+import ProfileSection from "@/components/profile/ProfileSection";
 import { ReportContent } from "./ReportContent";
 
 const PAGE_SIZE = 20;

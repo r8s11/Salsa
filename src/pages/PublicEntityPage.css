@@ -1,3 +1,6 @@
+/* Public listing pages: the shared .pf-page frame supplies the hero and columns.
+   This file keeps the dated event rows, the DJ list and the closing invitation. */
+
 .public-entity-page {
   width: min(100% - 2 * var(--gutter), 72rem);
   margin: 0 auto;
@@ -6,102 +9,22 @@
   overflow-wrap: anywhere;
 }
 
-.public-entity-page__hero {
-  display: block;
-  width: 100%;
-  aspect-ratio: 2 / 1;
-  max-height: min(38rem, 62vw, 70vh);
-  object-fit: cover;
-  border-radius: var(--radius-lg);
-  margin-bottom: clamp(1.75rem, 4vw, 3rem);
-  background: var(--surface);
-}
+/* ---- Dated event rows ---- */
 
-.public-entity-page__intro {
-  max-width: 52rem;
-  margin-bottom: clamp(2.5rem, 6vw, 5rem);
-}
-
-.public-entity-page__kind {
-  margin-bottom: 0.5rem;
-  color: var(--gold);
-  font-weight: 700;
-}
-
-.public-entity-page h1,
-.artist-page h1 {
-  margin: 0 0 1rem;
-  font-family: var(--font-display);
-  font-size: clamp(2.25rem, 6vw, 4.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
-.public-entity-page__location,
-.public-entity-page__description {
-  max-width: 68ch;
-  margin-block: 1rem;
-  color: var(--text-muted);
-}
-
-.public-entity-page__description {
-  color: var(--text);
-}
-
-.public-entity-page__external {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 1.5rem;
-  margin-top: 1.5rem;
-}
-
-.public-entity-page a {
-  color: var(--gold);
-  text-underline-offset: 0.2em;
-}
-
-.public-entity-page a:focus-visible,
-.public-entity-page button:focus-visible,
-.artist-page a:focus-visible,
-.artist-page button:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 3px;
-}
-
-.public-entity-page__note {
-  color: var(--text-muted);
-}
-
-.public-entity-page__body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(14rem, 0.36fr);
-  align-items: start;
-  gap: clamp(2rem, 5vw, 4rem);
-}
-
-.public-entity-page__event-groups {
-  display: grid;
-  gap: clamp(2rem, 4vw, 3rem);
-}
-
-.public-entity-page__events h2,
-.public-entity-page__related h2 {
-  margin: 0 0 1.25rem;
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 3vw, 2rem);
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.public-entity-page__events ul,
-.public-entity-page__related-list {
+.public-entity-page__events ul {
   display: grid;
   gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.public-entity-page__events h2 {
+  margin: 0 0 1.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .public-entity-page__event {
@@ -121,6 +44,12 @@
     background: var(--surface-high);
   }
 }
+
+.public-entity-page__event:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
 .public-entity-page__event img {
   width: 100%;
   aspect-ratio: 7 / 5.5;
@@ -128,51 +57,52 @@
   object-fit: cover;
   background: var(--surface-high);
 }
+
 .public-entity-page__event-copy {
   display: grid;
   align-content: center;
   gap: 0.45rem;
 }
+
 .public-entity-page__event-copy:only-child {
   grid-column: 1 / -1;
 }
+
 .public-entity-page__event-copy strong {
   color: var(--text);
   font-size: 1.125rem;
 }
+
 .public-entity-page__event-copy span {
   color: var(--text-muted);
   font-size: 0.875rem;
 }
+
 .public-entity-page__event-copy .public-entity-page__event-night {
   color: var(--text-muted);
   font-weight: 700;
 }
+
 /* The night a dancer could actually go out: the one word worth colouring. */
 .public-entity-page__event-copy .public-entity-page__event-night--soon {
   color: var(--gold);
 }
+
 .public-entity-page__empty {
   color: var(--text-muted);
 }
 
-.public-entity-page__related {
-  padding: 1.25rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  display: grid;
-  gap: 1.75rem;
-  align-content: start;
-}
-.public-entity-page__related:empty { display: none; }
+/* ---- DJs a listing links to ---- */
+
 .public-entity-page__djs h3 {
   margin: 0 0 0.25rem;
   color: var(--tertiary);
   font-size: 0.875rem;
   font-weight: 800;
 }
+
 .public-entity-page__djs h3 + ul + h3 { margin-top: 1rem; }
+
 .public-entity-page__djs .public-entity-page__related-list span {
   display: inline-flex;
   align-items: center;
@@ -180,7 +110,17 @@
   white-space: normal;
   text-align: end;
 }
+
 .public-entity-page__djs .public-entity-page__related-list svg { color: var(--gold); }
+
+.public-entity-page__related-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .public-entity-page__related-list a {
   display: flex;
   align-items: center;
@@ -188,29 +128,38 @@
   gap: 1rem;
   min-height: 44px;
   padding-block: 0.55rem;
+  color: var(--text);
+  text-underline-offset: 0.2em;
 }
+
+@media (hover: hover) {
+  .public-entity-page__related-list a:hover { color: var(--gold); }
+}
+
+.public-entity-page__related-list a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
 .public-entity-page__related-list span {
   flex: none;
   color: var(--text-muted);
   font-size: 0.875rem;
   white-space: nowrap;
 }
+
+/* ---- Closing invitation ---- */
+
 .public-entity-page__footer {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
   gap: 1.25rem clamp(1.5rem, 4vw, 3rem);
-  margin-top: clamp(2.5rem, 6vw, 4rem);
-  padding-top: clamp(1.5rem, 3.5vw, 2.25rem);
+  max-width: 1240px;
+  margin: clamp(2.5rem, 6vw, 4rem) auto 0;
+  padding: clamp(1.5rem, 3.5vw, 2.25rem) var(--space-xl) 0;
   border-top: 1px solid var(--border);
-}
-
-.public-entity-page__footer .entity-claim-control {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: 0;
-  max-width: 22rem;
 }
 
 .public-entity-page__browse {
@@ -245,7 +194,22 @@
   color: var(--gold);
 }
 
+.public-entity-page__browse:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .public-entity-page__event {
+    transition:
+      background-color 160ms ease,
+      transform 160ms ease;
+  }
+
+  .public-entity-page__event:hover {
+    transform: translateY(-2px);
+  }
+
   .public-entity-page__browse-label,
   .public-entity-page__browse svg {
     transition:
@@ -268,19 +232,9 @@
   color: var(--gold-light);
 }
 
-@media (max-width: 760px) {
-  .public-entity-page__hero {
-    aspect-ratio: 3 / 2;
-  }
-  .public-entity-page__body {
-    grid-template-columns: minmax(0, 1fr);
-  }
+@media (max-width: 900px) {
   .public-entity-page__footer {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .public-entity-page__related {
-    padding: 1rem;
+    padding-inline: 18px;
   }
 }
 
@@ -288,216 +242,5 @@
   .public-entity-page__event {
     grid-template-columns: clamp(72px, 5.5rem, 88px) minmax(0, 1fr);
     gap: 0.75rem;
-  }
-}
-.artist-page {
-  width: min(100% - 2 * var(--gutter), 72rem);
-  margin: 0 auto;
-  padding-block: clamp(2rem, 6vw, 5rem);
-  color: var(--text);
-  overflow-wrap: anywhere;
-}
-
-.artist-page__hero {
-  display: block;
-  width: 100%;
-  aspect-ratio: 2 / 1;
-  max-height: min(40rem, 62vw, 70vh);
-  object-fit: cover;
-  object-position: 50% 20%;
-  border-radius: var(--radius-lg);
-  margin-bottom: clamp(1.75rem, 4vw, 3rem);
-  background: var(--surface);
-}
-
-.artist-page__intro {
-  max-width: 52rem;
-  margin-bottom: clamp(2rem, 5vw, 4rem);
-}
-
-.artist-page__description {
-  max-width: 68ch;
-  margin-block: 1rem;
-  color: var(--text-muted);
-}
-
-.artist-page__description p:last-child { margin-bottom: 0; }
-
-.artist-page__note {
-  margin-top: 1rem;
-  color: var(--text-muted);
-}
-
-.artist-page__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
-}
-
-.artist-page__action {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0 1.125rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--text);
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-@media (hover: hover) {
-  .artist-page__action:hover {
-    border-color: var(--gold);
-    color: var(--gold);
-  }
-}
-
-.artist-page__action--share {
-  min-inline-size: min(10rem, 100%);
-  justify-content: center;
-}
-
-.artist-page__action--done {
-  border-color: var(--gold);
-  color: var(--gold);
-  background: var(--gold-dim);
-}
-
-/* Announced result of the share control; silent and out of the flow until it has something to say. */
-.artist-page__share-status {
-  margin: 0.5rem 0 0;
-  color: var(--text-muted);
-  font-size: 0.875rem;
-}
-
-.artist-page__share-status:empty {
-  display: none;
-}
-
-/* The same lift on the event rows and the action chips; the state change itself is never delayed. */
-@media (prefers-reduced-motion: no-preference) and (hover: hover) {
-  .public-entity-page__event {
-    transition:
-      background-color 160ms ease,
-      transform 160ms ease;
-  }
-
-  .public-entity-page__event:hover {
-    transform: translateY(-2px);
-  }
-
-  .artist-page__action {
-    transition:
-      border-color 160ms ease,
-      color 160ms ease,
-      background-color 160ms ease;
-  }
-}
-
-.artist-page__body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(14rem, 0.34fr);
-  align-items: start;
-  gap: clamp(2rem, 5vw, 4rem);
-}
-
-.artist-page__main { min-width: 0; }
-
-.artist-page__main > * + * { margin-top: clamp(2rem, 5vw, 4rem); }
-
-.artist-page__story { overflow-wrap: anywhere; }
-
-.artist-page__empty {
-  color: var(--text-muted);
-}
-
-.artist-page__location {
-  color: var(--text-muted);
-  font-size: 0.875rem;
-  margin: 0;
-}
-
-.artist-page__aside { min-width: 0; }
-
-.artist-page__aside > * + * { margin-top: clamp(2rem, 5vw, 3rem); }
-
-.artist-page__related-label {
-  margin: 0 0 0.5rem;
-  color: var(--tertiary);
-  font-size: 0.875rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-
-.artist-page__footer {
-  margin-top: clamp(3rem, 6vw, 5rem);
-  padding-top: clamp(1.5rem, 3.5vw, 2.25rem);
-  border-top: 1px solid var(--border);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 1.25rem clamp(1.5rem, 4vw, 3rem);
-}
-
-.artist-page__browse {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.875rem;
-  min-height: 44px;
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 3.2vw, 2.25rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.12;
-  text-decoration-line: none;
-}
-
-.artist-page__browse-label {
-  color: var(--text);
-  text-wrap: balance;
-}
-
-.artist-page__browse-accent { color: var(--gold); }
-
-.artist-page__browse svg {
-  flex: none;
-  color: var(--gold);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .artist-page__browse-label,
-  .artist-page__browse svg {
-    transition:
-      color 0.2s ease-out,
-      transform 0.2s ease-out;
-  }
-
-  .artist-page__browse:hover .artist-page__browse-label,
-  .artist-page__browse:hover .artist-page__browse-accent {
-    color: var(--gold-light);
-  }
-
-  .artist-page__browse:hover svg { transform: translate(3px, -3px); }
-}
-
-@media (max-width: 760px) {
-  .artist-page__hero {
-    aspect-ratio: 3 / 2;
-  }
-}
-
-/* Tablets stay single-column: the side panel squeezes the reading column below ~900px. */
-@media (max-width: 900px) {
-  .public-entity-page__body,
-  .artist-page__body {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

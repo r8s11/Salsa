@@ -13,6 +13,7 @@ import { useMetros } from "../../../../metros/hooks/useMetros";
 import { fetchDjFollowers, fetchDjVisitCount, fetchMyDjFollowState, setDjFollow, setDjMute, trackDj } from "../../../api/entitiesRepo";
 import {
   entityHref,
+  linkedProfileHref,
   profileMedia,
   TOP_FRIEND_LABELS,
   topFriendHref,
@@ -28,21 +29,21 @@ import { ReportContent } from "./ReportContent";
 import { DjMusicPlayer } from "./DjMusicPlayer";
 import { DjPastShows, DjUpcoming } from "./DjPerformances";
 import { ProfileMediaStrip } from "../ProfileMediaStrip";
-import Breadcrumbs from "../../../profile-kit/Breadcrumbs";
-import CardLabel from "../../../profile-kit/CardLabel";
-import ChipList from "../../../profile-kit/ChipList";
-import DjDetails from "../../../profile-kit/DjDetails";
-import DjIdentity from "../../../profile-kit/DjIdentity";
-import DjMoodCard from "../../../profile-kit/DjMoodCard";
-import EmptyBlock from "../../../profile-kit/EmptyBlock";
-import EmptyNote from "../../../profile-kit/EmptyNote";
-import ProfileCard from "../../../profile-kit/ProfileCard";
-import ProfileLinkCard from "../../../profile-kit/ProfileLinkCard";
-import ProfileSection from "../../../profile-kit/ProfileSection";
-import ProfileTile from "../../../profile-kit/ProfileTile";
-import RowList from "../../../profile-kit/RowList";
-import TileGrid from "../../../profile-kit/TileGrid";
-import { initialsOf } from "../../../profile-kit/profileUtils";
+import Breadcrumbs from "@/components/profile/Breadcrumbs";
+import CardLabel from "@/components/profile/CardLabel";
+import ChipList from "@/components/profile/ChipList";
+import DjDetails from "@/components/profile/DjDetails";
+import DjIdentity from "@/components/profile/DjIdentity";
+import DjMoodCard from "@/components/profile/DjMoodCard";
+import EmptyBlock from "@/components/profile/EmptyBlock";
+import EmptyNote from "@/components/profile/EmptyNote";
+import ProfileCard from "@/components/profile/ProfileCard";
+import ProfileLinkCard from "@/components/profile/ProfileLinkCard";
+import ProfileSection from "@/components/profile/ProfileSection";
+import ProfileTile from "@/components/profile/ProfileTile";
+import RowList from "@/components/profile/RowList";
+import TileGrid from "@/components/profile/TileGrid";
+import { initials } from "@/shared/utils/initials";
 import "./DjProfile.css";
 
 /** The shareable address, shown as text and copied on request. */
@@ -351,11 +352,7 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
             >
               {listing.linked_profile && (
                 <p className="dj-retro__linked">
-                  <Link to={listing.linked_profile.kind === "dj"
-                    ? `/dj/${listing.linked_profile.slug}`
-                    : listing.linked_profile.kind === "instructor"
-                      ? `/i/${listing.linked_profile.slug}`
-                      : `/a/${listing.linked_profile.slug}`}>
+                  <Link className="pf-link" to={linkedProfileHref(listing.linked_profile)}>
                     Artist profile: {listing.linked_profile.name}
                   </Link>
                 </p>
@@ -436,7 +433,7 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
                         name={friend.name}
                         meta={TOP_FRIEND_LABELS[friend.kind]}
                         photoUrl={friend.image_url}
-                        initials={initialsOf(friend.name)}
+                        initials={initials(friend.name)}
                         shape={friend.kind === "venue" || friend.kind === "school" ? "rounded" : "circle"}
                       />
                     </li>

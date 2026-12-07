@@ -7,26 +7,26 @@ import { entityLocation, eventDateParts, eventSummaryTimeZone } from "../../../m
 import { useMetros } from "../../../../metros/hooks/useMetros";
 import { useInstructorTeaching } from "../../../hooks/useInstructorTeaching";
 import { useInstructorProfile } from "../../../hooks/useInstructorProfile";
-import { ENTITY_LABELS, entityHref, profileMedia, type EntityDetail } from "../../../model";
+import { ENTITY_LABELS, entityHref, linkedProfileHref, profileMedia, type EntityDetail } from "../../../model";
 import { EntityClaimControl } from "../../../../workspaces/components/public/EntityClaimControl";
 import { EntityEditButton } from "../EntityEditButton";
 import { InstructorTeaching } from "./InstructorTeaching";
 import { InstructorBookButton, InstructorInquiryPanel } from "../../../../instructor-inquiries/components/InstructorInquiryEntry";
-import ActionGrid from "../../../profile-kit/ActionGrid";
-import CardLabel from "../../../profile-kit/CardLabel";
-import EmptyNote from "../../../profile-kit/EmptyNote";
-import MoreLink from "../../../profile-kit/MoreLink";
-import ProfileCard from "../../../profile-kit/ProfileCard";
-import ProfileHero from "../../../profile-kit/ProfileHero";
-import ProfileSection from "../../../profile-kit/ProfileSection";
-import RowList from "../../../profile-kit/RowList";
-import UpcomingCard from "../../../profile-kit/UpcomingCard";
-import { initialsOf } from "../../../profile-kit/profileUtils";
-import { useShareLink } from "../../../profile-kit/useShareLink";
+import ActionGrid from "@/components/profile/ActionGrid";
+import CardLabel from "@/components/profile/CardLabel";
+import EmptyNote from "@/components/profile/EmptyNote";
+import { CalendarMoreLink } from "@/components/profile/MoreLink";
+import ProfileCard from "@/components/profile/ProfileCard";
+import ProfileHero from "@/components/profile/ProfileHero";
+import ProfileSection from "@/components/profile/ProfileSection";
+import RowList from "@/components/profile/RowList";
+import UpcomingCard from "@/components/profile/UpcomingCard";
+import { initials } from "@/shared/utils/initials";
+import { shareLabel, shareStatusText, useShareLink } from "@/components/profile/useShareLink";
 import { ProfileMediaStrip } from "../ProfileMediaStrip";
 import { PAST_LIMIT } from "../ProfileParts";
-import { AboutSection, BackgroundSection, EmptySlot, GallerySection, PlacesSection, PracticeSection, VideosSection } from "./sections/ProfileSections";
-import { SafeImage, type InstructorRenderProps } from "./sections/profileTypes";
+import { AboutSection, BackgroundSection, EmptySlot, GallerySection, PlacesSection, PracticeSection, VideosSection } from "@/components/profile/sections/ProfileSections";
+import { SafeImage, type InstructorRenderProps } from "@/components/profile/sections/sectionTypes";
 import "./InstructorProfile.css";
 
 export function InstructorProfile({ detail }: { detail: EntityDetail }) {
@@ -76,7 +76,7 @@ export function InstructorProfileView({ detail, data, preview = false }: Instruc
   }
 
   return (
-    <article className="inp" aria-labelledby="instructor-profile-title" inert={preview || undefined}>
+    <article className="pf-page inp" aria-labelledby="instructor-profile-title" inert={preview || undefined}>
       <ProfileHero
         crumbs={[{ label: "Directory", to: "/discover" }, { label: "Instructors", to: "/instructors" }]}
         eyebrow={`Instructor${location ? ` · ${location}` : ""}`}
@@ -84,26 +84,27 @@ export function InstructorProfileView({ detail, data, preview = false }: Instruc
         titleId="instructor-profile-title"
         pills={socials.slice(0, 3).map((s) => ({ key: s.key, label: s.label, href: s.href }))}
         actions={preview ? undefined : <EntityEditButton kind="instructor" id={entity.id} />}
-        shareLabel={copied ? (shareState === "shared" ? "Shared" : "Link copied") : "Share"}
+        shareLabel={shareLabel(shareState)}
+        shareDone={copied}
         onShare={preview ? undefined : () => void share()}
-        avatar={{ photoUrl: profile?.photo_url ?? entity.image_url, position: entity.image_position, initials: initialsOf(entity.name), shape: "circle" }}
+        avatar={{ photoUrl: profile?.photo_url ?? entity.image_url, position: entity.image_position, initials: initials(entity.name), shape: "circle" }}
       >
-        {heroStyles.length > 0 && <p className="inp__body">{heroStyles.join(" · ")}</p>}
+        {heroStyles.length > 0 && <p className="pf-prose">{heroStyles.join(" · ")}</p>}
         <InstructorBookButton intake={teaching?.intake} inert={preview} expanded={booking} trigger={bookButton} onOpen={() => booking ? dismiss() : setBooking(true)} />
         {/* Session 120: save control beside the identity. */}
         <EmptySlot id="inp-save-slot" />
       </ProfileHero>
 
-      <p className="inp__share-status" role="status" aria-live="polite">
-        {preview ? "" : shareState === "failed" ? "Sharing failed. Copy the address from the bar instead." : shareState === "copied" ? "Link copied." : shareState === "shared" ? "Shared." : ""}
+      <p className="pf-page__status" role="status" aria-live="polite">
+        {shareStatusText(shareState)}
       </p>
 
       {profile?.cover_url && <div className="inp__cover"><SafeImage src={profile.cover_url} alt={`${entity.name}'s cover`} /></div>}
 
       <ProfileMediaStrip items={media} label={`Photos from ${entity.name}'s nights`} />
 
-      <div className="inp__grid">
-        <div className="inp__left">
+      <div className="pf-page__grid">
+        <div className="pf-page__main">
           {!preview && booking && teaching?.intake === "open" && <InstructorInquiryPanel slug={entity.slug} name={entity.name} onDismiss={dismiss} />}
 
           <AboutSection profile={profile} first={first} description={entity.description} />
@@ -116,7 +117,7 @@ export function InstructorProfileView({ detail, data, preview = false }: Instruc
           <VideosSection profile={profile} preview={preview} />
         </div>
 
-        <aside className="inp__side" aria-label={`Visiting ${entity.name}`}>
+        <aside className="pf-page__side inp__side" aria-label={`Visiting ${entity.name}`}>
           <UpcomingCard
             id="inp-up"
             title="Upcoming classes & workshops"
@@ -145,16 +146,7 @@ export function InstructorProfileView({ detail, data, preview = false }: Instruc
             <CardLabel id="inp-contact">Contact &amp; socials</CardLabel>
             {socials.length > 0 && <ActionGrid hover="red" items={socials} />}
             {entity.linked_profile && (
-              <Link
-                className="inp__linked"
-                to={
-                  entity.linked_profile.kind === "dj"
-                    ? `/dj/${entity.linked_profile.slug}`
-                    : entity.linked_profile.kind === "instructor"
-                      ? `/i/${entity.linked_profile.slug}`
-                      : `/a/${entity.linked_profile.slug}`
-                }
-              >
+              <Link className="pf-link" to={linkedProfileHref(entity.linked_profile)}>
                 DJ profile: {entity.linked_profile.name}
               </Link>
             )}
@@ -165,7 +157,7 @@ export function InstructorProfileView({ detail, data, preview = false }: Instruc
         </aside>
 
         {past.length > 0 && (
-          <ProfileSection id="inp-past" title="Past nights" className="inp__past">
+          <ProfileSection id="inp-past" title="Past nights" className="pf-page__past">
             <RowList
               items={past.slice(0, PAST_LIMIT).map((event) => {
                 const parts = eventDateParts(event.event_date, eventSummaryTimeZone(event));
@@ -179,14 +171,14 @@ export function InstructorProfileView({ detail, data, preview = false }: Instruc
                 };
               })}
             />
-            {past.length > PAST_LIMIT && <MoreLink to="/calendar">Full calendar →</MoreLink>}
+            {past.length > PAST_LIMIT && <CalendarMoreLink />}
           </ProfileSection>
         )}
       </div>
 
-      <footer className="inp__footer">
+      <footer className="pf-page__footer">
         {entity.origin === "flyer" && (
-          <p className="inp__note">Added from an event flyer after review. Details have not been independently verified.</p>
+          <p className="pf-page__note">Added from an event flyer after review. Details have not been independently verified.</p>
         )}
         {!preview && <EntityClaimControl kind="instructor" entity={entity} />}
       </footer>

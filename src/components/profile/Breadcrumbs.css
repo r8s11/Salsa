@@ -1,0 +1,34 @@
+.pf-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+.pf-crumbs__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.pf-crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-dim);
+  text-decoration: none;
+}
+/* The page you are on is not a place to go back to. */
+.pf-crumbs [aria-current="page"] {
+  color: var(--text-muted);
+}
+/* Pointer devices only: a tap on touch would otherwise leave the crumb stuck in its hover state. */
+@media (hover: hover) {
+  .pf-crumbs a:hover {
+    color: var(--text-bright);
+  }
+}

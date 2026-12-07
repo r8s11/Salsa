@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { ArrowUpRight, Disc3, Music2, Play } from "lucide-react";
 import { featuredMusic, type MusicLink } from "../../../model/dj/featuredMusic";
-import EmptyBlock from "../../../profile-kit/EmptyBlock";
-import ProfileSection from "../../../profile-kit/ProfileSection";
+import EmptyBlock from "@/components/profile/EmptyBlock";
+import ProfileSection from "@/components/profile/ProfileSection";
 
 /** Provider players get scripts and their own origin, never top-level navigation. */
 const PLAYER_SANDBOX = "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation";

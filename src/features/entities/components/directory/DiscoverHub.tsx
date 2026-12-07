@@ -7,7 +7,7 @@ import { useCity } from "../../../../contexts/useCity";
 import { useActiveMetros, useMetros } from "../../../metros/hooks/useMetros";
 import { subLocationLabel } from "../../../metros/model/sublocation";
 import { metroLabelFromSlug, resolveMetroSlug, type Metro } from "../../../metros/model/metro";
-import { initialsOf } from "../../profile-kit/profileUtils";
+import { initials } from "@/shared/utils/initials";
 import { fetchEntityDirectory } from "../../api/entitiesRepo";
 import { ENTITY_COLLECTIONS, ENTITY_DIRECTORY_PATHS, ENTITY_LABELS, entityHref, type PublicEntityKind, type PublicEntityRef } from "../../model";
 import "./DiscoverHub.css";
@@ -120,7 +120,7 @@ function ArtistCard({ entity }: { entity: PublicEntityRef }) {
   return (
     <Link className="discover-artist" to={entityHref(entity)}>
       <span className="discover-artist__photo" aria-hidden="true">
-        {photo.src ? <img src={photo.src} alt="" loading="lazy" decoding="async" onError={photo.onError} /> : initialsOf(entity.name)}
+        {photo.src ? <img src={photo.src} alt="" loading="lazy" decoding="async" onError={photo.onError} /> : initials(entity.name)}
       </span>
       <span className="discover-artist__name">{entity.name}</span>
       <span className="discover-artist__kind">{ENTITY_LABELS[entity.kind]}</span>
@@ -264,7 +264,7 @@ export function DiscoverHub({ focus }: { focus?: PublicEntityKind }) {
     return (
       <>
         <p className="discover-hub__empty">
-          Nothing is listed in the directory yet. The <Link to="/calendar">calendar</Link> has every approved night.
+          Nothing is listed in the directory yet. The <Link className="pf-link" to="/calendar">calendar</Link> has every approved night.
         </p>
         {!focus && musicNav}
       </>

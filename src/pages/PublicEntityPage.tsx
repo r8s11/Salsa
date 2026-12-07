@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import NotFoundPage from "./NotFoundPage";
 import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
@@ -10,6 +9,7 @@ import { SchoolProfile } from "../features/entities/components/profiles/SchoolPr
 import { VenueProfile } from "../features/entities/components/profiles/VenueProfile";
 import { EntityEditButton } from "../features/entities/components/profiles/EntityEditButton";
 import { EntityDjLinks } from "../features/entities/components/profiles/EntityDjLinks";
+import { RelatedGroups } from "../features/entities/components/profiles/ProfileParts";
 import { entityExternalLinks } from "../features/entities/model/externalLinks";
 import {
   entityLocation,
@@ -27,18 +27,17 @@ import {
   type EntityDetail,
   type EventSummary,
   type PublicEntityKind,
-  type PublicEntityRef,
 } from "../features/entities/model";
-import Breadcrumbs from "../features/entities/profile-kit/Breadcrumbs";
-import ProfileEyebrow from "../features/entities/profile-kit/ProfileEyebrow";
-import ProfileSection from "../features/entities/profile-kit/ProfileSection";
-import ProfileCard from "../features/entities/profile-kit/ProfileCard";
-import ChipList from "../features/entities/profile-kit/ChipList";
-import UpcomingCard from "../features/entities/profile-kit/UpcomingCard";
-import ActionGrid from "../features/entities/profile-kit/ActionGrid";
+import ActionGrid from "@/components/profile/ActionGrid";
+import CardLabel from "@/components/profile/CardLabel";
+import ChipList from "@/components/profile/ChipList";
+import ProfileCard from "@/components/profile/ProfileCard";
+import ProfileHero from "@/components/profile/ProfileHero";
+import ProfileSection from "@/components/profile/ProfileSection";
+import UpcomingCard from "@/components/profile/UpcomingCard";
+import { initials } from "@/shared/utils/initials";
+import { shareLabel, shareStatusText, useShareLink } from "@/components/profile/useShareLink";
 import { ProfileMediaStrip } from "../features/entities/components/profiles/ProfileMediaStrip";
-import MoreLink from "../features/entities/profile-kit/MoreLink";
-import { useShareLink } from "../features/entities/profile-kit/useShareLink";
 import { Icon } from "@iconify/react";
 import arrowRightUp from "@iconify-icons/solar/arrow-right-up-bold-duotone";
 import "./PublicEntityPage.css";
@@ -100,22 +99,21 @@ function EventList({
   );
 }
 
-function EntityLinks({ entities }: { entities: PublicEntityRef[] }) {
+/** The closing invitation the artist and listing pages share. */
+function BrowseFooter() {
   return (
-    <ul className="public-entity-page__related-list">
-      {entities.map((entity) => (
-        <li key={`${entity.kind}:${entity.id}`}>
-          <Link to={entityHref(entity)}>
-            {entity.name}
-            <span>{ENTITY_LABELS[entity.kind]}</span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <footer className="public-entity-page__footer">
+      <Link className="public-entity-page__browse" to="/discover">
+        <span className="public-entity-page__browse-label">
+          Discover dance <span className="public-entity-page__browse-accent">communities</span>
+        </span>
+        <Icon icon={arrowRightUp} width={32} height={32} aria-hidden="true" />
+      </Link>
+    </footer>
   );
 }
 
-/** Public performer/artist page: hero, story, styles, performances, and a sidebar of shows, venues and contacts. */
+/** Public performer/artist page: the shared profile frame with styles, performances and contact. */
 function ArtistProfile({ kind, detail }: { kind: PublicEntityKind; detail: EntityDetail }) {
   const { entity, upcoming, past, related } = detail;
   const { metros } = useMetros();
@@ -123,7 +121,6 @@ function ArtistProfile({ kind, detail }: { kind: PublicEntityKind; detail: Entit
   const musicUrl = entity.music_url;
   const location = entityLocation(entity, metros);
   const { copied, state, share } = useShareLink(entityHref(entity), entity.name);
-  const [failedHero, setFailedHero] = useState<string | null>(null);
 
   const categoryLabel = entity.category ?? ENTITY_LABELS[kind];
   const metro = metros.find((m) => m.slug === entity.city);
@@ -131,7 +128,7 @@ function ArtistProfile({ kind, detail }: { kind: PublicEntityKind; detail: Entit
   const eyebrow = metroName ? `${categoryLabel} · ${metroName}` : categoryLabel;
 
   const styles = (entity.specialties ?? []).slice(0, 8);
-  const actions = [
+  const socials = [
     ...(instagram ? [{ key: "instagram", label: "Instagram", href: instagram }] : []),
     ...(website ? [{ key: "website", label: "Website", href: website }] : []),
     ...(musicUrl ? [{ key: "music", label: "Music", href: musicUrl }] : []),
@@ -154,130 +151,91 @@ function ArtistProfile({ kind, detail }: { kind: PublicEntityKind; detail: Entit
   const upcomingNote = isImminentNight(soonest) ? (soonest ?? "Next 30 days") : "Next 30 days";
 
   return (
-    <article className="artist-page" aria-labelledby="artist-page-title">
-      {entity.image_url && entity.image_url !== failedHero && (
-        <img
-          className="artist-page__hero"
-          src={entity.image_url}
-          alt=""
-          fetchPriority="high"
-          decoding="async"
-          style={{ objectPosition: entity.image_position ?? undefined }}
-          onError={() => setFailedHero(entity.image_url ?? null)}
-        />
-      )}
-      <header className="artist-page__intro">
-        <Breadcrumbs items={[
-          { label: "Directory", to: "/discover" },
-          { label: "Artists", to: "/artists" },
-          { label: entity.name },
-        ]} />
-        <ProfileEyebrow text={eyebrow} />
-        <h1 id="artist-page-title">{entity.name}</h1>
-        <EntityEditButton kind="artist" id={entity.id} />
-        <div className="artist-page__actions">
-          {actions.map((a) => (
-            <a key={a.key} href={a.href} className="artist-page__action" target="_blank" rel="noopener noreferrer">
-              {a.label}
-            </a>
-          ))}
-          <button
-            type="button"
-            className={`artist-page__action artist-page__action--share${copied ? " artist-page__action--done" : ""}`}
-            onClick={share}
-            disabled={copied}
-          >
-            {state === "copied" ? "Link copied" : state === "shared" ? "Shared" : "Share"}
-          </button>
-        </div>
-        <p className="artist-page__share-status" role="status" aria-live="polite">
-          {state === "failed"
-            ? "Sharing failed. Copy the address from the bar instead."
-            : state === "copied"
-              ? "Link copied."
-              : state === "shared"
-                ? "Shared."
-                : ""}
-        </p>
-        {entity.description && <p className="artist-page__description">{entity.description}</p>}
-        {entity.origin === "flyer" && (
-          <p className="artist-page__note">Added from an event flyer after review. Business details have not been independently verified.</p>
-        )}
-      </header>
+    <article className="pf-page" aria-labelledby="artist-page-title">
+      <ProfileHero
+        crumbs={[{ label: "Directory", to: "/discover" }, { label: "Artists", to: "/artists" }, { label: entity.name }]}
+        eyebrow={eyebrow}
+        name={entity.name}
+        titleId="artist-page-title"
+        tagline={entity.description ?? undefined}
+        pills={socials}
+        actions={<EntityEditButton kind="artist" id={entity.id} />}
+        shareLabel={shareLabel(state)}
+        shareDone={copied}
+        onShare={share}
+        note={
+          entity.origin === "flyer"
+            ? "Added from an event flyer after review. Business details have not been independently verified."
+            : undefined
+        }
+        avatar={{
+          photoUrl: entity.image_url,
+          position: entity.image_position,
+          initials: initials(entity.name),
+          shape: "circle",
+        }}
+      >
+        {location && <p className="pf-page__where">{location}</p>}
+      </ProfileHero>
 
-      <div className="artist-page__body">
-        <div className="artist-page__main">
-          <ProfileMediaStrip items={profileMedia(detail)} label={`${entity.name} photos`} />
-          {entity.description && (
-            <ProfileSection id="artist-our-story" title="Our story">
-              <ProfileCard variant="filled" className="artist-page__story">
-                {entity.description}
-              </ProfileCard>
-            </ProfileSection>
-          )}
+      <p className="pf-page__status" role="status" aria-live="polite">
+        {shareStatusText(state)}
+      </p>
+
+      <ProfileMediaStrip items={profileMedia(detail)} label={`${entity.name} photos`} />
+
+      <div className="pf-page__grid">
+        <div className="pf-page__main">
           {styles.length > 0 && (
             <ProfileSection id="artist-styles" title="Styles & levels">
-              <ChipList items={styles.map((s) => ({ label: s }))} label="Dance styles" />
+              <ChipList items={styles.map((s) => ({ id: s, label: s }))} label="Dance styles" />
             </ProfileSection>
           )}
-          <ProfileSection id="artist-performances" title="Performances" aside={<MoreLink to="/discover">Full calendar →</MoreLink>}>
-            {upcoming.length === 0 && past.length === 0 ? (
-              <p className="artist-page__empty">No events listed yet.</p>
-            ) : (
-              <>
-                <EventList title="Upcoming" events={upcoming} showWhen />
-                <EventList title="Past" events={past} />
-              </>
-            )}
-          </ProfileSection>
+          {upcoming.length === 0 && past.length === 0 ? (
+            <p className="public-entity-page__empty">No events listed yet.</p>
+          ) : (
+            <>
+              <EventList title="Upcoming" events={upcoming} showWhen />
+              <EventList title="Past" events={past} />
+            </>
+          )}
         </div>
 
-        <aside className="artist-page__aside" aria-label={`${entity.name} shows, places and contact`}>
+        <aside className="pf-page__side" aria-label={`${entity.name} shows and contact`}>
           <UpcomingCard
             id="artist-upcoming"
             title="Upcoming shows"
             note={upcomingNote}
             items={upcomingItems}
-            empty={<p className="artist-page__empty">No upcoming shows.</p>}
+            empty={<p className="public-entity-page__empty">No upcoming shows.</p>}
             moreHref="/discover"
           />
-          {(location || related.length > 0) && (
-            <ProfileSection id="artist-where" title="Where they perform">
-              {location && <p className="artist-page__location">{location}</p>}
-              {related.length > 0 && (
-                <>
-                  <h3 className="artist-page__related-label">Related</h3>
-                  <EntityLinks entities={related} />
-                </>
-              )}
-            </ProfileSection>
+          {related.length > 0 && (
+            <ProfileCard as="section" variant="line" labelledBy="artist-related">
+              <CardLabel id="artist-related">Related</CardLabel>
+              <RelatedGroups related={related} />
+            </ProfileCard>
           )}
-          {actions.length > 0 && (
-            <ProfileSection id="artist-contact" title="Contact & socials">
-              <ActionGrid items={actions} />
-            </ProfileSection>
+          {socials.length > 0 && (
+            <ProfileCard as="section" variant="line" labelledBy="artist-contact">
+              <CardLabel id="artist-contact">Contact &amp; socials</CardLabel>
+              <ActionGrid items={socials} />
+            </ProfileCard>
           )}
         </aside>
       </div>
 
-      <footer className="artist-page__footer">
-        <Link className="artist-page__browse" to="/discover">
-          <span className="artist-page__browse-label">
-            Discover dance <span className="artist-page__browse-accent">communities</span>
-          </span>
-          <Icon icon={arrowRightUp} width={32} height={32} aria-hidden="true" />
-        </Link>
-      </footer>
+      <BrowseFooter />
     </article>
   );
 }
- 
+
 export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
   const { slug = "" } = useParams<{ slug: string }>();
   const { data, isPending, error, refetch } = useEntityDetail(kind, slug);
   const { metros } = useMetros();
   const entity = data?.entity;
-  const [failedHero, setFailedHero] = useState<string | null>(null);
+  const { copied, state: shareState, share } = useShareLink(entityHref(entity ?? { kind, slug }), entity?.name);
   useDocumentMeta({
     title: entity?.name ?? ENTITY_LABELS[kind],
     description:
@@ -323,53 +281,47 @@ export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
   const location = entityLocation(entity, metros);
   const linksDjs = kind === "organizer";
   const related = linksDjs ? data.related.filter((item) => item.kind !== "dj") : data.related;
+  const socials = [
+    ...(instagram ? [{ key: "instagram", label: "Instagram", href: instagram }] : []),
+    ...(website ? [{ key: "website", label: "Website", href: website }] : []),
+  ];
 
   return (
-    <article className="public-entity-page" aria-labelledby="public-entity-title">
-      {entity.image_url && entity.image_url !== failedHero && (
-        <img
-          className="public-entity-page__hero"
-          src={entity.image_url}
-          alt=""
-          fetchPriority="high"
-          decoding="async"
-          onError={() => setFailedHero(entity.image_url ?? null)}
-        />
-      )}
-      <header className="public-entity-page__intro">
-        <h1 id="public-entity-title">{entity.name}</h1>
-        <EntityEditButton kind={kind} id={entity.id} />
-        <p className="public-entity-page__kind">{ENTITY_LABELS[kind]}</p>
-        {location && <p className="public-entity-page__location">{location}</p>}
-        {entity.description && (
-          <p className="public-entity-page__description">{entity.description}</p>
-        )}
-        {(website || instagram) && (
-          <nav
-            className="public-entity-page__external"
-            aria-label={`${entity.name} external links`}
-          >
-            {website && (
-              <a href={website} target="_blank" rel="noopener noreferrer">
-                Website
-              </a>
-            )}
-            {instagram && (
-              <a href={instagram} target="_blank" rel="noopener noreferrer">
-                Instagram
-              </a>
-            )}
-          </nav>
-        )}
-        {entity.origin === "flyer" && (
-          <p className="public-entity-page__note">
-            Added from an event flyer after review. Business details have not been independently
-            verified.
-          </p>
-        )}
-      </header>
-      <div className="public-entity-page__body">
-        <div className="public-entity-page__event-groups">
+    <article className="pf-page" aria-labelledby="public-entity-title">
+      <ProfileHero
+        crumbs={[{ label: "Directory", to: "/discover" }, { label: entity.name }]}
+        eyebrow={ENTITY_LABELS[kind]}
+        name={entity.name}
+        titleId="public-entity-title"
+        tagline={entity.description ?? undefined}
+        pills={socials}
+        actions={<EntityEditButton kind={kind} id={entity.id} />}
+        shareLabel={shareLabel(shareState)}
+        shareDone={copied}
+        onShare={() => void share()}
+        note={
+          entity.origin === "flyer"
+            ? "Added from an event flyer after review. Business details have not been independently verified."
+            : undefined
+        }
+        avatar={{
+          photoUrl: entity.image_url,
+          position: entity.image_position,
+          initials: initials(entity.name),
+          shape: "rounded",
+        }}
+      >
+        {location && <p className="pf-page__where">{location}</p>}
+      </ProfileHero>
+
+      <p className="pf-page__status" role="status" aria-live="polite">
+        {shareStatusText(shareState)}
+      </p>
+
+      <ProfileMediaStrip items={profileMedia(data)} label={`Photos from ${entity.name}'s nights`} />
+
+      <div className="pf-page__grid">
+        <div className="pf-page__main">
           {data.upcoming.length === 0 && data.past.length === 0 ? (
             <p className="public-entity-page__empty">No events listed yet.</p>
           ) : (
@@ -379,26 +331,21 @@ export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
             </>
           )}
         </div>
-        {(related.length > 0 || linksDjs) && (
-          <aside className="public-entity-page__related" aria-label={`People and places linked to ${entity.name}`}>
-            {linksDjs && <EntityDjLinks kind={kind} slug={entity.slug} djs={data.related.filter((item) => item.kind === "dj")} />}
-            {related.length > 0 && (
-              <section aria-labelledby="public-entity-related-title">
-                <h2 id="public-entity-related-title">Related</h2>
-                <EntityLinks entities={related} />
-              </section>
-            )}
-          </aside>
-        )}
+
+        <aside className="pf-page__side" aria-label={`People and places linked to ${entity.name}`}>
+          {linksDjs && (
+            <EntityDjLinks kind={kind} slug={entity.slug} djs={data.related.filter((item) => item.kind === "dj")} />
+          )}
+          {related.length > 0 && (
+            <ProfileCard as="section" variant="line" labelledBy="public-entity-related-title">
+              <CardLabel id="public-entity-related-title">Related</CardLabel>
+              <RelatedGroups related={related} />
+            </ProfileCard>
+          )}
+        </aside>
       </div>
-      <footer className="public-entity-page__footer">
-        <Link className="public-entity-page__browse" to="/discover">
-          <span className="public-entity-page__browse-label">
-            Discover dance <span className="public-entity-page__browse-accent">communities</span>
-          </span>
-          <Icon icon={arrowRightUp} width={32} height={32} aria-hidden="true" />
-        </Link>
-      </footer>
+
+      <BrowseFooter />
     </article>
   );
 }

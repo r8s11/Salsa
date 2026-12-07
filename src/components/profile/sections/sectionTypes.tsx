@@ -1,0 +1,56 @@
+import type { PublicTeaching } from "@/features/entities/model/teaching";
+import type { PublicInstructorProfile } from "@/features/entities/model/professionalProfile";
+import type { EntityDetail } from "@/features/entities/model";
+
+/** Everything the public instructor renderer shows, from the live reads or an unsaved draft. */
+export type InstructorViewData = {
+  profile: PublicInstructorProfile | null;
+  teaching: PublicTeaching | null;
+};
+
+/**
+ * Renders the public instructor profile from given data. `preview` makes every
+ * control inert and suppresses the live-region share result, so the desk can
+ * show an unsaved draft with the same components and no network write.
+ */
+export type InstructorRenderProps = {
+  detail: EntityDetail;
+  data: InstructorViewData;
+  preview?: boolean;
+};
+
+/**
+ * One image, or nothing if it fails to load: a broken photo degrades to no
+ * frame. `onFail` lets a container drop the whole frame, not just the image.
+ */
+export function SafeImage({
+  src,
+  alt,
+  className,
+  position,
+  decoding,
+  onFail,
+}: {
+  src: string | null | undefined;
+  alt: string;
+  className?: string;
+  position?: string | null;
+  decoding?: "async" | "sync";
+  onFail?: () => void;
+}) {
+  if (!src) return null;
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      loading="lazy"
+      decoding={decoding}
+      style={position ? { objectPosition: position } : undefined}
+      onError={(event) => {
+        event.currentTarget.hidden = true;
+        onFail?.();
+      }}
+    />
+  );
+}

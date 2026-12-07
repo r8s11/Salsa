@@ -60,7 +60,7 @@ describe("generateIcs", () => {
 describe("mapsUrl", () => {
   it("builds a Google Maps query from location + address", () => {
     const url = mapsUrl(event);
-    expect(url).toBe("https://maps.google.com/maps?q=Havana+Club%2C+288+Green+St");
+    expect(url).toBe("https://www.google.com/maps/search/?api=1&query=Havana%20Club%2C%20288%20Green%20St");
   });
 
   it("returns null when neither location nor address is set", () => {
@@ -70,7 +70,7 @@ describe("mapsUrl", () => {
 
   it("uses only location when address is missing", () => {
     const url = mapsUrl({ ...event, address: undefined });
-    expect(url).toBe("https://maps.google.com/maps?q=Havana+Club");
+    expect(url).toBe("https://www.google.com/maps/search/?api=1&query=Havana%20Club");
   });
 });
 

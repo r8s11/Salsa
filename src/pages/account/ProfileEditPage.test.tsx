@@ -196,7 +196,7 @@ describe("ProfileEditPage", () => {
 
     const heading = await screen.findByRole("heading", { name: "PHOTOS" });
     const section = heading.closest("section") as HTMLElement;
-    expect(within(section).getByText("M")).toBeInTheDocument();
+    expect(within(section).getByText("MS")).toBeInTheDocument();
   });
 
   it("renders the avatar image when avatar_url is set", async () => {
@@ -461,7 +461,7 @@ describe("ProfileEditPage", () => {
 
     const section = photoSection();
     expect(section.querySelector("img")).toBeNull();
-    expect(within(section).getByText("M")).toBeInTheDocument();
+    expect(within(section).getByText("MS")).toBeInTheDocument();
   });
 
   it("has no Photo URL text field — avatar changes only through upload", async () => {

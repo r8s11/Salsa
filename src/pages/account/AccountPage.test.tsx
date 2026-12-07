@@ -145,7 +145,7 @@ describe("AccountPage", () => {
     mocks.profile.profile = baseProfile({ avatar_url: null });
     renderPage();
 
-    expect(screen.getByText("M")).toBeInTheDocument();
+    expect(screen.getByText("MS")).toBeInTheDocument();
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
 

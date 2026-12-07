@@ -8,7 +8,6 @@ import { useUpdateOwnProfile } from "../../features/account/hooks/useUpdateOwnPr
 import { useProfileMedia } from "../../features/account/hooks/useProfileMedia";
 import {
   resolveIdentity,
-  initialsFor,
   isDisplayablePhotoUrl,
   notificationPrefEnabled,
   NOTIFICATION_PREFS,
@@ -18,6 +17,7 @@ import {
   type OwnProfile,
 } from "../../features/account/model/account";
 import { DANCE_STYLES } from "../../features/admin/model/eventsQuery";
+import { initials as sharedInitials } from "../../shared/utils/initials";
 import { useMetros } from "../../features/metros/hooks/useMetros";
 import type { City } from "../../features/events/model/types";
 import type { CropGeometry } from "../../features/account/api/profileMedia";
@@ -159,7 +159,7 @@ export default function ProfileEditPage() {
   }, [profile]);
 
   const identity = profile ? resolveIdentity(profile) : null;
-  const initials = identity ? initialsFor(identity) : "·";
+  const initials = identity ? sharedInitials(identity.name) : "·";
   const currentUsername = profile?.username ?? null;
   // Mirrors public.public_member_profile: the address resolves only for a
   // public profile of an onboarded account in good standing.

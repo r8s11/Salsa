@@ -8,7 +8,6 @@ import { useMySharedEvents } from "../../features/host/hooks/useMySharedEvents";
 import { useOwnProfile } from "../../features/account/hooks/useOwnProfile";
 import {
   resolveIdentity,
-  initialsFor,
   isDisplayablePhotoUrl,
 } from "../../features/account/model/account";
 import {
@@ -24,6 +23,7 @@ import { getEventTypes, type DatabaseEvent } from "../../features/events/model/t
 import { eventTypeLabels } from "../../features/events/model/eventTypeDisplay";
 import { ArrowRight, Camera, Pencil } from "lucide-react";
 import ButtonLink from "../../components/ui/ButtonLink";
+import { initials } from "../../shared/utils/initials";
 import "./ProfilePage.css";
 
 function formatEventDate(isoDate: string): string {
@@ -100,7 +100,7 @@ export default function ProfilePage() {
       user?.email?.split("@")[0] ||
       "Dancer");
 
-  const userInitial = identity ? initialsFor(identity) : userName.charAt(0).toUpperCase();
+  const userInitial = initials(identity?.name ?? userName);
 
   const savedPhotoUrl = profile?.avatar_url?.trim() ?? "";
   const showPhoto = isDisplayablePhotoUrl(savedPhotoUrl) && failedPhotoUrl !== savedPhotoUrl;

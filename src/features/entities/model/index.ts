@@ -254,6 +254,11 @@ export function entityHref(entity: Pick<PublicEntityRef, "kind" | "slug">): stri
   return `${ENTITY_PATHS[entity.kind]}/${encodeURIComponent(entity.slug)}`;
 }
 
+/** The other profile an entity is paired with (a DJ and their artist identity). */
+export function linkedProfileHref(linked: NonNullable<PublicEntityRef["linked_profile"]>): string {
+  return entityHref(linked);
+}
+
 export type ProfileMedia = { src: string; alt: string; to?: string };
 
 const STRIP_LIMIT = 5;

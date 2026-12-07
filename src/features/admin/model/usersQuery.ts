@@ -1,3 +1,4 @@
+import { initials } from "../../../shared/utils/initials";
 import { ListChecks, UserCog, Flag, FlagOff, PauseCircle, Ban, RotateCcw } from "lucide-react";
 import type { ActionMenuItem } from "../components/common/AdminActionMenu";
 import { enumParam, parseCsvParam, type ListDefinition, type SortDir } from "./listState";
@@ -152,7 +153,7 @@ export function identityLineFor(row: AdminUserRow): string {
 
 export function initialsFor(row: AdminUserRow): string {
   if (row.kind === "guest") return "";
-  return displayNameFor(row).charAt(0).toUpperCase();
+  return initials(displayNameFor(row));
 }
 
 export function applyUserView(rows: AdminUserRow[], view: UserView): AdminUserRow[] {

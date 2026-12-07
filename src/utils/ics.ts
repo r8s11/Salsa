@@ -69,13 +69,17 @@ export function downloadIcs(event: ScheduleXEvent): void {
 
 // ── Maps ─────────────────────────────────────────────────────────────
 
+// Builds a Google Maps URL from a place query. The single builder for every
+// Maps link in the app; on mobile the browser prompts to open the native app.
+export function mapsHref(query: string | null | undefined): string | null {
+  const place = query?.trim();
+  if (!place) return null;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
+}
+
 // Builds a Google Maps URL from the event's venue + address.
-// On mobile devices the browser will prompt to open the native Maps app.
 export function mapsUrl(event: ScheduleXEvent): string | null {
-  const location = [event.location, event.address].filter(Boolean).join(", ");
-  if (!location) return null;
-  const params = new URLSearchParams({ q: location });
-  return `https://maps.google.com/maps?${params.toString()}`;
+  return mapsHref([event.location, event.address].filter(Boolean).join(", "));
 }
 
 // ── Google Calendar deep link ──────────────────────────────────────────

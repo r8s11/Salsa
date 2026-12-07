@@ -96,14 +96,14 @@ describe("initialsFor", () => {
     expect(initialsFor(guest)).toBe("");
   });
 
-  it("profile rows return the uppercased first letter of the display name", () => {
+  it("profile rows return the shared initials of the display name", () => {
     const profile = makeRow({ display_name: "maria santos" });
-    expect(initialsFor(profile)).toBe("M");
+    expect(initialsFor(profile)).toBe("MS");
   });
 
   it("profile with no display name derives initials from the fallback", () => {
     const profile = makeRow({ display_name: null });
-    expect(initialsFor(profile)).toBe("U");
+    expect(initialsFor(profile)).toBe("UA");
   });
 });
 

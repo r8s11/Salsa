@@ -232,6 +232,12 @@ a.logo:hover .ss-logo__wordmark-accent {
   width: 40px;
   height: 40px;
   border-radius: 50%;
+  overflow: hidden;
+}
+.account-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 

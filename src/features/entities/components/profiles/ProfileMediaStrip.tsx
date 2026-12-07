@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { ProfileMedia } from "../../model";
+import { SafeImage } from "@/components/profile/sections/sectionTypes";
 import "./ProfileMediaStrip.css";
 
 
 function Tile({ item, onFail }: { item: ProfileMedia; onFail: () => void }) {
-  const img = <img src={item.src} alt={item.alt} loading="lazy" decoding="async" onError={onFail} />;
+  const img = <SafeImage src={item.src} alt={item.alt} decoding="async" onFail={onFail} />;
   return item.to ? <Link className="profile-media__tile" to={item.to}>{img}</Link> : <span className="profile-media__tile">{img}</span>;
 }
 

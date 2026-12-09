@@ -1,0 +1,28 @@
+/* School-owned offers on the instructor page: one row per offer, the school
+   named and linked at the source. */
+.inp-school-offers {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.inp-school-offers__item {
+  display: grid;
+  gap: 2px;
+  padding-block: var(--space-sm);
+  border-top: 1px solid var(--border);
+}
+.inp-school-offers__item:first-child {
+  border-top: 0;
+  padding-block-start: 0;
+}
+.inp-school-offers__title {
+  color: var(--text-bright);
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+.inp-school-offers__school {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}

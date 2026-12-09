@@ -7,6 +7,7 @@ import {
   type EntityDetail,
   type PublicEntityRef,
 } from "../../model";
+import { useEntityRoster } from "../../hooks/useEntityRoster";
 import { EntityClaimControl } from "../../../workspaces/components/public/EntityClaimControl";
 import { SchoolOfferingsSection } from "../../../workspaces/components/public/SchoolOfferingsSection";
 import { EntityEditButton } from "./EntityEditButton";
@@ -61,8 +62,13 @@ export function SchoolProfile({ detail }: { detail: EntityDetail }) {
   const addressQuery = [school.address, town].filter(Boolean).join(", ");
   const directions = mapsHref(addressQuery ? `${school.name}, ${addressQuery}` : null);
 
+  const { data: roster } = useEntityRoster("school", school.slug);
   const byKind = (kind: PublicEntityRef["kind"]) => related.filter((ref) => ref.kind === kind);
-  const instructors = byKind("instructor");
+  // Confirmed appointments and event co-appearance are two different claims:
+  // the roster comes from the relationship contract, related from shared events.
+  const confirmed = roster ?? [];
+  const confirmedIds = new Set(confirmed.map((person) => person.id));
+  const seenAtEvents = byKind("instructor").filter((person) => !confirmedIds.has(person.id));
   const styles = byKind("style").filter((ref) => ref.category === "dance_style");
   const venues = byKind("venue");
   const listedWith = related.filter(
@@ -124,10 +130,30 @@ export function SchoolProfile({ detail }: { detail: EntityDetail }) {
             </ProfileSection>
           )}
           <SchoolOfferingsSection slug={school.slug} />
-          {instructors.length > 0 && (
+          {confirmed.length > 0 && (
             <ProfileSection id="school-instructors" title="Instructors at this school">
+              <p className="pf-page__note">Confirmed current teaching appointments. The school and the instructor both agreed to list this link.</p>
               <TileGrid>
-                {instructors.map((person) => (
+                {confirmed.map((person) => (
+                  <li key={person.id}>
+                    <ProfileTile
+                      href={entityHref(person)}
+                      name={person.name}
+                      meta={ENTITY_LABELS.instructor}
+                      photoUrl={person.image_url}
+                      initials={initials(person.name)}
+                      variant="person"
+                    />
+                  </li>
+                ))}
+              </TileGrid>
+            </ProfileSection>
+          )}
+          {seenAtEvents.length > 0 && (
+            <ProfileSection id="school-instructors-seen" title="Seen at this school's events">
+              <p className="pf-page__note">Taught or performed at an event here. This is not a confirmed current appointment.</p>
+              <TileGrid>
+                {seenAtEvents.map((person) => (
                   <li key={person.id}>
                     <ProfileTile
                       href={entityHref(person)}

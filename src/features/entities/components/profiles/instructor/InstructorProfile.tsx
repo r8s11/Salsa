@@ -9,11 +9,14 @@ import { useInstructorTeaching } from "../../../hooks/useInstructorTeaching";
 import { useEducationalEvents } from "../../../hooks/useEducationalEvents";
 import { useInstructorProfile } from "../../../hooks/useInstructorProfile";
 import { useInstructorTrustLabels } from "../../../hooks/useInstructorTrustLabels";
+import { useEntityRoster } from "../../../hooks/useEntityRoster";
+import { useInstructorSchoolOffers } from "../../../hooks/useInstructorSchoolOffers";
 import { ENTITY_LABELS, entityHref, linkedProfileHref, profileMedia, type EntityDetail } from "../../../model";
 import { EntityClaimControl } from "../../../../workspaces/components/public/EntityClaimControl";
 import { EntityEditButton } from "../EntityEditButton";
 import { InstructorTeaching } from "./InstructorTeaching";
 import { InstructorTeachingEvents } from "./InstructorTeachingEvents";
+import { InstructorSchoolOffers } from "./InstructorSchoolOffers";
 import { InstructorBookButton, InstructorInquiryPanel } from "../../../../instructor-inquiries/components/InstructorInquiryEntry";
 import ActionGrid from "@/components/profile/ActionGrid";
 import CardLabel from "@/components/profile/CardLabel";
@@ -39,6 +42,8 @@ export function InstructorProfile({ detail }: { detail: EntityDetail }) {
   const { data: educational } = useEducationalEvents(entity.id);
   const { data: profile } = useInstructorProfile(entity.slug);
   const { data: trustLabels } = useInstructorTrustLabels([entity.slug]);
+  const { data: schools } = useEntityRoster("instructor", entity.slug);
+  const { data: schoolOffers } = useInstructorSchoolOffers(entity.slug);
   useDocumentMeta({
     title: entity.name,
     description: profile?.introduction ?? entity.description ?? `Classes, workshops, and events with ${entity.name} on Salsa Segura.`,
@@ -54,6 +59,8 @@ export function InstructorProfile({ detail }: { detail: EntityDetail }) {
         profile: profile ?? null,
         educational: educational ?? null,
         trust: trustLabels?.find((row) => row.slug === entity.slug) ?? null,
+        schools: schools ?? [],
+        schoolOffers: schoolOffers ?? [],
       }}
     />
   );
@@ -65,7 +72,7 @@ export function InstructorProfile({ detail }: { detail: EntityDetail }) {
  */
 export function InstructorProfileView({ detail, data, preview = false }: InstructorRenderProps) {
   const { entity, upcoming, past, related } = detail;
-  const { teaching, profile, educational, trust } = data;
+  const { teaching, profile, educational, trust, schools = [], schoolOffers = [] } = data;
   const { website, instagram } = entityExternalLinks(entity);
   const { metros } = useMetros();
   const location = profile?.primary_metro?.name ?? entityLocation(entity, metros);
@@ -130,6 +137,7 @@ export function InstructorProfileView({ detail, data, preview = false }: Instruc
 
           <InstructorTeaching teaching={teaching} />
           <InstructorTeachingEvents events={educational ?? null} />
+          <InstructorSchoolOffers offers={schoolOffers} />
           <BackgroundSection profile={profile} />
           <GallerySection profile={profile} />
           <VideosSection profile={profile} preview={preview} />
@@ -170,8 +178,22 @@ export function InstructorProfileView({ detail, data, preview = false }: Instruc
             )}
           </ProfileCard>}
 
-          {/* Session 114: affiliated schools. */}
-          <EmptySlot id="inp-affiliated-schools-slot" />
+          {schools.length > 0 && (
+            <ProfileCard as="section" variant="line" labelledBy="inp-schools">
+              <CardLabel id="inp-schools">Teaches at</CardLabel>
+              <RowList
+                dense
+                items={schools.map((school) => ({
+                  id: school.id,
+                  href: entityHref(school),
+                  title: school.name,
+                  meta: "Confirmed current appointment",
+                  when: "",
+                  dot: "muted",
+                }))}
+              />
+            </ProfileCard>
+          )}
         </aside>
 
         {past.length > 0 && (

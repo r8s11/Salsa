@@ -5,6 +5,7 @@ import { expect, it, vi } from "vitest";
 import { SchoolProfile } from "./SchoolProfile";
 import { VenueProfile } from "./VenueProfile";
 import type { EntityDetail, EventSummary, PublicEntityRef } from "../../model";
+import { fetchEntityRoster } from "../../api/entitiesRepo";
 
 vi.mock("../../../metros/hooks/useMetros", () => ({
   useMetros: () => ({ metros: [{ slug: "boston", name: "Boston" }] }),
@@ -13,7 +14,10 @@ vi.mock("../../../../contexts/useAuth", () => ({ useAuth: () => ({ user: null, l
 vi.mock("../../../../lib/supabase", () => ({ supabase: { rpc: async () => ({ data: [], error: null }) } }));
 vi.mock("../../../workspaces/components/public/EntityClaimControl", () => ({ EntityClaimControl: () => null }));
 vi.mock("../../../workspaces/components/public/SchoolOfferingsSection", () => ({ SchoolOfferingsSection: () => null }));
-vi.mock("../../api/entitiesRepo", () => ({ fetchVenueResidentDjs: async () => [] }));
+vi.mock("../../api/entitiesRepo", () => ({
+  fetchVenueResidentDjs: async () => [],
+  fetchEntityRoster: vi.fn(async () => []),
+}));
 
 const style: PublicEntityRef = {
   kind: "style",
@@ -78,6 +82,21 @@ it("gives schools the shared profile header, chips and one avatar", () => {
   expect(screen.getByRole("link", { name: /Ana Rivera/ })).toHaveAttribute("href", "/i/ana-rivera");
   expect(screen.getByRole("list", { name: "Dance styles taught" })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Night a" })).toHaveAttribute("href", "/events/night-a");
+});
+
+it("lists a confirmed appointment apart from event co-appearance", async () => {
+  const guestTeacher: PublicEntityRef = { ...teacher, id: "i2", name: "Beto Cruz", slug: "beto-cruz" };
+  vi.mocked(fetchEntityRoster).mockResolvedValueOnce([teacher]);
+  renderPage({ ...school, related: [style, teacher, guestTeacher] });
+
+  const confirmedList = await screen.findByRole("heading", { name: "Instructors at this school" });
+  expect(confirmedList).toBeInTheDocument();
+  expect(screen.getByText(/Confirmed current teaching appointments/)).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Seen at this school's events" })).toBeInTheDocument();
+  expect(screen.getByText(/not a confirmed current appointment/)).toBeInTheDocument();
+  // The confirmed instructor appears once, in the confirmed roster.
+  expect(screen.getAllByRole("link", { name: /Ana Rivera/ })).toHaveLength(1);
+  expect(screen.getByRole("link", { name: /Beto Cruz/ })).toHaveAttribute("href", "/i/beto-cruz");
 });
 
 it("keeps the venue's access note and related chips inside the same frame", () => {

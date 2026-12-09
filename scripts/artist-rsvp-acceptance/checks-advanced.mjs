@@ -901,5 +901,99 @@ async K125(){
   assert.deepEqual(await read(['k125-unknown']),[]);
   assert.equal((await read(['k125-ana','k125-ana','k125-bo'])).length,2);
  },
+async K101(){
+  // Session 114: the confirmed roster on both sides, and school-owned offers read live.
+  const {manager,unrelated,admin}=users;
+  const roster=(kind,slug,user=null)=>rpc('entity_roster',user,{p_kind:kind,p_slug:slug});
+  const offers=(slug,user=null)=>rpc('instructor_school_offers',user,{p_slug:slug});
+  const a=sql("insert into public.instructors(name,slug,status,city) values('K101 Ana','k101-ana','active','boston') returning id;");
+  const b=sql("insert into public.instructors(name,slug,status,city) values('K101 Bo','k101-bo','active','boston') returning id;");
+  const school=sql("insert into public.schools(name,slug,status,city) values('K101 School','k101-school','active','boston') returning id;");
+  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('school',${q(school)},${q(manager.id)},'manager','active');`);
+  const revs={};
+  const link=(instructor,status,roles=[])=>{
+   revs[instructor]=(revs[instructor]??0)+1;
+   const list=roles.length?`array[${roles.map(r=>q(r)).join(',')}]::text[]`:"'{}'::text[]";
+   const pending=status==='requested_by_instructor'||status==='invited_by_school';
+   const proposal=pending?`${list},${q(status==='requested_by_instructor'?'instructor':'school')},${q(manager.id)}`:'null,null,null';
+   sql(`insert into public.school_instructor_relationships(school_id,instructor_id,status,roles,proposed_roles,proposed_by_side,proposed_by_user_id,revision,updated_at) values(${q(school)},${q(instructor)},${q(status)},${list},${proposal},${revs[instructor]},now()) on conflict (school_id,instructor_id) do update set status=excluded.status,roles=excluded.roles,proposed_roles=excluded.proposed_roles,proposed_by_side=excluded.proposed_by_side,proposed_by_user_id=excluded.proposed_by_user_id,revision=excluded.revision,updated_at=excluded.updated_at;`);
+   return revs[instructor];
+  };
+
+  // 1. No link yet: both sides are empty, and an unknown or archived listing is absent.
+  assert.deepEqual((await roster('school','k101-school')).items,[]);
+  assert.deepEqual((await roster('instructor','k101-ana')).items,[]);
+  assert.equal(await roster('school','k101-missing'),null);
+
+  // 2. No non-qualifying state or role ever enters the roster.
+  for(const [status,roles] of [['requested_by_instructor',[]],['invited_by_school',[]],['declined',[]],['ended',[]],['confirmed',['founder']],['confirmed',['guest_instructor']],['confirmed',['former_instructor']],['confirmed',['student_trainee']],['confirmed',['collaborator']]]){
+   link(a,status,roles);
+   assert.deepEqual((await roster('school','k101-school')).items,[],`${status} ${roles.join('+')}`);
+   assert.deepEqual((await roster('instructor','k101-ana')).items,[],`${status} ${roles.join('+')}`);
+  }
+
+  // 3. A confirmed instructor appears on both sides; a guest-confirmed one does not.
+  const revision=link(a,'confirmed',['instructor']);
+  link(b,'confirmed',['guest_instructor']);
+  const schoolRoster=await roster('school','k101-school');
+  assert.deepEqual(schoolRoster.items.map(i=>i.slug),['k101-ana']);
+  assert.equal(schoolRoster.items[0].name,'K101 Ana');
+  assert.deepEqual((await roster('instructor','k101-ana')).items.map(s=>s.slug),['k101-school']);
+  assert.deepEqual((await roster('instructor','k101-bo')).items,[]);
+  // The public read is identical for an unrelated member and an admin.
+  assert.deepEqual(await roster('school','k101-school',unrelated),schoolRoster);
+  assert.deepEqual(await roster('school','k101-school',admin),schoolRoster);
+
+  // 4. School offers appear only for a confirmed appointment and name their school.
+  const klass=sql(`insert into public.school_classes(school_id,title,weekday,start_time,duration_minutes,instructor_id,drop_in_cents) values(${q(school)},'K101 On2',2,'18:30',60,${q(a)},2500) returning id;`);
+  const privateOffer=sql(`insert into public.school_private_offers(school_id,title,duration_minutes,price_cents,instructor_id) values(${q(school)},'K101 Private',45,4000,${q(a)}) returning id;`);
+  sql(`insert into public.school_private_offers(school_id,title,duration_minutes,price_cents,instructor_name) values(${q(school)},'K101 Named only',60,3000,'K101 Ana');`);
+  sql(`insert into public.school_classes(school_id,title,weekday,start_time,duration_minutes,instructor_id) values(${q(school)},'K101 Guest class',3,'19:00',60,${q(b)});`);
+  let items=await offers('k101-ana');
+  assert.deepEqual(items.map(i=>[i.kind,i.title,i.school.slug]),[['class','K101 On2','k101-school'],['private','K101 Private','k101-school']]);
+  assert.equal(items[0].start_time,'18:30');assert.equal(items[0].price_cents,2500);assert.equal(items[1].duration_minutes,45);
+  assert.ok(!JSON.stringify(items).includes('K101 Guest class'),'another instructor\'s class is absent');
+  assert.ok(!JSON.stringify(items).includes('K101 Named only'),'a free-text name never matches');
+  assert.deepEqual(await offers('k101-bo'),[],'guest appointment owns no school offer');
+
+  // 5. Pausing the source removes it, restoring brings it back: read live, never copied.
+  sql(`update public.school_classes set status='paused' where id=${q(klass)};`);
+  assert.deepEqual((await offers('k101-ana')).map(i=>i.title),['K101 Private']);
+  sql(`update public.school_classes set status='active' where id=${q(klass)};`);
+  assert.equal((await offers('k101-ana')).length,2);
+  sql(`update public.school_classes set title='K101 On2 advanced' where id=${q(klass)};`);
+  assert.equal((await offers('k101-ana')).find(i=>i.id===klass).title,'K101 On2 advanced');
+
+  // 6. Ending the appointment removes school, instructor and offers at once; history stays.
+  await rpc('school_instructor_relationship_end',manager,{p_school_id:school,p_instructor_id:a,p_side:'school',p_revision:revision});
+  assert.deepEqual((await roster('school','k101-school')).items,[]);
+  assert.deepEqual((await roster('instructor','k101-ana')).items,[]);
+  assert.deepEqual(await offers('k101-ana'),[]);
+  assert.equal(sql(`select action from public.school_instructor_relationship_history where school_id=${q(school)} and instructor_id=${q(a)} order by revision desc limit 1`),'end');
+
+  // 7. Public fields only, no table access, no extra grants.
+  assert.ok(!JSON.stringify(schoolRoster).includes('@'),'no email address in the public ref');
+  for(const table of ['school_instructor_relationships','school_instructor_relationship_history','school_classes','school_private_offers']){
+   for(const token of [null,jwt(unrelated)])assert.equal((await http(table,token)).ok,false,table);
+  }
+  assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and routine_name in ('entity_roster','instructor_school_offers') and grantee='PUBLIC'"),'0');
+  assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and routine_name in ('entity_roster','instructor_school_offers') and grantee in ('anon','authenticated')"),'4');
+  assert.equal(sql("select provolatile from pg_proc where proname='entity_roster'"),'s');
+
+  // 8. Input bounds.
+  const bad=async(name,args,code='22023')=>{const r=await http(`rpc/${name}`,null,args);assert.equal(r.ok,false,JSON.stringify(args));assert.equal(r.data.code,code);};
+  await bad('entity_roster',{p_kind:'venue',p_slug:'k101-school'});
+  await bad('entity_roster',{p_kind:'school',p_slug:null});
+  await bad('entity_roster',{p_kind:'school',p_slug:'x'.repeat(201)});
+  await bad('instructor_school_offers',{p_slug:'x'.repeat(201)});
+  assert.equal(await offers('k101-missing'),null);
+
+  // 9. An archived school leaves both reads (its team is emptied first; the guard blocks archiving a staffed listing).
+  sql(`update public.entity_members set status='removed' where entity_kind='school' and entity_id=${q(school)};`);
+  sql(`update public.schools set status='archived' where id=${q(school)};`);
+  assert.equal(sql(`select count(*) from public.schools where id=${q(school)} and status='active'`),'0');
+  assert.deepEqual((await roster('school','k101-school'))?.items ?? [],[]);
+  assert.deepEqual((await offers('k101-ana')) ?? [],[]);
+ },
  };
 }

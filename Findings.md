@@ -45,3 +45,14 @@ Two decisions worth keeping:
 - Session 125 names prerequisite 114 (public roster display) for its affiliation label, but 114 has not run (tracker row 101 is `todo`). The label reads the 112 contract directly instead of duplicating 114's roster UI; the tracker row is marked `done` on that basis, and 114 remains open for the school list itself.
 
 Verified participation is deliberately absent until session 126. The 390/1280 browser check was not run (no browser tool in this harness); the directory card and hero still need that visual pass.
+
+## 2026-12-08 — Session 101 (public roster and school-owned offers)
+
+The school page had been calling every instructor from a shared event an instructor at the school, because the only list available was event co-appearance. It now reads the confirmed roster from the 112 relationship contract through two new public RPCs, `entity_roster(kind, slug)` and `instructor_school_offers(slug)`, and keeps co-appearance in a separate, plainly labelled group. The instructor page gets a "Teaches at" card and school-owned classes with "Offered by <school>" links.
+
+Two decisions worth keeping:
+
+- The roster uses a dedicated read rather than a text-patch of the live `public_entity_detail`, which three later migrations had already patched through `pg_get_functiondef`. The playbook asked for an additive extension; a separate projection keeps the detail RPC's other branches and grants untouched.
+- An offer is matched by `instructor_id` only. A school row that names a teacher in free text stays on the school page and never appears on an instructor profile, and a class or private offer for an instructor without a confirmed appointment is hidden on both sides.
+
+Session 125's affiliation label had already read the same 112 contract directly; with 101 done, tracker row 104's named prerequisite is satisfied. The 390/1280 browser check remains unrun for both sessions: no browser tool in this harness.

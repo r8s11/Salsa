@@ -17,6 +17,7 @@ import { hasTeachingCriteria, type PublicTeaching, type TeachingCriteria } from 
 import type { PublicEducationalEvents } from "../model/educational";
 import type { PublicInstructorProfile } from "../model/professionalProfile";
 import type { InstructorTrustLabels } from "../model/trustLabels";
+import type { EntityRosterKind, InstructorSchoolOffer } from "../model/schoolOffers";
 import { metroTimeZone } from "../../../shared/utils/timezone";
 
 export type EntityDirectoryParams = {
@@ -83,6 +84,25 @@ export async function fetchInstructorTrustLabels(slugs: string[]): Promise<Instr
     }
   }
   return rows;
+}
+
+/**
+ * Confirmed current appointments, read from one side of the roster. A pending,
+ * declined or ended link and a founder, guest or former role are absent. Null
+ * when the listing is not public.
+ */
+export async function fetchEntityRoster(kind: EntityRosterKind, slug: string): Promise<PublicEntityRef[]> {
+  const { data, error } = await supabase.rpc("entity_roster", { p_kind: kind, p_slug: slug });
+  if (error) throw new Error(error.message);
+  const items = (data as { items?: PublicEntityRef[] } | null)?.items;
+  return Array.isArray(items) ? items : [];
+}
+
+/** School-owned classes and private offers that name this instructor by id. */
+export async function fetchInstructorSchoolOffers(slug: string): Promise<InstructorSchoolOffer[]> {
+  const { data, error } = await supabase.rpc("instructor_school_offers", { p_slug: slug });
+  if (error) throw new Error(error.message);
+  return Array.isArray(data) ? (data as InstructorSchoolOffer[]) : [];
 }
 
 /** Structured professional profile on /i/:slug. Null when the listing is not public. */

@@ -2,7 +2,8 @@ import type { PublicTeaching } from "@/features/entities/model/teaching";
 import type { PublicInstructorProfile } from "@/features/entities/model/professionalProfile";
 import type { PublicEducationalEvents } from "@/features/entities/model/educational";
 import type { InstructorTrustLabels } from "@/features/entities/model/trustLabels";
-import type { EntityDetail } from "@/features/entities/model";
+import type { InstructorSchoolOffer } from "@/features/entities/model/schoolOffers";
+import type { EntityDetail, PublicEntityRef } from "@/features/entities/model";
 
 /** Everything the public instructor renderer shows, from the live reads or an unsaved draft. */
 export type InstructorViewData = {
@@ -12,6 +13,10 @@ export type InstructorViewData = {
   educational?: PublicEducationalEvents | null;
   /** Profile control, confirmed appointment and stated training, if any. */
   trust?: InstructorTrustLabels | null;
+  /** Schools where the appointment is currently confirmed. */
+  schools?: PublicEntityRef[];
+  /** School-owned classes and lessons that name this instructor. */
+  schoolOffers?: InstructorSchoolOffer[];
 };
 
 /**

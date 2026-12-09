@@ -43,9 +43,12 @@ it("never calls a stated credential verified", () => {
   expect(screen.getByText("Training stated by the instructor")).toBeInTheDocument();
 });
 
-it("explains each label's source on demand", () => {
-  render(<TrustLabels labels={labels} />);
-  const help = screen.getByLabelText("What “Current school appointment” means");
+it("explains each label's source on demand and names it in the trigger", () => {
+  const { container } = render(<TrustLabels labels={labels} />);
+  const help = container.querySelectorAll("summary")[1];
+  // The visible words stay in the name; the hidden suffix only says which label.
+  expect(help.textContent).toContain("What this means");
+  expect(help.textContent).toContain("Current school appointment");
   expect(help.closest("details")).not.toHaveAttribute("open");
   fireEvent.click(help);
   expect(help.closest("details")).toHaveAttribute("open");

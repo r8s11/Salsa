@@ -29,7 +29,8 @@ export default function TrustLabels({ labels, className }: { labels: InstructorT
               {typeof label.count === "number" && label.count > 1 && <span className="pf-trust__count">{label.count}</span>}
             </span>
             <details className="pf-trust__help">
-              <summary className="pf-trust__help-toggle" aria-label={`What “${label.label}” means`}>What this means</summary>
+              {/* The visible words stay in the accessible name: a hidden suffix names the label instead of replacing the text. */}
+              <summary className="pf-trust__help-toggle">What this means<span className="pf-trust__hidden">: {label.label}</span></summary>
               <p className="pf-trust__help-text">{label.explanation}</p>
             </details>
           </li>

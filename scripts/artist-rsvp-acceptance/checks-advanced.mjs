@@ -995,5 +995,151 @@ async K101(){
   assert.deepEqual((await roster('school','k101-school'))?.items ?? [],[]);
   assert.deepEqual((await offers('k101-ana')) ?? [],[]);
  },
+async K123(){
+  // Session 135: rehearse Roosevelt's in-place mapping on a disposable copy.
+  const {owner,unrelated,admin}=users;
+  const pilotUuid='ec410901-a00d-47e6-b246-c02e8344cbfd';
+  const slug='roosevelt-segura';
+  const seed=(id,s=slug)=>{
+   sql(`insert into public.instructors(id,name,slug,status,city,state_region,country,organization,image_url,controller_user_id) values(${q(id)},'Roosevelt Segura',${q(s)},'active','new-york-city','NY','US','SalsaSegura','https://media.example/roosevelt.jpg',${q(owner.id)});`);
+   sql(`insert into public.instructor_profiles(instructor_id) values(${q(id)});`);
+   sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('instructor',${q(id)},${q(owner.id)},'owner','active');`);
+   sql(`insert into public.artists(name,slug,roles,status,instructor_id,image_url) values('Roosevelt Segura',${q(`${s}-artist`)},array['dance_performer'],'active',${q(id)},'https://media.example/roosevelt.jpg');`);
+  };
+  // Only the mapping's own fields: timestamps and actor columns are not facts.
+  const snapshotSql=id=>`select jsonb_build_object(
+    'instructor',(select jsonb_build_object('name',i.name,'slug',i.slug,'status',i.status,'city',i.city,'state_region',i.state_region,'country',i.country,'organization',i.organization,'image_url',i.image_url,'website',i.website,'instagram',i.instagram,'controller_user_id',i.controller_user_id) from public.instructors i where i.id=${q(id)}),
+    'profile',(select jsonb_build_object('introduction',p.introduction,'biography',p.biography,'philosophy',p.philosophy,'years_dancing',p.years_dancing,'years_teaching',p.years_teaching,'levels',to_jsonb(p.levels),'primary_metro_slug',p.primary_metro_slug) from public.instructor_profiles p where p.instructor_id=${q(id)}),
+    'styles',(select coalesce(jsonb_agg(t.slug order by t.slug),'[]'::jsonb) from public.instructor_profile_styles s join public.taxonomy_terms t on t.id=s.term_id where s.instructor_id=${q(id)}),
+    'training',(select coalesce(jsonb_agg(jsonb_build_object('kind',e.kind,'title',e.title,'source',e.source) order by e.position),'[]'::jsonb) from public.instructor_training_entries e where e.instructor_id=${q(id)}),
+    'offers',(select coalesce(jsonb_agg(jsonb_build_object('service',o.service,'audience',o.audience,'delivery',o.delivery,'price_cents',o.price_cents,'price_currency',o.price_currency,'price_unit',o.price_unit) order by o.service),'[]'::jsonb) from public.instructor_offers o where o.instructor_id=${q(id)}),
+    'members',(select coalesce(jsonb_agg(jsonb_build_object('user_id',m.user_id,'role',m.member_role,'status',m.status) order by m.user_id),'[]'::jsonb) from public.entity_members m where m.entity_kind='instructor' and m.entity_id=${q(id)}),
+    'artist',(select coalesce(jsonb_agg(jsonb_build_object('slug',a.slug,'image_url',a.image_url,'roles',a.roles) order by a.slug),'[]'::jsonb) from public.artists a where a.instructor_id=${q(id)}),
+    'credits',(select count(*) from public.event_instructors c where c.instructor_id=${q(id)}),
+    'relationships',(select count(*) from public.school_instructor_relationships r where r.instructor_id=${q(id)}));`;
+  const snapshot=id=>sql(snapshotSql(id));
+  const map=(id,s=slug)=>rpc('instructor_pilot_mapping',service,{p_instructor_id:id,p_slug:s});
+  // The live procedure writes only what the diff reports, and merges the groups
+  // that replace their whole list so nothing existing is dropped.
+  const apply=async(id,diff)=>{
+   const basics={},selections={},training=[],offers=[],styles=[];
+   for(const c of diff.conflicts)if(c.group==='basics')basics[c.field]=c.current;
+   for(const c of diff.changes){
+    if(c.group==='basics')basics[c.field]=c.desired;
+    else if(c.group==='levels')selections.levels=c.desired;
+    else if(c.group==='metro')selections.primary_metro_slug=c.desired;
+    else if(c.group==='styles')styles.push(c.term_id);
+    else if(c.group==='training')training.push(c.desired);
+    else if(c.group==='offers')offers.push(c.desired);
+   }
+   if(Object.keys(basics).length)await rpc('instructor_profile_basics_save',owner,{p_instructor_id:id,p_payload:basics});
+   if(styles.length)selections.style_ids=[...(diff.current.style_ids??[]),...styles];
+   if(Object.keys(selections).length)await rpc('instructor_profile_selections_save',owner,{p_instructor_id:id,p_payload:selections});
+   if(training.length)await rpc('instructor_profile_training_save',owner,{p_instructor_id:id,p_entries:[...(diff.current.training??[]),...training]});
+   for(const payload of offers)await rpc('instructor_offer_save',owner,{p_instructor_id:id,p_offer_id:null,p_payload:payload});
+  };
+  const undo=id=>`delete from public.instructor_offers where instructor_id=${q(id)}; delete from public.instructor_training_entries where instructor_id=${q(id)}; delete from public.instructor_profile_styles where instructor_id=${q(id)}; update public.instructor_profiles set introduction=null, biography=null, philosophy=null, levels='{}'::text[], primary_metro_slug=null where instructor_id=${q(id)};`;
+
+  seed(pilotUuid);
+  const H0=snapshot(pilotUuid);
+
+  // 1. A mismatched UUID, a mismatched slug or a missing argument reads nothing and changes nothing.
+  for(const args of [{p_instructor_id:randomUUID(),p_slug:slug},{p_instructor_id:pilotUuid,p_slug:'someone-else'},{p_instructor_id:null,p_slug:slug},{p_instructor_id:pilotUuid,p_slug:null}]){
+   assert.equal((await rpc('instructor_pilot_mapping',service,args)).status,'refused',JSON.stringify(args).slice(0,80));
+  }
+  assert.equal(snapshot(pilotUuid),H0,'a refused run writes nothing');
+  assert.equal(sql(`select count(*) from public.instructors where slug=${q(slug)}`),'1','a refused run never creates a listing');
+
+  // 2. The dry run names the mapping, shows what it leaves alone and invents nothing.
+  let diff=await map(pilotUuid);
+  assert.equal(diff.status,'ready');
+  assert.deepEqual(diff.conflicts,[]);
+  assert.equal(diff.instructor.slug,slug);
+  assert.deepEqual(diff.mapping.levels,['beginner']);
+  assert.deepEqual(diff.mapping.styles.map(t=>t.slug),['salsa','bachata']);
+  assert.equal(diff.mapping.primary_metro_slug,'new-york-city');
+  assert.equal(diff.mapping.years_dancing,null);
+  assert.equal(diff.mapping.years_teaching,null);
+  assert.deepEqual(diff.mapping.not_stored.style_substyles,['Salsa On1','Salsa On2','Dominican bachata'],'substyles have no term, so prose keeps them');
+  assert.equal(diff.mapping.not_stored.booking_preference,'SalsaSegura');
+  assert.equal(diff.preserved.image_url,true);
+  assert.equal(diff.preserved.controller_user_id,true);
+  assert.equal(diff.preserved.active_members,1);
+  assert.equal(diff.preserved.artist_link,true);
+  assert.equal(diff.preserved.instructor_credit_rows,0);
+  assert.equal(diff.preserved.intake,'off','a booking preference is not an activation');
+  const groups=[...new Set(diff.changes.map(c=>c.group))].sort();
+  assert.deepEqual(groups,['basics','levels','metro','offers','styles','training']);
+  assert.equal(diff.changes.filter(c=>c.group==='basics').length,3);
+  assert.equal(diff.changes.filter(c=>c.group==='offers').length,5);
+  assert.equal(diff.changes.filter(c=>c.group==='training').length,3);
+  assert.ok(!diff.changes.some(c=>c.field==='years_dancing'||c.field==='years_teaching'),'never writes an exact duration');
+  const offerChanges=diff.changes.filter(c=>c.group==='offers').map(c=>c.desired);
+  assert.deepEqual(offerChanges.map(o=>o.service).sort(),['corporate_event','group_class','private_lesson','wedding_preparation','workshop']);
+  assert.ok(offerChanges.every(o=>o.price_cents===null&&o.price_currency===null&&o.price_unit===null),'no invented price');
+  assert.equal(snapshot(pilotUuid),H0,'the dry run is read-only');
+
+  // 3. Apply the reported changes, then the same mapping reports nothing left to do.
+  await apply(pilotUuid,diff);
+  const H1=snapshot(pilotUuid);
+  assert.notEqual(H1,H0);
+  diff=await map(pilotUuid);
+  assert.equal(diff.status,'unchanged',JSON.stringify(diff.changes));
+  assert.deepEqual(diff.changes,[],'second run changes nothing');
+  assert.deepEqual(diff.conflicts,[]);
+  await apply(pilotUuid,diff);
+  assert.equal(snapshot(pilotUuid),H1,'an empty diff writes nothing');
+
+  // 4. The undo list restores the original row inside a rolled-back transaction.
+  assert.equal(sql(`begin; ${undo(pilotUuid)} ${snapshotSql(pilotUuid)} rollback;`),H0,'the undo list is complete');
+  assert.equal(snapshot(pilotUuid),H1,'the rollback rehearsal leaves the applied state');
+
+  // 5. The public profile shows only supported facts; rosters stay unchanged.
+  const profile=await rpc('public_instructor_profile',null,{p_slug:slug});
+  assert.deepEqual(profile.levels,['beginner']);
+  assert.deepEqual(profile.styles.map(s=>s.slug),['salsa','bachata']);
+  assert.equal(profile.listed_by_instructor,true);
+  assert.match(profile.biography,/more than ten years/);
+  assert.match(profile.biography,/Salsa On1/);
+  assert.match(profile.biography,/Kuwait/);
+  assert.match(profile.biography,/occasionally assist/i);
+  for(const absent of ['years_dancing','years_teaching','languages','certifications']){
+   assert.equal(Object.hasOwn(profile,absent),false,`${absent} stays absent`);
+  }
+  assert.ok(!JSON.stringify(profile).includes('price'),'no price on the profile');
+  const teaching=await rpc('public_instructor_teaching',null,{p_slug:slug});
+  assert.equal(teaching.intake,'off');
+  assert.deepEqual(teaching.hours,[]);
+  assert.equal(teaching.offers.length,5);
+  assert.ok(teaching.offers.every(o=>o.price_cents===null&&o.price_currency===null&&o.price_unit===null));
+  assert.deepEqual((await rpc('entity_roster',null,{p_kind:'instructor',p_slug:slug})).items,[],'no affiliation is inferred');
+  assert.equal(snapshot(pilotUuid),H1,'the public reads write nothing');
+
+  // 6. Existing prose conflicts are shown with both values and never overwritten.
+  const conflictId=randomUUID(), conflictSlug='roosevelt-segura-conflict';
+  seed(conflictId,conflictSlug);
+  sql(`update public.instructor_profiles set philosophy='Keep this original paragraph.', years_dancing=12 where instructor_id=${q(conflictId)};`);
+  const conflictDiff=await map(conflictId,conflictSlug);
+  assert.equal(conflictDiff.status,'conflict');
+  const prose=conflictDiff.conflicts.find(c=>c.field==='philosophy');
+  assert.equal(prose.current,'Keep this original paragraph.');
+  assert.match(prose.desired,/Enjoy the process/);
+  assert.equal(conflictDiff.conflicts.find(c=>c.field==='years_dancing').current,12);
+  const conflated=snapshot(conflictId);
+  await apply(conflictId,conflictDiff);
+  assert.equal(sql(`select philosophy from public.instructor_profiles where instructor_id=${q(conflictId)}`),'Keep this original paragraph.');
+  assert.equal(sql(`select years_dancing from public.instructor_profiles where instructor_id=${q(conflictId)}`),'12');
+  assert.equal(sql(`select biography from public.instructor_profiles where instructor_id=${q(conflictId)}`)!=='',true,'the other prose is still filled');
+  assert.notEqual(snapshot(conflictId),conflated);
+  const settled=await map(conflictId,conflictSlug);
+  assert.deepEqual(settled.conflicts.map(c=>c.field).sort(),['philosophy','years_dancing'],'the owner decision stays open');
+
+  // 7. Read-only, service-role only, no new table or client grant.
+  assert.equal(sql("select provolatile from pg_proc where proname='instructor_pilot_mapping'"),'s');
+  assert.equal(sql("select string_agg(grantee::text,',' order by grantee) from information_schema.routine_privileges where routine_schema='public' and routine_name='instructor_pilot_mapping' and grantee in ('anon','authenticated','service_role')"),'service_role');
+  for(const token of [null,jwt(unrelated),jwt(admin),jwt(owner)]){
+   assert.equal((await http('rpc/instructor_pilot_mapping',token,{p_instructor_id:pilotUuid,p_slug:slug})).ok,false,'no signed-in reader');
+  }
+ },
  };
 }

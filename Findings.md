@@ -56,3 +56,15 @@ Two decisions worth keeping:
 - An offer is matched by `instructor_id` only. A school row that names a teacher in free text stays on the school page and never appears on an instructor profile, and a class or private offer for an instructor without a confirmed appointment is hidden on both sides.
 
 Session 125's affiliation label had already read the same 112 contract directly; with 101 done, tracker row 104's named prerequisite is satisfied. The 390/1280 browser check remains unrun for both sessions: no browser tool in this harness.
+
+## 2026-12-09 — Session 135 (pilot migration rehearsal)
+
+Roosevelt's in-place mapping exists as a read-only projection rather than a migration that rewrites the live row. `instructor_pilot_mapping(uuid, slug)` is stable, granted to `service_role` only, and refuses unless exactly one active listing matches the audited UUID and slug. Its output is the owner mapping, the changes a writer still has to make, conflicts carrying both the stored and the desired text, the current rows a writer must merge, and what the mapping leaves alone. Case `K123` is the live procedure rehearsed on a disposable copy: read the diff, apply only `changes` through the existing account-scoped saves, read again and get `unchanged`.
+
+Three decisions worth keeping:
+
+- No new writer. The diff carries each change with its ready payload, and the saves are the ones an owner already uses. Groups that replace their whole list (basics, selections, training) are merged from `current` plus `changes`, so an empty diff cannot clear stored text and a partially applied group cannot drop an existing style or training entry.
+- The style taxonomy carries `salsa` and `bachata` only. Salsa On1, Salsa On2 and Dominican bachata have no term, so they stay in the biography and the mapping reports them as not stored instead of inventing terms or prose fragments.
+- "More than ten years" and occasional teaching assistance are lower bounds in prose. An existing exact year is a conflict with the note that the mapping keeps a bound, never an overwrite, and no price, language, certification, affiliation or intake state is created.
+
+`K123 PASS` replays every migration; the undo list (three child deletes plus clearing the filled profile columns) restores the pre-apply snapshot inside a rolled-back transaction, and the mismatch cases create no listing. Production was not touched: the live run still needs the audited UUID and slug, and a dev fixture proves behavior, not production equivalence. The 390/1280 browser check does not apply here (database-only change, no rendered surface) and was not run.

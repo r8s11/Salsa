@@ -27,7 +27,11 @@ import {
 } from "../../../entity-matching/entityReviewState";
 import { venueDisplayAddress } from "../../model/venuesQuery";
 import { extractEventFromFlyer } from "../../../flyer-extraction/client";
-import { applyExtractionToDraft, type PrefillResult } from "../../../flyer-extraction/prefill";
+import {
+  applyExtractionToDraft,
+  changedFilledLabels,
+  type PrefillResult,
+} from "../../../flyer-extraction/prefill";
 import { reconcileEntities } from "../../../entity-matching/entityReviewClient";
 import {
   acceptKeptValue,
@@ -430,7 +434,10 @@ export default function AdminEventEditor({
     );
     for (const key of edited.current) Object.assign(applied.draft, { [key]: form[key] });
     setForm(applied.draft);
-    setPrefillFeedback({ filled: applied.filled, skipped: applied.skipped });
+    setPrefillFeedback({
+      filled: changedFilledLabels(applied.filled, form, applied.draft),
+      skipped: applied.skipped,
+    });
   };
   const dismissExtractionError = () => {
     setExtractionStatus("idle");

@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { useParams } from "react-router-dom";
 import { InstructorProfileView } from "../../entities/components/profiles/instructor/InstructorProfile";
 import { useInstructorTeaching } from "../../entities/hooks/useInstructorTeaching";
+import { useEducationalEvents } from "../../entities/hooks/useEducationalEvents";
 import type { PublicInstructorProfile } from "../../entities/model/professionalProfile";
 import { ProfilePreviewDraft } from "../components/professional/profilePreviewDraft";
 import { WorkspaceAccessError } from "../api/workspacesRepo";
@@ -44,6 +45,8 @@ function ProfessionalBody({ workspace }: { workspace: Extract<EntityWorkspace, {
   const [draftReaders] = useState(() => new Set<() => Partial<PublicInstructorProfile>>());
   const [preview, setPreview] = useState<PublicInstructorProfile | null>(null);
   const teaching = useInstructorTeaching(workspace.entity.slug).data ?? null;
+  // The preview reads the saved events only: no draft event can appear here.
+  const educational = useEducationalEvents(instructorId).data ?? null;
   const [dirtyGroups, setDirtyGroups] = useState<Record<string, boolean>>({});
   const onDirtyChange = useCallback((group: string, dirty: boolean) => {
     setDirtyGroups((current) => (current[group] === dirty ? current : { ...current, [group]: dirty }));
@@ -83,7 +86,7 @@ function ProfessionalBody({ workspace }: { workspace: Extract<EntityWorkspace, {
         </button>
         {preview && <>
           <p className="ws-note">Preview, not published. Close and reopen it to see newer edits.</p>
-          <InstructorProfileView preview data={{ profile: preview, teaching }} detail={{
+          <InstructorProfileView preview data={{ profile: preview, teaching, educational }} detail={{
             entity: { ...workspace.entity, kind: "instructor" },
             upcoming: workspace.upcoming.map((event) => ({ ...event, city: event.city ?? "" })),
             past: [], related: [],

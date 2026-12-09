@@ -1,11 +1,14 @@
 import type { PublicTeaching } from "@/features/entities/model/teaching";
 import type { PublicInstructorProfile } from "@/features/entities/model/professionalProfile";
+import type { PublicEducationalEvents } from "@/features/entities/model/educational";
 import type { EntityDetail } from "@/features/entities/model";
 
 /** Everything the public instructor renderer shows, from the live reads or an unsaved draft. */
 export type InstructorViewData = {
   profile: PublicInstructorProfile | null;
   teaching: PublicTeaching | null;
+  /** Approved teaching occurrences; a draft preview shows the saved ones, read-only. */
+  educational?: PublicEducationalEvents | null;
 };
 
 /**

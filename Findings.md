@@ -575,3 +575,10 @@ This creates meaningful discovery paths while encouraging schools and performers
 - `ProfileEditPage` was the only caller forcing `behavior: "smooth"` and therefore bypassing the preference; it now inherits the computed value. `BulkFlyerImportPage` keeps `"instant"`, and `FormErrorSummary`, `InstructorInquiryEntry` and `SubmitEventPage` keep their explicit reduce-to-`auto` branches.
 - Schedule-X's own stylesheet still sets `scroll-behavior: smooth` on `.sx__view-container` and `.sx__list-wrapper`. That is library-internal scrolling and outside this session's `html` rule; revisit it only if calendar paging proves to animate under reduced motion.
 - Proof: built CSS keeps the media query; headless Chrome reports `smooth` normally and `auto` with `--force-prefers-reduced-motion`. No database change.
+
+## 2026-12-08 — session 116 (teaching credits on the profile and desk)
+
+- The 115 read `public_educational_events` has no event type, so an event left unclassified cannot fall back to "its existing type label" as the playbook asks. It renders with no format label instead. Closing that gap is a read change (new key), not a UI one.
+- Recurrence arrives pre-expanded as `occurrences[{date, cancelled}]`, so the profile never expands weeks itself. That is why a weekly class can be one row with its next three dates while a cancelled date still shows in the past list.
+- The desk panel needed no new RPC: `my_event_credit_requests`/`my_event_credit_invites` plus the existing accept, decline and remove functions gave every state the playbook asked for. Anything else would have been a new write path.
+- Check order that worked: `tsc` first (it caught the test-mock spread typing), then scoped ESLint, then the two new Vitest files, then the six that already existed.

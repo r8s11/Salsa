@@ -14,6 +14,7 @@ import {
   type VenueResidentDj,
 } from "../model";
 import { hasTeachingCriteria, type PublicTeaching, type TeachingCriteria } from "../model/teaching";
+import type { PublicEducationalEvents } from "../model/educational";
 import type { PublicInstructorProfile } from "../model/professionalProfile";
 import { metroTimeZone } from "../../../shared/utils/timezone";
 
@@ -51,6 +52,16 @@ export async function fetchInstructorTeaching(slug: string): Promise<PublicTeach
   const { data, error } = await supabase.rpc("public_instructor_teaching", { p_slug: slug });
   if (error) throw new Error(error.message);
   return (data as PublicTeaching | null) ?? null;
+}
+
+/**
+ * The approved classes, workshops and past teaching of one instructor listing.
+ * A withdrawn credit is absent here, so the profile drops it on the next read.
+ */
+export async function fetchEducationalEvents(instructorId: string): Promise<PublicEducationalEvents> {
+  const { data, error } = await supabase.rpc("public_educational_events", { p_instructor_id: instructorId });
+  if (error) throw new Error(error.message);
+  return Array.isArray(data) ? (data as PublicEducationalEvents) : [];
 }
 
 /** Structured professional profile on /i/:slug. Null when the listing is not public. */

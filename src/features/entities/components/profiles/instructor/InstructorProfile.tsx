@@ -6,11 +6,13 @@ import { entityExternalLinks } from "../../../model/externalLinks";
 import { entityLocation, eventDateParts, eventSummaryTimeZone } from "../../../model/format";
 import { useMetros } from "../../../../metros/hooks/useMetros";
 import { useInstructorTeaching } from "../../../hooks/useInstructorTeaching";
+import { useEducationalEvents } from "../../../hooks/useEducationalEvents";
 import { useInstructorProfile } from "../../../hooks/useInstructorProfile";
 import { ENTITY_LABELS, entityHref, linkedProfileHref, profileMedia, type EntityDetail } from "../../../model";
 import { EntityClaimControl } from "../../../../workspaces/components/public/EntityClaimControl";
 import { EntityEditButton } from "../EntityEditButton";
 import { InstructorTeaching } from "./InstructorTeaching";
+import { InstructorTeachingEvents } from "./InstructorTeachingEvents";
 import { InstructorBookButton, InstructorInquiryPanel } from "../../../../instructor-inquiries/components/InstructorInquiryEntry";
 import ActionGrid from "@/components/profile/ActionGrid";
 import CardLabel from "@/components/profile/CardLabel";
@@ -32,6 +34,7 @@ import "./InstructorProfile.css";
 export function InstructorProfile({ detail }: { detail: EntityDetail }) {
   const { entity } = detail;
   const { data: teaching } = useInstructorTeaching(entity.slug);
+  const { data: educational } = useEducationalEvents(entity.id);
   const { data: profile } = useInstructorProfile(entity.slug);
   useDocumentMeta({
     title: entity.name,
@@ -40,7 +43,12 @@ export function InstructorProfile({ detail }: { detail: EntityDetail }) {
     robots: "index, follow",
     image: profile?.photo_url ?? entity.image_url,
   });
-  return <InstructorProfileView detail={detail} data={{ teaching: teaching ?? null, profile: profile ?? null }} />;
+  return (
+    <InstructorProfileView
+      detail={detail}
+      data={{ teaching: teaching ?? null, profile: profile ?? null, educational: educational ?? null }}
+    />
+  );
 }
 
 /**
@@ -49,7 +57,7 @@ export function InstructorProfile({ detail }: { detail: EntityDetail }) {
  */
 export function InstructorProfileView({ detail, data, preview = false }: InstructorRenderProps) {
   const { entity, upcoming, past, related } = detail;
-  const { teaching, profile } = data;
+  const { teaching, profile, educational } = data;
   const { website, instagram } = entityExternalLinks(entity);
   const { metros } = useMetros();
   const location = profile?.primary_metro?.name ?? entityLocation(entity, metros);
@@ -112,6 +120,7 @@ export function InstructorProfileView({ detail, data, preview = false }: Instruc
           <PracticeSection profile={profile} styles={styles} specialties={specialties} levelsFromOffers={offeredLevels} />
 
           <InstructorTeaching teaching={teaching} />
+          <InstructorTeachingEvents events={educational ?? null} />
           <BackgroundSection profile={profile} />
           <GallerySection profile={profile} />
           <VideosSection profile={profile} preview={preview} />

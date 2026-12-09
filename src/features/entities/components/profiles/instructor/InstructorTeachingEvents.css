@@ -1,0 +1,5 @@
+/* Teaching occurrences reuse the profile row list; the wrapper only sets the
+   section apart from the lessons block above it. */
+.inp-teaching {
+  margin-top: var(--space-lg);
+}

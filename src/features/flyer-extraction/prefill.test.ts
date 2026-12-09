@@ -197,6 +197,45 @@ describe("applyExtractionToDraft", () => {
     expect(skipped.draft.dance_styles).toEqual([]);
     expect(skipped.skipped).toContain("Dance styles");
   });
+
+  it("still fills and reports fields the person has not edited", () => {
+    const edited = new Set<keyof EventFormDraft>(["description"]);
+    const { draft, filled } = applyExtractionToDraft(
+      { ...BASE_EXTRACTION, title: "Flyer Title", date: "2026-09-18" },
+      BASE_DRAFT,
+      METROS,
+      { edited }
+    );
+
+    expect(draft.title).toBe("Flyer Title");
+    expect(draft.event_date).toBe("2026-09-18");
+    expect(filled).toEqual(expect.arrayContaining(["Title", "Date"]));
+  });
+
+  it("keeps a field the person edited and leaves it out of the filled notice", () => {
+    const { draft, filled } = applyExtractionToDraft(
+      { ...BASE_EXTRACTION, title: "Flyer Title", venue_name: "Flyer Venue" },
+      { ...BASE_DRAFT, title: "My Title" },
+      METROS,
+      { edited: new Set<keyof EventFormDraft>(["title"]) }
+    );
+
+    expect(draft.title).toBe("My Title");
+    expect(draft.location).toBe("Flyer Venue");
+    expect(filled).not.toContain("Title");
+  });
+
+  it("does not refill or report a field the person cleared", () => {
+    const { draft, filled } = applyExtractionToDraft(
+      { ...BASE_EXTRACTION, title: "Flyer Title" },
+      BASE_DRAFT,
+      METROS,
+      { edited: new Set<keyof EventFormDraft>(["title"]) }
+    );
+
+    expect(draft.title).toBe("");
+    expect(filled).not.toContain("Title");
+  });
 });
 
 describe("applyExtractionToDraft with structured entities", () => {

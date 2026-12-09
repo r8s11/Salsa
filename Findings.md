@@ -560,3 +560,9 @@ A dancer discovering a school should be able to explore its instructors, perform
 This creates meaningful discovery paths while encouraging schools and performers to claim and maintain their own profiles.
 
 **Implementation status:** These are findings from the existing database and proposed improvements. The new relationship tables, performance team records, media registry and school carousels have not yet been implemented.
+
+## 2026-12-08 — session 124 (public instructor profile)
+
+- Session 124 was already implemented in `231d398` (public renderer, desk preview, canonical share), but its tracker row still read `todo` with blank model and date, so the master summary undercounted done work. The row now records the re-verification run rather than the original implementation. Check the done rows against committed code before trusting a status count.
+- The playbook's read paths are stale: `src/features/entities/profile-kit/` moved to `src/components/profile/` in `1a38ea4`. Sessions 114 and 120 read this playbook, so they will look for `ProfileHero.tsx` in the wrong folder.
+- Browser evidence in the 124 handoff (disposable WebKit fixtures at 390 and 1280) cannot be reproduced in a harness without the eval `browser`, so a later run can only re-verify typecheck, lint and Vitest. Re-shoot the widths before a phase-14 report cites them.

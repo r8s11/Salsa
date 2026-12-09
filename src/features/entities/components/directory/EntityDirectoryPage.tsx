@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import routeMeta from "../../../../shared/seo/routeMeta.json";
 import { useDocumentMeta } from "../../../../shared/seo/useDocumentMeta";
@@ -21,6 +21,9 @@ export default function EntityDirectoryPage({ kind }: { kind?: PublicEntityKind 
   // Browse kind lives in page state only: picking a shelf keeps the hub open,
   // it does not run a search or touch the URL.
   const [browseKind, setBrowseKind] = useState<PublicEntityKind | undefined>(undefined);
+  // Focus moves after the new view has rendered. A frame callback can run
+  // before React mounts the results, which left "See all" with no focus at all.
+  const [focusRequest, setFocusRequest] = useState<"results" | "search" | null>(null);
   useDocumentMeta({
     title: label,
     description: routeMeta.directories.find((entry) => entry.path === path)?.description
@@ -29,20 +32,37 @@ export default function EntityDirectoryPage({ kind }: { kind?: PublicEntityKind 
     robots: "index, follow",
   });
 
+  // Both views render a results region, so focus lands on whatever the new URL
+  // shows: the narrowed list after "See all", the search field after Back.
+  useEffect(() => {
+    if (!focusRequest) return;
+    // Router navigations commit in a transition, so hold the request until the
+    // view it names is on screen. Focusing the old view would lose focus when
+    // React swaps it out.
+    const ready = focusRequest === "results" ? Boolean(directory.search.kind) : !directory.active;
+    if (!ready) return;
+    const host = sectionRef.current;
+    const target = focusRequest === "results"
+      ? host?.querySelector<HTMLElement>(".entity-directory__results")
+      : host?.querySelector<HTMLInputElement>("input[type=search]");
+    if (!target) return;
+    target.focus({ preventScroll: focusRequest === "results" });
+    if (focusRequest === "results" && typeof target.scrollIntoView === "function") {
+      target.scrollIntoView({ block: "start" });
+    }
+    setFocusRequest(null);
+  }, [focusRequest, directory.active, directory.search.kind, directory.searchKey]);
+
   function backToHub() {
     directory.clearSearch();
     setBrowseKind(undefined);
-    requestAnimationFrame(() => sectionRef.current?.querySelector<HTMLInputElement>("input[type=search]")?.focus());
+    setFocusRequest("search");
   }
 
   // "See all venues" narrows the same search to that kind, form included.
   function seeAll(nextKind: PublicEntityKind) {
     directory.submitSearch({ ...directory.search, kind: nextKind });
-    requestAnimationFrame(() => {
-      const results = sectionRef.current?.querySelector<HTMLElement>(".entity-directory__results");
-      results?.scrollIntoView({ block: "start" });
-      results?.focus();
-    });
+    setFocusRequest("results");
   }
 
   return (

@@ -68,3 +68,13 @@ Three decisions worth keeping:
 - "More than ten years" and occasional teaching assistance are lower bounds in prose. An existing exact year is a conflict with the note that the mapping keeps a bound, never an overwrite, and no price, language, certification, affiliation or intake state is created.
 
 `K123 PASS` replays every migration; the undo list (three child deletes plus clearing the filled profile columns) restores the pre-apply snapshot inside a rolled-back transaction, and the mismatch cases create no listing. Production was not touched: the live run still needs the audited UUID and slug, and a dev fixture proves behavior, not production equivalence. The 390/1280 browser check does not apply here (database-only change, no rendered surface) and was not run.
+
+## 2026-12-09 — Session 172 (directory focus recovery and typography)
+
+"See all" moved the viewport but could lose focus, because both the sections and the narrowed results render a `.entity-directory__results` region and a `requestAnimationFrame` callback can run before the router transition commits the new view. `EntityDirectoryPage` now holds a `focusRequest` and focuses in an effect, but only once the view it names is on screen (results when `search.kind` is set, the hub when `!active`). "See all" focuses the results region and scrolls it to the top; "Back to every directory" returns focus to the search field. The search itself is untouched: query, city, borough and teaching criteria survive the narrowing, and Back still clears to the hub.
+
+Typography now follows the DESIGN.md tokens the page was overriding: `directory-display` weight 700, letter-spacing -0.02em, line-height 1.2, and `directory-section-head` weight 600, line-height 1.25. The compact `/discover` heading size is the deliberate `--main` variant and stays.
+
+One item deliberately left: `EntityDirectoryResults` still sets `aria-live="polite"` on the whole results region. `99f5da5` recorded that it dropped this; the attribute is still there. It is a separate P2 decision (a region-wide live region re-announces every card on every search), so it needs its own session rather than a drive-by change here.
+
+Evidence: headless Chrome at 390 and 1280 on `/discover?q=a` — no horizontal overflow, measured h1 and section-head styles matching the tokens, `document.activeElement` on the results region after "See all events" and on the search input after Back. Vitest: new `DiscoverHub` case for the two focus moves, 38 `EntityPages` cases green this run.

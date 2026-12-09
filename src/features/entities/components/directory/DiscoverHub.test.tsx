@@ -157,6 +157,24 @@ describe("Discover type focus", () => {
     expect(await screen.findByRole("group", { name: "Show the scene for a city" })).toBeInTheDocument();
   });
 
+  it("narrows the search on See all, keeps focus in the results, and returns it to Search", async () => {
+    vi.mocked(fetchEntityDirectory).mockImplementation(async ({ kind }) =>
+      kind === "venue" ? Array.from({ length: 7 }, (_, index) => ({ ...school, kind: "venue" as const, id: `venue-${index}`, slug: `venue-${index}`, name: `Venue ${index}` })) : []);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    render(<QueryClientProvider client={client}><MemoryRouter initialEntries={["/discover?q=venue"]}><EntityDirectoryPage /></MemoryRouter></QueryClientProvider>);
+
+    fireEvent.click(await screen.findByRole("button", { name: "See all venues" }));
+    // The narrowed list, not the "See all" button that just left the page, takes focus.
+    const results = await screen.findByRole("region", { name: "Discover dance communities" });
+    await waitFor(() => expect(results).toHaveFocus());
+    expect(within(results).getAllByRole("link")).toHaveLength(7);
+
+    fireEvent.click(screen.getByRole("button", { name: "Back to every directory" }));
+    const searchInput = screen.getByRole("searchbox", { name: "Search" });
+    expect(searchInput).toHaveValue("");
+    await waitFor(() => expect(searchInput).toHaveFocus());
+  });
+
   it("shows only the chosen kind under a smaller city headline", async () => {
     vi.mocked(fetchEntityDirectory).mockImplementation(async ({ kind }) =>
       kind === "school" ? [school] : kind === "venue" ? [{ ...school, kind: "venue" as const, id: "venue-1", slug: "boston-venue", name: "Boston Venue" }] : []);

@@ -3,12 +3,13 @@ import "./VerifiedBadge.css";
 
 /**
  * Profile control, not accreditation: the owner was approved to manage the page.
- * The wording says so, because "Verified" implied a checked qualification.
+ * Callers choose wording that fits their surface; "Claimed profile" is the
+ * default because it names the control instead of implying a qualification.
  */
-export default function VerifiedBadge() {
+export default function VerifiedBadge({ label = "Claimed profile" }: { label?: string }) {
   return (
     <span className="pf-verified">
-      <BadgeCheck size={12} aria-hidden="true" /> Claimed profile
+      <BadgeCheck size={12} aria-hidden="true" /> {label}
     </span>
   );
 }

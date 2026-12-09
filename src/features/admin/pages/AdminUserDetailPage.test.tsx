@@ -247,7 +247,7 @@ describe("AdminUserDetailPage", () => {
 
   it("renders the back link at the top of the page", () => {
     renderAt("organizer-1");
-    const backLink = screen.getByRole("link", { name: "← Users" });
+    const backLink = screen.getByRole("link", { name: "Back to users" });
     const header = screen.getByRole("banner");
     expect(backLink.compareDocumentPosition(header)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });

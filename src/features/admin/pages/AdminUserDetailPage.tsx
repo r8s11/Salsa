@@ -197,7 +197,10 @@ export default function AdminUserDetailPage() {
 
       <div className="admin-user-detail-page__layout">
         <div className="admin-user-detail-page__main">
-          <article className="admin-card admin-user-detail-page__account-intelligence">
+          <section
+            className="admin-card admin-user-detail-page__account-intelligence"
+            aria-labelledby="account-activity-heading"
+          >
             <h2 id="account-activity-heading">Account and activity</h2>
             {user.kind === "profile" ? (
               <>
@@ -256,7 +259,7 @@ export default function AdminUserDetailPage() {
               <span className="admin-user-detail-page__label">Pending</span>
               <span>{user.pending_count}</span>
             </div>
-          </article>
+          </section>
 
           <article className="admin-card admin-user-detail-page__events">
             <h2>Events &amp; Contributions</h2>

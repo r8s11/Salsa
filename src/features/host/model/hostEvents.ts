@@ -70,8 +70,11 @@ export function parseHostEventInstant(eventDate: string): Temporal.Instant | nul
   }
 }
 
-/** Date and time as the Host pages print them; "short" is the row label, "long" the record page. */
-export type HostEventDateStyle = "short" | "long";
+/**
+ * Date and time as the Host pages print them; "short" is the compact inline
+ * label, "row" the My Events row (no weekday), "long" the record page.
+ */
+export type HostEventDateStyle = "short" | "row" | "long";
 
 export interface HostEventDateLabels {
   date: string;
@@ -88,7 +91,9 @@ function dateLabelsFromInstant(
     "en-US",
     style === "long"
       ? { weekday: "long", month: "long", day: "numeric", year: "numeric" }
-      : { weekday: "short", month: "short", day: "numeric" }
+      : style === "row"
+        ? { month: "long", day: "numeric", year: "numeric" }
+        : { weekday: "short", month: "short", day: "numeric" }
   );
 
   return { date: displayDate, time: time ? formatTimeLabel(time) : "" };
@@ -108,7 +113,7 @@ function deriveDateLabel(instant: Temporal.Instant | null): string {
     return "Date unavailable";
   }
 
-  const { date, time } = dateLabelsFromInstant(instant, "long");
+  const { date, time } = dateLabelsFromInstant(instant, "row");
 
   return `${date} at ${time}`;
 }

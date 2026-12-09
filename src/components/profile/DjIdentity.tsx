@@ -34,7 +34,11 @@ export default function DjIdentity({ name, titleId, headingLevel: Heading = "h1"
         priority
       />
 
-      <ProfileEyebrow text={`DJ${city ? ` · ${city}` : ""}`} claimed={claimed} />
+      <ProfileEyebrow
+        text={`DJ${city ? ` · ${city}` : ""}`}
+        claimed={claimed}
+        verifiedLabel="Verified"
+      />
       <Heading id={titleId} className="dj-identity__name">
         {name}
       </Heading>

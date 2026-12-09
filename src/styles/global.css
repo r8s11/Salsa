@@ -181,8 +181,13 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
+/* Anchor jumps and behaviour-less scrollIntoView calls follow the page's
+   computed scroll-behavior. Keep smooth only for people who accept motion;
+   under prefers-reduced-motion the initial `auto` stands. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 /* The sticky public header and the phone dock cover the page edges; keep

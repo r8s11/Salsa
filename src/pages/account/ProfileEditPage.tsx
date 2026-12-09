@@ -148,7 +148,8 @@ export default function ProfileEditPage() {
     const field = focusTarget === "cover" ? coverFocusRef.current : avatarFocusRef.current;
     if (!field) return;
     field.focus({ preventScroll: true });
-    field.scrollIntoView({ block: "center", behavior: "smooth" });
+    // Inherit html's scroll-behavior so reduced-motion users jump instantly.
+    field.scrollIntoView({ block: "center" });
   }, [focusTarget, formReady]);
 
   useEffect(() => {

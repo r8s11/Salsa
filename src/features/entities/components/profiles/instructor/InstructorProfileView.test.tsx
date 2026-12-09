@@ -6,6 +6,7 @@ import { InstructorProfileView } from "./InstructorProfile";
 import type { EntityDetail } from "../../../model";
 import type { PublicInstructorProfile, ProfileVideoItem } from "../../../model/professionalProfile";
 import type { PublicTeaching } from "../../../model/teaching";
+import type { InstructorTrustLabels } from "../../../model/trustLabels";
 import { canonicalUrl } from "../../../../../utils/seo";
 
 vi.mock("../../../../../contexts/useAuth", () => ({ useAuth: () => ({ user: null, loading: false }) }));
@@ -18,14 +19,28 @@ const detail: EntityDetail = {
   upcoming: [], past: [], related: [],
 };
 const teaching: PublicTeaching = { offers: [], hours: [], time_zone: null, intake: "off" };
-function show(profile?: Partial<PublicInstructorProfile>, options: { preview?: boolean; intake?: PublicTeaching["intake"] } = {}) {
+function show(profile?: Partial<PublicInstructorProfile>, options: { preview?: boolean; intake?: PublicTeaching["intake"]; trust?: InstructorTrustLabels } = {}) {
   return render(<QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={["/i/ana-rivera?source=directory"]}>
     <InstructorProfileView detail={detail} preview={options.preview} data={{
       profile: profile ? { specialties: [], listed_by_instructor: true, ...profile } : null,
       teaching: { ...teaching, intake: options.intake ?? "off" },
+      trust: options.trust,
     }} />
   </MemoryRouter></QueryClientProvider>);
 }
+
+it("labels profile control, school appointment and stated training apart", () => {
+  show(undefined, { trust: {
+    slug: "ana-rivera",
+    control: { state: "owned", label: "Profile managed by its owner", explanation: "Control of the page, not a qualification." },
+    affiliation: { state: "confirmed", label: "Current school appointment", explanation: "Both sides confirmed a current appointment." },
+    credential: { state: "stated", label: "Training stated by the instructor", explanation: "Salsa Segura has not verified it." },
+  } });
+  expect(screen.getByText("Profile managed by its owner")).toBeInTheDocument();
+  expect(screen.getByText("Current school appointment")).toBeInTheDocument();
+  expect(screen.getByText("Training stated by the instructor")).toBeInTheDocument();
+  expect(screen.queryByText("Verified")).toBeNull();
+});
 
 it("keeps an unclaimed profile sparse and offers claim rather than booking", async () => {
   show();

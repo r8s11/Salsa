@@ -1,6 +1,7 @@
 import type { PublicTeaching } from "@/features/entities/model/teaching";
 import type { PublicInstructorProfile } from "@/features/entities/model/professionalProfile";
 import type { PublicEducationalEvents } from "@/features/entities/model/educational";
+import type { InstructorTrustLabels } from "@/features/entities/model/trustLabels";
 import type { EntityDetail } from "@/features/entities/model";
 
 /** Everything the public instructor renderer shows, from the live reads or an unsaved draft. */
@@ -9,6 +10,8 @@ export type InstructorViewData = {
   teaching: PublicTeaching | null;
   /** Approved teaching occurrences; a draft preview shows the saved ones, read-only. */
   educational?: PublicEducationalEvents | null;
+  /** Profile control, confirmed appointment and stated training, if any. */
+  trust?: InstructorTrustLabels | null;
 };
 
 /**

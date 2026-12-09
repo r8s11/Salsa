@@ -16,6 +16,7 @@ import {
 import { hasTeachingCriteria, type PublicTeaching, type TeachingCriteria } from "../model/teaching";
 import type { PublicEducationalEvents } from "../model/educational";
 import type { PublicInstructorProfile } from "../model/professionalProfile";
+import type { InstructorTrustLabels } from "../model/trustLabels";
 import { metroTimeZone } from "../../../shared/utils/timezone";
 
 export type EntityDirectoryParams = {
@@ -62,6 +63,26 @@ export async function fetchEducationalEvents(instructorId: string): Promise<Publ
   const { data, error } = await supabase.rpc("public_educational_events", { p_instructor_id: instructorId });
   if (error) throw new Error(error.message);
   return Array.isArray(data) ? (data as PublicEducationalEvents) : [];
+}
+
+/**
+ * The three trust labels for up to 60 public instructor slugs. Each label comes
+ * from its own source: an approved owner, a confirmed current appointment and
+ * the instructor's stated training. An unlisted slug is simply absent.
+ */
+export async function fetchInstructorTrustLabels(slugs: string[]): Promise<InstructorTrustLabels[]> {
+  const wanted = [...new Set(slugs.filter(Boolean))].sort();
+  const rows: InstructorTrustLabels[] = [];
+  for (let index = 0; index < wanted.length; index += 60) {
+    const { data, error } = await supabase.rpc("instructor_trust_labels", { p_slugs: wanted.slice(index, index + 60) });
+    if (error) throw new Error(error.message);
+    if (!Array.isArray(data)) continue;
+    for (const row of data as Partial<InstructorTrustLabels>[]) {
+      if (typeof row?.slug !== "string") continue;
+      rows.push({ slug: row.slug, control: row.control ?? null, affiliation: row.affiliation ?? null, credential: row.credential ?? null });
+    }
+  }
+  return rows;
 }
 
 /** Structured professional profile on /i/:slug. Null when the listing is not public. */

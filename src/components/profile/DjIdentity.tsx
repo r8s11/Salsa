@@ -13,14 +13,15 @@ type Props = {
   /** Owner's crop, as a CSS object-position. */
   photoPosition?: string | null;
   city?: string;
-  verified?: boolean;
+  /** Profile control only, from the approved owner; never an endorsement. */
+  claimed?: boolean;
   tagline?: string | null;
   /** Extra facts under the tagline: linked profile, edit control, specialties. */
   children?: ReactNode;
 };
 
 /** Square photo, eyebrow, big name and tagline at the top of the DJ page's left column. */
-export default function DjIdentity({ name, titleId, headingLevel: Heading = "h1", photoUrl, photoPosition, city, verified, tagline, children }: Props) {
+export default function DjIdentity({ name, titleId, headingLevel: Heading = "h1", photoUrl, photoPosition, city, claimed, tagline, children }: Props) {
   return (
     <header className="dj-identity">
       <ProfileAvatar
@@ -33,7 +34,7 @@ export default function DjIdentity({ name, titleId, headingLevel: Heading = "h1"
         priority
       />
 
-      <ProfileEyebrow text={`DJ${city ? ` · ${city}` : ""}`} verified={verified} />
+      <ProfileEyebrow text={`DJ${city ? ` · ${city}` : ""}`} claimed={claimed} />
       <Heading id={titleId} className="dj-identity__name">
         {name}
       </Heading>

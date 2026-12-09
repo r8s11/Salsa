@@ -5,6 +5,9 @@ import { useDanceStyleOptions } from "../../../workspaces/hooks/useDanceStyleOpt
 import { useMetros } from "../../../metros/hooks/useMetros";
 import { AUDIENCE_LABELS, LEVEL_LABELS, SERVICE_LABELS, hasTeachingCriteria, type TeachingCriteria } from "../../model/teaching";
 import { ENTITY_LABELS, entityHref, type PublicEntityRef } from "../../model";
+import type { InstructorTrustLabels } from "../../model/trustLabels";
+import { useInstructorTrustLabels } from "../../hooks/useInstructorTrustLabels";
+import TrustLabels from "@/components/profile/TrustLabels";
 import { eventSummaryTimeZone } from "../../model/format";
 import { InstructorPortrait } from "../profiles/instructor/InstructorPortrait";
 import { NYC_SUBLOCATIONS, subLocationLabel } from "../../../metros/model/sublocation";
@@ -25,13 +28,16 @@ function eventDay(value: string, metro: string | null): string | null {
  * inquiry form can preselect what the student searched for without the search
  * landing in shared links or page-view analytics.
  */
-export function InstructorCard({ entity, heading: Heading = "h2", teaching }: { entity: PublicEntityRef; heading?: "h2" | "h3"; teaching?: TeachingCriteria }) {
+export function InstructorCard({ entity, heading: Heading = "h2", teaching, trust }: { entity: PublicEntityRef; heading?: "h2" | "h3"; teaching?: TeachingCriteria; trust?: InstructorTrustLabels | null }) {
   return (
-    <Link className="entity-directory__teacher" to={entityHref(entity)} state={teaching ? { teaching } : undefined}>
-      <InstructorPortrait name={entity.name} imageUrl={entity.image_url} />
-      <Heading className="entity-directory__teacher-name">{entity.name}</Heading>
-      {entity.city && <span className="entity-directory__teacher-city">{entity.city.replace(/-/g, " ")}</span>}
-    </Link>
+    <div className="entity-directory__teacher-card">
+      <Link className="entity-directory__teacher" to={entityHref(entity)} state={teaching ? { teaching } : undefined}>
+        <InstructorPortrait name={entity.name} imageUrl={entity.image_url} />
+        <Heading className="entity-directory__teacher-name">{entity.name}</Heading>
+        {entity.city && <span className="entity-directory__teacher-city">{entity.city.replace(/-/g, " ")}</span>}
+      </Link>
+      <TrustLabels labels={trust} className="pf-trust--compact" />
+    </div>
   );
 }
 
@@ -108,6 +114,9 @@ function ActiveCriteria({ directory }: { directory: EntityDirectory }) {
 export function EntityDirectoryResults({ label, resultLabel, directory }: Props) {
   const { entities: data, isPending, error, offset, pageSize, retry, setOffset } = directory;
   const roster = data.length > 0 && data.every((entity) => entity.kind === "instructor");
+  // One bulk read for the whole page; a non-roster page asks for nothing.
+  const { data: trustRows } = useInstructorTrustLabels(roster ? data.map((entity) => entity.slug) : []);
+  const trustBySlug = new Map((trustRows ?? []).map((row) => [row.slug, row]));
   const groupNYCSchools = directory.search.kind === "school" && directory.search.city === "new-york-city" && !directory.search.borough;
   const groups = groupNYCSchools
     ? [...NYC_SUBLOCATIONS.map((borough) => ({ key: borough.slug, label: borough.name, rows: data.filter((entity) => entity.borough === borough.slug) })),
@@ -149,7 +158,9 @@ export function EntityDirectoryResults({ label, resultLabel, directory }: Props)
           ) : (
             <ul className={roster ? "entity-directory__roster" : "entity-directory__grid"}>
               {data.map((entity) => (
-                <li key={`${entity.kind}:${entity.id}`}>{roster ? <InstructorCard entity={entity} teaching={hasTeachingCriteria(directory.search.teaching) ? directory.search.teaching : undefined} /> : <EntityCard entity={entity} showKind={false} />}</li>
+                <li key={`${entity.kind}:${entity.id}`}>{roster
+                  ? <InstructorCard entity={entity} teaching={hasTeachingCriteria(directory.search.teaching) ? directory.search.teaching : undefined} trust={trustBySlug.get(entity.slug) ?? null} />
+                  : <EntityCard entity={entity} showKind={false} />}</li>
               ))}
             </ul>
           )}

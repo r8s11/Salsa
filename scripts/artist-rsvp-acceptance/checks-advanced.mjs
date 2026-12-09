@@ -816,5 +816,90 @@ async K163(){
   // 11. No email address in any output.
   assert.ok(outputs.every(o=>!o.includes('@fixture')),'no email address in RPC output');
  },
+async K125(){
+  // Session 125: three labels, three sources, nothing inferred between them.
+  const {owner,manager,unrelated,admin}=users;
+  const read=(slugs,user=null)=>rpc('instructor_trust_labels',user,{p_slugs:slugs});
+  const one=async(slug,user=null)=>(await read([slug],user))[0];
+  const ana=sql("insert into public.instructors(name,slug,status,city) values('K125 Ana','k125-ana','active','boston') returning id;");
+  const bo=sql("insert into public.instructors(name,slug,status,city) values('K125 Bo','k125-bo','active','boston') returning id;");
+  const member=(id,role)=>sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('instructor',${q(id)},${q(owner.id)},${q(role)},'active');`);
+  member(ana,'owner');member(bo,'owner');
+  // A manager's membership on the listing is control of the page but not ownership.
+  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('instructor',${q(bo)},${q(manager.id)},'manager','active');`);
+  sql(`insert into public.instructor_training_entries(instructor_id,kind,title,source,year_to,position) values(${q(ana)},'certification','K125 Certificate','K125 Studio',2024,0);`);
+  const school=sql("insert into public.schools(name,slug,status,city) values('K125 School','k125-school','active','boston') returning id;");
+  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('school',${q(school)},${q(manager.id)},'manager','active');`);
+  let revision=0;
+  const link=(status,roles=[])=>{
+   revision++;
+   const list=roles.length?`array[${roles.map(r=>q(r)).join(',')}]::text[]`:"'{}'::text[]";
+   // The table's own checks tie a pending state to its proposer; the projection only reads status and roles.
+   const pending=status==='requested_by_instructor'||status==='invited_by_school';
+   const proposal=pending?`${list},${q(status==='requested_by_instructor'?'instructor':'school')},${q(owner.id)}`:'null,null,null';
+   sql(`insert into public.school_instructor_relationships(school_id,instructor_id,status,roles,proposed_roles,proposed_by_side,proposed_by_user_id,revision,updated_at) values(${q(school)},${q(ana)},${q(status)},${list},${proposal},${revision},now()) on conflict (school_id,instructor_id) do update set status=excluded.status,roles=excluded.roles,proposed_roles=excluded.proposed_roles,proposed_by_side=excluded.proposed_by_side,proposed_by_user_id=excluded.proposed_by_user_id,revision=excluded.revision,updated_at=excluded.updated_at;`);
+  };
+
+  // 1. An owned profile with no appointment shows control and its stated training only.
+  const owned=await one('k125-ana');
+  assert.equal(owned.control.state,'owned');
+  assert.equal(owned.affiliation,undefined);
+  assert.equal(owned.credential.state,'stated');
+  assert.equal(owned.credential.count,1);
+  assert.match(owned.credential.label,/stated by the instructor/i);
+  assert.ok(!/verified/i.test(owned.credential.label));
+  assert.match(owned.credential.explanation,/not verified/i);
+  assert.equal(Object.hasOwn(owned.control,'count'),false);
+
+  // 2. A manager alone is not control, and the unrelated member reads the same public labels.
+  assert.equal((await one('k125-bo')).control.state,'owned');
+  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('instructor',${q(bo)},${q(unrelated.id)},'manager','active');`);
+  assert.deepEqual(await read(['k125-ana'],unrelated),await read(['k125-ana'],admin));
+  assert.deepEqual(await read(['k125-ana'],null),await read(['k125-ana'],owner));
+
+  // 3. Only a confirmed teaching appointment counts; every other state and role does not.
+  for(const [status,roles] of [['requested_by_instructor',[]],['invited_by_school',[]],['declined',[]],['ended',[]],['confirmed',['founder']],['confirmed',['guest_instructor']],['confirmed',['former_instructor']],['confirmed',['collaborator']],['confirmed',['student_trainee']]]){
+   link(status,roles);
+   assert.equal((await one('k125-ana')).affiliation,undefined,`${status} ${roles.join('+')}`);
+  }
+  sql(`delete from public.school_instructor_relationships where school_id=${q(school)} and instructor_id=${q(ana)};`);revision=0;
+  link('confirmed',['instructor']);
+  const affiliated=await one('k125-ana');
+  assert.equal(affiliated.affiliation.state,'confirmed');
+  assert.equal(affiliated.affiliation.count,1);
+  assert.equal(affiliated.control.state,'owned');
+
+  // 4. Ending from the school side drops the label at once; history stays.
+  await rpc('school_instructor_relationship_end',manager,{p_school_id:school,p_instructor_id:ana,p_side:'school',p_revision:revision});
+  assert.equal((await one('k125-ana')).affiliation,undefined);
+  assert.equal(sql(`select action from public.school_instructor_relationship_history where school_id=${q(school)} and instructor_id=${q(ana)} order by revision desc limit 1`),'end');
+  assert.equal((await one('k125-ana')).control.state,'owned');
+
+  // 5. Revoking control removes that label and leaves the credential as stated.
+  sql(`update public.entity_members set status='removed' where entity_kind='instructor' and entity_id=${q(ana)} and user_id=${q(owner.id)};`);
+  const revoked=await one('k125-ana');
+  assert.equal(revoked.control,undefined);
+  assert.equal(revoked.credential.state,'stated');
+
+  // 6. No writer can set affiliation or a verified credential: the projection is stable and read-only.
+  assert.equal(sql("select provolatile from pg_proc where proname='instructor_trust_labels'"),'s');
+  // The harness also grants service_role; the public read needs anon and authenticated, never PUBLIC.
+  assert.equal(sql("select string_agg(grantee::text,',' order by grantee) from information_schema.routine_privileges where routine_schema='public' and routine_name='instructor_trust_labels' and grantee in ('anon','authenticated')"),'anon,authenticated');
+  assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and routine_name='instructor_trust_labels' and grantee='PUBLIC'"),'0');
+  assert.equal(sql("select count(*) from information_schema.columns where table_name='instructor_training_entries' and column_name in ('verified','verified_at')"),'0');
+  assert.equal(sql("select count(*) from information_schema.columns where table_name='instructor_profiles' and column_name like '%verified%'"),'0');
+  for(const table of ['entity_members','entity_claims','school_instructor_relationships','instructor_training_entries']){
+   for(const token of [null,jwt(unrelated)])assert.equal((await http(table,token)).ok,false,table);
+  }
+
+  // 7. Input and output bounds; one row per public slug, unknown slugs absent.
+  const bad=async(args,code='22023')=>{const r=await http('rpc/instructor_trust_labels',null,args);assert.equal(r.ok,false,JSON.stringify(args).slice(0,60));assert.equal(r.data.code,code);};
+  await bad({p_slugs:null});
+  await bad({p_slugs:['ok',null]});
+  await bad({p_slugs:Array.from({length:61},(_,i)=>`k125-${i}`)});
+  assert.deepEqual(await read([]),[]);
+  assert.deepEqual(await read(['k125-unknown']),[]);
+  assert.equal((await read(['k125-ana','k125-ana','k125-bo'])).length,2);
+ },
  };
 }

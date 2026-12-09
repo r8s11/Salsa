@@ -197,6 +197,7 @@
   padding: 0;
   list-style: none;
 }
+.entity-directory__teacher-card { display: grid; gap: var(--space-sm); align-content: start; }
 .entity-directory__teacher { display: grid; gap: 0.2rem; color: var(--text); text-decoration: none; }
 .entity-directory__teacher .instructor-portrait { margin-bottom: 0.65rem; transition: border-color 160ms ease; }
 .entity-directory__teacher:hover .instructor-portrait { border-color: var(--tertiary); }

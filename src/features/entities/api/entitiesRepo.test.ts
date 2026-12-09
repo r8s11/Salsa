@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { fetchEntityDirectory } from "./entitiesRepo";
+import { fetchEntityDirectory, fetchInstructorTrustLabels } from "./entitiesRepo";
 
-const rpc = vi.hoisted(() => vi.fn(async () => ({ data: [], error: null })));
+const rpc = vi.hoisted(() => vi.fn(async (..._args: unknown[]) => ({ data: [] as unknown, error: null as { message: string } | null })));
 vi.mock("../../../lib/supabase", () => ({ supabase: { rpc } }));
 
 describe("instructor directory reads", () => {
@@ -17,5 +17,25 @@ describe("instructor directory reads", () => {
   it("keeps the existing directory read when no criteria are set", async () => {
     await fetchEntityDirectory({ kind: "instructor", query: "ana", city: "boston", teaching: {} });
     expect(rpc).toHaveBeenLastCalledWith("public_entity_directory", expect.objectContaining({ p_kind: "instructor", p_query: "ana" }));
+  });
+});
+
+describe("instructor trust labels", () => {
+  it("reads one page of labels in a single call and keeps absent labels null", async () => {
+    rpc.mockResolvedValueOnce({ data: [{ slug: "ana", control: { state: "owned", label: "Profile managed by its owner", explanation: "…" } }], error: null });
+    const rows = await fetchInstructorTrustLabels(["ana", "ana"]);
+    expect(rpc).toHaveBeenLastCalledWith("instructor_trust_labels", { p_slugs: ["ana"] });
+    expect(rows).toEqual([{
+      slug: "ana",
+      control: { state: "owned", label: "Profile managed by its owner", explanation: "…" },
+      affiliation: null,
+      credential: null,
+    }]);
+  });
+
+  it("asks for nothing when there are no slugs", async () => {
+    rpc.mockClear();
+    expect(await fetchInstructorTrustLabels([])).toEqual([]);
+    expect(rpc).not.toHaveBeenCalled();
   });
 });

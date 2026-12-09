@@ -9,7 +9,8 @@ type Props = {
   crumbs: { label: string; to?: string }[];
   /** "Instructor · Boston & NYC" */
   eyebrow: string;
-  verified?: boolean;
+  /** Profile control only: an approved owner manages the page. */
+  claimed?: boolean;
   name: string;
   titleId: string;
   tagline?: string;
@@ -39,7 +40,7 @@ type Props = {
 export default function ProfileHero({
   crumbs,
   eyebrow,
-  verified,
+  claimed,
   name,
   titleId,
   tagline,
@@ -56,7 +57,7 @@ export default function ProfileHero({
     <section className="pf-hero">
       <div className="pf-hero__text">
         <Breadcrumbs items={crumbs} />
-        <ProfileEyebrow text={eyebrow} verified={verified} />
+        <ProfileEyebrow text={eyebrow} claimed={claimed} />
         <h1 id={titleId} className="pf-hero__name">{name}</h1>
         {children}
         {tagline && <p className="pf-hero__tagline">{tagline}</p>}

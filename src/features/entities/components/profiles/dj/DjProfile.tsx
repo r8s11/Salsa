@@ -347,7 +347,7 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
               photoUrl={entity.image_url}
               photoPosition={extras?.image_position}
               city={location}
-              verified={extras?.claimed}
+              claimed={extras?.claimed}
               tagline={extras?.tagline}
             >
               {listing.linked_profile && (

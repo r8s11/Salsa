@@ -8,6 +8,7 @@ import { useMetros } from "../../../../metros/hooks/useMetros";
 import { useInstructorTeaching } from "../../../hooks/useInstructorTeaching";
 import { useEducationalEvents } from "../../../hooks/useEducationalEvents";
 import { useInstructorProfile } from "../../../hooks/useInstructorProfile";
+import { useInstructorTrustLabels } from "../../../hooks/useInstructorTrustLabels";
 import { ENTITY_LABELS, entityHref, linkedProfileHref, profileMedia, type EntityDetail } from "../../../model";
 import { EntityClaimControl } from "../../../../workspaces/components/public/EntityClaimControl";
 import { EntityEditButton } from "../EntityEditButton";
@@ -25,6 +26,7 @@ import RowList from "@/components/profile/RowList";
 import UpcomingCard from "@/components/profile/UpcomingCard";
 import { initials } from "@/shared/utils/initials";
 import { shareLabel, shareStatusText, useShareLink } from "@/components/profile/useShareLink";
+import TrustLabels from "@/components/profile/TrustLabels";
 import { ProfileMediaStrip } from "../ProfileMediaStrip";
 import { PAST_LIMIT } from "../ProfileParts";
 import { AboutSection, BackgroundSection, EmptySlot, GallerySection, PlacesSection, PracticeSection, VideosSection } from "@/components/profile/sections/ProfileSections";
@@ -36,6 +38,7 @@ export function InstructorProfile({ detail }: { detail: EntityDetail }) {
   const { data: teaching } = useInstructorTeaching(entity.slug);
   const { data: educational } = useEducationalEvents(entity.id);
   const { data: profile } = useInstructorProfile(entity.slug);
+  const { data: trustLabels } = useInstructorTrustLabels([entity.slug]);
   useDocumentMeta({
     title: entity.name,
     description: profile?.introduction ?? entity.description ?? `Classes, workshops, and events with ${entity.name} on Salsa Segura.`,
@@ -46,7 +49,12 @@ export function InstructorProfile({ detail }: { detail: EntityDetail }) {
   return (
     <InstructorProfileView
       detail={detail}
-      data={{ teaching: teaching ?? null, profile: profile ?? null, educational: educational ?? null }}
+      data={{
+        teaching: teaching ?? null,
+        profile: profile ?? null,
+        educational: educational ?? null,
+        trust: trustLabels?.find((row) => row.slug === entity.slug) ?? null,
+      }}
     />
   );
 }
@@ -57,7 +65,7 @@ export function InstructorProfile({ detail }: { detail: EntityDetail }) {
  */
 export function InstructorProfileView({ detail, data, preview = false }: InstructorRenderProps) {
   const { entity, upcoming, past, related } = detail;
-  const { teaching, profile, educational } = data;
+  const { teaching, profile, educational, trust } = data;
   const { website, instagram } = entityExternalLinks(entity);
   const { metros } = useMetros();
   const location = profile?.primary_metro?.name ?? entityLocation(entity, metros);
@@ -98,6 +106,7 @@ export function InstructorProfileView({ detail, data, preview = false }: Instruc
         avatar={{ photoUrl: profile?.photo_url ?? entity.image_url, position: entity.image_position, initials: initials(entity.name), shape: "circle" }}
       >
         {heroStyles.length > 0 && <p className="pf-prose">{heroStyles.join(" · ")}</p>}
+        <TrustLabels labels={trust} />
         <InstructorBookButton intake={teaching?.intake} inert={preview} expanded={booking} trigger={bookButton} onOpen={() => booking ? dismiss() : setBooking(true)} />
         {/* Session 120: save control beside the identity. */}
         <EmptySlot id="inp-save-slot" />

@@ -1,0 +1,103 @@
+/* Source labels: icon plus wording, a border for each source, never colour alone. */
+.pf-trust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-xs) var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pf-trust__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+.pf-trust__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-lg);
+  border-radius: var(--radius-full);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  background: var(--surface);
+}
+.pf-trust__badge svg {
+  flex: none;
+  color: var(--gold);
+}
+.pf-trust__item--credential .pf-trust__badge {
+  border-style: dashed;
+}
+.pf-trust__count {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+/* The disclosure is a control in its own right: 44px tall, readable, keyboard
+   reachable. It expands in place, so a long explanation cannot overflow at 390. */
+.pf-trust__help {
+  min-width: 0;
+}
+.pf-trust__help-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--space-xs);
+  color: var(--gold);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  list-style: none;
+  touch-action: manipulation;
+}
+.pf-trust__help-toggle::-webkit-details-marker {
+  display: none;
+}
+.pf-trust__help-toggle::after {
+  content: "+";
+  margin-inline-start: 6px;
+  font-weight: 800;
+}
+.pf-trust__help[open] .pf-trust__help-toggle::after {
+  content: "−";
+}
+.pf-trust__help-toggle:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+.pf-trust__help-text {
+  flex-basis: 100%;
+  max-width: 46ch;
+  margin: 0 0 var(--space-xs);
+  padding-inline: var(--space-xs);
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pf-trust__help-toggle {
+    transition: color 160ms ease;
+  }
+}
+/* Directory cards show the labels under the name, not inside the link. */
+.pf-trust--compact .pf-trust__badge {
+  min-height: 28px;
+  padding: 4px 10px;
+  font-size: 0.6875rem;
+}
+.pf-trust--compact .pf-trust__help-toggle {
+  min-height: 44px;
+  font-size: 0.75rem;
+}

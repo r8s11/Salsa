@@ -8,13 +8,20 @@ import type { EntityDirectory } from "../../hooks/useEntityDirectory";
 import { fetchEntityDirectory } from "../../api/entitiesRepo";
 import type { PublicEntityKind, PublicEntityRef } from "../../model";
 
-vi.mock("../../api/entitiesRepo", () => ({ fetchEntityDirectory: vi.fn() }));
+vi.mock("../../api/entitiesRepo", () => ({ fetchEntityDirectory: vi.fn(), fetchInstructorTrustLabels: vi.fn(async () => []) }));
 vi.mock("../../../metros/hooks/useMetros", () => ({ useMetros: () => ({ metros: [{ slug: "boston", name: "Boston" }], loading: false, error: null }) }));
 vi.mock("../../../workspaces/hooks/useDanceStyleOptions", () => ({ useDanceStyleOptions: () => ({ data: [{ id: "s1", name: "Salsa", slug: "salsa" }] }) }));
 
 const ref = (kind: PublicEntityKind, name: string, id: string): PublicEntityRef => ({
   kind, id, name, slug: id, description: null, image_url: null, city: "boston",
 });
+
+// The results read trust labels through the query client, so every render needs one.
+const renderResults = (directory: EntityDirectory, resultLabel = "results") => render(
+  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <MemoryRouter><EntityDirectoryResults label="Results" resultLabel={resultLabel} directory={directory} /></MemoryRouter>
+  </QueryClientProvider>,
+);
 
 const renderSections = (onSeeAll = vi.fn()) => render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -54,7 +61,7 @@ describe("typed directory results", () => {
       search: { query: "", city: "boston", kind: "venue" }, entities: [ref("venue", "Gold Room", "v1"), ref("venue", "Club Azul", "v2")],
       isPending: false, error: null, offset: 0, pageSize: 24, retry: vi.fn(), setOffset: vi.fn(),
     } as unknown as EntityDirectory;
-    render(<MemoryRouter><EntityDirectoryResults label="Venues" resultLabel="venues" directory={directory} /></MemoryRouter>);
+    renderResults(directory, "venues");
     expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(["Gold Roomboston", "Club Azulboston"]);
   });
 });
@@ -68,7 +75,7 @@ describe("instructor lesson-fit results", () => {
 
   it("names every active choice on no match and removes only the one asked for", () => {
     const directory = instructors({});
-    render(<MemoryRouter><EntityDirectoryResults label="Instructors" resultLabel="instructors" directory={directory} /></MemoryRouter>);
+    renderResults(directory, "instructors");
     const choices = screen.getByRole("list", { name: "Your choices" });
     expect(within(choices).getAllByRole("listitem").map((item) => item.firstChild?.textContent))
       .toEqual(["City: Boston", "Style: Salsa", "Level: Beginner", "Private"]);
@@ -78,13 +85,13 @@ describe("instructor lesson-fit results", () => {
   });
 
   it("treats a failed lookup as an error, never as no matches", () => {
-    render(<MemoryRouter><EntityDirectoryResults label="Instructors" resultLabel="instructors" directory={instructors({ error: new Error("boom") })} /></MemoryRouter>);
+    renderResults(instructors({ error: new Error("boom") }), "instructors");
     expect(screen.getByRole("alert")).toHaveTextContent("We couldn’t load these instructors.");
     expect(screen.queryByRole("list", { name: "Your choices" })).not.toBeInTheDocument();
   });
 
   it("links each match to its existing profile", () => {
-    render(<MemoryRouter><EntityDirectoryResults label="Instructors" resultLabel="instructors" directory={instructors({ entities: [ref("instructor", "Ana Rivera", "ana-rivera")] })} /></MemoryRouter>);
+    renderResults(instructors({ entities: [ref("instructor", "Ana Rivera", "ana-rivera")] }), "instructors");
     expect(screen.getByRole("link", { name: /Ana Rivera/ })).toHaveAttribute("href", "/i/ana-rivera");
   });
 });

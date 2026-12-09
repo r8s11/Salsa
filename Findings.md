@@ -34,3 +34,14 @@ Sessions widened: none new (session 8 widening from 2026-12-01 already stands; s
 Old entries remain in git history; they are removed from this file, not struck through. New findings append below.
 
 Sessions added: 170, 171, 172, 173, 174. Sessions widened: none. Sessions parked: 170, 171, 173, 174. Findings dropped as fixed: directory P1/P2, profile kit polish, profile frame unification, duplicate-code sweep fixed items. Rows archived: 103 done/dropped rows moved to phases-archive.md; new status row count 103 or fewer (see phases.md).
+
+## 2026-12-08 — Session 104 (trust labels)
+
+Split the public instructor badge into three independent labels, each from one source: profile control (active owner or approved claim), verified affiliation (confirmed current teaching appointment from the 112 relationship contract) and stated training (`instructor_training_entries`). One stable SECURITY DEFINER projection, `instructor_trust_labels(text[])`, returns them for up to 60 slugs; the profile hero and instructor directory cards render icon plus wording with a disclosure, never colour alone.
+
+Two decisions worth keeping:
+
+- The DJ page's badge read "Verified" from `extras.claimed` — ownership presented as accreditation. It now reads "Claimed profile"; the `verified` prop was renamed `claimed` through `ProfileEyebrow`, `ProfileHero` and `DjIdentity`.
+- Session 125 names prerequisite 114 (public roster display) for its affiliation label, but 114 has not run (tracker row 101 is `todo`). The label reads the 112 contract directly instead of duplicating 114's roster UI; the tracker row is marked `done` on that basis, and 114 remains open for the school list itself.
+
+Verified participation is deliberately absent until session 126. The 390/1280 browser check was not run (no browser tool in this harness); the directory card and hero still need that visual pass.

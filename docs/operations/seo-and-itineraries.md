@@ -5,8 +5,9 @@ Run commands from the repository root. [Project setup](../../README.md).
 ## Public route prerendering
 
 The site publishes `https://www.salsasegura.com` as its canonical host. After Vite
-builds, `scripts/generate-sitemap.mjs` and `scripts/prerender-routes.mjs` both take
-their route list from `scripts/public-routes.mjs`: the stable routes in
+builds, `scripts/public-routes/generate-sitemap.mjs` and
+`scripts/public-routes/prerender-routes.mjs` both take their route list from
+`scripts/public-routes/public-routes.mjs`: the stable routes in
 `src/shared/seo/routeMeta.json` plus approved events (`public_events`) and public
 entities (`public_entity_directory`), read with the Supabase URL and publishable
 key. The sitemap warns and falls back to stable URLs if public reads fail; the
@@ -34,7 +35,7 @@ Robots directives are created even when absent from the HTML shell and restored
 on navigation. Event JSON-LD includes every available flyer, including a single
 flyer; events without artwork do not receive invented event images.
 SEO regression checks:
-`npx vitest run src/shared/seo/useDocumentMeta.test.tsx src/utils/seo.test.ts scripts/generate-sitemap.test.mjs scripts/prerender-routes.test.mjs src/pages/EventsParamRoute.test.tsx src/pages/EventDetailPage.test.tsx`.
+`npx vitest run src/shared/seo/useDocumentMeta.test.tsx src/utils/seo.test.ts scripts/public-routes/generate-sitemap.test.mjs scripts/public-routes/prerender-routes.test.mjs src/pages/EventsParamRoute.test.tsx src/pages/EventDetailPage.test.tsx`.
 
 DJ profile links get a 1200×630 vinyl-sleeve JPEG at `/dj/<slug>/share.jpg`
 in the same prerender build. The sleeve uses the public DJ name and a processed

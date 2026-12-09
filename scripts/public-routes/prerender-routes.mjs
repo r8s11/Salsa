@@ -23,7 +23,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { renderDjSleeve, SLEEVE_HEIGHT, SLEEVE_WIDTH } from "./dj-share-sleeve.mjs";
+import { renderDjSleeve, SLEEVE_HEIGHT, SLEEVE_WIDTH } from "../dj-share-sleeve.mjs";
 import {
   CANONICAL_ORIGIN,
   ENTITY_KINDS,

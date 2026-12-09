@@ -86,3 +86,14 @@ The bulk flyer page, its CSS, its test and its page-local `bulk-flyer/` module n
 One decision worth keeping: `bulk-flyer/` moved with the page. Only the page imported it, so leaving it behind would have made a feature module depend back on `pages/` for its own detail view and model. Relative imports moved one level deeper, and the CSS needed no rewrite because it carries no `url()` assets.
 
 Dated audits and finished handoffs that name the old path stay as recorded evidence; only the open session 160 read path was repointed. Vitest on the bulk-flyer and guide-integrity files passed 71 before the move and 71 after, with `tsc` and scoped ESLint clean.
+
+## 2026-12-09 — Session 99 (public-route scripts colocated)
+
+The route table, both generators and both tests now live in `scripts/public-routes/`. The move is path-safe because the pipeline resolves `src/shared/seo/routeMeta.json`, `src/content/help/guides.json` and `dist/` from the working directory rather than from the file location, so only `package.json` `postbuild`, one cross-import and the maintained docs needed edits.
+
+Two things worth keeping:
+
+- The prerender reaches the sleeve renderer as `../dj-share-sleeve.mjs`. `dj-share-sleeve.mjs` stays at `scripts/` because it is not part of the route pipeline, and `scripts/dj-share-preview.test.mjs` spawns the moved entry point by path.
+- `npm run postbuild` loads `.env` through `process.loadEnvFile`, which does not overwrite a variable that is already set. Running it with `VITE_SUPABASE_URL=` and `VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY=` empty therefore proves the stable-route path without reading production: 31 routes prerendered, 29 sitemap URLs, canonical `https://www.salsasegura.com/about`, output paths unchanged.
+
+Also note: a symlinked `scripts/` fixture makes both generators no-ops, because the entry-point guard compares `import.meta.url` (symlink-resolved) with `process.argv[1]` (as typed). Use real paths in fixtures, not symlinks. Tests: 18 passed across the two pipeline tests and the sleeve preview test; `check:docs` passed.

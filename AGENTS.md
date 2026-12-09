@@ -182,7 +182,7 @@ calls `createSubmission()` (`features/admin/api/submissionsRepo.ts`), which inse
 
 `src/shared/seo/useDocumentMeta.ts` (title and description with restore on unmount) wraps
 `src/utils/seo.ts`; route metadata lives in `src/shared/seo/routeMeta.json`. After the build,
-`scripts/generate-sitemap.mjs` and `scripts/prerender-routes.mjs` write the sitemap and static
+`scripts/public-routes/generate-sitemap.mjs` and `scripts/public-routes/prerender-routes.mjs` write the sitemap and static
 HTML for public routes and metro homes. The calendar injects `DanceEvent` / `ItemList` JSON-LD.
 
 ## Styling

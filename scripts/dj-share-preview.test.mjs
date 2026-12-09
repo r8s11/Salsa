@@ -41,7 +41,7 @@ it("publishes readable JPEG metadata for public DJs with and without a portrait"
     await mkdir(join(cwd, "dist"));
     await symlink(resolve("src"), join(cwd, "src"));
     await writeFile(join(cwd, "dist/index.html"), await readFile("index.html"));
-    await run(process.execPath, [resolve("scripts/prerender-routes.mjs")], {
+    await run(process.execPath, [resolve("scripts/public-routes/prerender-routes.mjs")], {
       cwd,
       env: { ...process.env, VITE_SUPABASE_URL: origin, VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY: "fixture" },
     });

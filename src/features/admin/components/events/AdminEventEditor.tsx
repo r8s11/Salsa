@@ -426,9 +426,8 @@ export default function AdminEventEditor({
       enrichExtractionWithReview(extractionResult, form.entity_review),
       form,
       metros,
-      { preserveCity: cityChosenRef.current }
+      { preserveCity: cityChosenRef.current, edited: edited.current }
     );
-    for (const key of edited.current) Object.assign(applied.draft, { [key]: form[key] });
     setForm(applied.draft);
     setPrefillFeedback({ filled: applied.filled, skipped: applied.skipped });
   };

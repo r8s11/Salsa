@@ -103,8 +103,15 @@ function mapPrice(value: string): { price_type: "free" | "paid"; price_amount: s
  * `preserveCity`: set once the user has chosen the event city themselves (the
  * draft cannot tell a typed city from the viewer default). The flyer's city is
  * then ignored instead of replacing their choice.
+ *
+ * `edited`: fields the person has changed since the composer opened. Their
+ * value is kept exactly as it is and is never reported as filled, so the review
+ * notice names only fields whose value the extraction actually changed.
  */
-export type PrefillOptions = { preserveCity?: boolean };
+export type PrefillOptions = {
+  preserveCity?: boolean;
+  edited?: ReadonlySet<keyof EventFormDraft>;
+};
 
 export function applyExtractionToDraft(
   extraction: ExtractedEvent,
@@ -115,13 +122,14 @@ export function applyExtractionToDraft(
   const next: EventFormDraft = { ...draft, dance_styles: [...draft.dance_styles] };
   const filled: string[] = [];
   const skipped: string[] = [];
+  const editable = (key: keyof EventFormDraft) => !options.edited?.has(key);
 
   const fillText = (
     key: "title" | "description" | "location" | "address" | "rsvp_link",
     value: string | null,
     label: string
   ) => {
-    if (value && !next[key]) {
+    if (value && !next[key] && editable(key)) {
       next[key] = value;
       filled.push(label);
     }
@@ -129,14 +137,14 @@ export function applyExtractionToDraft(
 
   fillText("title", extraction.title, "Title");
 
-  if (extraction.details.length > 0 && !next.description) {
+  if (extraction.details.length > 0 && !next.description && editable("description")) {
     next.description = extraction.details.join("\n\n");
     filled.push("Description");
   }
 
   if (extraction.event_type) {
     const mapped = mapEventTypes(extraction.event_type);
-    if (mapped.length && !next.event_type && !next.event_types?.length) {
+    if (mapped.length && !next.event_type && !next.event_types?.length && editable("event_type")) {
       next.event_type = mapped[0];
       next.event_types = mapped;
       filled.push("Event type");
@@ -151,18 +159,18 @@ export function applyExtractionToDraft(
       // Reported even when the person's own city is kept: the flyer's locality
       // is still unreadable and the notice tells them so.
       skipped.push("City");
-    } else if (!options.preserveCity && next.city !== mapped) {
+    } else if (!options.preserveCity && next.city !== mapped && editable("city")) {
       next.city = mapped;
       next.sublocation = "";
       filled.push("City");
     }
   }
 
-  if (extraction.date && !next.event_date) {
+  if (extraction.date && !next.event_date && editable("event_date")) {
     next.event_date = extraction.date;
     filled.push("Date");
   }
-  if (extraction.start_time && !next.event_time) {
+  if (extraction.start_time && !next.event_time && editable("event_time")) {
     next.event_time = extraction.start_time;
     filled.push("Start time");
   }
@@ -172,7 +180,7 @@ export function applyExtractionToDraft(
   fillText("location", extraction.venue_name ?? extraction.venue?.name ?? null, "Venue");
   fillText("address", extraction.address ?? extraction.venue?.address ?? null, "Address");
 
-  if (extraction.price && !next.price_type) {
+  if (extraction.price && !next.price_type && editable("price_type") && editable("price_amount")) {
     const mapped = mapPrice(extraction.price);
     if (mapped) {
       next.price_type = mapped.price_type;
@@ -187,7 +195,7 @@ export function applyExtractionToDraft(
 
   const mappedStyles = mapDanceStyles(extraction.dance_styles);
   const fresh = mappedStyles.filter((slug) => !next.dance_styles.includes(slug));
-  if (fresh.length > 0) {
+  if (fresh.length > 0 && editable("dance_styles")) {
     next.dance_styles = [...next.dance_styles, ...fresh];
     filled.push("Dance styles");
   }

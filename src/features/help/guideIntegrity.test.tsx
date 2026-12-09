@@ -18,7 +18,7 @@ import RequestListingPage from '../../features/listingRequests/pages/RequestList
 import { listingRequest } from '../../features/listingRequests/listingRequestTestKit';
 import HostDashboard from '../../features/host/components/HostDashboard';
 import HostEventImportPage from '../../pages/host/HostEventImportPage';
-import BulkFlyerImportPage from '../../pages/BulkFlyerImportPage';
+import BulkFlyerImportPage from '../../features/flyer-import/BulkFlyerImportPage';
 import HostAttendeeListPage from '../../pages/host/HostAttendeeListPage';
 import HostAttendeeEditPage from '../../pages/host/HostAttendeeEditPage';
 import HostCheckInPage from '../../pages/host/HostCheckInPage';

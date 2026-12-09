@@ -86,7 +86,7 @@ const HostAttendeeListPage = lazy(() => import("../pages/host/HostAttendeeListPa
 const HostAttendeeEditPage = lazy(() => import("../pages/host/HostAttendeeEditPage"));
 const HostCheckInPage = lazy(() => import("../pages/host/HostCheckInPage"));
 const HostEventImportPage = lazy(() => import("../pages/host/HostEventImportPage"));
-const BulkFlyerImportPage = lazy(() => import("../pages/BulkFlyerImportPage"));
+const BulkFlyerImportPage = lazy(() => import("../features/flyer-import/BulkFlyerImportPage"));
 const HostOrganizationPage = lazy(() => import("../pages/host/HostOrganizationPage"));
 const UserEventEditPage = lazy(() => import("../pages/UserEventEditPage"));
 const OnboardingPage = lazy(() => import("../pages/account/OnboardingPage"));

@@ -1,11 +1,11 @@
 import type { Ref } from "react";
 import { Link } from "react-router-dom";
 import { Check, ExternalLink } from "lucide-react";
-import MarginMark from "../../components/desk/MarginMark";
-import EventForm from "../../features/events/components/EventForm/EventForm";
-import EntityReviewSection from "../../features/entity-matching/EntityReviewSection";
-import { CAPABILITIES, type EventFormDraft } from "../../features/events/components/EventForm/types";
-import type { EventTaxonomyTerm } from "../../features/events/model/types";
+import MarginMark from "../../../components/desk/MarginMark";
+import EventForm from "../../../features/events/components/EventForm/EventForm";
+import EntityReviewSection from "../../../features/entity-matching/EntityReviewSection";
+import { CAPABILITIES, type EventFormDraft } from "../../../features/events/components/EventForm/types";
+import type { EventTaxonomyTerm } from "../../../features/events/model/types";
 import { rowStatus, savedEventLink, type FlyerRow } from "./model";
 
 type FlyerDetailProps = {

@@ -78,3 +78,11 @@ Typography now follows the DESIGN.md tokens the page was overriding: `directory-
 One item deliberately left: `EntityDirectoryResults` still sets `aria-live="polite"` on the whole results region. `99f5da5` recorded that it dropped this; the attribute is still there. It is a separate P2 decision (a region-wide live region re-announces every card on every search), so it needs its own session rather than a drive-by change here.
 
 Evidence: headless Chrome at 390 and 1280 on `/discover?q=a` — no horizontal overflow, measured h1 and section-head styles matching the tokens, `document.activeElement` on the results region after "See all events" and on the search input after Back. Vitest: new `DiscoverHub` case for the two focus moves, 38 `EntityPages` cases green this run.
+
+## 2026-12-09 — Session 98 (bulk flyer import colocated)
+
+The bulk flyer page, its CSS, its test and its page-local `bulk-flyer/` module now live in `src/features/flyer-import/` instead of `src/pages/`, with no forwarding file and no barrel. Both routes still lazy-load the same component with the same `mode`, and the guide-integrity test imports the new path.
+
+One decision worth keeping: `bulk-flyer/` moved with the page. Only the page imported it, so leaving it behind would have made a feature module depend back on `pages/` for its own detail view and model. Relative imports moved one level deeper, and the CSS needed no rewrite because it carries no `url()` assets.
+
+Dated audits and finished handoffs that name the old path stay as recorded evidence; only the open session 160 read path was repointed. Vitest on the bulk-flyer and guide-integrity files passed 71 before the move and 71 after, with `tsc` and scoped ESLint clean.

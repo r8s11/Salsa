@@ -4,9 +4,9 @@ import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import BulkFlyerImportPage from "./BulkFlyerImportPage";
-import { EVENT_RESPONSIBILITIES } from "../features/events/model/eventResponsibility";
-import type * as EventFlyersApi from "../features/events/api/eventFlyers";
-import { UncertainWriteError } from "../features/events/api/uncertainWrite";
+import { EVENT_RESPONSIBILITIES } from "../../features/events/model/eventResponsibility";
+import type * as EventFlyersApi from "../../features/events/api/eventFlyers";
+import { UncertainWriteError } from "../../features/events/api/uncertainWrite";
 async function acknowledgeResponsibilities(user: UserEvent) {
   for (const [,label] of EVENT_RESPONSIBILITIES) await user.click(screen.getByLabelText(label));
 }
@@ -21,30 +21,30 @@ const mocks = vi.hoisted(() => ({
   createEventAsAdmin: vi.fn(),
   useActiveTaxonomyTerms: vi.fn(),
 }));
-vi.mock("../contexts/useAuth", () => ({ useAuth: mocks.useAuth }));
-vi.mock("../contexts/useCity", () => ({ useCity: () => ({ city: "boston" }) }));
-vi.mock("../features/metros/hooks/useMetros", () => import("../test/mockMetros"));
-vi.mock("../features/admin/hooks/useAdminTaxonomy", () => ({
+vi.mock("../../contexts/useAuth", () => ({ useAuth: mocks.useAuth }));
+vi.mock("../../contexts/useCity", () => ({ useCity: () => ({ city: "boston" }) }));
+vi.mock("../../features/metros/hooks/useMetros", () => import("../../test/mockMetros"));
+vi.mock("../../features/admin/hooks/useAdminTaxonomy", () => ({
   useActiveTaxonomyTerms: mocks.useActiveTaxonomyTerms,
 }));
-vi.mock("../features/host/hooks/useMyOrganizers", () => ({
+vi.mock("../../features/host/hooks/useMyOrganizers", () => ({
   useMyOrganizers: mocks.useMyOrganizers,
 }));
-vi.mock("../features/events/api/eventFlyers", async (importOriginal) => ({
+vi.mock("../../features/events/api/eventFlyers", async (importOriginal) => ({
   ...(await importOriginal<typeof EventFlyersApi>()),
   uploadEventFlyer: mocks.uploadEventFlyer,
   removeEventFlyer: mocks.removeEventFlyer,
 }));
-vi.mock("../features/flyer-extraction/client", () => ({
+vi.mock("../../features/flyer-extraction/client", () => ({
   extractEventFromFlyer: mocks.extractEventFromFlyer,
 }));
-vi.mock("../features/host/api/organizerAccessRepo", () => ({
+vi.mock("../../features/host/api/organizerAccessRepo", () => ({
   createOrganizerEvent: mocks.createOrganizerEvent,
 }));
-vi.mock("../features/events/api/eventsRepo", () => ({
+vi.mock("../../features/events/api/eventsRepo", () => ({
   createEventAsAdmin: mocks.createEventAsAdmin,
 }));
-vi.mock("../features/entity-matching/entityReviewClient", () => ({
+vi.mock("../../features/entity-matching/entityReviewClient", () => ({
   reconcileEntities: vi.fn().mockRejectedValue(new Error("Entity lookup unavailable")),
   searchEntityMatches: vi.fn().mockResolvedValue([]),
 }));

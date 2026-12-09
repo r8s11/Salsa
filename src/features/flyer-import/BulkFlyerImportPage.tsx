@@ -1,39 +1,39 @@
-import EventResponsibilityChecklist from "../features/events/components/EventResponsibilityChecklist";
-import { emptyEventResponsibilityAck, hasEventResponsibilityAck } from "../features/events/model/eventResponsibility";
+import EventResponsibilityChecklist from "../../features/events/components/EventResponsibilityChecklist";
+import { emptyEventResponsibilityAck, hasEventResponsibilityAck } from "../../features/events/model/eventResponsibility";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, ImagePlus } from "lucide-react";
-import { ContextHelp } from "../features/help/ContextHelp";
-import AdminPageHeader from "../features/admin/components/shell/AdminPageHeader";
-import FlyerIntegrityPanel from "../features/admin/components/events/FlyerIntegrityPanel";
-import { useAuth } from "../contexts/useAuth";
-import { useCity } from "../contexts/useCity";
-import { useMetros } from "../features/metros/hooks/useMetros";
-import { useMyOrganizers } from "../features/host/hooks/useMyOrganizers";
-import { createOrganizerEvent } from "../features/host/api/organizerAccessRepo";
-import { createEventAsAdmin } from "../features/events/api/eventsRepo";
-import { UncertainWriteError } from "../features/events/api/uncertainWrite";
+import { ContextHelp } from "../../features/help/ContextHelp";
+import AdminPageHeader from "../../features/admin/components/shell/AdminPageHeader";
+import FlyerIntegrityPanel from "../../features/admin/components/events/FlyerIntegrityPanel";
+import { useAuth } from "../../contexts/useAuth";
+import { useCity } from "../../contexts/useCity";
+import { useMetros } from "../../features/metros/hooks/useMetros";
+import { useMyOrganizers } from "../../features/host/hooks/useMyOrganizers";
+import { createOrganizerEvent } from "../../features/host/api/organizerAccessRepo";
+import { createEventAsAdmin } from "../../features/events/api/eventsRepo";
+import { UncertainWriteError } from "../../features/events/api/uncertainWrite";
 import {
   EVENT_FLYER_ACCEPT,
   EVENT_FLYER_LIMITS,
   removeEventFlyer,
   uploadEventFlyer,
   validateEventFlyer,
-} from "../features/events/api/eventFlyers";
+} from "../../features/events/api/eventFlyers";
 import {
   buildEmptyAdminForm,
   validateAdminEventForm,
-} from "../features/admin/model/adminEventForm";
-import { useActiveTaxonomyTerms } from "../features/admin/hooks/useAdminTaxonomy";
+} from "../../features/admin/model/adminEventForm";
+import { useActiveTaxonomyTerms } from "../../features/admin/hooks/useAdminTaxonomy";
 import {
   draftToAdminPayload,
   draftToOrganizerCreatePayload,
   type EventFormDraft,
-} from "../features/events/components/EventForm/types";
-import { extractEventFromFlyer } from "../features/flyer-extraction/client";
-import { applyExtractionToDraft } from "../features/flyer-extraction/prefill";
-import MarginMark from "../components/desk/MarginMark";
+} from "../../features/events/components/EventForm/types";
+import { extractEventFromFlyer } from "../../features/flyer-extraction/client";
+import { applyExtractionToDraft } from "../../features/flyer-extraction/prefill";
+import MarginMark from "../../components/desk/MarginMark";
 import FlyerDetail from "./bulk-flyer/FlyerDetail";
 import {
   needsReview,
@@ -44,21 +44,21 @@ import {
   type FlyerRow,
   type SaveIntent,
 } from "./bulk-flyer/model";
-import { reconcileEntities } from "../features/entity-matching/entityReviewClient";
+import { reconcileEntities } from "../../features/entity-matching/entityReviewClient";
 import {
   extractionEntityCandidates,
   hasEntityCandidates,
   mergeEntityReview,
-} from "../features/entity-matching/entityReview";
-import type { EntityCandidates, EntityReview } from "../features/entity-matching/entityReview";
+} from "../../features/entity-matching/entityReview";
+import type { EntityCandidates, EntityReview } from "../../features/entity-matching/entityReview";
 import {
   enrichExtractionWithReview,
   listReviewEntries,
   reviewFromCandidates,
   suppressAutoVenueLink,
   detachAutoVenueLink,
-} from "../features/entity-matching/entityReviewState";
-import "../components/desk/desk.css";
+} from "../../features/entity-matching/entityReviewState";
+import "../../components/desk/desk.css";
 import "./BulkFlyerImportPage.css";
 
 type Props = { mode: "host" | "admin" };

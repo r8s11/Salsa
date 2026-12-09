@@ -1,5 +1,5 @@
-import type { DeskState } from "../../components/desk/deskModel";
-import type { EventFormDraft } from "../../features/events/components/EventForm/types";
+import type { DeskState } from "../../../components/desk/deskModel";
+import type { EventFormDraft } from "../../../features/events/components/EventForm/types";
 
 export type SaveIntent = "draft" | "publish";
 export type FlyerRow = {

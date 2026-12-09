@@ -287,6 +287,22 @@ describe("Admin direct-create flyer analysis", () => {
     expect(title).toHaveValue("Corrected Title");
   });
 
+  it("does not report a cleared title as filled when the details are applied again", async () => {
+    const user = userEvent.setup();
+    renderCreateEditor();
+    await analyzeFlyer(user);
+
+    await user.click(screen.getByRole("button", { name: "Use These Details" }));
+    expect(screen.getByText(/Filled title/)).toBeInTheDocument();
+
+    await user.clear(screen.getByLabelText(/Event Title/i));
+    await user.click(screen.getByRole("button", { name: "Use These Details" }));
+
+    expect(screen.getByLabelText(/Event Title/i)).toHaveValue("");
+    expect(screen.queryByText(/Filled[^.]*title/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/No details were found/)).toBeInTheDocument();
+  });
+
   it("shows a readable failure with retry instead of appearing to do nothing", async () => {
     const user = userEvent.setup();
     extractEventFromFlyer.mockRejectedValueOnce(new Error("We couldn't read this flyer."));

@@ -7,7 +7,7 @@ import { MarkdownBlocks } from '../markdown/MarkdownBlocks';
 import { useDocumentMeta } from '../../../shared/seo/useDocumentMeta';
 import { canonicalUrl } from '../../../utils/seo';
 import NotFoundPage from '../../../pages/NotFoundPage';
-import '../../../pages/LegalPage.css';
+import "../../../components/marketing/LegalPage.css";
 import '../help.css';
 
 function Guide({guide}:{guide:GuideMeta}) {

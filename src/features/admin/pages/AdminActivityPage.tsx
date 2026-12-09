@@ -19,7 +19,7 @@ import {
   type ActivityFilters,
 } from "../model/auditActivityQuery";
 import "./AdminActivityPage.css";
-import "../../components/common/AdminPage.css";
+import "../components/common/AdminPage.css";
 
 export default function AdminActivityPage() {
   const navigate = useNavigate();

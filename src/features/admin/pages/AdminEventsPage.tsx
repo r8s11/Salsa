@@ -52,7 +52,7 @@ import AdminEventsDialogs from "../components/events/AdminEventsDialogs";
 import AdminErrorBanner from "../components/common/AdminErrorBanner";
 import { formatAdminDateKey } from "../model/dateFormat";
 import "./AdminEventsPage.css";
-import "../../components/common/AdminPage.css";
+import "../components/common/AdminPage.css";
 
 type AdminEventsView =
   { mode: "list" } | { mode: "create" } | { mode: "edit"; event: DatabaseEvent };

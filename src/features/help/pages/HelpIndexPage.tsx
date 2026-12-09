@@ -6,7 +6,7 @@ import { parseGuide } from '../markdown/parseGuide';
 import { useDocumentMeta } from '../../../shared/seo/useDocumentMeta';
 import { canonicalUrl } from '../../../utils/seo';
 import routeMeta from '../../../shared/seo/routeMeta.json';
-import '../../../pages/LegalPage.css';
+import "../../../components/marketing/LegalPage.css";
 import '../help.css';
 
 const TASKS_HEADING = '## Start with a task';

@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useDebouncedSearch } from "../../../../shared/hooks/useDebouncedSearch";
-import {
-  useAdminDjEventCandidates,
-  useAdminDjSetEvent,
-} from "../hooks/useAdminEntities";
+import { useAdminDjEventCandidates, useAdminDjSetEvent } from "../hooks/useAdminEntities";
 import type { AdminLinkedEvent } from "../model";
+import { formatAdminMediumDate } from "../../model/dateFormat";
+import AdminErrorBanner from "../../components/common/AdminErrorBanner";
+import AdminSectionCard from "../../components/common/AdminSectionCard";
 import "./AdminDjGigsSection.css";
 
 interface AdminDjGigsSectionProps {
@@ -14,8 +14,6 @@ interface AdminDjGigsSectionProps {
 }
 
 type GigChange = { eventId: string; linked: boolean };
-
-const eventDate = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 
 /** The events a DJ plays: the linked list with Unlink, and a search to link more. */
 export default function AdminDjGigsSection({ djId, linkedEvents }: AdminDjGigsSectionProps) {
@@ -32,27 +30,21 @@ export default function AdminDjGigsSection({ djId, linkedEvents }: AdminDjGigsSe
   };
 
   return (
-    <section
-      className="admin-card admin-dj-gigs"
-      aria-labelledby="admin-dj-gigs-title"
-      aria-busy={gigs.isPending || undefined}
+    <AdminSectionCard
+      headingId="admin-dj-gigs-title"
+      title="Gigs"
+      count={linkedEvents.length}
+      busy={gigs.isPending}
+      className="admin-dj-gigs"
     >
-      <h2 id="admin-dj-gigs-title">
-        Gigs <span className="admin-dj-gigs__count">({linkedEvents.length})</span>
-      </h2>
-
       {gigs.error && failedChange && (
-        <div className="admin-banner admin-banner--error" role="alert">
-          <p>{gigs.error}</p>
-          <button
-            type="button"
-            className="admin-btn admin-btn--secondary admin-btn--sm"
-            onClick={() => change(failedChange)}
-            disabled={gigs.isPending}
-          >
-            Try again
-          </button>
-        </div>
+        <AdminErrorBanner
+          message={gigs.error}
+          onRetry={() => change(failedChange)}
+          retryLabel="Try again"
+          retryDisabled={gigs.isPending}
+          retryClassName="admin-btn--sm"
+        />
       )}
 
       {linkedEvents.length ? (
@@ -64,7 +56,7 @@ export default function AdminDjGigsSection({ djId, linkedEvents }: AdminDjGigsSe
                   {event.title}
                 </Link>
                 <span className="admin-dj-gigs__meta">
-                  <time dateTime={event.event_date}>{eventDate.format(new Date(event.event_date))}</time>
+                  <time dateTime={event.event_date}>{formatAdminMediumDate(event.event_date)}</time>
                   <span className="admin-dj-gigs__status">{event.status.replace(/_/g, " ")}</span>
                 </span>
               </span>
@@ -99,20 +91,18 @@ export default function AdminDjGigsSection({ djId, linkedEvents }: AdminDjGigsSe
           aria-describedby="admin-dj-gigs-search-help"
         />
         <p id="admin-dj-gigs-search-help" className="admin-dj-gigs__quiet">
-          {query.trim() ? "Approved events matching your search." : "Upcoming approved events, soonest first."}
+          {query.trim()
+            ? "Approved events matching your search."
+            : "Upcoming approved events, soonest first."}
         </p>
 
         {search.error ? (
-          <div className="admin-banner admin-banner--error" role="alert">
-            <p>We couldn&apos;t search events: {search.error}</p>
-            <button
-              type="button"
-              className="admin-btn admin-btn--secondary admin-btn--sm"
-              onClick={() => search.refetch()}
-            >
-              Try again
-            </button>
-          </div>
+          <AdminErrorBanner
+            message={`We couldn’t search events: ${search.error}`}
+            onRetry={() => search.refetch()}
+            retryLabel="Try again"
+            retryClassName="admin-btn--sm"
+          />
         ) : search.isLoading ? (
           <p role="status" className="admin-dj-gigs__quiet">
             Searching events…
@@ -131,7 +121,7 @@ export default function AdminDjGigsSection({ djId, linkedEvents }: AdminDjGigsSe
                     <span className="admin-dj-gigs__title">{candidate.title}</span>
                     <span className="admin-dj-gigs__meta">
                       <time dateTime={candidate.event_date}>
-                        {eventDate.format(new Date(candidate.event_date))}
+                        {formatAdminMediumDate(candidate.event_date)}
                       </time>
                       {candidate.location && <span>{candidate.location}</span>}
                     </span>
@@ -155,6 +145,6 @@ export default function AdminDjGigsSection({ djId, linkedEvents }: AdminDjGigsSe
           </ul>
         )}
       </div>
-    </section>
+    </AdminSectionCard>
   );
 }

@@ -1,9 +1,7 @@
 import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
-import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
-import { canonicalUrl } from "../utils/seo";
-import routeMeta from "../shared/seo/routeMeta.json";
+import { useRouteMeta } from "../shared/seo/useRouteMeta";
 import ButtonLink from "../components/ui/ButtonLink";
 import { useActiveMetros } from "../features/metros/hooks/useMetros";
 import worldDots from "../assets/about/world-dots.svg";
@@ -159,7 +157,7 @@ function NightMap() {
 
 function AboutPage() {
   const rootRef = useRef<HTMLDivElement>(null);
-  useDocumentMeta({ ...routeMeta.about, canonical: canonicalUrl(routeMeta.about.path) });
+  useRouteMeta("about");
 
   useAboutMotion(rootRef);
 

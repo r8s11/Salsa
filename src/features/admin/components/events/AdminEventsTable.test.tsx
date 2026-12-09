@@ -198,7 +198,7 @@ describe("AdminEventsTable", () => {
       expect(dateHeader).toHaveAttribute("aria-sort", "ascending");
 
       const eventHeader = screen.getByRole("columnheader", { name: /^Event/ });
-      expect(eventHeader).toHaveAttribute("aria-sort", "none");
+      expect(eventHeader).not.toHaveAttribute("aria-sort");
 
       await user.click(within(eventHeader).getByRole("button"));
       expect(props.onSortChange).toHaveBeenCalledWith("title");

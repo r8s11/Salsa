@@ -3,7 +3,6 @@ import { emptyEventResponsibilityAck, hasEventResponsibilityAck } from "../../fe
 import { useState, useEffect, useMemo } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
 import { useAuth } from "../../contexts/useAuth";
 import { useMyOrganizers } from "../../features/host/hooks/useMyOrganizers";
 import { useMyOrganizerEvents } from "../../features/host/hooks/useMyOrganizerEvents";
@@ -33,6 +32,8 @@ import { eventTypeFieldsFrom } from "../../features/events/model/eventTypeSelect
 import type { DatabaseEvent } from "../../features/events/model/types";
 import { normalizeNeighborhood } from "../../features/metros/model/neighborhood";
 import { normalizeSubLocation } from "../../features/metros/model/sublocation";
+import AdminLoadingState from "../../features/admin/components/common/AdminLoadingState";
+import HostBackLink from "../../features/host/components/HostBackLink";
 import "./HostEditEventPage.css";
 
 function eventToDraft(event: DatabaseEvent): EventFormDraft {
@@ -250,9 +251,7 @@ export default function HostEditEventPage() {
   if (isLoading) {
     return (
       <div className="host-edit-event">
-        <p className="host-edit-event__status" role="status">
-          Loading event…
-        </p>
+        <AdminLoadingState message="Loading event…" />
       </div>
     );
   }
@@ -260,11 +259,10 @@ export default function HostEditEventPage() {
   if (!event) {
     return (
       <div className="host-edit-event">
-        <Link to="/host/events" className="host-edit-event__back">
-          <ArrowLeft size={16} aria-hidden="true" />
+        <HostBackLink to="/host/events" tone="brand">
           My Events
-        </Link>
-        <section className="admin-card host-edit-event__empty">
+        </HostBackLink>
+        <article className="admin-card host-edit-event__empty">
           <h1>Event not found</h1>
           <p>
             The event you&apos;re looking for doesn&apos;t exist or you don&apos;t have access to
@@ -273,7 +271,7 @@ export default function HostEditEventPage() {
           <Link to="/host/events" className="admin-btn admin-btn--primary">
             Back to My Events
           </Link>
-        </section>
+        </article>
       </div>
     );
   }
@@ -281,17 +279,16 @@ export default function HostEditEventPage() {
   if (accessDenied) {
     return (
       <div className="host-edit-event">
-        <Link to="/host/events" className="host-edit-event__back">
-          <ArrowLeft size={16} aria-hidden="true" />
+        <HostBackLink to="/host/events" tone="brand">
           My Events
-        </Link>
-        <section className="admin-card host-edit-event__empty">
+        </HostBackLink>
+        <article className="admin-card host-edit-event__empty">
           <h1>You don&apos;t have access to edit this event</h1>
           <p>Only active Organizer owners and managers can edit events.</p>
           <Link to="/host/events" className="admin-btn admin-btn--primary">
             Back to My Events
           </Link>
-        </section>
+        </article>
       </div>
     );
   }
@@ -299,17 +296,16 @@ export default function HostEditEventPage() {
   if (!hasWriteAccess) {
     return (
       <div className="host-edit-event">
-        <Link to="/host/events" className="host-edit-event__back">
-          <ArrowLeft size={16} aria-hidden="true" />
+        <HostBackLink to="/host/events" tone="brand">
           My Events
-        </Link>
-        <section className="admin-card host-edit-event__empty">
+        </HostBackLink>
+        <article className="admin-card host-edit-event__empty">
           <h1>You don&apos;t have edit access</h1>
           <p>Only active Organizer owners and managers can edit events.</p>
           <Link to="/host/events" className="admin-btn admin-btn--primary">
             Back to My Events
           </Link>
-        </section>
+        </article>
       </div>
     );
   }
@@ -318,10 +314,9 @@ export default function HostEditEventPage() {
 
   return (
     <div className="host-edit-event">
-      <Link to={`/host/events/${event.id}`} className="host-edit-event__back">
-        <ArrowLeft size={16} aria-hidden="true" />
+      <HostBackLink to={`/host/events/${event.id}`} tone="brand">
         Back to event
-      </Link>
+      </HostBackLink>
 
       <header className="host-edit-event__header">
         <p className="host-dashboard__eyebrow">Edit event</p>

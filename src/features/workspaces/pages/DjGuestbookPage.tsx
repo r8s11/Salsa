@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import WorkspaceFrame from "../components/WorkspaceFrame";
+import WorkspaceQueryState from "../components/WorkspaceQueryState";
 import { errorMessage } from "../hooks/useEntityWorkspace";
 import { fetchDjGuestbookQueue, moderateDjGuestbook, saveDjGuestbookSettings } from "../api/workspacesRepo";
 
@@ -31,8 +32,7 @@ function GuestbookBody({ id }: { id: string }) {
     onSuccess: async () => { setConfirmDelete(null); await refresh(); setMessage("Comment updated."); },
     onError: (error) => setMessage(errorMessage(error)),
   });
-  if (queue.isPending) return <p className="ws-note" role="status">Loading guestbook…</p>;
-  if (queue.isError) return <p className="ws-status ws-status--error" role="alert">{errorMessage(queue.error)}</p>;
+  if (queue.isPending || queue.isError) return <WorkspaceQueryState pending={queue.isPending} error={queue.error} pendingLabel="Loading guestbook…" />;
   const { enabled, requires_approval, items } = queue.data;
   const busy = settings.isPending || moderate.isPending;
   return <div className="ws-body ws-body--measure ws-bookings ws-guestbook">

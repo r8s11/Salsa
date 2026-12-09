@@ -1,5 +1,5 @@
-import { X } from "lucide-react";
 import AdminEventsToolbar from "./AdminEventsToolbar";
+import AdminFilterChips from "../common/AdminFilterChips";
 import type { EventFilters, SortKey } from "../../model/eventsQuery";
 import type { SortDir } from "../../model/listState";
 
@@ -41,32 +41,7 @@ export default function AdminEventsFilterBar({
         onOpenDrawer={onOpenDrawer}
       />
 
-      {chips.length > 0 && (
-        <div className="admin-events-page__chips">
-          {chips.map((chip) => (
-            <div key={chip.key} className="admin-chip admin-filter-chip">
-              <span>{chip.label}</span>
-              <button
-                type="button"
-                className="admin-filter-chip-dismiss"
-                aria-label={`Remove ${chip.label} filter`}
-                onClick={chip.onRemove}
-              >
-                <X size={14} />
-              </button>
-            </div>
-          ))}
-          {chips.length >= 2 && (
-            <button
-              type="button"
-              className="admin-btn admin-btn--ghost admin-events-page__clear-all"
-              onClick={onClearAll}
-            >
-              Clear all
-            </button>
-          )}
-        </div>
-      )}
+      <AdminFilterChips chips={chips} onClearAll={onClearAll} />
     </div>
   );
 }

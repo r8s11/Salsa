@@ -29,6 +29,24 @@
   white-space: nowrap;
 }
 
+.admin-founder-requests-table__sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.admin-founder-requests-table__sort-btn:hover {
+  color: var(--admin-text-strong);
+}
+
 .admin-founder-requests-table tbody tr {
   transition: background 0.15s ease;
 }

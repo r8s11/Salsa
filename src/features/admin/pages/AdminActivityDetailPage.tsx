@@ -9,7 +9,8 @@ import {
   CATEGORY_LABEL,
   formatActivityDate,
 } from "../model/auditActivityQuery";
-import "./AdminActivityDetailPage.css";
+import AdminLoadingState from "../components/common/AdminLoadingState";
+import AdminErrorBanner from "../components/common/AdminErrorBanner";
 
 export default function AdminActivityDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -17,27 +18,16 @@ export default function AdminActivityDetailPage() {
   const { entry, isLoading, error } = useAdminActivityDetail(id ?? null);
 
   if (isLoading) {
-    return (
-      <div className="admin-activity-detail-page" aria-busy="true">
-        <p role="status" className="admin-activity-detail-page__loading">
-          Loading activity entry…
-        </p>
-      </div>
-    );
+    return <AdminLoadingState message="Loading activity entry…" />;
   }
 
   if (error) {
     return (
-      <div className="admin-activity-detail-page__error" role="alert">
-        <p>We couldn&apos;t load this activity entry.</p>
-        <button
-          type="button"
-          className="admin-btn admin-btn--secondary"
-          onClick={() => navigate("/admin/activity")}
-        >
-          Back to Activity
-        </button>
-      </div>
+      <AdminErrorBanner
+        message="We couldn't load this activity entry."
+        onRetry={() => navigate("/admin/activity")}
+        retryLabel="Back to Activity"
+      />
     );
   }
 
@@ -141,7 +131,7 @@ export default function AdminActivityDetailPage() {
 
       <div className="admin-activity-detail-page__body">
         {/* Target section */}
-        <section className="admin-activity-detail-page__card admin-card">
+        <article className="admin-activity-detail-page__card admin-card">
           <h2>Target</h2>
           <div className="admin-activity-detail-page__field">
             <span className="admin-activity-detail-page__label">Record</span>
@@ -161,13 +151,13 @@ export default function AdminActivityDetailPage() {
               <span className="admin-activity-detail-page__entity-id">{entry.entity_id}</span>
             </div>
           )}
-        </section>
+        </article>
 
         {/* Reason / Notes (only when present) */}
         {(metaString("reason") ||
           metaString("internal_note") ||
           metaString("rejection_reason")) && (
-          <section className="admin-activity-detail-page__card admin-card">
+          <article className="admin-activity-detail-page__card admin-card">
             <h2>Reason</h2>
             {metaString("reason") && (
               <div className="admin-activity-detail-page__field">
@@ -187,12 +177,12 @@ export default function AdminActivityDetailPage() {
                 <span>{metaString("internal_note")}</span>
               </div>
             )}
-          </section>
+          </article>
         )}
 
         {/* Role change detail */}
         {hasRoleChange && (
-          <section className="admin-activity-detail-page__card admin-card admin-activity-detail-page__card--sensitive">
+          <article className="admin-activity-detail-page__card admin-card admin-activity-detail-page__card--sensitive">
             <h2>Role Change</h2>
             <div className="admin-activity-detail-page__field">
               <span className="admin-activity-detail-page__label">Previous Role</span>
@@ -202,12 +192,12 @@ export default function AdminActivityDetailPage() {
               <span className="admin-activity-detail-page__label">New Role</span>
               <span>{metaString("to_role") || "—"}</span>
             </div>
-          </section>
+          </article>
         )}
 
         {/* Status transition detail */}
         {hasStatusTransition && !hasRoleChange && (
-          <section className="admin-activity-detail-page__card admin-card">
+          <article className="admin-activity-detail-page__card admin-card">
             <h2>Status Change</h2>
             <div className="admin-activity-detail-page__field">
               <span className="admin-activity-detail-page__label">Before</span>
@@ -217,12 +207,12 @@ export default function AdminActivityDetailPage() {
               <span className="admin-activity-detail-page__label">After</span>
               <span>{metaString("to_status") || "—"}</span>
             </div>
-          </section>
+          </article>
         )}
 
         {/* Before / After diff */}
         {hasDiff && (
-          <section className="admin-activity-detail-page__card admin-card">
+          <article className="admin-activity-detail-page__card admin-card">
             <h2>Before / After</h2>
             <table className="admin-activity-detail-page__diff">
               <thead>
@@ -258,12 +248,12 @@ export default function AdminActivityDetailPage() {
                   })}
               </tbody>
             </table>
-          </section>
+          </article>
         )}
 
         {/* Metadata (key/value, not raw JSON dump) */}
         {Object.keys(metadata).length > 0 && !hasDiff && !hasRoleChange && !hasStatusTransition && (
-          <section className="admin-activity-detail-page__card admin-card">
+          <article className="admin-activity-detail-page__card admin-card">
             <h2>Metadata</h2>
             <table className="admin-activity-detail-page__metadata">
               <tbody>
@@ -275,23 +265,23 @@ export default function AdminActivityDetailPage() {
                 ))}
               </tbody>
             </table>
-          </section>
+          </article>
         )}
 
         {/* Related record link */}
         {relatedRecordLink && (
-          <section className="admin-activity-detail-page__card admin-card">
+          <article className="admin-activity-detail-page__card admin-card">
             <h2>Related Record</h2>
             <Link to={relatedRecordLink.href} className="admin-btn admin-btn--secondary">
               {relatedRecordLink.label}
             </Link>
-          </section>
+          </article>
         )}
       </div>
 
       {/* Moderation action links */}
       {hasModerationReason && entry.entity_type === "profile" && entry.entity_id && (
-        <section className="admin-activity-detail-page__card admin-card">
+        <article className="admin-activity-detail-page__card admin-card">
           <h2>Moderation History</h2>
           <Link
             to={`/admin/users/${entry.entity_id}?tab=activity`}
@@ -299,7 +289,7 @@ export default function AdminActivityDetailPage() {
           >
             View Moderation History
           </Link>
-        </section>
+        </article>
       )}
     </div>
   );

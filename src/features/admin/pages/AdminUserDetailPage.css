@@ -7,9 +7,21 @@
 }
 
 .admin-user-detail-page__back:hover,
-.admin-user-detail-page__back:focus {
+.admin-user-detail-page__back:focus-visible {
   text-decoration: underline;
   color: var(--admin-text-primary);
+}
+
+.admin-user-detail-page__back:focus-visible {
+  outline: 2px solid var(--admin-brand);
+  outline-offset: 2px;
+}
+
+.admin-user-detail-page__action-buttons .admin-btn:focus-visible {
+  outline: 2px solid var(--admin-brand);
+  outline-offset: 2px;
+  min-block-size: 2rem;
+  min-inline-size: 2rem;
 }
 
 .admin-user-detail-page__layout {
@@ -42,13 +54,18 @@
   align-items: center;
   gap: 1rem;
 }
-
-.admin-user-detail-page__eyebrow {
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  font-weight: bold;
-  color: var(--admin-text-muted);
+.admin-user-detail-page__header h1,
+.admin-user-detail-page__header h2,
+.admin-user-detail-page__account-intelligence h2,
+.admin-user-detail-page__events h2,
+.admin-user-detail-page__activity h2,
+.admin-user-detail-page__moderation h2,
+.admin-user-detail-page__invitation h2,
+.admin-user-detail-page__actions h2,
+.admin-user-detail-page__password-confirm h2 {
+  text-wrap: balance;
 }
+
 
 .admin-user-detail-page__field {
   display: grid;
@@ -76,7 +93,37 @@
   list-style: none;
   padding: 0;
 }
+.admin-user-detail-page__password-confirm {
+  display: grid;
+  gap: 1rem;
+  max-width: 28rem;
+}
 
+.admin-user-detail-page__password-confirm label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--admin-text-primary);
+}
+
+.admin-user-detail-page__password-confirm input[type="password"] {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  padding: 0.75rem;
+  min-height: 2.5rem;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.admin-user-detail-page__password-actions {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: 1fr 1fr;
+}
+
+.admin-user-detail-page__password-actions button {
+  min-height: 2.5rem;
+}
 .admin-user-detail-page__action-buttons {
   display: grid;
   gap: 0.5rem;

@@ -32,6 +32,32 @@ export interface EventSubmission {
   updated_at: string;
 }
 
+export type SubmissionSortKey = "event" | "submitted";
+
+export interface SubmissionSort {
+  key: SubmissionSortKey;
+  dir: "asc" | "desc";
+}
+
+/** The submitted title, with the same fallback the table renders. */
+function submissionTitle(submission: EventSubmission): string {
+  const title = submission.submitted_data?.title;
+  return typeof title === "string" && title.trim() !== "" ? title : "Untitled Event";
+}
+
+export function applySubmissionSort(
+  submissions: EventSubmission[],
+  sort: SubmissionSort
+): EventSubmission[] {
+  const dir = sort.dir === "asc" ? 1 : -1;
+  return [...submissions].sort((a, b) => {
+    if (sort.key === "event") {
+      return submissionTitle(a).localeCompare(submissionTitle(b)) * dir;
+    }
+    return (new Date(a.submitted_at).getTime() - new Date(b.submitted_at).getTime()) * dir;
+  });
+}
+
 export type DuplicateSignal = "same-venue" | "same-date" | "similar-title" | "same-organizer";
 
 import { DatabaseEvent } from "../../events/model/types";

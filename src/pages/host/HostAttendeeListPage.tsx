@@ -1,16 +1,20 @@
 import { useRef, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, UserPlus, Trash2, Edit3 } from "lucide-react";
+import { UserPlus, Trash2, Edit3 } from "lucide-react";
 import { useEventAttendees } from "../../features/host/hooks/useEventAttendees";
 import { ContextHelp } from "../../features/help/ContextHelp";
 import {
-  ATTENDEE_CATEGORY_OPTIONS,
-  ATTENDEE_LIMITS,
-  clampPartySize,
   formatAttendeeCategory,
   type AttendeeCategory,
   type HostAttendeeInput,
 } from "../../features/host/model/attendance";
+import AttendeeFields, {
+  type AttendeeFormValue,
+} from "../../features/host/components/AttendeeFields";
+import HostBackLink from "../../features/host/components/HostBackLink";
+import HostEmptyState from "../../features/host/components/HostEmptyState";
+import AdminErrorBanner from "../../features/admin/components/common/AdminErrorBanner";
+import AdminLoadingState from "../../features/admin/components/common/AdminLoadingState";
 import { useAccessibleDialog } from "../../shared/a11y/useAccessibleDialog";
 import "../../styles/admin.css";
 import "./HostAttendeeListPage.css";
@@ -25,35 +29,35 @@ const CATEGORY_BADGE_CLASS: Record<AttendeeCategory, string> = {
   walk_in: "badge--orange",
 };
 
+const EMPTY_ATTENDEE: AttendeeFormValue = {
+  displayName: "",
+  email: "",
+  category: "guest",
+  partySize: 1,
+  notes: "",
+};
+
 interface AddAttendeeFormProps {
   onAdd: (input: HostAttendeeInput) => Promise<unknown>;
   isAdding: boolean;
 }
 
 function AddAttendeeForm({ onAdd, isAdding }: AddAttendeeFormProps) {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [category, setCategory] = useState<AttendeeCategory>("guest");
-  const [partySize, setPartySize] = useState(1);
-  const [notes, setNotes] = useState("");
+  const [value, setValue] = useState<AttendeeFormValue>(EMPTY_ATTENDEE);
   const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!value.displayName.trim()) return;
     try {
       await onAdd({
-        displayName: name.trim(),
-        email: email.trim() || null,
-        category,
-        partySize,
-        notes: notes.trim() || null,
+        displayName: value.displayName.trim(),
+        email: value.email.trim() || null,
+        category: value.category,
+        partySize: value.partySize,
+        notes: value.notes.trim() || null,
       });
-      setName("");
-      setEmail("");
-      setCategory("guest");
-      setPartySize(1);
-      setNotes("");
+      setValue(EMPTY_ATTENDEE);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to add attendee");
@@ -67,73 +71,7 @@ function AddAttendeeForm({ onAdd, isAdding }: AddAttendeeFormProps) {
         Add Attendee
       </h3>
 
-      <div className="attendee-form__row">
-        <label className="attendee-form__field">
-          <span className="attendee-form__label">Name *</span>
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            maxLength={ATTENDEE_LIMITS.nameMax}
-            className="attendee-form__input"
-            placeholder="Display name"
-          />
-        </label>
-
-        <label className="attendee-form__field">
-          <span className="attendee-form__label">Email</span>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            maxLength={ATTENDEE_LIMITS.emailMax}
-            className="attendee-form__input"
-            placeholder="Optional"
-          />
-        </label>
-      </div>
-
-      <div className="attendee-form__row">
-        <label className="attendee-form__field">
-          <span className="attendee-form__label">Category</span>
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value as AttendeeCategory)}
-            className="attendee-form__select"
-          >
-            {ATTENDEE_CATEGORY_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="attendee-form__field">
-          <span className="attendee-form__label">Party Size</span>
-          <input
-            type="number"
-            value={partySize}
-            onChange={(e) => setPartySize(clampPartySize(Number(e.target.value)))}
-            min={ATTENDEE_LIMITS.partySizeMin}
-            max={ATTENDEE_LIMITS.partySizeMax}
-            className="attendee-form__input"
-          />
-        </label>
-
-        <label className="attendee-form__field attendee-form__field--wide">
-          <span className="attendee-form__label">Notes</span>
-          <input
-            type="text"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            maxLength={ATTENDEE_LIMITS.notesMax}
-            className="attendee-form__input"
-            placeholder="Optional"
-          />
-        </label>
-      </div>
+      <AttendeeFields value={value} onChange={setValue} />
 
       {error && (
         <p className="attendee-form__error" role="alert">
@@ -143,7 +81,7 @@ function AddAttendeeForm({ onAdd, isAdding }: AddAttendeeFormProps) {
 
       <button
         type="submit"
-        disabled={isAdding || !name.trim()}
+        disabled={isAdding || !value.displayName.trim()}
         className="admin-btn admin-btn--primary"
       >
         {isAdding ? "Adding…" : "Add Attendee"}
@@ -182,10 +120,7 @@ export default function HostAttendeeListPage() {
   return (
     <div className="admin-shell">
       <div className="host-attendee-list">
-        <Link to={`/host/events/${eventId}`} className="host-attendee-list__back">
-          <ArrowLeft size={16} aria-hidden="true" />
-          Back to Event
-        </Link>
+        <HostBackLink to={`/host/events/${eventId}`}>Back to Event</HostBackLink>
 
         <h1 className="host-attendee-list__title">Event Attendees</h1>
         <ContextHelp context={{ surface: "host-door" }} />
@@ -196,29 +131,14 @@ export default function HostAttendeeListPage() {
 
         <AddAttendeeForm onAdd={addAttendee} isAdding={isAdding} />
 
-        {isLoading && (
-          <p className="host-attendee-list__status" role="status">
-            Loading attendees…
-          </p>
-        )}
+        {isLoading && <AdminLoadingState message="Loading attendees…" />}
 
-        {error && (
-          <div className="admin-banner admin-banner--error" role="alert">
-            <p>{error}</p>
-            <button
-              type="button"
-              className="admin-btn admin-btn--secondary"
-              onClick={() => refetch()}
-            >
-              Try Again
-            </button>
-          </div>
-        )}
+        {error && <AdminErrorBanner message={error} onRetry={() => refetch()} />}
 
         {!isLoading && !error && attendees.length === 0 && (
-          <div className="host-attendee-list__empty">
+          <HostEmptyState>
             <p>No attendees yet. Add your first attendee above.</p>
-          </div>
+          </HostEmptyState>
         )}
 
         {!isLoading && attendees.length > 0 && (
@@ -226,12 +146,14 @@ export default function HostAttendeeListPage() {
             <table className="attendee-table">
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Category</th>
-                  <th>Party</th>
-                  <th>Email</th>
-                  <th>Notes</th>
-                  <th className="attendee-table__actions-col">Actions</th>
+                  <th scope="col">Name</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Party</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Notes</th>
+                  <th scope="col" className="attendee-table__actions-col">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody>

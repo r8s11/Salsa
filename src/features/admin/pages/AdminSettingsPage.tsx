@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import type { FormEvent } from "react";
 import AdminConfirmDialog from "../components/common/AdminConfirmDialog";
 import AdminPageHeader from "../components/shell/AdminPageHeader";
@@ -530,7 +531,9 @@ export default function AdminSettingsPage() {
       <section className="admin-card admin-settings__card" aria-labelledby="analytics-notifications-settings-title">
         <h2 id="analytics-notifications-settings-title">Analytics Notifications</h2>
         <p>Manage your scheduled reports, optional administrator emails, and operational alert categories.</p>
-        <a className="admin-btn admin-btn--secondary" href="/admin/analytics#analytics-notifications">Manage Analytics Notifications</a>
+        <Link className="admin-btn admin-btn--secondary" to="/admin/analytics#analytics-notifications">
+          Manage Analytics Notifications
+        </Link>
       </section>
 
       <section
@@ -620,12 +623,12 @@ function CardActions({
   changedAt: string;
 }) {
   return (
-    <div className="admin-settings__actions">
+    <footer className="admin-settings__actions">
       <button className="admin-btn admin-btn--primary" type="submit" disabled={isSaving}>
         {isSaving ? "Saving…" : label}
       </button>
       <p className="admin-settings__changed-at">{changedAt}</p>
-    </div>
+    </footer>
   );
 }
 
@@ -668,6 +671,7 @@ function SubmissionSwitch({
         id={id}
         type="checkbox"
         role="switch"
+        {...({ switch: "" } as { switch: string })}
         checked={checked}
         disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}

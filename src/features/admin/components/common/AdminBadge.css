@@ -1,0 +1,304 @@
+/* ========================================
+   ADMIN BADGE — Unified badge component
+   Replaces individual badge implementations.
+   ======================================== */
+
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* Base status badge — quiet states use ::before dot, loud states use icon element */
+.admin-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* Quiet states (dot prefix) */
+.admin-status--event-draft,
+.admin-status--event-approved,
+.admin-status--event-archived,
+.admin-status--account-active {
+  color: var(--admin-text-muted);
+  background: var(--admin-surface-secondary);
+}
+
+.admin-status--event-draft::before,
+.admin-status--event-approved::before,
+.admin-status--event-archived::before,
+.admin-status--account-active::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.admin-status--event-approved::before {
+  background: var(--admin-success-strong);
+}
+
+.admin-status--event-draft::before,
+.admin-status--event-archived::before,
+.admin-status--account-active::before {
+  background: currentColor;
+  border: 1px solid currentColor;
+  width: 6px;
+  height: 6px;
+  box-sizing: border-box;
+}
+
+/* Loud states (icon + colored text, no ::before) */
+.admin-status--event-pending,
+.admin-status--event-in_review,
+.admin-status--event-needs_information,
+.admin-status--event-rejected,
+.admin-status--event-withdrawn,
+.admin-status--event-cancelled,
+.admin-status--account-flagged,
+.admin-status--account-suspended,
+.admin-status--account-banned,
+.admin-status--submission-pending,
+.admin-status--submission-in_review,
+.admin-status--submission-needs_information,
+.admin-status--submission-rejected,
+.admin-status--submission-withdrawn,
+.admin-status--request-pending,
+.admin-status--request-rejected {
+  background: var(--admin-surface-secondary);
+}
+
+.admin-status--event-pending,
+.admin-status--event-in_review,
+.admin-status--event-needs_information,
+.admin-status--submission-pending,
+.admin-status--submission-in_review,
+.admin-status--submission-needs_information,
+.admin-status--request-pending {
+  color: var(--admin-warning);
+}
+
+.admin-status--event-rejected,
+.admin-status--event-withdrawn,
+.admin-status--event-cancelled,
+.admin-status--submission-rejected,
+.admin-status--submission-withdrawn,
+.admin-status--request-rejected,
+.admin-status--account-flagged,
+.admin-status--account-suspended,
+.admin-status--account-banned {
+  color: var(--admin-danger-strong);
+}
+
+.admin-status--event-approved,
+.admin-status--submission-approved,
+.admin-status--request-approved,
+.admin-status--account-active {
+  color: var(--admin-success);
+}
+
+.admin-status--event-archived,
+.admin-status--event-draft,
+.admin-status--account-banned {
+  color: var(--admin-text-muted);
+}
+
+/* Request status badges (prefixed to avoid collision) */
+.admin-status--request-approved {
+  color: var(--admin-success);
+  background: var(--admin-success-tint);
+}
+
+.admin-status--request-approved::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--admin-success-strong);
+  flex-shrink: 0;
+}
+
+/* Venue status badges */
+.admin-status--venue-active {
+  color: var(--admin-success);
+  background: var(--admin-success-tint);
+}
+
+.admin-status--venue-active::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--admin-success-strong);
+  flex-shrink: 0;
+}
+
+.admin-status--venue-needs_review {
+  color: var(--admin-warning);
+  background: var(--admin-warning-tint);
+}
+
+.admin-status--venue-archived {
+  color: var(--admin-text-muted);
+  background: var(--admin-surface-secondary);
+}
+
+/* Taxonomy status badges */
+.admin-status--taxonomy-active {
+  color: var(--admin-success);
+  background: var(--admin-success-tint);
+}
+
+.admin-status--taxonomy-active::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--admin-success-strong);
+  flex-shrink: 0;
+}
+
+.admin-status--taxonomy-needs_review {
+  color: var(--admin-warning);
+  background: var(--admin-warning-tint);
+}
+
+.admin-status--taxonomy-archived {
+  color: var(--admin-text-muted);
+  background: var(--admin-surface-secondary);
+}
+
+/* CSV import status badges */
+.admin-status--import-valid {
+  color: var(--admin-success);
+  background: var(--admin-success-tint);
+}
+
+.admin-status--import-warning {
+  color: var(--admin-warning);
+  background: var(--admin-warning-tint);
+}
+
+.admin-status--import-invalid {
+  color: var(--admin-danger-strong);
+  background: var(--admin-danger-tint);
+}
+
+/* Role badges */
+.admin-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.admin-role--user,
+.admin-role--guest {
+  color: var(--admin-text-muted);
+  background: var(--admin-surface-secondary);
+}
+
+.admin-role--organizer {
+  color: var(--admin-brand-text);
+  background: var(--admin-brand-tint);
+}
+
+.admin-role--moderator {
+  color: var(--admin-information);
+  background: var(--admin-information-tint);
+}
+
+.admin-role--admin {
+  color: var(--admin-danger-strong);
+  background: var(--admin-danger-tint);
+}
+
+/* Quality badge */
+.admin-quality-badge {
+  position: relative;
+}
+
+.admin-quality-badge__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  background: var(--admin-warning-tint);
+  color: var(--admin-warning);
+  border: none;
+  border-radius: var(--radius-full);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.admin-quality-badge__trigger:hover {
+  background: var(--admin-warning);
+  color: var(--admin-text-on-brand);
+}
+
+.admin-quality-badge__popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 240px;
+  padding: 12px;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  box-shadow: var(--admin-shadow-md);
+  z-index: 100;
+}
+
+.admin-quality-badge__popover ul {
+  margin: 0;
+  padding-left: 16px;
+  list-style: disc;
+}
+
+.admin-quality-badge__popover li {
+  margin: 4px 0;
+  font-size: 0.8125rem;
+  color: var(--admin-text-primary);
+}
+
+.admin-quality-badge__reason {
+  margin: 12px 0 0;
+  padding: 8px;
+  background: var(--admin-danger-tint);
+  border: 1px solid var(--admin-danger-border);
+  border-radius: var(--admin-radius);
+  font-size: 0.75rem;
+  color: var(--admin-danger-strong);
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-quality-badge__popover {
+    animation: none;
+  }
+}

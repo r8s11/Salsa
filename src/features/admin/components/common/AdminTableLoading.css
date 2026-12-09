@@ -1,0 +1,16 @@
+.admin-table-loading-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: auto;
+}
+
+.admin-table-loading-table {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+}
+
+.admin-table-loading__row {
+  height: 3.5rem;
+}

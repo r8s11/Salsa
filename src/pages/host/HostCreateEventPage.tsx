@@ -28,6 +28,10 @@ import {
   validateAdminEventForm,
 } from "../../features/admin/model/adminEventForm";
 import { useCity } from "../../contexts/useCity";
+import AdminErrorBanner from "../../features/admin/components/common/AdminErrorBanner";
+import AdminLoadingState from "../../features/admin/components/common/AdminLoadingState";
+import HostBackLink from "../../features/host/components/HostBackLink";
+import OrganizerSelect from "../../features/host/components/OrganizerSelect";
 import "./HostCreateEventPage.css";
 import EventResponsibilityChecklist from "../../features/events/components/EventResponsibilityChecklist";
 import { emptyEventResponsibilityAck, hasEventResponsibilityAck } from "../../features/events/model/eventResponsibility";
@@ -158,29 +162,19 @@ export default function HostCreateEventPage() {
   };
 
   if (isLoading) {
-    return (
-      <p className="host-create-event__status" role="status">
-        Checking organizer access…
-      </p>
-    );
+    return <AdminLoadingState message="Checking organizer access…" />;
   }
 
   if (organizersError) {
     return (
       <section className="host-create-event">
-        <Link to="/host/events" className="host-create-event__back">
-          ← My Events
-        </Link>
-        <div className="admin-banner admin-banner--error" role="alert">
-          <p>We couldn&apos;t check organizer access. Please try again.</p>
-          <button
-            type="button"
-            className="admin-btn admin-btn--secondary"
-            onClick={() => void refetchOrganizers()}
-          >
-            Try Again
-          </button>
-        </div>
+        <HostBackLink to="/host/events" tone="brand">
+          My Events
+        </HostBackLink>
+        <AdminErrorBanner
+          message="We couldn't check organizer access. Please try again."
+          onRetry={() => void refetchOrganizers()}
+        />
       </section>
     );
   }
@@ -189,10 +183,10 @@ export default function HostCreateEventPage() {
     const hasMembership = organizers.length > 0;
     return (
       <section className="host-create-event">
-        <Link to="/host/events" className="host-create-event__back">
-          ← My Events
-        </Link>
-        <section className="admin-card host-create-event__empty">
+        <HostBackLink to="/host/events" tone="brand">
+          My Events
+        </HostBackLink>
+        <article className="admin-card host-create-event__empty">
           <p className="host-dashboard__eyebrow">Create event</p>
           <h1>{hasMembership ? "You don't have create access" : "Create an Organizer first"}</h1>
           <p>
@@ -204,16 +198,16 @@ export default function HostCreateEventPage() {
           <Link to="/host/events" className="admin-btn admin-btn--primary">
             Back to My Events
           </Link>
-        </section>
+        </article>
       </section>
     );
   }
 
   return (
     <section className="host-create-event">
-      <Link to="/host/events" className="host-create-event__back">
-        ← My Events
-      </Link>
+      <HostBackLink to="/host/events" tone="brand">
+        My Events
+      </HostBackLink>
       <header className="host-create-event__header">
         <p className="host-dashboard__eyebrow">Create event</p>
         <h1>Create an event</h1>
@@ -231,20 +225,15 @@ export default function HostCreateEventPage() {
           {manageable.length === 1 ? (
             <strong>{manageable[0].organizerName}</strong>
           ) : (
-            <select
+            <OrganizerSelect
               id="host-event-organizer"
-              aria-labelledby="host-event-organizer-label"
+              ariaLabelledBy="host-event-organizer-label"
+              organizers={manageable}
               value={selectedOrganizerId}
-              onChange={(event) => setOrganizerId(event.target.value)}
+              onChange={setOrganizerId}
+              placeholder="Choose an organizer"
               required
-            >
-              <option value="">Choose an organizer</option>
-              {manageable.map((organizer) => (
-                <option key={organizer.organizerId} value={organizer.organizerId}>
-                  {organizer.organizerName}
-                </option>
-              ))}
-            </select>
+            />
           )}
         </section>
 

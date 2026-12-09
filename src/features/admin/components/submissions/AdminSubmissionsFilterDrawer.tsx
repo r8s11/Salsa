@@ -1,8 +1,5 @@
-import { useMemo, useRef } from "react";
-import "./AdminSubmissionsFilterDrawer.css";
-
-import { X } from "lucide-react";
-import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog";
+import { useMemo } from "react";
+import AdminFilterDrawer, { type FilterSection, type FilterOption } from "../common/AdminFilterDrawer";
 import type { EventSubmission, SubmissionStatus } from "../../model/submissions";
 
 export interface SubmissionFilters {
@@ -19,13 +16,13 @@ const SUBMISSION_STATUS_LABELS: Record<SubmissionStatus, string> = {
   withdrawn: "Withdrawn",
 };
 
-const STATUSES: SubmissionStatus[] = [
-  "pending",
-  "in_review",
-  "needs_information",
-  "approved",
-  "rejected",
-  "withdrawn",
+const STATUS_OPTIONS: FilterOption[] = [
+  { value: "pending", label: SUBMISSION_STATUS_LABELS.pending },
+  { value: "in_review", label: SUBMISSION_STATUS_LABELS.in_review },
+  { value: "needs_information", label: SUBMISSION_STATUS_LABELS.needs_information },
+  { value: "approved", label: SUBMISSION_STATUS_LABELS.approved },
+  { value: "rejected", label: SUBMISSION_STATUS_LABELS.rejected },
+  { value: "withdrawn", label: SUBMISSION_STATUS_LABELS.withdrawn },
 ];
 
 const EMPTY_FILTERS: SubmissionFilters = {
@@ -48,13 +45,6 @@ export default function AdminSubmissionsFilterDrawer({
   onFiltersChange,
   onClose,
 }: AdminSubmissionsFilterDrawerProps) {
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const { onKeyDown, onBackdropClick, onDialogClick } = useAccessibleDialog({
-    dialogRef,
-    isOpen: open,
-    onDismiss: onClose,
-  });
-
   const submitters = useMemo(
     () =>
       Array.from(
@@ -63,88 +53,42 @@ export default function AdminSubmissionsFilterDrawer({
     [submissions]
   );
 
-  if (!open) return null;
+  const sections = useMemo<FilterSection[]>(() => [
+    {
+      id: "submission-status",
+      label: "Status",
+      type: "select",
+      options: STATUS_OPTIONS,
+      value: filters.status ?? "",
+      placeholder: "Any status",
+      onChange: (value) =>
+        onFiltersChange({
+          ...filters,
+          status: (value as SubmissionStatus) || null,
+        }),
+    },
+    {
+      id: "submission-submitter",
+      label: "Submitter",
+      type: "select",
+      options: submitters.map((name) => ({ value: name, label: name })),
+      value: filters.submitter_name ?? "",
+      placeholder: "Any submitter",
+      onChange: (value) => onFiltersChange({ ...filters, submitter_name: value || null }),
+    },
+  ], [filters, onFiltersChange, submitters]);
+
+  const handleClearAll = () => onFiltersChange({ ...filters, ...EMPTY_FILTERS });
 
   return (
-    <div className="admin-submissions-filter-drawer__overlay" onClick={onBackdropClick}>
-      <div
-        ref={dialogRef}
-        className="admin-submissions-filter-drawer admin-card"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Filter submissions"
-        tabIndex={-1}
-        onClick={onDialogClick}
-        onKeyDown={onKeyDown}
-      >
-        <div className="admin-submissions-filter-drawer__header">
-          <h2>Filters</h2>
-          <button
-            type="button"
-            className="admin-icon-btn"
-            aria-label="Close filters"
-            onClick={onClose}
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        <div className="admin-submissions-filter-drawer__body">
-          <div className="admin-field">
-            <label htmlFor="admin-filter-status">Status</label>
-            <select
-              id="admin-filter-status"
-              className="admin-select"
-              value={filters.status ?? ""}
-              onChange={(event) =>
-                onFiltersChange({
-                  ...filters,
-                  status: (event.target.value as SubmissionStatus) || null,
-                })
-              }
-            >
-              <option value="">Any status</option>
-              {STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {SUBMISSION_STATUS_LABELS[status]}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="admin-field">
-            <label htmlFor="admin-filter-submitter">Submitter</label>
-            <select
-              id="admin-filter-submitter"
-              className="admin-select"
-              value={filters.submitter_name ?? ""}
-              onChange={(event) =>
-                onFiltersChange({ ...filters, submitter_name: event.target.value || null })
-              }
-            >
-              <option value="">Any submitter</option>
-              {submitters.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <div className="admin-submissions-filter-drawer__footer">
-          <button
-            type="button"
-            className="admin-btn admin-btn--ghost"
-            onClick={() => onFiltersChange({ ...filters, ...EMPTY_FILTERS })}
-          >
-            Clear all
-          </button>
-          <button type="button" className="admin-btn admin-btn--primary" onClick={onClose}>
-            Apply
-          </button>
-        </div>
-      </div>
-    </div>
+    <AdminFilterDrawer
+      open={open}
+      title="Filter submissions"
+      sections={sections}
+      onClearAll={handleClearAll}
+      onApply={onClose}
+      onClose={onClose}
+      applyLabel="Apply"
+    />
   );
 }

@@ -3,7 +3,8 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { fetchShortLinkMatches } from "../features/events/api/eventsRepo";
 import { normalizeShortEventCode } from "../features/events/model/shortLink";
 import NotFoundPage from "./NotFoundPage";
-import "./EventDetailPage.css";
+import EventPageStatus from "../features/events/components/EventPageStatus";
+import Button from "../components/ui/Button";
 
 /**
  * Resolves a printed short link (`/e/<code>`) to its event page. A unique
@@ -28,25 +29,21 @@ export default function ShortEventLinkPage() {
   if (code === null) return <NotFoundPage />;
 
   if (isLoading) {
-    return (
-      <div className="event-page event-page--status" role="status">
-        Finding the event…
-      </div>
-    );
+    return <EventPageStatus>Finding the event…</EventPageStatus>;
   }
 
   if (error) {
     return (
-      <div className="event-page event-page--status" role="alert">
+      <EventPageStatus
+        tone="alert"
+        action={
+          <Button variant="secondary" onClick={() => void refetch()}>
+            Try again
+          </Button>
+        }
+      >
         <p>We couldn&apos;t look up this event link.</p>
-        <button
-          type="button"
-          className="ui-button ui-button--secondary"
-          onClick={() => void refetch()}
-        >
-          Try again
-        </button>
-      </div>
+      </EventPageStatus>
     );
   }
 
@@ -54,7 +51,7 @@ export default function ShortEventLinkPage() {
   if (matches.length === 1) return <Navigate to={`/events/${matches[0].id}`} replace />;
 
   return (
-    <div className="event-page event-page--status" role="status">
+    <EventPageStatus>
       <p>This link matches more than one event.</p>
       <ul>
         {matches.map(({ id, title }) => (
@@ -63,6 +60,6 @@ export default function ShortEventLinkPage() {
           </li>
         ))}
       </ul>
-    </div>
+    </EventPageStatus>
   );
 }

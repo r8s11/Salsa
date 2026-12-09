@@ -36,13 +36,13 @@ function isTerminal(event: DatabaseEvent): boolean {
 }
 
 export function isUpcomingHostEvent(event: DatabaseEvent, now: Date): boolean {
-  const instant = parseEventInstant(event.event_date);
+  const instant = parseHostEventInstant(event.event_date);
   return instant !== null && instant.epochMilliseconds > now.getTime() && !isTerminal(event);
 }
 
 export function deriveHostEventRows(events: DatabaseEvent[]): HostEventRow[] {
   const withInstant = events.map((e) => {
-    const instant = parseEventInstant(e.event_date);
+    const instant = parseHostEventInstant(e.event_date);
     return {
       event: e,
       dateLabel: deriveDateLabel(instant),
@@ -62,7 +62,7 @@ export function deriveHostEventRows(events: DatabaseEvent[]): HostEventRow[] {
     .map(({ sortKey: _sortKey, ...row }) => row);
 }
 
-function parseEventInstant(eventDate: string): Temporal.Instant | null {
+export function parseHostEventInstant(eventDate: string): Temporal.Instant | null {
   try {
     return Temporal.Instant.from(eventDate);
   } catch {
@@ -70,26 +70,52 @@ function parseEventInstant(eventDate: string): Temporal.Instant | null {
   }
 }
 
+/** Date and time as the Host pages print them; "short" is the row label, "long" the record page. */
+export type HostEventDateStyle = "short" | "long";
+
+export interface HostEventDateLabels {
+  date: string;
+  time: string;
+}
+
+function dateLabelsFromInstant(
+  instant: Temporal.Instant,
+  style: HostEventDateStyle
+): HostEventDateLabels {
+  const { date, time } = fromEventDateInstant(instant.toString());
+  const [year, month, day] = date.split("-").map(Number);
+  const displayDate = new Date(year, month - 1, day).toLocaleDateString(
+    "en-US",
+    style === "long"
+      ? { weekday: "long", month: "long", day: "numeric", year: "numeric" }
+      : { weekday: "short", month: "short", day: "numeric" }
+  );
+
+  return { date: displayDate, time: time ? formatTimeLabel(time) : "" };
+}
+
+/** Null when the stored timestamp cannot be read, so callers can print their own fallback. */
+export function hostEventDateLabels(
+  eventDate: string,
+  style: HostEventDateStyle = "short"
+): HostEventDateLabels | null {
+  const instant = parseHostEventInstant(eventDate);
+  return instant === null ? null : dateLabelsFromInstant(instant, style);
+}
+
 function deriveDateLabel(instant: Temporal.Instant | null): string {
   if (instant === null) {
     return "Date unavailable";
   }
 
-  const { date, time } = fromEventDateInstant(instant.toString());
-  const [year, month, day] = date.split("-").map(Number);
-  const displayDate = new Date(year, month - 1, day).toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-  const displayTime = formatTimeLabel(time);
+  const { date, time } = dateLabelsFromInstant(instant, "long");
 
-  return `${displayDate} at ${displayTime}`;
+  return `${date} at ${time}`;
 }
 
 export function findNextHostEvent(events: DatabaseEvent[], now: Date): DatabaseEvent | null {
   const upcoming = events
-    .map((event) => ({ event, instant: parseEventInstant(event.event_date) }))
+    .map((event) => ({ event, instant: parseHostEventInstant(event.event_date) }))
     .filter(
       (candidate): candidate is { event: DatabaseEvent; instant: Temporal.Instant } =>
         candidate.instant !== null &&

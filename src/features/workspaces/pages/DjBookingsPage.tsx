@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { DJ_BOOKING_EVENT_TYPES } from "../../entities/api/djBooking";
 import WorkspaceFrame from "../components/WorkspaceFrame";
+import WorkspaceQueryState from "../components/WorkspaceQueryState";
 import { errorMessage } from "../hooks/useEntityWorkspace";
 import { fetchDjBookingInbox, saveDjBookingSettings, updateDjBookingInquiry } from "../api/workspacesRepo";
 import { publicEntityPath, type BookingInquiry, type BookingInquiryStatus, type EntityWorkspace } from "../model";
@@ -83,8 +84,7 @@ function BookingsBody({ workspace }: { workspace: EntityWorkspace }) {
     onError: (error) => setStatus(errorMessage(error)),
   });
 
-  if (inbox.isPending) return <p className="ws-note" role="status">Loading inquiries…</p>;
-  if (inbox.isError) return <p className="ws-status ws-status--error" role="alert">{errorMessage(inbox.error)}</p>;
+  if (inbox.isPending || inbox.isError) return <WorkspaceQueryState pending={inbox.isPending} error={inbox.error} pendingLabel="Loading inquiries…" />;
   const { enabled, items } = inbox.data;
   const open = items.filter((item) => item.status !== "archived");
   const archived = items.filter((item) => item.status === "archived");

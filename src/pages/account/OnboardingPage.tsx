@@ -15,14 +15,12 @@ import {
   uploadAvatarFile,
   profileMediaErrorMessage,
 } from "../../features/account/api/profileMedia";
-import { SAFE_NAME_FALLBACK } from "../../features/account/model/account";
+import { BIO_MAX_LENGTH, SAFE_NAME_FALLBACK } from "../../features/account/model/account";
 import { useMetros } from "../../features/metros/hooks/useMetros";
 import type { City } from "../../features/events/model/types";
 import { isSafeInternalPath } from "../../lib/authDestination";
 import "./OnboardingPage.css";
 
-const BIO_MAX_LENGTH = 600;
-/** Same regex as profiles_username_format constraint. */
 const USERNAME_RE = /^[A-Za-z0-9_]{3,24}$/;
 
 type FormState = {

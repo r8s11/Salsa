@@ -92,7 +92,10 @@
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s;
+  transition:
+    border-color 150ms ease-out,
+    background-color 150ms ease-out,
+    color 150ms ease-out;
 }
 
 .host-my-events__filter:hover {
@@ -119,20 +122,12 @@
 }
 
 .host-my-events__filter--active .host-my-events__filter-count {
-  background: rgba(225, 29, 72, 0.15);
+  background: color-mix(in srgb, var(--admin-brand) 15%, transparent);
 }
 
 .host-my-events__filter:focus-visible {
   outline: 2px solid var(--admin-brand-ring);
   outline-offset: 2px;
-}
-
-/* ── Status ── */
-
-.host-my-events__status {
-  color: var(--admin-text-muted);
-  text-align: center;
-  padding: 24px;
 }
 
 /* ── Empty states ── */
@@ -155,12 +150,6 @@
 .host-my-events__empty p {
   margin: 0;
   color: var(--admin-text-muted);
-}
-
-.host-my-events__view-only {
-  color: var(--admin-text-muted);
-  font-size: 0.875rem;
-  font-style: italic;
 }
 
 /* ── Groups ── */
@@ -246,7 +235,6 @@
   justify-content: center;
   width: 100%;
   height: 100%;
-  border-right: 1px solid var(--admin-border);
   background: var(--admin-surface-secondary);
 }
 

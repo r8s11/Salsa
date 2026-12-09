@@ -20,6 +20,7 @@ import {
   notifySubmissionRejected,
 } from "../../submit-event/api/submissionNotification";
 import "./AdminSubmissionDetailPage.css";
+import AdminLoadingState from "../components/common/AdminLoadingState";
 
 function textValue(data: Record<string, unknown>, key: string): string | null {
   const value = data[key];
@@ -76,7 +77,7 @@ export default function AdminSubmissionDetailPage() {
   const [reviewEdit, setReviewEdit] = useState<EntityReview | null>(null);
   const review = reviewEdit ?? initialReview;
 
-  if (isLoading) return <div className="admin-submission-detail-page">Loading...</div>;
+  if (isLoading) return <AdminLoadingState message="Loading submission…" />;
   if (error)
     return (
       <div className="admin-submission-detail-page" role="alert">

@@ -43,6 +43,7 @@ import { useFlyerPager } from "../features/events/components/event-modal/useFlye
 import Button from "../components/ui/Button";
 import ButtonLink from "../components/ui/ButtonLink";
 import NotFoundPage from "./NotFoundPage";
+import EventPageStatus from "../features/events/components/EventPageStatus";
 import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
 import { canonicalUrl, generateEventStructuredData, injectStructuredData } from "../utils/seo";
 
@@ -145,17 +146,12 @@ export default function EventDetailPage() {
     message: string;
   } | null>(null);
 
-  if (isLoading)
-    return (
-      <div className="event-page event-page--status" role="status">
-        Loading event…
-      </div>
-    );
+  if (isLoading) return <EventPageStatus>Loading event…</EventPageStatus>;
   if (error) {
     return (
-      <div className="event-page event-page--status" role="alert">
+      <EventPageStatus tone="alert">
         We couldn&apos;t load this event. Please try again.
-      </div>
+      </EventPageStatus>
     );
   }
   if (!event || !scheduleEvent) return <NotFoundPage />;

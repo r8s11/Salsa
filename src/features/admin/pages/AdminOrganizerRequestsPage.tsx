@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useOrganizerRequests } from "../hooks/useOrganizerRequests";
-import { useListState, usePageWindow } from "../hooks/useListState";
+import { useListState } from "../hooks/useListState";
+import { usePagedList } from "../hooks/usePagedList";
 import {
   REQUEST_VIEWS,
   ORGANIZER_REQUESTS_LIST,
@@ -23,6 +24,10 @@ import AdminOrganizerRequestsFilterDrawer from "../components/organizers/AdminOr
 import AdminOrganizerRequestsTable from "../components/organizers/AdminOrganizerRequestsTable";
 import AdminPagination from "../components/common/AdminPagination";
 import AdminConfirmDialog from "../components/common/AdminConfirmDialog";
+import AdminEmptyState from "../components/common/AdminEmptyState";
+import AdminErrorBanner from "../components/common/AdminErrorBanner";
+import AdminFilterChips, { type AdminFilterChip } from "../components/common/AdminFilterChips";
+import AdminTableSkeleton from "../components/common/AdminTableSkeleton";
 import AdminRejectOrganizerDialog from "../components/organizers/AdminRejectOrganizerDialog";
 import type { ActionMenuItem } from "../components/common/AdminActionMenu";
 import "./AdminOrganizerRequestsPage.css";
@@ -32,12 +37,6 @@ type PendingAction =
   | { kind: "approve"; request: OrganizerRequestRow }
   | { kind: "reject"; request: OrganizerRequestRow }
   | null;
-
-interface FilterChip {
-  key: string;
-  label: string;
-  onRemove: () => void;
-}
 
 export default function AdminOrganizerRequestsPage() {
   const {
@@ -62,7 +61,7 @@ export default function AdminOrganizerRequestsPage() {
   const requests = useMemo(() => queriedRequests ?? [], [queriedRequests]);
 
   const list = useListState(ORGANIZER_REQUESTS_LIST);
-  const { view, filters, sort, size } = list.state;
+  const { view, filters, sort } = list.state;
   // Apply the view tab first, then filters, then sort — same pipeline
   // shape as AdminUsersPage's `applyUserView → applyUserFilters → sort`.
   const sorted = useMemo(
@@ -70,10 +69,12 @@ export default function AdminOrganizerRequestsPage() {
       applyRequestSort(applyRequestFilters(applyRequestView(requests, view), filters), sort.key, sort.dir),
     [requests, view, filters, sort]
   );
-  const total = sorted.length;
-  const pageBounds = usePageWindow(list, queriedRequests ? total : null);
-  const pagedRequests = sorted.slice(pageBounds.offset, pageBounds.offset + size);
-  const { page: currentPage, pageCount, from, to } = pageBounds;
+  const { total, pageRows: pagedRequests, bounds, toggleSort } = usePagedList({
+    list,
+    rows: sorted,
+    ready: Boolean(queriedRequests),
+  });
+  const { page: currentPage, pageCount, from, to, size } = bounds;
 
   const counts = useMemo(() => requestViewCounts(requests), [requests]);
 
@@ -82,12 +83,7 @@ export default function AdminOrganizerRequestsPage() {
   const clearAllFilters = () =>
     handleFiltersChange({ ...filters, q: "", from: null, to: null });
 
-  const handleTableSortChange = (key: string) => {
-    const dir = sort.key === key ? (sort.dir === "asc" ? "desc" : "asc") : "desc";
-    list.change({ sort: { key: key as RequestSort["key"], dir } });
-  };
-
-  const chips: FilterChip[] = [];
+  const chips: AdminFilterChip[] = [];
   if (filters.q)
     chips.push({
       key: "q",
@@ -169,16 +165,7 @@ export default function AdminOrganizerRequestsPage() {
       </p>
 
       {!isLoading && isError && (
-        <div className="admin-banner admin-banner--error" role="alert">
-          <p>We couldn&apos;t load organizer requests.</p>
-          <button
-            type="button"
-            className="admin-btn admin-btn--secondary"
-            onClick={() => refetch()}
-          >
-            Try Again
-          </button>
-        </div>
+        <AdminErrorBanner message="We couldn't load organizer requests." onRetry={() => refetch()} />
       )}
 
       {!isError && (
@@ -203,32 +190,12 @@ export default function AdminOrganizerRequestsPage() {
               onOpenDrawer={() => setDrawerOpen(true)}
             />
 
-            {chips.length > 0 && (
-              <div className="admin-organizer-requests-page__chips">
-                {chips.map((chip) => (
-                  <div key={chip.key} className="admin-chip admin-filter-chip">
-                    <span>{chip.label}</span>
-                    <button
-                      type="button"
-                      className="admin-filter-chip-dismiss"
-                      aria-label={`Remove ${chip.label} filter`}
-                      onClick={chip.onRemove}
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
-                {chips.length >= 2 && (
-                  <button
-                    type="button"
-                    className="admin-btn admin-btn--ghost admin-organizer-requests-page__clear-all"
-                    onClick={clearAllFilters}
-                  >
-                    Clear all
-                  </button>
-                )}
-              </div>
-            )}
+            <AdminFilterChips
+              chips={chips}
+              onClearAll={clearAllFilters}
+              className="admin-organizer-requests-page__chips"
+              clearClassName="admin-organizer-requests-page__clear-all"
+            />
           </div>
 
           <p role="status" className="admin-organizer-requests-page__result-count">
@@ -241,47 +208,33 @@ export default function AdminOrganizerRequestsPage() {
             aria-labelledby={`admin-view-tab-${view}`}
           >
             {isLoading ? (
-              <div className="admin-organizer-requests-page__skeleton" aria-busy="true">
-                <p role="status" className="admin-organizer-requests-page__status">
-                  Loading organizer requests…
-                </p>
-                {Array.from({ length: 6 }, (_, index) => (
-                  <div
-                    key={index}
-                    className="admin-organizer-requests-page__skeleton-row"
-                    aria-hidden="true"
-                  >
-                    <span className="admin-skeleton admin-organizer-requests-page__skeleton-avatar" />
-                    <span className="admin-organizer-requests-page__skeleton-lines">
-                      <span className="admin-skeleton admin-organizer-requests-page__skeleton-line" />
-                      <span className="admin-skeleton admin-organizer-requests-page__skeleton-line admin-organizer-requests-page__skeleton-line--short" />
-                    </span>
-                    <span className="admin-skeleton admin-organizer-requests-page__skeleton-pill" />
-                  </div>
-                ))}
-              </div>
+              <AdminTableSkeleton label="Loading organizer requests…" mark="avatar" />
             ) : emptyDb ? (
-              <div className="admin-organizer-requests-page__empty">
-                <h2>No organizer requests</h2>
-                <p>Organizer requests appear here as soon as someone submits one.</p>
-              </div>
+              <AdminEmptyState
+                align="center"
+                title="No organizer requests"
+                description="Organizer requests appear here as soon as someone submits one."
+              />
             ) : total === 0 && !noFiltersActive ? (
-              <div className="admin-organizer-requests-page__empty">
-                <h2>No requests match these filters.</h2>
-                <button
-                  type="button"
-                  className="admin-btn admin-btn--ghost"
-                  onClick={clearAllFilters}
-                >
-                  Clear Filters
-                </button>
-              </div>
+              <AdminEmptyState
+                align="center"
+                title="No requests match these filters."
+                action={
+                  <button
+                    type="button"
+                    className="admin-btn admin-btn--ghost"
+                    onClick={clearAllFilters}
+                  >
+                    Clear Filters
+                  </button>
+                }
+              />
             ) : (
               <>
                 <AdminOrganizerRequestsTable
                   requests={pagedRequests}
                   sort={sort}
-                  onSortChange={handleTableSortChange}
+                  onSortChange={(key) => toggleSort(key as RequestSort["key"])}
                   onAction={handleRowAction}
                   busy={busy}
                   errorId={approveErrorId ?? rejectErrorId}

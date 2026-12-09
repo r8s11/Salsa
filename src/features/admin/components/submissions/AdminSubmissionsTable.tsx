@@ -1,8 +1,15 @@
 import { CalendarDays, Clock, MapPin, User, Mail } from "lucide-react";
-import { type EventSubmission } from "../../model/submissions";
+import {
+  type EventSubmission,
+  type SubmissionSort,
+  type SubmissionSortKey,
+} from "../../model/submissions";
 import { resolveEventFlyer } from "../../../events/components/event-modal/eventModalImage";
 import AdminSubmissionStatusBadge from "./AdminSubmissionStatusBadge";
 import AdminActionMenu from "../common/AdminActionMenu";
+import AdminSortableHeader from "../common/AdminSortableHeader";
+import AdminTableLoading from "../common/AdminTableLoading";
+import AdminTableEmpty from "../common/AdminTableEmpty";
 import "./AdminSubmissionsTable.css";
 
 import "../common/AdminTables.css";
@@ -11,6 +18,8 @@ export type SubmissionRowAction = "reject" | "view";
 
 interface AdminSubmissionsTableProps {
   submissions: EventSubmission[];
+  sort: SubmissionSort;
+  onSortChange: (key: SubmissionSortKey) => void;
   onAction: (action: SubmissionRowAction, submission: EventSubmission) => void;
   busy?: boolean;
   errorId?: string | null;
@@ -89,6 +98,8 @@ function SubmissionCell({ submission }: { submission: EventSubmission }) {
 
 export default function AdminSubmissionsTable({
   submissions,
+  sort,
+  onSortChange,
   onAction,
   busy,
   error,
@@ -96,52 +107,39 @@ export default function AdminSubmissionsTable({
 }: AdminSubmissionsTableProps) {
 
   if (isLoading) {
-    return (
-      <div className="admin-submissions-table-container" aria-busy="true">
-        <table className="admin-submissions-table">
-          <caption className="admin-visually-hidden">Event submissions — loading</caption>
-          <thead>
-            <tr>
-              <th scope="col">Event Details</th>
-              <th scope="col">Status</th>
-              <th scope="col">Submitted At</th>
-              <th scope="col">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[...Array(5)].map((_, i) => (
-              <tr key={i} className="admin-submissions-table__loading-row">
-                <td colSpan={4}>
-                  <div className="admin-table-loading">
-                    <div className="admin-skeleton admin-skeleton--title"></div>
-                    <div className="admin-skeleton admin-skeleton--meta"></div>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    );
+    return <AdminTableLoading label="Loading submissions…" colSpan={4} />;
   }
 
   if (submissions.length === 0) {
-    return (
-      <div className="admin-table-empty" role="status">
-        <p>No submissions found.</p>
-      </div>
-    );
+    return <AdminTableEmpty title="No submissions found." />;
   }
   return (
-    <div className="admin-submissions-table-container">
+    <div
+      className="admin-submissions-table-container"
+      role="region"
+      aria-label="Submissions table"
+      tabIndex={0}
+    >
       {error && <div className="admin-banner admin-banner--error">{error}</div>}
       <table className="admin-submissions-table">
         <caption className="admin-visually-hidden">Event submissions</caption>
         <thead>
           <tr>
-            <th scope="col">Event Details</th>
+            <AdminSortableHeader
+              label="Event Details"
+              sortKey="event"
+              sort={sort}
+              onSortChange={onSortChange}
+              buttonClassName="admin-submissions-table__sort-btn"
+            />
             <th scope="col">Status</th>
-            <th scope="col">Submitted At</th>
+            <AdminSortableHeader
+              label="Submitted At"
+              sortKey="submitted"
+              sort={sort}
+              onSortChange={onSortChange}
+              buttonClassName="admin-submissions-table__sort-btn"
+            />
             <th scope="col" className="admin-submissions-table__actions-header">
               Actions
             </th>

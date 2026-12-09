@@ -1,8 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
-import { canonicalUrl } from "../utils/seo";
-import routeMeta from "../shared/seo/routeMeta.json";
+import { useRouteMeta } from "../shared/seo/useRouteMeta";
 import ButtonLink from "../components/ui/ButtonLink";
 import "./DanceProfessionalsPage.css";
 
@@ -45,10 +43,7 @@ const REVIEW_STEPS = [
 ];
 
 export default function DanceProfessionalsPage() {
-  useDocumentMeta({
-    ...routeMeta.danceProfessionals,
-    canonical: canonicalUrl(routeMeta.danceProfessionals.path),
-  });
+  useRouteMeta("danceProfessionals");
 
   return (
     <div className="dp-page">

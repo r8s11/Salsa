@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import AdminConfirmDialog from "../components/common/AdminConfirmDialog";
+import AdminEmptyState from "../components/common/AdminEmptyState";
 import AdminMergeTaxonomyDialog from "../components/taxonomy/AdminMergeTaxonomyDialog";
+import AdminErrorBanner from "../components/common/AdminErrorBanner";
 import AdminTaxonomyForm from "../components/taxonomy/AdminTaxonomyForm";
 import {
   useAdminTaxonomy,
@@ -12,6 +14,7 @@ import {
   taxonomyArchiveCopy,
   taxonomyDeleteCopy,
 } from "../model/taxonomyConfirmCopy";
+import AdminLoadingState from "../components/common/AdminLoadingState";
 
 export default function AdminTaxonomyDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -21,8 +24,21 @@ export default function AdminTaxonomyDetailPage() {
   const { term, isLoading, error } = useAdminTaxonomyTerm(id);
   const actions = useAdminTaxonomy(DEFAULT_TAXONOMY_FILTERS);
 
-  if (isLoading) return <p>Loading taxonomy term…</p>;
-  if (error || !term) return <p role="alert">{error ?? "Taxonomy term not found"}</p>;
+  if (isLoading) return <AdminLoadingState message="Loading taxonomy term…" />;
+  if (error) return <AdminErrorBanner message={error} />;
+  if (!term)
+    return (
+      <AdminEmptyState
+        align="center"
+        title="Taxonomy term not found"
+        description="The term may have been deleted or the link is incorrect."
+        action={
+          <Link to="/admin/tags" className="admin-btn admin-btn--secondary">
+            Tags &amp; Taxonomy
+          </Link>
+        }
+      />
+    );
 
   const candidates = actions.terms.filter(
     (candidate) =>
@@ -42,7 +58,7 @@ export default function AdminTaxonomyDetailPage() {
   };
 
   return (
-    <section className="admin-page">
+    <>
       <AdminTaxonomyForm
         initial={{
           name: term.name,
@@ -58,7 +74,7 @@ export default function AdminTaxonomyDetailPage() {
         onCancel={() => navigate("/admin/tags")}
         onSubmit={(form) => actions.update.mutate({ id: term.id, form })}
       />
-      <section className="admin-card">
+      <article className="admin-card admin-taxonomy-detail__card">
         <h2>Usage</h2>
         <p aria-label={`Used by ${term.usage_count} events`}>Used by {term.usage_count} events</p>
         <button
@@ -68,8 +84,8 @@ export default function AdminTaxonomyDetailPage() {
         >
           View events
         </button>
-      </section>
-      <section className="admin-card">
+      </article>
+      <article className="admin-card admin-taxonomy-detail__card">
         <h2>Administration</h2>
         {term.status === "archived" ? (
           <button
@@ -109,7 +125,7 @@ export default function AdminTaxonomyDetailPage() {
         >
           Delete
         </button>
-      </section>
+      </article>
       {mergeOpen && (
         <AdminMergeTaxonomyDialog
           source={term}
@@ -145,6 +161,6 @@ export default function AdminTaxonomyDetailPage() {
           onCancel={closePendingAction}
         />
       )}
-    </section>
+    </>
   );
 }

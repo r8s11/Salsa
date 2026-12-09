@@ -5,6 +5,12 @@ import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog
 import { useMetros } from "../../../metros/hooks/useMetros";
 import { NYC_SUBLOCATIONS } from "../../../metros/model/sublocation";
 import AdminConfirmDialog from "../../components/common/AdminConfirmDialog";
+import AdminEmptyState from "../../components/common/AdminEmptyState";
+import AdminErrorBanner from "../../components/common/AdminErrorBanner";
+import AdminLoadingState from "../../components/common/AdminLoadingState";
+import AdminSectionCard from "../../components/common/AdminSectionCard";
+import AdminPageHeader from "../../components/shell/AdminPageHeader";
+import { formatAdminMediumDate } from "../../model/dateFormat";
 import AdminDjGigsSection from "../components/AdminDjGigsSection";
 import AdminEntityTeamSection from "../components/AdminEntityTeamSection";
 import { AdminPendingListingRequestsNote } from "../components/AdminPendingListingRequestsNote";
@@ -32,8 +38,6 @@ function pluralPath(kind: EntityKind): string {
   if (kind === "organizer") return "/admin/organizers";
   return `/admin/${kind}s`;
 }
-
-const eventDate = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 
 /** One row of the record sheet. `ident` values are read character by character (DESIGN.md › Record Pages). */
 type RecordField = { label: string; value: string; as?: "ident" | "link" | "prose" };
@@ -171,9 +175,19 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
     }
   };
 
-  if (!creating && isLoading && !entity) return <div className="admin-entity-page" aria-busy="true"><p role="status">Loading {labels.singular.toLowerCase()}…</p></div>;
-  if (!creating && error) return <div className="admin-entity-page"><div className="admin-banner admin-banner--error" role="alert"><p>Could not load {labels.singular.toLowerCase()}: {error}</p><button type="button" className="admin-btn admin-btn--secondary" onClick={() => refetch()}>Try again</button></div></div>;
-  if (!creating && !entity) return <div className="admin-entity-page"><h1>{labels.singular} not found</h1><Link to={basePath} className="admin-btn admin-btn--secondary">Back to {labels.plural.toLowerCase()}</Link></div>;
+  if (!creating && isLoading && !entity) return <div className="admin-entity-page"><AdminLoadingState message={`Loading ${labels.singular.toLowerCase()}…`} /></div>;
+  if (!creating && error) return <div className="admin-entity-page"><AdminErrorBanner message={`Could not load ${labels.singular.toLowerCase()}: ${error}`} onRetry={() => refetch()} retryLabel="Try again" /></div>;
+  if (!creating && !entity) return (
+    <div className="admin-entity-page">
+      <AdminEmptyState
+        align="center"
+        headingLevel="h1"
+        title={`${labels.singular} not found`}
+        description="It may have been merged into another record or removed."
+        action={<Link to={basePath} className="admin-btn admin-btn--secondary">Back to {labels.plural.toLowerCase()}</Link>}
+      />
+    </div>
+  );
   const current = entity;
   const values = buildEntityForm(current);
   const located = kind === "organizer" || kind === "school" || kind === "instructor" || kind === "dj";
@@ -199,24 +213,24 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
   return (
     <div className="admin-entity-page">
       <Link to={basePath} className="admin-entity-page__back">← {labels.plural}</Link>
-      <header className="admin-entity-page__header">
-        <div className="admin-entity-page__identity">
-          <h1>{creating ? `New ${labels.singular}` : current?.name}</h1>
-          {!creating && current && <p className="admin-entity-page__meta">
+      <AdminPageHeader
+        title={creating ? `New ${labels.singular}` : current?.name ?? labels.singular}
+        meta={!creating && current ? (
+          <>
             <span className={`admin-entity-page__status admin-entity-page__status--${current.status}`}>{current.status.replace(/_/g, " ")}</span>
             {current.slug ? <span className="admin-entity-page__ident">/{current.slug}</span> : <span className="admin-entity-page__none">No public URL</span>}
-          </p>}
-        </div>
-        {!creating && !editing && current ? <button ref={editButton} type="button" className="admin-btn admin-btn--primary" onClick={beginEdit}>Edit {labels.singular.toLowerCase()}</button> : null}
-      </header>
+          </>
+        ) : null}
+        actions={!creating && !editing && current ? <button ref={editButton} type="button" className="admin-btn admin-btn--primary" onClick={beginEdit}>Edit {labels.singular.toLowerCase()}</button> : null}
+      />
       <div className={current ? "admin-entity-page__record" : "admin-entity-page__create"}>
         {current && <aside className="admin-card admin-entity-page__review" aria-labelledby="entity-review-title">
           <h2 id="entity-review-title">Quality review</h2>
           {current.quality_issues.length ? <ul className="admin-entity-page__flags">{current.quality_issues.map((issue) => <li key={issue}>{qualityIssueLabel(issue)}</li>)}</ul> : <p className="admin-entity-page__quiet">No quality issues detected.</p>}
-          {!editing && <div className="admin-entity-page__record-actions">
+          {!editing && <footer className="admin-entity-page__record-actions">
             <button type="button" className="admin-btn admin-btn--secondary" onClick={() => setPendingAction("merge")}>Merge duplicate</button>
             {current.status !== "archived" && <button type="button" className="admin-btn admin-btn--danger-quiet" onClick={() => setPendingAction("archive")}>Archive {labels.singular.toLowerCase()}</button>}
-          </div>}
+          </footer>}
         </aside>}
         <div className="admin-entity-page__main">
           {editing ? <form ref={formRef} className="admin-card admin-form admin-entity-page__form" onSubmit={submit} noValidate aria-busy={savingEntity || undefined}
@@ -284,13 +298,12 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
             </dl>
           </section>
           {(kind === "instructor" || kind === "dj") && current.id && <AdminPendingListingRequestsNote kind={kind} id={current.id} />}
-          {kind === "dj" && current.id ? <AdminDjGigsSection djId={current.id} linkedEvents={current.linked_events} /> : <section className="admin-card admin-entity-page__linked" aria-labelledby="entity-events-title">
-            <h2 id="entity-events-title">Linked events <span>({current.linked_events.length})</span></h2>
+          {kind === "dj" && current.id ? <AdminDjGigsSection djId={current.id} linkedEvents={current.linked_events} /> : <AdminSectionCard headingId="entity-events-title" title="Linked events" count={current.linked_events.length} className="admin-entity-page__linked">
             {current.linked_events.length ? <ul>{current.linked_events.map((event) => <li key={event.id}>
               <Link className="admin-entity-page__event" to={`/admin/events?edit=${event.id}`}>{event.title}</Link>
-              <span className="admin-entity-page__event-meta"><time dateTime={event.event_date}>{eventDate.format(new Date(event.event_date))}</time><span className="admin-entity-page__event-status">{event.status.replace(/_/g, " ")}</span></span>
+              <span className="admin-entity-page__event-meta"><time dateTime={event.event_date}>{formatAdminMediumDate(event.event_date)}</time><span className="admin-entity-page__event-status">{event.status.replace(/_/g, " ")}</span></span>
             </li>)}</ul> : <p className="admin-entity-page__quiet">No linked events.</p>}
-          </section>}
+          </AdminSectionCard>}
           {(kind === "organizer" || kind === "school" || kind === "instructor") && current.id && <AdminEntityPendingSubmissions kind={kind} id={current.id} singular={labels.singular} />}
           {(kind === "school" || kind === "instructor" || kind === "dj") && current.id && <AdminEntityTeamSection kind={kind} id={current.id} />}
         </>}

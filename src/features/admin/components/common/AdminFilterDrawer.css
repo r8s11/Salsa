@@ -1,0 +1,136 @@
+.admin-filter-drawer__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: var(--admin-overlay);
+}
+
+.admin-filter-drawer {
+  width: 100%;
+  max-width: 360px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.admin-filter-drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin-filter-drawer__header h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  color: var(--admin-text-strong);
+}
+
+.admin-filter-drawer__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-filter-drawer__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-filter-drawer__field label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--admin-text-strong);
+}
+
+.admin-filter-drawer__multiselect {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  padding: 12px;
+}
+
+.admin-filter-drawer__multiselect legend {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--admin-text-muted);
+  padding: 0 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.admin-filter-drawer__option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.admin-filter-drawer__option input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--admin-brand);
+}
+
+.admin-filter-drawer__empty {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--admin-text-muted);
+}
+
+.admin-filter-drawer__date-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  padding: 12px;
+}
+
+.admin-filter-drawer__date-group legend {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--admin-text-muted);
+  padding: 0 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.admin-filter-drawer__date-row {
+  display: flex;
+  gap: 12px;
+}
+
+.admin-filter-drawer__date-row .admin-field {
+  flex: 1;
+}
+
+.admin-filter-drawer__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--admin-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-filter-drawer__overlay {
+    animation: none;
+  }
+  .admin-filter-drawer {
+    animation: none;
+  }
+}

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
-  ArrowLeft,
   Calendar,
   MapPin,
   ExternalLink,
@@ -17,11 +16,14 @@ import { useAuth } from "../../contexts/useAuth";
 import { useMySubmissions } from "../../features/account/hooks/useMySubmissions";
 import { useMyOrganizerEvents } from "../../features/host/hooks/useMyOrganizerEvents";
 import { useMyOrganizers } from "../../features/host/hooks/useMyOrganizers";
-import { deriveHostEventRows } from "../../features/host/model/hostEvents";
+import { deriveHostEventRows, hostEventDateLabels } from "../../features/host/model/hostEvents";
 import { getEventTypes, type DatabaseEvent } from "../../features/events/model/types";
 import { eventTypeLabels } from "../../features/events/model/eventTypeDisplay";
-import { fromEventDateInstant, formatTimeLabel } from "../../features/events/model/eventDateTime";
 import AdminStatusBadge from "../../features/admin/components/common/AdminStatusBadge";
+import AdminErrorBanner from "../../features/admin/components/common/AdminErrorBanner";
+import AdminLoadingState from "../../features/admin/components/common/AdminLoadingState";
+import HostBackLink from "../../features/host/components/HostBackLink";
+import HostViewOnlyNote from "../../features/host/components/HostViewOnlyNote";
 import EventShareControls from "../../features/events/components/EventShareControls";
 import { buildPublicEventUrl } from "../../features/events/model/eventSharing";
 import { useEventAttendees } from "../../features/host/hooks/useEventAttendees";
@@ -114,9 +116,7 @@ export default function HostEventDetailPage() {
   if (isLoading || organizerEvents.isLoading) {
     return (
       <div className="host-event-detail">
-        <p role="status" className="host-event-detail__status">
-          Loading event…
-        </p>
+        <AdminLoadingState message="Loading event…" />
       </div>
     );
   }
@@ -124,12 +124,7 @@ export default function HostEventDetailPage() {
   if (error || organizerEvents.error) {
     return (
       <div className="host-event-detail">
-        <div className="admin-banner admin-banner--error" role="alert">
-          <p>We couldn&apos;t load this event.</p>
-          <button type="button" className="admin-btn admin-btn--secondary" onClick={refetch}>
-            Try Again
-          </button>
-        </div>
+        <AdminErrorBanner message="We couldn't load this event." onRetry={refetch} />
       </div>
     );
   }
@@ -159,21 +154,9 @@ export default function HostEventDetailPage() {
   const price = formatPrice(event);
 
   // Date/time
-  let dateDisplay = "Date unavailable";
-  let timeDisplay = "Time unavailable";
-  try {
-    const { date, time } = fromEventDateInstant(event.event_date);
-    const [year, month, day] = date.split("-").map(Number);
-    dateDisplay = new Date(year, month - 1, day).toLocaleDateString("en-US", {
-      weekday: "long",
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-    });
-    if (time) timeDisplay = formatTimeLabel(time);
-  } catch {
-    // invalid event_date — keep fallback labels
-  }
+  const dateLabels = hostEventDateLabels(event.event_date, "long");
+  const dateDisplay = dateLabels?.date ?? "Date unavailable";
+  const timeDisplay = dateLabels?.time || "Time unavailable";
 
   const { venue, street } = formatAddressLines(event);
   const hostName = formatHostName(event.host);
@@ -198,10 +181,9 @@ export default function HostEventDetailPage() {
   return (
     <div className="host-event-detail">
       {/* ── Back link ── */}
-      <Link to="/host/events" className="host-event-detail__back">
-        <ArrowLeft size={16} aria-hidden="true" />
+      <HostBackLink to="/host/events" className="host-event-detail__back">
         My Events
-      </Link>
+      </HostBackLink>
 
       {/* ── Header ── */}
       <header className="host-event-detail__header">
@@ -273,7 +255,7 @@ export default function HostEventDetailPage() {
             Delete Event
           </button>
         )}
-        {isEditor && <span className="host-event-detail__view-only">View only</span>}
+        {isEditor && <HostViewOnlyNote />}
         {event.status === "pending" && !canEdit && !membership && (
           <Link className="admin-btn admin-btn--primary" to={`/profile/edit/${event.id}`}>
             Edit event
@@ -288,20 +270,20 @@ export default function HostEventDetailPage() {
 
       {/* ── Share (approved events) ── */}
       {isPublic && (
-        <section className="admin-card host-event-detail__share">
+        <article className="admin-card host-event-detail__share">
           <EventShareControls
             url={buildPublicEventUrl(event.id)}
             title={event.title}
             dateLabel={row.dateLabel}
             location={event.location}
           />
-        </section>
+        </article>
       )}
 
       {/* ── Main grid ── */}
       <div className="host-event-detail__grid">
         {/* Overview */}
-        <section className="admin-card host-event-detail__overview">
+        <article className="admin-card host-event-detail__overview">
           <h2>Overview</h2>
           <dl>
             <div>
@@ -360,10 +342,10 @@ export default function HostEventDetailPage() {
               </div>
             )}
           </dl>
-        </section>
+        </article>
 
         {/* Flyer */}
-        <section className="admin-card host-event-detail__flyer">
+        <article className="admin-card host-event-detail__flyer">
           <h2>Event Flyer</h2>
           {event.image_url ? (
             <img src={event.image_url} alt={`${event.title} flyer`} />
@@ -382,19 +364,19 @@ export default function HostEventDetailPage() {
               <ExternalLink size={14} aria-hidden="true" />
             </Link>
           )}
-        </section>
+        </article>
       </div>
 
       {/* ── Description ── */}
       {event.description && (
-        <section className="admin-card host-event-detail__description">
+        <article className="admin-card host-event-detail__description">
           <h2>Description</h2>
           <p>{event.description}</p>
-        </section>
+        </article>
       )}
 
       {/* ── Links & Contact ── */}
-      <section className="admin-card host-event-detail__links">
+      <article className="admin-card host-event-detail__links">
         <h2>Links &amp; Contact</h2>
         <div className="host-event-detail__links-grid">
           {/* Public event */}
@@ -484,10 +466,10 @@ export default function HostEventDetailPage() {
             )}
           </div>
         </div>
-      </section>
+      </article>
 
       {/* ── Event Operations ── */}
-      <section className="admin-card host-event-detail__operations">
+      <article className="admin-card host-event-detail__operations">
         <h2>Event Operations</h2>
         <div className="host-event-detail__operations-grid">
           <Link
@@ -534,7 +516,7 @@ export default function HostEventDetailPage() {
             />
           </Link>
         </div>
-      </section>
+      </article>
       {deleteOpen && (
         <AdminConfirmDialog
           title="Delete this event?"

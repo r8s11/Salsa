@@ -1,0 +1,11 @@
+.admin-filter-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.admin-filter-chips__clear {
+  padding: 4px 8px;
+}

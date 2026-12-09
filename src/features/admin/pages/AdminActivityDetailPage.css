@@ -16,25 +16,8 @@
   text-decoration: underline;
 }
 
-.admin-activity-detail-page__loading,
-.admin-activity-detail-page__empty {
-  padding: 64px 24px;
-  text-align: center;
-}
-
-.admin-activity-detail-page__loading p,
-.admin-activity-detail-page__empty h2 {
-  font-size: 1.375rem;
-  color: var(--admin-text-muted);
-}
-
 .admin-activity-detail-page__empty h2 {
   margin-bottom: 8px;
-}
-
-.admin-activity-detail-page__error {
-  text-align: center;
-  padding: 64px 24px;
 }
 
 .admin-activity-detail-page__header {

@@ -5,6 +5,10 @@ import AdminActivityToolbar from "../components/activity/AdminActivityToolbar";
 import AdminActivityFilterDrawer from "../components/activity/AdminActivityFilterDrawer";
 import AdminActivityTable from "../components/activity/AdminActivityTable";
 import AdminPagination from "../components/common/AdminPagination";
+import AdminEmptyState from "../components/common/AdminEmptyState";
+import AdminErrorBanner from "../components/common/AdminErrorBanner";
+import AdminFilterChips, { type AdminFilterChip } from "../components/common/AdminFilterChips";
+import AdminTableSkeleton from "../components/common/AdminTableSkeleton";
 import { useAdminActivity } from "../hooks/useAdminActivity";
 import { useListState, usePageWindow } from "../hooks/useListState";
 import {
@@ -15,12 +19,7 @@ import {
   type ActivityFilters,
 } from "../model/auditActivityQuery";
 import "./AdminActivityPage.css";
-
-interface FilterChip {
-  key: string;
-  label: string;
-  onRemove: () => void;
-}
+import "../../components/common/AdminPage.css";
 
 export default function AdminActivityPage() {
   const navigate = useNavigate();
@@ -63,7 +62,7 @@ export default function AdminActivityPage() {
     filters.targetType.length +
     (filters.actor ? 1 : 0);
 
-  const chips: FilterChip[] = [];
+  const chips: AdminFilterChip[] = [];
   if (filters.q)
     chips.push({
       key: "q",
@@ -144,16 +143,7 @@ export default function AdminActivityPage() {
       </p>
 
       {!isLoading && isError && (
-        <div className="admin-banner admin-banner--error" role="alert">
-          <p>We couldn&apos;t load activity.</p>
-          <button
-            type="button"
-            className="admin-btn admin-btn--secondary"
-            onClick={() => refetch()}
-          >
-            Try Again
-          </button>
-        </div>
+        <AdminErrorBanner message="We couldn't load activity." onRetry={() => refetch()} />
       )}
 
       {!isError && (
@@ -170,68 +160,44 @@ export default function AdminActivityPage() {
             counts={presetCounts}
           />
 
-          <div className="admin-card admin-activity-page__toolbar-card">
-            {chips.length > 0 && (
-              <div className="admin-activity-page__chips">
-                {chips.map((chip) => (
-                  <div key={chip.key} className="admin-chip admin-filter-chip">
-                    <span>{chip.label}</span>
-                    <button
-                      type="button"
-                      className="admin-filter-chip-dismiss"
-                      aria-label={`Remove ${chip.label} filter`}
-                      onClick={chip.onRemove}
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
-                {chips.length >= 1 && (
-                  <button
-                    type="button"
-                    className="admin-btn admin-btn--ghost admin-activity-page__clear-all"
-                    onClick={clearAllFilters}
-                  >
-                    Clear all
-                  </button>
-                )}
-              </div>
-            )}
+          <div className="admin-card admin-page__toolbar-card">
+            <AdminFilterChips
+              chips={chips}
+              onClearAll={clearAllFilters}
+              minChipsForClear={1}
+              className="admin-page__chips"
+              clearClassName="admin-page__clear-all"
+            />
           </div>
 
-          <p className="admin-activity-page__result-count">
+          <p className="admin-page__result-count">
             {total} activity entr{total === 1 ? "y" : "ies"}
           </p>
 
           <div
-            className="admin-card admin-activity-page__table-card"
+            className="admin-card admin-page__table-card"
             id="admin-activity-panel"
             role="tabpanel"
             aria-labelledby={`admin-view-tab-${activeView}`}
           >
             {isLoading ? (
-              <div className="admin-activity-page__skeleton" aria-busy="true">
-                <p role="status" className="admin-activity-page__status">
-                  Loading activity…
-                </p>
-                {Array.from({ length: 6 }, (_, index) => (
-                  <div key={index} className="admin-activity-page__skeleton-row" aria-hidden="true">
-                    <span className="admin-skeleton admin-activity-page__skeleton-line" />
-                    <span className="admin-skeleton admin-activity-page__skeleton-line admin-activity-page__skeleton-line--short" />
-                  </div>
-                ))}
-              </div>
+              <AdminTableSkeleton rows={6} label="Loading activity…" showPill={false} />
             ) : emptyDb ? (
-              <div className="admin-activity-page__empty">
-                <h2>No activity yet.</h2>
-                <p>No administrative actions have been logged.</p>
-              </div>
+              <AdminEmptyState
+                align="center"
+                title="No activity yet."
+                description="No administrative actions have been logged."
+              />
             ) : (
               <>
                 <AdminActivityTable
                   entries={currentEntries}
                   targetDisplayMap={targetDisplayMap}
                   onViewDetail={handleRowAction}
+                  sort={{ key: "date", dir: sort === "oldest" ? "asc" : "desc" }}
+                  onSortChange={() =>
+                    list.change({ sort: sort === "newest" ? "oldest" : "newest" })
+                  }
                 />
                 <AdminPagination
                   page={currentPage}

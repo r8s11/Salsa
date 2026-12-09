@@ -1,12 +1,9 @@
-import { useRef } from "react";
-import { X } from "lucide-react";
-import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog";
-import {
-  CATEGORY_LABEL,
-  type ActivityCategory,
-  type ActivityFilters,
-} from "../../model/auditActivityQuery";
-import "./AdminActivityFilterDrawer.css";
+import { useMemo } from "react";
+import AdminFilterDrawer, {
+  type FilterSection,
+  type FilterOption,
+} from "../common/AdminFilterDrawer";
+import { CATEGORY_LABEL, type ActivityFilters } from "../../model/auditActivityQuery";
 import { toggleArrayItem } from "../../../../shared/utils/toggleArrayItem";
 
 interface AdminActivityFilterDrawerProps {
@@ -17,13 +14,7 @@ interface AdminActivityFilterDrawerProps {
   onClose: () => void;
 }
 
-const EMPTY_FILTERS: Pick<ActivityFilters, "actor" | "action" | "targetType"> = {
-  actor: null,
-  action: [],
-  targetType: [],
-};
-
-const CATEGORY_OPTIONS: ActivityCategory[] = [
+const CATEGORY_OPTIONS = [
   "events",
   "submissions",
   "users",
@@ -32,9 +23,9 @@ const CATEGORY_OPTIONS: ActivityCategory[] = [
   "taxonomy",
   "settings",
   "security",
-];
+] as const;
 
-const TARGET_TYPE_OPTIONS = [
+const TARGET_TYPE_OPTIONS: FilterOption[] = [
   { value: "event", label: "Event" },
   { value: "event_submission", label: "Submission" },
   { value: "profile", label: "User" },
@@ -47,7 +38,7 @@ const TARGET_TYPE_OPTIONS = [
   { value: "platform_settings", label: "Platform settings" },
 ];
 
-const ACTION_OPTIONS = [
+const ACTION_OPTIONS: FilterOption[] = [
   { value: "event.created", label: "Event created" },
   { value: "event.approved", label: "Event published" },
   { value: "event.updated", label: "Event updated" },
@@ -75,6 +66,12 @@ const ACTION_OPTIONS = [
   { value: "entity_member.removed", label: "Team member removed" },
 ];
 
+const EMPTY_FILTERS: Pick<ActivityFilters, "actor" | "action" | "targetType"> = {
+  actor: null,
+  action: [],
+  targetType: [],
+};
+
 export default function AdminActivityFilterDrawer({
   open,
   filters,
@@ -82,128 +79,66 @@ export default function AdminActivityFilterDrawer({
   onApply,
   onClose,
 }: AdminActivityFilterDrawerProps) {
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const { onKeyDown, onBackdropClick, onDialogClick } = useAccessibleDialog({
-    dialogRef,
-    isOpen: open,
-    onDismiss: onClose,
-  });
+  const sections = useMemo<FilterSection[]>(
+    () => [
+      {
+        id: "activity-category",
+        label: "Category",
+        type: "multiselect",
+        options: CATEGORY_OPTIONS.map((opt) => ({ value: opt, label: CATEGORY_LABEL[opt] })),
+        value: filters.category,
+        onToggle: (value) =>
+          onFiltersChange({
+            ...filters,
+            category: toggleArrayItem(filters.category, value) as ActivityFilters["category"],
+          }),
+      },
+      {
+        id: "activity-action",
+        label: "Action (optional — narrows further)",
+        type: "multiselect",
+        options: ACTION_OPTIONS,
+        value: filters.action,
+        onToggle: (value) =>
+          onFiltersChange({ ...filters, action: toggleArrayItem(filters.action, value) }),
+      },
+      {
+        id: "activity-target",
+        label: "Target type",
+        type: "multiselect",
+        options: TARGET_TYPE_OPTIONS,
+        value: filters.targetType,
+        onToggle: (value) =>
+          onFiltersChange({ ...filters, targetType: toggleArrayItem(filters.targetType, value) }),
+      },
+      {
+        id: "activity-actor",
+        label: "Actor ID (UUID)",
+        type: "search",
+        value: filters.actor ?? "",
+        placeholder: "e.g. 123e4567-e89b-...",
+        onChange: (value) => onFiltersChange({ ...filters, actor: value || null }),
+      },
+    ],
+    [filters, onFiltersChange]
+  );
 
-  const toggleCategory = (value: ActivityCategory) => {
-    onFiltersChange({ ...filters, category: toggleArrayItem(filters.category, value) });
-  };
-
-  const toggleAction = (value: string) => {
-    onFiltersChange({ ...filters, action: toggleArrayItem(filters.action, value) });
-  };
-
-  const toggleTargetType = (value: string) => {
-    onFiltersChange({ ...filters, targetType: toggleArrayItem(filters.targetType, value) });
-  };
-
-  if (!open) return null;
+  const handleClearAll = () =>
+    onFiltersChange({
+      ...filters,
+      ...EMPTY_FILTERS,
+      category: [],
+    });
 
   return (
-    <div className="admin-activity-filter-drawer__overlay" onClick={onBackdropClick}>
-      <div
-        ref={dialogRef}
-        className="admin-activity-filter-drawer admin-card"
-        role="dialog"
-        aria-modal="true"
-        aria-label="More filters"
-        tabIndex={-1}
-        onClick={onDialogClick}
-        onKeyDown={onKeyDown}
-      >
-        <div className="admin-activity-filter-drawer__header">
-          <h2>More Filters</h2>
-          <button
-            type="button"
-            className="admin-icon-btn"
-            aria-label="Close filters"
-            onClick={onClose}
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        <div className="admin-activity-filter-drawer__body">
-          <fieldset className="admin-activity-filter-drawer__category-group">
-            <legend>Category</legend>
-            {CATEGORY_OPTIONS.map((option) => (
-              <label key={option} className="admin-activity-filter-drawer__category-option">
-                <input
-                  type="checkbox"
-                  checked={filters.category.includes(option)}
-                  onChange={() => toggleCategory(option)}
-                />
-                {CATEGORY_LABEL[option]}
-              </label>
-            ))}
-          </fieldset>
-
-          <fieldset className="admin-activity-filter-drawer__action-group">
-            <legend>Action (optional — narrows further)</legend>
-            {ACTION_OPTIONS.map((option) => (
-              <label key={option.value} className="admin-activity-filter-drawer__action-option">
-                <input
-                  type="checkbox"
-                  checked={filters.action.includes(option.value)}
-                  onChange={() => toggleAction(option.value)}
-                />
-                {option.label}
-              </label>
-            ))}
-          </fieldset>
-
-          <fieldset className="admin-activity-filter-drawer__target-group">
-            <legend>Target type</legend>
-            {TARGET_TYPE_OPTIONS.map((option) => (
-              <label key={option.value} className="admin-activity-filter-drawer__target-option">
-                <input
-                  type="checkbox"
-                  checked={filters.targetType.includes(option.value)}
-                  onChange={() => toggleTargetType(option.value)}
-                />
-                {option.label}
-              </label>
-            ))}
-          </fieldset>
-
-          <div className="admin-field">
-            <label htmlFor="admin-activity-filter-actor">Actor ID (UUID)</label>
-            <input
-              id="admin-activity-filter-actor"
-              type="text"
-              className="admin-input"
-              placeholder="e.g. 123e4567-e89b-..."
-              value={filters.actor ?? ""}
-              onChange={(event) =>
-                onFiltersChange({ ...filters, actor: event.target.value || null })
-              }
-            />
-          </div>
-        </div>
-
-        <div className="admin-activity-filter-drawer__footer">
-          <button
-            type="button"
-            className="admin-btn admin-btn--ghost"
-            onClick={() =>
-              onFiltersChange({
-                ...filters,
-                ...EMPTY_FILTERS,
-                category: [],
-              })
-            }
-          >
-            Clear all
-          </button>
-          <button type="button" className="admin-btn admin-btn--primary" onClick={onApply}>
-            Apply
-          </button>
-        </div>
-      </div>
-    </div>
+    <AdminFilterDrawer
+      open={open}
+      title="More Filters"
+      sections={sections}
+      onClearAll={handleClearAll}
+      onApply={onApply}
+      onClose={onClose}
+      applyLabel="Apply"
+    />
   );
 }

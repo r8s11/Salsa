@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import { ContextHelp } from "../../features/help/ContextHelp";
 import AdminPageHeader from "../../features/admin/components/shell/AdminPageHeader";
 import AdminImportDropzone from "../../features/admin/components/import/AdminImportDropzone";
+import AdminErrorBanner from "../../features/admin/components/common/AdminErrorBanner";
+import AdminLoadingState from "../../features/admin/components/common/AdminLoadingState";
+import OrganizerSelect from "../../features/host/components/OrganizerSelect";
 import { useHostEventImport } from "../../features/host/hooks/useHostEventImport";
 import type { HostCsvRowWithDuplicates } from "../../features/host/hooks/useHostEventImport";
 import type { CsvRowStatus } from "../../features/admin/model/csvImportValidation";
@@ -148,9 +151,7 @@ export default function HostEventImportPage() {
     return (
       <div>
         <AdminPageHeader title="Import Events" description="Checking organizer access." />
-        <section className="admin-card host-import-page__status-card">
-          <p role="status">Checking organizer access…</p>
-        </section>
+        <AdminLoadingState message="Checking organizer access…" />
       </div>
     );
   }
@@ -159,16 +160,10 @@ export default function HostEventImportPage() {
     return (
       <div>
         <AdminPageHeader title="Import Events" description="Bulk-add events from a spreadsheet." />
-        <div className="admin-banner admin-banner--error" role="alert">
-          <p>Could not check organizer access.</p>
-          <button
-            type="button"
-            className="admin-btn admin-btn--secondary"
-            onClick={() => void refetchOrganizers()}
-          >
-            Try Again
-          </button>
-        </div>
+        <AdminErrorBanner
+          message="Could not check organizer access."
+          onRetry={() => void refetchOrganizers()}
+        />
       </div>
     );
   }
@@ -219,7 +214,7 @@ export default function HostEventImportPage() {
       />
       <ContextHelp context={{ surface: "host-events", hasOrganizerAccess: true, canCreateEvents: true }} />
 
-      <section className="admin-card host-import-page__instructions">
+      <article className="admin-card host-import-page__instructions">
         <h2>How it works</h2>
         <ol>
           <li>Download the template below.</li>
@@ -232,19 +227,14 @@ export default function HostEventImportPage() {
 
         {activeOrganizers.length > 1 && (
           <div className="host-import-page__organizer-select">
-            <label htmlFor="organizer-select">Import to:</label>
-            <select
+            <OrganizerSelect
               id="organizer-select"
+              label="Import to:"
+              organizers={activeOrganizers}
               value={stage === "idle" ? selectedOrganizerId : importOrganizerId}
-              onChange={(e) => setOrganizerSelection(e.target.value)}
+              onChange={setOrganizerSelection}
               disabled={stage !== "idle"}
-            >
-              {activeOrganizers.map((o) => (
-                <option key={o.organizerId} value={o.organizerId}>
-                  {o.organizerName}
-                </option>
-              ))}
-            </select>
+            />
           </div>
         )}
 
@@ -280,10 +270,10 @@ export default function HostEventImportPage() {
             into multiple files.
           </p>
         </div>
-      </section>
+      </article>
 
       {stage === "idle" && (
-        <section className="admin-card host-import-page__upload-card">
+        <article className="admin-card host-import-page__upload-card">
           <AdminImportDropzone onFileSelected={handleFileSelected} disabled={taxonomyLoading} />
           {fileErrors.length > 0 && (
             <div className="admin-banner admin-banner--error" role="alert">
@@ -299,18 +289,18 @@ export default function HostEventImportPage() {
               </ul>
             </div>
           )}
-        </section>
+        </article>
       )}
 
       {stage === "processing" && (
-        <section className="admin-card host-import-page__status-card">
+        <article className="admin-card host-import-page__status-card">
           <p role="status">Reading {fileName}…</p>
-        </section>
+        </article>
       )}
 
       {(stage === "reviewing" || isImporting) && (
         <>
-          <section className="admin-card host-import-page__summary">
+          <article className="admin-card host-import-page__summary">
             <div>
               <p className="host-import-page__filename">{fileName}</p>
               <p className="host-import-page__filesize">
@@ -366,9 +356,9 @@ export default function HostEventImportPage() {
                 <p>{importError}</p>
               </div>
             )}
-          </section>
+          </article>
 
-          <section className="admin-card host-import-page__table-card">
+          <article className="admin-card host-import-page__table-card">
             <div className="host-import-page__table-scroll">
               <table className="host-import-page__table">
                 <thead>
@@ -407,12 +397,12 @@ export default function HostEventImportPage() {
             <div className="host-import-cards">
               {rows.map((row) => (
                 <article key={row.rowNumber} className="host-import-cards__item">
-                  <div className="host-import-cards__head">
+                  <header className="host-import-cards__head">
                     <span className="host-import-page__event-title">
                       {row.raw.title || <em>(no title)</em>}
                     </span>
                     <StatusBadge status={row.status} />
-                  </div>
+                  </header>
                   <div className="host-import-cards__row">
                     <span className="host-import-cards__label">Row</span>
                     <span>{row.rowNumber}</span>
@@ -426,12 +416,12 @@ export default function HostEventImportPage() {
                 </article>
               ))}
             </div>
-          </section>
+          </article>
         </>
       )}
 
       {stage === "done" && importResult && (
-        <section className="admin-card host-import-page__results">
+        <article className="admin-card host-import-page__results">
           <h2>Import Complete</h2>
           <ul className="host-import-page__results-counts">
             <li>{importResult.totalRows} events processed</li>
@@ -458,15 +448,15 @@ export default function HostEventImportPage() {
               </ul>
             </div>
           )}
-          <div className="host-import-page__actions">
+          <footer className="host-import-page__actions">
             <Link to="/host/events" className="admin-btn admin-btn--primary">
               View Events
             </Link>
             <button type="button" className="admin-btn admin-btn--secondary" onClick={resetBatch}>
               Import another file
             </button>
-          </div>
-        </section>
+          </footer>
+        </article>
       )}
     </div>
   );

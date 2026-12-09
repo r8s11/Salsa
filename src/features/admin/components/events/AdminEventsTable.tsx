@@ -3,9 +3,6 @@ import { Link } from "react-router-dom";
 import {
   Clock,
   MapPin,
-  ArrowUpDown,
-  ArrowUp,
-  ArrowDown,
   Shield,
   UserRound,
   Building2,
@@ -37,6 +34,8 @@ import type { SortDir } from "../../model/listState";
 import AdminStatusBadge from "../common/AdminStatusBadge";
 import AdminQualityBadge from "../common/AdminQualityBadge";
 import AdminActionMenu, { type ActionMenuItem } from "../common/AdminActionMenu";
+import AdminSortableHeader from "../common/AdminSortableHeader";
+import AdminTableLoading from "../common/AdminTableLoading";
 import "./AdminEventsTable.css";
 
 import "../common/AdminTables.css";
@@ -247,34 +246,12 @@ function rowActionItems(
   }
 }
 
-function SortableHeader({
-  label,
-  sortKey,
-  sort,
-  onSortChange,
-}: {
+const SortableHeader = (props: {
   label: string;
   sortKey: SortKey;
   sort: { key: SortKey; dir: SortDir };
   onSortChange: (key: SortKey) => void;
-}) {
-  const isActive = sort.key === sortKey;
-  const ariaSort = isActive ? (sort.dir === "asc" ? "ascending" : "descending") : "none";
-  const Icon = isActive ? (sort.dir === "asc" ? ArrowUp : ArrowDown) : ArrowUpDown;
-
-  return (
-    <th scope="col" aria-sort={ariaSort}>
-      <button
-        type="button"
-        className="admin-events-table__sort-btn"
-        onClick={() => onSortChange(sortKey)}
-      >
-        {label}
-        <Icon size={12} />
-      </button>
-    </th>
-  );
-}
+}) => <AdminSortableHeader {...props} buttonClassName="admin-events-table__sort-btn" />;
 
 /** Approve / Reject, the moderator's two decisions, in place on Pending rows. */
 function DecisionButtons({
@@ -446,37 +423,7 @@ export default function AdminEventsTable({
   const colCount = selection ? 8 : 7;
 
   if (isLoading) {
-    return (
-      <div className="admin-events-table__scroll">
-        <table className="admin-events-table">
-          <caption className="admin-visually-hidden">Events</caption>
-          <thead>
-            <tr>
-              {selection && <th scope="col" className="admin-events-table__col--select" />}
-              <th scope="col">Event</th>
-              <th scope="col">Date & Time</th>
-              <th scope="col">Venue</th>
-              <th scope="col">Organizer</th>
-              <th scope="col">Source</th>
-              <th scope="col">Status</th>
-              <th scope="col">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[...Array(5)].map((_, i) => (
-              <tr key={i} className="admin-events-table__loading-row">
-                <td colSpan={colCount}>
-                  <div className="admin-table-loading">
-                    <div className="admin-skeleton admin-skeleton--title"></div>
-                    <div className="admin-skeleton admin-skeleton--meta"></div>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    );
+    return <AdminTableLoading label="Loading events…" colSpan={colCount} />;
   }
 
   if (events.length === 0) {
@@ -489,7 +436,7 @@ export default function AdminEventsTable({
 
   return (
     <div className="admin-events-table__frame" ref={frameRef}>
-      <div className="admin-events-table__scroll">
+      <div className="admin-events-table__scroll" role="region" aria-label="Events table" tabIndex={0}>
         <table className="admin-events-table">
           <caption className="admin-visually-hidden">Events</caption>
           <thead>
@@ -668,7 +615,7 @@ export default function AdminEventsTable({
                   height={90}
                 />
                 <div className="admin-events-cards__summary-body">
-                  <div className="admin-events-cards__head">
+                  <header className="admin-events-cards__head">
                     {selection && (
                       <input
                         type="checkbox"
@@ -687,7 +634,7 @@ export default function AdminEventsTable({
                       {event.title}
                     </Link>
                     <AdminStatusBadge status={event.status} />
-                  </div>
+                  </header>
                   <p className="admin-events-table__meta">
                     {eventTypeSummary(event)}
                     {!hideCity && ` · ${metroName(event.city)}`}

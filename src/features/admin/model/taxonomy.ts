@@ -83,6 +83,29 @@ export function applyTaxonomyView(terms: TaxonomyTerm[], view: TaxonomyView): Ta
   }
 }
 
+export type TaxonomySortKey = "name" | "usage" | "updated";
+
+export interface TaxonomySort {
+  key: TaxonomySortKey;
+  dir: "asc" | "desc";
+}
+
+export const DEFAULT_TAXONOMY_SORT: TaxonomySort = { key: "name", dir: "asc" };
+
+export function applyTaxonomySort(terms: TaxonomyTerm[], sort: TaxonomySort): TaxonomyTerm[] {
+  const dir = sort.dir === "asc" ? 1 : -1;
+  return [...terms].sort((a, b) => {
+    switch (sort.key) {
+      case "usage":
+        return (a.usage_count - b.usage_count) * dir;
+      case "updated":
+        return (new Date(a.updated_at).getTime() - new Date(b.updated_at).getTime()) * dir;
+      default:
+        return a.name.localeCompare(b.name) * dir;
+    }
+  });
+}
+
 export function applyTaxonomyFilters(
   terms: TaxonomyTerm[],
   filters: TaxonomyFilters

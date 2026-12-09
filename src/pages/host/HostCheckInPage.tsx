@@ -1,11 +1,15 @@
 import { useState, useMemo } from "react";
 import { posthog } from "../../shared/analytics/posthog";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Search, CheckCircle2, Undo2, RotateCcw } from "lucide-react";
+import { Search, CheckCircle2, Undo2, RotateCcw } from "lucide-react";
 import { useEventAttendees } from "../../features/host/hooks/useEventAttendees";
 import { useEventCheckIns } from "../../features/host/hooks/useEventCheckIns";
 import { summarizeAttendance } from "../../features/host/model/attendance";
 import { ContextHelp } from "../../features/help/ContextHelp";
+import HostBackLink from "../../features/host/components/HostBackLink";
+import HostEmptyState from "../../features/host/components/HostEmptyState";
+import AdminErrorBanner from "../../features/admin/components/common/AdminErrorBanner";
+import AdminLoadingState from "../../features/admin/components/common/AdminLoadingState";
 import "../../styles/admin.css";
 import "./HostCheckInPage.css";
 
@@ -102,39 +106,23 @@ export default function HostCheckInPage() {
   return (
     <div className="admin-shell">
       <div className="host-checkin">
-        <Link to={`/host/events/${eventId}`} className="host-checkin__back">
-          <ArrowLeft size={16} aria-hidden="true" />
-          Back to Event
-        </Link>
+        <HostBackLink to={`/host/events/${eventId}`}>Back to Event</HostBackLink>
 
         <h1 className="host-checkin__title">Door Check-in</h1>
         <ContextHelp context={{ surface: "host-door" }} />
-        <p className="host-checkin__subtitle">
+        {/* Live: the door count is the one number the host watches while
+            looking at the guest, not the screen. */}
+        <p className="host-checkin__subtitle" aria-live="polite">
           {counts.checkedInEntries} of {counts.rosterEntries} roster{" "}
           {counts.rosterEntries === 1 ? "entry" : "entries"} checked in ·{" "}
           {counts.checkedInHeadcount} of {counts.headcount} headcount arrived
         </p>
 
-        {isLoading && (
-          <p className="host-checkin__status" role="status">
-            Loading…
-          </p>
-        )}
+        {isLoading && <AdminLoadingState message="Loading…" />}
 
-        {error && (
-          <div className="admin-banner admin-banner--error" role="alert">
-            <p>{error}</p>
-            <button type="button" className="admin-btn admin-btn--secondary" onClick={refetch}>
-              Try Again
-            </button>
-          </div>
-        )}
+        {error && <AdminErrorBanner message={error} onRetry={refetch} />}
 
-        {actionError && (
-          <div className="admin-banner admin-banner--error" role="alert">
-            <p>{actionError}</p>
-          </div>
-        )}
+        {actionError && <AdminErrorBanner message={actionError} />}
 
         {!isLoading && !error && (
           <>
@@ -147,11 +135,17 @@ export default function HostCheckInPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search by name or email…"
                 className="host-checkin__search-input"
+                aria-label="Search the roster"
               />
-              <div className="host-checkin__method-toggle">
+              <div
+                className="host-checkin__method-toggle"
+                role="group"
+                aria-label="Check-in method"
+              >
                 <button
                   type="button"
                   className={`host-checkin__method-btn ${method === "manual" ? "host-checkin__method-btn--active" : ""}`}
+                  aria-pressed={method === "manual"}
                   onClick={() => setMethod("manual")}
                 >
                   Manual
@@ -159,6 +153,7 @@ export default function HostCheckInPage() {
                 <button
                   type="button"
                   className={`host-checkin__method-btn ${method === "door" ? "host-checkin__method-btn--active" : ""}`}
+                  aria-pressed={method === "door"}
                   onClick={() => setMethod("door")}
                 >
                   Door
@@ -168,11 +163,16 @@ export default function HostCheckInPage() {
 
             {/* ── Roster ── */}
             {filtered.length === 0 && (
-              <div className="host-checkin__empty">
-                {search.trim()
-                  ? "No attendees match your search."
-                  : "No attendees on the roster. Add attendees first."}
-              </div>
+              <HostEmptyState>
+                {search.trim() ? (
+                  "No attendees match your search."
+                ) : (
+                  <p>
+                    No attendees on the roster.{" "}
+                    <Link to={`/host/events/${eventId}/attendees`}>Add attendees</Link> first.
+                  </p>
+                )}
+              </HostEmptyState>
             )}
 
             {filtered.length > 0 && (
@@ -197,6 +197,9 @@ export default function HostCheckInPage() {
                             <span className="host-checkin__checked-badge">
                               <CheckCircle2 size={14} aria-hidden="true" />
                               Checked in
+                            </span>
+                            <span className="host-checkin__checked-time">
+                              Arrived {formatTime(activeCheckIn.checkedInAt)}
                             </span>
                             <button
                               type="button"

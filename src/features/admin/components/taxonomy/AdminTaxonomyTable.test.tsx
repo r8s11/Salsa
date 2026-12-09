@@ -22,6 +22,8 @@ describe("AdminTaxonomyTable", () => {
       <MemoryRouter>
         <AdminTaxonomyTable
           terms={[term]}
+          sort={{ key: "name", dir: "asc" }}
+          onSortChange={vi.fn()}
           onArchive={vi.fn()}
           onRestore={vi.fn()}
           onDelete={vi.fn()}

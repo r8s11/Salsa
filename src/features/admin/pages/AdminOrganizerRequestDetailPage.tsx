@@ -6,6 +6,7 @@ import {
   useOrganizerRequest,
 } from "../hooks/useOrganizerRequests";
 import { useAdminEvents } from "../hooks/useAdminEvents";
+import { useResolvedRecord } from "../hooks/useResolvedRecord";
 import { applyFilters, type EventFilters } from "../model/eventsQuery";
 import {
   displayNameFor,
@@ -29,25 +30,13 @@ import AdminRequestStatusBadge from "../components/organizers/AdminRequestStatus
 import AdminStatusBadge from "../components/common/AdminStatusBadge";
 import AdminActionMenu from "../components/common/AdminActionMenu";
 import AdminConfirmDialog from "../components/common/AdminConfirmDialog";
+import AdminEmptyState from "../components/common/AdminEmptyState";
+import AdminErrorBanner from "../components/common/AdminErrorBanner";
+import AdminLoadingState from "../components/common/AdminLoadingState";
 import AdminRejectOrganizerDialog from "../components/organizers/AdminRejectOrganizerDialog";
 import type { ActionMenuItem } from "../components/common/AdminActionMenu";
+import { formatAdminDate, formatAdminShortDate } from "../model/dateFormat";
 import "./AdminOrganizerRequestDetailPage.css";
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
-function formatShortDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
 
 function applicantRow(request: OrganizerRequestRow): AdminUserRow {
   return {
@@ -92,13 +81,9 @@ export default function AdminOrganizerRequestDetailPage() {
   const events = useMemo(() => queriedEvents ?? [], [queriedEvents]);
 
   // If the single-request query didn't fire (page opened directly via URL),
-  // fall back to the directory result (already in cache if the admin came
-  // from the queue page) — Phase 5/6 do the same "find in cache, else fetch".
-  const resolvedRequest = useMemo(() => {
-    if (request) return request;
-    if (!directoryRequests) return null;
-    return directoryRequests.find((candidate) => candidate.id === id) ?? null;
-  }, [request, directoryRequests, id]);
+  // fall back to the directory result already in cache when the admin came
+  // from the queue page.
+  const resolvedRequest = useResolvedRecord(request, directoryRequests, id);
 
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [internalNote, setInternalNote] = useState("");
@@ -191,38 +176,34 @@ export default function AdminOrganizerRequestDetailPage() {
 
   const isDecisionBusy = isApproving || isRejecting || isRevoking;
 
+  const isFullyLoaded = !isLoading && !error && !!resolvedRequest;
   // --- Loading / error / not-found states ---
 
-  const isFullyLoaded = !isLoading && !error && !!resolvedRequest;
-
   if (isLoading && !resolvedRequest) {
-    return (
-      <div className="admin-organizer-request-detail-page__loading" aria-busy="true">
-        <p role="status">Loading organizer request…</p>
-      </div>
-    );
+    return <AdminLoadingState message="Loading organizer request…" />;
   }
 
   if (!isLoading && error) {
     return (
-      <div className="admin-banner admin-banner--error" role="alert">
-        <p>We couldn&apos;t load this organizer request.</p>
-        <button type="button" className="admin-btn admin-btn--secondary" onClick={() => refetch()}>
-          Try Again
-        </button>
-      </div>
+      <AdminErrorBanner
+        message="We couldn't load this organizer request."
+        onRetry={() => refetch()}
+      />
     );
   }
 
   if (!isFullyLoaded) {
     return (
-      <div className="admin-organizer-request-detail-page__empty">
-        <h2>Organizer request not found</h2>
-        <p>The request may have been deleted or the link is incorrect.</p>
-        <Link to="/admin/organizer-requests" className="admin-btn admin-btn--secondary">
-          Organizer Requests
-        </Link>
-      </div>
+      <AdminEmptyState
+        align="center"
+        title="Organizer request not found"
+        description="The request may have been deleted or the link is incorrect."
+        action={
+          <Link to="/admin/organizer-requests" className="admin-btn admin-btn--secondary">
+            Organizer Requests
+          </Link>
+        }
+      />
     );
   }
 
@@ -258,7 +239,7 @@ export default function AdminOrganizerRequestDetailPage() {
           </div>
           <p className="admin-organizer-request-detail-page__joined">
             {applicant!.kind === "guest" ? "First activity" : "Joined"}{" "}
-            {formatDate(applicant!.created_at)}
+            {formatAdminDate(applicant!.created_at)}
           </p>
           {hasModerationConcern && (
             <p className="admin-organizer-request-detail-page__moderation-banner">
@@ -277,7 +258,7 @@ export default function AdminOrganizerRequestDetailPage() {
 
       <div className="admin-organizer-request-detail-page__body">
         {/* Applicant Identity */}
-        <section className="admin-card admin-organizer-request-detail-page__overview">
+        <article className="admin-card admin-organizer-request-detail-page__overview">
           <h2>Applicant Identity</h2>
           <div className="admin-organizer-request-detail-page__field">
             <span className="admin-organizer-request-detail-page__label">Email</span>
@@ -302,10 +283,10 @@ export default function AdminOrganizerRequestDetailPage() {
             <span className="admin-organizer-request-detail-page__label">Role</span>
             <span>{applicant!.role ? ROLE_LABEL[applicant!.role] : ROLE_LABEL.user}</span>
           </div>
-        </section>
+        </article>
 
         {/* Organizer / Brand */}
-        <section className="admin-card admin-organizer-request-detail-page__brand">
+        <article className="admin-card admin-organizer-request-detail-page__brand">
           <h2>Organizer / Brand</h2>
           {isExistingBrand && (
             <p className="admin-organizer-request-detail-page__existing-alert">
@@ -369,14 +350,14 @@ export default function AdminOrganizerRequestDetailPage() {
               <span>{req.description}</span>
             </div>
           )}
-        </section>
+        </article>
 
         {/* Platform History */}
-        <section className="admin-card admin-organizer-request-detail-page__summary">
+        <article className="admin-card admin-organizer-request-detail-page__summary">
           <h2>Platform History</h2>
           <div className="admin-organizer-request-detail-page__field">
             <span className="admin-organizer-request-detail-page__label">Member Since</span>
-            <span>{formatDate(applicant!.created_at)}</span>
+            <span>{formatAdminDate(applicant!.created_at)}</span>
           </div>
           <div className="admin-organizer-request-detail-page__field">
             <span className="admin-organizer-request-detail-page__label">Events Submitted</span>
@@ -400,10 +381,10 @@ export default function AdminOrganizerRequestDetailPage() {
             <span className="admin-organizer-request-detail-page__label">Open Flags</span>
             <span>0</span>
           </div>
-        </section>
+        </article>
 
         {/* Previous Events */}
-        <section className="admin-card admin-organizer-request-detail-page__events">
+        <article className="admin-card admin-organizer-request-detail-page__events">
           <h2>Previous Events</h2>
           {applicantEvents.length === 0 ? (
             <p>No events submitted yet.</p>
@@ -422,10 +403,10 @@ export default function AdminOrganizerRequestDetailPage() {
           >
             View all in Events →
           </Link>
-        </section>
+        </article>
 
         {/* Moderation Context */}
-        <section className="admin-card admin-organizer-request-detail-page__moderation">
+        <article className="admin-card admin-organizer-request-detail-page__moderation">
           <h2>Moderation Context</h2>
           {!hasModerationConcern ? (
             <p>No current moderation concerns.</p>
@@ -443,10 +424,10 @@ export default function AdminOrganizerRequestDetailPage() {
               <Link to={`/admin/users/${applicant!.id}`}>View account moderation history →</Link>
             </div>
           )}
-        </section>
+        </article>
 
         {/* Request Message */}
-        <section className="admin-card admin-organizer-request-detail-page__message">
+        <article className="admin-card admin-organizer-request-detail-page__message">
           <h2>Request Message</h2>
           {req.request_message ? (
             <blockquote className="admin-organizer-request-detail-page__blockquote">
@@ -457,11 +438,11 @@ export default function AdminOrganizerRequestDetailPage() {
               The applicant did not provide a message.
             </p>
           )}
-        </section>
+        </article>
 
         {/* Request History — only when the applicant has prior requests */}
         {requestHistory.length > 0 && (
-          <section className="admin-card admin-organizer-request-detail-page__history">
+          <article className="admin-card admin-organizer-request-detail-page__history">
             <h2>Request History</h2>
             <table className="admin-organizer-request-detail-page__history-table">
               <thead>
@@ -476,7 +457,7 @@ export default function AdminOrganizerRequestDetailPage() {
               <tbody>
                 {requestHistory.map((prior) => (
                   <tr key={prior.id}>
-                    <td>{formatShortDate(prior.created_at)}</td>
+                    <td>{formatAdminShortDate(prior.created_at)}</td>
                     <td>{prior.proposed_name || "—"}</td>
                     <td>
                       <AdminRequestStatusBadge status={prior.status} />
@@ -493,7 +474,7 @@ export default function AdminOrganizerRequestDetailPage() {
                 ))}
               </tbody>
             </table>
-          </section>
+          </article>
         )}
       </div>
 

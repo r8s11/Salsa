@@ -44,7 +44,13 @@ const submissions: EventSubmission[] = [
 function renderTable(overrides: Partial<ComponentProps<typeof AdminSubmissionsTable>> = {}) {
   const onAction = vi.fn();
   const utils = render(
-    <AdminSubmissionsTable submissions={submissions} onAction={onAction} {...overrides} />
+    <AdminSubmissionsTable
+      submissions={submissions}
+      sort={{ key: "submitted", dir: "desc" }}
+      onSortChange={vi.fn()}
+      onAction={onAction}
+      {...overrides}
+    />
   );
   return { ...utils, onAction };
 }

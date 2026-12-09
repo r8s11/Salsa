@@ -18,6 +18,10 @@ import {
 } from "../../features/admin/model/organizerRequestsQuery";
 import { ContextHelp } from "../../features/help/ContextHelp";
 import AdminPageHeader from "../../features/admin/components/shell/AdminPageHeader";
+import AdminErrorBanner from "../../features/admin/components/common/AdminErrorBanner";
+import AdminLoadingState from "../../features/admin/components/common/AdminLoadingState";
+import OrganizerSelect from "../../features/host/components/OrganizerSelect";
+import HostViewOnlyNote from "../../features/host/components/HostViewOnlyNote";
 import FormFieldError from "../../shared/forms/FormFieldError";
 import { fieldErrorProps } from "../../shared/forms/fieldErrorProps";
 import "./HostOrganizationPage.css";
@@ -230,9 +234,7 @@ export default function HostOrganizationPage() {
           title="Organization"
           description="View and manage your organizer identity."
         />
-        <p role="status" className="host-org__status-msg">
-          Checking organizer access…
-        </p>
+        <AdminLoadingState message="Checking organizer access…" />
       </div>
     );
   }
@@ -244,16 +246,10 @@ export default function HostOrganizationPage() {
           title="Organization"
           description="View and manage your organizer identity."
         />
-        <div className="admin-banner admin-banner--error" role="alert">
-          <p>We couldn&apos;t load your organizers.</p>
-          <button
-            type="button"
-            className="admin-btn admin-btn--secondary"
-            onClick={() => void refetch()}
-          >
-            Try Again
-          </button>
-        </div>
+        <AdminErrorBanner
+          message="We couldn't load your organizers."
+          onRetry={() => void refetch()}
+        />
       </div>
     );
   }
@@ -295,44 +291,29 @@ export default function HostOrganizationPage() {
 
       {activeOrganizers.length > 1 && (
         <div className="admin-card host-org__selector">
-          <label htmlFor="org-select">Organization</label>
-          <select
+          <OrganizerSelect
             id="org-select"
+            label="Organization"
+            organizers={activeOrganizers}
             value={selectedOrganizerId}
-            onChange={(e) => {
-              setSelectedOrganizerId(e.target.value);
+            onChange={(organizerId) => {
+              setSelectedOrganizerId(organizerId);
               beginLoad();
             }}
-          >
-            {activeOrganizers.map((o) => (
-              <option key={o.organizerId} value={o.organizerId}>
-                {o.organizerName}
-              </option>
-            ))}
-          </select>
+          />
         </div>
       )}
 
-      {loading && (
-        <p role="status" className="host-org__status-msg">
-          Loading…
-        </p>
-      )}
+      {loading && <AdminLoadingState message="Loading…" />}
 
       {loadError && (
-        <div className="admin-banner admin-banner--error" role="alert">
-          <p>{loadError}</p>
-          <button
-            type="button"
-            className="admin-btn admin-btn--secondary"
-            onClick={() => {
-              beginLoad();
-              setRetryCount((c) => c + 1);
-            }}
-          >
-            Try Again
-          </button>
-        </div>
+        <AdminErrorBanner
+          message={loadError}
+          onRetry={() => {
+            beginLoad();
+            setRetryCount((c) => c + 1);
+          }}
+        />
       )}
 
       {saveSuccess && (
@@ -342,7 +323,7 @@ export default function HostOrganizationPage() {
       )}
 
       {organizer && !editing && (
-        <section className="admin-card host-org__profile">
+        <article className="admin-card host-org__profile">
           <div className="host-org__header">
             {organizer.logoUrl ? (
               <img
@@ -379,7 +360,7 @@ export default function HostOrganizationPage() {
                 Edit Organization
               </button>
             )}
-            {!canEdit && <span className="host-org__view-only">View only</span>}
+            {!canEdit && <HostViewOnlyNote />}
           </div>
 
           <div className="host-org__fields">
@@ -427,7 +408,7 @@ export default function HostOrganizationPage() {
               </div>
             )}
           </div>
-        </section>
+        </article>
       )}
 
       {organizer && editing && form && (

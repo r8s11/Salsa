@@ -4,21 +4,6 @@
   padding: 2rem 1.5rem;
 }
 
-.host-checkin__back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  color: var(--admin-text-muted);
-  text-decoration: none;
-  font-size: 0.875rem;
-  margin-bottom: 1rem;
-  transition: color 0.15s;
-}
-
-.host-checkin__back:hover {
-  color: var(--admin-text-primary);
-}
-
 .host-checkin__title {
   font-size: 1.5rem;
   font-weight: 700;
@@ -30,21 +15,8 @@
   font-size: 0.875rem;
   color: var(--admin-text-muted);
   margin: 0 0 1.5rem;
-}
-
-.host-checkin__status {
-  text-align: center;
-  color: var(--admin-text-muted);
-  padding: 2rem;
-}
-
-.host-checkin__empty {
-  text-align: center;
-  color: var(--admin-text-muted);
-  padding: 3rem 2rem;
-  background: var(--admin-surface-subtle);
-  border-radius: var(--admin-radius-lg);
-  border: 1px dashed var(--admin-border);
+  /* The count changes all night; tabular numerals keep the line from shifting. */
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── Search ── */
@@ -99,7 +71,9 @@
   background: var(--admin-surface);
   color: var(--admin-text-muted);
   cursor: pointer;
-  transition: all 0.15s;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
 }
 
 .host-checkin__method-btn:not(:last-child) {
@@ -133,13 +107,38 @@
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-lg);
   transition:
-    border-color 0.15s,
-    background 0.15s;
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    background 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .host-checkin__card--checked-in {
   border-color: var(--admin-success-border);
   background: var(--admin-success-tint);
+}
+
+/* The arrival: the card settles into its arrived ground, then the record of it
+   lands. One moment, tied to the one action the door repeats all night. */
+@keyframes host-checkin-arrival {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.host-checkin__card--checked-in .host-checkin__checked-badge,
+.host-checkin__card--checked-in .host-checkin__checked-time {
+  animation: host-checkin-arrival 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.host-checkin__checked-time {
+  animation-delay: 40ms;
+  color: var(--admin-text-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .host-checkin__card-info {
@@ -225,6 +224,22 @@
 .host-checkin__reversal-time {
   color: var(--admin-text-subtle);
   flex: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.host-checkin .host-empty-state a {
+  color: var(--admin-brand-text);
+  font-weight: 600;
+  text-underline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .host-checkin__card,
+  .host-checkin__checked-badge,
+  .host-checkin__checked-time {
+    transition: none;
+    animation: none;
+  }
 }
 
 /* ── Responsive ── */

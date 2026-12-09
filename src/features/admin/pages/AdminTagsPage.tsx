@@ -1,18 +1,24 @@
 import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import AdminPageHeader from "../components/shell/AdminPageHeader";
 import AdminViewTabs from "../components/shell/AdminViewTabs";
 import AdminTaxonomyToolbar from "../components/taxonomy/AdminTaxonomyToolbar";
 import AdminTaxonomyTable from "../components/taxonomy/AdminTaxonomyTable";
 import AdminConfirmDialog from "../components/common/AdminConfirmDialog";
+import AdminEmptyState from "../components/common/AdminEmptyState";
+import AdminErrorBanner from "../components/common/AdminErrorBanner";
+import AdminTableSkeleton from "../components/common/AdminTableSkeleton";
 import { useAdminTaxonomy } from "../hooks/useAdminTaxonomy";
 import {
   DEFAULT_TAXONOMY_FILTERS,
+  DEFAULT_TAXONOMY_SORT,
   applyTaxonomyView,
   applyTaxonomyFilters,
+  applyTaxonomySort,
   taxonomyViewCounts,
   TAXONOMY_VIEWS,
   type TaxonomyFilters,
+  type TaxonomySortKey,
   type TaxonomyTerm,
 } from "../model/taxonomy";
 import {
@@ -51,6 +57,7 @@ export default function AdminTagsPage() {
     kind: "archive" | "delete";
     term: TaxonomyTerm;
   } | null>(null);
+  const [sort, setSort] = useState(DEFAULT_TAXONOMY_SORT);
 
   const viewableTerms = useMemo(
     () => applyTaxonomyView(terms ?? [], urlFilters.view),
@@ -58,9 +65,16 @@ export default function AdminTagsPage() {
   );
 
   const filteredTerms = useMemo(
-    () => applyTaxonomyFilters(viewableTerms, urlFilters),
-    [viewableTerms, urlFilters]
+    () => applyTaxonomySort(applyTaxonomyFilters(viewableTerms, urlFilters), sort),
+    [viewableTerms, urlFilters, sort]
   );
+
+  const toggleSort = (key: TaxonomySortKey) =>
+    setSort((current) =>
+      current.key === key
+        ? { key, dir: current.dir === "asc" ? "desc" : "asc" }
+        : { key, dir: "asc" }
+    );
 
   const counts = useMemo(() => taxonomyViewCounts(terms ?? []), [terms]);
 
@@ -93,26 +107,20 @@ export default function AdminTagsPage() {
   return (
     <>
       <AdminPageHeader
-        title="Tags &amp; Taxonomy"
+        title="Tags & Taxonomy"
         description="Manage how SalsaSegura classifies events."
         actions={
-          <a href="/admin/tags/new" className="admin-btn admin-btn--primary">
+          <Link to="/admin/tags/new" className="admin-btn admin-btn--primary">
             Add term
-          </a>
+          </Link>
         }
       />
 
       {!isLoading && error && (
-        <div className="admin-banner admin-banner--error" role="alert">
-          <p>We couldn&apos;t load taxonomy terms.</p>
-          <button
-            type="button"
-            className="admin-btn admin-btn--secondary"
-            onClick={() => window.location.reload()}
-          >
-            Try Again
-          </button>
-        </div>
+        <AdminErrorBanner
+          message="We couldn't load taxonomy terms."
+          onRetry={() => window.location.reload()}
+        />
       )}
 
       {!error && (
@@ -142,32 +150,32 @@ export default function AdminTagsPage() {
             aria-labelledby={`admin-view-tab-${urlFilters.view}`}
           >
             {isLoading ? (
-              <div className="admin-tags-page__skeleton" aria-busy="true">
-                <p role="status" className="admin-tags-page__status">
-                  Loading taxonomy terms…
-                </p>
-              </div>
+              <AdminTableSkeleton rows={0} label="Loading taxonomy terms…" />
             ) : emptyMessage ? (
-              <div className="admin-tags-page__empty">
-                <h2>{emptyMessage}</h2>
-                {!hasActiveFilters && (
-                  <a href="/admin/tags/new" className="admin-btn admin-btn--primary">
-                    Add first term
-                  </a>
-                )}
-                {hasActiveFilters && (
-                  <button
-                    type="button"
-                    className="admin-btn admin-btn--ghost"
-                    onClick={clearAllFilters}
-                  >
-                    Clear Filters
-                  </button>
-                )}
-              </div>
+              <AdminEmptyState
+                align="center"
+                title={emptyMessage}
+                action={
+                  !hasActiveFilters ? (
+                    <Link to="/admin/tags/new" className="admin-btn admin-btn--primary">
+                      Add first term
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      className="admin-btn admin-btn--ghost"
+                      onClick={clearAllFilters}
+                    >
+                      Clear Filters
+                    </button>
+                  )
+                }
+              />
             ) : (
               <AdminTaxonomyTable
                 terms={filteredTerms}
+                sort={sort}
+                onSortChange={toggleSort}
                 onArchive={(term) => setPendingAction({ kind: "archive", term })}
                 onRestore={(id) => restore.mutate(id)}
                 onDelete={(term) => setPendingAction({ kind: "delete", term })}

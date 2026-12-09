@@ -209,14 +209,3 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-
-.admin-organizer-request-detail-page__loading,
-.admin-organizer-request-detail-page__empty {
-  padding: 40px;
-  text-align: center;
-}
-
-.admin-organizer-request-detail-page__loading p {
-  font-size: 0.875rem;
-  color: var(--admin-text-muted);
-}

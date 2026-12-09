@@ -7,6 +7,7 @@ import {
   useVenueAuditLog,
 } from "../hooks/useAdminVenues";
 import { useAdminEvents } from "../hooks/useAdminEvents";
+import { useResolvedRecord } from "../hooks/useResolvedRecord";
 import {
   venueDisplayAddress,
   venueQualityIssues,
@@ -17,26 +18,13 @@ import AdminVenueStatusBadge from "../components/venues/AdminVenueStatusBadge";
 import AdminQualityBadge from "../components/common/AdminQualityBadge";
 import AdminActionMenu from "../components/common/AdminActionMenu";
 import AdminConfirmDialog from "../components/common/AdminConfirmDialog";
+import AdminEmptyState from "../components/common/AdminEmptyState";
+import AdminErrorBanner from "../components/common/AdminErrorBanner";
 import AdminVenueForm from "../components/venues/AdminVenueForm";
 import AdminEntityTeamSection from "../entities/components/AdminEntityTeamSection";
 import { auditLogLabelFor } from "../model/auditLog";
+import { formatAdminDate, formatAdminShortDate } from "../model/dateFormat";
 import "./AdminVenueDetailPage.css";
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
-function formatShortDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
 
 type PendingAction =
   | { kind: "archive" }
@@ -71,14 +59,10 @@ export default function AdminVenueDetailPage() {
   const { data: eventCount } = useVenueEventCount(id ?? null);
   const { data: auditLog = [] } = useVenueAuditLog(id ?? null);
 
-  // If the single-venue query didn't fire (opened directly via URL),
-  // fall back to the directory result (already in cache if the admin came
-  // from the queue page) — Phase 5/6 do the same "find in cache, else fetch".
-  const resolvedVenue = useMemo(() => {
-    if (venue) return venue;
-    if (!directoryVenues) return null;
-    return directoryVenues.find((candidate) => candidate.id === id) ?? null;
-  }, [venue, directoryVenues, id]);
+  // If the single-venue query didn't fire (opened directly via URL), fall back
+  // to the directory result already in cache when the admin came from the
+  // queue page.
+  const resolvedVenue = useResolvedRecord(venue, directoryVenues, id);
 
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
 
@@ -133,24 +117,22 @@ export default function AdminVenueDetailPage() {
 
   if (!isLoading && error) {
     return (
-      <div className="admin-banner admin-banner--error" role="alert">
-        <p>We couldn&apos;t load this venue.</p>
-        <button type="button" className="admin-btn admin-btn--secondary" onClick={() => refetch()}>
-          Try Again
-        </button>
-      </div>
+      <AdminErrorBanner message="We couldn't load this venue." onRetry={() => refetch()} />
     );
   }
 
   if (!isFullyLoaded) {
     return (
-      <div className="admin-venue-detail-page__empty">
-        <h2>Venue not found</h2>
-        <p>The venue may have been deleted or the link is incorrect.</p>
-        <Link to="/admin/venues" className="admin-btn admin-btn--secondary">
-          Venues
-        </Link>
-      </div>
+      <AdminEmptyState
+        align="center"
+        title="Venue not found"
+        description="The venue may have been deleted or the link is incorrect."
+        action={
+          <Link to="/admin/venues" className="admin-btn admin-btn--secondary">
+            Venues
+          </Link>
+        }
+      />
     );
   }
 
@@ -189,7 +171,7 @@ export default function AdminVenueDetailPage() {
 
       <div className="admin-venue-detail-page__body">
         {/* 1. Address & Contact */}
-        <section className="admin-card admin-venue-detail-page__address-section">
+        <article className="admin-card admin-venue-detail-page__address-section">
           <h2>Address &amp; Contact</h2>
           <div className="admin-venue-detail-page__field">
             <span className="admin-venue-detail-page__label">Address Line 1</span>
@@ -271,10 +253,10 @@ export default function AdminVenueDetailPage() {
               <span>{v.phone}</span>
             </div>
           )}
-        </section>
+        </article>
 
         {/* 2. Quality Issues */}
-        <section className="admin-card admin-venue-detail-page__quality">
+        <article className="admin-card admin-venue-detail-page__quality">
           <h2>Quality Issues</h2>
           {qualityIssues.length === 0 ? (
             <p>No quality issues detected.</p>
@@ -291,10 +273,10 @@ export default function AdminVenueDetailPage() {
               ))}
             </ul>
           )}
-        </section>
+        </article>
 
         {/* 3. Stats */}
-        <section className="admin-card admin-venue-detail-page__stats">
+        <article className="admin-card admin-venue-detail-page__stats">
           <h2>Statistics</h2>
           <div className="admin-venue-detail-page__field">
             <span className="admin-venue-detail-page__label">Upcoming Events</span>
@@ -306,18 +288,18 @@ export default function AdminVenueDetailPage() {
           </div>
           <div className="admin-venue-detail-page__field">
             <span className="admin-venue-detail-page__label">Created</span>
-            <span>{formatDate(v.created_at)}</span>
+            <span>{formatAdminDate(v.created_at)}</span>
           </div>
           <div className="admin-venue-detail-page__field">
             <span className="admin-venue-detail-page__label">Last Updated</span>
-            <span>{formatDate(v.updated_at)}</span>
+            <span>{formatAdminDate(v.updated_at)}</span>
           </div>
-        </section>
+        </article>
 
         <AdminEntityTeamSection kind="venue" id={v.id} className="admin-venue-detail-page__team" />
 
         {/* 4. Upcoming Events */}
-        <section className="admin-card admin-venue-detail-page__upcoming">
+        <article className="admin-card admin-venue-detail-page__upcoming">
           <h2>
             Upcoming Events{" "}
             <span className="admin-venue-detail-page__count">({upcomingEvents.length})</span>
@@ -330,16 +312,16 @@ export default function AdminVenueDetailPage() {
                 <li key={event.id}>
                   <Link to={`/admin/events?edit=${event.id}`}>{event.title}</Link>
                   <span className="admin-venue-detail-page__muted">
-                    {formatShortDate(event.event_date)}
+                    {formatAdminShortDate(event.event_date)}
                   </span>
                 </li>
               ))}
             </ul>
           )}
-        </section>
+        </article>
 
         {/* 5. Past Events */}
-        <section className="admin-card admin-venue-detail-page__past">
+        <article className="admin-card admin-venue-detail-page__past">
           <h2>
             Past Events{" "}
             <span className="admin-venue-detail-page__count">({pastEvents.length})</span>
@@ -352,7 +334,7 @@ export default function AdminVenueDetailPage() {
                 <li key={event.id}>
                   <Link to={`/admin/events?edit=${event.id}`}>{event.title}</Link>
                   <span className="admin-venue-detail-page__muted">
-                    {formatShortDate(event.event_date)}
+                    {formatAdminShortDate(event.event_date)}
                   </span>
                 </li>
               ))}
@@ -365,10 +347,10 @@ export default function AdminVenueDetailPage() {
               )}
             </ul>
           )}
-        </section>
+        </article>
 
         {/* 6. Audit Log */}
-        <section className="admin-card admin-venue-detail-page__audit">
+        <article className="admin-card admin-venue-detail-page__audit">
           <h2>Audit Log</h2>
           {auditLog.length === 0 ? (
             <p>No audit log entries.</p>
@@ -384,7 +366,7 @@ export default function AdminVenueDetailPage() {
               <tbody>
                 {auditLog.map((entry) => (
                   <tr key={entry.id}>
-                    <td>{formatDate(entry.created_at)}</td>
+                    <td>{formatAdminDate(entry.created_at)}</td>
                     <td>{auditLogLabelFor(entry)}</td>
                     <td>{entry.actor_id ?? "System"}</td>
                   </tr>
@@ -392,19 +374,19 @@ export default function AdminVenueDetailPage() {
               </tbody>
             </table>
           )}
-        </section>
+        </article>
 
         {/* 7. Notes */}
-        <section className="admin-card admin-venue-detail-page__notes">
+        <article className="admin-card admin-venue-detail-page__notes">
           <h2>Notes</h2>
           <p className="admin-venue-detail-page__muted">No moderator notes for this venue.</p>
-        </section>
+        </article>
 
         {/* 8. Potential Duplicates */}
-        <section className="admin-card admin-venue-detail-page__related">
+        <article className="admin-card admin-venue-detail-page__related">
           <h2>Potential Duplicates</h2>
           <p className="admin-venue-detail-page__muted">No potential duplicates detected.</p>
-        </section>
+        </article>
       </div>
 
       {/* Sticky Decision Panel — always rendered so focus management is stable */}

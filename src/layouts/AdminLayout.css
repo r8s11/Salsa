@@ -25,39 +25,41 @@ html:has(.admin-shell) {
 /* ----------------------------------------
    Drawer (<1024px)
    ---------------------------------------- */
-.admin-drawer {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  background: var(--admin-overlay);
-}
 
-.admin-drawer[data-open="false"] {
-  display: none;
-}
 
 .admin-drawer__panel {
-  position: relative;
-  z-index: 1;
+  /* Reset UA dialog constraints; dialog is top-layer when opened with
+     showModal(), backdrop covers the viewport behind the panel. */
+  position: fixed;
+  top: 0;
+  left: 0;
   width: min(300px, 84vw);
   max-width: calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));
   height: 100dvh;
   min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
   background: var(--admin-surface);
   box-shadow: var(--admin-shadow-md);
+  z-index: 60;
 }
 
-.admin-drawer .admin-sidebar {
+.admin-drawer__panel::backdrop {
+  background: var(--admin-overlay);
+}
+
+.admin-sidebar {
   width: 100%;
   height: 100%;
   min-height: 0;
 }
 
-.admin-drawer .admin-sidebar__brand {
+.admin-sidebar__brand {
   padding-right: 64px;
 }
 
-.admin-drawer .admin-sidebar__scroll {
+.admin-sidebar__scroll {
   min-height: 0;
   overscroll-behavior: contain;
 }
@@ -155,14 +157,49 @@ html:has(.admin-shell) {
 .admin-breadcrumbs {
   display: flex;
   align-items: center;
-  gap: 6px;
   min-width: 0;
   color: var(--admin-text-muted);
   font-size: 0.875rem;
 }
 
+.admin-breadcrumbs > ol {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-inline-size: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.admin-breadcrumbs > ol > li {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.admin-breadcrumbs > ol > li + li::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin: 0 6px;
+  border-top: 2px solid var(--admin-text-muted);
+  border-right: 2px solid var(--admin-text-muted);
+  transform: rotate(45deg);
+}
+
 .admin-breadcrumbs__crumb {
   white-space: nowrap;
+}
+
+.admin-breadcrumbs__crumb a {
+  color: var(--admin-text-muted);
+  text-decoration: none;
+}
+
+.admin-breadcrumbs__crumb a:hover {
+  color: var(--admin-text-strong);
 }
 
 .admin-breadcrumbs__current {
@@ -324,7 +361,7 @@ html:has(.admin-shell) {
 }
 
 @media (min-width: 1024px) {
-  .admin-drawer {
+  .admin-drawer__panel {
     display: none;
   }
 
@@ -454,6 +491,13 @@ html:has(.admin-shell) {
 
 .admin-account__arrow {
   margin-left: auto;
+  transition: transform 150ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-account__arrow {
+    transition: none;
+  }
 }
 
 .admin-account__appearance[open] .admin-account__arrow {

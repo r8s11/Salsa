@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
 import { useAdminSubmissions } from "../../hooks/useAdminSubmissionList";
 import { submissionLinkSource } from "../../../entity-matching/entityReviewState";
+import AdminSectionCard from "../../components/common/AdminSectionCard";
+import { formatAdminMediumDate } from "../../model/dateFormat";
 
 type LinkableKind = "organizer" | "school" | "instructor";
-
-const submittedAt = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 
 /**
  * Pending submissions whose venue/organizer/instructor/school review picks
@@ -40,10 +40,12 @@ export default function AdminEntityPendingSubmissions({
   }
   if (linking.length === 0) return null;
   return (
-    <section className="admin-card admin-entity-page__linked" aria-labelledby="entity-submissions-title">
-      <h2 id="entity-submissions-title">
-        Pending submissions linking it <span>({linking.length})</span>
-      </h2>
+    <AdminSectionCard
+      headingId="entity-submissions-title"
+      title="Pending submissions linking it"
+      count={linking.length}
+      className="admin-entity-page__linked"
+    >
       <ul>
         {linking.map(({ submission, source }) => {
           const title = submission.submitted_data.title;
@@ -54,7 +56,7 @@ export default function AdminEntityPendingSubmissions({
               </Link>
               <span className="admin-entity-page__event-meta">
                 <time dateTime={submission.submitted_at}>
-                  {submittedAt.format(new Date(submission.submitted_at))}
+                  {formatAdminMediumDate(submission.submitted_at)}
                 </time>
                 <span className="admin-entity-page__event-status">
                   {source === "moderator" ? "Moderator linked it" : "Submitter suggested it"}
@@ -64,6 +66,6 @@ export default function AdminEntityPendingSubmissions({
           );
         })}
       </ul>
-    </section>
+    </AdminSectionCard>
   );
 }

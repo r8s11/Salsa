@@ -118,7 +118,7 @@ export default function AdminImportEventsPage() {
       />
 
       {stage === "idle" && (
-        <section className="admin-card admin-import-page__upload-card">
+        <article className="admin-card admin-import-page__upload-card">
           <AdminImportDropzone
             onFileSelected={handleFile}
             disabled={taxonomyLoading || taxonomyError !== null}
@@ -152,18 +152,18 @@ export default function AdminImportEventsPage() {
               </ul>
             </div>
           )}
-        </section>
+        </article>
       )}
 
       {stage === "processing" && (
-        <section className="admin-card admin-import-page__status-card">
+        <article className="admin-card admin-import-page__status-card">
           <p role="status">Reading {fileName}…</p>
-        </section>
+        </article>
       )}
 
       {(stage === "reviewing" || isImporting) && (
         <>
-          <section className="admin-card admin-import-page__summary">
+          <article className="admin-card admin-import-page__summary">
             <div>
               <p className="admin-import-page__filename">{fileName}</p>
               <p className="admin-import-page__filesize">
@@ -222,9 +222,9 @@ export default function AdminImportEventsPage() {
                 <p>{importError}</p>
               </div>
             )}
-          </section>
+          </article>
 
-          <section className="admin-card admin-import-page__table-card">
+          <article className="admin-card admin-import-page__table-card">
             <div className="admin-import-page__table-scroll">
               <table className="admin-import-page__table">
                 <thead>
@@ -263,12 +263,12 @@ export default function AdminImportEventsPage() {
             <div className="admin-import-cards">
               {rows.map((row) => (
                 <article key={row.rowNumber} className="admin-import-cards__item">
-                  <div className="admin-import-cards__head">
+                  <header className="admin-import-cards__head">
                     <span className="admin-import-page__event-title">
                       {row.raw.title || <em>(no title)</em>}
                     </span>
                     <StatusBadge status={row.status} />
-                  </div>
+                  </header>
                   <div className="admin-import-cards__row">
                     <span className="admin-import-cards__label">Row</span>
                     <span>{row.rowNumber}</span>
@@ -282,12 +282,12 @@ export default function AdminImportEventsPage() {
                 </article>
               ))}
             </div>
-          </section>
+          </article>
         </>
       )}
 
       {stage === "done" && importResult && (
-        <section className="admin-card admin-import-page__results">
+        <article className="admin-card admin-import-page__results">
           <h2>Import Complete</h2>
           <ul className="admin-import-page__results-counts">
             <li>{importResult.totalRows} events processed</li>
@@ -308,17 +308,17 @@ export default function AdminImportEventsPage() {
               </ul>
             </div>
           )}
-          <div className="admin-import-page__actions">
+          <footer className="admin-import-page__actions">
             <Link to="/admin/events" className="admin-btn admin-btn--primary">
               View Events
             </Link>
             <button type="button" className="admin-btn admin-btn--secondary" onClick={reset}>
               Import another file
             </button>
-          </div>
-        </section>
+          </footer>
+        </article>
       )}
-      <section className="admin-card admin-import-page__instructions">
+      <article className="admin-card admin-import-page__instructions">
         <h2>How it works</h2>
         <ol>
           <li>Download the template below.</li>
@@ -360,7 +360,7 @@ export default function AdminImportEventsPage() {
             into multiple files.
           </p>
         </div>
-      </section>
+      </article>
     </>
   );
 }

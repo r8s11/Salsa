@@ -1,7 +1,7 @@
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import WorkspaceFrame from "../components/WorkspaceFrame";
-import { errorMessage } from "../hooks/useEntityWorkspace";
+import WorkspaceQueryState from "../components/WorkspaceQueryState";
 import { fetchDjStats } from "../api/workspacesRepo";
 import type { DjMetricTotals } from "../model";
 
@@ -19,8 +19,7 @@ export default function DjStatsPage() {
 
 function StatsBody({ id }: { id: string }) {
   const stats = useQuery({ queryKey: ["dj-stats", id], queryFn: () => fetchDjStats(id) });
-  if (stats.isPending) return <p className="ws-note" role="status">Loading stats…</p>;
-  if (stats.isError) return <p className="ws-status ws-status--error" role="alert">{errorMessage(stats.error)}</p>;
+  if (stats.isPending || stats.isError) return <WorkspaceQueryState pending={stats.isPending} error={stats.error} pendingLabel="Loading stats…" />;
   const { tracking_since, days_7, days_30, followers, inquiries } = stats.data;
   // No recorded day yet means nothing has been measured, not that everything is zero.
   const tracked = tracking_since !== null;

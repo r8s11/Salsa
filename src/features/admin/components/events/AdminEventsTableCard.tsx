@@ -5,6 +5,7 @@ import AdminEventsTable, {
 } from "./AdminEventsTable";
 import AdminEventsEmptyState, { type EventsEmptyKind } from "./AdminEventsEmptyState";
 import AdminPagination from "../common/AdminPagination";
+import AdminTableSkeleton from "../common/AdminTableSkeleton";
 import type { SortDir } from "../../model/listState";
 import type { DatabaseEvent } from "../../../events/model/types";
 import type { SortKey } from "../../model/eventsQuery";
@@ -78,21 +79,7 @@ export default function AdminEventsTableCard({
       aria-labelledby={`admin-view-tab-${view}`}
     >
       {isLoading ? (
-        <div className="admin-events-page__skeleton" aria-busy="true">
-          <p role="status" className="admin-events-page__status">
-            Loading events…
-          </p>
-          {Array.from({ length: size }, (_, index) => (
-            <div key={index} className="admin-events-page__skeleton-row" aria-hidden="true">
-              <span className="admin-skeleton admin-events-page__skeleton-thumb" />
-              <span className="admin-events-page__skeleton-lines">
-                <span className="admin-skeleton admin-events-page__skeleton-line" />
-                <span className="admin-skeleton admin-events-page__skeleton-line admin-events-page__skeleton-line--short" />
-              </span>
-              <span className="admin-skeleton admin-events-page__skeleton-pill" />
-            </div>
-          ))}
-        </div>
+        <AdminTableSkeleton label="Loading events…" rows={size} mark="thumb" />
       ) : total === 0 ? (
         <AdminEventsEmptyState
           kind={emptyKind}

@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAdminVenues } from "../hooks/useAdminVenues";
-import { useListState, usePageWindow } from "../hooks/useListState";
+import { useListState } from "../hooks/useListState";
+import { usePagedList } from "../hooks/usePagedList";
 import {
   VENUE_VIEWS,
   VENUES_LIST,
@@ -22,14 +23,12 @@ import AdminVenuesFilterDrawer from "../components/venues/AdminVenuesFilterDrawe
 import AdminVenuesTable from "../components/venues/AdminVenuesTable";
 import AdminPagination from "../components/common/AdminPagination";
 import AdminConfirmDialog from "../components/common/AdminConfirmDialog";
+import AdminEmptyState from "../components/common/AdminEmptyState";
+import AdminErrorBanner from "../components/common/AdminErrorBanner";
+import AdminFilterChips, { type AdminFilterChip } from "../components/common/AdminFilterChips";
+import AdminTableSkeleton from "../components/common/AdminTableSkeleton";
 import type { ActionMenuItem } from "../components/common/AdminActionMenu";
 import "./AdminVenuesPage.css";
-
-interface FilterChip {
-  key: string;
-  label: string;
-  onRemove: () => void;
-}
 
 type PendingAction = { kind: "archive"; venue: VenueRow } | null;
 
@@ -53,15 +52,17 @@ export default function AdminVenuesPage() {
   const venues = useMemo(() => queriedVenues ?? [], [queriedVenues]);
 
   const list = useListState(VENUES_LIST);
-  const { view, filters, sort, size } = list.state;
+  const { view, filters, sort } = list.state;
   const sorted = useMemo(
     () => applyVenueSort(applyVenueFilters(applyVenueView(venues, view), filters), sort.key, sort.dir),
     [venues, view, filters, sort]
   );
-  const total = sorted.length;
-  const pageBounds = usePageWindow(list, queriedVenues ? total : null);
-  const pagedVenues = sorted.slice(pageBounds.offset, pageBounds.offset + size);
-  const { page: currentPage, pageCount, from, to } = pageBounds;
+  const { total, pageRows: pagedVenues, bounds, toggleSort } = usePagedList({
+    list,
+    rows: sorted,
+    ready: Boolean(queriedVenues),
+  });
+  const { page: currentPage, pageCount, from, to, size } = bounds;
 
   const counts = useMemo(() => venueViewCounts(venues), [venues]);
 
@@ -73,11 +74,6 @@ export default function AdminVenuesPage() {
       filters: { q: "", city: [], state: [], status: [], has_upcoming: null },
     });
 
-  const handleTableSortChange = (key: string) => {
-    const dir: "asc" | "desc" = sort.key === key ? (sort.dir === "asc" ? "desc" : "asc") : "desc";
-    list.change({ sort: { key: key as VenueSort["key"], dir } });
-  };
-
   // Search has its own field in the toolbar; this badge counts only drawer filters.
   const drawerFilterCount =
     filters.city.length +
@@ -85,7 +81,7 @@ export default function AdminVenuesPage() {
     filters.status.length +
     (filters.has_upcoming !== null ? 1 : 0);
 
-  const chips: FilterChip[] = [];
+  const chips: AdminFilterChip[] = [];
   if (filters.q)
     chips.push({
       key: "q",
@@ -157,16 +153,7 @@ export default function AdminVenuesPage() {
       </p>
 
       {!isLoading && isError && (
-        <div className="admin-banner admin-banner--error" role="alert">
-          <p>We couldn&apos;t load venues.</p>
-          <button
-            type="button"
-            className="admin-btn admin-btn--secondary"
-            onClick={() => refetch()}
-          >
-            Try Again
-          </button>
-        </div>
+        <AdminErrorBanner message="We couldn't load venues." onRetry={() => refetch()} />
       )}
 
       {!isError && (
@@ -183,30 +170,15 @@ export default function AdminVenuesPage() {
             onOpenDrawer={() => setDrawerOpen(true)}
           />
 
-          {chips.length > 0 && (
-            <div className="admin-venues-page__chips" aria-label="Active filters" role="group">
-              {chips.map((chip) => (
-                <div key={chip.key} className="admin-filter-chip admin-venues-page__chip">
-                  <span>{chip.label}</span>
-                  <button
-                    type="button"
-                    className="admin-filter-chip-dismiss"
-                    aria-label={`Remove ${chip.label} filter`}
-                    onClick={chip.onRemove}
-                  >
-                    ×
-                  </button>
-                </div>
-              ))}
-              <button
-                type="button"
-                className="admin-btn admin-btn--ghost admin-btn--sm"
-                onClick={clearAllFilters}
-              >
-                Clear filters
-              </button>
-            </div>
-          )}
+          <AdminFilterChips
+            chips={chips}
+            onClearAll={clearAllFilters}
+            clearLabel="Clear filters"
+            minChipsForClear={1}
+            chipClassName="admin-venues-page__chip"
+            clearClassName="admin-btn--sm"
+            className="admin-venues-page__chips"
+          />
 
           <p role="status" className="admin-visually-hidden">
             {total} venue{total === 1 ? "" : "s"}
@@ -219,44 +191,34 @@ export default function AdminVenuesPage() {
             aria-labelledby={`admin-view-tab-${view}`}
           >
             {isLoading ? (
-              <div className="admin-venues-page__skeleton" aria-busy="true">
-                <p role="status" className="admin-venues-page__status">
-                  Loading venues…
-                </p>
-                {Array.from({ length: 6 }, (_, index) => (
-                  <div key={index} className="admin-venues-page__skeleton-row" aria-hidden="true">
-                    <span className="admin-skeleton admin-venues-page__skeleton-avatar" />
-                    <span className="admin-venues-page__skeleton-lines">
-                      <span className="admin-skeleton admin-venues-page__skeleton-line" />
-                      <span className="admin-skeleton admin-venues-page__skeleton-line admin-venues-page__skeleton-line--short" />
-                    </span>
-                    <span className="admin-skeleton admin-venues-page__skeleton-pill" />
-                  </div>
-                ))}
-              </div>
+              <AdminTableSkeleton label="Loading venues…" mark="avatar" />
             ) : emptyDb ? (
-              <div className="admin-venues-page__empty">
-                <h2>No venues</h2>
-                <p>No venue records have been created yet. Use Create venue to add the first one.</p>
-              </div>
+              <AdminEmptyState
+                align="center"
+                title="No venues"
+                description="No venue records have been created yet. Use Create venue to add the first one."
+              />
             ) : total === 0 ? (
-              <div className="admin-venues-page__empty">
-                <h2>No venues match this view.</h2>
-                <p>Change the view or clear filters to see every venue.</p>
-                <button
-                  type="button"
-                  className="admin-btn admin-btn--secondary"
-                  onClick={clearAllFilters}
-                >
-                  Clear filters
-                </button>
-              </div>
+              <AdminEmptyState
+                align="center"
+                title="No venues match this view."
+                description="Change the view or clear filters to see every venue."
+                action={
+                  <button
+                    type="button"
+                    className="admin-btn admin-btn--secondary"
+                    onClick={clearAllFilters}
+                  >
+                    Clear filters
+                  </button>
+                }
+              />
             ) : (
               <>
                 <AdminVenuesTable
                   venues={pagedVenues}
                   sort={sort}
-                  onSortChange={handleTableSortChange}
+                  onSortChange={(key) => toggleSort(key as VenueSort["key"])}
                   onAction={handleRowAction}
                   busy={busy}
                   errorId={null}
@@ -279,24 +241,11 @@ export default function AdminVenuesPage() {
       )}
 
       <AdminVenuesFilterDrawer
-        isOpen={drawerOpen}
+        open={drawerOpen}
         filters={filters}
-        onChange={(next) => {
-          // onChange updates the live preview; onApply persists to URL.
-          handleFiltersChange(next);
-        }}
+        onFiltersChange={handleFiltersChange}
         onApply={() => {
           setDrawerOpen(false);
-        }}
-        onClear={() => {
-          const empty: VenueFilters = {
-            q: "",
-            city: [],
-            state: [],
-            status: [],
-            has_upcoming: null,
-          };
-          handleFiltersChange(empty);
         }}
         onClose={() => setDrawerOpen(false)}
       />

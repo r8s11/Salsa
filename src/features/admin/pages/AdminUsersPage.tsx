@@ -16,11 +16,11 @@ import {
   type AccountStatus,
   type UserFilters,
   type UserRole,
-  type UserSortKey,
   USERS_LIST,
 } from "../model/usersQuery";
 import type { CreatedAccount } from "../api/profilesRepo";
-import { useListState, usePageWindow } from "../hooks/useListState";
+import { useListState } from "../hooks/useListState";
+import { usePagedList } from "../hooks/usePagedList";
 import AdminPageHeader from "../components/shell/AdminPageHeader";
 import AdminViewTabs from "../components/shell/AdminViewTabs";
 import AdminUsersToolbar from "../components/users/AdminUsersToolbar";
@@ -28,6 +28,11 @@ import AdminUsersFilterDrawer from "../components/users/AdminUsersFilterDrawer";
 import AdminUsersTable, { type UserRowAction } from "../components/users/AdminUsersTable";
 import AdminPagination from "../components/common/AdminPagination";
 import AdminConfirmDialog from "../components/common/AdminConfirmDialog";
+import AdminEmptyState from "../components/common/AdminEmptyState";
+import AdminErrorBanner from "../components/common/AdminErrorBanner";
+import AdminFilterChips, { type AdminFilterChip } from "../components/common/AdminFilterChips";
+import AdminTableSkeleton from "../components/common/AdminTableSkeleton";
+import { formatAdminDateKey } from "../model/dateFormat";
 import AdminRoleChangeDialog from "../components/users/AdminRoleChangeDialog";
 import AdminFlagUserDialog from "../components/users/AdminFlagUserDialog";
 import "./AdminUsersPage.css";
@@ -40,21 +45,6 @@ type PendingUserAction =
   | { kind: "restore"; user: AdminUserRow }
   | { kind: "unflag"; user: AdminUserRow }
   | null;
-
-interface FilterChip {
-  key: string;
-  label: string;
-  onRemove: () => void;
-}
-
-function formatShortDate(yyyyMmDd: string): string {
-  const [year, month, day] = yyyyMmDd.split("-").map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
 
 export default function AdminUsersPage() {
   const { user, isAdmin } = useAuth();
@@ -87,14 +77,16 @@ export default function AdminUsersPage() {
   const users = useMemo(() => queriedUsers ?? [], [queriedUsers]);
 
   const list = useListState(USERS_LIST);
-  const { view, filters, sort, size } = list.state;
+  const { view, filters, sort } = list.state;
   const sorted = useMemo(
     () => applyUserSort(applyUserFilters(applyUserView(users, view), filters), sort.key, sort.dir),
     [users, view, filters, sort]
   );
-  const total = sorted.length;
-  const pageBounds = usePageWindow(list, queriedUsers ? total : null);
-  const pagedUsers = sorted.slice(pageBounds.offset, pageBounds.offset + size);
+  const { total, pageRows: pagedUsers, bounds, toggleSort } = usePagedList({
+    list,
+    rows: sorted,
+    ready: Boolean(queriedUsers),
+  });
 
   const counts = useMemo(() => userViewCounts(users), [users]);
   const adminCount = useMemo(() => users.filter((u) => u.role === "admin").length, [users]);
@@ -102,13 +94,9 @@ export default function AdminUsersPage() {
   const handleFiltersChange = (nextFilters: UserFilters) => list.change({ filters: nextFilters });
   const clearAllFilters = () =>
     handleFiltersChange({ q: "", role: [], status: [], kind: null, from: null, to: null });
-  const handleTableSortChange = (key: UserSortKey) => {
-    const dir = sort.key === key ? (sort.dir === "asc" ? "desc" : "asc") : "desc";
-    list.change({ sort: { key, dir } });
-  };
-  const { page: currentPage, pageCount, from, to } = pageBounds;
+  const { page: currentPage, pageCount, from, to, size } = bounds;
 
-  const chips: FilterChip[] = [];
+  const chips: AdminFilterChip[] = [];
   if (filters.q)
     chips.push({
       key: "q",
@@ -141,10 +129,10 @@ export default function AdminUsersPage() {
   if (filters.from || filters.to) {
     const label =
       filters.from && filters.to
-        ? `${formatShortDate(filters.from)} – ${formatShortDate(filters.to)}`
+        ? `${formatAdminDateKey(filters.from)} – ${formatAdminDateKey(filters.to)}`
         : filters.from
-          ? `From ${formatShortDate(filters.from)}`
-          : `Until ${formatShortDate(filters.to!)}`;
+          ? `From ${formatAdminDateKey(filters.from)}`
+          : `Until ${formatAdminDateKey(filters.to!)}`;
     chips.push({
       key: "date",
       label,
@@ -267,16 +255,7 @@ export default function AdminUsersPage() {
       </p>
 
       {!isLoading && error && (
-        <div className="admin-banner admin-banner--error" role="alert">
-          <p>We couldn&apos;t load users.</p>
-          <button
-            type="button"
-            className="admin-btn admin-btn--secondary"
-            onClick={() => refetch()}
-          >
-            Try Again
-          </button>
-        </div>
+        <AdminErrorBanner message="We couldn't load users." onRetry={() => refetch()} />
       )}
 
       {!error && (
@@ -301,32 +280,7 @@ export default function AdminUsersPage() {
               onOpenDrawer={() => setDrawerOpen(true)}
             />
 
-            {chips.length > 0 && (
-              <div className="admin-users-page__chips">
-                {chips.map((chip) => (
-                  <div key={chip.key} className="admin-chip admin-filter-chip">
-                    <span>{chip.label}</span>
-                    <button
-                      type="button"
-                      className="admin-filter-chip-dismiss"
-                      aria-label={`Remove ${chip.label} filter`}
-                      onClick={chip.onRemove}
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
-                {chips.length >= 2 && (
-                  <button
-                    type="button"
-                    className="admin-btn admin-btn--ghost admin-users-page__clear-all"
-                    onClick={clearAllFilters}
-                  >
-                    Clear all
-                  </button>
-                )}
-              </div>
-            )}
+            <AdminFilterChips chips={chips} onClearAll={clearAllFilters} />
           </div>
 
           <p role="status" className="admin-users-page__result-count">
@@ -339,57 +293,37 @@ export default function AdminUsersPage() {
             aria-labelledby={`admin-view-tab-${view}`}
           >
             {isLoading ? (
-              <div className="admin-users-page__skeleton" aria-busy="true">
-                <p role="status" className="admin-users-page__status">
-                  Loading users…
-                </p>
-                {Array.from({ length: 8 }, (_, index) => (
-                  <div key={index} className="admin-users-page__skeleton-row" aria-hidden="true">
-                    <span className="admin-skeleton admin-users-page__skeleton-avatar" />
-                    <span className="admin-users-page__skeleton-lines">
-                      <span className="admin-skeleton admin-users-page__skeleton-line" />
-                      <span className="admin-skeleton admin-users-page__skeleton-line admin-users-page__skeleton-line--short" />
-                    </span>
-                    <span className="admin-skeleton admin-users-page__skeleton-pill" />
-                  </div>
-                ))}
-              </div>
+              <AdminTableSkeleton rows={8} label="Loading users…" mark="avatar" />
             ) : emptyDb ? (
-              <div className="admin-users-page__empty">
-                <h2>No users yet</h2>
-                <p>Accounts appear here as soon as someone signs up.</p>
-              </div>
+              <AdminEmptyState
+                title="No users yet"
+                description="Accounts appear here as soon as someone signs up."
+              />
             ) : total === 0 && !noFiltersActive ? (
-              <div className="admin-users-page__empty">
-                <h2>No users match these filters.</h2>
-                <button
-                  type="button"
-                  className="admin-btn admin-btn--ghost"
-                  onClick={clearAllFilters}
-                >
-                  Clear Filters
-                </button>
-              </div>
+              <AdminEmptyState
+                title="No users match these filters."
+                action={
+                  <button
+                    type="button"
+                    className="admin-btn admin-btn--ghost"
+                    onClick={clearAllFilters}
+                  >
+                    Clear Filters
+                  </button>
+                }
+              />
             ) : total === 0 && view === "flagged" ? (
-              <div className="admin-users-page__empty">
-                <h2>No flagged accounts.</h2>
-              </div>
+              <AdminEmptyState title="No flagged accounts." />
             ) : total === 0 && view === "suspended" ? (
-              <div className="admin-users-page__empty">
-                <h2>No suspended accounts.</h2>
-              </div>
+              <AdminEmptyState title="No suspended accounts." />
             ) : total === 0 && view === "banned" ? (
-              <div className="admin-users-page__empty">
-                <h2>No banned accounts.</h2>
-              </div>
+              <AdminEmptyState title="No banned accounts." />
             ) : total === 0 && view === "guests" ? (
-              <div className="admin-users-page__empty">
-                <h2>No magic-link submitters.</h2>
-              </div>
+              <AdminEmptyState title="No magic-link submitters." />
             ) : total === 0 ? (
-              <div className="admin-users-page__empty">
-                <h2>No {USER_VIEWS.find((entry) => entry.view === view)?.label} users</h2>
-              </div>
+              <AdminEmptyState
+                title={`No ${USER_VIEWS.find((entry) => entry.view === view)?.label} users`}
+              />
             ) : (
               <>
                 <AdminUsersTable
@@ -398,7 +332,7 @@ export default function AdminUsersPage() {
                   adminCount={adminCount}
                   isAdmin={isAdmin}
                   sort={sort}
-                  onSortChange={handleTableSortChange}
+                  onSortChange={toggleSort}
                   onAction={handleRowAction}
                   busy={busy}
                   errorId={errorId}

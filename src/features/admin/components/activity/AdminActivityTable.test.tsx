@@ -39,7 +39,13 @@ function renderTable(
 ) {
   return render(
     <MemoryRouter>
-      <AdminActivityTable entries={entriesProp} targetDisplayMap={{}} onViewDetail={vi.fn()} />
+      <AdminActivityTable
+        entries={entriesProp}
+        targetDisplayMap={{}}
+        onViewDetail={vi.fn()}
+        sort={{ key: "date", dir: "desc" }}
+        onSortChange={vi.fn()}
+      />
     </MemoryRouter>
   );
 }

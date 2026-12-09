@@ -422,7 +422,7 @@ describe("AdminEventsPage", () => {
     renderAt("/admin/events?view=upcoming");
 
     const eventHeader = screen.getByRole("columnheader", { name: /^Event/ });
-    expect(eventHeader).toHaveAttribute("aria-sort", "none");
+    expect(eventHeader).not.toHaveAttribute("aria-sort");
 
     await user.click(within(eventHeader).getByRole("button"));
     expect(eventHeader).toHaveAttribute("aria-sort", "ascending");

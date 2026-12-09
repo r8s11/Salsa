@@ -1,9 +1,7 @@
 import WorkInProgress from "../components/marketing/WorkInProgress";
-import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
-import { canonicalUrl } from "../utils/seo";
-import routeMeta from "../shared/seo/routeMeta.json";
+import { useRouteMeta } from "../shared/seo/useRouteMeta";
 
 export default function Lessons() {
-  useDocumentMeta({ ...routeMeta.lessons, canonical: canonicalUrl(routeMeta.lessons.path) });
+  useRouteMeta("lessons");
   return <WorkInProgress />;
 }

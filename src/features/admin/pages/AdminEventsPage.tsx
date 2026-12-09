@@ -30,9 +30,9 @@ import {
   EVENT_VIEWS,
   type EventFilters,
   type EventView,
-  type SortKey,
 } from "../model/eventsQuery";
-import { useListState, usePageWindow } from "../hooks/useListState";
+import { useListState } from "../hooks/useListState";
+import { usePagedList } from "../hooks/usePagedList";
 import { buildAdminFormFromEvent, buildEmptyAdminForm } from "../model/adminEventForm";
 import type { AdminEventForm as AdminEventFormValues } from "../model/adminEventForm";
 import AdminEventsHeader from "../components/events/AdminEventsHeader";
@@ -49,7 +49,10 @@ import type {
 } from "../components/events/AdminEventsTable";
 import AdminEventEditor from "../components/events/AdminEventEditor";
 import AdminEventsDialogs from "../components/events/AdminEventsDialogs";
+import AdminErrorBanner from "../components/common/AdminErrorBanner";
+import { formatAdminDateKey } from "../model/dateFormat";
 import "./AdminEventsPage.css";
+import "../../components/common/AdminPage.css";
 
 type AdminEventsView =
   { mode: "list" } | { mode: "create" } | { mode: "edit"; event: DatabaseEvent };
@@ -77,14 +80,6 @@ const STATUS_LABEL: Record<DatabaseEvent["status"], string> = {
   cancelled: "Cancelled",
   archived: "Archived",
 };
-
-function formatShortDate(yyyyMmDd: string): string {
-  const [year, month, day] = yyyyMmDd.split("-").map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-  });
-}
 
 type StatusKind = "approve" | "publish" | "unpublish" | "reject" | "archive" | "cancel" | "restore";
 
@@ -224,18 +219,17 @@ export default function AdminEventsPage() {
     [metroSlugs, pathname]
   );
   const list = useListState(listDefinition);
-  const { view, filters, sort, size } = list.state;
+  const { view, filters, sort } = list.state;
   const sorted = useMemo(() => {
     const now = new Date();
     return applySort(applyFilters(applyView(events, view, now), filters, now), sort.key, sort.dir);
   }, [events, view, filters, sort]);
-  const total = sorted.length;
-  const pageBounds = usePageWindow(list, queriedEvents ? total : null);
-  const pagedEvents = useMemo(
-    () => sorted.slice(pageBounds.offset, pageBounds.offset + size),
-    [sorted, pageBounds.offset, size]
-  );
-  const { page: currentPage, pageCount, from, to } = pageBounds;
+  const { total, pageRows: pagedEvents, bounds, toggleSort } = usePagedList({
+    list,
+    rows: sorted,
+    ready: Boolean(queriedEvents),
+  });
+  const { page: currentPage, pageCount, from, to, size } = bounds;
 
   const counts = useMemo(() => viewCounts(events, new Date()), [events]);
   const duplicateIds = useMemo(() => findPotentialDuplicates(events), [events]);
@@ -297,11 +291,6 @@ export default function AdminEventsPage() {
       submitter: null,
     });
 
-  const handleTableSortChange = (key: SortKey) => {
-    const dir = sort.key === key ? (sort.dir === "asc" ? "desc" : "asc") : defaultSortFor(view).dir;
-    list.change({ sort: { key, dir } });
-  };
-
   const chips: FilterChip[] = [];
   if (filters.q)
     chips.push({
@@ -312,10 +301,10 @@ export default function AdminEventsPage() {
   if (filters.from || filters.to) {
     const label =
       filters.from && filters.to
-        ? `${formatShortDate(filters.from)} – ${formatShortDate(filters.to)}`
+        ? `${formatAdminDateKey(filters.from, false)} – ${formatAdminDateKey(filters.to, false)}`
         : filters.from
-          ? `From ${formatShortDate(filters.from)}`
-          : `Until ${formatShortDate(filters.to!)}`;
+          ? `From ${formatAdminDateKey(filters.from, false)}`
+          : `Until ${formatAdminDateKey(filters.to!, false)}`;
     chips.push({
       key: "date",
       label,
@@ -812,16 +801,7 @@ export default function AdminEventsPage() {
       <AdminEventsHeader onCreate={() => setFormView({ mode: "create" })} />
 
       {!isLoading && error && (
-        <div className="admin-banner admin-banner--error" role="alert">
-          <p>We couldn&apos;t load events.</p>
-          <button
-            type="button"
-            className="admin-btn admin-btn--secondary"
-            onClick={() => refetch()}
-          >
-            Try Again
-          </button>
-        </div>
+        <AdminErrorBanner message="We couldn't load events." onRetry={() => refetch()} />
       )}
       {duplicateWarning && (
         <div className="admin-banner admin-banner--warning" role="status">
@@ -890,7 +870,7 @@ export default function AdminEventsPage() {
             events={pagedEvents}
             duplicateIds={duplicateIds}
             sort={sort}
-            onSortChange={handleTableSortChange}
+            onSortChange={(key) => toggleSort(key, defaultSortFor(view).dir)}
             onAction={handleRowAction}
             busy={busy}
             busyIds={bulkBusyIds}

@@ -1,133 +1,24 @@
-.admin-events-page__status {
-  color: var(--admin-text-muted);
-}
+/* Page-specific overrides only — base styles in AdminPage.css */
 
-.admin-events-page__empty {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 48px 32px;
-}
-
-/* One mark per empty state: the tint names the state, the icon repeats it.
-   Neutral surfaces for a filter result, which is not a state of the work. */
-.admin-events-page__empty-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--admin-radius);
-  background: var(--admin-surface-secondary);
-  color: var(--admin-text-muted);
-}
-
-.admin-events-page__empty--new .admin-events-page__empty-mark {
+/* Empty state variants use page-specific class for state marks */
+.admin-events-page__empty--new .admin-page__empty-mark {
   background: var(--admin-brand-tint);
   color: var(--admin-brand-text);
 }
 
-.admin-events-page__empty--clear .admin-events-page__empty-mark {
+.admin-events-page__empty--clear .admin-page__empty-mark {
   background: var(--admin-success-tint);
   color: var(--admin-success);
 }
 
-.admin-events-page__empty--quiet .admin-events-page__empty-mark {
+.admin-events-page__empty--quiet .admin-page__empty-mark {
   background: var(--admin-warning-tint);
   color: var(--admin-warning);
 }
 
-.admin-events-page__empty h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.375rem;
-  color: var(--admin-text-strong);
-}
-
-.admin-events-page__empty p {
-  margin: 0;
-  color: var(--admin-text-muted);
-}
-
-.admin-events-page__toolbar-card {
-  margin: 16px 0 24px;
-  padding: 16px;
-}
-
-.admin-events-page__chips {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.admin-events-page__clear-all {
-  padding: 4px 8px;
-}
-
-.admin-events-page__result-count {
-  margin: 0 0 8px;
-  color: var(--admin-text-muted);
-  font-size: 0.875rem;
-}
-
-.admin-events-page__table-card {
-  position: relative;
-}
-
-@media (min-width: 768px) {
-  .admin-events-page__table-card {
-    overflow: hidden;
-  }
-}
-
+/* Table card overflow behavior */
 .admin-events-page__table-card .admin-events-cards {
   padding: 16px;
 }
 
-/* ----------------------------------------
-   Loading skeleton — geometry matches a table row
-   ---------------------------------------- */
-.admin-events-page__skeleton {
-  padding: 16px;
-}
-
-.admin-events-page__skeleton-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 0;
-}
-
-.admin-events-page__skeleton-thumb {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--admin-radius);
-  flex-shrink: 0;
-}
-
-.admin-events-page__skeleton-lines {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  flex: 1;
-}
-
-.admin-events-page__skeleton-line {
-  height: 12px;
-  border-radius: var(--radius-sm);
-  width: 60%;
-}
-
-.admin-events-page__skeleton-line--short {
-  width: 30%;
-}
-
-.admin-events-page__skeleton-pill {
-  width: 90px;
-  height: 22px;
-  border-radius: var(--radius-full);
-  flex-shrink: 0;
-}
+/* No other page-specific styles needed */

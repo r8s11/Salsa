@@ -54,12 +54,15 @@ export default function AdminLayout() {
     dismissOnDesktop();
     return () => desktop.removeEventListener("change", dismissOnDesktop);
   }, [drawerOpen, closeDrawer]);
-  const drawerRef = useRef<HTMLDivElement>(null);
-  const {
-    onKeyDown: onDrawerKeyDown,
-    onBackdropClick: onDrawerBackdropClick,
-    onDialogClick: onDrawerDialogClick,
-  } = useAccessibleDialog({
+  useEffect(() => {
+    const dialog = drawerRef.current;
+    if (!dialog) return;
+    const onDialogClose = () => setDrawerOpen(false);
+    dialog.addEventListener("close", onDialogClose);
+    return () => dialog.removeEventListener("close", onDialogClose);
+  }, []);
+  const drawerRef = useRef<HTMLDialogElement>(null);
+  const { onKeyDown: onDrawerKeyDown } = useAccessibleDialog({
     dialogRef: drawerRef,
     isOpen: drawerOpen,
     onDismiss: closeDrawer,
@@ -83,6 +86,15 @@ export default function AdminLayout() {
     }
   }, [signOutState]);
 
+  useEffect(() => {
+    const dialog = drawerRef.current;
+    if (!dialog) return;
+    if (drawerOpen && !dialog.open) {
+      dialog.showModal();
+    } else if (!drawerOpen && dialog.open) {
+      dialog.close();
+    }
+  }, [drawerOpen]);
   useEffect(() => {
     window.localStorage.setItem(COLLAPSE_STORAGE_KEY, String(sidebarCollapsed));
   }, [sidebarCollapsed]);
@@ -128,29 +140,24 @@ export default function AdminLayout() {
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((value) => !value)}
       />
-      <div className="admin-drawer" data-open={drawerOpen} onClick={onDrawerBackdropClick}>
-        <div
-          ref={drawerRef}
-          id={drawerId}
-          className="admin-drawer__panel"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Navigation"
-          tabIndex={-1}
-          onKeyDown={onDrawerKeyDown}
-          onClick={onDrawerDialogClick}
+      <dialog
+        ref={drawerRef}
+        id={drawerId}
+        className="admin-drawer__panel"
+        aria-label="Navigation drawer"
+        onKeyDown={onDrawerKeyDown}
+      >
+        <button
+          type="button"
+          className="admin-drawer__close"
+          onClick={closeDrawer}
+          aria-label="Close navigation"
+          autoFocus
         >
-          <button
-            type="button"
-            className="admin-drawer__close"
-            onClick={closeDrawer}
-            aria-label="Close navigation"
-          >
-            <X size={20} aria-hidden="true" />
-          </button>
-          <AdminSidebar variant="drawer" mode={mode} onNavigate={closeDrawer} />
-        </div>
-      </div>
+          <X size={20} aria-hidden="true" />
+        </button>
+        <AdminSidebar variant="drawer" mode={mode} onNavigate={closeDrawer} />
+      </dialog>
 
       <header className="admin-topbar">
         <div className="admin-topbar__left">
@@ -164,16 +171,28 @@ export default function AdminLayout() {
           >
             <Menu size={20} aria-hidden="true" />
           </button>
-          <nav className="admin-breadcrumbs" aria-label="Breadcrumb">
-            {!isHostRoute && pathname !== "/admin" && (
-              <>
-                <span className="admin-breadcrumbs__crumb">{rolePrefix}</span>
-                <ChevronRight size={14} className="admin-breadcrumbs__sep" aria-hidden="true" />
-              </>
-            )}
-            <span className="admin-breadcrumbs__crumb admin-breadcrumbs__current">
-              {breadcrumbLabel}
-            </span>
+          <nav className="admin-breadcrumbs" aria-label="Breadcrumbs">
+            <ol>
+              {!isHostRoute && pathname !== "/admin" && (
+                <li>
+                  <a
+                    href="/admin"
+                    className="admin-breadcrumbs__crumb"
+                    onClick={() => closeDrawer()}
+                  >
+                    {rolePrefix}
+                  </a>
+                </li>
+              )}
+              <li>
+                <span
+                  className="admin-breadcrumbs__crumb admin-breadcrumbs__current"
+                  aria-current="page"
+                >
+                  {breadcrumbLabel}
+                </span>
+              </li>
+            </ol>
           </nav>
         </div>
 

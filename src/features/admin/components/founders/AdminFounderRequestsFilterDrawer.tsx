@@ -1,12 +1,10 @@
-import { useId, useRef, type ChangeEvent } from "react";
-import { ChevronDown, ClipboardList, Search, X } from "lucide-react";
+import { useMemo } from "react";
+import AdminFilterDrawer, { type FilterSection } from "../common/AdminFilterDrawer";
 import {
   FOUNDER_REQUEST_SORT_OPTIONS,
   type FounderRequestFilters,
   type FounderRequestSort,
 } from "../../model/founderRequestsQuery";
-import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog";
-import "./AdminFounderRequestsFilterDrawer.css";
 
 interface AdminFounderRequestsFilterDrawerProps {
   open: boolean;
@@ -14,9 +12,15 @@ interface AdminFounderRequestsFilterDrawerProps {
   onFiltersChange: (filters: FounderRequestFilters) => void;
   sort: FounderRequestSort;
   onSortChange: (sort: FounderRequestSort) => void;
-  resultCount: number;
   onClose: () => void;
 }
+
+const STATUS_OPTIONS = [
+  { value: "all", label: "All" },
+  { value: "pending", label: "Pending" },
+  { value: "approved", label: "Approved" },
+  { value: "rejected", label: "Rejected" },
+];
 
 export default function AdminFounderRequestsFilterDrawer({
   open,
@@ -24,119 +28,54 @@ export default function AdminFounderRequestsFilterDrawer({
   onFiltersChange,
   sort,
   onSortChange,
-  resultCount,
   onClose,
 }: AdminFounderRequestsFilterDrawerProps) {
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const baseId = useId();
-  const { onKeyDown, onBackdropClick, onDialogClick } = useAccessibleDialog({
-    dialogRef,
-    isOpen: open,
-    onDismiss: onClose,
-  });
-
-  const handleSearchChange = (e: ChangeEvent<HTMLInputElement>) => {
-    onFiltersChange({ ...filters, search: e.target.value });
-  };
-
-  const handleStatusChange = (e: ChangeEvent<HTMLSelectElement>) => {
-    onFiltersChange({ ...filters, status: e.target.value as FounderRequestFilters["status"] });
-  };
-
-  const handleSortChange = (e: ChangeEvent<HTMLSelectElement>) => {
-    const [key, dir] = e.target.value.split("|") as [
-      FounderRequestSort["key"],
-      FounderRequestSort["dir"],
-    ];
-    onSortChange({ key, dir });
-  };
+  const sections = useMemo<FilterSection[]>(() => [
+    {
+      id: "founder-search",
+      label: "Search",
+      type: "search",
+      value: filters.search,
+      placeholder: "Search name, email, organization...",
+      onChange: (value) => onFiltersChange({ ...filters, search: value }),
+    },
+    {
+      id: "founder-status",
+      label: "Status",
+      type: "select",
+      options: STATUS_OPTIONS,
+      value: filters.status,
+      placeholder: "All",
+      onChange: (value) =>
+        onFiltersChange({ ...filters, status: value as FounderRequestFilters["status"] }),
+    },
+    {
+      id: "founder-sort",
+      label: "Sort",
+      type: "sort",
+      options: FOUNDER_REQUEST_SORT_OPTIONS.flatMap((option) => [
+        { value: `${option.key}|asc`, label: `${option.label} (asc)` },
+        { value: `${option.key}|desc`, label: `${option.label} (desc)` },
+      ]),
+      value: `${sort.key}|${sort.dir}`,
+      onChange: (value) => {
+        const [key, dir] = value.split("|") as [FounderRequestSort["key"], FounderRequestSort["dir"]];
+        onSortChange({ key, dir });
+      },
+    },
+  ], [filters, onFiltersChange, sort, onSortChange]);
 
   const handleClear = () => onFiltersChange({ status: "all", search: "" });
 
-  if (!open) return null;
-
   return (
-    <div className="admin-founder-filter-drawer-overlay" onClick={onBackdropClick}>
-      <div
-        ref={dialogRef}
-        className="admin-founder-filter-drawer"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Filters"
-        tabIndex={-1}
-        onClick={onDialogClick}
-        onKeyDown={onKeyDown}
-      >
-        <header className="admin-founder-filter-drawer-header">
-          <h2>Filters</h2>
-          <button type="button" className="close-btn" onClick={onClose} aria-label="Close filters">
-            <X className="icon" size={18} aria-hidden="true" />
-          </button>
-        </header>
-        <div className="admin-founder-filter-drawer-content">
-          <section className="admin-founder-filter-section">
-            <label htmlFor={`${baseId}-search`} className="admin-founder-filter-label">
-              <Search className="icon" size={14} aria-hidden="true" />
-              Search
-            </label>
-            <input
-              id={`${baseId}-search`}
-              type="text"
-              placeholder="Search name, email, organization..."
-              value={filters.search}
-              onChange={handleSearchChange}
-              className="admin-founder-filter-input"
-            />
-          </section>
-          <section className="admin-founder-filter-section">
-            <label htmlFor={`${baseId}-status`} className="admin-founder-filter-label">
-              <ClipboardList className="icon" size={14} aria-hidden="true" />
-              Status
-            </label>
-            <select
-              id={`${baseId}-status`}
-              value={filters.status}
-              onChange={handleStatusChange}
-              className="admin-founder-filter-select"
-            >
-              <option value="all">All</option>
-              <option value="pending">Pending</option>
-              <option value="approved">Approved</option>
-              <option value="rejected">Rejected</option>
-            </select>
-          </section>
-          <section className="admin-founder-filter-section">
-            <label htmlFor={`${baseId}-sort`} className="admin-founder-filter-label">
-              <ChevronDown className="icon" size={14} aria-hidden="true" />
-              Sort
-            </label>
-            <select
-              id={`${baseId}-sort`}
-              value={`${sort.key}|${sort.dir}`}
-              onChange={handleSortChange}
-              className="admin-founder-filter-select"
-            >
-              {FOUNDER_REQUEST_SORT_OPTIONS.flatMap((option) => [
-                <option key={`${option.key}|asc`} value={`${option.key}|asc`}>
-                  {option.label} (asc)
-                </option>,
-                <option key={`${option.key}|desc`} value={`${option.key}|desc`}>
-                  {option.label} (desc)
-                </option>,
-              ])}
-            </select>
-          </section>
-          <button type="button" className="clear-btn" onClick={handleClear}>
-            Clear all filters
-          </button>
-        </div>
-        <footer className="admin-founder-filter-drawer-footer">
-          <span className="results-count">{resultCount} result(s)</span>
-          <button type="button" className="apply-btn" onClick={onClose}>
-            Apply
-          </button>
-        </footer>
-      </div>
-    </div>
+    <AdminFilterDrawer
+      open={open}
+      title="Filters"
+      sections={sections}
+      onClearAll={handleClear}
+      onClose={onClose}
+      closeLabel="Apply"
+      clearLabel="Clear all filters"
+    />
   );
 }

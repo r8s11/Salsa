@@ -1,12 +1,15 @@
 import { Fragment } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpDown, ArrowUp, ArrowDown, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import type { VenueRow, VenueSort, VenueAction } from "../../model/venuesQuery";
 import type { SortDir } from "../../model/listState";
 import { venueActionItems, venueDisplayAddress } from "../../model/venuesQuery";
 import AdminVenueStatusBadge from "./AdminVenueStatusBadge";
 import AdminActionMenu from "../common/AdminActionMenu";
 import AdminQualityBadge from "../common/AdminQualityBadge";
+import AdminSortableHeader from "../common/AdminSortableHeader";
+import AdminTableLoading from "../common/AdminTableLoading";
+import AdminTableEmpty from "../common/AdminTableEmpty";
 import { VENUE_QUALITY_ISSUE_LABEL } from "../../model/venuesQuery";
 import "./AdminVenuesTable.css";
 
@@ -20,34 +23,12 @@ function formatDate(iso: string): string {
   });
 }
 
-function SortableHeader({
-  label,
-  sortKey,
-  sort,
-  onSortChange,
-}: {
+const SortableHeader = (props: {
   label: string;
   sortKey: string;
   sort: VenueSort;
   onSortChange: (key: string) => void;
-}) {
-  const isActive = sort.key === sortKey;
-  const ariaSort = isActive ? (sort.dir === "asc" ? "ascending" : "descending") : "none";
-  const Icon = isActive ? (sort.dir === "asc" ? ArrowUp : ArrowDown) : ArrowUpDown;
-
-  return (
-    <th scope="col" aria-sort={ariaSort}>
-      <button
-        type="button"
-        className="admin-venues-table__sort-btn"
-        onClick={() => onSortChange(sortKey)}
-      >
-        {label}
-        <Icon size={12} />
-      </button>
-    </th>
-  );
-}
+}) => <AdminSortableHeader {...props} buttonClassName="admin-venues-table__sort-btn" />;
 
 interface AdminVenuesTableProps {
   venues: VenueRow[];
@@ -71,40 +52,15 @@ export default function AdminVenuesTable({
   isLoading = false,
 }: AdminVenuesTableProps) {
   if (isLoading) {
-    return (
-      <div className="admin-venues-table__scroll" aria-busy="true">
-        <table className="admin-venues-table">
-          <caption className="admin-visually-hidden">Venues — loading</caption>
-          <thead>
-            <tr>
-              {["Venue", "City", "Address", "Upcoming Events", "Status", "Updated", "Actions"].map((label) => (
-                <th key={label} scope="col">{label}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {Array.from({ length: 5 }, (_, index) => (
-              <tr key={index}>
-                <td colSpan={7}>
-                  <div className="admin-table-loading" aria-hidden="true">
-                    <div className="admin-skeleton admin-skeleton--title" />
-                    <div className="admin-skeleton admin-skeleton--meta" />
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    );
+    return <AdminTableLoading label="Loading venues…" colSpan={7} />;
   }
   if (venues.length === 0) {
-    return <div className="admin-table-empty" role="status"><p>No venues found.</p></div>;
+    return <AdminTableEmpty title="No venues found." />;
   }
 
   return (
     <>
-      <div className="admin-venues-table__scroll">
+      <div className="admin-venues-table__scroll" role="region" aria-label="Venues table" tabIndex={0}>
         <table className="admin-venues-table">
           <caption className="admin-visually-hidden">Venues</caption>
           <thead>
@@ -210,7 +166,7 @@ export default function AdminVenuesTable({
               className="admin-card admin-venues-cards__item"
               style={isBusy ? { opacity: 0.6 } : undefined}
             >
-              <div className="admin-venues-cards__head">
+              <header className="admin-venues-cards__head">
                 <MapPin size={18} className="admin-venues-cards__icon" />
                 <div className="admin-venues-cards__head-body">
                   <Link to={`/admin/venues/${venue.id}`} className="admin-venues-table__title">
@@ -221,7 +177,7 @@ export default function AdminVenuesTable({
                   </p>
                 </div>
                 <AdminVenueStatusBadge status={venue.status} />
-              </div>
+              </header>
               {qualityIssues && qualityIssues.length > 0 && (
                 <div className="admin-venues-cards__row">
                   <span className="admin-venues-cards__label">Quality</span>

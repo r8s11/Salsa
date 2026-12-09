@@ -1,6 +1,6 @@
 import { Fragment, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { Mail, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
+import { Mail } from "lucide-react";
 import {
   type AdminUserRow,
   type UserSortKey,
@@ -15,6 +15,9 @@ export type { UserRowAction } from "../../model/usersQuery";
 import AdminRoleBadge from "./AdminRoleBadge";
 import AdminAccountStatusBadge from "./AdminAccountStatusBadge";
 import AdminActionMenu from "../common/AdminActionMenu";
+import AdminSortableHeader from "../common/AdminSortableHeader";
+import AdminTableLoading from "../common/AdminTableLoading";
+import AdminTableEmpty from "../common/AdminTableEmpty";
 import AdminUserAvatar from "./AdminUserAvatar";
 import "./AdminUsersTable.css";
 
@@ -47,36 +50,13 @@ interface AdminUsersTableProps {
   isLoading?: boolean;
 }
 
-function SortableHeader({
-  label,
-  sortKey,
-  sort,
-  onSortChange,
-  className,
-}: {
+const SortableHeader = (props: {
   label: string;
   sortKey: UserSortKey;
   sort: { key: UserSortKey; dir: SortDir };
   onSortChange: (key: UserSortKey) => void;
   className?: string;
-}) {
-  const isActive = sort.key === sortKey;
-  const ariaSort = isActive ? (sort.dir === "asc" ? "ascending" : "descending") : "none";
-  const Icon = isActive ? (sort.dir === "asc" ? ArrowUp : ArrowDown) : ArrowUpDown;
-
-  return (
-    <th scope="col" aria-sort={ariaSort} className={className}>
-      <button
-        type="button"
-        className="admin-users-table__sort-btn"
-        onClick={() => onSortChange(sortKey)}
-      >
-        {label}
-        <Icon size={12} />
-      </button>
-    </th>
-  );
-}
+}) => <AdminSortableHeader {...props} buttonClassName="admin-users-table__sort-btn" />;
 
 function UserCell({ row, currentUserId }: { row: AdminUserRow; currentUserId: string | null }) {
   return (
@@ -126,48 +106,20 @@ export default function AdminUsersTable({
   }, [users, currentUserId, adminCount, isAdmin, onAction]);
 
   if (isLoading) {
-    return (
-      <div className="admin-users-table__scroll" aria-busy="true">
-        <table className="admin-users-table">
-          <caption className="admin-visually-hidden">Users — loading</caption>
-          <thead>
-            <tr>
-              {["User", "Email", "Role", "Status", "Joined", "Contributions", "Actions"].map(
-                (label) => (
-                  <th key={label} scope="col">
-                    {label}
-                  </th>
-                )
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {Array.from({ length: 5 }, (_, index) => (
-              <tr key={index}>
-                <td colSpan={7}>
-                  <div className="admin-table-loading" aria-hidden="true">
-                    <div className="admin-skeleton admin-skeleton--title" />
-                    <div className="admin-skeleton admin-skeleton--meta" />
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    );
+    return <AdminTableLoading label="Loading users…" colSpan={7} />;
   }
   if (users.length === 0) {
-    return (
-      <div className="admin-table-empty" role="status">
-        <p>No users found.</p>
-      </div>
-    );
+    return <AdminTableEmpty title="No users found." />;
   }
 
   return (
     <>
-      <div className="admin-users-table__scroll">
+      <div
+        className="admin-users-table__scroll"
+        role="region"
+        aria-label="Users table"
+        tabIndex={0}
+      >
         <table className="admin-users-table">
           <caption className="admin-visually-hidden">Users</caption>
           <thead>
@@ -256,7 +208,7 @@ export default function AdminUsersTable({
               className="admin-card admin-users-cards__item"
               style={isBusy ? { opacity: 0.6 } : undefined}
             >
-              <div className="admin-users-cards__head">
+              <header className="admin-users-cards__head">
                 <AdminUserAvatar row={row} />
                 <div className="admin-users-cards__head-body">
                   <p className="admin-users-table__name">
@@ -273,7 +225,7 @@ export default function AdminUsersTable({
                     {identityLineFor(row)}
                   </p>
                 </div>
-              </div>
+              </header>
               <div className="admin-users-cards__badges">
                 {row.kind !== "guest" && <AdminRoleBadge role={row.role} />}
                 <AdminAccountStatusBadge status={row.status} reason={row.status_reason} />

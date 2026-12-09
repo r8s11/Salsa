@@ -84,6 +84,8 @@ export const ROLE_LABEL: Record<AccountRole, string> = {
 };
 
 export const SAFE_NAME_FALLBACK = "SalsaSegura member";
+/** Max length for the profile bio, mirrored by the onboarding and edit forms. */
+export const BIO_MAX_LENGTH = 600;
 
 export interface ResolvedIdentity {
   /** Truthful display name — never the account email. */

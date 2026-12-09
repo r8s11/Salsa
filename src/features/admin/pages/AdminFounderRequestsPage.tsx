@@ -1,12 +1,18 @@
 import { useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { Loader2, Search } from "lucide-react";
 import AdminFounderRequestsTable from "../components/founders/AdminFounderRequestsTable";
 import AdminFounderRequestsFilterDrawer from "../components/founders/AdminFounderRequestsFilterDrawer";
 import AdminApproveDialog from "../components/founders/AdminApproveDialog";
 import AdminRejectFounderDialog from "../components/founders/AdminRejectFounderDialog";
+import AdminPageHeader from "../components/shell/AdminPageHeader";
+import AdminViewTabs from "../components/shell/AdminViewTabs";
+import AdminEmptyState from "../components/common/AdminEmptyState";
+import AdminErrorBanner from "../components/common/AdminErrorBanner";
+import AdminLoadingState from "../components/common/AdminLoadingState";
 import { useFounderRequests } from "../hooks/useFounderRequests";
 import {
+  FOUNDER_REQUEST_VIEWS,
   applyFounderRequestView,
   applyFounderRequestFilters,
   applyFounderRequestSort,
@@ -16,13 +22,20 @@ import {
   type FounderRequestSort,
   type FounderAccessRequestRow,
 } from "../model/founderRequestsQuery";
-import "./AdminFounderRequestsPage.css";
+
+const VIEW_EMPTY_MESSAGE: Record<FounderRequestView, string> = {
+  pending: "No pending founder requests.",
+  approved: "No approved founder requests yet.",
+  rejected: "No rejected founder requests yet.",
+  all: "No founder requests found.",
+};
 
 export default function AdminFounderRequestsPage() {
   const navigate = useNavigate();
   const {
     requests: allRequests,
     isLoading,
+    error,
     isAdmin,
     approveAndSendInvitation,
     isApprovingAndSending,
@@ -44,26 +57,25 @@ export default function AdminFounderRequestsPage() {
     applyFounderRequestView(applyFounderRequestFilters(allRequests, filters), view),
     sort
   );
+  const toggleSort = (key: FounderRequestSort["key"]) =>
+    setSort((current) =>
+      current.key === key
+        ? { key, dir: current.dir === "asc" ? "desc" : "asc" }
+        : { key, dir: key === "requested" ? "desc" : "asc" }
+    );
 
   const counts = founderRequestViewCounts(allRequests);
+  const activeFilterCount =
+    Number(filters.status !== "all") + Number(filters.search.trim() !== "");
 
-  const handleAction = (
-    action: "view" | "approve" | "reject",
-    request: FounderAccessRequestRow
-  ) => {
-    switch (action) {
-      case "view":
-        navigate(`/admin/founder-requests/${request.id}`);
-        break;
-      case "approve":
-        setSelectedRequestId(request.id);
-        setShowApproveDialog(true);
-        break;
-      case "reject":
-        setSelectedRequestId(request.id);
-        setShowRejectDialog(true);
-        break;
+  const handleAction = (action: "view" | "approve" | "reject", request: FounderAccessRequestRow) => {
+    if (action === "view") {
+      navigate(`/admin/founder-requests/${request.id}`);
+      return;
     }
+    setSelectedRequestId(request.id);
+    if (action === "approve") setShowApproveDialog(true);
+    else setShowRejectDialog(true);
   };
 
   const handleApprove = (requestId: string) => {
@@ -89,95 +101,73 @@ export default function AdminFounderRequestsPage() {
 
   return (
     <div className="admin-founder-requests-page">
-      <header className="page-header">
-        <div className="header-content">
-          <h1>Founder Requests</h1>
-          <div className="header-badges">
-            <button
-              type="button"
-              className={`status-tab ${view === "pending" ? "active" : ""}`}
-              onClick={() => setView("pending")}
-            >
-              Pending <span className="badge">{counts.pending}</span>
-            </button>
-            <button
-              type="button"
-              className={`status-tab ${view === "approved" ? "active" : ""}`}
-              onClick={() => setView("approved")}
-            >
-              Approved <span className="badge">{counts.approved}</span>
-            </button>
-            <button
-              type="button"
-              className={`status-tab ${view === "rejected" ? "active" : ""}`}
-              onClick={() => setView("rejected")}
-            >
-              Rejected <span className="badge">{counts.rejected}</span>
-            </button>
-            <button
-              type="button"
-              className={`status-tab ${view === "all" ? "active" : ""}`}
-              onClick={() => setView("all")}
-            >
-              All <span className="badge">{counts.all}</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="page-actions">
-          <button type="button" className="filter-btn" onClick={() => setFilterDrawerOpen(true)}>
-            <Search size={16} aria-hidden="true" />
+      <AdminPageHeader
+        title="Founder Requests"
+        description="Review organizations asking for founder (Host) access."
+        actions={
+          <button
+            type="button"
+            className="admin-btn admin-btn--secondary admin-btn--sm"
+            onClick={() => setFilterDrawerOpen(true)}
+          >
+            <SlidersHorizontal size={14} aria-hidden="true" />
             Filters
-          </button>
-        </div>
-      </header>
-
-      <div className="page-main">
-        {approveAndSendInvitationError && (
-          <div className="result-message result-message--error" role="alert">
-            {approveAndSendInvitationError instanceof Error
-              ? approveAndSendInvitationError.message
-              : "An error occurred during approval."}
-          </div>
-        )}
-
-        {approveAndSendInvitationResult && (
-          <div className="result-message result-message--success" role="status">
-            {approveAndSendInvitationResult.invitationResult?.deliveryStatus === "attempting"
-              ? "Request approved. Invitation email is being sent."
-              : `Request approved. Invitation email sent to ${approveAndSendInvitationResult.invitationResult?.email}.`}
-          </div>
-        )}
-
-        {isLoading ? (
-          <div className="loading-state">
-            <Loader2 className="spinner" />
-            <p>Loading founder requests…</p>
-          </div>
-        ) : (
-          <>
-            <AdminFounderRequestsTable
-              requests={filteredRequests}
-              onAction={handleAction}
-              isLoading={false}
-              isAdmin={isAdmin}
-            />
-            {filteredRequests.length === 0 && (
-              <div className="empty-state">
-                <p>
-                  {view === "pending"
-                    ? "No pending founder requests."
-                    : view === "approved"
-                      ? "No approved founder requests yet."
-                      : view === "rejected"
-                        ? "No rejected founder requests yet."
-                        : "No founder requests found."}
-                </p>
-              </div>
+            {activeFilterCount > 0 && (
+              <span className="admin-chip">{activeFilterCount}</span>
             )}
-          </>
-        )}
-      </div>
+          </button>
+        }
+      />
+
+      <AdminViewTabs
+        views={FOUNDER_REQUEST_VIEWS}
+        active={view}
+        counts={counts}
+        ariaLabel="Founder request views"
+        selectId="admin-founder-request-view-select"
+        selectLabel="Founder request view"
+        onChange={setView}
+      />
+
+      {error && <AdminErrorBanner message="We couldn't load founder requests." />}
+
+      {!error && (
+        <>
+          {approveAndSendInvitationError && (
+            <div className="admin-banner admin-banner--error" role="alert">
+              {approveAndSendInvitationError instanceof Error
+                ? approveAndSendInvitationError.message
+                : "An error occurred during approval."}
+            </div>
+          )}
+
+          {approveAndSendInvitationResult && (
+            <p role="status">
+              {approveAndSendInvitationResult.invitationResult?.deliveryStatus === "attempting"
+                ? "Request approved. Invitation email is being sent."
+                : `Request approved. Invitation email sent to ${approveAndSendInvitationResult.invitationResult?.email}.`}
+            </p>
+          )}
+
+          {isLoading ? (
+            <AdminLoadingState message="Loading founder requests…" />
+          ) : (
+            <>
+              <AdminFounderRequestsTable
+                requests={filteredRequests}
+                sort={sort}
+                onSortChange={toggleSort}
+                onAction={handleAction}
+                isLoading={false}
+                isAdmin={isAdmin}
+              />
+              {filteredRequests.length === 0 && (
+                <AdminEmptyState align="center" title={VIEW_EMPTY_MESSAGE[view]} />
+              )}
+            </>
+          )}
+        </>
+      )}
 
       <AdminFounderRequestsFilterDrawer
         open={filterDrawerOpen}
@@ -185,7 +175,6 @@ export default function AdminFounderRequestsPage() {
         onFiltersChange={setFilters}
         sort={sort}
         onSortChange={setSort}
-        resultCount={filteredRequests.length}
         onClose={() => setFilterDrawerOpen(false)}
       />
 

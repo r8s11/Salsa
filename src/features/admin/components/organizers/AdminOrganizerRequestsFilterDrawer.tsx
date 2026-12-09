@@ -1,21 +1,11 @@
-import { useRef } from "react";
-import { X } from "lucide-react";
-import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog";
+import { useMemo } from "react";
+import AdminFilterDrawer, { type FilterSection, type FilterOption } from "../common/AdminFilterDrawer";
 import {
   ORGANIZER_TYPE_LABEL,
-  type OrganizerType,
   type RequestFilters,
 } from "../../model/organizerRequestsQuery";
-import { ACCOUNT_STATUS_LABEL, type AccountStatus } from "../../model/usersQuery";
-import "./AdminOrganizerRequestsFilterDrawer.css";
+import { ACCOUNT_STATUS_LABEL } from "../../model/usersQuery";
 import { toggleArrayItem } from "../../../../shared/utils/toggleArrayItem";
-
-const EMPTY_FILTERS: Pick<RequestFilters, "type" | "accountStatus" | "from" | "to"> = {
-  type: [],
-  accountStatus: [],
-  from: null,
-  to: null,
-};
 
 interface AdminOrganizerRequestsFilterDrawerProps {
   open: boolean;
@@ -24,133 +14,86 @@ interface AdminOrganizerRequestsFilterDrawerProps {
   onClose: () => void;
 }
 
+const TYPE_OPTIONS: FilterOption[] = [
+  { value: "promoter", label: ORGANIZER_TYPE_LABEL.promoter },
+  { value: "dance-studio", label: ORGANIZER_TYPE_LABEL["dance-studio"] },
+  { value: "dj", label: ORGANIZER_TYPE_LABEL.dj },
+  { value: "venue", label: ORGANIZER_TYPE_LABEL.venue },
+  { value: "dance-company", label: ORGANIZER_TYPE_LABEL["dance-company"] },
+  { value: "festival", label: ORGANIZER_TYPE_LABEL.festival },
+  { value: "independent", label: ORGANIZER_TYPE_LABEL.independent },
+  { value: "other", label: ORGANIZER_TYPE_LABEL.other },
+];
+
+const STATUS_OPTIONS: FilterOption[] = [
+  { value: "active", label: ACCOUNT_STATUS_LABEL.active },
+  { value: "flagged", label: ACCOUNT_STATUS_LABEL.flagged },
+  { value: "suspended", label: ACCOUNT_STATUS_LABEL.suspended },
+  { value: "banned", label: ACCOUNT_STATUS_LABEL.banned },
+];
+
+const EMPTY_FILTERS: Pick<RequestFilters, "type" | "accountStatus" | "from" | "to"> = {
+  type: [],
+  accountStatus: [],
+  from: null,
+  to: null,
+};
+
 export default function AdminOrganizerRequestsFilterDrawer({
   open,
   filters,
   onFiltersChange,
   onClose,
 }: AdminOrganizerRequestsFilterDrawerProps) {
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const { onKeyDown, onBackdropClick, onDialogClick } = useAccessibleDialog({
-    dialogRef,
-    isOpen: open,
-    onDismiss: onClose,
-  });
+  const sections = useMemo<FilterSection[]>(() => [
+    {
+      id: "organizer-type",
+      label: "Organizer Type",
+      type: "multiselect",
+      options: TYPE_OPTIONS,
+      value: filters.type,
+      onToggle: (value) =>
+        onFiltersChange({
+          ...filters,
+          type: toggleArrayItem(filters.type, value) as RequestFilters["type"],
+        }),
+    },
+    {
+      id: "organizer-status",
+      label: "Account Status",
+      type: "multiselect",
+      options: STATUS_OPTIONS,
+      value: filters.accountStatus,
+      onToggle: (value) =>
+        onFiltersChange({
+          ...filters,
+          accountStatus: toggleArrayItem(filters.accountStatus, value) as RequestFilters["accountStatus"],
+        }),
+    },
+    {
+      id: "organizer-from",
+      label: "Requested after",
+      type: "date",
+      from: filters.from,
+      to: filters.to,
+      onFromChange: (value) => onFiltersChange({ ...filters, from: value }),
+      onToChange: (value) => onFiltersChange({ ...filters, to: value }),
+      fromPlaceholder: "From",
+      toPlaceholder: "To",
+    },
+  ], [filters, onFiltersChange]);
 
-  const toggleType = (value: OrganizerType) => {
-    onFiltersChange({ ...filters, type: toggleArrayItem(filters.type, value) });
-  };
-
-  const toggleStatus = (value: AccountStatus) => {
-    onFiltersChange({ ...filters, accountStatus: toggleArrayItem(filters.accountStatus, value) });
-  };
-
-  const typeOptions: OrganizerType[] = [
-    "promoter",
-    "dance-studio",
-    "dj",
-    "venue",
-    "dance-company",
-    "festival",
-    "independent",
-    "other",
-  ];
-
-  const statusOptions: AccountStatus[] = ["active", "flagged", "suspended", "banned"];
-
-  if (!open) return null;
+  const handleClearAll = () => onFiltersChange({ ...filters, ...EMPTY_FILTERS });
 
   return (
-    <div className="admin-organizer-requests-filter-drawer__overlay" onClick={onBackdropClick}>
-      <div
-        ref={dialogRef}
-        className="admin-organizer-requests-filter-drawer admin-card"
-        role="dialog"
-        aria-modal="true"
-        aria-label="More filters"
-        tabIndex={-1}
-        onClick={onDialogClick}
-        onKeyDown={onKeyDown}
-      >
-        <div className="admin-organizer-requests-filter-drawer__header">
-          <h2>More Filters</h2>
-          <button
-            type="button"
-            className="admin-icon-btn"
-            aria-label="Close filters"
-            onClick={onClose}
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        <div className="admin-organizer-requests-filter-drawer__body">
-          <fieldset className="admin-organizer-requests-filter-drawer__type-group">
-            <legend>Organizer Type</legend>
-            {typeOptions.map((option) => (
-              <label key={option} className="admin-organizer-requests-filter-drawer__type-option">
-                <input
-                  type="checkbox"
-                  checked={filters.type.includes(option)}
-                  onChange={() => toggleType(option)}
-                />
-                {ORGANIZER_TYPE_LABEL[option]}
-              </label>
-            ))}
-          </fieldset>
-
-          <fieldset className="admin-organizer-requests-filter-drawer__status-group">
-            <legend>Account Status</legend>
-            {statusOptions.map((option) => (
-              <label key={option} className="admin-organizer-requests-filter-drawer__status-option">
-                <input
-                  type="checkbox"
-                  checked={filters.accountStatus.includes(option)}
-                  onChange={() => toggleStatus(option)}
-                />
-                {ACCOUNT_STATUS_LABEL[option]}
-              </label>
-            ))}
-          </fieldset>
-
-          <div className="admin-field">
-            <label htmlFor="admin-organizer-requests-filter-from">Requested after</label>
-            <input
-              id="admin-organizer-requests-filter-from"
-              type="date"
-              className="admin-input"
-              value={filters.from ?? ""}
-              onChange={(event) =>
-                onFiltersChange({ ...filters, from: event.target.value || null })
-              }
-            />
-          </div>
-
-          <div className="admin-field">
-            <label htmlFor="admin-organizer-requests-filter-to">Requested before</label>
-            <input
-              id="admin-organizer-requests-filter-to"
-              type="date"
-              className="admin-input"
-              value={filters.to ?? ""}
-              onChange={(event) => onFiltersChange({ ...filters, to: event.target.value || null })}
-            />
-          </div>
-        </div>
-
-        <div className="admin-organizer-requests-filter-drawer__footer">
-          <button
-            type="button"
-            className="admin-btn admin-btn--ghost"
-            onClick={() => onFiltersChange({ ...filters, ...EMPTY_FILTERS })}
-          >
-            Clear all
-          </button>
-          <button type="button" className="admin-btn admin-btn--primary" onClick={onClose}>
-            Apply
-          </button>
-        </div>
-      </div>
-    </div>
+    <AdminFilterDrawer
+      open={open}
+      title="More Filters"
+      sections={sections}
+      onClearAll={handleClearAll}
+      onApply={onClose}
+      onClose={onClose}
+      applyLabel="Apply"
+    />
   );
 }

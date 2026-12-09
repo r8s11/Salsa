@@ -1,0 +1,54 @@
+.admin-table-skeleton {
+  padding: 16px;
+}
+
+.admin-table-skeleton__status {
+  margin: 0 0 12px;
+  font-size: 0.875rem;
+  color: var(--admin-text-muted);
+}
+
+.admin-table-skeleton__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.admin-table-skeleton__avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.admin-table-skeleton__thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--admin-radius);
+  flex-shrink: 0;
+}
+
+.admin-table-skeleton__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.admin-table-skeleton__line {
+  height: 12px;
+  border-radius: var(--radius-sm);
+  width: 60%;
+}
+
+.admin-table-skeleton__line--short {
+  width: 30%;
+}
+
+.admin-table-skeleton__pill {
+  width: 90px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}

@@ -7,6 +7,7 @@ import { useOwnProfile } from "../../features/account/hooks/useOwnProfile";
 import { useUpdateOwnProfile } from "../../features/account/hooks/useUpdateOwnProfile";
 import { useProfileMedia } from "../../features/account/hooks/useProfileMedia";
 import {
+  BIO_MAX_LENGTH,
   resolveIdentity,
   isDisplayablePhotoUrl,
   notificationPrefEnabled,
@@ -22,9 +23,7 @@ import { useMetros } from "../../features/metros/hooks/useMetros";
 import type { City } from "../../features/events/model/types";
 import type { CropGeometry } from "../../features/account/api/profileMedia";
 import "./ProfileEditPage.css";
-
-const BIO_MAX_LENGTH = 600;
-
+import PageSkeleton from "../../components/account/PageSkeleton";
 
 type FormState = {
   display_name: string;
@@ -404,19 +403,16 @@ export default function ProfileEditPage() {
       <ContextHelp context={{ surface: "profile" }} />
 
       {isLoading && (
-        <div className="profile-edit-page__card profile-edit-page__skeleton" aria-busy="true">
-          <p role="status" className="profile-edit-page__visually-hidden">
-            Loading your profile…
-          </p>
-          <span
-            className="profile-edit-page__skel profile-edit-page__skel--avatar"
-            aria-hidden="true"
-          />
-          <div className="profile-edit-page__skel-lines" aria-hidden="true">
-            <span className="profile-edit-page__skel profile-edit-page__skel--line" />
-            <span className="profile-edit-page__skel profile-edit-page__skel--line profile-edit-page__skel--short" />
-          </div>
-        </div>
+        <PageSkeleton
+          statusMessage="Loading your profile…"
+          className="profile-edit-page__card profile-edit-page__skeleton"
+          visuallyHiddenClassName="profile-edit-page__visually-hidden"
+          avatarClassName="profile-edit-page__skel profile-edit-page__skel--avatar"
+          linesClassName="profile-edit-page__skel-lines"
+          lineClassName="profile-edit-page__skel profile-edit-page__skel--line"
+          shortLineClassName="profile-edit-page__skel profile-edit-page__skel--line profile-edit-page__skel--short"
+          lineCount={2}
+        />
       )}
 
       {!isLoading && error && (

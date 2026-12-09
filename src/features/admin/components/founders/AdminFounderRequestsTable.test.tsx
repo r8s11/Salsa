@@ -30,7 +30,13 @@ const baseRequest: FounderAccessRequestRow = {
 function renderTable(requests: FounderAccessRequestRow[], isAdmin = false) {
   const onAction = vi.fn();
   const utils = render(
-    <AdminFounderRequestsTable requests={requests} onAction={onAction} isAdmin={isAdmin} />
+    <AdminFounderRequestsTable
+      requests={requests}
+      sort={{ key: "requested", dir: "desc" }}
+      onSortChange={vi.fn()}
+      onAction={onAction}
+      isAdmin={isAdmin}
+    />
   );
   // Scope helper: returns the desktop <tr> for the request with the given id,
   // so queries don't collide with the duplicate mobile-card copy of the text.
@@ -196,6 +202,8 @@ describe("AdminFounderRequestsTable", () => {
     const { container } = render(
       <AdminFounderRequestsTable
         requests={[]}
+        sort={{ key: "requested", dir: "desc" }}
+        onSortChange={vi.fn()}
         onAction={vi.fn()}
         isLoading={true}
         isAdmin={false}

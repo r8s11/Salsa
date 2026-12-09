@@ -33,7 +33,7 @@
 
 /* Page-specific styles */
 .page-content {
-  animation: fadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: fadeIn 0.45s var(--ease-out);
   flex: 1;
 }
 
@@ -49,7 +49,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 60vh;
+  min-height: 60dvh;
   font-family: var(--font-ui);
   font-size: 0.8125rem;
   letter-spacing: 0.2em;
@@ -61,7 +61,7 @@
 .not-found-page {
   text-align: center;
   padding: 4rem 0;
-  min-height: 60vh;
+  min-height: 60dvh;
   display: flex;
   flex-direction: column;
   align-items: center;

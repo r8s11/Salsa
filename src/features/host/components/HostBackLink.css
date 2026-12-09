@@ -1,0 +1,28 @@
+.host-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.host-back-link--muted {
+  margin-bottom: 16px;
+  color: var(--admin-text-muted);
+}
+
+.host-back-link--muted:hover {
+  color: var(--admin-text-strong);
+  text-decoration: underline;
+}
+
+.host-back-link--brand {
+  margin-bottom: 20px;
+  color: var(--admin-brand-text);
+  font-weight: 600;
+}
+
+.host-back-link--brand:hover {
+  text-decoration: underline;
+}

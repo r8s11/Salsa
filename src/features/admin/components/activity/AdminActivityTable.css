@@ -24,6 +24,24 @@
   color: var(--admin-text-muted);
 }
 
+.admin-activity-table__sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.admin-activity-table__sort-btn:hover {
+  color: var(--admin-text-strong);
+}
+
 .admin-activity-table tbody tr {
   border-bottom: 1px solid var(--admin-border);
   transition: background-color 0.15s ease;

@@ -15,6 +15,7 @@ import {
   setItineraryStatus,
   type AdminItineraryRow,
 } from "../../itineraries/api/itinerariesRepo";
+import AdminLoadingState from "../components/common/AdminLoadingState";
 import { fetchApprovedEventsBetween, fetchApprovedEventsByIds } from "../../events/api/eventsRepo";
 import { matchNextWeek } from "../../itineraries/model/matchNextWeek";
 import { formatWeekRange, weekBounds } from "../../itineraries/model/week";
@@ -240,9 +241,7 @@ export default function AdminItinerariesPage() {
         aria-labelledby={`admin-view-tab-${view}`}
       >
         {loading ? (
-          <p className="admin-table-empty" role="status">
-            Loading itineraries…
-          </p>
+          <AdminLoadingState message="Loading itineraries…" />
         ) : error ? (
           <p className="admin-table-empty admin-itineraries-page__error" role="alert">
             {error}

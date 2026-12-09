@@ -2,6 +2,10 @@ import { Link, useSearchParams } from "react-router-dom";
 import AdminEntitySelect from "../components/AdminEntitySelect";
 import { useAdminEntityDirectory } from "../hooks/useAdminEntities";
 import { ENTITY_LABELS, qualityIssueLabel, type EntityKind, type EntityStatus } from "../model";
+import AdminPageHeader from "../../components/shell/AdminPageHeader";
+import AdminEmptyState from "../../components/common/AdminEmptyState";
+import AdminErrorBanner from "../../components/common/AdminErrorBanner";
+import AdminTableSkeleton from "../../components/common/AdminTableSkeleton";
 import "./AdminEntityPages.css";
 
 const STATUS_OPTIONS: { value: EntityStatus | ""; label: string }[] = [
@@ -25,6 +29,7 @@ export default function AdminEntityDirectoryPage({ kind }: { kind: EntityKind })
   const { rows, isLoading, error, refetch } = useAdminEntityDirectory(kind, query, status);
   const labels = ENTITY_LABELS[kind];
   const plural = labels.plural.toLowerCase();
+  const singular = labels.singular.toLowerCase();
   const basePath = `/admin/${kind === "series" ? "series" : kind === "organizer" ? "organizers" : `${kind}s`}`;
   const change = (key: "q" | "status", value: string) => {
     const next = new URLSearchParams(params);
@@ -37,22 +42,18 @@ export default function AdminEntityDirectoryPage({ kind }: { kind: EntityKind })
   const list = rows ?? [];
   const needsReview = list.filter((row) => row.status === "needs_review").length;
   const flagged = list.filter((row) => row.quality_issues.length > 0).length;
+  const tally = !isLoading && !error && list.length > 0
+    ? `${list.length} ${list.length === 1 ? singular : plural}${filtered ? " matching" : ""} · ${needsReview} need review · ${flagged} with quality flags`
+    : null;
 
   return (
     <div className="admin-entity-page">
-      <header className="admin-entity-page__header">
-        <div>
-          <h1>{labels.plural}</h1>
-          {!isLoading && !error && list.length > 0 ? (
-            <p className="admin-entity-page__tally">
-              {list.length} {list.length === 1 ? labels.singular.toLowerCase() : plural}
-              {filtered ? " matching" : ""} · {needsReview} need review · {flagged} with quality flags
-            </p>
-          ) : null}
-        </div>
-        <Link className="admin-btn admin-btn--primary" to={`${basePath}/new`}>Create {labels.singular.toLowerCase()}</Link>
-      </header>
-      {error ? <div className="admin-banner admin-banner--error" role="alert"><p>Could not load {plural}: {error}</p><button type="button" className="admin-btn admin-btn--secondary" onClick={() => refetch()}>Try again</button></div> : null}
+      <AdminPageHeader
+        title={labels.plural}
+        meta={tally}
+        actions={<Link className="admin-btn admin-btn--primary" to={`${basePath}/new`}>Create {singular}</Link>}
+      />
+      {error ? <AdminErrorBanner message={`Could not load ${plural}: ${error}`} onRetry={() => refetch()} retryLabel="Try again" /> : null}
       <section className="admin-card admin-entity-page__directory" aria-label={`${labels.plural} directory`}>
         <form className="admin-entity-page__filters" role="search" aria-label={`${labels.plural} filters`} onSubmit={(event) => { event.preventDefault(); change("q", (event.currentTarget.elements.namedItem("q") as HTMLInputElement).value.trim()); }}>
           <label>
@@ -67,22 +68,22 @@ export default function AdminEntityDirectoryPage({ kind }: { kind: EntityKind })
           </label>
           <button type="submit" className="admin-btn admin-btn--secondary">Search</button>
         </form>
-        {isLoading ? <p className="admin-entity-page__state" role="status">Loading {plural}…</p> : null}
+        {isLoading ? <AdminTableSkeleton label={`Loading ${plural}…`} /> : null}
         {!isLoading && !error && list.length === 0 ? (
-          <div className="admin-entity-page__state">
-            {filtered ? (
-              <>
-                <h2>No {plural} match these filters</h2>
-                <p>{query ? `Nothing found for “${query}”` : "Nothing in this status"}. Clear filters to see every listing.</p>
-                <button type="button" className="admin-btn admin-btn--secondary" onClick={clearFilters}>Clear filters</button>
-              </>
-            ) : (
-              <>
-                <h2>No {plural} yet</h2>
-                <p>Use Create {labels.singular.toLowerCase()} to add the first listing.</p>
-              </>
-            )}
-          </div>
+          filtered ? (
+            <AdminEmptyState
+              align="center"
+              title={`No ${plural} match these filters`}
+              description={`${query ? `Nothing found for “${query}”` : "Nothing in this status"}. Clear filters to see every listing.`}
+              action={<button type="button" className="admin-btn admin-btn--secondary" onClick={clearFilters}>Clear filters</button>}
+            />
+          ) : (
+            <AdminEmptyState
+              align="center"
+              title={`No ${plural} yet`}
+              description={`Use Create ${singular} to add the first listing.`}
+            />
+          )
         ) : null}
         {list.length > 0 ? (
           <table className="admin-entity-page__table">

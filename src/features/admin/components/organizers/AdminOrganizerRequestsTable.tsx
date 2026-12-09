@@ -1,6 +1,5 @@
 import { Fragment } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 import type { OrganizerRequestRow } from "../../model/organizerRequestsQuery";
 import {
   displayNameFor,
@@ -18,6 +17,9 @@ import AdminUserAvatar from "../users/AdminUserAvatar";
 import AdminAccountStatusBadge from "../users/AdminAccountStatusBadge";
 import AdminRequestStatusBadge from "./AdminRequestStatusBadge";
 import AdminActionMenu, { type ActionMenuItem } from "../common/AdminActionMenu";
+import AdminSortableHeader from "../common/AdminSortableHeader";
+import AdminTableLoading from "../common/AdminTableLoading";
+import AdminTableEmpty from "../common/AdminTableEmpty";
 import "./AdminOrganizerRequestsTable.css";
 
 import "../common/AdminTables.css";
@@ -56,34 +58,14 @@ function applicantRow(request: OrganizerRequestRow): AdminUserRow {
   };
 }
 
-function SortableHeader({
-  label,
-  sortKey,
-  sort,
-  onSortChange,
-}: {
+const SortableHeader = (props: {
   label: string;
   sortKey: string;
   sort: { key: string; dir: SortDir };
   onSortChange: (key: string) => void;
-}) {
-  const isActive = sort.key === sortKey;
-  const ariaSort = isActive ? (sort.dir === "asc" ? "ascending" : "descending") : "none";
-  const Icon = isActive ? (sort.dir === "asc" ? ArrowUp : ArrowDown) : ArrowUpDown;
-
-  return (
-    <th scope="col" aria-sort={ariaSort}>
-      <button
-        type="button"
-        className="admin-organizer-requests-table__sort-btn"
-        onClick={() => onSortChange(sortKey)}
-      >
-        {label}
-        <Icon size={12} />
-      </button>
-    </th>
-  );
-}
+}) => (
+  <AdminSortableHeader {...props} buttonClassName="admin-organizer-requests-table__sort-btn" />
+);
 
 interface AdminOrganizerRequestsTableProps {
   requests: OrganizerRequestRow[];
@@ -136,50 +118,21 @@ export default function AdminOrganizerRequestsTable({
   isLoading = false,
 }: AdminOrganizerRequestsTableProps) {
   if (isLoading) {
-    return (
-      <div className="admin-organizer-requests-table__scroll" aria-busy="true">
-        <table className="admin-organizer-requests-table">
-          <caption className="admin-visually-hidden">Organizer requests — loading</caption>
-          <thead>
-            <tr>
-              <th scope="col">Applicant</th>
-              <th scope="col">Brand / Organization</th>
-              <th scope="col">Type</th>
-              <th scope="col">Requested</th>
-              <th scope="col">Event Activity</th>
-              <th scope="col">Account Status</th>
-              <th scope="col">Request Status</th>
-              <th scope="col">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[...Array(5)].map((_, i) => (
-              <tr key={i} className="admin-organizer-requests-table__loading-row">
-                <td colSpan={8}>
-                  <div className="admin-table-loading">
-                    <div className="admin-skeleton admin-skeleton--title"></div>
-                    <div className="admin-skeleton admin-skeleton--meta"></div>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    );
+    return <AdminTableLoading label="Loading organizer requests…" colSpan={8} />;
   }
 
   if (requests.length === 0) {
-    return (
-      <div className="admin-table-empty" role="status">
-        <p>No organizer requests found.</p>
-      </div>
-    );
+    return <AdminTableEmpty title="No organizer requests found." />;
   }
 
   return (
     <>
-      <div className="admin-organizer-requests-table__scroll">
+      <div
+        className="admin-organizer-requests-table__scroll"
+        role="region"
+        aria-label="Organizer requests table"
+        tabIndex={0}
+      >
         <table className="admin-organizer-requests-table">
           <caption className="admin-visually-hidden">Organizer requests</caption>
           <thead>
@@ -280,7 +233,7 @@ export default function AdminOrganizerRequestsTable({
               className="admin-card admin-organizer-requests-cards__item"
               style={isBusy ? { opacity: 0.6 } : undefined}
             >
-              <div className="admin-organizer-requests-cards__head">
+              <header className="admin-organizer-requests-cards__head">
                 <AdminUserAvatar row={applicant} />
                 <div className="admin-organizer-requests-cards__head-body">
                   <Link
@@ -294,7 +247,7 @@ export default function AdminOrganizerRequestsTable({
                   </p>
                 </div>
                 <AdminRequestStatusBadge status={request.status} />
-              </div>
+              </header>
               <div className="admin-organizer-requests-table__chips">
                 <TypeCell request={request} />
                 <AdminAccountStatusBadge

@@ -1,0 +1,35 @@
+/* Record-page card heading (components/common/AdminSectionCard.tsx). Page CSS
+   still owns the heading size on the record pages themselves. */
+.admin-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.admin-card__head h2 {
+  margin: 0;
+}
+
+.admin-card__count {
+  color: var(--admin-text-muted);
+  font-weight: 500;
+}
+
+.admin-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (max-width: 640px) {
+  .admin-card__actions {
+    width: 100%;
+  }
+
+  .admin-card__actions > * {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+}

@@ -12,7 +12,12 @@ import AdminSubmissionsFilterDrawer, {
 } from "../components/submissions/AdminSubmissionsFilterDrawer";
 import AdminRejectSubmissionDialog from "../components/submissions/AdminRejectSubmissionDialog";
 import { useAdminSubmissions } from "../hooks/useAdminSubmissionList";
-import type { EventSubmission } from "../model/submissions";
+import {
+  applySubmissionSort,
+  type EventSubmission,
+  type SubmissionSort,
+  type SubmissionSortKey,
+} from "../model/submissions";
 import { notifySubmissionRejected } from "../../submit-event/api/submissionNotification";
 import "./AdminSubmissionsPage.css";
 
@@ -49,6 +54,7 @@ export default function AdminSubmissionsPage() {
   const { view = "pending", filters = { status: null, submitter_name: null } } =
     (state as { view?: SubmissionView; filters?: SubmissionFilters } | null) ?? {};
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [sort, setSort] = useState<SubmissionSort>({ key: "submitted", dir: "desc" });
 
   const counts: Record<SubmissionView, number> = {
     pending: submissions.filter((submission) => submission.status === "pending").length,
@@ -65,6 +71,15 @@ export default function AdminSubmissionsPage() {
       return false;
     return true;
   });
+
+  const visibleSubmissions = applySubmissionSort(filteredSubmissions, sort);
+
+  const toggleSort = (key: SubmissionSortKey) =>
+    setSort((current) =>
+      current.key === key
+        ? { key, dir: current.dir === "asc" ? "desc" : "asc" }
+        : { key, dir: key === "submitted" ? "desc" : "asc" }
+    );
 
   const activeFilterCount =
     Number(Boolean(filters.status)) + Number(Boolean(filters.submitter_name));
@@ -182,7 +197,9 @@ export default function AdminSubmissionsPage() {
               </div>
             ) : (
               <AdminSubmissionsTable
-                submissions={filteredSubmissions}
+                submissions={visibleSubmissions}
+                sort={sort}
+                onSortChange={toggleSort}
                 onAction={handleAction}
                 busy={rejectingSubmission ? false : isUpdating}
                 error={rejectingSubmission ? null : rejectionErrorMessage(updateError)}

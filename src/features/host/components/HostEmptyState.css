@@ -1,0 +1,18 @@
+.host-empty-state {
+  text-align: center;
+  color: var(--admin-text-muted);
+  padding: 3rem 2rem;
+  background: var(--admin-surface-subtle);
+  border-radius: var(--admin-radius-lg);
+  border: 1px dashed var(--admin-border);
+}
+
+.host-empty-state h2 {
+  font-size: 1.125rem;
+  color: var(--admin-text-primary);
+  margin: 0 0 0.5rem;
+}
+
+.host-empty-state p {
+  margin: 0 0 1rem;
+}

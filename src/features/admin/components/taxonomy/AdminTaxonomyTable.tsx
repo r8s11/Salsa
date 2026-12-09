@@ -1,6 +1,14 @@
 import { Link } from "react-router-dom";
 import AdminTaxonomyStatusBadge from "./AdminTaxonomyStatusBadge";
-import type { TaxonomyCategory, TaxonomyTerm } from "../../model/taxonomy";
+import AdminSortableHeader from "../common/AdminSortableHeader";
+import AdminTableLoading from "../common/AdminTableLoading";
+import AdminTableEmpty from "../common/AdminTableEmpty";
+import type {
+  TaxonomyCategory,
+  TaxonomySort,
+  TaxonomySortKey,
+  TaxonomyTerm,
+} from "../../model/taxonomy";
 import "./AdminTaxonomyTable.css";
 
 import "../common/AdminTables.css";
@@ -12,47 +20,26 @@ const categoryLabel: Record<TaxonomyCategory, string> = {
 
 export default function AdminTaxonomyTable({
   terms,
+  sort,
+  onSortChange,
   onArchive,
   onRestore,
   onDelete,
   isLoading = false,
 }: {
   terms: TaxonomyTerm[];
+  sort: TaxonomySort;
+  onSortChange: (key: TaxonomySortKey) => void;
   onArchive: (term: TaxonomyTerm) => void;
   onRestore: (id: string) => void;
   onDelete: (term: TaxonomyTerm) => void;
   isLoading?: boolean;
 }) {
   if (isLoading) {
-    return (
-      <div className="admin-taxonomy-table__scroll" aria-busy="true">
-        <table className="admin-taxonomy-table">
-          <caption className="admin-visually-hidden">Taxonomy — loading</caption>
-          <thead>
-            <tr>
-              {["Name", "Category", "Slug", "Usage", "Status", "Updated", "Actions"].map((label) => (
-                <th key={label} scope="col">{label}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {Array.from({ length: 5 }, (_, index) => (
-              <tr key={index}>
-                <td colSpan={7}>
-                  <div className="admin-table-loading" aria-hidden="true">
-                    <div className="admin-skeleton admin-skeleton--title" />
-                    <div className="admin-skeleton admin-skeleton--meta" />
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    );
+    return <AdminTableLoading label="Loading taxonomy terms…" colSpan={7} />;
   }
   if (terms.length === 0) {
-    return <div className="admin-table-empty" role="status"><p>No taxonomy terms found.</p></div>;
+    return <AdminTableEmpty title="No taxonomy terms found." />;
   }
 
   const action = (term: TaxonomyTerm) => (
@@ -90,17 +77,40 @@ export default function AdminTaxonomyTable({
   );
   return (
     <>
-      <div className="admin-taxonomy-table__scroll">
+      <div
+        className="admin-taxonomy-table__scroll"
+        role="region"
+        aria-label="Taxonomy table"
+        tabIndex={0}
+      >
         <table className="admin-taxonomy-table">
           <caption className="admin-visually-hidden">Taxonomy</caption>
           <thead>
             <tr>
-              <th scope="col">Name</th>
+              <AdminSortableHeader
+                label="Name"
+                sortKey="name"
+                sort={sort}
+                onSortChange={onSortChange}
+                buttonClassName="admin-taxonomy-table__sort-btn"
+              />
               <th scope="col">Category</th>
               <th scope="col">Slug</th>
-              <th scope="col">Usage</th>
+              <AdminSortableHeader
+                label="Usage"
+                sortKey="usage"
+                sort={sort}
+                onSortChange={onSortChange}
+                buttonClassName="admin-taxonomy-table__sort-btn"
+              />
               <th scope="col">Status</th>
-              <th scope="col">Updated</th>
+              <AdminSortableHeader
+                label="Updated"
+                sortKey="updated"
+                sort={sort}
+                onSortChange={onSortChange}
+                buttonClassName="admin-taxonomy-table__sort-btn"
+              />
               <th scope="col">Actions</th>
             </tr>
           </thead>

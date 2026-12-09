@@ -125,7 +125,7 @@ export default function AdminTaxonomyForm({
         <button type="button" className="admin-btn admin-btn--secondary" onClick={onCancel}>
           Cancel
         </button>
-        <button className="admin-btn" disabled={isSaving}>
+        <button className="admin-btn admin-btn--primary" type="submit" disabled={isSaving}>
           {isSaving ? "Saving…" : submitLabel}
         </button>
       </div>

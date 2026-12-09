@@ -7,19 +7,7 @@
   color: var(--admin-text-primary);
 }
 
-.admin-entity-page__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-block: 1rem 1.5rem;
-}
-.admin-entity-page__identity { min-width: 0; }
-.admin-entity-page__header h1 { margin: 0; font-size: 2rem; line-height: 1.1; overflow-wrap: anywhere; }
 /* Record identity, the same pairing as a directory row: state pill, then the public slug in the Identifier face. */
-.admin-entity-page__meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .75rem; margin: .6rem 0 0; color: var(--admin-text-muted); }
-.admin-entity-page__tally { margin: .4rem 0 0; color: var(--admin-text-muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
 .admin-entity-page__back { display: inline-block; margin-block: .25rem 1rem; color: var(--admin-brand-text); }
 .admin-entity-page > .admin-banner { margin-bottom: 1rem; }
 
@@ -29,11 +17,6 @@
 .admin-entity-page__filters label, .admin-entity-page__form .admin-field { display: grid; gap: .4rem; }
 .admin-entity-page__filters label > span { color: var(--admin-text-muted); font-size: .8125rem; font-weight: 600; }
 .admin-entity-page__filters .admin-btn { min-height: 44px; }
-
-.admin-entity-page__state { margin: 0; padding: 3rem 1rem; text-align: center; color: var(--admin-text-muted); }
-.admin-entity-page__state h2 { margin: 0 0 .4rem; font-size: 1rem; color: var(--admin-text-strong); }
-.admin-entity-page__state p { margin: 0 0 1rem; }
-.admin-entity-page__state p:last-child { margin-bottom: 0; }
 
 .admin-entity-page__table { width: 100%; border-collapse: collapse; font-size: .875rem; }
 .admin-entity-page__table thead th { padding: .7rem 1rem; background: var(--admin-surface-subtle); border-bottom: 1px solid var(--admin-border); text-align: left; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--admin-text-muted); }
@@ -67,8 +50,8 @@
 /* Record pages: .admin-card ships unpadded, so every record card here sets its own inset. The directory card stays full-bleed for its table. */
 .admin-entity-page__create .admin-card,
 .admin-entity-page__record .admin-card { margin: 0; padding: clamp(1rem, 2.5vw, 1.5rem); }
-.admin-entity-page .admin-card > h2, .admin-entity-page .admin-entity-team__heading h2 { margin: 0 0 .75rem; font-size: 1.125rem; color: var(--admin-text-strong); }
-.admin-entity-page .admin-entity-team__heading h2 { margin: 0; }
+.admin-entity-page .admin-card > h2 { margin: 0 0 .75rem; font-size: 1.125rem; color: var(--admin-text-strong); }
+.admin-entity-page .admin-card__head h2 { font-size: 1.125rem; color: var(--admin-text-strong); }
 .admin-entity-page .admin-card > h2 > span { color: var(--admin-text-muted); font-weight: 500; }
 .admin-entity-page__quiet { margin: 0; color: var(--admin-text-muted); }
 
@@ -138,7 +121,5 @@
 @media (max-width: 640px) {
   .admin-entity-page { padding: 1rem; }
   .admin-entity-page__form-row { grid-template-columns: 1fr; }
-  .admin-entity-page__header { align-items: flex-start; }
-  .admin-entity-page__header > .admin-btn { flex: 1 1 100%; }
   .admin-entity-page__field { grid-template-columns: minmax(0, 1fr); }
 }

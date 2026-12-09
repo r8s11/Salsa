@@ -26,6 +26,9 @@ import { friendlyAuthError } from "../../features/auth/model/authUtils";
 import FormFieldError from "../../shared/forms/FormFieldError";
 import { fieldErrorProps } from "../../shared/forms/fieldErrorProps";
 import { initials } from "../../shared/utils/initials";
+import PageSkeleton from "../../components/account/PageSkeleton";
+import ProfileAvatar from "../../components/profile/ProfileAvatar";
+
 import Button from "../../components/ui/Button";
 import ButtonLink from "../../components/ui/ButtonLink";
 import "./AccountPage.css";
@@ -53,22 +56,6 @@ function deletionBlockerMessage(blocker: DeletionBlocker): string {
     case "unknown":
       return "We cannot verify whether your account can be deleted right now.";
   }
-}
-
-function AccountSkeleton() {
-  return (
-    <div className="account-page__card account-page__skeleton" aria-busy="true">
-      <p role="status" className="account-page__visually-hidden">
-        Loading your account…
-      </p>
-      <span className="account-page__skel account-page__skel--avatar" aria-hidden="true" />
-      <div className="account-page__skel-lines" aria-hidden="true">
-        <span className="account-page__skel account-page__skel--line" />
-        <span className="account-page__skel account-page__skel--line account-page__skel--short" />
-        <span className="account-page__skel account-page__skel--line account-page__skel--short" />
-      </div>
-    </div>
-  );
 }
 
 function SignOutEverywhereDialog({
@@ -409,7 +396,7 @@ export default function AccountPage() {
         </p>
       )}
 
-      {isLoading && <AccountSkeleton />}
+      {isLoading && <PageSkeleton statusMessage="Loading your account…" />}
 
       {!isLoading && error && (
         <div className="account-page__card account-page__error" role="alert">
@@ -442,23 +429,14 @@ export default function AccountPage() {
 
       {!isLoading && !error && profile && identity && (
         <section className="account-page__card account-page__identity">
-          {profile.avatar_url ? (
-            <img
-              className="account-page__avatar"
-              src={profile.avatar_url}
-              alt=""
-              loading="lazy"
-              width={64}
-              height={64}
-            />
-          ) : (
-            <span
-              className="account-page__avatar account-page__avatar--initials"
-              aria-hidden="true"
-            >
-              {initials(identity.name)}
-            </span>
-          )}
+          <ProfileAvatar
+            className=""
+            imgClassName="account-page__avatar"
+            emptyClassName="account-page__avatar--initials"
+            photoUrl={profile.avatar_url ?? undefined}
+            initials={initials(identity.name)}
+            alt=""
+          />
 
           <div className="account-page__identity-body">
             <div className="account-page__identity-name-row">

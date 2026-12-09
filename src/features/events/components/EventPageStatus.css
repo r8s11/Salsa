@@ -1,0 +1,9 @@
+/* Page-level waiting and failure state for the event routes. Carries its own
+   geometry so a page can show it without importing the event page stylesheet. */
+.event-page--status {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-xl);
+  color: var(--text-muted);
+}

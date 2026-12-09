@@ -136,8 +136,9 @@
   accent-color: var(--admin-brand);
   cursor: pointer;
   flex: 0 0 auto;
-  height: 24px;
-  width: 44px;
+  font-size: 22px;
+  min-height: 24px;
+  min-width: 44px;
 }
 
 .admin-shell .admin-settings__skeleton {

@@ -4,21 +4,6 @@
   padding: 2rem 1.5rem;
 }
 
-.host-attendee-list__back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  color: var(--admin-text-muted);
-  text-decoration: none;
-  font-size: 0.875rem;
-  margin-bottom: 1rem;
-  transition: color 0.15s;
-}
-
-.host-attendee-list__back:hover {
-  color: var(--admin-text-primary);
-}
-
 .host-attendee-list__title {
   font-size: 1.5rem;
   font-weight: 700;
@@ -30,96 +15,6 @@
   font-size: 0.875rem;
   color: var(--admin-text-muted);
   margin: 0 0 1.5rem;
-}
-
-.host-attendee-list__status {
-  text-align: center;
-  color: var(--admin-text-muted);
-  padding: 2rem;
-}
-
-.host-attendee-list__empty {
-  text-align: center;
-  color: var(--admin-text-muted);
-  padding: 3rem 2rem;
-  background: var(--admin-surface-subtle);
-  border-radius: var(--admin-radius-lg);
-  border: 1px dashed var(--admin-border);
-}
-
-/* ── Add form ── */
-
-.attendee-form {
-  background: var(--admin-surface);
-  border: 1px solid var(--admin-border);
-  border-radius: var(--admin-radius-lg);
-  padding: 1.25rem;
-  margin-bottom: 1.5rem;
-}
-
-.attendee-form__title {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--admin-text-primary);
-  margin: 0 0 1rem;
-}
-
-.attendee-form__row {
-  display: flex;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.attendee-form__field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  flex: 1;
-  min-width: 140px;
-}
-
-.attendee-form__field--wide {
-  flex: 2;
-  min-width: 200px;
-}
-
-.attendee-form__label {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--admin-text-muted);
-}
-
-.attendee-form__input,
-.attendee-form__select {
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--admin-border);
-  border-radius: var(--admin-radius);
-  font-size: 0.875rem;
-  color: var(--admin-text-primary);
-  background: var(--admin-surface);
-  transition: border-color 0.15s;
-}
-
-.attendee-form__input:focus,
-.attendee-form__select:focus {
-  border-color: var(--admin-brand);
-}
-
-.attendee-form__input:focus-visible,
-.attendee-form__select:focus-visible {
-  outline: 2px solid var(--admin-brand);
-  outline-offset: 2px;
-  border-color: var(--admin-brand);
-}
-
-.attendee-form__error {
-  color: var(--admin-danger);
-  font-size: 0.8125rem;
-  margin: 0.5rem 0;
 }
 
 /* ── Table ── */
@@ -250,7 +145,10 @@
   color: var(--admin-text-muted);
   cursor: pointer;
   text-decoration: none;
-  transition: all 0.15s;
+  transition:
+    border-color 150ms ease-out,
+    background-color 150ms ease-out,
+    color 150ms ease-out;
 }
 
 .attendee-action-btn:hover {
@@ -269,10 +167,6 @@
     min-width: 44px;
     min-height: 44px;
   }
-}
-.attendee-action-btn--danger {
-  width: 44px;
-  height: 44px;
 }
 
 /* ── Remove attendee confirmation dialog ── */
@@ -328,14 +222,6 @@
 /* ── Responsive ── */
 
 @media (max-width: 639.98px) {
-  .attendee-form__row {
-    flex-direction: column;
-  }
-
-  .attendee-form__field {
-    min-width: 0;
-  }
-
   .attendee-table__muted {
     display: none;
   }

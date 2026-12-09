@@ -75,7 +75,7 @@ const publishedEvent: DatabaseEvent = {
   title: "Havana Nights",
   description: null,
   event_type: "social",
-  event_date: "2026-07-20T00:00:00.000Z",
+  event_date: "2026-12-05T00:00:00.000Z",
   event_time: "8:00 PM",
   location: "Studio Azul",
   address: null,

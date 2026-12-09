@@ -7,13 +7,20 @@ import { useMySubmissions } from "../../features/account/hooks/useMySubmissions"
 import { useMyOrganizers } from "../../features/host/hooks/useMyOrganizers";
 import { useMyOrganizerEvents } from "../../features/host/hooks/useMyOrganizerEvents";
 import { useEventAttendanceSummaries } from "../../features/host/hooks/useEventAttendanceSummaries";
-import { isUpcomingHostEvent } from "../../features/host/model/hostEvents";
+import {
+  hostEventDateLabels,
+  isUpcomingHostEvent,
+  parseHostEventInstant,
+} from "../../features/host/model/hostEvents";
 import type { DatabaseEvent } from "../../features/events/model/types";
 import AdminPageHeader from "../../features/admin/components/shell/AdminPageHeader";
 import AdminStatusBadge from "../../features/admin/components/common/AdminStatusBadge";
+import AdminErrorBanner from "../../features/admin/components/common/AdminErrorBanner";
+import AdminLoadingState from "../../features/admin/components/common/AdminLoadingState";
+import OrganizerSelect from "../../features/host/components/OrganizerSelect";
+import HostViewOnlyNote from "../../features/host/components/HostViewOnlyNote";
 import EventShareControls from "../../features/events/components/EventShareControls";
 import { buildPublicEventUrl } from "../../features/events/model/eventSharing";
-import { fromEventDateInstant, formatTimeLabel } from "../../features/events/model/eventDateTime";
 import "./HostMyEventsPage.css";
 
 /* ── Types ── */
@@ -39,34 +46,16 @@ const FILTERS: FilterOption[] = [
 
 /* ── Helpers ── */
 
-function parseEventInstant(eventDate: string): Temporal.Instant | null {
-  try {
-    return Temporal.Instant.from(eventDate);
-  } catch {
-    return null;
-  }
-}
-
 function formatEventDate(event: DatabaseEvent): string {
-  const instant = parseEventInstant(event.event_date);
-  if (!instant) return "Date unavailable";
-
-  const { date, time } = fromEventDateInstant(instant.toString());
-  const [year, month, day] = date.split("-").map(Number);
-  const displayDate = new Date(year, month - 1, day).toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  });
-  const displayTime = formatTimeLabel(time);
-  return `${displayDate} · ${displayTime}`;
+  const labels = hostEventDateLabels(event.event_date);
+  return labels ? `${labels.date} · ${labels.time}` : "Date unavailable";
 }
 
 function getEventGroup(event: DatabaseEvent, now: Date): EventGroup {
   if (event.status === "cancelled") return "cancelled";
   if (event.status === "draft") return "drafts";
 
-  const instant = parseEventInstant(event.event_date);
+  const instant = parseHostEventInstant(event.event_date);
   if (instant && instant.epochMilliseconds <= now.getTime()) return "past";
   if (isUpcomingHostEvent(event, now)) return "upcoming";
 
@@ -92,8 +81,8 @@ function matchesSearch(event: DatabaseEvent, query: string): boolean {
 
 function sortEventsByDate(events: DatabaseEvent[], ascending: boolean): DatabaseEvent[] {
   return [...events].sort((a, b) => {
-    const aInstant = parseEventInstant(a.event_date);
-    const bInstant = parseEventInstant(b.event_date);
+    const aInstant = parseHostEventInstant(a.event_date);
+    const bInstant = parseHostEventInstant(b.event_date);
     if (!aInstant && !bInstant) return 0;
     if (!aInstant) return 1;
     if (!bInstant) return -1;
@@ -379,7 +368,7 @@ export default function HostMyEventsPage() {
               </Link>
             </>
           ) : isEditor ? (
-            <span className="host-my-events__view-only">View only</span>
+            <HostViewOnlyNote />
           ) : undefined
         }
       />
@@ -387,19 +376,13 @@ export default function HostMyEventsPage() {
 
       {/* Error banner */}
       {hasError && (
-        <div className="admin-banner admin-banner--error" role="alert">
-          <p>We couldn&apos;t load your events.</p>
-          <button
-            type="button"
-            className="admin-btn admin-btn--secondary"
-            onClick={() => {
-              void refetch();
-              void organizerEvents.refetch();
-            }}
-          >
-            Try Again
-          </button>
-        </div>
+        <AdminErrorBanner
+          message="We couldn't load your events."
+          onRetry={() => {
+            void refetch();
+            void organizerEvents.refetch();
+          }}
+        />
       )}
 
       {/* Controls */}
@@ -421,19 +404,14 @@ export default function HostMyEventsPage() {
           <div className="host-my-events__controls-row">
             {/* Organizer filter */}
             {showOrganizerFilter && (
-              <select
+              <OrganizerSelect
+                organizers={activeOrganizers}
                 value={selectedOrganizerId ?? ""}
-                onChange={(e) => setSelectedOrganizerId(e.target.value || null)}
+                onChange={(organizerId) => setSelectedOrganizerId(organizerId || null)}
+                ariaLabel="Filter by organizer"
+                placeholder="All organizers"
                 className="host-my-events__organizer-select"
-                aria-label="Filter by organizer"
-              >
-                <option value="">All organizers</option>
-                {activeOrganizers.map((o) => (
-                  <option key={o.organizerId} value={o.organizerId}>
-                    {o.organizerName}
-                  </option>
-                ))}
-              </select>
+              />
             )}
 
             {/* Status filters */}
@@ -462,11 +440,7 @@ export default function HostMyEventsPage() {
       )}
 
       {/* Loading */}
-      {isLoadingData && (
-        <p role="status" className="host-my-events__status">
-          Loading your events…
-        </p>
-      )}
+      {isLoadingData && <AdminLoadingState message="Loading your events…" />}
 
       {/* Empty state — no events at all */}
       {!isLoadingData && !hasError && allEvents.length === 0 && (

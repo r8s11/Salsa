@@ -1,20 +1,8 @@
 /* ── Host Event Detail — Operations Dashboard ── */
 
-/* Back link */
+/* Back link: the shared HostBackLink, set heavier because the record page leads with it. */
 .host-event-detail__back {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 16px;
-  color: var(--admin-text-muted);
-  font-size: 0.875rem;
   font-weight: 600;
-  text-decoration: none;
-}
-
-.host-event-detail__back:hover {
-  color: var(--admin-text-strong);
-  text-decoration: underline;
 }
 
 /* Header */
@@ -130,12 +118,6 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-
-.host-event-detail__view-only {
-  color: var(--admin-text-muted);
-  font-size: 0.875rem;
-  font-style: italic;
 }
 
 /* Share */
@@ -380,11 +362,6 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   border-radius: var(--radius-full);
-}
-
-/* Status / loading */
-.host-event-detail__status {
-  color: var(--admin-text-muted);
 }
 
 /* ── Responsive ── */

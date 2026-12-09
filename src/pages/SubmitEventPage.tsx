@@ -21,9 +21,7 @@ import { workspacePath } from "../features/workspaces/model";
 import type { SubmitFieldName } from "../features/submit-event/model/validation";
 import FormErrorSummary from "../shared/forms/FormErrorSummary";
 import Button from "../components/ui/Button";
-import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
-import { canonicalUrl } from "../utils/seo";
-import routeMeta from "../shared/seo/routeMeta.json";
+import { useRouteMeta } from "../shared/seo/useRouteMeta";
 import { ContextHelp } from "../features/help/ContextHelp";
 import { fetchEntityDetail } from "../features/entities/api/entitiesRepo";
 import type { PublicEntityKind } from "../features/entities/model";
@@ -48,7 +46,7 @@ const FIELD_ORDER: { field: SubmitFieldName; id: string }[] = [
   { field: "submitter_email", id: "submitter-email" },
 ];
 export default function SubmitEventPage() {
-  useDocumentMeta({ ...routeMeta.submit, canonical: canonicalUrl(routeMeta.submit.path) });
+  useRouteMeta("submit");
 
   const { user, isAdmin, isOrganizer } = useAuth();
   const { profile } = useOwnProfile(user?.id);

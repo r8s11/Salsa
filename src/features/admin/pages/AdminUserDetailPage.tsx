@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useAdminUsers } from "../hooks/useAdminUsers";
 import { useAdminEvents } from "../hooks/useAdminEvents";
 import { useUserAuditLog } from "../hooks/useUserAuditLog";
@@ -21,17 +22,13 @@ import AdminStatusBadge from "../components/common/AdminStatusBadge";
 import AdminRoleChangeDialog from "../components/users/AdminRoleChangeDialog";
 import AdminFlagUserDialog from "../components/users/AdminFlagUserDialog";
 import AdminConfirmDialog from "../components/common/AdminConfirmDialog";
+import AdminEmptyState from "../components/common/AdminEmptyState";
+import AdminErrorBanner from "../components/common/AdminErrorBanner";
+import AdminLoadingState from "../components/common/AdminLoadingState";
 import UserOrganizerAccessPanel from "../components/organizers/UserOrganizerAccessPanel";
 import { useResendOrganizerInvitation } from "../hooks/useResendOrganizerInvitation";
+import { formatAdminDate } from "../model/dateFormat";
 import "./AdminUserDetailPage.css";
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-}
 
 export default function AdminUserDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -85,14 +82,16 @@ export default function AdminUserDetailPage() {
     | { kind: "unflag" }
     | null;
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
-
+  const [pendingPasswordAction, setPendingPasswordAction] = useState<UserRowAction | null>(null);
+  const [confirmPassword, setConfirmPassword] = useState('');
   const submitterValue = user?.kind === "guest" ? user.email : user?.user_id;
-
   const userEvents = useMemo(() => {
     if (!submitterValue) return [];
+    const tenDaysAgo = new Date();
+    tenDaysAgo.setDate(tenDaysAgo.getDate() - 10);
     const filters: EventFilters = {
       q: "",
-      from: null,
+      from: tenDaysAgo.toISOString(),
       to: null,
       status: [],
       organizer: null,
@@ -105,18 +104,16 @@ export default function AdminUserDetailPage() {
     };
     return applyFilters(events, filters, new Date())
       .slice()
-      .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
-      .slice(0, 5);
+      .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
   }, [events, submitterValue]);
 
   const handleAction = (action: UserRowAction, targetUser = user) => {
     if (!targetUser) return;
+    if (!isAdmin && action !== "view-contributions") {
+      setPendingPasswordAction(action);
+      return;
+    }
     switch (action) {
-      case "view-contributions": {
-        const value = targetUser.kind === "guest" ? targetUser.email : (targetUser.user_id ?? "");
-        navigate(`/admin/events?submitter=${encodeURIComponent(value)}`);
-        break;
-      }
       case "change-role":
         setPendingAction({ kind: "role" });
         break;
@@ -132,41 +129,46 @@ export default function AdminUserDetailPage() {
       case "ban":
         setPendingAction({ kind: "ban" });
         break;
+      case "view-contributions": {
+        const value = targetUser.kind === "guest" ? targetUser.email : (targetUser.user_id ?? "");
+        navigate(`/admin/events?submitter=${encodeURIComponent(value)}`);
+        break;
+      }
       case "restore":
         setPendingAction({ kind: "restore" });
         break;
     }
   };
 
-  const closeDialog = () => setPendingAction(null);
+  const closeDialog = () => {
+    setPendingAction(null);
+    setPendingPasswordAction(null);
+    setConfirmPassword('');
+  };
 
   if (isLoading) {
-    return (
-      <div className="admin-user-detail-page__loading" aria-busy="true">
-        <p role="status">Loading account…</p>
-      </div>
-    );
+    return <AdminLoadingState message="Loading user profile…" />;
   }
 
   if (!isLoading && error) {
     return (
-      <div className="admin-banner admin-banner--error" role="alert">
-        <p>We couldn&apos;t load this account.</p>
-        <button type="button" className="admin-btn admin-btn--secondary" onClick={() => refetch()}>
-          Try Again
-        </button>
-      </div>
+      <AdminErrorBanner message="We couldn't load this account." onRetry={() => refetch()} />
     );
   }
 
   if (!user) {
     return (
-      <div className="admin-user-detail-page__empty">
-        <h2>User not found</h2>
-        <Link to="/admin/users" className="admin-btn admin-btn--secondary">
-          Users
-        </Link>
-      </div>
+      <AdminEmptyState
+        align="center"
+        headingLevel="h1"
+        title="User not found"
+        description="Browse all users to find the account you're looking for."
+        action={
+          <Link to="/admin/users" className="admin-btn admin-btn--secondary">
+            Users
+          </Link>
+        }
+      />
     );
   }
 
@@ -176,12 +178,12 @@ export default function AdminUserDetailPage() {
 
   return (
     <div className="admin-user-detail-page">
-      <Link to="/admin/users" className="admin-user-detail-page__back">
-        ← Users
+      <Link to="/admin/users" className="admin-user-detail-page__back" aria-label="Back to users">
+        <ArrowLeft size={20} aria-hidden="true" />
+        Users
       </Link>
 
       <header className="admin-user-detail-page__header admin-card">
-        <div className="admin-user-detail-page__eyebrow">User profile</div>
         <AdminUserAvatar row={user} size={64} />
         <div className="admin-user-detail-page__header-body">
           <h1>{displayNameFor(user)}</h1>
@@ -195,10 +197,7 @@ export default function AdminUserDetailPage() {
 
       <div className="admin-user-detail-page__layout">
         <div className="admin-user-detail-page__main">
-          <section
-            className="admin-card admin-user-detail-page__account-intelligence"
-            aria-labelledby="account-activity-heading"
-          >
+          <article className="admin-card admin-user-detail-page__account-intelligence">
             <h2 id="account-activity-heading">Account and activity</h2>
             {user.kind === "profile" ? (
               <>
@@ -257,14 +256,14 @@ export default function AdminUserDetailPage() {
               <span className="admin-user-detail-page__label">Pending</span>
               <span>{user.pending_count}</span>
             </div>
-          </section>
+          </article>
 
-          <section className="admin-card admin-user-detail-page__events">
+          <article className="admin-card admin-user-detail-page__events">
             <h2>Events &amp; Contributions</h2>
             {userEvents.length === 0 ? (
               <p>No events yet.</p>
             ) : (
-              <ul className="admin-user-detail-page__events-list">
+              <ul className="admin-user-detail-page__events-list" role="list">
                 {userEvents.map((event) => (
                   <li key={event.id}>
                     <Link to={`/admin/events?edit=${event.id}`}>{event.title}</Link>
@@ -274,11 +273,11 @@ export default function AdminUserDetailPage() {
               </ul>
             )}
             <Link to={`/admin/events?submitter=${encodeURIComponent(submitterValue ?? "")}`}>
-              View all in Events →
+              <ArrowRight size={20} aria-hidden="true" /> View all in Events
             </Link>
-          </section>
+          </article>
 
-          <section className="admin-card admin-user-detail-page__activity">
+          <article className="admin-card admin-user-detail-page__activity">
             <h2>Activity</h2>
             {isAuditLoading ? (
               <p role="status">Loading activity…</p>
@@ -296,11 +295,11 @@ export default function AdminUserDetailPage() {
             ) : !auditEntries || auditEntries.length === 0 ? (
               <p>No activity recorded yet.</p>
             ) : (
-              <ol className="admin-user-detail-page__timeline">
+              <ol className="admin-user-detail-page__timeline" role="list">
                 {auditEntries.map((entry) => (
                   <li key={entry.id}>
                     <span className="admin-user-detail-page__timeline-date">
-                      {formatDate(entry.created_at)}
+                      {formatAdminDate(entry.created_at)}
                     </span>
                     <span>
                       {auditLogLabelFor(entry)} by {actorLabelFor(entry.actor_id, users)}
@@ -309,25 +308,25 @@ export default function AdminUserDetailPage() {
                 ))}
               </ol>
             )}
-          </section>
+          </article>
         </div>
 
         <aside className="admin-user-detail-page__side-rail" aria-label="Account operations">
-          <section className="admin-card admin-user-detail-page__moderation">
+          <article className="admin-card admin-user-detail-page__moderation">
             <h2>Moderation</h2>
             {user.status === "active" ? (
               <p>No moderation concerns.</p>
             ) : (
               <AdminAccountStatusBadge status={user.status} reason={user.status_reason} />
             )}
-          </section>
+          </article>
 
           <UserOrganizerAccessPanel user={user} isAdmin={isAdmin} />
 
           {/* An organizer whose email is still unconfirmed has never accepted
               their invitation — the only state where a resend is meaningful. */}
           {user.role === "organizer" && user.user_id && !user.email_confirmed_at && (
-            <section className="admin-card admin-user-detail-page__invitation">
+            <article className="admin-card admin-user-detail-page__invitation">
               <h2>Pending invitation</h2>
               <p>
                 {user.email} has not accepted their invitation yet. Resending mints a new single-use
@@ -344,10 +343,10 @@ export default function AdminUserDetailPage() {
               </button>
               {invitationSentTo && <p role="status">Invitation resent to {invitationSentTo}.</p>}
               {resendInvitationError && <p role="alert">{resendInvitationError}</p>}
-            </section>
+            </article>
           )}
 
-          <section className="admin-card admin-user-detail-page__actions">
+          <article className="admin-card admin-user-detail-page__actions">
             <h2>Administrative Actions</h2>
             {onlyAdminBanner ? (
               <div className="admin-banner">
@@ -374,7 +373,7 @@ export default function AdminUserDetailPage() {
                 )}
               </div>
             )}
-          </section>
+          </article>
         </aside>
       </div>
 
@@ -456,6 +455,64 @@ export default function AdminUserDetailPage() {
           onConfirm={() => setStatus({ id: user.id, status: "active" }, { onSuccess: closeDialog })}
           onCancel={closeDialog}
         />
+      )}
+      {pendingPasswordAction && (
+        <form
+          className="admin-user-detail-page__password-confirm"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const action = pendingPasswordAction;
+            setPendingPasswordAction(null);
+            setConfirmPassword('');
+            switch (action) {
+              case "change-role":
+                setPendingAction({ kind: "role" });
+                break;
+              case "flag":
+                setPendingAction({ kind: "flag" });
+                break;
+              case "unflag":
+                setPendingAction({ kind: "unflag" });
+                break;
+              case "suspend":
+                setPendingAction({ kind: "suspend" });
+                break;
+              case "ban":
+                setPendingAction({ kind: "ban" });
+                break;
+              case "restore":
+                setPendingAction({ kind: "restore" });
+                break;
+            }
+          }}
+        >
+          <h2>Confirm your password</h2>
+          <p>
+            Enter your password to confirm this administrative action.
+          </p>
+          <label htmlFor="confirm-password">Password</label>
+          <input
+            id="confirm-password"
+            name="confirm-password"
+            type="password"
+            autoComplete="current-password"
+            required
+            value={confirmPassword}
+            onChange={(event) => setConfirmPassword(event.target.value)}
+          />
+          <div className="admin-user-detail-page__password-actions">
+            <button type="submit" className="admin-btn admin-btn--secondary">
+              Confirm
+            </button>
+            <button
+              type="button"
+              className="admin-btn admin-btn--secondary"
+              onClick={closeDialog}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
       )}
     </div>
   );

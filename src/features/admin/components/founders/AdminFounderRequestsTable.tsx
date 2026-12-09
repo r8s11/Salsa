@@ -2,9 +2,11 @@ import { type ComponentType, type ReactNode } from "react";
 import { Clock, MapPin, Globe } from "lucide-react";
 import MarginMark from "../../../../components/desk/MarginMark";
 import AdminActionMenu from "../common/AdminActionMenu";
+import AdminSortableHeader from "../common/AdminSortableHeader";
 import {
   founderRequestActionItems,
   type FounderAccessRequestRow,
+  type FounderRequestSort,
 } from "../../model/founderRequestsQuery";
 import "./AdminFounderRequestsTable.css";
 
@@ -305,18 +307,28 @@ function LoadingRow({ colSpan = 5 }: { colSpan?: number }) {
 
 export default function AdminFounderRequestsTable({
   requests,
+  sort,
+  onSortChange,
   onAction,
   isLoading = false,
   isAdmin,
 }: {
   requests: FounderAccessRequestRow[];
+  sort: FounderRequestSort;
+  onSortChange: (key: FounderRequestSort["key"]) => void;
   onAction: (action: "view" | "approve" | "reject", request: FounderAccessRequestRow) => void;
   isLoading?: boolean;
   isAdmin: boolean;
 }) {
   if (isLoading) {
     return (
-      <div className="admin-founder-requests-table-container">
+      <div
+        className="admin-founder-requests-table-container"
+        role="region"
+        aria-label="Founder requests table"
+        tabIndex={0}
+        aria-busy="true"
+      >
         <table className="admin-founder-requests-table">
           <caption className="admin-visually-hidden">Founder requests</caption>
           <colgroup>
@@ -367,7 +379,12 @@ export default function AdminFounderRequestsTable({
 
   return (
     <>
-      <div className="admin-founder-requests-table-container">
+      <div
+        className="admin-founder-requests-table-container"
+        role="region"
+        aria-label="Founder requests table"
+        tabIndex={0}
+      >
         <table className="admin-founder-requests-table">
           <caption className="admin-visually-hidden">Founder requests</caption>
           <colgroup>
@@ -379,15 +396,25 @@ export default function AdminFounderRequestsTable({
           </colgroup>
           <thead>
             <tr>
-              <th scope="col" className="col-applicant">
-                Applicant / Organization
-              </th>
+              <AdminSortableHeader
+                label="Applicant / Organization"
+                sortKey="name"
+                sort={sort}
+                onSortChange={onSortChange}
+                className="col-applicant"
+                buttonClassName="admin-founder-requests-table__sort-btn"
+              />
               <th scope="col" className="col-contact">
                 Contact
               </th>
-              <th scope="col" className="col-submitted">
-                Submitted
-              </th>
+              <AdminSortableHeader
+                label="Submitted"
+                sortKey="requested"
+                sort={sort}
+                onSortChange={onSortChange}
+                className="col-submitted"
+                buttonClassName="admin-founder-requests-table__sort-btn"
+              />
               <th scope="col" className="col-status">
                 Status
               </th>

@@ -10,6 +10,9 @@ import {
   CATEGORY_LABEL,
   formatActivityDate,
 } from "../../model/auditActivityQuery";
+import AdminSortableHeader from "../common/AdminSortableHeader";
+import AdminTableEmpty from "../common/AdminTableEmpty";
+import type { SortDir } from "../../model/listState";
 import "./AdminActivityTable.css";
 
 interface AdminActivityTableProps {
@@ -17,6 +20,9 @@ interface AdminActivityTableProps {
   /** When resolving target display names, the page can pass in a lookup map. */
   targetDisplayMap?: Record<string, string>;
   onViewDetail?: (entry: ActivityAuditLog) => void;
+  /** Date direction, shared with the toolbar's Newest/Oldest control. */
+  sort: { key: "date"; dir: SortDir };
+  onSortChange: () => void;
 }
 
 const CATEGORY_ICON: Record<string, ComponentType<{ size?: number }>> = {
@@ -37,18 +43,21 @@ export default function AdminActivityTable({
   entries,
   targetDisplayMap = {},
   onViewDetail,
+  sort,
+  onSortChange,
 }: AdminActivityTableProps) {
   if (entries.length === 0) {
-    return (
-      <div className="admin-activity-table__empty" role="status">
-        <p>No activity entries match these filters.</p>
-      </div>
-    );
+    return <AdminTableEmpty title="No activity entries match these filters." />;
   }
 
   return (
     <>
-      <div className="admin-activity-table__scroll">
+      <div
+        className="admin-activity-table__scroll"
+        role="region"
+        aria-label="Activity table"
+        tabIndex={0}
+      >
         <table className="admin-activity-table">
           <caption className="admin-visually-hidden">Activity log</caption>
           <thead>
@@ -57,7 +66,13 @@ export default function AdminActivityTable({
               <th scope="col">Target</th>
               <th scope="col">Actor</th>
               <th scope="col">Category</th>
-              <th scope="col">Date &amp; Time</th>
+              <AdminSortableHeader
+                label="Date & Time"
+                sortKey="date"
+                sort={sort}
+                onSortChange={onSortChange}
+                buttonClassName="admin-activity-table__sort-btn"
+              />
             </tr>
           </thead>
           <tbody>
@@ -140,7 +155,7 @@ export default function AdminActivityTable({
                   : "admin-card admin-activity-cards__item"
               }
             >
-              <div className="admin-activity-cards__head">
+              <header className="admin-activity-cards__head">
                 <a
                   href={`/admin/activity/${entry.id}`}
                   className="admin-activity-table__action-link"
@@ -159,7 +174,7 @@ export default function AdminActivityTable({
                 <span className={`admin-chip admin-chip--${CATEGORY_LABEL[category]}`}>
                   {CATEGORY_LABEL[category]}
                 </span>
-              </div>
+              </header>
               <div className="admin-activity-cards__row">
                 <span className="admin-activity-cards__label">Target</span>
                 <span className="admin-activity-table__target">{targetName}</span>

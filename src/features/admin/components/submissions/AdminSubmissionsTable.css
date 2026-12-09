@@ -35,6 +35,24 @@
   vertical-align: middle;
 }
 
+.admin-submissions-table__sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.admin-submissions-table__sort-btn:hover {
+  color: var(--admin-text-strong);
+}
+
 .admin-submissions-table td:first-child {
   padding-left: 18px;
 }

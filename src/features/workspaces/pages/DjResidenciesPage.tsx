@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchEntityDirectory } from "../../entities/api/entitiesRepo";
 import WorkspaceField from "../components/WorkspaceField";
 import WorkspaceFrame from "../components/WorkspaceFrame";
+import WorkspaceQueryState from "../components/WorkspaceQueryState";
 import { errorMessage } from "../hooks/useEntityWorkspace";
 import { fetchDjResidencies, reviewDjResidency, saveDjResidencies } from "../api/workspacesRepo";
 import { publicEntityPath, type EntityWorkspace, type ResidencyInput, type WorkspaceResidency } from "../model";
@@ -86,8 +87,7 @@ function ResidenciesBody({ workspace }: { workspace: EntityWorkspace }) {
     setSubmitted(query.trim());
   };
 
-  if (saved.isPending) return <p className="ws-note" role="status">Loading residencies…</p>;
-  if (saved.isError) return <p className="ws-status ws-status--error" role="alert">{errorMessage(saved.error)}</p>;
+  if (saved.isPending || saved.isError) return <WorkspaceQueryState pending={saved.isPending} error={saved.error} pendingLabel="Loading residencies…" />;
 
   return (
     <div className="ws-body ws-body--measure ws-residencies">

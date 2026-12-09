@@ -110,3 +110,41 @@ Two facts shaped it, and both come from the code rather than from an assumption 
 Clear-versus-unavailable is the part worth keeping: each queue has a distinct empty string and a `DeskError` with retry, coverage shows `No score` (never `0%`) when nothing is tracked, and untracked engagement reads `Unavailable`. Without that distinction an operator records a failed load as a clear queue.
 
 Verification: 29 tests passed across the three admin queue page tests (empty copy, load failure with retry, pending rows), and `check:docs` passed. `CoverageSection` has no test file, so its wording is verified by source only.
+## 2026-12-09 — Extractable Admin Primitives
+
+Surveyed 37 admin pages (`src/features/admin/pages/`) and 22 public pages (`src/pages/`).
+
+### Already Shared (Good)
+| Primitive | Location | Used By |
+|-----------|----------|---------|
+| AdminPageHeader | shell/AdminPageHeader | 19+ admin pages |
+| AdminViewTabs | shell/AdminViewTabs | 10+ admin pages |
+| AdminFilterChips | common/AdminFilterChips | 6+ admin pages |
+| AdminPagination | common/AdminPagination | 8+ admin pages |
+| AdminEmptyState | common/AdminEmptyState | 6+ admin pages |
+| AdminErrorBanner | common/AdminErrorBanner | 8+ admin pages |
+| AdminTableSkeleton | common/AdminTableSkeleton | 5+ admin pages |
+| AdminLoadingState | common/AdminLoadingState | 4+ admin pages |
+| AdminConfirmDialog | common/AdminConfirmDialog | 12+ admin pages |
+| AdminToast | common/AdminToast | 3+ admin pages |
+| AdminActionMenu | common/AdminActionMenu | 4+ admin pages |
+| Button/ButtonLink | ui/Button* | Public + admin |
+| LegalPage | marketing/LegalPage | 4 public pages |
+| EntityDirectoryPage | entities/directory | 3 public pages |
+
+### Candidate Primitives (Not Yet Shared)
+| Pattern | Variants | Recommendation |
+|---------|----------|----------------|
+| FilterDrawer | 7 (Activity, Events, Founders, Organizers, Submissions, Users, Venues) | Extract AdminFilterDrawer base with slot/props for sections |
+| Toolbar | 2+ (Activity, OrganizerRequests) + 5 more | Extract AdminToolbar with configurable search/dropdown/sort |
+| Table | 8+ (Activity, Events, Users, Founders, Organizers, Submissions, Venues, Tags, Taxonomy) | Extract AdminTable with column/sort/selection props |
+| Page CSS boilerplate | Every page has .admin-*-page { max-width, padding } + .admin-*-page__chips, __result-count, __table-card | Extract AdminPage.css base + BEM modifiers |
+| Empty state with icon | Events, Founders, Submissions have state-colored marks | Extend AdminEmptyState with icon/tint props |
+| Status badges | 6+ variants (StatusBadge, RoleBadge, RequestStatusBadge, AccountStatusBadge, QualityBadge, SubmissionStatusBadge) | Unify under AdminBadge with variant prop |
+| Dialog/DecisionDialog | 6+ (EventDecisionDialog, ApproveDialog, RejectDialog, RoleChangeDialog, FlagUserDialog, MergeTaxonomyDialog) | Extract AdminDecisionDialog with variant/outcome |
+
+### Next Steps (all 4 requested)
+1. **FilterDrawer** → highest impact (7 variants, 80% shared structure)
+2. **AdminPage CSS base** → lowest effort (delete 37× duplicate .admin-*-page blocks)
+3. **Toolbar** → medium (2-3 variants share search/dropdown/sort)
+4. **Badge unification** → medium (6 variants → 1 with variant)

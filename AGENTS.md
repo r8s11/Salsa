@@ -23,7 +23,8 @@ entity directory, and a Shopify-backed shop.
 - For metadata, public route builds, or itinerary deployment, read
   [SEO and itineraries](docs/operations/seo-and-itineraries.md).
 - For tracking, returning-dancer reports, or coverage scores, read
-  [Analytics](docs/operations/analytics.md).
+  [Analytics](docs/operations/analytics.md). For the operator's five-minute
+  start-of-day routine, read [Daily desk sweep](docs/operations/desk-sweep.md).
 - Before defining marketing, operational, or delivery KPIs, read
   [Agent measurement](docs/operations/agent-measurement.md); use observed baselines
   and owner-approved goals, not generic template percentages.

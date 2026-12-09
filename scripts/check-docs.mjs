@@ -10,7 +10,7 @@ const entityDecoder = JSDOM.fragment('<textarea></textarea>').firstChild;
 const instructions = ['AGENTS.md', 'CLAUDE.md', '.github/copilot-instructions.md', '.opencode/AGENTS.md'];
 const maintained = [
   'README.md', ...instructions, 'PRODUCT.md', 'GLOSSARY.md', 'docs/DASHBOARD.md',
-  ...['events-and-geography', 'seo-and-itineraries', 'analytics', 'shopify-storefront', 'agent-measurement']
+  ...['events-and-geography', 'seo-and-itineraries', 'analytics', 'shopify-storefront', 'agent-measurement', 'desk-sweep']
     .map((name) => `docs/operations/${name}.md`),
   'docs/plans/documentation-ci/rd.md', 'docs/plans/documentation-ci/eval.md',
 ];

@@ -208,6 +208,7 @@ graphify-out/
 !/docs/operations/analytics.md
 !/docs/operations/shopify-storefront.md
 !/docs/operations/agent-measurement.md
+!/docs/operations/desk-sweep.md
 !/docs/operations/integrity-verification.md
 !/docs/plans/
 /docs/plans/*

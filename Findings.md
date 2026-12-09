@@ -97,3 +97,16 @@ Two things worth keeping:
 - `npm run postbuild` loads `.env` through `process.loadEnvFile`, which does not overwrite a variable that is already set. Running it with `VITE_SUPABASE_URL=` and `VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY=` empty therefore proves the stable-route path without reading production: 31 routes prerendered, 29 sitemap URLs, canonical `https://www.salsasegura.com/about`, output paths unchanged.
 
 Also note: a symlinked `scripts/` fixture makes both generators no-ops, because the entry-point guard compares `import.meta.url` (symlink-resolved) with `process.argv[1]` (as typed). Use real paths in fixtures, not symlinks. Tests: 18 passed across the two pipeline tests and the sleeve preview test; `check:docs` passed.
+
+## 2026-12-09 — Session 93 (daily desk sweep runbook)
+
+The operator routine lives in `docs/operations/desk-sweep.md` and is linked from `AGENTS.md` Read by task. It touches no component, route, query or database.
+
+Two facts shaped it, and both come from the code rather than from an assumption about how a queue should be ordered:
+
+- `submissionsRepo.getPendingSubmissions()` orders by `submitted_at` descending, so the oldest waiting event is at the *bottom* of the Pending tab, while claims and listing requests print their arrival date per row. The runbook says exactly that instead of telling the operator to expect oldest-first.
+- Queue age comes from what the UI already computes: `OperationalInsights` reports pending submissions with over-48-hour and over-seven-day counts. That is the only ageing signal, so the runbook forbids inventing a review deadline.
+
+Clear-versus-unavailable is the part worth keeping: each queue has a distinct empty string and a `DeskError` with retry, coverage shows `No score` (never `0%`) when nothing is tracked, and untracked engagement reads `Unavailable`. Without that distinction an operator records a failed load as a clear queue.
+
+Verification: 29 tests passed across the three admin queue page tests (empty copy, load failure with retry, pending rows), and `check:docs` passed. `CoverageSection` has no test file, so its wording is verified by source only.

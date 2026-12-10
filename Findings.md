@@ -218,3 +218,16 @@ Surveyed 37 admin pages (`src/features/admin/pages/`) and 22 public pages (`src/
 
 - **Owner addition:** Explore a give–earn–receive loop. Dancers can contribute helpful feedback or opinions and use what they earn to request help themselves. Added `SC-63`–`SC-70` to [parked phase 195](docs/plans/sessions/195-scene-board-and-practice-room.md#community-credits-give-earn-and-spend).
 - **Recommendation and pending proof:** Compare a simple reciprocity prompt with spendable credits after the free text pilot. Keep ordinary participation free, protect newcomers, return unused credits, and separate attendance awards from spending. Verify quality, abusive exchanges, ledger corrections and moderator load before rollout. No app change or funds involved.
+## 2026-12-10 — Session 121 (saved opportunities feed)
+
+Session 121 adds the opportunity discovery feed on the saved-instructors page.
+
+**Behavior:** one read RPC, `public.saved_instructor_opportunities(p_limit, p_offset)`, returns upcoming dated occurrences from the signed-in member's saved instructors. Approved events only, consented non-withdrawn credit, future start, cancelled occurrences excluded, private-lesson offers without a scheduled occurrence never appear. Price mirrors the source ("Price not listed" for unknown, "Free" for explicit free, amount otherwise). Ordered by start time, bounded page with `{p_limit, p_offset}` cursor. Feed on the saved-list page grouped by date, linking to `/events/:id`. Empty states: nothing saved, nothing upcoming. No email, no unread badge, no view tracking.
+
+**Files:** `supabase/migrations/20261210020000_saved_instructor_opportunities.sql`; `src/features/instructor-saves/model.ts` (`SavedOpportunity`); `src/features/instructor-saves/api/instructorSavesRepo.ts` (`fetchSavedOpportunities`); `src/features/instructor-saves/hooks/useSavedOpportunities.ts`; `src/features/instructor-saves/components/SavedOpportunitiesFeed.tsx`; `src/features/instructor-saves/pages/SavedInstructorsPage.tsx`; `src/features/instructor-saves/api/instructorSavesRepo.test.ts`.
+
+**Checks:** `tsc` exit 0; scoped ESLint exit 0; `vitest run src/features/instructor-saves` 6/6 pass; `bun scripts/storage-acceptance/verify.mjs` 7/7 no-Docker storage checks passed (run with `TMPDIR` on the SANDISK volume because the root disk is full).
+
+**Not run:** 390/1280 signed-in browser check — no browser tool in this harness. Unblocker: open `/account/saved-instructors` signed in at both widths, confirm 44px touch targets, keyboard reach, grouped-by-date feed, both empty states.
+
+**Not a blocker:** SQL acceptance as anon/member/admin for withdrawn-credit/cancelled-occurrence/unapproved-event vanishing and unknown-vs-free price distinction is encoded in the RPC (SECURITY DEFINER, `auth.uid()` only, `event_credit_removals` exclusion) and unit-tested via mocked RPC; no live role run performed due to no disposable-account stack.

@@ -15,7 +15,7 @@ const integrityObservations=process.argv.includes('--integrity-observations');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K108P','K119','K109','K110','K101','K112','K123','K125','K155','K163','K131'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K108P','K119','K109','K110','K101','K112','K123','K125','K155','K163','K131','K132'];
 if (integrityObservations && (serve || caseIndex !== -1)) throw Error('Choose one verification mode');
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
@@ -596,6 +596,55 @@ const checks={
    await rpc('instructor_track',null,{p_slug:'ari-rivera',p_metric:'book_click',p_source:'na',p_client_id:c3});
    assert.equal(sql("select coalesce(sum(count),0) from public.instructor_metric_daily where metric='book_click'"),'0');
    sql("insert into public.instructor_metric_armed(metric,armed_at) values('book_click',current_date) on conflict(metric) do update set armed_at=current_date");
+ },
+ async K132(){
+   sql(`update public.instructors set controller_user_id=${q(users.owner.id)} where id=${q(artist)}`);
+   sql(`update public.profiles set status='active' where id=${q(users.owner.id)}`);
+   sql(`delete from public.entity_members where entity_kind='instructor' and entity_id=${q(artist)}`);
+   sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('instructor',${q(artist)},${q(users.owner.id)},'owner','active')`);
+   sql(`insert into public.instructor_teaching(instructor_id,intake,time_zone) values(${q(artist)},'open','America/New_York') on conflict do nothing`);
+   const rA=users.manager,rB=users.editor,rC=users.unrelated;
+  const sub=(user,extra={})=>rpc('instructor_inquiry_submit',service,{
+    p_slug:'ari-rivera',p_name:'Guest',p_email:user.email,p_service:'private_lesson',p_style_id:null,
+    p_level:'beginner',p_participants:1,p_preferred_date:null,p_preferred_time:null,p_time_zone:null,
+    p_format:'virtual',p_location:null,p_budget_note:null,p_details:null,p_offer_id:null,
+    p_ip_key:hash('ip-'+user.email),p_email_key:hash(user.email.toLowerCase()),p_user_id:user.id,...extra});
+  const iA=await sub(rA);assert.equal(iA.status,'received');
+  const iB=await sub(rB);assert.equal(iB.status,'received');
+  const iC=await sub(rC);assert.equal(iC.status,'received');
+  await rpc('instructor_inquiry_reply',users.owner,{p_inquiry_id:iA.inquiry_id,p_body:'Hello',p_client_key:null});
+  await rpc('instructor_inquiry_reply',users.owner,{p_inquiry_id:iB.inquiry_id,p_body:'Hi',p_client_key:null});
+  await rpc('my_instructor_inquiry_reply',rA,{p_inquiry_id:iA.inquiry_id,p_body:'Thanks',p_client_key:null});
+  await rpc('instructor_inquiry_set_status',users.owner,{p_inquiry_id:iA.inquiry_id,p_status:'accepted'});
+  await rpc('instructor_inquiry_set_status',users.owner,{p_inquiry_id:iB.inquiry_id,p_status:'accepted'});
+  await rpc('instructor_inquiry_set_status',users.owner,{p_inquiry_id:iB.inquiry_id,p_status:'completed'});
+  const from='2026-01-01';const to='2099-12-31';
+  const rows=sql(`select * from public.instructor_outcomes_by_day(${q(artist)},${q(from)},${q(to)})`);
+  const sum=(k)=>rows.split('\n').filter(Boolean).reduce((s,l)=>s+Number(l.split('|')[k]||0),0);
+  assert.equal(sum(1),3);assert.equal(sum(2),2);assert.equal(sum(3),1);assert.equal(sum(4),2);assert.equal(sum(5),1);
+  const otherRows=sql(`select * from public.instructor_outcomes_by_day(${q(otherArtist)},${q(from)},${q(to)})`);
+  assert.equal(otherRows.split('\n').filter(Boolean).length,0);
+  const cohorts=sql(`select * from public.instructor_weekly_cohorts(${q(artist)},${q(from)},${q(to)})`);
+  assert.ok(cohorts.includes('3'),'cohorts inquiries');
+  assert.equal(cohorts.split('\n').filter(Boolean).length,1);
+  const mix=sql(`select * from public.instructor_requested_mix(${q(artist)},${q(from)},${q(to)})`);
+  assert.ok(mix.includes('private_lesson'),'mix service');
+  assert.ok(mix.includes('not_specified'),'mix not_specified bucket');
+  sql(`insert into public.instructor_saves(instructor_id,user_id) values(${q(artist)},${q(users.manager.id)}),(${q(artist)},${q(users.editor.id)})`);
+  const saves=sql(`select * from public.instructor_saves_count(${q(artist)},${q(from)},${q(to)})`);
+  assert.equal(saves.split('|')[1],'2');
+  sql(`delete from public.instructor_saves where instructor_id=${q(artist)} and user_id=${q(users.manager.id)}`);
+  const savesAfter=sql(`select * from public.instructor_saves_count(${q(artist)},${q(from)},${q(to)})`);
+  assert.equal(savesAfter.split('|')[1],'1');
+  const since=sql(`select public.instructor_tracking_since(${q(artist)})`);
+  assert.ok(since!=='null'&&since!==''&&since!==null,'since set');
+  const sinceOther=sql(`select public.instructor_tracking_since(${q(otherArtist)})`);
+  assert.ok(sinceOther===null||sinceOther==='','no inquiries -> empty since');
+  for(const f of ['instructor_outcomes_by_day','instructor_weekly_cohorts','instructor_requested_mix','instructor_saves_count','instructor_tracking_since']){
+    assert.equal(sql(`select count(*) from information_schema.routine_privileges where routine_schema='public' and routine_name=${q(f)} and grantee in ('PUBLIC','anon','authenticated')`),'0');
+  }
+  assert.equal((await rpc('instructor_outcomes_by_day',null,{p_instructor_id:artist,p_from:from,p_to:to},true))?.code,'42501');
+  assert.equal((await rpc('instructor_outcomes_by_day',users.unrelated,{p_instructor_id:artist,p_from:from,p_to:to},true))?.code,'42501');
  },
 };
 async function browserStack(){

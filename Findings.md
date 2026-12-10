@@ -289,4 +289,13 @@ Session 131 implements anonymous instructor counter writes: profile views, searc
 
 ## 2026-12-10 — Session 131 case K131
 
+## 2026-12-10 — Session 132 (inquiry outcome aggregates)
+
+Session 132 adds internal SECURITY DEFINER aggregate functions over the 104 inquiry/message/event tables and the 120 saves table. No second counter, no new tracking, no client grants, nothing callable by clients; authority, suppression and display belong to 133.
+
+**Migration:** `supabase/migrations/20261210060000_instructor_inquiry_outcomes.sql` — `instructor_tracking_since(uuid)`, `instructor_outcomes_by_day(uuid,date,date)`, `instructor_weekly_cohorts(uuid,date,date)`, `instructor_requested_mix(uuid,date,date)`, `instructor_saves_count(uuid,date,date)`. All revoke all from public/anon/authenticated, SECURITY DEFINER, `set search_path = public, pg_temp`, return numbers and enumerated keys only. `tracking_since` returns null when the listing has no inquiries (133 shows Not tracked yet); cohorts read `mature=false` while no response window is approved; the requested mix uses service/style keys plus a not-specified bucket, never free text; saves count accounts only, no user id, no per-day series.
+
+**Checks:** `bun scripts/artist-rsvp-acceptance/verify.mjs --case K132` PASS: 3 inquiries (2 replied, 1 two-way, 1 accepted, 1 completed) yield exactly those counts per day, unrelated instructor excluded, weekly cohort count = 3, requested mix carries private_lesson + not_specified, saves go 2→1 with save/unsave and never expose a user id, `tracking_since` set for the fixture instructor and empty for one with no inquiries, no client execute grants on the new functions, anon and unrelated authenticated RPC calls denied with 42501. `rg -n -i "popular|trending|featured|ranking input|rank"` finds only a comment that explicitly forbids popularity ranking. `tsc --noEmit` clean; scoped ESLint clean.
+
+**Not run:** 390/1280 signed-in browser check (no browser tool). Live role runs (no disposable-account stack).
 Case K131 added to `scripts/artist-rsvp-acceptance/verify.mjs` (cases array + `checks.K131`): anon execute grants on both track RPCs = 2, armed all three metrics, single-client dedupe at count 1, second client increments to 2, bogus source denied, unknown slug writes nothing, batch appearance writes one row, book_click unarmed writes 0, then armed. `K131 PASS`.

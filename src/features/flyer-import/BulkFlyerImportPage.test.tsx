@@ -571,6 +571,71 @@ describe("BulkFlyerImportPage", () => {
     expect(mocks.removeEventFlyer).not.toHaveBeenCalledWith("https://example.com/first.png");
   });
 
+  async function uncertainSecondFlyer() {
+    const user = userEvent.setup();
+    mocks.createEventAsAdmin
+      .mockResolvedValueOnce("event-1")
+      .mockRejectedValueOnce(new UncertainWriteError());
+    const page = renderPage("admin");
+    await user.upload(screen.getByLabelText("Flyer images"), [
+      new File(["one"], "first.png", { type: "image/png" }),
+      new File(["two"], "second.png", { type: "image/png" }),
+    ]);
+    await waitFor(() => expect(screen.getByLabelText("Flyer images")).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: "Confirm details against flyer" }));
+    await user.click(screen.getByRole("button", { name: "Confirm details against flyer" }));
+    await user.click(within(saveBar()).getByRole("button", { name: "Save 2 as drafts" }));
+    await waitFor(async () =>
+      expect(await frame("second.png")).toHaveAccessibleName("second.png: Not confirmed")
+    );
+    return { user, page, review: detail("second.png") };
+  }
+
+  it("keeps the flyer when the uncertain event is found in the events list", async () => {
+    const { user, page, review } = await uncertainSecondFlyer();
+
+    await user.click(within(review).getByRole("button", { name: "It is in the list: keep flyer" }));
+    expect(await frame("second.png")).toHaveAccessibleName("second.png: Found in list");
+    expect(within(detail("second.png")).getByText(/flyer is kept with the event/)).toBeVisible();
+
+    page.unmount();
+    expect(mocks.removeEventFlyer).not.toHaveBeenCalledWith("https://example.com/second.png");
+  });
+
+  it("removes the retained flyer once no event was created", async () => {
+    const { user, page, review } = await uncertainSecondFlyer();
+
+    await user.click(
+      within(review).getByRole("button", { name: "Not in the list: remove this flyer" })
+    );
+    await waitFor(() =>
+      expect(mocks.removeEventFlyer).toHaveBeenCalledWith("https://example.com/second.png")
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: /^second\.png: / })).not.toBeInTheDocument()
+    );
+
+    page.unmount();
+    expect(mocks.removeEventFlyer).toHaveBeenCalledTimes(1);
+    expect(mocks.removeEventFlyer).not.toHaveBeenCalledWith("https://example.com/first.png");
+  });
+
+  it("cleans up the uncertain flyer when the retry fails for certain", async () => {
+    const { user, page } = await uncertainSecondFlyer();
+    mocks.createEventAsAdmin.mockRejectedValueOnce(new Error("Venue is required."));
+
+    await user.click(
+      within(detail("second.png")).getByRole("button", { name: "Not in the list: save again" })
+    );
+    await waitFor(async () =>
+      expect(await frame("second.png")).toHaveAccessibleName("second.png: Save failed")
+    );
+
+    page.unmount();
+    expect(mocks.removeEventFlyer).toHaveBeenCalledWith("https://example.com/second.png");
+    expect(mocks.removeEventFlyer).not.toHaveBeenCalledWith("https://example.com/first.png");
+  });
+
   it("counts flyers to review, confirmed, and needing attention", async () => {
     const user = userEvent.setup();
     mocks.extractEventFromFlyer.mockImplementation((url: string) =>

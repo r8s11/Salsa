@@ -23,6 +23,10 @@ type FlyerDetailProps = {
   onRetryAnalysis: () => void;
   onEnterManually: () => void;
   onRetrySave: () => void;
+  /** The uncertain event was found in the events list, so its flyer is kept. */
+  onKeepFlyer: () => void;
+  /** The person confirmed no event was created, so the retained upload goes. */
+  onRemoveFlyer: () => void;
 };
 
 export default function FlyerDetail({
@@ -39,6 +43,8 @@ export default function FlyerDetail({
   onRetryAnalysis,
   onEnterManually,
   onRetrySave,
+  onKeepFlyer,
+  onRemoveFlyer,
 }: FlyerDetailProps) {
   const status = rowStatus(row);
   const editable = row.state === "ready" || row.state === "save-error";
@@ -174,6 +180,37 @@ export default function FlyerDetail({
                 </button>
               )}
             </div>
+            <p>
+              This flyer is kept for now. Once you know the outcome, keep it with the event or
+              remove it.
+            </p>
+            <div className="bulk-flyers__note-actions">
+              <button
+                type="button"
+                className="admin-btn admin-btn--secondary"
+                disabled={saving}
+                onClick={onKeepFlyer}
+              >
+                It is in the list: keep flyer
+              </button>
+              <button
+                type="button"
+                className="admin-btn admin-btn--ghost"
+                disabled={saving}
+                onClick={onRemoveFlyer}
+              >
+                Not in the list: remove this flyer
+              </button>
+            </div>
+          </div>
+        )}
+
+        {row.state === "retained" && (
+          <div className="bulk-flyers__note">
+            <p>
+              You found this event in the events list after an uncertain save. Its flyer is kept
+              with the event and will not be removed.
+            </p>
           </div>
         )}
 

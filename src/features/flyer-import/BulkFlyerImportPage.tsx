@@ -112,7 +112,7 @@ export default function BulkFlyerImportPage({ mode }: Props) {
     else if (row.state === "ready" && row.reviewed) confirmedCount++;
     else if (row.state === "ready") toReviewCount++;
     else if (row.state === "created") savedCount++;
-    else if (row.state !== "skipped") attentionCount++;
+    else if (row.state !== "skipped" && row.state !== "retained") attentionCount++;
   }
 
   useEffect(() => {
@@ -380,6 +380,9 @@ export default function BulkFlyerImportPage({ mode }: Props) {
           break;
         }
         failed++;
+        // This attempt definitely created nothing, so the upload is temporary
+        // again and leaving the page removes it.
+        if (row.url) temporaryUrls.current.add(row.url);
         updateRow(row.id, {
           state: "save-error",
           reviewed: false,
@@ -416,6 +419,31 @@ export default function BulkFlyerImportPage({ mode }: Props) {
     savingRef.current = false;
     setSavingIntent(null);
     if (unknown) focusReview(false);
+  };
+
+  /**
+   * The uncertain event was found in the events list: the flyer now belongs to
+   * it and must never be removed from here. There is no id to link to.
+   */
+  const keepFlyer = (row: FlyerRow) => {
+    if (row.state !== "save-unknown") return;
+    updateRow(row.id, { state: "retained", reviewed: false, error: null });
+    focusReview(false);
+  };
+
+  /**
+   * The person checked and no event was created, so this upload is a bounded
+   * orphan. Removing it is safe only after that check; the row leaves the batch.
+   */
+  const removeFlyer = async (row: FlyerRow) => {
+    if (row.state !== "save-unknown" || saving) return;
+    if (row.url) {
+      await removeEventFlyer(row.url).catch(() => undefined);
+      temporaryUrls.current.delete(row.url);
+    }
+    setRows((current) => current.filter((candidate) => candidate.id !== row.id));
+    setSelectedId((current) => (current === row.id ? null : current));
+    focusReview(false);
   };
 
   const back = mode === "host" ? "/host/events" : "/admin/events";
@@ -475,7 +503,11 @@ export default function BulkFlyerImportPage({ mode }: Props) {
     .reverse()
     .find((row) => row.state === "skipped" && row.skippedFrom);
   const outcomes = rows.filter(
-    (row) => row.state === "created" || row.state === "save-error" || row.state === "save-unknown"
+    (row) =>
+      row.state === "created" ||
+      row.state === "save-error" ||
+      row.state === "save-unknown" ||
+      row.state === "retained"
   );
 
   return (
@@ -663,6 +695,8 @@ export default function BulkFlyerImportPage({ mode }: Props) {
                       {link.label}
                       <ExternalLink aria-hidden="true" />
                     </Link>
+                  ) : row.state === "retained" ? (
+                    <span className="bulk-flyers__file">Flyer kept</span>
                   ) : (
                     <button
                       type="button"
@@ -716,6 +750,8 @@ export default function BulkFlyerImportPage({ mode }: Props) {
           onRetrySave={() => {
             if (selected.saveIntent) void save(selected.saveIntent === "publish", selected);
           }}
+          onKeepFlyer={() => keepFlyer(selected)}
+          onRemoveFlyer={() => void removeFlyer(selected)}
         />
       )}
       {mode === "host" && rows.length > 0 && <EventResponsibilityChecklist value={acknowledgement} onChange={setAcknowledgement} disabled={saving} />}

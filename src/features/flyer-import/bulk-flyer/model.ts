@@ -10,6 +10,11 @@ export type FlyerRowState =
   | "save-error"
   /** The save request got no verdict; the event may exist. Never resent automatically. */
   | "save-unknown"
+  /**
+   * The person found the uncertain event in the events list, so its flyer is
+   * kept. There is no id to link to, and the upload is never cleaned up.
+   */
+  | "retained"
   | "skipped"
   | "created";
 
@@ -54,6 +59,8 @@ export function rowStatus(row: FlyerRow): { mark: DeskState | null; label: strin
       return { mark: "killed", label: "Save failed" };
     case "save-unknown":
       return { mark: "unset", label: "Not confirmed" };
+    case "retained":
+      return { mark: "standing", label: "Found in list" };
     case "skipped":
       return { mark: null, label: "Skipped" };
     case "created":

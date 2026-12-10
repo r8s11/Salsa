@@ -7,6 +7,7 @@ import type { EntityWorkspace, ManagedInstructorProfile, WorkspaceRole } from ".
 
 const rpc = vi.hoisted(() => vi.fn());
 vi.mock("../../../lib/supabase", () => ({ supabase: { rpc } }));
+vi.mock("../../../contexts/useAuth", () => ({ useAuth: () => ({ user: null, loading: false }) }));
 vi.mock("../../metros/hooks/useMetros", () => ({
   useMetros: () => ({ metros: [{ slug: "boston", name: "Boston" }, { slug: "new-york-city", name: "New York City" }], loading: false, error: null }),
 }));

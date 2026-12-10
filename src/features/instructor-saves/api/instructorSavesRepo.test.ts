@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { saveInstructor, unsaveInstructor, listSavedInstructors } from "./instructorSavesRepo";
+import { saveInstructor, unsaveInstructor, listSavedInstructors, fetchSavedOpportunities } from "./instructorSavesRepo";
 
 type RpcCall = [string, Record<string, unknown> | undefined];
 
@@ -54,5 +54,37 @@ describe("listSavedInstructors", () => {
     expect(calls).toEqual([
       ["list_saved_instructors", { p_limit: 24, p_offset: 0 }],
     ]);
+  });
+});
+describe("fetchSavedOpportunities", () => {
+  it("calls saved_instructor_opportunities with limit and offset", async () => {
+    resolveValue = [];
+    await fetchSavedOpportunities(24, 0);
+    expect(calls).toEqual([
+      ["saved_instructor_opportunities", { p_limit: 24, p_offset: 0 }],
+    ]);
+  });
+
+  it("returns mapped opportunities", async () => {
+    resolveValue = [
+      {
+        event_id: "event-1",
+        title: "Salsa Basics",
+        slug: "salsa-basics",
+        occurrence_date: "2027-01-15",
+        instructor_id: "instr-1",
+        instructor_name: "Mia Rivera",
+        instructor_slug: "mia-rivera",
+        school: { id: "sch-1", name: "Salsa Studio", slug: "salsa-studio" },
+        venue: null,
+        price_state: "amount",
+        price_amount: 25,
+        currency: "USD",
+      },
+    ];
+    const result = await fetchSavedOpportunities();
+    expect(result).toHaveLength(1);
+    expect(result[0].title).toBe("Salsa Basics");
+    expect(result[0].price_state).toBe("amount");
   });
 });

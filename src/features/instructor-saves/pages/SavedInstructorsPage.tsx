@@ -2,29 +2,39 @@ import { Link } from "react-router-dom";
 import { useDocumentMeta } from "../../../shared/seo/useDocumentMeta";
 import Button from "../../../components/ui/Button";
 import { useSavedInstructors } from "../hooks/useSavedInstructors";
+import { useSavedOpportunities } from "../hooks/useSavedOpportunities";
+import SavedOpportunitiesFeed from "../components/SavedOpportunitiesFeed";
 import { useSaveInstructor } from "../hooks/useSaveInstructor";
 
 export default function SavedInstructorsPage() {
   const pages = useSavedInstructors();
   const { unsave } = useSaveInstructor();
+  const opportunities = useSavedOpportunities();
   useDocumentMeta({
     title: "Saved instructors · Salsa Segura",
     description: "Instructors you saved privately.",
     robots: "noindex, nofollow",
   });
 
-  if (pages.isPending) return <p className="inq-hint" role="status">Loading saved instructors…</p>;
-  if (pages.isError) {
+  if (pages.isPending || opportunities.isPending) {
+    return <p className="inq-hint" role="status">Loading saved instructors…</p>;
+  }
+  if (pages.isError || opportunities.isError) {
+    const error = pages.error ?? opportunities.error;
     return (
       <div className="inq-load-error">
         <p className="inq-error" role="alert">
-          {pages.error instanceof Error ? pages.error.message : "We couldn’t load saved instructors."}
+          {error instanceof Error ? error.message : "We couldn’t load saved instructors."}
         </p>
-        <Button variant="secondary" onClick={() => void pages.refetch()}>Try again</Button>
+        <Button variant="secondary" onClick={() => {
+          void pages.refetch();
+          void opportunities.refetch();
+        }}>Try again</Button>
       </div>
     );
   }
   const items = pages.data ?? [];
+  const upcoming = opportunities.data ?? [];
   if (items.length === 0) {
     return (
       <div className="inq-page">
@@ -66,6 +76,7 @@ export default function SavedInstructorsPage() {
           </li>
         ))}
       </ul>
+      <SavedOpportunitiesFeed opportunities={upcoming} />
     </div>
   );
 }

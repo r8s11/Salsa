@@ -11,6 +11,7 @@ import type { PublicEntityKind, PublicEntityRef } from "../../model";
 vi.mock("../../api/entitiesRepo", () => ({ fetchEntityDirectory: vi.fn(), fetchInstructorTrustLabels: vi.fn(async () => []) }));
 vi.mock("../../../metros/hooks/useMetros", () => ({ useMetros: () => ({ metros: [{ slug: "boston", name: "Boston" }], loading: false, error: null }) }));
 vi.mock("../../../workspaces/hooks/useDanceStyleOptions", () => ({ useDanceStyleOptions: () => ({ data: [{ id: "s1", name: "Salsa", slug: "salsa" }] }) }));
+vi.mock("../../../../contexts/useAuth", () => ({ useAuth: () => ({ user: null, loading: false }) }));
 
 const ref = (kind: PublicEntityKind, name: string, id: string): PublicEntityRef => ({
   kind, id, name, slug: id, description: null, image_url: null, city: "boston",

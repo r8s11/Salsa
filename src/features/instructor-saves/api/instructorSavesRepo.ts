@@ -1,6 +1,5 @@
 import { supabase } from "../../../lib/supabase";
-import type { SavedInstructor } from "../model";
-import { InstructorSaveError } from "../model";
+import { InstructorSaveError, type SavedInstructor, type SavedOpportunity } from "../model";
 
 async function call<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);
@@ -23,4 +22,14 @@ export function unsaveInstructor(instructorId: string): Promise<void> {
 
 export function listSavedInstructors(limit = 24, offset = 0): Promise<SavedInstructor[]> {
   return call<SavedInstructor[]>("list_saved_instructors", { p_limit: limit, p_offset: offset });
+}
+
+export function fetchSavedOpportunities(
+  limit = 24,
+  offset = 0
+): Promise<SavedOpportunity[]> {
+  return call<SavedOpportunity[]>("saved_instructor_opportunities", {
+    p_limit: limit,
+    p_offset: offset,
+  });
 }

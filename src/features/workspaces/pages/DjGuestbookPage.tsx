@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import DjModerationRow from "../components/DjModerationRow";
 import WorkspaceFrame from "../components/WorkspaceFrame";
+import WorkspaceMutationStatus from "../components/WorkspaceMutationStatus";
 import WorkspaceQueryState from "../components/WorkspaceQueryState";
 import { errorMessage } from "../hooks/useEntityWorkspace";
 import { fetchDjGuestbookQueue, moderateDjGuestbook, saveDjGuestbookSettings } from "../api/workspacesRepo";
@@ -43,21 +45,31 @@ function GuestbookBody({ id }: { id: string }) {
     </section>
     <section aria-labelledby="ws-guestbook-comments">
       <h2 id="ws-guestbook-comments">Comments</h2>
-      {items.length === 0 ? <p className="ws-note">No comments yet.</p> : <ul className="ws-list">{items.map((item) => <li key={item.id} className="ws-row ws-inquiry">
-        <div className="ws-row__body">
-          <p className="ws-inquiry__status" data-status={item.status}>
-            {STATUS_LABELS[item.status]}
-          </p>
-          <p className="ws-row__title">{item.author_name ?? "A member"}{item.author_username ? ` · @${item.author_username}` : ""}</p>
-          <p className="ws-inquiry__message">{item.body}</p>
-        </div>
-        <div className="ws-row__actions">
-          {item.status !== "visible" && <button type="button" className="desk__action" disabled={busy} onClick={() => moderate.mutate({ comment: item.id, action: "approve" })}>Approve</button>}
-          {item.status !== "hidden" && <button type="button" className="desk__action" disabled={busy} onClick={() => moderate.mutate({ comment: item.id, action: "hide" })}>Hide</button>}
-          {confirmDelete === item.id ? <><button type="button" className="desk__action desk__action--kill" disabled={busy} onClick={() => moderate.mutate({ comment: item.id, action: "delete" })}>Delete for good</button><button type="button" className="desk__action" onClick={() => setConfirmDelete(null)}>Keep</button></> : <button type="button" className="desk__action" disabled={busy} onClick={() => setConfirmDelete(item.id)}>Delete</button>}
-        </div>
-      </li>)}</ul>}
+      {items.length === 0 ? <p className="ws-note">No comments yet.</p> : (
+        <ul className="ws-list">
+          {items.map((item) => (
+            <DjModerationRow
+              key={item.id}
+              status={item.status}
+              statusLabel={STATUS_LABELS[item.status]}
+              busy={busy}
+              confirming={confirmDelete === item.id}
+              onConfirmingChange={(confirming) => setConfirmDelete(confirming ? item.id : null)}
+              onDelete={() => moderate.mutate({ comment: item.id, action: "delete" })}
+              actions={
+                <>
+                  {item.status !== "visible" && <button type="button" className="desk__action" disabled={busy} onClick={() => moderate.mutate({ comment: item.id, action: "approve" })}>Approve</button>}
+                  {item.status !== "hidden" && <button type="button" className="desk__action" disabled={busy} onClick={() => moderate.mutate({ comment: item.id, action: "hide" })}>Hide</button>}
+                </>
+              }
+            >
+              <p className="ws-row__title">{item.author_name ?? "A member"}{item.author_username ? ` · @${item.author_username}` : ""}</p>
+              <p className="ws-inquiry__message">{item.body}</p>
+            </DjModerationRow>
+          ))}
+        </ul>
+      )}
     </section>
-    <p className={settings.isError || moderate.isError ? "ws-status ws-status--error" : "ws-status"} role="status">{message}</p>
+    <WorkspaceMutationStatus message={message} error={settings.isError || moderate.isError} />
   </div>;
 }

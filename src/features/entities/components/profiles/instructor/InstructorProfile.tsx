@@ -18,6 +18,7 @@ import { InstructorTeaching } from "./InstructorTeaching";
 import { InstructorTeachingEvents } from "./InstructorTeachingEvents";
 import { InstructorSchoolOffers } from "./InstructorSchoolOffers";
 import { InstructorBookButton, InstructorInquiryPanel } from "../../../../instructor-inquiries/components/InstructorInquiryEntry";
+import { SaveInstructor } from "../../../../instructor-saves/components/SaveInstructor";
 import ActionGrid from "@/components/profile/ActionGrid";
 import CardLabel from "@/components/profile/CardLabel";
 import EmptyNote from "@/components/profile/EmptyNote";
@@ -32,7 +33,7 @@ import { shareLabel, shareStatusText, useShareLink } from "@/components/profile/
 import TrustLabels from "@/components/profile/TrustLabels";
 import { ProfileMediaStrip } from "../ProfileMediaStrip";
 import { PAST_LIMIT } from "../ProfileParts";
-import { AboutSection, BackgroundSection, EmptySlot, GallerySection, PlacesSection, PracticeSection, VideosSection } from "@/components/profile/sections/ProfileSections";
+import { AboutSection, BackgroundSection, GallerySection, PlacesSection, PracticeSection, VideosSection } from "@/components/profile/sections/ProfileSections";
 import { SafeImage, type InstructorRenderProps } from "@/components/profile/sections/sectionTypes";
 import "./InstructorProfile.css";
 
@@ -115,8 +116,7 @@ export function InstructorProfileView({ detail, data, preview = false }: Instruc
         {heroStyles.length > 0 && <p className="pf-prose">{heroStyles.join(" · ")}</p>}
         <TrustLabels labels={trust} />
         <InstructorBookButton intake={teaching?.intake} inert={preview} expanded={booking} trigger={bookButton} onOpen={() => booking ? dismiss() : setBooking(true)} />
-        {/* Session 120: save control beside the identity. */}
-        <EmptySlot id="inp-save-slot" />
+        <SaveInstructor instructorId={entity.id} label="Save instructor" />
       </ProfileHero>
 
       <p className="pf-page__status" role="status" aria-live="polite">

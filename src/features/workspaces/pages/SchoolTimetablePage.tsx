@@ -7,6 +7,7 @@ import ClassDates from "../components/ClassDates";
 import InstructorField from "../components/InstructorField";
 import OfferingActions from "../components/OfferingActions";
 import OfferingFormShell from "../components/OfferingFormShell";
+import { OfferingDurationField, OfferingStatusNotes } from "../components/SchoolOfferingFields";
 import WorkspaceField from "../components/WorkspaceField";
 import WorkspaceFrame from "../components/WorkspaceFrame";
 import { useDanceStyleOptions } from "../hooks/useDanceStyleOptions";
@@ -402,17 +403,11 @@ function ClassEditor({
           />
         )}
       </WorkspaceField>
-      <WorkspaceField label="Duration (minutes)" error={errors.duration}>
-        {(control) => (
-          <input
-            {...control}
-            className="admin-input"
-            inputMode="numeric"
-            value={form.duration}
-            onChange={(event) => set("duration", event.target.value)}
-          />
-        )}
-      </WorkspaceField>
+      <OfferingDurationField
+        value={form.duration}
+        error={errors.duration}
+        onChange={(value) => set("duration", value)}
+      />
       <WorkspaceField label="Level">
         {(control) => (
           <select
@@ -492,30 +487,13 @@ function ClassEditor({
           />
         )}
       </WorkspaceField>
-      <WorkspaceField label="Status">
-        {(control) => (
-          <select
-            {...control}
-            className="admin-select"
-            value={form.status}
-            onChange={(event) => set("status", event.target.value as OfferingStatus)}
-          >
-            <option value="active">Active</option>
-            <option value="paused">Paused</option>
-          </select>
-        )}
-      </WorkspaceField>
-      <WorkspaceField label="Notes" error={errors.notes} wide>
-        {(control) => (
-          <textarea
-            {...control}
-            className="admin-textarea"
-            rows={3}
-            value={form.notes}
-            onChange={(event) => set("notes", event.target.value)}
-          />
-        )}
-      </WorkspaceField>
+      <OfferingStatusNotes
+        status={form.status}
+        notes={form.notes}
+        notesError={errors.notes}
+        onStatusChange={(value) => set("status", value)}
+        onNotesChange={(value) => set("notes", value)}
+      />
     </OfferingFormShell>
   );
 }

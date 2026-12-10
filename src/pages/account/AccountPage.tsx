@@ -16,6 +16,7 @@ import {
 import AccountDeletionDialog from "./AccountDeletionDialog";
 import AccountClaimsCard from "./AccountClaimsCard";
 import AccountInquiriesCard from "./AccountInquiriesCard";
+import SavedInstructorsCard from "./SavedInstructorsCard";
 import {
   checkAccountDeletionEligibility,
   deleteCurrentAccount,
@@ -510,6 +511,7 @@ export default function AccountPage() {
             ))}
             <AccountClaimsCard />
             <AccountInquiriesCard />
+            <SavedInstructorsCard />
           </div>
         </section>
       )}

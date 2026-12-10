@@ -1,0 +1,13 @@
+.admin-detail-list,
+.admin-detail-field > dd {
+  margin: 0;
+}
+
+.admin-detail-field {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+}
+
+.admin-detail-field > dt {
+  color: var(--admin-text-muted);
+}

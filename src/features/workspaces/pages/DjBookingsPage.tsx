@@ -2,7 +2,9 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { DJ_BOOKING_EVENT_TYPES } from "../../entities/api/djBooking";
+import DjModerationRow from "../components/DjModerationRow";
 import WorkspaceFrame from "../components/WorkspaceFrame";
+import WorkspaceMutationStatus from "../components/WorkspaceMutationStatus";
 import WorkspaceQueryState from "../components/WorkspaceQueryState";
 import { errorMessage } from "../hooks/useEntityWorkspace";
 import { fetchDjBookingInbox, saveDjBookingSettings, updateDjBookingInquiry } from "../api/workspacesRepo";
@@ -29,35 +31,32 @@ function InquiryRow({ inquiry, busy, onStatus, onDelete }: { inquiry: BookingInq
   const [confirming, setConfirming] = useState(false);
   const subject = `Re: ${TYPE_LABELS.get(inquiry.event_type) ?? "Booking"} on ${inquiry.event_date}`;
   return (
-    <li className={`ws-row ws-inquiry${inquiry.status === "archived" ? " ws-row--paused" : ""}`}>
-      <div className="ws-row__body">
-        <p className="ws-inquiry__status" data-status={inquiry.status}>
-          {STATUS_LABELS[inquiry.status]}
-        </p>
-        <p className="ws-row__time">{eventDay(inquiry.event_date)} · {TYPE_LABELS.get(inquiry.event_type) ?? inquiry.event_type}</p>
-        <p className="ws-row__title">{inquiry.name}{inquiry.organization ? ` · ${inquiry.organization}` : ""}</p>
-        <p className="ws-row__meta ws-inquiry__meta">
-          <a href={`mailto:${inquiry.email}?subject=${encodeURIComponent(subject)}`}>{inquiry.email}</a>
-          <span>{inquiry.event_location}</span>
-          <span>Received {new Date(inquiry.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>
-          {inquiry.delivery === "failed" && <span>Email notice failed</span>}
-        </p>
-        <p className="ws-inquiry__message">{inquiry.message}</p>
-      </div>
-      <div className="ws-row__actions">
-        {inquiry.status !== "replied" && <button type="button" className="desk__action" disabled={busy} onClick={() => onStatus("replied")}>Mark replied</button>}
-        {inquiry.status !== "archived" && <button type="button" className="desk__action" disabled={busy} onClick={() => onStatus("archived")}>Archive</button>}
-        {inquiry.status !== "new" && <button type="button" className="desk__action" disabled={busy} onClick={() => onStatus("new")}>Mark new</button>}
-        {confirming ? (
-          <>
-            <button type="button" className="desk__action desk__action--kill" disabled={busy} onClick={onDelete}>Delete for good</button>
-            <button type="button" className="desk__action" onClick={() => setConfirming(false)}>Keep</button>
-          </>
-        ) : (
-          <button type="button" className="desk__action" disabled={busy} onClick={() => setConfirming(true)}>Delete</button>
-        )}
-      </div>
-    </li>
+    <DjModerationRow
+      status={inquiry.status}
+      statusLabel={STATUS_LABELS[inquiry.status]}
+      archived={inquiry.status === "archived"}
+      busy={busy}
+      confirming={confirming}
+      onConfirmingChange={setConfirming}
+      onDelete={onDelete}
+      actions={
+        <>
+          {inquiry.status !== "replied" && <button type="button" className="desk__action" disabled={busy} onClick={() => onStatus("replied")}>Mark replied</button>}
+          {inquiry.status !== "archived" && <button type="button" className="desk__action" disabled={busy} onClick={() => onStatus("archived")}>Archive</button>}
+          {inquiry.status !== "new" && <button type="button" className="desk__action" disabled={busy} onClick={() => onStatus("new")}>Mark new</button>}
+        </>
+      }
+    >
+      <p className="ws-row__time">{eventDay(inquiry.event_date)} · {TYPE_LABELS.get(inquiry.event_type) ?? inquiry.event_type}</p>
+      <p className="ws-row__title">{inquiry.name}{inquiry.organization ? ` · ${inquiry.organization}` : ""}</p>
+      <p className="ws-row__meta ws-inquiry__meta">
+        <a href={`mailto:${inquiry.email}?subject=${encodeURIComponent(subject)}`}>{inquiry.email}</a>
+        <span>{inquiry.event_location}</span>
+        <span>Received {new Date(inquiry.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>
+        {inquiry.delivery === "failed" && <span>Email notice failed</span>}
+      </p>
+      <p className="ws-inquiry__message">{inquiry.message}</p>
+    </DjModerationRow>
   );
 }
 
@@ -130,7 +129,7 @@ function BookingsBody({ workspace }: { workspace: EntityWorkspace }) {
         )}
         <p className="ws-note">Inquiries are deleted automatically after 12 months.</p>
       </section>
-      <p className={settings.isError || change.isError ? "ws-status ws-status--error" : "ws-status"} role="status">{status}</p>
+      <WorkspaceMutationStatus message={status} error={settings.isError || change.isError} />
     </div>
   );
 }

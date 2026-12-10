@@ -18,10 +18,12 @@ import {
 import AdminUserAvatar from "../components/users/AdminUserAvatar";
 import AdminRoleBadge from "../components/users/AdminRoleBadge";
 import AdminAccountStatusBadge from "../components/users/AdminAccountStatusBadge";
+import AdminEmailVerification from "../components/users/AdminEmailVerification";
 import AdminStatusBadge from "../components/common/AdminStatusBadge";
 import AdminRoleChangeDialog from "../components/users/AdminRoleChangeDialog";
 import AdminFlagUserDialog from "../components/users/AdminFlagUserDialog";
 import AdminConfirmDialog from "../components/common/AdminConfirmDialog";
+import { AdminDetailField, AdminDetailList } from "../components/common/AdminDetailList";
 import AdminEmptyState from "../components/common/AdminEmptyState";
 import AdminErrorBanner from "../components/common/AdminErrorBanner";
 import AdminLoadingState from "../components/common/AdminLoadingState";
@@ -202,63 +204,29 @@ export default function AdminUserDetailPage() {
             aria-labelledby="account-activity-heading"
           >
             <h2 id="account-activity-heading">Account and activity</h2>
-            {user.kind === "profile" ? (
-              <>
-                <div className="admin-user-detail-page__field">
-                  <span className="admin-user-detail-page__label">Email</span>
-                  <span>
-                    {user.email}{" "}
-                    <span className="admin-chip">
-                      {user.email_confirmed_at ? "Verified" : "Unverified"}
-                    </span>
-                  </span>
-                </div>
-                <div className="admin-user-detail-page__field">
-                  <span className="admin-user-detail-page__label">Username</span>
-                  <span>{user.username ? `@${user.username}` : "No username set"}</span>
-                </div>
-                <div className="admin-user-detail-page__field">
-                  <span className="admin-user-detail-page__label">Account Type</span>
-                  <span>Registered User</span>
-                </div>
-                <div className="admin-user-detail-page__field">
-                  <span className="admin-user-detail-page__label">Role</span>
-                  <span>{ROLE_LABEL[user.role!]}</span>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="admin-user-detail-page__field">
-                  <span className="admin-user-detail-page__label">Username</span>
-                  <span>—</span>
-                </div>
-                <div className="admin-user-detail-page__field">
-                  <span className="admin-user-detail-page__label">Public Profile</span>
-                  <span>None</span>
-                </div>
-                <div className="admin-user-detail-page__field">
-                  <span className="admin-user-detail-page__label">Account Type</span>
-                  <span>Magic-Link Submitter</span>
-                </div>
-                <div className="admin-user-detail-page__field">
-                  <span className="admin-user-detail-page__label">Email</span>
-                  <span>
-                    {user.email}{" "}
-                    <span className="admin-chip">
-                      {user.email_confirmed_at ? "Verified" : "Unverified"}
-                    </span>
-                  </span>
-                </div>
-              </>
-            )}
-            <div className="admin-user-detail-page__field">
-              <span className="admin-user-detail-page__label">Contributions</span>
-              <span>{user.contributions}</span>
-            </div>
-            <div className="admin-user-detail-page__field">
-              <span className="admin-user-detail-page__label">Pending</span>
-              <span>{user.pending_count}</span>
-            </div>
+            <AdminDetailList>
+              {user.kind === "profile" ? (
+                <>
+                  <AdminDetailField label="Email">
+                    <AdminEmailVerification email={user.email} verified={Boolean(user.email_confirmed_at)} />
+                  </AdminDetailField>
+                  <AdminDetailField label="Username">{user.username ? `@${user.username}` : "No username set"}</AdminDetailField>
+                  <AdminDetailField label="Account Type">Registered User</AdminDetailField>
+                  <AdminDetailField label="Role">{ROLE_LABEL[user.role!]}</AdminDetailField>
+                </>
+              ) : (
+                <>
+                  <AdminDetailField label="Username">—</AdminDetailField>
+                  <AdminDetailField label="Public Profile">None</AdminDetailField>
+                  <AdminDetailField label="Account Type">Magic-Link Submitter</AdminDetailField>
+                  <AdminDetailField label="Email">
+                    <AdminEmailVerification email={user.email} verified={Boolean(user.email_confirmed_at)} />
+                  </AdminDetailField>
+                </>
+              )}
+              <AdminDetailField label="Contributions">{user.contributions}</AdminDetailField>
+              <AdminDetailField label="Pending">{user.pending_count}</AdminDetailField>
+            </AdminDetailList>
           </section>
 
           <article className="admin-card admin-user-detail-page__events">

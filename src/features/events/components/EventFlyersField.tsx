@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import { EVENT_FLYER_ACCEPT, EVENT_FLYER_LIMITS, validateEventFlyer } from "../api/eventFlyers";
 import { MAX_FLYERS_PER_EVENT } from "../model/eventFlyers";
-import "./EventFlyerField.css";
 import "./EventFlyersField.css";
 
 export type FlyerItem = {

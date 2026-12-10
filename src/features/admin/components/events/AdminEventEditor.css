@@ -154,9 +154,6 @@
   padding: 16px 0 0;
   background: transparent;
 }
-.admin-shell .admin-event-editor .event-flyer-field {
-  max-width: 480px;
-}
 .admin-shell .admin-event-editor .event-flyer-field__dropzone {
   padding: 24px;
   background: var(--admin-surface-subtle);
@@ -164,13 +161,11 @@
   color: var(--admin-text-secondary);
   box-shadow: none;
 }
-.admin-shell .admin-event-editor .event-flyer-field__dropzone-text,
-.admin-shell .admin-event-editor .event-flyer-field__preview-meta {
+.admin-shell .admin-event-editor .event-flyer-field__dropzone-text {
   color: var(--admin-text-primary);
 }
 .admin-shell .admin-event-editor .event-flyer-field__helper,
-.admin-shell .admin-event-editor .event-flyer-field__dropzone-sub,
-.admin-shell .admin-event-editor .event-flyer-field__size {
+.admin-shell .admin-event-editor .event-flyer-field__dropzone-sub {
   color: var(--admin-text-secondary);
 }
 .admin-shell .admin-event-editor .event-flyer-field__choose {
@@ -183,15 +178,6 @@
 }
 .admin-shell .admin-event-editor .event-flyer-field__choose:hover {
   color: var(--admin-text-primary);
-  background: var(--admin-surface-secondary);
-}
-.admin-shell .admin-event-editor .event-flyer-field__preview {
-  max-width: 360px;
-  border-color: var(--admin-border);
-  background: var(--admin-surface-secondary);
-}
-.admin-shell .admin-event-editor .event-flyer-field__preview img {
-  max-height: 260px;
   background: var(--admin-surface-secondary);
 }
 .admin-shell .admin-event-editor .flyer-extraction-panel {

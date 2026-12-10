@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchEntityDirectory } from "../../entities/api/entitiesRepo";
 import WorkspaceField from "../components/WorkspaceField";
 import WorkspaceFrame from "../components/WorkspaceFrame";
+import WorkspaceMutationStatus from "../components/WorkspaceMutationStatus";
 import WorkspaceQueryState from "../components/WorkspaceQueryState";
 import { errorMessage } from "../hooks/useEntityWorkspace";
 import { fetchDjResidencies, reviewDjResidency, saveDjResidencies } from "../api/workspacesRepo";
@@ -209,7 +210,7 @@ function ResidenciesBody({ workspace }: { workspace: EntityWorkspace }) {
           Cancel
         </button>
       </div>
-      <p className={save.isError || review.isError ? "ws-status ws-status--error" : "ws-status"} role="status">{status}</p>
+      <WorkspaceMutationStatus message={status} error={save.isError || review.isError} />
     </div>
   );
 }

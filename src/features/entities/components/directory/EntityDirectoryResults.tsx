@@ -10,6 +10,7 @@ import { useInstructorTrustLabels } from "../../hooks/useInstructorTrustLabels";
 import TrustLabels from "@/components/profile/TrustLabels";
 import { eventSummaryTimeZone } from "../../model/format";
 import { InstructorPortrait } from "../profiles/instructor/InstructorPortrait";
+import { SaveInstructor } from "../../../instructor-saves/components/SaveInstructor";
 import { NYC_SUBLOCATIONS, subLocationLabel } from "../../../metros/model/sublocation";
 
 /** "Tue, Dec 1" in the event's own zone (metro), never the viewer's. */
@@ -37,6 +38,7 @@ export function InstructorCard({ entity, heading: Heading = "h2", teaching, trus
         {entity.city && <span className="entity-directory__teacher-city">{entity.city.replace(/-/g, " ")}</span>}
       </Link>
       <TrustLabels labels={trust} className="pf-trust--compact" />
+      <SaveInstructor instructorId={entity.id} label="Save instructor" />
     </div>
   );
 }

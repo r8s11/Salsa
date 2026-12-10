@@ -1,6 +1,7 @@
 import { ArrowUpRight, Clock, MapPin } from "lucide-react";
 import { useMemo, useRef, useState, type CSSProperties } from "react";
 import { CALENDARS_CONFIG } from "../../events/model/calendarsConfig";
+import RecentlyApprovedBadge from "../../events/components/RecentlyApprovedBadge";
 import type { ScheduleXEvent } from "../../../types/events";
 import {
   formatCalendarDate,
@@ -141,7 +142,7 @@ export default function CalendarListView({
                       {isRecentlyApproved({
                         createdAt: event.createdAt,
                         sourceType: event.sourceType,
-                      }) && <span className="recently-approved-badge">Just approved</span>}
+                      }) && <RecentlyApprovedBadge />}
                     </span>
                     <span className="calendar-list-meta">
                       <span>

@@ -67,15 +67,10 @@
 }
 
 
-.admin-user-detail-page__field {
-  display: grid;
+.admin-user-detail-page .admin-detail-field {
   grid-template-columns: 8rem 1fr;
   gap: 1rem;
   padding: 0.5rem 0;
-}
-
-.admin-user-detail-page__label {
-  color: var(--admin-text-muted);
 }
 
 .admin-user-detail-page__timeline {

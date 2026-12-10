@@ -116,23 +116,19 @@
   white-space: nowrap;
 }
 
-/* Field pairs on the detail pages */
-.admin-organizer-request-detail-page__field {
-  display: grid;
-  grid-template-columns: 140px 1fr;
+.admin-organizer-request-detail-page .admin-detail-field {
   gap: 6px 16px;
   padding: 8px 0;
   border-bottom: 1px solid var(--admin-border);
 }
 
-.admin-organizer-request-detail-page__field:last-child {
+.admin-organizer-request-detail-page .admin-detail-field:last-child {
   border-bottom: none;
 }
 
-.admin-organizer-request-detail-page__label {
+.admin-organizer-request-detail-page .admin-detail-field > dt {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--admin-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }

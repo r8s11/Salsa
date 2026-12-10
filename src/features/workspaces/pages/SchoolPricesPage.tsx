@@ -1,5 +1,6 @@
 import { useParams } from "react-router-dom";
 import OrderedOfferings, { type OrderedFieldsContext } from "../components/OrderedOfferings";
+import { OfferingStatusNotes } from "../components/SchoolOfferingFields";
 import WorkspaceField from "../components/WorkspaceField";
 import WorkspaceFrame from "../components/WorkspaceFrame";
 import { useDeleteOffering, useSaveOffering } from "../hooks/useEntityWorkspace";
@@ -129,30 +130,13 @@ function PlanFields({ form, errors, set }: OrderedFieldsContext<PlanForm>) {
           />
         )}
       </WorkspaceField>
-      <WorkspaceField label="Status">
-        {(control) => (
-          <select
-            {...control}
-            className="admin-select"
-            value={form.status}
-            onChange={(event) => set("status", event.target.value as OfferingStatus)}
-          >
-            <option value="active">Active</option>
-            <option value="paused">Paused</option>
-          </select>
-        )}
-      </WorkspaceField>
-      <WorkspaceField label="Notes" error={errors.notes} wide>
-        {(control) => (
-          <textarea
-            {...control}
-            className="admin-textarea"
-            rows={3}
-            value={form.notes}
-            onChange={(event) => set("notes", event.target.value)}
-          />
-        )}
-      </WorkspaceField>
+      <OfferingStatusNotes
+        status={form.status}
+        notes={form.notes}
+        notesError={errors.notes}
+        onStatusChange={(value) => set("status", value)}
+        onNotesChange={(value) => set("notes", value)}
+      />
     </>
   );
 }

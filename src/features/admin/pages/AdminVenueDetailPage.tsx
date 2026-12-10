@@ -18,8 +18,10 @@ import AdminVenueStatusBadge from "../components/venues/AdminVenueStatusBadge";
 import AdminQualityBadge from "../components/common/AdminQualityBadge";
 import AdminActionMenu from "../components/common/AdminActionMenu";
 import AdminConfirmDialog from "../components/common/AdminConfirmDialog";
+import { AdminDetailField, AdminDetailList } from "../components/common/AdminDetailList";
 import AdminEmptyState from "../components/common/AdminEmptyState";
 import AdminErrorBanner from "../components/common/AdminErrorBanner";
+import AdminLoadingState from "../components/common/AdminLoadingState";
 import AdminVenueForm from "../components/venues/AdminVenueForm";
 import AdminEntityTeamSection from "../entities/components/AdminEntityTeamSection";
 import { auditLogLabelFor } from "../model/auditLog";
@@ -108,11 +110,7 @@ export default function AdminVenueDetailPage() {
   const isFullyLoaded = !isLoading && !error && !!resolvedVenue;
 
   if (isLoading && !resolvedVenue) {
-    return (
-      <div className="admin-venue-detail-page__loading" aria-busy="true">
-        <p role="status">Loading venue…</p>
-      </div>
-    );
+    return <AdminLoadingState message="Loading venue…" />;
   }
 
   if (!isLoading && error) {
@@ -173,54 +171,21 @@ export default function AdminVenueDetailPage() {
         {/* 1. Address & Contact */}
         <article className="admin-card admin-venue-detail-page__address-section">
           <h2>Address &amp; Contact</h2>
-          <div className="admin-venue-detail-page__field">
-            <span className="admin-venue-detail-page__label">Address Line 1</span>
-            <span>{v.address_line1 || "—"}</span>
-          </div>
-          {v.address_line2 && (
-            <div className="admin-venue-detail-page__field">
-              <span className="admin-venue-detail-page__label">Address Line 2</span>
-              <span>{v.address_line2}</span>
-            </div>
-          )}
-          <div className="admin-venue-detail-page__field">
-            <span className="admin-venue-detail-page__label">City</span>
-            <span>{v.city || "—"}</span>
-          </div>
-          <div className="admin-venue-detail-page__field">
-            <span className="admin-venue-detail-page__label">State / Region</span>
-            <span>{v.state_region || "—"}</span>
-          </div>
-          {v.postal_code && (
-            <div className="admin-venue-detail-page__field">
-              <span className="admin-venue-detail-page__label">ZIP / Postal</span>
-              <span>{v.postal_code}</span>
-            </div>
-          )}
-          {v.country && (
-            <div className="admin-venue-detail-page__field">
-              <span className="admin-venue-detail-page__label">Country</span>
-              <span>{v.country}</span>
-            </div>
-          )}
-          {v.timezone && (
-            <div className="admin-venue-detail-page__field">
-              <span className="admin-venue-detail-page__label">Timezone</span>
-              <span>{v.timezone}</span>
-            </div>
-          )}
-          <div className="admin-venue-detail-page__field">
-            <span className="admin-venue-detail-page__label">Coordinates</span>
-            <span>
+          <AdminDetailList>
+            <AdminDetailField label="Address Line 1">{v.address_line1 || "—"}</AdminDetailField>
+            {v.address_line2 && <AdminDetailField label="Address Line 2">{v.address_line2}</AdminDetailField>}
+            <AdminDetailField label="City">{v.city || "—"}</AdminDetailField>
+            <AdminDetailField label="State / Region">{v.state_region || "—"}</AdminDetailField>
+            {v.postal_code && <AdminDetailField label="ZIP / Postal">{v.postal_code}</AdminDetailField>}
+            {v.country && <AdminDetailField label="Country">{v.country}</AdminDetailField>}
+            {v.timezone && <AdminDetailField label="Timezone">{v.timezone}</AdminDetailField>}
+            <AdminDetailField label="Coordinates">
               {v.latitude != null && v.longitude != null
                 ? `${v.latitude.toFixed(6)}, ${v.longitude.toFixed(6)}`
                 : "Not set"}
-            </span>
-          </div>
-          {v.website && (
-            <div className="admin-venue-detail-page__field">
-              <span className="admin-venue-detail-page__label">Website</span>
-              <span>
+            </AdminDetailField>
+            {v.website && (
+              <AdminDetailField label="Website">
                 <a
                   href={v.website}
                   target="_blank"
@@ -229,13 +194,10 @@ export default function AdminVenueDetailPage() {
                 >
                   {v.website} ↗
                 </a>
-              </span>
-            </div>
-          )}
-          {v.instagram && (
-            <div className="admin-venue-detail-page__field">
-              <span className="admin-venue-detail-page__label">Instagram</span>
-              <span>
+              </AdminDetailField>
+            )}
+            {v.instagram && (
+              <AdminDetailField label="Instagram">
                 <a
                   href={`https://instagram.com/${v.instagram.replace(/^@/, "")}`}
                   target="_blank"
@@ -244,15 +206,10 @@ export default function AdminVenueDetailPage() {
                 >
                   @{v.instagram.replace(/^@/, "")} ↗
                 </a>
-              </span>
-            </div>
-          )}
-          {v.phone && (
-            <div className="admin-venue-detail-page__field">
-              <span className="admin-venue-detail-page__label">Phone</span>
-              <span>{v.phone}</span>
-            </div>
-          )}
+              </AdminDetailField>
+            )}
+            {v.phone && <AdminDetailField label="Phone">{v.phone}</AdminDetailField>}
+          </AdminDetailList>
         </article>
 
         {/* 2. Quality Issues */}
@@ -278,22 +235,12 @@ export default function AdminVenueDetailPage() {
         {/* 3. Stats */}
         <article className="admin-card admin-venue-detail-page__stats">
           <h2>Statistics</h2>
-          <div className="admin-venue-detail-page__field">
-            <span className="admin-venue-detail-page__label">Upcoming Events</span>
-            <span>{upcomingEvents.length}</span>
-          </div>
-          <div className="admin-venue-detail-page__field">
-            <span className="admin-venue-detail-page__label">Past Events</span>
-            <span>{pastEvents.length}</span>
-          </div>
-          <div className="admin-venue-detail-page__field">
-            <span className="admin-venue-detail-page__label">Created</span>
-            <span>{formatAdminDate(v.created_at)}</span>
-          </div>
-          <div className="admin-venue-detail-page__field">
-            <span className="admin-venue-detail-page__label">Last Updated</span>
-            <span>{formatAdminDate(v.updated_at)}</span>
-          </div>
+          <AdminDetailList>
+            <AdminDetailField label="Upcoming Events">{upcomingEvents.length}</AdminDetailField>
+            <AdminDetailField label="Past Events">{pastEvents.length}</AdminDetailField>
+            <AdminDetailField label="Created">{formatAdminDate(v.created_at)}</AdminDetailField>
+            <AdminDetailField label="Last Updated">{formatAdminDate(v.updated_at)}</AdminDetailField>
+          </AdminDetailList>
         </article>
 
         <AdminEntityTeamSection kind="venue" id={v.id} className="admin-venue-detail-page__team" />

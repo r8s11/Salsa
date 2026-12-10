@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { getEventTypes, type City, type DatabaseEvent } from "../model/types";
 import { eventTypeLabels } from "../model/eventTypeDisplay";
 import { isRecentlyApproved } from "../model/recentlyApproved";
+import RecentlyApprovedBadge from "./RecentlyApprovedBadge";
 import { resolveEventFlyer } from "./event-modal/eventModalImage";
 import { useMetroName } from "../../metros/hooks/useMetros";
 import "./RelatedEventsStrip.css";
@@ -85,9 +86,7 @@ export function RelatedEventsStrip({
                 <span className="related-events-strip__badge-month">{month}</span>
               </span>
               <span className="related-events-strip__body">
-                {showRecentlyApproved && (
-                  <span className="recently-approved-badge">Just approved</span>
-                )}
+                {showRecentlyApproved && <RecentlyApprovedBadge />}
                 <span className="related-events-strip__title">{event.title}</span>
                 {typeLabels && <span className="related-events-strip__types">{typeLabels}</span>}
                 {time && <time className="related-events-strip__time">{time}</time>}

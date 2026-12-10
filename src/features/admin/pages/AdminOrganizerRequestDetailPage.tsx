@@ -26,10 +26,12 @@ import {
 import AdminUserAvatar from "../components/users/AdminUserAvatar";
 import AdminRoleBadge from "../components/users/AdminRoleBadge";
 import AdminAccountStatusBadge from "../components/users/AdminAccountStatusBadge";
+import AdminEmailVerification from "../components/users/AdminEmailVerification";
 import AdminRequestStatusBadge from "../components/organizers/AdminRequestStatusBadge";
 import AdminStatusBadge from "../components/common/AdminStatusBadge";
 import AdminActionMenu from "../components/common/AdminActionMenu";
 import AdminConfirmDialog from "../components/common/AdminConfirmDialog";
+import { AdminDetailField, AdminDetailList } from "../components/common/AdminDetailList";
 import AdminEmptyState from "../components/common/AdminEmptyState";
 import AdminErrorBanner from "../components/common/AdminErrorBanner";
 import AdminLoadingState from "../components/common/AdminLoadingState";
@@ -260,29 +262,16 @@ export default function AdminOrganizerRequestDetailPage() {
         {/* Applicant Identity */}
         <article className="admin-card admin-organizer-request-detail-page__overview">
           <h2>Applicant Identity</h2>
-          <div className="admin-organizer-request-detail-page__field">
-            <span className="admin-organizer-request-detail-page__label">Email</span>
-            <span>
-              {applicant!.email}{" "}
-              <span className="admin-chip">
-                {applicant!.email_confirmed_at ? "Verified" : "Unverified"}
-              </span>
-            </span>
-          </div>
-          <div className="admin-organizer-request-detail-page__field">
-            <span className="admin-organizer-request-detail-page__label">Identity</span>
-            <span>{identityLineFor(applicant!)}</span>
-          </div>
-          <div className="admin-organizer-request-detail-page__field">
-            <span className="admin-organizer-request-detail-page__label">Account Type</span>
-            <span>
+          <AdminDetailList>
+            <AdminDetailField label="Email">
+              <AdminEmailVerification email={applicant!.email} verified={Boolean(applicant!.email_confirmed_at)} />
+            </AdminDetailField>
+            <AdminDetailField label="Identity">{identityLineFor(applicant!)}</AdminDetailField>
+            <AdminDetailField label="Account Type">
               {applicant!.kind === "profile" ? "Registered User" : "Magic-Link Submitter"}
-            </span>
-          </div>
-          <div className="admin-organizer-request-detail-page__field">
-            <span className="admin-organizer-request-detail-page__label">Role</span>
-            <span>{applicant!.role ? ROLE_LABEL[applicant!.role] : ROLE_LABEL.user}</span>
-          </div>
+            </AdminDetailField>
+            <AdminDetailField label="Role">{applicant!.role ? ROLE_LABEL[applicant!.role] : ROLE_LABEL.user}</AdminDetailField>
+          </AdminDetailList>
         </article>
 
         {/* Organizer / Brand */}
@@ -300,24 +289,14 @@ export default function AdminOrganizerRequestDetailPage() {
               </a>
             </p>
           )}
-          <div className="admin-organizer-request-detail-page__field">
-            <span className="admin-organizer-request-detail-page__label">Brand Name</span>
-            <span>{req.proposed_name || "No brand name provided"}</span>
-          </div>
-          <div className="admin-organizer-request-detail-page__field">
-            <span className="admin-organizer-request-detail-page__label">Type</span>
-            <span>
+          <AdminDetailList>
+            <AdminDetailField label="Brand Name">{req.proposed_name || "No brand name provided"}</AdminDetailField>
+            <AdminDetailField label="Type">
               {req.organizer_type ? ORGANIZER_TYPE_LABEL[req.organizer_type] : "Not specified"}
-            </span>
-          </div>
-          <div className="admin-organizer-request-detail-page__field">
-            <span className="admin-organizer-request-detail-page__label">Primary Area</span>
-            <span>{req.primary_city || "Not specified"}</span>
-          </div>
-          {req.instagram && (
-            <div className="admin-organizer-request-detail-page__field">
-              <span className="admin-organizer-request-detail-page__label">Instagram</span>
-              <span>
+            </AdminDetailField>
+            <AdminDetailField label="Primary Area">{req.primary_city || "Not specified"}</AdminDetailField>
+            {req.instagram && (
+              <AdminDetailField label="Instagram">
                 <a
                   href={`https://instagram.com/${req.instagram.replace(/^@/, "")}`}
                   target="_blank"
@@ -326,13 +305,10 @@ export default function AdminOrganizerRequestDetailPage() {
                 >
                   @{req.instagram.replace(/^@/, "")} ↗
                 </a>
-              </span>
-            </div>
-          )}
-          {req.website && (
-            <div className="admin-organizer-request-detail-page__field">
-              <span className="admin-organizer-request-detail-page__label">Website</span>
-              <span>
+              </AdminDetailField>
+            )}
+            {req.website && (
+              <AdminDetailField label="Website">
                 <a
                   href={req.website}
                   target="_blank"
@@ -341,46 +317,25 @@ export default function AdminOrganizerRequestDetailPage() {
                 >
                   {req.website} ↗
                 </a>
-              </span>
-            </div>
-          )}
-          {req.description && (
-            <div className="admin-organizer-request-detail-page__field">
-              <span className="admin-organizer-request-detail-page__label">Description</span>
-              <span>{req.description}</span>
-            </div>
-          )}
+              </AdminDetailField>
+            )}
+            {req.description && <AdminDetailField label="Description">{req.description}</AdminDetailField>}
+          </AdminDetailList>
         </article>
 
         {/* Platform History */}
         <article className="admin-card admin-organizer-request-detail-page__summary">
           <h2>Platform History</h2>
-          <div className="admin-organizer-request-detail-page__field">
-            <span className="admin-organizer-request-detail-page__label">Member Since</span>
-            <span>{formatAdminDate(applicant!.created_at)}</span>
-          </div>
-          <div className="admin-organizer-request-detail-page__field">
-            <span className="admin-organizer-request-detail-page__label">Events Submitted</span>
-            <span>
+          <AdminDetailList>
+            <AdminDetailField label="Member Since">{formatAdminDate(applicant!.created_at)}</AdminDetailField>
+            <AdminDetailField label="Events Submitted">
               {applicant!.contributions} submission{applicant!.contributions === 1 ? "" : "s"}
-            </span>
-          </div>
-          <div className="admin-organizer-request-detail-page__field">
-            <span className="admin-organizer-request-detail-page__label">Approved</span>
-            <span>{approvedCount}</span>
-          </div>
-          <div className="admin-organizer-request-detail-page__field">
-            <span className="admin-organizer-request-detail-page__label">Pending</span>
-            <span>{pendingCount}</span>
-          </div>
-          <div className="admin-organizer-request-detail-page__field">
-            <span className="admin-organizer-request-detail-page__label">Rejected</span>
-            <span>{rejectedCount}</span>
-          </div>
-          <div className="admin-organizer-request-detail-page__field">
-            <span className="admin-organizer-request-detail-page__label">Open Flags</span>
-            <span>0</span>
-          </div>
+            </AdminDetailField>
+            <AdminDetailField label="Approved">{approvedCount}</AdminDetailField>
+            <AdminDetailField label="Pending">{pendingCount}</AdminDetailField>
+            <AdminDetailField label="Rejected">{rejectedCount}</AdminDetailField>
+            <AdminDetailField label="Open Flags">0</AdminDetailField>
+          </AdminDetailList>
         </article>
 
         {/* Previous Events */}

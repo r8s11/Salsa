@@ -148,3 +148,73 @@ Surveyed 37 admin pages (`src/features/admin/pages/`) and 22 public pages (`src/
 2. **AdminPage CSS base** → lowest effort (delete 37× duplicate .admin-*-page blocks)
 3. **Toolbar** → medium (2-3 variants share search/dropdown/sort)
 4. **Badge unification** → medium (6 variants → 1 with variant)
+
+## 2026-12-10 · Backlog intake check
+
+- **Observed — open, not scheduled:** 28 of 42 approved open backlog IDs disagree with their linked numbered playbooks. For example, `docs/plans/phases.md:172` and `docs/plans/backlog.yaml:183-189` identify the flyer reporting task as 134, but `docs/plans/sessions/158-extraction-filled-feedback.md:1` identifies it as 158. Playbook 134 owns the revenue design session. The prior check matched backlog rows to the tracker and verified links; it did not compare IDs to playbook headings. Reconcile task IDs and prerequisite meaning against playbooks and handoff evidence before relying on these records for dispatch. Do not rename or renumber playbooks.
+
+## 2026-12-10 — Workspace primitive consolidation
+
+- Applied: shared school offering fields, DJ moderation row markup and workspace mutation feedback. TypeScript and scoped ESLint passed; fixture-backed WebKit exercised all six affected pages at 390 px or 1280 px, including invalid duration, Escape, draft cancellation, one-row guestbook confirmation, moderation refusal and retry.
+- Not run: signed-in production or live database checks. RPC evidence is fixture-only; this refactor did not change RPC contracts.
+- Tooling notices only: Modern Web Guidance reported a newer skill revision, context-mode reported an available update, and CodeGraph reported an older index format. No upgrades or CodeGraph reindex applied.
+
+## 2026-12-10 — Event component consolidation
+
+- Applied: shared card metadata and approval badge; removed the single-flyer picker after language-server references showed only its own tests. The live multi-flyer picker now owns its styles. TypeScript and scoped ESLint passed. Fixture-backed WebKit verified card actions, independent venue links, the four badge placements, and picker keyboard activation, invalid-file feedback, five-file cap, reordering and removal.
+- Not run: live storage writes or physical-device picker. Browser file selection used fixture FileList and drop events; keyboard activation was observed at the native input trigger.
+- Modern Web Guidance recommends plain wall-clock types for display values. The cards retain the existing formatter in this behavior-preserving refactor; no date semantics or timezone support were changed. The guidance CLI reported a newer skill revision; no tooling upgrade applied.
+- Admin token check failed outside this change: undeclared references in `EntitySwitcher.css`, `AdminToolbar.css`, and `OperatorOverview.css`. No admin tokens were added or changed.
+
+## 2026-12-10 — Admin detail primitive consolidation
+
+- Applied: venue, organizer-request and user record pages use a shared semantic detail list. Organizer and user records share email-verification display; venue reuses the existing loading primitive. TypeScript and scoped ESLint passed. Fixture-backed WebKit verified loading and missing records, optional fields, coordinates, venue links, registered and guest accounts, and scoped layout at 390 or 1280 px.
+- Not changed: no source import of `AdminActivityDetailPage.css` was found. Investigate that route separately before reusing its legacy styles.
+- Not run: live admin data or mutations. The admin token gate was not repeated: the prior event run reported undeclared tokens in untouched shell, toolbar and overview CSS. No new admin tokens were introduced. Modern Web Guidance reported an available skill revision; no upgrade applied.
+
+## 2026-12-10 — Role onboarding, workspaces, and member discovery
+
+- **Observed:** A registered user could not find how to create an Artist page (owner report). `OnboardingPage` collects personal profile details, while the relevant request and claim steps are described in `docs/user-guides/listing-access.md:7–12,33–46`. Parked in session 175; reuse the existing review path. A single review for both creation and ownership would require a separate policy decision.
+- **Observed:** Workspace access exists in the Host desk, the personal profile, and the desk-side `EntitySwitcher`; the public header offers eligible members a generic Host entry (`src/components/layout/public/Header.tsx:97`). Parked in 176–177: test Home-to-desk switching and the first role-specific job instead of building a second dashboard. Workspace write entitlements and gallery decisions 170/173 stay separate.
+- **Privacy boundary:** The existing `/u/:username` RPC is exact lookup, not a directory (`supabase/migrations/20261109000100_public_member_profile.sql:1–18`). The original public-profile flag defaulted to true (`supabase/migrations/20260911000000_profile_public_fields.sql:26`), so it is not directory consent. Parked in 178: explicit directory opt-in, bounded results, signed-in browsing recommendation, and a report/removal path for owner review.
+- **Evidence still owed:** No application changes, live account walkthroughs, or database tests in this planning pass. Each proposal names checks to run after approval.
+
+## 2026-12-10 — Expanded role, workspace, and Members proposal
+
+- **Visual direction (proposal):** Use Ritmo Vivo for the role invitation and Members discovery; use flat, ruled rows and a clear current listing in the Listings Desk. Source: `DESIGN.md` Overview and Elevation & Depth. Sessions 175–194 are parked, not runnable.
+- **Engagement (proposal):** Give members a useful first job after approval, a way to resume real work, and permission-checked sharing that leads back to local events. No streaks or automatic outreach. Measure persisted outcomes, not clicks (`docs/operations/agent-measurement.md`).
+- **Privacy and capability gates:** Directory consent stays separate from link sharing; approving the audience and proving audited reporting/removal precede exposure. The DJ, Artist, Venue, and Organizer playbooks keep their current authority and media boundaries. Organizer create evidence must be rechecked against the known fixture gaps before reporting success.
+- **Evidence still owed:** Planning only. Rendered QA, disposable-account and SQL acceptance, and consented pilot measures belong to the individual sessions; no live outreach was authorized.
+
+## 2026-12-10 — Local Scene Board and Practice Room
+
+- **Public evidence:** Dancers request time-specific peer critique and ask locals about atmosphere, music and beginner fit beyond published listings. Salsa Forums adds examples about the class-to-social transition, music and venues. Sources and limits are in [parked session 195](docs/plans/sessions/195-scene-board-and-practice-room.md#what-the-public-sources-show). Anecdotes do not prove demand or attendance.
+- **Recommendation:** Start with a moderated, signed-in text board in one city; close the loop with real operator replies and approved event links. Test whether free dancers get a useful reply before choosing any clip infrastructure. The 36 candidate tasks remain non-runnable.
+- **Approval and evidence still owed:** Select the pilot audience and moderation coverage. Obtain consent before recruiting, recording or admitting clips; verify media access, rights, removal and retention separately. Existing DJ/guestbook reports do not cover community posts (`supabase/migrations/20261201150000_content_reports.sql:6,26–35`). No live outreach, user test, or media upload was performed.
+
+## 2026-12-10 — Optional dancer progress and recognition
+
+- **Owner addition:** Explore points, participation levels and community accolades for regular dancers. Expanded parked session 195 from 36 to 46 candidate tasks (`SC-37` through `SC-46`).
+- **Recommendation:** Start with private milestones for self-reported outings, practice and helpful replies. Keep chosen skill goals separate from attendance and rewards. No automatic attendance or ranking; optional host confirmation and shareable accolades need separate privacy and abuse checks.
+- **Evidence still owed:** Validate that milestones or points improve voluntary return without degrading reply quality, privacy or moderator workload. No participant test or application change.
+
+## 2026-12-10 — Teacher-awarded dancer milestones
+
+- **Owner addition:** Explore instructor-issued points as a bridge between instructor desks and a regular dancer account. Added `SC-47`–`SC-52` under [parked session 195](docs/plans/sessions/195-scene-board-and-practice-room.md#teacher-awarded-milestones).
+- **Recommendation:** Award a specific observed milestone after dancer consent. Keep awards private by default and separate from peer thanks, self-logs and any participation points. Existing listing, inquiry and roster authority are not award permission.
+- **Evidence still owed:** Consent and revocation, duplicate and abuse protection, optional attribution, no-purchase access and a consenting pilot. No product changes or live awards.
+
+## 2026-12-10 — School-awarded class and workshop points
+
+- **Owner addition:** Explore school-issued participation points after classes and workshops. Added `SC-53`–`SC-57` to [parked session 195](docs/plans/sessions/195-scene-board-and-practice-room.md#school-awarded-class-and-workshop-points).
+- **Recommendation and pending proof:** Award one fixed private credit per opted-in dancer per attended occurrence, after staff confirmation. Separate personal teaching milestones; do not treat RSVPs or purchases as attendance. Verify authority, cancellations, corrections and duplicate issuance before any pilot. No app changes or live awards.
+
+## 2026-12-10 — Organizer-awarded social attendance points
+
+- **Owner addition:** Let organizers award points for attending their socials. Added `SC-58`–`SC-62` to [parked session 195](docs/plans/sessions/195-scene-board-and-practice-room.md#organizer-awarded-social-attendance-points).
+- **Recommendation and pending proof:** Give a fixed private credit to each consenting dancer whose attendance staff confirms, including walk-ins and free socials. One credit per occurrence across co-hosts and schools; no RSVP- or purchase-based awards. Verify existing check-in suitability, authorization and privacy before a pilot. No app changes or live awards.
+
+## 2026-12-10 — Reciprocal Community Credits
+
+- **Owner addition:** Explore a give–earn–receive loop. Dancers can contribute helpful feedback or opinions and use what they earn to request help themselves. Added `SC-63`–`SC-70` to [parked phase 195](docs/plans/sessions/195-scene-board-and-practice-room.md#community-credits-give-earn-and-spend).
+- **Recommendation and pending proof:** Compare a simple reciprocity prompt with spendable credits after the free text pilot. Keep ordinary participation free, protect newcomers, return unused credits, and separate attendance awards from spending. Verify quality, abusive exchanges, ledger corrections and moderator load before rollout. No app change or funds involved.

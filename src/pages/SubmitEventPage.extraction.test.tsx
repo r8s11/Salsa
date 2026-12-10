@@ -438,11 +438,6 @@ describe("SubmitEventPage flyer extraction (Phase 3)", () => {
     await user.click(screen.getByRole("button", { name: /Extract Event Details/i }));
     expect(await screen.findByText(/Flyer analyzed/i)).toBeInTheDocument();
 
-    // "Replace" is a pre-existing dead affordance in EventFlyerField once a
-    // flyer is uploaded (its hidden file input unmounts with the dropzone),
-    // unrelated to this feature — remove-then-reupload is the UI path that
-    // actually changes the flyer identity today, exercising the same
-    // resetExtraction() call handleFlyerChange makes on a real replace.
     await user.click(screen.getByRole("button", { name: /Remove flyer 1/i }));
     expect(screen.queryByText(/Flyer analyzed/i)).not.toBeInTheDocument();
 

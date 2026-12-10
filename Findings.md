@@ -17,6 +17,7 @@ Closed implemented or superseded work rather than duplicating it. No production 
 Checked all new findings since 2026-12-03 against current source and existing handoffs, then fitted them into `docs/plans/` without replacing the session playbooks. The requested repository layout (backlog.yaml / tracker.md / decisions.md / dependencies.yaml / model-routing.yaml / evidence / archive) is outside this triage skill and was not created; only the plan index, rules, sessions and archive were touched, per the skill.
 
 New sessions:
+
 - **170** (Parked) — Entity profile gallery adoption decision (owner decision: MediaGrid/PhotoStrip + TurntablePlayer, public vs workspace-claim gating, embed vs self-hosted video, route mapping).
 - **171** (Parked) — PublicEntityPage open product decisions (eyebrow/kicker, description printed twice, organizer breadcrumbs/share, artist focus ring, duplicated roots, ungated hover motion).
 - **172** (Stage J · Usability, todo) — Entity directory P2 accessibility and P3 typography follow-up (deferred from commit `99f5da5`; focus/state recovery after "See all", typography drift vs `directory-display`/`directory-section-head`).
@@ -110,40 +111,48 @@ Two facts shaped it, and both come from the code rather than from an assumption 
 Clear-versus-unavailable is the part worth keeping: each queue has a distinct empty string and a `DeskError` with retry, coverage shows `No score` (never `0%`) when nothing is tracked, and untracked engagement reads `Unavailable`. Without that distinction an operator records a failed load as a clear queue.
 
 Verification: 29 tests passed across the three admin queue page tests (empty copy, load failure with retry, pending rows), and `check:docs` passed. `CoverageSection` has no test file, so its wording is verified by source only.
+
 ## 2026-12-09 — Extractable Admin Primitives
 
 Surveyed 37 admin pages (`src/features/admin/pages/`) and 22 public pages (`src/pages/`).
 
 ### Already Shared (Good)
-| Primitive | Location | Used By |
-|-----------|----------|---------|
-| AdminPageHeader | shell/AdminPageHeader | 19+ admin pages |
-| AdminViewTabs | shell/AdminViewTabs | 10+ admin pages |
-| AdminFilterChips | common/AdminFilterChips | 6+ admin pages |
-| AdminPagination | common/AdminPagination | 8+ admin pages |
-| AdminEmptyState | common/AdminEmptyState | 6+ admin pages |
-| AdminErrorBanner | common/AdminErrorBanner | 8+ admin pages |
-| AdminTableSkeleton | common/AdminTableSkeleton | 5+ admin pages |
-| AdminLoadingState | common/AdminLoadingState | 4+ admin pages |
-| AdminConfirmDialog | common/AdminConfirmDialog | 12+ admin pages |
-| AdminToast | common/AdminToast | 3+ admin pages |
-| AdminActionMenu | common/AdminActionMenu | 4+ admin pages |
-| Button/ButtonLink | ui/Button* | Public + admin |
-| LegalPage | marketing/LegalPage | 4 public pages |
-| EntityDirectoryPage | entities/directory | 3 public pages |
+
+
+| Primitive           | Location                  | Used By         |
+| ------------------- | ------------------------- | --------------- |
+| AdminPageHeader     | shell/AdminPageHeader     | 19+ admin pages |
+| AdminViewTabs       | shell/AdminViewTabs       | 10+ admin pages |
+| AdminFilterChips    | common/AdminFilterChips   | 6+ admin pages  |
+| AdminPagination     | common/AdminPagination    | 8+ admin pages  |
+| AdminEmptyState     | common/AdminEmptyState    | 6+ admin pages  |
+| AdminErrorBanner    | common/AdminErrorBanner   | 8+ admin pages  |
+| AdminTableSkeleton  | common/AdminTableSkeleton | 5+ admin pages  |
+| AdminLoadingState   | common/AdminLoadingState  | 4+ admin pages  |
+| AdminConfirmDialog  | common/AdminConfirmDialog | 12+ admin pages |
+| AdminToast          | common/AdminToast         | 3+ admin pages  |
+| AdminActionMenu     | common/AdminActionMenu    | 4+ admin pages  |
+| Button/ButtonLink   | ui/Button\*               | Public + admin  |
+| LegalPage           | marketing/LegalPage       | 4 public pages  |
+| EntityDirectoryPage | entities/directory        | 3 public pages  |
+
 
 ### Candidate Primitives (Not Yet Shared)
-| Pattern | Variants | Recommendation |
-|---------|----------|----------------|
-| FilterDrawer | 7 (Activity, Events, Founders, Organizers, Submissions, Users, Venues) | Extract AdminFilterDrawer base with slot/props for sections |
-| Toolbar | 2+ (Activity, OrganizerRequests) + 5 more | Extract AdminToolbar with configurable search/dropdown/sort |
-| Table | 8+ (Activity, Events, Users, Founders, Organizers, Submissions, Venues, Tags, Taxonomy) | Extract AdminTable with column/sort/selection props |
-| Page CSS boilerplate | Every page has .admin-*-page { max-width, padding } + .admin-*-page__chips, __result-count, __table-card | Extract AdminPage.css base + BEM modifiers |
-| Empty state with icon | Events, Founders, Submissions have state-colored marks | Extend AdminEmptyState with icon/tint props |
-| Status badges | 6+ variants (StatusBadge, RoleBadge, RequestStatusBadge, AccountStatusBadge, QualityBadge, SubmissionStatusBadge) | Unify under AdminBadge with variant prop |
-| Dialog/DecisionDialog | 6+ (EventDecisionDialog, ApproveDialog, RejectDialog, RoleChangeDialog, FlagUserDialog, MergeTaxonomyDialog) | Extract AdminDecisionDialog with variant/outcome |
+
+
+| Pattern               | Variants                                                                                                          | Recommendation                                              |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| FilterDrawer          | 7 (Activity, Events, Founders, Organizers, Submissions, Users, Venues)                                            | Extract AdminFilterDrawer base with slot/props for sections |
+| Toolbar               | 2+ (Activity, OrganizerRequests) + 5 more                                                                         | Extract AdminToolbar with configurable search/dropdown/sort |
+| Table                 | 8+ (Activity, Events, Users, Founders, Organizers, Submissions, Venues, Tags, Taxonomy)                           | Extract AdminTable with column/sort/selection props         |
+| Page CSS boilerplate  | Every page has .admin-*-page { max-width, padding } + .admin-*-page\_\_chips, \_\_result-count, \_\_table-card    | Extract AdminPage.css base + BEM modifiers                  |
+| Empty state with icon | Events, Founders, Submissions have state-colored marks                                                            | Extend AdminEmptyState with icon/tint props                 |
+| Status badges         | 6+ variants (StatusBadge, RoleBadge, RequestStatusBadge, AccountStatusBadge, QualityBadge, SubmissionStatusBadge) | Unify under AdminBadge with variant prop                    |
+| Dialog/DecisionDialog | 6+ (EventDecisionDialog, ApproveDialog, RejectDialog, RoleChangeDialog, FlagUserDialog, MergeTaxonomyDialog)      | Extract AdminDecisionDialog with variant/outcome            |
+
 
 ### Next Steps (all 4 requested)
+
 1. **FilterDrawer** → highest impact (7 variants, 80% shared structure)
 2. **AdminPage CSS base** → lowest effort (delete 37× duplicate .admin-*-page blocks)
 3. **Toolbar** → medium (2-3 variants share search/dropdown/sort)
@@ -231,7 +240,6 @@ Session 121 adds the opportunity discovery feed on the saved-instructors page.
 
 **Not run:** 390/1280 signed-in browser check — no browser tool in this harness. Unblocker: open `/account/saved-instructors` signed in at both widths, confirm 44px touch targets, keyboard reach, grouped-by-date feed, both empty states.
 
-**Not a blocker:** SQL acceptance as anon/member/admin for withdrawn-credit/cancelled-occurrence/unapproved-event vanishing and unknown-vs-free price distinction is encoded in the RPC (SECURITY DEFINER, `auth.uid()` only, `event_credit_removals` exclusion) and unit-tested via mocked RPC; no live role run performed due to no disposable-account stack.
 **Not a blocker:** SQL acceptance as anon/member/admin for withdrawn-credit/cancelled-occurrence/unapproved-event vanishing and unknown-vs-free price distinction is encoded in the RPC (SECURITY DEFINER, `auth.uid()` only, `event_credit_removals` exclusion) and unit-tested via mocked RPC; no live role run performed due to no disposable-account stack.  
 
 ## 2026-12-10 — Session 123 (announcements and availability alerts)
@@ -262,3 +270,6 @@ Session 130 defines the instructor metrics dictionary and privacy limits as a re
 **Not run:** none (documentation-only session; all acceptance criteria met). Session 131 consumes this dictionary.
   
   
+To make it easier for models to know where they're going and what they have to do. I had Nemotron 3.5 confuse what it was supposed to read and what it's supposed to take on.  
+  
+ So sometimes I'm very I go through the list of task faces and to save some for higher level models like Sol, Astra and Opus. But by default any other model can do it especially since the tasks are meant to be fit for worker models. So that's it keep the default but again give me the option as I go through them. Then maybe I want to escalate tasks.

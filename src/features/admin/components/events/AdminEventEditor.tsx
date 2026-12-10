@@ -102,6 +102,11 @@ export default function AdminEventEditor({
     recovery?.saved ?? (_eventId ? { id: _eventId, status: initialStatus } : null)
   );
   const edited = useRef(new Set<keyof AdminEventForm>(recovery?.edited ?? []));
+  // What the last extraction put in each field; a repeat run reports only
+  // fields that change again, so a value the person cleared stays cleared.
+  const appliedRef = useRef<Partial<Record<keyof AdminEventForm, unknown>>>(
+    recovery?.applied ?? {}
+  );
   const [saveMessage, setSaveMessage] = useState(
     recovery ? "Restored your draft from this device." : ""
   );
@@ -246,6 +251,7 @@ export default function AdminEventEditor({
     setExtractionError(null);
     setExtractionAttempts(0);
     setPrefillFeedback(null);
+    appliedRef.current = {};
     setReconciliation({ status: "idle" });
     // The flyer that produced these candidates is changing; untouched ones go
     // with it, edited or decided ones stay.
@@ -426,8 +432,13 @@ export default function AdminEventEditor({
       enrichExtractionWithReview(extractionResult, form.entity_review),
       form,
       metros,
-      { preserveCity: cityChosenRef.current, edited: edited.current }
+      {
+        preserveCity: cityChosenRef.current,
+        edited: edited.current,
+        before: appliedRef.current,
+      }
     );
+    appliedRef.current = applied.applied;
     setForm(applied.draft);
     setPrefillFeedback({ filled: applied.filled, skipped: applied.skipped });
   };
@@ -476,6 +487,7 @@ export default function AdminEventEditor({
                 form: latest?.form ?? snapshot,
                 saved: result,
                 edited: [...edited.current],
+                applied: appliedRef.current,
               })
             );
           } catch {
@@ -544,6 +556,7 @@ export default function AdminEventEditor({
     form,
     saved,
     edited,
+    applied: appliedRef,
     discardRecovery,
     persistedEvent,
     storageError,

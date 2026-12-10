@@ -212,6 +212,9 @@ export function useSubmitEventForm(authenticatedSubmitterName: string | null = n
   // What the last successful extraction proposed. A repeat extraction compares
   // against it to tell untouched candidates (replaced) from edited ones (kept).
   const lastCandidatesRef = useRef<EntityCandidates | null>(null);
+  // What the last extraction put in each field; a repeat run reports only
+  // fields that change again, so a value the person cleared stays cleared.
+  const appliedRef = useRef<Partial<Record<keyof EventFormDraft, unknown>>>({});
   // Set once the person picks the city themselves; later extractions then
   // leave it alone. The draft cannot tell a typed city from the viewer default.
   const cityChosenRef = useRef(false);
@@ -412,6 +415,7 @@ export function useSubmitEventForm(authenticatedSubmitterName: string | null = n
     setExtractionResult(null);
     setExtractionError(null);
     setPrefillFeedback(null);
+    appliedRef.current = {};
     setReconciliation({ status: "idle", error: null });
     setExtractionAttempts(0);
     // The flyer these candidates came from is gone. Untouched candidates go
@@ -578,12 +582,13 @@ export function useSubmitEventForm(authenticatedSubmitterName: string | null = n
           current
         );
         lastCandidatesRef.current = candidates;
-        const { draft, filled, skipped } = applyExtractionToDraft(
+        const { draft, filled, skipped, applied } = applyExtractionToDraft(
           enrichExtractionWithReview(result, review),
           current,
           metros,
-          { preserveCity: cityChosenRef.current }
+          { preserveCity: cityChosenRef.current, before: appliedRef.current }
         );
+        appliedRef.current = applied;
         setExtractionStatus("success");
         applyDraft(draft, review);
         setPrefillFeedback({ filled, skipped });

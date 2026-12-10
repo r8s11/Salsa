@@ -24,6 +24,12 @@ export type PrefillResult = {
   filled: string[];
   /** Human labels of fields that had extraction values but no confident map. */
   skipped: string[];
+  /**
+   * Each field this run wrote, with the value the draft now holds. Stored with
+   * the draft and passed back as `before`, so a later run reports only fields
+   * whose value changes again instead of repeating every field it once filled.
+   */
+  applied: Partial<Record<keyof EventFormDraft, unknown>>;
 };
 
 const EVENT_TYPE_ALIASES: Record<string, EventType> = {
@@ -107,10 +113,14 @@ function mapPrice(value: string): { price_type: "free" | "paid"; price_amount: s
  * `edited`: fields the person has changed since the composer opened. Their
  * value is kept exactly as it is and is never reported as filled, so the review
  * notice names only fields whose value the extraction actually changed.
+ *
+ * `before`: the `applied` map of the previous run. A field still holding what
+ * that run left there was not touched since, so it is not reported again.
  */
 export type PrefillOptions = {
   preserveCity?: boolean;
   edited?: ReadonlySet<keyof EventFormDraft>;
+  before?: Partial<Record<keyof EventFormDraft, unknown>>;
 };
 
 export function applyExtractionToDraft(
@@ -122,7 +132,20 @@ export function applyExtractionToDraft(
   const next: EventFormDraft = { ...draft, dance_styles: [...draft.dance_styles] };
   const filled: string[] = [];
   const skipped: string[] = [];
+  const applied: Partial<Record<keyof EventFormDraft, unknown>> = {};
   const editable = (key: keyof EventFormDraft) => !options.edited?.has(key);
+  // Remember what this run left in a field, and name it in the notice only
+  // when its value differs from what the previous run left there.
+  const report = (key: keyof EventFormDraft, label: string, previous: unknown) => {
+    applied[key] = next[key];
+    if (
+      options.before &&
+      key in options.before &&
+      JSON.stringify(options.before[key]) === JSON.stringify(previous)
+    )
+      return;
+    if (!filled.includes(label)) filled.push(label);
+  };
 
   const fillText = (
     key: "title" | "description" | "location" | "address" | "rsvp_link",
@@ -130,24 +153,27 @@ export function applyExtractionToDraft(
     label: string
   ) => {
     if (value && !next[key] && editable(key)) {
+      const previous = next[key];
       next[key] = value;
-      filled.push(label);
+      report(key, label, previous);
     }
   };
 
   fillText("title", extraction.title, "Title");
 
   if (extraction.details.length > 0 && !next.description && editable("description")) {
+    const previous = next.description;
     next.description = extraction.details.join("\n\n");
-    filled.push("Description");
+    report("description", "Description", previous);
   }
 
   if (extraction.event_type) {
     const mapped = mapEventTypes(extraction.event_type);
     if (mapped.length && !next.event_type && !next.event_types?.length && editable("event_type")) {
+      const previous = next.event_type;
       next.event_type = mapped[0];
       next.event_types = mapped;
-      filled.push("Event type");
+      report("event_type", "Event type", previous);
     } else if (!mapped.length) {
       skipped.push("Event type");
     }
@@ -160,19 +186,22 @@ export function applyExtractionToDraft(
       // is still unreadable and the notice tells them so.
       skipped.push("City");
     } else if (!options.preserveCity && next.city !== mapped && editable("city")) {
+      const previous = next.city;
       next.city = mapped;
       next.sublocation = "";
-      filled.push("City");
+      report("city", "City", previous);
     }
   }
 
   if (extraction.date && !next.event_date && editable("event_date")) {
+    const previous = next.event_date;
     next.event_date = extraction.date;
-    filled.push("Date");
+    report("event_date", "Date", previous);
   }
   if (extraction.start_time && !next.event_time && editable("event_time")) {
+    const previous = next.event_time;
     next.event_time = extraction.start_time;
-    filled.push("Start time");
+    report("event_time", "Start time", previous);
   }
 
   // Flat event fields win; the structured venue only fills a gap. Its city is
@@ -183,9 +212,10 @@ export function applyExtractionToDraft(
   if (extraction.price && !next.price_type && editable("price_type") && editable("price_amount")) {
     const mapped = mapPrice(extraction.price);
     if (mapped) {
+      const previous = next.price_type;
       next.price_type = mapped.price_type;
       next.price_amount = mapped.price_amount;
-      filled.push("Price");
+      report("price_type", "Price", previous);
     } else {
       skipped.push("Price");
     }
@@ -196,12 +226,13 @@ export function applyExtractionToDraft(
   const mappedStyles = mapDanceStyles(extraction.dance_styles);
   const fresh = mappedStyles.filter((slug) => !next.dance_styles.includes(slug));
   if (fresh.length > 0 && editable("dance_styles")) {
+    const previous = next.dance_styles;
     next.dance_styles = [...next.dance_styles, ...fresh];
-    filled.push("Dance styles");
+    report("dance_styles", "Dance styles", previous);
   }
   if (extraction.dance_styles.length > 0 && mappedStyles.length === 0) {
     skipped.push("Dance styles");
   }
 
-  return { draft: next, filled, skipped };
+  return { draft: next, filled, skipped, applied };
 }

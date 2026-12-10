@@ -18,6 +18,8 @@ export type ComposerRecovery = {
   form: AdminEventForm;
   saved: ComposerSaved | null;
   edited: (keyof AdminEventForm)[];
+  /** What the last flyer extraction put in each field, so a repeat run reports only new changes. */
+  applied?: Partial<Record<keyof AdminEventForm, unknown>>;
 };
 
 export function readComposerRecovery(
@@ -85,6 +87,12 @@ export function readComposerRecovery(
       form,
       saved,
       edited: value.edited.filter((key: string) => key in initial || key === "event_types"),
+      ...(value.applied &&
+      typeof value.applied === "object" &&
+      !Array.isArray(value.applied) &&
+      Object.keys(value.applied).every((key) => key in initial || key === "event_types")
+        ? { applied: value.applied }
+        : {}),
     };
   } catch {
     return null;

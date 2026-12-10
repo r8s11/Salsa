@@ -9,6 +9,7 @@ export function useComposerRecovery({
   form,
   saved,
   edited,
+  applied,
   discardRecovery,
   persistedEvent,
   storageError,
@@ -20,6 +21,7 @@ export function useComposerRecovery({
   form: AdminEventForm;
   saved: ComposerSaved | null;
   edited: MutableRefObject<Set<keyof AdminEventForm>>;
+  applied: MutableRefObject<Partial<Record<keyof AdminEventForm, unknown>>>;
   discardRecovery: MutableRefObject<boolean>;
   persistedEvent: MutableRefObject<ComposerSaved | null>;
   storageError: string | null;
@@ -29,7 +31,7 @@ export function useComposerRecovery({
 }) {
   useEffect(() => {
     if (!recoveryKey) return;
-    const snapshot = { version: 1, form, edited: [...edited.current] };
+    const snapshot = { version: 1, form, edited: [...edited.current], applied: applied.current };
     const writeRecovery = () => {
       if (discardRecovery.current) return null;
       try {
@@ -50,7 +52,7 @@ export function useComposerRecovery({
       window.removeEventListener("pagehide", writeRecovery);
       writeRecovery();
     };
-  }, [form, saved, recoveryKey, discardRecovery, edited, persistedEvent, setStorageError]);
+  }, [form, saved, recoveryKey, discardRecovery, edited, applied, persistedEvent, setStorageError]);
 
   useEffect(() => {
     const beforeUnload = (event: BeforeUnloadEvent) => {

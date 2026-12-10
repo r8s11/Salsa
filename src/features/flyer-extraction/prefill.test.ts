@@ -236,6 +236,35 @@ describe("applyExtractionToDraft", () => {
     expect(draft.title).toBe("");
     expect(filled).not.toContain("Title");
   });
+
+  it("reports a field only when a repeat run changes it again", () => {
+    const extraction = { ...BASE_EXTRACTION, title: "Flyer Title", date: "2026-09-18" };
+    const first = applyExtractionToDraft(extraction, BASE_DRAFT, METROS);
+
+    expect(first.filled).toEqual(expect.arrayContaining(["Title", "Date"]));
+
+    const repeat = applyExtractionToDraft(extraction, first.draft, METROS, {
+      before: first.applied,
+    });
+
+    expect(repeat.filled).not.toContain("Title");
+    expect(repeat.filled).not.toContain("Date");
+    expect(repeat.draft.title).toBe("Flyer Title");
+  });
+
+  it("reports a cleared field as filled again only when the value comes back", () => {
+    const extraction = { ...BASE_EXTRACTION, title: "Flyer Title" };
+    const first = applyExtractionToDraft(extraction, BASE_DRAFT, METROS);
+    const cleared = { ...first.draft, title: "" };
+
+    const afterClear = applyExtractionToDraft(extraction, cleared, METROS, {
+      before: first.applied,
+    });
+
+    expect(afterClear.draft.title).toBe("Flyer Title");
+    expect(afterClear.filled).toContain("Title");
+    expect(afterClear.applied.title).toBe("Flyer Title");
+  });
 });
 
 describe("applyExtractionToDraft with structured entities", () => {

@@ -1,8 +1,10 @@
+import { useEffect } from "react";
 import "temporal-polyfill/global";
 import { Link } from "react-router-dom";
 import type { DirectorySearch, EntityDirectory, TeachingCriterion } from "../../hooks/useEntityDirectory";
 import { useDanceStyleOptions } from "../../../workspaces/hooks/useDanceStyleOptions";
 import { useMetros } from "../../../metros/hooks/useMetros";
+import { NYC_SUBLOCATIONS, subLocationLabel } from "../../../metros/model/sublocation";
 import { AUDIENCE_LABELS, LEVEL_LABELS, SERVICE_LABELS, hasTeachingCriteria, type TeachingCriteria } from "../../model/teaching";
 import { ENTITY_LABELS, entityHref, type PublicEntityRef } from "../../model";
 import type { InstructorTrustLabels } from "../../model/trustLabels";
@@ -11,7 +13,7 @@ import TrustLabels from "@/components/profile/TrustLabels";
 import { eventSummaryTimeZone } from "../../model/format";
 import { InstructorPortrait } from "../profiles/instructor/InstructorPortrait";
 import { SaveInstructor } from "../../../instructor-saves/components/SaveInstructor";
-import { NYC_SUBLOCATIONS, subLocationLabel } from "../../../metros/model/sublocation";
+import { rememberPathname, trackInstructorBatch } from "../../api/trackInstructor";
 
 /** "Tue, Dec 1" in the event's own zone (metro), never the viewer's. */
 function eventDay(value: string, metro: string | null): string | null {
@@ -124,6 +126,17 @@ export function EntityDirectoryResults({ label, resultLabel, directory }: Props)
     ? [...NYC_SUBLOCATIONS.map((borough) => ({ key: borough.slug, label: borough.name, rows: data.filter((entity) => entity.borough === borough.slug) })),
        { key: "unassigned", label: "Borough not assigned", rows: data.filter((entity) => !entity.borough) }].filter((group) => group.rows.length > 0)
     : [];
+
+  useEffect(() => {
+    if (directory.search.kind === "instructor" && data.length > 0) {
+      const slugs = data.filter((e) => e.kind === "instructor").map((e) => e.slug).filter(Boolean);
+      if (slugs.length > 0) {
+        trackInstructorBatch(slugs);
+        rememberPathname(location.pathname);
+      }
+    }
+  }, [directory, data]);
+
   return (
     <section className="entity-directory__results" aria-label={label} aria-live="polite" aria-busy={isPending} tabIndex={-1}>
       {isPending ? (

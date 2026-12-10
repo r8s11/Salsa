@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useDocumentMeta } from "../../../../../shared/seo/useDocumentMeta";
 import { canonicalUrl } from "../../../../../utils/seo";
@@ -35,7 +35,7 @@ import { ProfileMediaStrip } from "../ProfileMediaStrip";
 import { PAST_LIMIT } from "../ProfileParts";
 import { AboutSection, BackgroundSection, GallerySection, PlacesSection, PracticeSection, VideosSection } from "@/components/profile/sections/ProfileSections";
 import { SafeImage, type InstructorRenderProps } from "@/components/profile/sections/sectionTypes";
-import "./InstructorProfile.css";
+import { classifySource, rememberPathname, trackInstructor } from "../../../api/trackInstructor";
 
 export function InstructorProfile({ detail }: { detail: EntityDetail }) {
   const { entity } = detail;
@@ -99,6 +99,13 @@ export function InstructorProfileView({ detail, data, preview = false }: Instruc
     bookButton.current?.focus();
   }
 
+  useEffect(() => {
+    if (!preview && entity.slug) {
+      const source = classifySource(document.referrer);
+      trackInstructor(entity.slug, "view", source);
+      rememberPathname(window.location.pathname);
+    }
+  }, [entity, preview]);
   return (
     <article className="pf-page inp" aria-labelledby="instructor-profile-title" inert={preview || undefined}>
       <ProfileHero
@@ -115,7 +122,7 @@ export function InstructorProfileView({ detail, data, preview = false }: Instruc
       >
         {heroStyles.length > 0 && <p className="pf-prose">{heroStyles.join(" · ")}</p>}
         <TrustLabels labels={trust} />
-        <InstructorBookButton intake={teaching?.intake} inert={preview} expanded={booking} trigger={bookButton} onOpen={() => booking ? dismiss() : setBooking(true)} />
+        <InstructorBookButton intake={teaching?.intake} inert={preview} expanded={booking} trigger={bookButton} onOpen={() => { if (booking) { dismiss(); } else { trackInstructor(entity.slug, "book_click", "na"); setBooking(true); } }} />
         <SaveInstructor instructorId={entity.id} label="Save instructor" />
       </ProfileHero>
 

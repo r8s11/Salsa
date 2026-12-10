@@ -273,3 +273,20 @@ Session 130 defines the instructor metrics dictionary and privacy limits as a re
 To make it easier for models to know where they're going and what they have to do. I had Nemotron 3.5 confuse what it was supposed to read and what it's supposed to take on.  
   
  So sometimes I'm very I go through the list of task faces and to save some for higher level models like Sol, Astra and Opus. But by default any other model can do it especially since the tasks are meant to be fit for worker models. So that's it keep the default but again give me the option as I go through them. Then maybe I want to escalate tasks.
+## 2026-12-10 — Session 131 (anonymous instructor counters)
+
+Session 131 implements anonymous instructor counter writes: profile views, search appearances and Book Instructor clicks. Counting is unarmed until the owner runs the arming statement; unarmed metrics write nothing. Per-visitor daily dedupe via salted visitor hash (cap 50 calls), team/preview/unclaimed listings excluded, swallows failures, respects DNT/GPC.
+
+**Migration:** `supabase/migrations/20261210050000_instructor_anonymous_counters.sql` — `instructor_metric_daily`, `instructor_metric_salt`, `instructor_metric_seen`, `instructor_metric_armed` tables (RLS, no public/anon grants on tables); `instructor_track(text,text,text,uuid)` and `instructor_track_batch(text[],text,uuid)` SECURITY DEFINER RPCs granted execute to anon/authenticated; revoke all from public/anon/authenticated on tables and functions. Ships with `instructor_metric_armed` empty. Fixed two ON CONFLICT alias bugs (`seen`, `daily`) found by case K131.
+
+**Client:** `src/features/entities/api/trackInstructor.ts` — `trackInstructor(slug, metric, source)`, `trackInstructorBatch(slugs)`, `classifySource(referrer)`, `rememberPathname(pathname)`. Privacy-signal skip, localStorage client ID `salsa.instructor-visitor`, swallowed failures.
+
+**UI wiring:** `InstructorProfile.tsx` view + Book Instructor click tracking; `EntityDirectoryResults.tsx` batch appearance tracking.
+
+**Checks:** `bun scripts/artist-rsvp-acceptance/verify.mjs --case K131` PASS; `tsc --noEmit` clean; scoped ESLint clean; `vitest run src/features/entities/api/trackInstructor.test.ts` 18/18 pass; `rg -n -i "popular|trending|featured|ranking input" docs/operations/instructor-metrics.md` no matches.
+
+**Not run:** 390/1280 signed-in browser check (no browser tool). vitest for the two UI wiring components (covered by existing EntityDirectoryResults/EntityPages suites).
+
+## 2026-12-10 — Session 131 case K131
+
+Case K131 added to `scripts/artist-rsvp-acceptance/verify.mjs` (cases array + `checks.K131`): anon execute grants on both track RPCs = 2, armed all three metrics, single-client dedupe at count 1, second client increments to 2, bogus source denied, unknown slug writes nothing, batch appearance writes one row, book_click unarmed writes 0, then armed. `K131 PASS`.

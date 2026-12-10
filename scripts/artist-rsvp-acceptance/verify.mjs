@@ -15,7 +15,7 @@ const integrityObservations=process.argv.includes('--integrity-observations');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K108P','K119','K109','K110','K101','K112','K123','K125','K155','K163'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K108P','K119','K109','K110','K101','K112','K123','K125','K155','K163','K131'];
 if (integrityObservations && (serve || caseIndex !== -1)) throw Error('Choose one verification mode');
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
@@ -576,6 +576,26 @@ const checks={
   for(const bad of [{p_level:'expert'},{p_time:'18:00'},{p_date:tue,p_time:'18:00',p_zone:'Mars/Base'},{p_limit:500}])assert.equal((await http('rpc/public_instructor_search',null,{p_query:'K103',...bad})).ok,false);
   const row=(await rpc('public_instructor_search',null,{p_query:'K103 Beg'}))[0];assert.equal(row.intake,'open');assert.equal(row.kind,'instructor');assert.ok(!('controller_user_id' in row));
   assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and routine_name='public_instructor_search' and grantee='PUBLIC'"),'0');
+ },
+ async K131(){
+   sql("insert into public.instructor_metric_armed(metric,armed_at) values('view',current_date),('appearance',current_date),('book_click',current_date) on conflict(metric) do update set armed_at=current_date");
+   assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and routine_name in ('instructor_track','instructor_track_batch') and grantee in ('PUBLIC','anon')"),'2');
+   const c1=randomUUID(),c2=randomUUID(),c3=randomUUID();
+   await rpc('instructor_track',null,{p_slug:'ari-rivera',p_metric:'view',p_source:'direct_or_unknown',p_client_id:c1});
+   assert.equal(sql("select coalesce(sum(count),0) from public.instructor_metric_daily where metric='view'"),'1');
+   await rpc('instructor_track',null,{p_slug:'ari-rivera',p_metric:'view',p_source:'direct_or_unknown',p_client_id:c1});
+   assert.equal(sql("select coalesce(sum(count),0) from public.instructor_metric_daily where metric='view'"),'1');
+   await rpc('instructor_track',null,{p_slug:'ari-rivera',p_metric:'view',p_source:'direct_or_unknown',p_client_id:c2});
+   assert.equal(sql("select coalesce(sum(count),0) from public.instructor_metric_daily where metric='view'"),'2');
+   await denied('instructor_track',null,{p_slug:'ari-rivera',p_metric:'view',p_source:'bogus',p_client_id:c3});
+   await rpc('instructor_track',null,{p_slug:randomUUID(),p_metric:'view',p_source:'direct_or_unknown',p_client_id:c3});
+   assert.equal(sql("select coalesce(sum(count),0) from public.instructor_metric_daily where metric='view'"),'2');
+   await rpc('instructor_track_batch',null,{p_slugs:['ari-rivera'],p_source:'na',p_client_id:c3});
+   assert.equal(sql("select coalesce(sum(count),0) from public.instructor_metric_daily where metric='appearance'"),'1');
+   sql("delete from public.instructor_metric_armed where metric='book_click'");
+   await rpc('instructor_track',null,{p_slug:'ari-rivera',p_metric:'book_click',p_source:'na',p_client_id:c3});
+   assert.equal(sql("select coalesce(sum(count),0) from public.instructor_metric_daily where metric='book_click'"),'0');
+   sql("insert into public.instructor_metric_armed(metric,armed_at) values('book_click',current_date) on conflict(metric) do update set armed_at=current_date");
  },
 };
 async function browserStack(){

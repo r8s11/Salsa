@@ -253,6 +253,7 @@ export default function BulkFlyerImportPage({ mode }: Props) {
         url: null,
         draft: buildEmptyAdminForm(city ?? ""),
         state: error ? "validation-error" : "processing",
+        skippedFrom: null,
         analyzed: false,
         reviewed: false,
         reviewWarnings: [],
@@ -270,20 +271,31 @@ export default function BulkFlyerImportPage({ mode }: Props) {
     setProcessing(false);
   };
 
-  const skip = async (row: FlyerRow) => {
-    updateRow(row.id, { state: "skipped", reviewed: false, error: null });
+  /**
+   * Skip keeps the upload and the row's edits so the person can undo it while
+   * the batch is open. Only the most recent skip stays undoable; saving or
+   * leaving closes the path and the temporary upload is cleaned up then.
+   */
+  const skip = (row: FlyerRow) => {
+    setRows((current) =>
+      current.map((candidate) =>
+        candidate.id === row.id
+          ? { ...candidate, state: "skipped", skippedFrom: row.state }
+          : candidate.state === "skipped"
+            ? { ...candidate, skippedFrom: null }
+            : candidate
+      )
+    );
     const next = nextToReview(rows, row.id);
     if (next) setSelectedId(next.id);
     focusReview(!next);
-    if (row.url) {
-      try {
-        await removeEventFlyer(row.url);
-        temporaryUrls.current.delete(row.url);
-        updateRow(row.id, { url: null });
-      } catch {
-        // Keep the URL for best-effort cleanup on departure.
-      }
-    }
+  };
+
+  const undoSkip = (row: FlyerRow) => {
+    if (row.state !== "skipped" || !row.skippedFrom) return;
+    updateRow(row.id, { state: row.skippedFrom, skippedFrom: null });
+    setSelectedId(row.id);
+    focusReview(false);
   };
 
   const confirm = (row: FlyerRow) => {
@@ -376,6 +388,15 @@ export default function BulkFlyerImportPage({ mode }: Props) {
         });
       }
     }
+    // Saving closes the batch: a skipped flyer can no longer come back, so its
+    // temporary upload is removed here rather than on departure.
+    for (const row of rows.filter((candidate) => candidate.state === "skipped")) {
+      if (row.url) {
+        void removeEventFlyer(row.url).catch(() => undefined);
+        temporaryUrls.current.delete(row.url);
+      }
+      updateRow(row.id, { skippedFrom: null, url: null });
+    }
     if (created || unknown) void queryClient.invalidateQueries({ queryKey: ["events"] });
     setSummary(
       [
@@ -450,6 +471,9 @@ export default function BulkFlyerImportPage({ mode }: Props) {
     rows.length > 0 && confirmedCount > 0 && readingCount === 0 && !rows.some(needsReview)
       ? `All flyers are reviewed. ${plural(confirmedCount, "flyer is", "flyers are")} confirmed and ready to save or publish below.`
       : null;
+  const undoableSkip = [...rows]
+    .reverse()
+    .find((row) => row.state === "skipped" && row.skippedFrom);
   const outcomes = rows.filter(
     (row) => row.state === "created" || row.state === "save-error" || row.state === "save-unknown"
   );
@@ -591,6 +615,25 @@ export default function BulkFlyerImportPage({ mode }: Props) {
         </section>
       )}
 
+      {undoableSkip && (
+        <div className="admin-card bulk-flyers__skip-undo" role="status">
+          <p>
+            {undoableSkip.file.name} skipped. Its flyer and edits stay in this batch until you
+            save or leave, so an accidental skip can be undone.
+          </p>
+          <div className="bulk-flyers__note-actions">
+            <button
+              type="button"
+              className="admin-btn admin-btn--secondary"
+              disabled={saving}
+              onClick={() => undoSkip(undoableSkip)}
+            >
+              Undo skip
+            </button>
+          </div>
+        </div>
+      )}
+
       {outcomes.length > 0 && (
         <section className="admin-card bulk-flyers__results" aria-labelledby="bulk-results-title">
           <h2 id="bulk-results-title">Save results</h2>
@@ -660,7 +703,7 @@ export default function BulkFlyerImportPage({ mode }: Props) {
             })
           }
           onConfirm={() => confirm(selected)}
-          onSkip={() => void skip(selected)}
+          onSkip={() => skip(selected)}
           onRetryAnalysis={() => void analyze(selected)}
           onEnterManually={() =>
             updateRow(selected.id, {

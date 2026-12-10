@@ -164,6 +164,66 @@ describe("BulkFlyerImportPage", () => {
     expect(mocks.removeEventFlyer).toHaveBeenCalledWith("https://example.com/second.png");
   });
 
+  it("undoes an accidental skip with its attachment and edits", async () => {
+    const user = userEvent.setup();
+    const page = renderPage("host");
+    await user.upload(screen.getByLabelText("Flyer images"), [
+      new File(["one"], "first.png", { type: "image/png" }),
+      new File(["two"], "second.png", { type: "image/png" }),
+    ]);
+    await waitFor(() => expect(screen.getByLabelText("Flyer images")).toBeEnabled());
+    await user.click(await frame("second.png"));
+    const title = screen.getByLabelText("Event Title *");
+    await user.clear(title);
+    await user.type(title, "Second edited");
+    await user.click(screen.getByRole("button", { name: "Skip this flyer" }));
+
+    expect(await frame("second.png")).toHaveAccessibleName("second.png: Skipped");
+    // The upload stays while the skip can still be undone.
+    expect(mocks.removeEventFlyer).not.toHaveBeenCalledWith("https://example.com/second.png");
+    expect(screen.getByText(/second\.png skipped\./)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Undo skip" }));
+
+    expect(await frame("second.png")).toHaveAccessibleName("second.png: Needs review");
+    const review = detail("second.png");
+    expect(within(review).getByRole("img", { name: "Flyer second.png" })).toHaveAttribute(
+      "src",
+      "https://example.com/second.png"
+    );
+    expect(within(review).getByLabelText("Event Title *")).toHaveValue("Second edited");
+    // Restored from the kept upload, never uploaded twice.
+    expect(mocks.uploadEventFlyer).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("button", { name: "Undo skip" })).not.toBeInTheDocument();
+
+    // Leaving the batch closes the undo path and cleans the kept upload.
+    page.unmount();
+    expect(mocks.removeEventFlyer).toHaveBeenCalledWith("https://example.com/second.png");
+  });
+
+  it("clears the undo path once the batch is saved", async () => {
+    const user = userEvent.setup();
+    renderPage("admin");
+    await user.upload(screen.getByLabelText("Flyer images"), [
+      new File(["one"], "first.png", { type: "image/png" }),
+      new File(["two"], "second.png", { type: "image/png" }),
+    ]);
+    await waitFor(() => expect(screen.getByLabelText("Flyer images")).toBeEnabled());
+    await user.click(await frame("second.png"));
+    await user.click(screen.getByRole("button", { name: "Skip this flyer" }));
+    expect(screen.getByRole("button", { name: "Undo skip" })).toBeInTheDocument();
+
+    await user.click(await frame("first.png"));
+    await user.click(screen.getByRole("button", { name: "Confirm details against flyer" }));
+    await user.click(within(saveBar()).getByRole("button", { name: "Save 1 as draft" }));
+
+    await waitFor(() =>
+      expect(within(saveBar()).getByRole("status")).toHaveTextContent("1 draft saved.")
+    );
+    expect(screen.queryByRole("button", { name: "Undo skip" })).not.toBeInTheDocument();
+    expect(mocks.removeEventFlyer).toHaveBeenCalledWith("https://example.com/second.png");
+  });
+
   it("shows a matching advisory report, ignores stale reports, and does not gate saving", async () => {
     const user = userEvent.setup();
     let input: Blob | undefined;

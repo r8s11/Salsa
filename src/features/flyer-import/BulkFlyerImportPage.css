@@ -591,6 +591,19 @@
   justify-self: center;
 }
 
+/* Stays on screen after Skip moves focus to the next flyer, so the undo is
+   reachable without hunting for the skipped frame. */
+.bulk-flyers__skip-undo {
+  padding: 1rem 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.bulk-flyers__skip-undo p {
+  margin: 0;
+  color: var(--admin-text-secondary);
+  line-height: 1.5;
+}
+
 /* The shared event form, flattened into ruled sections for review. Colour,
    type and control states come from EventForm's own admin token mapping. */
 .bulk-flyers .event-form {

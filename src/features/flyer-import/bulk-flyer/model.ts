@@ -2,21 +2,28 @@ import type { DeskState } from "../../../components/desk/deskModel";
 import type { EventFormDraft } from "../../../features/events/components/EventForm/types";
 
 export type SaveIntent = "draft" | "publish";
+export type FlyerRowState =
+  | "processing"
+  | "ready"
+  | "validation-error"
+  | "analysis-error"
+  | "save-error"
+  /** The save request got no verdict; the event may exist. Never resent automatically. */
+  | "save-unknown"
+  | "skipped"
+  | "created";
+
 export type FlyerRow = {
   id: string;
   file: File;
   url: string | null;
   draft: EventFormDraft;
-  state:
-    | "processing"
-    | "ready"
-    | "validation-error"
-    | "analysis-error"
-    | "save-error"
-    /** The save request got no verdict; the event may exist. Never resent automatically. */
-    | "save-unknown"
-    | "skipped"
-    | "created";
+  state: FlyerRowState;
+  /**
+   * The state skip replaced, so the batch can undo an accidental skip. Cleared
+   * when the batch is saved or left; a skipped row keeps its upload meanwhile.
+   */
+  skippedFrom: FlyerRowState | null;
   analyzed: boolean;
   reviewed: boolean;
   reviewWarnings: string[];

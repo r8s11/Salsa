@@ -263,6 +263,12 @@ export default function SubmitEventPage() {
                       focusForm();
                     }}
                     remainingRetries={Math.max(0, 3 - extractionAttempts)}
+                    imageUrl={flyerItems[0]?.url || undefined}
+                    entered={{
+                      event_date: form.event_date,
+                      event_time: form.event_time,
+                      location: form.location,
+                    }}
                   />
                   {extractionStatus === "success" && prefillFeedback && (
                     <div className="submit-flyer__notice" role="status">

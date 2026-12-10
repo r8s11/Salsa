@@ -103,6 +103,18 @@ const PARTIAL_EXTRACTION: ExtractedEvent = {
   details: [],
 };
 
+// A flyer with nothing readable for the three details that decide where and
+// when people show up.
+const SPARSE_EXTRACTION: ExtractedEvent = {
+  ...PARTIAL_EXTRACTION,
+  title: null,
+  date: null,
+  start_time: null,
+  venue_name: null,
+  city: null,
+  dance_styles: [],
+};
+
 // Same flyer, but the extractor returned structured entities. A venue only —
 // no organizer, instructors or school — keeps the review to one group.
 const STRUCTURED_EXTRACTION: ExtractedEvent = {
@@ -269,6 +281,51 @@ describe("SubmitEventPage flyer extraction (Phase 3)", () => {
     // The "Some information wasn't visible on the flyer" note is hidden; the
     // panel shows only what the flyer actually contained.
     expect(screen.queryByText(/wasn't visible on the flyer/i)).not.toBeInTheDocument();
+  });
+
+  it("keeps the uploaded flyer in view beside the suggestions", async () => {
+    const user = userEvent.setup();
+    mockFlyerExtraction.extractEventFromFlyer.mockResolvedValueOnce(PARTIAL_EXTRACTION);
+    renderPage();
+    await uploadFlyer(user);
+    await user.click(screen.getByRole("button", { name: /Extract Event Details/i }));
+
+    const image = await screen.findByRole("img", { name: "Flyer being reviewed" });
+    expect(image).toHaveAttribute("src", FLYER_URL);
+    expect(screen.getByRole("link", { name: "Open full size" })).toHaveAttribute("href", FLYER_URL);
+  });
+
+  it("keeps a date typed before extraction and flags the flyer's different date", async () => {
+    const user = userEvent.setup();
+    mockFlyerExtraction.extractEventFromFlyer.mockResolvedValueOnce(PARTIAL_EXTRACTION);
+    renderPage();
+    fireEvent.change(screen.getByLabelText("Date *"), { target: { value: "2026-11-20" } });
+    await uploadFlyer(user);
+    await user.click(screen.getByRole("button", { name: /Extract Event Details/i }));
+
+    expect(await screen.findByText(/Flyer analyzed/i)).toBeInTheDocument();
+    expect(
+      screen.getByText("Differs from your date, November 20, 2026, which is kept.")
+    ).toBeInTheDocument();
+    // The form value still wins; the flag only asks the person to compare.
+    expect(screen.getByLabelText("Date *")).toHaveValue("2026-11-20");
+  });
+
+  it("flags the date, time and venue when the flyer does not show them", async () => {
+    const user = userEvent.setup();
+    mockFlyerExtraction.extractEventFromFlyer.mockResolvedValueOnce(SPARSE_EXTRACTION);
+    renderPage();
+    await uploadFlyer(user);
+    await user.click(screen.getByRole("button", { name: /Extract Event Details/i }));
+
+    expect(await screen.findByText(/Flyer analyzed/i)).toBeInTheDocument();
+    const panel = screen.getByText(/Flyer analyzed/i).closest(".flyer-extraction-panel");
+    if (!panel) throw new Error("extraction panel not found");
+    const review = within(panel as HTMLElement);
+    expect(review.getAllByText("Not found on the flyer")).toHaveLength(3);
+    expect(review.getByText("Enter the date yourself.")).toBeInTheDocument();
+    expect(review.getByText("Enter the time yourself.")).toBeInTheDocument();
+    expect(review.getByText("Enter the venue yourself.")).toBeInTheDocument();
   });
 
   it("keeps the flyer's venue text for an ambiguous match until the person chooses", async () => {

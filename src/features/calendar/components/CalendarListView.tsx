@@ -7,7 +7,6 @@ import {
   formatCalendarTime,
   sortCalendarEvents,
 } from "../model/calendarEvents";
-import { resolveEventFlyer } from "../../events/components/event-modal/eventModalImage";
 import { isRecentlyApproved } from "../../events/model/recentlyApproved";
 import { eventTypeLabels, scheduleXEventTypes } from "../../events/model/eventTypeDisplay";
 import "temporal-polyfill/global";
@@ -133,21 +132,6 @@ export default function CalendarListView({
                     <span className="calendar-list-rail-day">{rail.day}</span>
                     <span className="calendar-list-rail-month">{rail.month}</span>
                   </span>
-                  <span className="calendar-list-thumb-wrap">
-                    <img
-                      className="calendar-list-thumbnail"
-                      src={resolveEventFlyer(event)}
-                      alt=""
-                      width={64}
-                      height={80}
-                      loading="lazy"
-                      onError={(error) => {
-                        const image = error.currentTarget;
-                        const fallback = resolveEventFlyer({ ...event, imageUrl: undefined });
-                        if (image.getAttribute("src") !== fallback) image.src = fallback;
-                      }}
-                    />
-                  </span>
                   <span className="calendar-list-copy">
                     <span className="calendar-list-heading">
                       <strong className="calendar-list-title" dir="auto">{event.title}</strong>
@@ -159,9 +143,6 @@ export default function CalendarListView({
                         sourceType: event.sourceType,
                       }) && <span className="recently-approved-badge">Just approved</span>}
                     </span>
-                    {event.description && (
-                      <span className="calendar-list-description" dir="auto">{event.description}</span>
-                    )}
                     <span className="calendar-list-meta">
                       <span>
                         <Clock size={14} aria-hidden />
@@ -174,13 +155,6 @@ export default function CalendarListView({
                         </span>
                       )}
                     </span>
-                    {event.danceStyles?.length ? (
-                      <span className="calendar-list-styles">
-                        {event.danceStyles.map((style) => (
-                          <span key={style} dir="auto">{style}</span>
-                        ))}
-                      </span>
-                    ) : null}
                   </span>
                   <ArrowUpRight className="calendar-list-arrow" size={18} aria-hidden />
                 </button>

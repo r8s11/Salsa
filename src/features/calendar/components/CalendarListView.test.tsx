@@ -39,12 +39,16 @@ describe("CalendarListView", () => {
     ]);
   });
 
-  it("renders a small decorative flyer thumbnail and selects the event", () => {
+  it("shows the time, title and venue in one row and selects the event", () => {
     const onSelect = vi.fn();
     const selectedEvent = makeEvent("event-1", "Boston Social", "2026-09-15 19:00");
     render(<CalendarListView events={[selectedEvent]} onSelect={onSelect} />);
 
-    expect(screen.getByText("7:00 PM")).toBeInTheDocument();
+    const row = screen.getByRole("button", { name: /Boston Social/ });
+    expect(row).toHaveTextContent("7:00 PM");
+    expect(row).toHaveTextContent("Boston Social");
+    expect(row).toHaveTextContent("Dance Hall");
+    expect(row.querySelector("img")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: /Boston Social/ }));
     expect(onSelect).toHaveBeenCalledWith(selectedEvent);
@@ -61,7 +65,7 @@ describe("CalendarListView", () => {
     expect(screen.getByText("Concert · Social")).toBeInTheDocument();
   });
 
-  it("shows an overnight event's full time range, description, and dance styles", () => {
+  it("shows an overnight event's full time range without extra detail lines", () => {
     const event = {
       ...makeEvent("overnight", "Late social", "2026-09-15 22:00"),
       end: "2026-09-16 01:00",
@@ -70,24 +74,10 @@ describe("CalendarListView", () => {
     };
     render(<CalendarListView events={[event]} onSelect={vi.fn()} />);
 
-    expect(screen.getByText("10:00 PM – 1:00 AM (next day)")).toBeInTheDocument();
-    expect(screen.getByText(event.description)).toBeInTheDocument();
-    expect(screen.getByText("Salsa")).toBeInTheDocument();
-    expect(screen.getByText("Bachata")).toBeInTheDocument();
-  });
-
-  it("replaces an unreachable flyer with event-specific fallback artwork without retrying forever", () => {
-    const event = {
-      ...makeEvent("broken-flyer", "Bachata social", "2026-09-15 22:00"),
-      imageUrl: "https://invalid.example/flyer.jpg",
-      danceStyles: ["Bachata"],
-    };
-    const { container } = render(<CalendarListView events={[event]} onSelect={vi.fn()} />);
-    const image = container.querySelector("img")!;
-    fireEvent.error(image);
-    expect(image).toHaveAttribute("src", "/images/event-fallbacks/bachata.svg");
-    fireEvent.error(image);
-    expect(image).toHaveAttribute("src", "/images/event-fallbacks/bachata.svg");
+    const row = screen.getByRole("button", { name: /Late social/ });
+    expect(row).toHaveTextContent("10:00 PM – 1:00 AM (next day)");
+    expect(screen.queryByText(event.description)).not.toBeInTheDocument();
+    expect(screen.queryByText("Salsa")).not.toBeInTheDocument();
   });
 
   it("names the actual end date for an event spanning more than one night", () => {

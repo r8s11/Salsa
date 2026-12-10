@@ -188,6 +188,34 @@ describe("AdminLayout", () => {
     expect(burger).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("paints the browser chrome with the desk's own surface colour", async () => {
+    const meta = document.createElement("meta");
+    meta.name = "theme-color";
+    meta.content = "#0b1326";
+    document.head.appendChild(meta);
+    const view = renderLayout();
+
+    try {
+      const shell = document.querySelector(".admin-shell");
+      expect(shell).not.toBeNull();
+      expect(meta.content).toBe("#0b1326");
+
+      await act(async () => {
+        shell?.setAttribute("data-theme", "light");
+      });
+      expect(meta.content).toBe("#f8fafc");
+
+      await act(async () => {
+        shell?.setAttribute("data-theme", "dark");
+      });
+      expect(meta.content).toBe("#0b1326");
+    } finally {
+      view.unmount();
+      expect(meta.content).toBe("#0b1326");
+      meta.remove();
+    }
+  });
+
   it("releases the page when the open drawer gives way to the desktop sidebar", async () => {
     const desktop = Object.assign(new EventTarget(), { matches: false, media: "(min-width: 1024px)" });
     const originalMatchMedia = window.matchMedia.bind(window);

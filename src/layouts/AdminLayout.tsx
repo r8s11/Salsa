@@ -16,6 +16,9 @@ import "../styles/admin.css";
 import "./AdminLayout.css";
 
 const COLLAPSE_STORAGE_KEY = "admin-sidebar-collapsed";
+/** Browser chrome colours: the site's ground, and a light desk's surface. */
+const PUBLIC_CHROME = "#0b1326";
+const ADMIN_LIGHT_CHROME = "#f8fafc";
 
 function readStoredCollapsed(): boolean {
   return window.localStorage.getItem(COLLAPSE_STORAGE_KEY) === "true";
@@ -89,6 +92,25 @@ export default function AdminLayout() {
   useEffect(() => {
     window.localStorage.setItem(COLLAPSE_STORAGE_KEY, String(sidebarCollapsed));
   }, [sidebarCollapsed]);
+  // The public site never changes scheme, so the only per-scheme chrome is the
+  // desk's: a light desk paints a light bar, and leaving restores the site's.
+  const shellRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const shell = shellRef.current;
+    if (!meta || !shell) return;
+    const previous = meta.content;
+    const sync = () => {
+      meta.content = shell.dataset.theme === "light" ? ADMIN_LIGHT_CHROME : PUBLIC_CHROME;
+    };
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(shell, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => {
+      observer.disconnect();
+      meta.content = previous;
+    };
+  }, []);
   useLayoutEffect(() => {
     const pending = document.documentElement.dataset.pendingAdminTheme;
     if (pending) {
@@ -123,7 +145,12 @@ export default function AdminLayout() {
   const mode = isHostRoute ? "host" : "admin";
 
   return (
-    <div className="admin-shell" data-mode={mode} data-collapsed={sidebarCollapsed}>
+    <div
+      ref={shellRef}
+      className="admin-shell"
+      data-mode={mode}
+      data-collapsed={sidebarCollapsed}
+    >
       <SkipLink targetId="admin-main">Skip to content</SkipLink>
       <AdminSidebar
         variant="fixed"

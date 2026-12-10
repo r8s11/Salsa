@@ -213,6 +213,26 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Taps paint the app's own pressed state instead of the browser's grey flash.
+   Keyboard focus rings are unaffected. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A control answers the first tap: no double-tap-to-zoom wait. Panning and
+   pinch-zoom still work, and a component that needs a different value (a drag
+   surface, say) still wins on its own class. */
+a,
+button,
+[role="button"],
+summary,
+label,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
 /* Anchors carrying no component class had no styling at all and fell back to
    the browser default. Target only those: every classed anchor is owned by a
    component, and an `a[class]` reset would tie with those component rules on

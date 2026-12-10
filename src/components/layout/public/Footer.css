@@ -3,7 +3,10 @@
   background: var(--surface);
   color: var(--text-muted);
   border-top: 1px solid var(--border);
-  padding: clamp(1.75rem, 3.5vw, 2.5rem) var(--gutter) 1rem;
+  /* With viewport-fit=cover the page reaches the screen edges; keep the last
+     row clear of the home indicator. */
+  padding: clamp(1.75rem, 3.5vw, 2.5rem) var(--gutter)
+    calc(1rem + env(safe-area-inset-bottom));
 }
 
 .site-footer .footer-content {

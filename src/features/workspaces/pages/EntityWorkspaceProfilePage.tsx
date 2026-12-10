@@ -73,7 +73,7 @@ const PROFILE_FIELDS: Record<ManagedKind, FieldSpec[]> = {
   ],
   venue: [
     { key: "description", label: "Description", kind: "textarea", maxLength: 1200, hint: "Shown on your public page. Plain text, up to 1,200 characters." },
-    { key: "visit_access_note", label: "Visit and access note", kind: "textarea", maxLength: 600, hint: "Optional. Public on a published listing. Describe entrance steps, lifts or a public venue contact. Do not include anyone’s personal needs or private details." },
+    { key: "visit_access_note", label: "Visit and access note", kind: "textarea", maxLength: 600, hint: "Optional. Public on a published listing. Describe entrance steps, lifts, where to park or a public venue contact. Do not promise parking availability or include anyone’s personal needs or private details." },
     { key: "image_url", label: "Image link", kind: "url", secureOnly: true, maxLength: 2048, hint: "A full https:// link to a photo of your venue that you took or have written permission to publish. Don't use another site's photo or a flyer, or a photo that identifies people who haven't agreed. Shown at the top of your public page." },
     WEBSITE,
     INSTAGRAM,

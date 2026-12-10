@@ -26,7 +26,7 @@ Owner and Manager members can update the venue's editable profile fields.
 
 **Description**, **Image link**, **Website**, **Instagram**, **Street address**, and the read-only city appear publicly. **Phone**, **Address line 2**, and **Postal code** are not shown on your public page; Salsa Segura staff can see them.
 
-Use the optional **Visit and access note** for practical arrival details, such as entrance steps, lifts, or a public venue contact. Keep it to 600 characters. Do not include private contact details or anyone’s personal accessibility needs. Published listings label it **Provided by the venue**; it is not a guarantee. To remove it, clear the field and select **Save profile**. Visitors then see **Ask the venue**.
+Use the optional **Visit and access note** for practical arrival details, such as entrance steps, lifts, where to park, or a public venue contact. Name a car park or street only if it is genuinely available; never promise that a space or a free spot will be there. Keep it to 600 characters. Do not include private contact details or anyone’s personal accessibility needs. Published listings label it **Provided by the venue**; it is not a guarantee. To remove it, clear the field and select **Save profile**. Visitors then see **Ask the venue**.
 
 The image must be a full `https://` link to a photo of your venue that you took or have written permission to publish. Don't use another site's photo or a flyer, or a photo that identifies people who haven't agreed. There is no file upload. Saved changes go live immediately; a broken photo link is hidden while the rest of the page remains available.
 

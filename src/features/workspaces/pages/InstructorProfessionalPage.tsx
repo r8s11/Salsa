@@ -6,6 +6,7 @@ import { useEducationalEvents } from "../../entities/hooks/useEducationalEvents"
 import type { PublicInstructorProfile } from "../../entities/model/professionalProfile";
 import { ProfilePreviewDraft } from "../components/professional/profilePreviewDraft";
 import { WorkspaceAccessError } from "../api/workspacesRepo";
+import { saveInstructorAnnouncement } from "../api/workspacesRepo";
 import ProfileBasicsEditor from "../components/professional/ProfileBasicsEditor";
 import ProfilePlacesEditor from "../components/professional/ProfilePlacesEditor";
 import ProfileStylesLevelsEditor from "../components/professional/ProfileStylesLevelsEditor";
@@ -46,12 +47,16 @@ function ProfessionalBody({ workspace }: { workspace: Extract<EntityWorkspace, {
   const [preview, setPreview] = useState<PublicInstructorProfile | null>(null);
   const teaching = useInstructorTeaching(workspace.entity.slug).data ?? null;
   // The preview reads the saved events only: no draft event can appear here.
+  const [announcementDraft, setAnnouncementDraft] = useState("");
   const educational = useEducationalEvents(instructorId).data ?? null;
   const [dirtyGroups, setDirtyGroups] = useState<Record<string, boolean>>({});
   const onDirtyChange = useCallback((group: string, dirty: boolean) => {
     setDirtyGroups((current) => (current[group] === dirty ? current : { ...current, [group]: dirty }));
   }, []);
   useDjUnsavedWarning(Object.values(dirtyGroups).some(Boolean), "Leave without saving your profile changes?");
+  const saveAnnouncement = async () => {
+    await saveInstructorAnnouncement(instructorId, announcementDraft || null);
+  };
 
   if (query.isPending || mediaQuery.isPending) return <p className="ws-note" role="status">Loading the professional profile…</p>;
   if (query.isError || mediaQuery.isError) {
@@ -74,6 +79,24 @@ function ProfessionalBody({ workspace }: { workspace: Extract<EntityWorkspace, {
       <ProfileTrainingEditor {...props} />
       <ProfileMediaEditor instructorId={instructorId} media={media} profile={profile} onDirtyChange={onDirtyChange} />
       <ProfileLinksEditor instructorId={instructorId} media={media} onDirtyChange={onDirtyChange} />
+      <section className="ws-teaching__part" aria-labelledby="instructor-announcement">
+        <h2 id="instructor-announcement">Announcement</h2>
+        <p className="ws-note">A short public announcement saved followers see once. 500 characters max.</p>
+        <textarea
+          value={announcementDraft}
+          onChange={(event) => setAnnouncementDraft(event.target.value)}
+          maxLength={500}
+          rows={3}
+          className="ws-input"
+        />
+        <button
+          type="button"
+          disabled={announcementDraft === ""}
+          onClick={saveAnnouncement}
+        >
+          Save announcement
+        </button>
+      </section>
       <section className="ws-teaching__part" aria-labelledby="instructor-preview">
         <h2 id="instructor-preview">Preview</h2>
         <button type="button" className="desk__action" aria-expanded={preview !== null} onClick={() => setPreview(preview ? null : Object.assign({

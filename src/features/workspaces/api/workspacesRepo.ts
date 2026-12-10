@@ -258,6 +258,10 @@ export function saveInstructorHours(instructorId: string, timeZone: string | nul
 export function setInstructorIntake(instructorId: string, intake: TeachingIntake): Promise<TeachingIntake> {
   return call<TeachingIntake>("instructor_intake_set", { p_instructor_id: instructorId, p_intake: intake });
 }
+/** Publish or clear a bounded announcement to saved followers; owner or manager only. */
+export function saveInstructorAnnouncement(instructorId: string, announcement: string | null): Promise<void> {
+  return call<void>("instructor_announcement_save", { p_instructor_id: instructorId, p_announcement: announcement });
+}
 
 /** The professional profile and its pick lists; owners and managers only. */
 export function fetchInstructorProfileManage(instructorId: string): Promise<InstructorProfileManage> {

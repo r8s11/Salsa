@@ -555,6 +555,8 @@ export type InstructorTeachingManage = {
   /** Stored setting; `intake_effective` is what students see. */
   intake: TeachingIntake;
   intake_effective: TeachingIntake;
+  announcement: string | null;
+  announcement_at: string | null;
   has_controller: boolean;
   is_controller: boolean;
 };

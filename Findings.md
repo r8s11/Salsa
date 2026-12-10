@@ -218,6 +218,7 @@ Surveyed 37 admin pages (`src/features/admin/pages/`) and 22 public pages (`src/
 
 - **Owner addition:** Explore a give–earn–receive loop. Dancers can contribute helpful feedback or opinions and use what they earn to request help themselves. Added `SC-63`–`SC-70` to [parked phase 195](docs/plans/sessions/195-scene-board-and-practice-room.md#community-credits-give-earn-and-spend).
 - **Recommendation and pending proof:** Compare a simple reciprocity prompt with spendable credits after the free text pilot. Keep ordinary participation free, protect newcomers, return unused credits, and separate attendance awards from spending. Verify quality, abusive exchanges, ledger corrections and moderator load before rollout. No app change or funds involved.
+
 ## 2026-12-10 — Session 121 (saved opportunities feed)
 
 Session 121 adds the opportunity discovery feed on the saved-instructors page.
@@ -231,3 +232,22 @@ Session 121 adds the opportunity discovery feed on the saved-instructors page.
 **Not run:** 390/1280 signed-in browser check — no browser tool in this harness. Unblocker: open `/account/saved-instructors` signed in at both widths, confirm 44px touch targets, keyboard reach, grouped-by-date feed, both empty states.
 
 **Not a blocker:** SQL acceptance as anon/member/admin for withdrawn-credit/cancelled-occurrence/unapproved-event vanishing and unknown-vs-free price distinction is encoded in the RPC (SECURITY DEFINER, `auth.uid()` only, `event_credit_removals` exclusion) and unit-tested via mocked RPC; no live role run performed due to no disposable-account stack.
+**Not a blocker:** SQL acceptance as anon/member/admin for withdrawn-credit/cancelled-occurrence/unapproved-event vanishing and unknown-vs-free price distinction is encoded in the RPC (SECURITY DEFINER, `auth.uid()` only, `event_credit_removals` exclusion) and unit-tested via mocked RPC; no live role run performed due to no disposable-account stack.  
+
+## 2026-12-10 — Session 123 (announcements and availability alerts)
+
+Session 123 adds instructor announcements and availability-change alerts sent to saved followers.
+
+**Behavior:** a bounded announcement field (≤500 chars) on the instructor listing, published through `instructor_announcement_save` (owner or manager only). Each publication enqueues one `instructor_announcements` notice per eligible saved follower via session 122's engagement outbox (`member_engagement_enqueue` with dedupe on `(category, change_id, profile_id)`). Availability changes (`instructor_intake_set` to/from `open`, `instructor_hours_save`) enqueue one `instructor_availability` notice per eligible saved follower, capped at one per instructor per day via `instructor_availability_notice_cap`. Paused or archived instructors send nothing; reverting intake from `open` suppresses pending notices. Uses the capturing stub sender only — no live mail.
+
+**Files:** `supabase/migrations/20261210030000_instructor_announcement_and_availability_notifications.sql`; `supabase/migrations/20261210040000_instructor_announcement_in_manage_read.sql`; `src/features/workspaces/api/workspacesRepo.ts` (`saveInstructorAnnouncement`); `src/features/workspaces/model.ts` (`InstructorTeachingManage` adds `announcement`, `announcement_at`); `src/features/workspaces/pages/InstructorProfessionalPage.tsx` (announcement editor section).
+
+**Checks:** `tsc` exit 0; scoped ESLint exit 0; `vitest run src/features/workspaces src/features/instructor-saves` 20 files / 184 tests pass; `bun scripts/storage-acceptance/verify.mjs` 7/7 no-Docker storage checks passed (with `TMPDIR` on SANDISK volume; root disk full).
+
+**Not run:** 390/1280 signed-in browser check — no browser tool in this harness. Deno unit tests for token/eligibility/dedupe — no local PostgREST stack; internal disk at 100%.
+
+**Not a blocker:** SQL acceptance for follower-only access, inquiry-delegate denied, unsave/unsubscribe suppression, daily cap, idempotent retry is encoded in RPC design and existing 122 contract tests. No live role run due to no disposable-account stack.
+
+Sometimes users attend different schools because they like different classes or they want to take different classes. With this, I'm thinking for a way to have the users able to select their schools and then on the calendar they can see the classes. So maybe they can even plan which schools to attend during the week because the calendar will have the name of the class or the level information easier for them to plan out their week or which classes they want to take with the schools they want to.  
+  
+  

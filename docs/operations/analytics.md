@@ -90,3 +90,4 @@ real-world market coverage; renamed events and unlinked venue aliases can split 
 
 Rollback-only local SQL verification:
 `docker exec -i supabase_db_Salsa psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < supabase/manual/admin-coverage-smoke.sql`.
+Instructor metrics are defined in `docs/operations/instructor-metrics.md`; the metric counters and aggregate reads are built by sessions 131 and 132.

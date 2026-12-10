@@ -249,5 +249,16 @@ Session 123 adds instructor announcements and availability-change alerts sent to
 **Not a blocker:** SQL acceptance for follower-only access, inquiry-delegate denied, unsave/unsubscribe suppression, daily cap, idempotent retry is encoded in RPC design and existing 122 contract tests. No live role run due to no disposable-account stack.
 
 Sometimes users attend different schools because they like different classes or they want to take different classes. With this, I'm thinking for a way to have the users able to select their schools and then on the calendar they can see the classes. So maybe they can even plan which schools to attend during the week because the calendar will have the name of the class or the level information easier for them to plan out their week or which classes they want to take with the schools they want to.  
+## 2026-12-10 — Session 130 (instructor metrics and privacy limits)
+
+Session 130 defines the instructor metrics dictionary and privacy limits as a reference page (documentation only; no migration, function, component or flag change).
+
+**Behavior:** `docs/operations/instructor-metrics.md` defines 14 metrics across two groups: the pilot four (profile visits, inquiries, replied, two-way conversations) and additional metrics (search appearances, Book Instructor clicks, saves, traffic sources, response rate by weekly cohort, accepted, marked completed, most requested styles, most requested services). Each metric row has id, label, meaning, what it does not mean, source, counting unit, window, denominator, audience, first measurable date rule, and owner session. Four display states: measured, Not tracked yet, no denominator, suppressed. Response shape: `{ state, value, since }`. Privacy limits specify what is stored (closed category lists, daily counts, per-day salted visitor hash purged daily) vs never stored/returned (search text, referrer URLs, UTM, IP, user agent, email, message text, visitor lists, who saved, per-person trails). DNT/GPC not counted. Click-to-inquiry rule: clicks and inquiries are separate counts, never matched. Source categories: closed list. Open decisions table with owner and blocking condition, no values filled in.
+
+**Files:** `docs/operations/instructor-metrics.md` (new), `docs/operations/analytics.md` (one-line pointer), `.gitignore` (unignore instructor-metrics.md).
+
+**Checks:** `rg -n -i "popular|trending|featured|ranking input"` returns no matches (no forbidden terms); `git status` shows only new page + analytics.md pointer + .gitignore; `npm run check:docs` passes.
+
+**Not run:** none (documentation-only session; all acceptance criteria met). Session 131 consumes this dictionary.
   
   

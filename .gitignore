@@ -210,6 +210,7 @@ graphify-out/
 !/docs/operations/agent-measurement.md
 !/docs/operations/desk-sweep.md
 !/docs/operations/integrity-verification.md
+!/docs/operations/instructor-metrics.md
 !/docs/plans/
 /docs/plans/*
 !/docs/plans/documentation-ci/

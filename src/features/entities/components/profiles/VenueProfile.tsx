@@ -3,7 +3,7 @@ import { canonicalUrl } from "../../../../utils/seo";
 import { entityExternalLinks } from "../../model/externalLinks";
 import { entityLocation } from "../../model/format";
 import { useMetros } from "../../../metros/hooks/useMetros";
-import { entityHref, profileMedia, type EntityDetail } from "../../model";
+import { canonicalEntityHref, entityHref, profileMedia, type EntityDetail } from "../../model";
 import { EntityClaimControl } from "../../../workspaces/components/public/EntityClaimControl";
 import { EntityDjLinks } from "./EntityDjLinks";
 import { EntityEditButton } from "./EntityEditButton";
@@ -26,11 +26,12 @@ export function VenueProfile({ detail }: { detail: EntityDetail }) {
   const { metros } = useMetros();
   const location = entityLocation(entity, metros);
   const { copied, state: shareState, share } = useShareLink(entityHref(entity), entity.name);
+  const canonicalPath = canonicalEntityHref(entity);
   useDocumentMeta({
     title: entity.name,
     description: entity.description ?? `Find venue information and related dance events on Salsa Segura.`,
-    canonical: canonicalUrl(entityHref(entity)),
-    robots: "index, follow",
+    canonical: canonicalPath ? canonicalUrl(canonicalPath) : undefined,
+    robots: canonicalPath ? "index, follow" : "noindex, follow",
     image: entity.image_url,
   });
   const djs = detail.related.filter((item) => item.kind === "dj");

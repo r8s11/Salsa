@@ -6,6 +6,7 @@
 // public_entity_directory RPC), through the publishable key only.
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { entityPublicPath, eventPublicPath, isSafeSlug } from "../../src/shared/seo/publicPaths.mjs";
 
 export const CANONICAL_ORIGIN = "https://www.salsasegura.com";
 
@@ -25,8 +26,6 @@ export const ENTITY_KINDS = {
   style: { prefix: "styles", label: "Dance style" },
 };
 
-const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PAGE_KEYS = ["calendar", "about", "danceProfessionals", "contact", "privacy", "dataDeletion", "communityVoice", "help", "submit", "lessons"];
 const ENV_FILES = [".env", ".env.local", ".env.production", ".env.production.local"];
 const EVENT_PAGE_SIZE = 200;
@@ -36,25 +35,24 @@ const MAX_EVENTS = 20_000;
 const MAX_ENTITIES_PER_KIND = 5_000;
 const MAX_METROS = 2_000;
 
-export const isSafeSlug = (value) => typeof value === "string" && SLUG.test(value);
+export { isSafeSlug };
 
 /**
- * Canonical event path: the slug when it is URL-safe, else the UUID. Null for
- * rows that cannot be routed, and for any row whose status the caller surfaced
- * and that is not approved (pending, rejected, archived and cancelled never
- * reach the sitemap even if a query returns them).
+ * Canonical event path, shared with the app: the slug when it is URL-safe,
+ * else the UUID. Null for rows that cannot be routed, and for any row whose
+ * status the caller surfaced and that is not approved (pending, rejected,
+ * archived and cancelled never reach the sitemap even if a query returns them).
  */
 export function eventPath(event) {
   if (event?.status != null && event.status !== "approved") return null;
-  if (typeof event?.id !== "string" || !UUID.test(event.id)) return null;
-  return `/events/${isSafeSlug(event.slug) ? event.slug : event.id}`;
+  return eventPublicPath(event);
 }
 
 /** Public entity path. `status` is absent on the public directory refs, so only an explicit non-active row is dropped. */
 export function entityPath(entity) {
   if (entity?.status != null && entity.status !== "active") return null;
   const kind = typeof entity?.kind === "string" && Object.hasOwn(ENTITY_KINDS, entity.kind) ? ENTITY_KINDS[entity.kind] : null;
-  return kind && isSafeSlug(entity.slug) ? `/${kind.prefix}/${entity.slug}` : null;
+  return kind ? entityPublicPath(kind.prefix, entity.slug) : null;
 }
 
 /**

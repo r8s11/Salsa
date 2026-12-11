@@ -41,9 +41,11 @@ function safeOffset(value: number | undefined): number {
 }
 
 export async function fetchEntityDetail(kind: PublicEntityKind, slug: string): Promise<EntityDetail | null> {
+  // Slugs are stored lowercase, so a differently cased path reaches the same
+  // record and its canonical URL stays the one the sitemap lists.
   const { data, error } = await supabase.rpc("public_entity_detail", {
     p_kind: kind,
-    p_slug: slug,
+    p_slug: slug.toLowerCase(),
   });
   if (error) throw new Error(error.message);
   return data as EntityDetail | null;

@@ -261,6 +261,16 @@ describe("fetchApprovedEventById", () => {
     expect(queryBuilder.eq).toHaveBeenNthCalledWith(2, "status", "approved");
   });
 
+  it("resolves a differently cased slug route to the stored lowercase slug", async () => {
+    mocks.maybeSingle.mockResolvedValue({ data: { ...source, slug: "salsa-night" }, error: null });
+
+    await expect(fetchApprovedEventById("Salsa-Night")).resolves.toMatchObject({
+      slug: "salsa-night",
+    });
+
+    expect(queryBuilder.eq).toHaveBeenNthCalledWith(1, "slug", "salsa-night");
+  });
+
   it("returns null when the approved event is absent", async () => {
     mocks.maybeSingle.mockResolvedValue({ data: null, error: null });
 

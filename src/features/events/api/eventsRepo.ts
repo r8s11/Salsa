@@ -104,10 +104,12 @@ export async function fetchApprovedEventById(id: string): Promise<DatabaseEvent 
   )
     ? "id"
     : "slug";
+  // Slugs are stored lowercase, so a differently cased path reaches the same
+  // event and canonicalises to the sitemap URL instead of 404ing.
   const { data, error } = await supabase
     .from("public_events")
     .select("*")
-    .eq(column, id)
+    .eq(column, column === "slug" ? id.toLowerCase() : id)
     .eq("status", "approved")
     .maybeSingle();
 

@@ -45,6 +45,7 @@ import ButtonLink from "../components/ui/ButtonLink";
 import NotFoundPage from "./NotFoundPage";
 import EventPageStatus from "../features/events/components/EventPageStatus";
 import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
+import { eventPublicPath } from "../shared/seo/publicPaths.mjs";
 import { canonicalUrl, generateEventStructuredData, injectStructuredData } from "../utils/seo";
 
 import "./EventDetailPage.css";
@@ -100,14 +101,16 @@ export default function EventDetailPage() {
 
   useEventViewTouch(event?.id ?? null, event?.city, event?.public_entities?.organizer?.id);
 
+  // The UUID and slug forms of a night both canonicalise to the one sitemap URL.
+  const canonicalPath = event ? eventPublicPath(event) : null;
   useDocumentMeta({
     title: event?.title ?? (!isLoading && !error ? "Event not found" : "Dance event"),
     description:
       event?.description ??
       "Find salsa, bachata, and Latin dance events by city on Salsa Segura.",
-    canonical: event ? canonicalUrl(`/events/${event.slug || event.id}`) : undefined,
+    canonical: canonicalPath ? canonicalUrl(canonicalPath) : undefined,
     image: event?.image_url ?? event?.poster_image_url,
-    robots: event ? "index, follow" : "noindex, follow",
+    robots: canonicalPath ? "index, follow" : "noindex, follow",
   });
 
   useEffect(() => {

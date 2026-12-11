@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import metroAliases from "../../api/src/lib/metroAliases.json";
 import { resolveMetroSlug } from "../../src/features/metros/model/metro";
-import { buildRouteTable, isIndexable, metroRoutes, routeMeta } from "./public-routes.mjs";
+import { buildRouteTable, eventPath, isIndexable, metroRoutes, routeMeta } from "./public-routes.mjs";
+import { eventPublicPath } from "../../src/shared/seo/publicPaths.mjs";
 
 // Rows shaped like public_active_metros. Every canonical alias target is active
 // here, so each alias must land on exactly one indexable metro page.
@@ -49,6 +50,19 @@ describe("metro landing routes", () => {
         { slug: "miami", name: "Miami" },
       ]).map((route) => route.path)
     ).toEqual(["/events/miami"]);
+  });
+
+  it("puts an event's UUID and slug forms on one sitemap URL", () => {
+    const event = { id: "123e4567-e89b-42d3-a456-426614174000", slug: "noche-latina", status: "approved" };
+    const table = buildRouteTable(routeMeta, [event], [], ACTIVE);
+    const eventRoutes = table.filter((route) => route.type === "event");
+    expect(eventRoutes.map((route) => route.path)).toEqual(["/events/noche-latina"]);
+    expect(eventPath(event)).toBe(eventPublicPath(event));
+    expect(table.some((route) => route.path === `/events/${event.id}`)).toBe(false);
+    // A slug the build cannot route falls back to the UUID, the same URL the app canonicalises to.
+    const unsafe = { ...event, slug: "Noche Latina" };
+    expect(eventPath(unsafe)).toBe(`/events/${event.id}`);
+    expect(eventPublicPath(unsafe)).toBe(`/events/${event.id}`);
   });
 
   it("uses the metro's own title and description, not the homepage's", () => {

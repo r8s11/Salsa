@@ -11,7 +11,7 @@ import { useInstructorProfile } from "../../../hooks/useInstructorProfile";
 import { useInstructorTrustLabels } from "../../../hooks/useInstructorTrustLabels";
 import { useEntityRoster } from "../../../hooks/useEntityRoster";
 import { useInstructorSchoolOffers } from "../../../hooks/useInstructorSchoolOffers";
-import { ENTITY_LABELS, entityHref, linkedProfileHref, profileMedia, type EntityDetail } from "../../../model";
+import { ENTITY_LABELS, canonicalEntityHref, entityHref, linkedProfileHref, profileMedia, type EntityDetail } from "../../../model";
 import { EntityClaimControl } from "../../../../workspaces/components/public/EntityClaimControl";
 import { EntityEditButton } from "../EntityEditButton";
 import { InstructorTeaching } from "./InstructorTeaching";
@@ -45,11 +45,12 @@ export function InstructorProfile({ detail }: { detail: EntityDetail }) {
   const { data: trustLabels } = useInstructorTrustLabels([entity.slug]);
   const { data: schools } = useEntityRoster("instructor", entity.slug);
   const { data: schoolOffers } = useInstructorSchoolOffers(entity.slug);
+  const canonicalPath = canonicalEntityHref(entity);
   useDocumentMeta({
     title: entity.name,
     description: profile?.introduction ?? entity.description ?? `Classes, workshops, and events with ${entity.name} on Salsa Segura.`,
-    canonical: canonicalUrl(entityHref(entity)),
-    robots: "index, follow",
+    canonical: canonicalPath ? canonicalUrl(canonicalPath) : undefined,
+    robots: canonicalPath ? "index, follow" : "noindex, follow",
     image: profile?.photo_url ?? entity.image_url,
   });
   return (

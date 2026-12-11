@@ -2,6 +2,7 @@ import type { DatabaseEvent } from "../features/events/model/types";
 import type { ScheduleXEvent } from "../types/events";
 import { eventFlyerList } from "../features/events/model/eventFlyers";
 import routeMeta from "../shared/seo/routeMeta.json";
+import { eventPublicPath } from "../shared/seo/publicPaths.mjs";
 export const CANONICAL_ORIGIN = "https://www.salsasegura.com";
 
 export function canonicalUrl(path: string): string {
@@ -21,13 +22,15 @@ export function generateEventStructuredData(event: Pick<
   const hasKnownPrice =
     event.price_type === "free" ||
     (event.price_type === "paid" && typeof event.price_amount === "number");
+  // Same rule as the sitemap: the slug when routable, else the UUID.
+  const path = eventPublicPath(event);
   const eventData = {
     "@context": "https://schema.org",
     "@type": "DanceEvent",
     name: event.title,
     description: event.description || undefined,
     startDate: event.event_date,
-    url: canonicalUrl(`/events/${event.slug || event.id}`),
+    ...(path && { url: canonicalUrl(path) }),
     ...(flyers.length > 0 && { image: flyers }),
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",

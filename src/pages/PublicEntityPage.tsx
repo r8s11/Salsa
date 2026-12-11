@@ -24,6 +24,7 @@ import {
 import { useMetros } from "../features/metros/hooks/useMetros";
 import {
   ENTITY_LABELS,
+  canonicalEntityHref,
   entityHref,
   profileMedia,
   type EntityDetail,
@@ -238,13 +239,15 @@ export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
   const { metros } = useMetros();
   const entity = data?.entity;
   const { copied, state: shareState, share } = useShareLink(entityHref(entity ?? { kind, slug }), entity?.name);
+  // A slug that is not URL-safe has no built page, so it gets no canonical.
+  const canonicalPath = entity ? canonicalEntityHref(entity) : null;
   useDocumentMeta({
     title: entity?.name ?? ENTITY_LABELS[kind],
     description:
       entity?.description ??
       `Find ${ENTITY_LABELS[kind].toLowerCase()} information and related dance events on Salsa Segura.`,
-    canonical: canonicalUrl(entityHref(entity ?? { kind, slug })),
-    robots: entity ? "index, follow" : "noindex, follow",
+    canonical: canonicalPath ? canonicalUrl(canonicalPath) : undefined,
+    robots: canonicalPath ? "index, follow" : "noindex, follow",
     image: entity?.image_url,
   });
 

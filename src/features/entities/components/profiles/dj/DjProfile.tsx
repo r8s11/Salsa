@@ -12,6 +12,7 @@ import { entityLocation } from "../../../model/format";
 import { useMetros } from "../../../../metros/hooks/useMetros";
 import { fetchDjFollowers, fetchDjVisitCount, fetchMyDjFollowState, setDjFollow, setDjMute, trackDj } from "../../../api/entitiesRepo";
 import {
+  canonicalEntityHref,
   entityHref,
   linkedProfileHref,
   profileMedia,
@@ -256,14 +257,15 @@ export function DjProfile({ detail }: { detail: EntityDetail }) {
     lastVisit.current = entity.slug;
     void trackDj(entity.slug, "visit");
   }, [entity.slug]);
+  const canonicalPath = canonicalEntityHref(entity);
   useDocumentMeta({
     title: `${name} · DJ${where ? ` in ${where}` : ""}`,
     description:
       extras?.tagline ??
       entity.description ??
       `${name} is a salsa and bachata DJ${where ? ` in ${where}` : ""}. Upcoming performances, residencies and music on Salsa Segura.`,
-    canonical: canonicalUrl(entityHref(entity)),
-    robots: "index, follow",
+    canonical: canonicalPath ? canonicalUrl(canonicalPath) : undefined,
+    robots: canonicalPath ? "index, follow" : "noindex, follow",
     image: entity.image_url ?? extras?.cover_image_url,
   });
   return <DjProfileSurface detail={detail} />;

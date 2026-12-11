@@ -1,4 +1,5 @@
 import type { DjPresentation } from "./dj/djAppearance";
+import { isSafeSlug } from "../../../shared/seo/publicPaths.mjs";
 
 export const PUBLIC_ENTITY_KINDS = [
   "event",
@@ -252,6 +253,15 @@ const ENTITY_PATHS: Record<PublicEntityKind, string> = {
 
 export function entityHref(entity: Pick<PublicEntityRef, "kind" | "slug">): string {
   return `${ENTITY_PATHS[entity.kind]}/${encodeURIComponent(entity.slug)}`;
+}
+
+/**
+ * The one canonical URL for a public entity, or null when its slug is not
+ * URL-safe: the build skips such a page, so a canonical must not point at it.
+ */
+export function canonicalEntityHref(entity: Pick<PublicEntityRef, "kind" | "slug">): string | null {
+  if (!isSafeSlug(entity.slug)) return null;
+  return entityHref(entity);
 }
 
 /** The other profile an entity is paired with (a DJ and their artist identity). */

@@ -416,6 +416,61 @@ Rules:
 - **Observed:** `AdminBadge` accepts a config `title` but does not render it (`src/features/admin/components/common/AdminBadge.constants.ts:10-11`, `AdminBadge.tsx:24-33`). Check tooltip requirements before any adoption.
 - **Skipped:** Browser and runtime checks; this was a static audit with no application changes.
 
+## 2026-12-10 — Triage
+
+Reviewed entries after the December 8 triage against the [current tracker](docs/plans/phases.md), linked handoffs and current source where a finding remained open. Original entries are preserved. No new scope was approved, so no session was added, widened, reopened, dropped or archived.
+
+| Finding | Disposition |
+| --- | --- |
+| Backlog identity and dispatch | Historical 28-of-42 mismatch superseded by the intake reconciliation and session 196's dispatch verification. Session 126 has prerequisites 118, 125 and 169 and stays blocked. Sessions 131 and 132 are closed, not open tasks. Legacy roster and trust notes used tracker numbers 101 and 104; use playbook IDs 114 and 125. Worker default and owner-selected escalation already have plan rules. |
+| Discover results | Applied in session 197: `EntityDirectoryResults` uses a separate settled status, and the handoff records fixture browser and focus evidence. Actual screen-reader speech remains unverified despite the `done` tracker row. Keep that manual check visible. `DjDirectoryPage` still marks its results region live; `DiscoverHub` marks its scene heading live. Those surfaces were outside 197; verify the user impact before proposing scope. |
+| Admin primitives | Session 198 supersedes the extraction survey for drawer, page CSS, toolbar and badge. Do not re-extract the drawer or page base. Request-status badge reuse and the unused config `title` remain advisory; any adoption needs approval and behavior/visual proof. Generic toolbar, table, dialog and empty-state work is not scheduled. The admin token gate and Activity Detail stylesheet already belong to 200 and 201. |
+| Existing acceptance | Session 141 owns roster/trust and saved-opportunity/announcement browser and role evidence; use disposable fixtures and the capturing sender. Keep 113 in review for full-workspace and two-account proof. The previously missing stats exports now exist in source; the historical workspace suite failure is not a fresh result. Session 133 keeps K133, counting-start and signed-in acceptance; the recorded replay failure in the earlier migration is not proof that K133 ran. Session 131's browser check remains unrun. Session 132 is SQL-only; carry the counting-start distinction into 133, not a new task. |
+| Guides, venue and pilot | Keep the real walkthroughs in 79/80, committed-HEAD parrot replay and new screenshots in 86, and 164 waiting on 80. Session 94 still needs three real friction captures. Session 135's rehearsal is not live equivalence or authorization to apply the pilot mapping. The colocation and daily desk sweep notes are completed handoff evidence, not new scope. |
+| Product proposals | Role/workspace and opt-in Members proposals stay parked in 175–194; Scene Board, Practice Room, milestones and credits stay parked in 195 with consent, moderation and pilot evidence still owed. Session 199 is a saved-schools calendar spec only; implementation still needs approval. |
+| Planning reliability | Leave unscheduled: `scripts/plan-assign.mjs` renames the tracker before the backlog; rollback covers caught errors, not abrupt termination between renames. Stale-lock recovery is the existing fallback, not immediate cleanup after a kill. Manual PTY checks do not supply an automated interactive regression. Any recovery design or added test needs separate approval. |
+| Tooling and fixture limits | Graphify SQL parser and label suggestions, guidance/Context Mode updates, and CodeGraph reindex notices are tooling-only. Fixture checks did not prove live workspace mutations, storage writes, physical file-picker behavior, or live admin data. No live or application acceptance was run in this triage. |
+
+## 2026-12-10 — Session 199: Saved schools weekly calendar spec
+
+- Draft delivered in `docs/plans/sessions/199-saved-schools-weekly-calendar-spec.md`. Owner approval is required before scheduling implementation.
+- Source findings: `public_school_classes` matches address locality against the metro slug and omits an authoritative class zone and level. A defaulted `all` cannot establish an explicitly supplied level. Use canonical metro membership, authoritative time zones, and explicit level provenance if approved.
+- Private school saves need member-scoped storage. Reuse instructor saves only as an ownership precedent; do not add notifications.
+- `npm run check:docs` passed; all seven spec source links resolved. Reviewed the written acceptance cases against source. Browser and database checks do not apply to this spec-only session.
+
+## 2026-12-10 — Plan review owner controls and Session 199 approval
+
+- Owner approved the terminal controls acceptance draft and Session 199’s saved-schools spec. Session 199 is done; implementation was not scheduled.
+- Terminal completion now requires explicit passing evidence for each mandatory check. Existing prose-only playbooks need check IDs and per-check results before they can close through the terminal. The normal evidence command remains report-only.
+- Terminal writes use the existing local audit and claim guards. The existing assignment CLI retains its post-write audit-error behavior; the owner terminal requires its audit write to succeed.
+
+## 2026-12-11 — Dev database migrated; two migration defects fixed
+
+- Parrot dev `supabase_db_Salsa` was nine migrations behind `main`. Applied `20261210010000` through `20261210090000` in timestamp order after a `pg_dump -Fc` backup (`~/salsa-dev-backups/dev-20261211-024755.dump`), recording each version in `supabase_migrations.schema_migrations`; dev now records 166 versions. Production still lacks all of them, so no release may depend on this schema yet.
+- `20261210070000_instructor_discovery_extensions.sql` could not apply at all: the query-text group closed one parenthesis early and PostgreSQL reported `mismatched parentheses at or near ")"`. Fixed in `f7fbe20` by removing the early parenthesis so the group encloses all four branches.
+- The same migration did not remove the superseded signature, despite its handoff claiming it did. Adding `p_school`, `p_specialty` and `p_language` created a second overload of `public_instructor_search`, and PostgREST answered `PGRST203` (HTTP 300) for any call that omitted the new parameters — the directory search was broken on dev while the SQL worked. A function's argument list is part of its identity, so every signature change needs an explicit drop; `20261210100000_drop_stale_instructor_search_overload.sql` does that here (`f36052a`).
+- Replay proof on parrot with all migrations, including the drop: `K103 PASS` and `K133 PASS`. Dev now holds one overload, and `POST /rest/v1/rpc/public_instructor_search {"p_query":"K133"}` returns 200.
+- Full acceptance suite on parrot exposed that `K132` was not order-independent: alone it passed, in the full run it failed twice. `K102` leaves `instructor_teaching.intake = 'off'` (controller removal closes intake) and an earlier case leaves a save row, while the fixture reopened neither. Both are fixed in `scripts/artist-rsvp-acceptance/verify.mjs`; the full replay now exits 0 with 41 `PASS`.
+
+## 2026-12-11 — Session 200 (restore the admin token gate)
+
+- Fixed the four undeclared `--admin-*` references that failed `npm run check:admin-tokens`: the entry-row hover border and focus ring in `EntitySwitcher.css` now use `--admin-border-md` and `--admin-brand-ring`, the active filter border in `AdminToolbar.css` uses `--admin-brand`, and the dead `--admin-sibling-index` custom property is gone from `OperatorOverview.css` so the galley rows take the authored 0.05–0.25 s stagger. No token added, no alias, checker untouched. Check now exits 0.
+- **Observed:** `.admin-toolbar__filters-btn--active` still cannot render. It is one class against `.admin-shell .admin-btn--ghost` (0,2,0 vs 0,1,0), so the active ground, ink and border all lose and the button keeps the ghost grey treatment. Raising the modifier's specificity would restore the authored state; that is a cascade and design decision outside a token gate, and `AdminToolbar` has no JSX consumers (session 198). Recorded for a future session rather than changed here.
+- Evidence: headless Chrome 159 over a static fixture, computed styles and screenshots at 390 and 1280 px in both desk themes, in `docs/plans/sessions/200-shots/`. Hover hairline contrast 1.36 light / 1.56 dark, focus ring 4.70 / 3.71, active brand border 4.41 / 3.44 on its tinted ground. The signed-in `/admin` walkthrough is out of reach in this checkout (no reviewer account), so the fixture stands in; lint and tests are outside a CSS-only change.
+
+## 2026-12-11 — Session 201 (Activity Detail stylesheet audit)
+
+- **Disposition:** migrate, not delete. `AdminActivityDetailPage.css` has no importer, and no shipped rule covers `.admin-activity-detail-page*`; the live route takes only `.admin-card`, `.admin-btn` and `.admin-chip` from `src/styles/admin-base.css` (via `src/layouts/AdminLayout.tsx:15` → `src/styles/admin.css:2-3`). Measured at 390 and 1280 px: page padding 0 instead of 24 px and no 768 px reading column, card padding 0 instead of 20 px, label and value run together, card sections have no 16 px gap, diff cells have no padding or rules, and the sensitive dot and danger border are absent.
+- **Two extra defects a plain import would inherit:** the not-found branch renders `.admin-activity-detail-page__empty` without the page root class, so it never gets the frame; and the orphan file's unbreakable diff `code` cells push the 390 px layout to 394 px (the sensitive entry without a table stays at 390). Migration should add word breaking to `__diff td code` first.
+- **Adjacent:** category chips render as `admin-chip--Events`/`--Security` but only `admin-chip--type` exists, so every category chip is the neutral chip in list and detail.
+- Evidence: `docs/plans/sessions/201-shots/measurements.json`, 16 screenshots from `node docs/plans/sessions/201-shots/capture.mjs`, markup captured from the page component with the data hook mocked. Fixture-backed, not a signed-in desk walkthrough (no reviewer session in this checkout); Chrome only.
+
+## 2026-12-11 — Session 170 (entity profile gallery decision)
+
+- **Decided by the owner:** adopt MediaGrid/PhotoStrip and the DJ TurntablePlayer on entity profiles; the entity owner chooses which pictures appear and how the profile presents them; video is embedded from validated provider URLs only (no Supabase Storage video, outbound link when embedding is unsupported); owner-curated media is publicly shown rather than gated behind a separate claim-only gallery; and `/u/:slug`, `/instructors/:slug`, `/schools/:slug` map onto the existing public entity routes. Photo fallback art and the documented DJ sleeve values stay untouched.
+- **Why work cannot start yet:** no MediaGrid, PhotoStrip or TurntablePlayer exists in `src`, and the media registry is unresolved — session 173 (`entity_media` architecture) is still parked. The approved order is 173 decision → media registry and owner upload (SS-045–SS-055 scope) → profile gallery integration and validated embeds (SS-056–SS-062) → route mapping.
+- Evidence: the decision is recorded in `docs/plans/sessions/170-entity-profile-gallery-decision.md`; `npm run check:plan`, `npm run check:evidence -- --session 170` and `npm run check:docs` pass. Decision-only session: no code, migration, browser or database check applies.
+
 
 ## 2026-12-11 — Session 202: Scene Board reuse inventory (SC-01)
 
@@ -478,3 +533,65 @@ Rules:
 
 - Disposable parrot PostgREST checks passed for scoped thread/reply reads, ineligible-role denial, session revocation, and direct table selects/deletes. Scoped cache and public metro tests passed 25 tests.
 - F4 browser-back, account-switch and copied-deep-link integration remains unverified. Session 209 owns the board view but depends on 208, so resolve this sequencing without dropping F4. No production writes or pilot activation.
+
+## 2026-12-11 — Session 274: FAQ markup from visible answers
+
+- Guides are rendered from Markdown and only a few paragraphs already ask and answer a question; `FAQPage` markup is derived from those same visible tokens (headings that end in `?` plus their paragraph, or a paragraph that opens with a question). `primera-noche` and guides without visible Q&A emit none.
+- `npx vitest run src/features/help/faq.test.tsx` passed 11 tests, `npx tsc -b` and scoped ESLint passed. `npm run build` was blocked before this change by the untracked `src/shared/seo/entityStructuredData.mjs` splice, so production build and prerender remain unverified. No production writes.
+
+## 2026-12-11 — Session 274: build unblocked
+
+- Moved the misplaced `originUrl` helper above `buildEntityStructuredData` in the untracked `src/shared/seo/entityStructuredData.mjs` (another session's file) at the user's request. `npm run build` then passed and prerendered 1066 routes; `src/features/entities/tests/EntityPages.test.tsx` passed 44 tests.
+- Session 274's mandatory checks C1–C4 (test, typecheck, lint, build) all pass; the session is ready to complete.
+
+## 2026-12-11 — Session 275: sitemap freshness
+
+- `lastmod` now comes straight from `public_events.updated_at` (verbatim W3C, ISO-normalised otherwise, omitted when absent or unparseable). Entity URLs stay undated because the public directory ref exposes no timestamp.
+- `eventPath`/`entityPath` drop rows whose surfaced status is not approved/active, so pending, rejected, archived, cancelled, admin, host and auth URLs cannot leak into the sitemap.
+- The public-read failure fallback moved into `collectPublicRows`, which warns and keeps the stable routes instead of crashing the postbuild. `npm run build` prerendered 1066 routes; `dist/sitemap.xml` has 1064 locs, 671 lastmod, 0 private and 0 duplicates.
+
+## 2026-12-11 — Session 276: metro landing pages
+
+- Metro routes now come from `public_active_metros` instead of the two hand-written `prerenderedMetros`, so the prerendered HTML and `sitemap.xml` grow and shrink with real inventory. Build at `7516c3d` prerendered 4 metro pages (Boston, Miami, New York City, Orlando) and 1068 routes total; the sitemap has 1066 locs, 0 duplicates and no empty metro.
+- A registered metro with no approved upcoming event still opens for a visitor but sets `noindex, follow` from the client; it has no prerendered page and no sitemap entry. Metros still carry no `lastmod`, since the view exposes no timestamp.
+
+### 2026-12-11 — Session 300 (per-metro ICS feed) closeout
+
+- Result: implemented and verified. Handoff with evidence: `docs/plans/sessions/300-ics-feed-distribution.md`. Checks: `npx tsc --noEmit -p tsconfig.json` (0 errors), `npx vitest run api` (35 files / 313 tests passed, incl. 8 new `api/src/lib/icsFeed.test.mjs`), `npx vitest run src/shared/utils/timezone.test.ts scripts/check-docs.test.mjs` (96 passed), `npm run check:docs` (passed), `npm run build` (exit 0, 1066 routes, `dist/staticwebapp.config.json` carries the `/feeds/*` rule), plus a live read-only feed smoke (200, 31 VEVENTs, 31/31 unique UIDs, no private fields). Disposition: applied in session 300.
+- Deferred checks (documented, not run): SWA CLI local routing smoke — Azure Functions Core Tools not installed on this machine; no GUI calendar client import — proven with `ical.js` (the parser the repo's own importer uses). Operator steps are in `docs/operations/seo-and-itineraries.md#community-calendar-feed`.
+- Tooling incident: the session's second landing (`d929131263`) was created from a shared commit draft without a path scope and also recorded concurrent sessions' pre-existing worktree edits (AGENTS.md, Findings.md, plan scripts, scene board migration, AuthContext, entity pages). Content unchanged, nothing pushed. Other sessions auditing their uncommitted work should account for it; the feed code itself landed cleanly as `ebfb4eb118`.
+
+## 2026-12-11 — Session 300
+
+Result: implemented, verified and closed out — per-metro read-only ICS feed (`/feeds/<metro>.ics` → anonymous `ics-feed` function). Evidence (2026-12-11, working tree): `npx tsc --noEmit -p tsconfig.json` → 0 errors; `npx vitest run api` → 35 files / 313 tests passed (8 new feed tests, ical.js import round-trip); `npx vitest run src/shared/utils/timezone.test.ts scripts/check-docs.test.mjs` → 96 passed; `npm run check:docs` → passed; `npm run build` → exit 0 with the `/feeds/*` rule in `dist/`; live read-only smoke → 200, 31 VEVENTs, 31/31 unique stable UIDs, no private fields. Full handoff: `docs/plans/sessions/300-ics-feed-distribution.md`. Deferred: SWA CLI routing smoke (Core Tools not installed) and GUI calendar-client import (proven with ical.js) — operator steps in `docs/operations/seo-and-itineraries.md#community-calendar-feed`. See the earlier note in this file about landing `d929131263` recording concurrent sessions' edits.
+
+## 2026-12-11 — Session 277: one canonical per public URL
+
+- One shared rule (`src/shared/seo/publicPaths.mjs`) now decides event and entity URLs for both the build and the app, so a canonical tag cannot name a URL the sitemap skips. Event UUID and slug forms converge on `/events/<slug>`; an unroutable slug falls back to the UUID in both places; an unroutable entity slug gets no canonical and `noindex`.
+- Slug route segments are lowercased before the lookup, so `/v/Havana-Club` and `/events/Noche-Latina` reach the stored record instead of 404ing. Build at `bba40fd` prerendered 1068 routes; sitemap 1066 locs, 0 duplicates.
+- Verified by unit/route-table tests and a production build only; no browser navigation or live crawl was run.
+
+## 2026-12-11 — Session 279: event page LCP / CLS fix
+
+- `src/pages/EventDetailPage.tsx`: cover img now has `loading="eager"`, `fetchPriority="high"`, `width={400}`, `height={500}` so the first flyer is the LCP element with no avoidable layout shift from image load.
+- `src/pages/EventDetailPage.css`: `.event-page__cover` now has `aspect-ratio: 4/5` for a stable aspect box before the image paints.
+- Gallery flyers keep `loading="lazy"`.
+- `npx tsc --noEmit` → 0 errors. `npx vitest run` for EventCard, FeaturedEventCard, eventModalImage, FlyerPager → 30 passed. `npm run build` → exit 0, 790 routes prerendered, `dist/sitemap.xml` valid XML.
+- `EventDetailPage.test.tsx`: 2 pre-existing baseline failures (canonical link / metadata tests), fail identically without this change — unrelated, not fixed here.
+- LCP/CLS verified by inspection (explicit dimensions, eager priority, stable aspect-ratio box), not by Lighthouse on a throttled mobile profile — Lighthouse not available in this environment.
+- Full handoff: `docs/plans/sessions/279-event-lcp-cls.md` (`## Handoff` section).
+
+## 2026-12-11 — Session 278 closeout (internal linking, event → city/venue/next)
+
+- **Pre-existing test failure (not fixed here, other session's scope):** `src/pages/EventDetailPage.test.tsx` tests "R4 artist capture route replaces the external action…" and "publishes event-specific metadata and structured data on the canonical host" fail: `document.querySelector('link[rel="canonical"]')` is null. Root cause: commit `bba40fd` (session 277) made `eventPublicPath()` require a UUID `id`, while the shared fixture uses `id: "event-1"`, so the canonical is omitted. Reproduced by running the pristine HEAD test file in this checkout (1 failed). Fix belongs to 277's follow-up: give the fixture a UUID or widen `eventPublicPath`.
+- **Pre-existing broken file at HEAD:** `git show HEAD:vite.config.ts` line 10 is a dangling string (`"api/src/lib/icsFeed.test.mjs",` with no `const nodeTests = [`), so a clean worktree at HEAD cannot boot vitest ("failed to load config … Unexpected token"). The working tree carries an uncommitted fix (another session's CI sharding work). Disposition: left untouched.
+- **Applied in session 278:** metro landing anchor (`/events/<city>`) on the event detail facts row gated on `public_active_metros`, plus prerendered event pages gained `City calendar` and `Next event` fact rows with the same gating; anchor tests added in `EventDetailPage.test.tsx` and `prerender-routes.test.mjs`. Evidence in `docs/plans/sessions/278-internal-linking-calendar.md` Handoff.
+
+
+## 2026-12-11 — Session 280: social preview images for event flyers
+
+- `scripts/public-routes/prerender-routes.mjs`: event pages with a flyer now serve `og:image` and `twitter:image` with `og:image:width: 1200`, `og:image:height: 630`, `og:image:alt`, and `twitter:image:alt` (alt text: `Flyer for <event title> on Salsa Segura`). Non-sleeve, non-event pages with an image keep the previous behavior (width/height/alt stripped).
+- `scripts/public-routes/prerender-routes.test.mjs`: updated assertions to expect width/height/alt tags on event social images.
+- `npx tsc --noEmit` → 0 errors. `npx vitest run scripts/public-routes/prerender-routes.test.mjs` → 22 passed. `npm run build` → exit 0, 790 routes prerendered; prerendered event HTML verified to contain `og:image:width="1200"`, `og:image:height="630"`, `og:image:alt`, `twitter:image:alt`.
+- `src/utils/seo.test.ts`: 1 pre-existing baseline failure (structured data host/performer), unrelated, not fixed.
+- Full handoff: `docs/plans/sessions/280-social-preview-images.md` (`## Handoff` section).

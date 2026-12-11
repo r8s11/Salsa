@@ -8,6 +8,7 @@
 .event-page__cover {
   position: relative;
   min-height: 340px;
+  aspect-ratio: 4/5;
   display: flex;
   flex-direction: column;
   overflow: hidden;

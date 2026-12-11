@@ -104,7 +104,10 @@ describe("prerendered event page", () => {
     expect(html).toContain('<meta property="og:image" content="https://images.example.com/flyer.jpg" />');
     expect(html).toContain('<meta name="twitter:image" content="https://images.example.com/flyer.jpg" />');
     expect(html).not.toContain("og-image.jpg");
-    expect(html).not.toContain("og:image:width");
+    expect(html).toContain('og:image:width" content="1200');
+    expect(html).toContain('og:image:height" content="630');
+    expect(html).toContain('og:image:alt" content="Flyer for Noche &lt;Latina&gt; &amp; Friends on Salsa Segura"');
+    expect(html).toContain('twitter:image:alt" content="Flyer for Noche &lt;Latina&gt; &amp; Friends on Salsa Segura"');
     const app = appContent(html);
     expect(app).toContain("<h1>Noche &lt;Latina&gt; &amp; Friends</h1>");
     expect(app).toContain('<a href="/v/havana-club">Havana Club</a>');
@@ -144,6 +147,25 @@ describe("prerendered event page", () => {
 
   it("fails the build rather than render an event without a usable date", () => {
     expect(() => buildPage({ type: "event", path: `/events/${EVENT_ID}`, event: { ...event, event_date: "not a date" } }, data())).toThrow(/invalid event_date/);
+  });
+
+  it("links the city calendar and the next approved event only when they are published", () => {
+    const next = { ...event, id: "223e4567-e89b-12d3-a456-426614174000", slug: "next-night", title: "Next Night", event_date: "2099-01-02T01:00:00Z" };
+    const eventRoute = buildRouteTable(routeMeta, [event, next]).find(
+      (item) => item.type === "event" && item.path === "/events/noche-latina"
+    );
+
+    const linked = appContent(render(buildPage(eventRoute, data({ events: [event, next], metros: METROS }))));
+    expect(linked).toContain('<a href="/events/boston">Boston events</a>');
+    expect(linked).toContain('<a href="/events/next-night">Next Night</a>');
+
+    // No active metro for the city: no anchor to an unindexed landing page.
+    const withoutMetro = appContent(render(buildPage(eventRoute, data({ events: [event, next] }))));
+    expect(withoutMetro).not.toContain("Boston events");
+
+    // Nothing later in the city: no anchor pretending there is a next event.
+    const alone = appContent(render(buildPage(eventRoute, data({ events: [event], metros: METROS }))));
+    expect(alone).not.toContain('<a href="/events/next-night">');
   });
 });
 

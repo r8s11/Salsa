@@ -175,11 +175,26 @@ function eventPage(event, data) {
       ? `$${Number.isInteger(event.price_amount) ? event.price_amount : event.price_amount.toFixed(2)}`
       : "";
   const rsvp = httpUrl(event.rsvp_link);
+  // Only links that resolve to a published target: the metro landing exists in
+  // the index while the city has approved upcoming events, and the next event
+  // is an approved, still-future night in the same city.
+  const activeMetro = data.metros.find((metro) => metro.slug === event.city);
+  const nextEvent = data.events
+    .filter(
+      (candidate) =>
+        usableEvent(candidate) &&
+        candidate.id !== event.id &&
+        candidate.city === event.city &&
+        Date.parse(candidate.event_date) > Math.max(Date.parse(event.event_date), data.builtAt.getTime()),
+    )
+    .sort((a, b) => Date.parse(a.event_date) - Date.parse(b.event_date))[0];
   const facts = [
     ["When", `<time datetime="${escapeHtml(event.event_date)}">${escapeHtml(fullWhen.format(when))}</time>`],
     ["Type", escapeHtml(types.join(", "))],
     ["Where", [venue, escapeHtml(text(event.address))].filter(Boolean).join(", ")],
     ["City", refLink(related.city)],
+    ["City calendar", activeMetro ? link(`/events/${event.city}`, `${activeMetro.name} events`) : ""],
+    ["Next event", nextEvent ? eventItem(nextEvent) : ""],
     ["Hosted by", host],
     ["Price", escapeHtml(price)],
     ["Series", refLink(related.series)],
@@ -350,6 +365,13 @@ export function renderPage(template, page, titleSuffix) {
     tags.push(["property", "og:image", image], ["name", "twitter:image", image]);
     if (page.sleeve) {
       const alt = escapeHtml(`Vinyl sleeve for ${page.sleeve.name} on Salsa Segura`);
+      tags.push(
+        ["property", "og:image:width", SLEEVE_WIDTH], ["property", "og:image:height", SLEEVE_HEIGHT],
+        ["property", "og:image:alt", alt], ["name", "twitter:image:alt", alt],
+      );
+    } else if (page.eventJsonLd) {
+      // Event page with flyer: 1200x630 social preview with descriptive alt text
+      const alt = escapeHtml(`Flyer for ${page.title} on Salsa Segura`);
       tags.push(
         ["property", "og:image:width", SLEEVE_WIDTH], ["property", "og:image:height", SLEEVE_HEIGHT],
         ["property", "og:image:alt", alt], ["name", "twitter:image:alt", alt],

@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { posthog } from "../shared/analytics/posthog";
 import { useQuery } from "@tanstack/react-query";
 import {
+  CalendarDays,
   CalendarPlus,
   Clock3,
   ExternalLink,
@@ -28,7 +29,7 @@ import EventEntityLinks from "../features/events/components/EventEntityLinks";
 import EventLineup from "../features/events/components/EventLineup";
 import PersonalCreditRequest from "../features/events/components/PersonalCreditRequest";
 import { entityHref } from "../features/entities/model";
-import { useMetroName } from "../features/metros/hooks/useMetros";
+import { useActiveMetros, useMetroName } from "../features/metros/hooks/useMetros";
 import {
   buildEventInvite,
   buildPublicEventUrl,
@@ -82,6 +83,7 @@ function chipParts(start: string): { weekday: string; day: string; month: string
 
 export default function EventDetailPage() {
   const metroName = useMetroName();
+  const { activeMetros } = useActiveMetros();
   const { id } = useParams<{ id: string }>();
   const {
     data: event,
@@ -158,6 +160,12 @@ export default function EventDetailPage() {
     );
   }
   if (!event || !scheduleEvent) return <NotFoundPage />;
+
+  // The metro landing is indexed only while the city has approved upcoming
+  // events, so link it only for a metro that is actually published.
+  const metroLandingHref = activeMetros.some((metro) => metro.slug === event.city)
+    ? `/events/${event.city}`
+    : null;
 
   const relatedSelection = relatedEventsQuery.data
     ? selectRelatedEvents(event, relatedEventsQuery.data)
@@ -255,6 +263,10 @@ export default function EventDetailPage() {
           className="event-page__cover-img"
           src={flyerPager.url}
           alt=""
+          loading="eager"
+          fetchPriority="high"
+          width={400}
+          height={500}
           onError={flyerPager.onImageError}
         />
         <div className="event-page__cover-art" />
@@ -288,6 +300,12 @@ export default function EventDetailPage() {
                 {event.public_entities?.venue
                   ? <Link to={entityHref(event.public_entities.venue)}>{event.public_entities.venue.name}</Link>
                   : event.location}
+              </span>
+            )}
+            {metroLandingHref && (
+              <span>
+                <CalendarDays size={16} aria-hidden="true" />{" "}
+                <Link to={metroLandingHref}>{metroName(event.city)} events</Link>
               </span>
             )}
             {event.host && (

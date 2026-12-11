@@ -50,9 +50,9 @@ jobs:
           test -s dist/sitemap.xml
       - name: Stage artifact
         run: |
-          mkdir -p artifact/api artifact/frontend
+          mkdir -p artifact/api
           cp -R api artifact/api/source
-          cp -R dist artifact/frontend/dist
+          cp -R dist/. artifact/
           {
             printf 'commit=%s\n' "$(git rev-parse HEAD)"
             printf 'artifact_sha256=%s\n' "$(shasum -a 256 dist/index.html | cut -d' ' -f1)"
@@ -140,13 +140,13 @@ jobs:
           path: artifact
       - name: Validate transferred artifact
         run: |
-          cmp staticwebapp.config.json artifact/frontend/dist/staticwebapp.config.json
-          test -s artifact/frontend/dist/index.html
-          test -s artifact/frontend/dist/calendar/index.html
-          test -s artifact/frontend/dist/sitemap.xml
+          cmp staticwebapp.config.json artifact/staticwebapp.config.json
+          test -s artifact/index.html
+          test -s artifact/calendar/index.html
+          test -s artifact/sitemap.xml
           test "$(git rev-parse HEAD)" = "${{ github.sha }}"
           test "$(sed -n 's/^commit=//p' artifact/frontend-identity.txt)" = "$(git rev-parse HEAD)"
-          test "$(sed -n 's/^artifact_sha256=//p' artifact/frontend-identity.txt)" = "$(shasum -a 256 artifact/frontend/dist/index.html | cut -d' ' -f1)"
+          test "$(sed -n 's/^artifact_sha256=//p' artifact/frontend-identity.txt)" = "$(shasum -a 256 artifact/index.html | cut -d' ' -f1)"
       - name: Build And Deploy
         id: builddeploy
         uses: Azure/static-web-apps-deploy@v1
@@ -156,9 +156,9 @@ jobs:
           action: "upload"
           app_location: "artifact"
           api_location: "artifact/api/source"
-          output_location: "frontend/dist"
+          output_location: "."
           skip_app_build: "true"
-          config_file_location: "artifact/frontend/dist"
+          config_file_location: "artifact"
 
   close_pull_request_job:
     if: github.event_name == 'pull_request' && github.event.action == 'closed'

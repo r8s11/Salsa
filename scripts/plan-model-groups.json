@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "note": "Reusable plan model groups. Identifiers verified with `opencode models` on 2026-12-10; a model may appear in several groups. A `model_groups:` entry in docs/plans/backlog.yaml replaces the group of the same name in this file.",
+  "aliases": {
+    "Sol": "openai/gpt-6.2-sol"
+  },
+  "groups": {
+    "complex-engineering": [
+      "openai/gpt-6.2-sol",
+      "openai/gpt-6.2-astra",
+      "anthropic/claude-opus-5-5",
+      "openrouter/anthropic/claude-opus-5.5"
+    ],
+    "general-development": [
+      "openai/gpt-6.2-sol",
+      "anthropic/claude-sonnet-5-5",
+      "openrouter/anthropic/claude-sonnet-5.5",
+      "opencode-go/deepseek-v4-pro"
+    ],
+    "economy": [
+      "opencode-go/deepseek-v4.1-flash",
+      "opencode/deepseek-v4.1-flash-free",
+      "openrouter/deepseek/deepseek-v4.1-flash",
+      "opencode/flint-40b-free"
+    ],
+    "design": [
+      "openai/gpt-6.2-astra",
+      "anthropic/claude-opus-5-5",
+      "openrouter/google/gemini-4-neon"
+    ],
+    "verification": [
+      "anthropic/claude-sonnet-5-5",
+      "openai/gpt-6.2-sol",
+      "opencode-go/gemini-4-argon",
+      "opencode-go/qwen3.8-max"
+    ]
+  }
+}

@@ -72,6 +72,8 @@ export function workspaceSections(
   // requires the verified controller; managers, editors and admins never see it.
   if (kind === "instructor" && role === "owner") {
     sections.push({ key: "inquiries", label: "Inquiries", to: workspacePath(kind, id, "inquiries") });
+    // Instructor stats carry the same controller guard as the owner RPC.
+    sections.push({ key: "stats", label: "Stats", to: workspacePath(kind, id, "stats") });
   }
   if (canManageTeam(role)) {
     sections.push({ key: "team", label: "Team", to: workspacePath(kind, id, "team") });

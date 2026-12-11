@@ -21,6 +21,26 @@
   line-height: 1.5;
 }
 
+.admin-analytics-page__instructor {
+  margin: 28px 0;
+}
+
+.admin-analytics-page__instructor .admin-analytics-page__section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-analytics-page__range {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-analytics-page__range .admin-btn {
+  min-height: 44px;
+}
+
 .admin-analytics-page__metrics-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

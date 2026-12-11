@@ -120,6 +120,7 @@ const AssignedInquiryPage = lazy(() => import("../features/instructor-inquiries/
 const InstructorInquiriesPage = lazy(() => import("../features/instructor-inquiries/pages/InstructorInquiriesPage"));
 const InstructorInquiryPage = lazy(() => import("../features/instructor-inquiries/pages/InstructorInquiryPage"));
 const InstructorProfessionalPage = lazy(() => import("../features/workspaces/pages/InstructorProfessionalPage"));
+const InstructorStatsPage = lazy(() => import("../features/workspaces/pages/InstructorStatsPage"));
 const SavedInstructorsPage = lazy(() => import("../features/instructor-saves/pages/SavedInstructorsPage"));
 import RequireAuth from "../features/auth/components/RequireAuth";
 import RequireAdmin from "../features/auth/components/RequireAdmin";
@@ -342,6 +343,7 @@ function App() {
               <Route path="djs/:id/guestbook" element={<DjGuestbookPage />} />
               <Route path="djs/:id/stats" element={<DjStatsPage />} />
               <Route path="instructors/:id/professional" element={<InstructorProfessionalPage />} />
+              <Route path="instructors/:id/stats" element={<InstructorStatsPage />} />
               <Route path="instructors/:id/events" element={<ArtistEventsPage />} />
               <Route path="instructors/:id/events/new" element={<ArtistEventEditorPage />} />
               <Route path="instructors/:id/events/:eventId" element={<ArtistEventEditorPage />} />

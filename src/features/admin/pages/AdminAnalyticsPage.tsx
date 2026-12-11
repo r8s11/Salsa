@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { CalendarDays, CalendarClock, Users, UserCheck, FileText } from "lucide-react";
 import AdminPageHeader from "../components/shell/AdminPageHeader";
@@ -10,6 +11,8 @@ import OperationalInsights from "../components/analytics/OperationalInsights";
 import AnalyticsReporting from "../components/analytics/AnalyticsReporting";
 import AnalyticsMonitoring from "../components/analytics/AnalyticsMonitoring";
 import CoverageSection from "../components/analytics/CoverageSection";
+import InstructorMetricList from "../../../components/desk/InstructorMetricList";
+import { fetchAdminInstructorStats } from "../api/analyticsRepo";
 import { INITIAL_OFFSETS, type OperationOffsets } from "../model/operationalAnalytics";
 import { useAdminAnalytics } from "../hooks/useAdminAnalytics";
 import {
@@ -25,6 +28,7 @@ import {
 import "./AdminAnalyticsPage.css";
 export default function AdminAnalyticsPage() {
   const [engagementSort, setEngagementSort] = useState<EngagementSort>("detail_views");
+  const [instructorWindow, setInstructorWindow] = useState<"days_7" | "days_30">("days_30");
   const [entityOptions, setEntityOptions] = useState<EntityPerformanceOptions>(DEFAULT_ENTITY_OPTIONS);
   const [searchParams, setSearchParams] = useSearchParams();
   const rangeParam = searchParams.get("range");
@@ -57,6 +61,10 @@ export default function AdminAnalyticsPage() {
     coverageLoading,
     coverageError,
   } = useAdminAnalytics(range, engagementSort, entityOptions, operationOffsets);
+  const instructorStats = useQuery({
+    queryKey: ["admin", "analytics", "instructor-platform"],
+    queryFn: fetchAdminInstructorStats,
+  });
   let maxCityCount = 0;
   const cityNameCounts = new Map<string, number>();
   for (const city of cities ?? []) {
@@ -106,6 +114,34 @@ export default function AdminAnalyticsPage() {
         data={coverage ?? null} loading={Boolean(coverageLoading)} error={coverageError ?? null}
         retry={() => refetch()}
       />
+      <section className="admin-analytics-page__instructor" aria-labelledby="admin-instructor-analytics-title">
+        <div className="admin-analytics-page__section-heading">
+          <h2 id="admin-instructor-analytics-title">Instructor analytics</h2>
+          <div className="admin-analytics-page__range" aria-label="Instructor analytics window">
+            <button type="button" className="admin-btn admin-btn--secondary" aria-pressed={instructorWindow === "days_7"} onClick={() => setInstructorWindow("days_7")}>
+              Last 7 days
+            </button>
+            <button type="button" className="admin-btn admin-btn--secondary" aria-pressed={instructorWindow === "days_30"} onClick={() => setInstructorWindow("days_30")}>
+              Last 30 days
+            </button>
+          </div>
+        </div>
+        {instructorStats.isPending ? (
+          <p className="admin-analytics-page__state" role="status">Loading instructor analytics…</p>
+        ) : instructorStats.isError ? (
+          <div className="admin-banner admin-banner--error" role="alert">
+            <p>We couldn’t load instructor analytics.</p>
+            <button type="button" className="admin-btn admin-btn--secondary" onClick={() => void instructorStats.refetch()}>
+              Try again
+            </button>
+          </div>
+        ) : (
+          <InstructorMetricList
+            keys={["inquiries", "replied", "accepted", "completed"]}
+            metrics={instructorStats.data[instructorWindow]}
+          />
+        )}
+      </section>
 
       {error && (
         <div className="admin-banner admin-banner--error" role="alert">

@@ -344,6 +344,7 @@
   color: var(--text-bright);
 }
 .entity-directory__lesson small { font-size: 0.75rem; color: var(--text-dim); }
+.entity-directory__zone { font-size: 0.6875rem; color: var(--text-dim-glass); margin-top: 0.15rem; display: block; }
 .entity-directory__lesson input:disabled { opacity: 0.55; cursor: not-allowed; }
 .entity-directory__search .entity-directory__check {
   display: flex;

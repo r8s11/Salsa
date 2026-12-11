@@ -4,6 +4,7 @@ import routeMeta from "../../../../shared/seo/routeMeta.json";
 import { useDocumentMeta } from "../../../../shared/seo/useDocumentMeta";
 import { canonicalUrl } from "../../../../utils/seo";
 import { ENTITY_COLLECTIONS, ENTITY_DIRECTORY_PATHS, ENTITY_LABELS, type PublicEntityKind } from "../../model";
+import { hasTeachingCriteria } from "../../model/teaching";
 import { useEntityDirectory } from "../../hooks/useEntityDirectory";
 import { DiscoverHub } from "./DiscoverHub";
 import { EntityDirectoryResults } from "./EntityDirectoryResults";
@@ -24,12 +25,14 @@ export default function EntityDirectoryPage({ kind }: { kind?: PublicEntityKind 
   // Focus moves after the new view has rendered. A frame callback can run
   // before React mounts the results, which left "See all" with no focus at all.
   const [focusRequest, setFocusRequest] = useState<"results" | "search" | null>(null);
+  const teachingSet = Boolean(directory.search.teaching && hasTeachingCriteria(directory.search.teaching));
+  const filtered = Boolean(directory.search.query) || teachingSet || Boolean(directory.search.borough);
   useDocumentMeta({
     title: label,
     description: routeMeta.directories.find((entry) => entry.path === path)?.description
       ?? "Explore the people and places behind salsa and bachata on Salsa Segura.",
     canonical: canonicalUrl(path),
-    robots: "index, follow",
+    robots: filtered ? "noindex, follow" : "index, follow",
   });
 
   // Both views render a results region, so focus lands on whatever the new URL

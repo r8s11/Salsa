@@ -5,7 +5,7 @@ import type { DirectorySearch, EntityDirectory, TeachingCriterion } from "../../
 import { useDanceStyleOptions } from "../../../workspaces/hooks/useDanceStyleOptions";
 import { useMetros } from "../../../metros/hooks/useMetros";
 import { NYC_SUBLOCATIONS, subLocationLabel } from "../../../metros/model/sublocation";
-import { AUDIENCE_LABELS, LEVEL_LABELS, SERVICE_LABELS, hasTeachingCriteria, type TeachingCriteria } from "../../model/teaching";
+import { AUDIENCE_LABELS, LEVEL_LABELS, SERVICE_LABELS, SPECIALTY_LABELS, LANGUAGE_OPTIONS, hasTeachingCriteria, type TeachingCriteria } from "../../model/teaching";
 import { ENTITY_LABELS, entityHref, type PublicEntityRef } from "../../model";
 import type { InstructorTrustLabels } from "../../model/trustLabels";
 import { useInstructorTrustLabels } from "../../hooks/useInstructorTrustLabels";
@@ -74,9 +74,12 @@ function criteriaLabels(search: DirectorySearch, styleName: (slug: string) => st
   const rows: { key: TeachingCriterion; label: string }[] = [];
   if (search.query) rows.push({ key: "query", label: `Name: ${search.query}` });
   if (search.city) rows.push({ key: "city", label: `City: ${metroName(search.city)}` });
+  if (teaching.school) rows.push({ key: "school", label: `School: ${teaching.school}` });
   if (teaching.service) rows.push({ key: "service", label: `Lesson: ${SERVICE_LABELS[teaching.service]}` });
   if (teaching.style) rows.push({ key: "style", label: `Style: ${styleName(teaching.style)}` });
+  if (teaching.specialty) rows.push({ key: "specialty", label: `Specialty: ${SPECIALTY_LABELS[teaching.specialty] ?? teaching.specialty}` });
   if (teaching.level) rows.push({ key: "level", label: `Level: ${LEVEL_LABELS[teaching.level]}` });
+  if (teaching.language) rows.push({ key: "language", label: `Language: ${LANGUAGE_OPTIONS.find((l) => l.code === teaching.language)?.name ?? teaching.language}` });
   if (teaching.audience) rows.push({ key: "audience", label: AUDIENCE_LABELS[teaching.audience] });
   if (teaching.delivery) rows.push({ key: "delivery", label: teaching.delivery === "virtual" ? "Virtual" : "In person" });
   if (teaching.date) rows.push({ key: "date", label: `When: ${teaching.date}${teaching.time ? ` at ${teaching.time}` : ""}` });

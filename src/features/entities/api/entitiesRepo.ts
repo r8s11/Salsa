@@ -128,6 +128,9 @@ export async function fetchEntityDirectory(params: EntityDirectoryParams): Promi
       p_time: teaching.date ? teaching.time ?? null : null,
       // A time is read in the searched metro's zone, never the device's offset.
       p_zone: metroTimeZone(params.city) ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
+      p_school: teaching.school ?? null,
+      p_specialty: teaching.specialty ?? null,
+      p_language: teaching.language ?? null,
       p_limit: safePageSize(params.limit),
       p_offset: safeOffset(params.offset),
     });

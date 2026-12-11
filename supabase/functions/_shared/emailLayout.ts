@@ -40,6 +40,8 @@ export function layout(params: {
   links?: Array<{ label: string; url: string }>;
   cta?: { label: string; url: string };
   footerLines: string[];
+  /** Optional one-click opt-out shown as a real link after the footer lines. */
+  optOut?: { label: string; url: string };
 }): string {
   const rowsHtml = (params.rows ?? [])
     .map(
@@ -101,6 +103,9 @@ export function layout(params: {
           text
         )}</p>`
     ),
+    ...(params.optOut
+      ? [`<p style="margin:16px 0 0;font-size:12px;line-height:1.5;"><a href="${escapeHtml(params.optOut.url)}" style="color:#8b8b8b;">${escapeHtml(params.optOut.label)}</a></p>`]
+      : []),
     `</td></tr>`,
     `</table></body></html>`,
   ].join("");

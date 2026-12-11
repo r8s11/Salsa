@@ -64,6 +64,34 @@ export const NOTIFICATION_PREFS = [
     label: "New comments on a DJ page I own",
     default: false,
   },
+  // Session 122 engagement categories. The database reads each key from the
+  // same jsonb through member_notification_preferences; all default off, and
+  // a save, follow or inquiry is never consent.
+  {
+    key: "instructor_announcements",
+    label: "Announcements from instructors I follow",
+    default: false,
+  },
+  {
+    key: "instructor_workshops",
+    label: "New workshops from instructors I follow",
+    default: false,
+  },
+  {
+    key: "instructor_availability",
+    label: "Availability changes from instructors I follow",
+    default: false,
+  },
+  {
+    key: "instructor_affiliation",
+    label: "Studio and school affiliation updates",
+    default: false,
+  },
+  {
+    key: "lesson_reminders",
+    label: "Reminders about my confirmed lessons",
+    default: false,
+  },
 ] as const;
 
 /** The stored value when present, else the toggle's documented default. */

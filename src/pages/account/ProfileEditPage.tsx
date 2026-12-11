@@ -800,20 +800,18 @@ export default function ProfileEditPage() {
               NOTIFICATIONS
             </h2>
             <p id={notificationsHelpId} className="profile-edit-page__hint">
-              These emails aren't being sent yet. Your choices are saved and apply when they
-              launch. DJ page emails go only to the page's verified owner. Emails about an event
-              you submit always go to the address on that submission, and account and security
-              emails always go to your account email.
+              Optional emails are off until you turn them on, and every one carries a
+              one-click unsubscribe link. Instructor and lesson updates go only about
+              instructors you follow or lessons you booked. DJ page emails go only to the
+              page's verified owner. Emails about an event you submit always go to the address
+              on that submission, and account, security and inquiry emails are always sent.
             </p>
             <div className="profile-edit-page__toggles">
               {NOTIFICATION_PREFS.map((pref) => {
                 const on = notificationPrefEnabled(form.notification_prefs, pref.key);
                 return (
                   <div key={pref.key} className="profile-edit-page__toggle-row">
-                    <span className="profile-edit-page__toggle-label">
-                      {pref.label}{" "}
-                      <span className="profile-edit-page__toggle-note">Not sending yet</span>
-                    </span>
+                    <span className="profile-edit-page__toggle-label">{pref.label}</span>
                     <button
                       type="button"
                       className={

@@ -507,6 +507,10 @@ import_map = "./functions/deno.json"
 # Public bearer-token opt-out; GET never changes consent.
 verify_jwt = false
 
+[functions.send-member-engagement]
+# Scheduler-only. Dedicated secret checked by worker; body cannot select recipients.
+verify_jwt = false
+
 [functions.artist-rsvp-submit]
 # Public guest endpoint; bounded validation, service-only RPC and atomic abuse counters.
 verify_jwt = false

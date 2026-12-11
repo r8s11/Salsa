@@ -257,9 +257,14 @@ describe("ProfileEditPage", () => {
       "Weekly digest of what's on",
       "New followers on a DJ page I own",
       "New comments on a DJ page I own",
+      "Announcements from instructors I follow",
+      "New workshops from instructors I follow",
+      "Availability changes from instructors I follow",
+      "Studio and school affiliation updates",
+      "Reminders about my confirmed lessons",
     ]);
     for (const s of switches) expect(s).toHaveAttribute("aria-checked", "false");
-    expect(within(section).getAllByText("Not sending yet")).toHaveLength(3);
+    expect(within(section).getByText(/one-click unsubscribe link/)).toBeInTheDocument();
   });
 
   it("saves the notification and privacy toggles the owner flipped", async () => {

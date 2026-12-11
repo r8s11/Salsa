@@ -85,6 +85,96 @@ async function fixtures(){
  sql(`insert into public.organizer_members(organizer_id,user_id,member_role,status) values(${q(organizer)},${q(users.organizer.id)},'owner','active');`);
 }
 const checks={
+ async K122(){
+  // Session 122: category preferences, one-click opt-out and the engagement outbox.
+  const {owner,manager,unrelated,admin}=users;
+  const pref=(user)=>rpc('member_notification_preferences',user,{p_profile_id:user.id});
+  const setPref=(user,category,enabled)=>rpc('member_notification_preference_set',user,{p_profile_id:user.id,p_category:category,p_enabled:enabled},true);
+
+  // 1. Defaults are off; only the owner can read or write their own row.
+  const defaults=await pref(owner);
+  assert.deepEqual(Object.keys(defaults).sort(),['instructor_affiliation','instructor_announcements','instructor_availability','instructor_workshops','lesson_reminders']);
+  assert.ok(Object.values(defaults).every(value=>value===false),'every new category defaults off');
+  const code=async(user,category,enabled,target=user)=>((await rpc('member_notification_preference_set',user,{p_profile_id:target.id,p_category:category,p_enabled:enabled},true))?.code??null);
+  assert.equal(await code(unrelated,'instructor_announcements',true,owner),'42501','a stranger cannot set another preference');
+  assert.equal(await code(admin,'instructor_announcements',true,owner),'42501','an admin has no special write');
+  assert.equal(await code(owner,'unknown_category',true),'22023','an unknown category is rejected');
+  assert.equal(await code(users.inactive,'instructor_announcements',true),'42501','a deactivated account cannot opt in');
+  assert.deepEqual(await pref(owner),defaults,'a refused write changes nothing');
+
+  // 2. One category at a time; activation is not consent.
+  await setPref(owner,'instructor_announcements',true);
+  assert.equal((await pref(owner)).instructor_announcements,true);
+  assert.equal((await pref(owner)).instructor_workshops,false);
+  sql(`insert into public.instructor_saves(user_id,instructor_id) values(${q(owner.id)},${q(artist)});`);
+  assert.equal((await pref(owner)).instructor_availability,false,'a save is not consent');
+
+  // 3. Eligibility: active account and category on.
+  const eligible=(user,category)=>rpc('member_notification_eligible',service,{p_profile_id:user.id,p_category:category});
+  assert.equal(await eligible(owner,'instructor_announcements'),true);
+  assert.equal(await eligible(owner,'instructor_workshops'),false);
+  assert.equal(await eligible(users.inactive,'instructor_announcements'),false);
+  sql(`update public.profiles set status='suspended' where id=${q(manager.id)};`);
+  await setPref(manager,'instructor_announcements',true).catch(()=>{});
+  assert.equal(await eligible(manager,'instructor_announcements'),false,'a deactivated account is not eligible');
+  sql(`update public.profiles set status='active' where id=${q(manager.id)};`);
+
+  // 4. Dedupe by (category, change id, recipient): a retry returns one row.
+  const enqueue=(user)=>rpc('member_engagement_enqueue',service,{p_profile_id:user.id,p_category:'instructor_announcements',p_change_id:'k122-change-1',p_facts:{instructor_id:artist,instructor_name:'Ari Rivera',instructor_slug:'ari-rivera'}});
+  const first=await enqueue(owner),retry=await enqueue(owner);
+  assert.equal(first,retry,'a retry reuses the same row');
+  assert.equal(sql(`select count(*) from public.member_engagement_notifications where change_id='k122-change-1' and profile_id=${q(owner.id)}`),'1');
+  assert.equal(((await http('rpc/member_engagement_enqueue',service,{p_profile_id:owner.id,p_category:'instructor_announcements',p_change_id:' ',p_facts:{}})).data).code,'22023','a blank change id is rejected');
+
+  // 5. Claim returns the recipient and one opt-out token; allowed and finish follow the lease.
+  const due=await rpc('member_engagement_due',service,{p_now:new Date().toISOString(),p_limit:10});
+  assert.ok(due.some(row=>row.id===first));
+  const claim=await rpc('member_engagement_claim',service,{p_id:first,p_lease_seconds:120});
+  assert.equal(claim.category,'instructor_announcements');
+  assert.equal(claim.recipient_email,owner.email);
+  assert.match(claim.unsubscribe_token,/^[0-9a-f-]{36}$/);
+  assert.equal(await rpc('member_engagement_allowed',service,{p_id:first,p_token:claim.token}),true);
+  const second=await rpc('member_engagement_claim',service,{p_id:first,p_lease_seconds:120});
+  assert.equal(second,null,'a leased row is not claimable twice');
+
+  // 6. Opt-out: anon-callable, category-only, idempotent, silent for unknown tokens.
+  await setPref(owner,'instructor_workshops',true);
+  assert.equal(await rpc('member_notification_unsubscribe',null,{p_token:claim.unsubscribe_token}),true);
+  assert.equal((await pref(owner)).instructor_announcements,false);
+  assert.equal((await pref(owner)).instructor_workshops,true,'one token never changes another category');
+  assert.equal(await rpc('member_notification_unsubscribe',null,{p_token:claim.unsubscribe_token}),true,'a replay is a no-op');
+  assert.equal(await rpc('member_notification_unsubscribe',null,{p_token:randomUUID()}),false,'an unknown token reveals nothing');
+  assert.equal(sql(`select status from public.member_engagement_notifications where id=${q(first)}`),'suppressed','an opt-out stops the leased row');
+
+  // 7. A removed owner and a deactivated account are suppressed, not sent.
+  await setPref(owner,'instructor_availability',true);
+  const removed=await rpc('member_engagement_enqueue',service,{p_profile_id:manager.id,p_category:'instructor_availability',p_change_id:'k122-change-2',p_facts:{}});
+  sql(`update public.profiles set status='suspended' where id=${q(manager.id)};`);
+  assert.equal(await eligible(manager,'instructor_availability'),false);
+  const removedClaim=await rpc('member_engagement_claim',service,{p_id:removed,p_lease_seconds:120});
+  assert.equal(await rpc('member_engagement_allowed',service,{p_id:removed,p_token:removedClaim.token}),false,'a deactivated account is not allowed');
+  assert.equal(await rpc('member_engagement_finish',service,{p_id:removed,p_lease:removedClaim.token,p_status:'suppressed',p_provider_id:null,p_failure:null}),true);
+  assert.equal(sql(`select status from public.member_engagement_notifications where id=${q(removed)}`),'suppressed');
+  sql(`update public.profiles set status='active' where id=${q(manager.id)};`);
+
+  // 8. A stale lease cannot finish; a delivered row is never re-sent.
+  const stale=await rpc('member_engagement_enqueue',service,{p_profile_id:owner.id,p_category:'instructor_availability',p_change_id:'k122-change-3',p_facts:{}});
+  const staleClaim=await rpc('member_engagement_claim',service,{p_id:stale,p_lease_seconds:120});
+  assert.equal(await rpc('member_engagement_finish',service,{p_id:stale,p_lease:randomUUID(),p_status:'sent',p_provider_id:'x',p_failure:null}),false);
+  assert.equal(await rpc('member_engagement_finish',service,{p_id:stale,p_lease:staleClaim.token,p_status:'sent',p_provider_id:'provider-1',p_failure:null}),true);
+  assert.equal(await rpc('member_engagement_claim',service,{p_id:stale,p_lease_seconds:120}),null);
+  assert.equal(((await http('rpc/member_engagement_finish',service,{p_id:stale,p_lease:staleClaim.token,p_status:'nonsense',p_provider_id:null,p_failure:null})).data).code,'22023','an unknown outcome is rejected');
+
+  // 9. No table access; grants are the documented ones.
+  for(const table of ['member_notification_tokens','member_engagement_notifications']){
+   for(const token of [null,jwt(unrelated)])assert.equal((await http(table,token)).ok,false,table);
+  }
+  assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and routine_name='member_notification_unsubscribe' and grantee='PUBLIC'"),'0');
+  assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and routine_name='member_notification_unsubscribe' and grantee in ('anon','authenticated')"),'2');
+  assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and routine_name='member_engagement_allowed' and grantee in ('PUBLIC','anon','authenticated')"),'0');
+  assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and routine_name='member_engagement_allowed' and grantee='service_role'"),'1');
+  assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and routine_name in ('member_notification_preferences','member_notification_preference_set','member_notification_eligible','member_engagement_enqueue','member_engagement_due','member_engagement_finish','member_engagement_claim') and grantee in ('PUBLIC','anon')"),'0');
+ },
  async K86(){
   const match='visit-access-fixture';
   const publishedSlug=`${match}-public`, privateSlug=`${match}-private`;

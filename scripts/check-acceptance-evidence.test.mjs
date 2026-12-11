@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   artifactExistsAt,
   extractArtifacts,
@@ -206,9 +209,17 @@ describe("session 86 acceptance evidence", () => {
   });
 
   it("resolves a truncated screenshot filename inside an existing shots directory", () => {
-    expect(artifactExistsAt(".", "docs/plans/sessions/083-shots/s83-")).toBe(true);
-    expect(artifactExistsAt(".", "docs/plans/sessions/086-shots")).toBe(false);
-    expect(artifactExistsAt(".", "docs/plans/sessions/086-")).toBe(false);
+    const root = mkdtempSync(join(tmpdir(), "salsa-evidence-"));
+    try {
+      const shots = join(root, "docs/plans/sessions/083-shots");
+      mkdirSync(shots, { recursive: true });
+      writeFileSync(join(shots, "s83-390.png"), "");
+      expect(artifactExistsAt(root, "docs/plans/sessions/083-shots/s83-")).toBe(true);
+      expect(artifactExistsAt(root, "docs/plans/sessions/086-shots")).toBe(false);
+      expect(artifactExistsAt(root, "docs/plans/sessions/086-")).toBe(false);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
 

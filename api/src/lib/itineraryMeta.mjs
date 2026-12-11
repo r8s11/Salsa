@@ -2,21 +2,37 @@
 export function parseItineraryPath(pathname, aliases) {
   const match = /^\/itineraries\/([^/]+)\/(\d{4}-\d{2}-\d{2})\/?$/.exec(pathname);
   if (!match) return null;
+  let decoded;
+  try {
+    decoded = decodeURIComponent(match[1]);
+  } catch {
+    return null;
+  }
+  const city = normalizeMetroSegment(decoded, aliases);
+  if (!city) return null;
+  const date = new Date(`${match[2]}T00:00:00.000Z`);
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== match[2]) return null;
+  date.setUTCDate(date.getUTCDate() - (date.getUTCDay() + 6) % 7);
+  const weekStart = date.toISOString().slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(weekStart) ? { city, weekStart } : null;
+}
+
+/**
+ * One normalization for every public route segment that names a metro: NFKD,
+ * accent strip, lowercase, `&` -> " and ", non-alphanumerics -> "-",
+ * then the shared alias table. Empty or unparseable input yields null.
+ */
+export function normalizeMetroSegment(segment, aliases) {
   let city;
   try {
-    city = decodeURIComponent(match[1]).normalize("NFKD")
+    city = segment.normalize("NFKD")
       .replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ")
       .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   } catch {
     return null;
   }
   if (!city) return null;
-  city = Object.hasOwn(aliases, city) ? aliases[city] : city;
-  const date = new Date(`${match[2]}T00:00:00.000Z`);
-  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== match[2]) return null;
-  date.setUTCDate(date.getUTCDate() - (date.getUTCDay() + 6) % 7);
-  const weekStart = date.toISOString().slice(0, 10);
-  return /^\d{4}-\d{2}-\d{2}$/.test(weekStart) ? { city, weekStart } : null;
+  return Object.hasOwn(aliases, city) ? aliases[city] : city;
 }
 
 export function escapeHtml(value) {

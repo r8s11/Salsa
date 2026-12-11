@@ -1,0 +1,13 @@
+{
+  "new-york-city": "America/New_York",
+  "boston": "America/New_York",
+  "washington-dc": "America/New_York",
+  "atlanta": "America/New_York",
+  "miami": "America/New_York",
+  "orlando": "America/New_York",
+  "chicago": "America/Chicago",
+  "texas": "America/Chicago",
+  "los-angeles": "America/Los_Angeles",
+  "san-francisco": "America/Los_Angeles",
+  "london": "Europe/London"
+}

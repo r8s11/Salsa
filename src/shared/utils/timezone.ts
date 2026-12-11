@@ -14,6 +14,7 @@
 // falling back to a different zone.
 
 import "temporal-polyfill/global";
+import metroTimeZones from "../../../api/src/lib/metroTimeZones.json";
 
 export type TimeZoneSource = "event" | "series" | "venue" | "metro";
 
@@ -34,20 +35,12 @@ export type TimeZoneResolution =
  * from the slug here. It is rung 4 only: any explicit event, series or venue
  * zone wins. Unknown slugs are intentionally absent, not defaulted — an unmapped
  * metro resolves to "missing" and asks for a manual selection.
+ *
+ * The map itself lives in `api/src/lib/metroTimeZones.json` because the ICS
+ * feed function (deployed from `api/` alone) resolves the same zones; one file,
+ * two readers. Adding a zone there without a VTIMEZONE block fails the feed test.
  */
-const METRO_TIME_ZONES: Readonly<Record<string, string>> = {
-  "new-york-city": "America/New_York",
-  boston: "America/New_York",
-  "washington-dc": "America/New_York",
-  atlanta: "America/New_York",
-  miami: "America/New_York",
-  orlando: "America/New_York",
-  chicago: "America/Chicago",
-  texas: "America/Chicago",
-  "los-angeles": "America/Los_Angeles",
-  "san-francisco": "America/Los_Angeles",
-  london: "Europe/London",
-};
+const METRO_TIME_ZONES: Readonly<Record<string, string>> = metroTimeZones;
 
 export function metroTimeZone(metroSlug: string | null | undefined): string | null {
   if (!metroSlug) return null;

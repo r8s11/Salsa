@@ -136,6 +136,11 @@ for credentials, failure behavior, cache boundaries, deployment, and smoke check
 Runtime settings and local routing verification:
 [Weekly itinerary link previews](docs/operations/seo-and-itineraries.md#weekly-itinerary-link-previews).
 
+### Community calendar feed
+
+Per-metro `.ics` subscription URL, feed contract and smoke checks:
+[Community calendar feed](docs/operations/seo-and-itineraries.md#community-calendar-feed).
+
 ## Analytics baseline
 
 Umami measures cookieless visits; PostHog uses memory-only persistence.

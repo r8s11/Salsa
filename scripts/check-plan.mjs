@@ -759,7 +759,7 @@ export function assignmentView(task, modelGroups = new Map()) {
     restriction = `runner must be ${task.requested_model}`;
   } else if (policy.mode === 'manual') {
     models = 'owner-choice';
-    restriction = 'manual only; no runner fallback';
+    restriction = 'administrative label; any runner';
   } else if (policy.mode === 'allowed') {
     models = task.requested_models.join(', ');
     restriction = `runner must be one of ${task.requested_models.join(', ')}`;
@@ -791,7 +791,8 @@ export function filterViewTasks(tasks, filters = {}, modelGroups = new Map()) {
       return false;
     }
     if (filters.model
-      && (!hasAssignmentMetadata(task) || !matchesModelPolicy(task, filters.model, modelGroups))) {
+      && (!hasAssignmentMetadata(task) || task.requested_model === MANUAL_MODEL
+        || !matchesModelPolicy(task, filters.model, modelGroups))) {
       return false;
     }
     return true;
@@ -1069,8 +1070,7 @@ export function modelPolicyFor(task, modelGroups = new Map()) {
 
 export function matchesModelPolicy(task, runner, modelGroups = new Map()) {
   const policy = modelPolicyFor(task, modelGroups);
-  if (policy.mode === 'any') return true;
-  if (policy.mode === 'manual') return false;
+  if (policy.mode === 'any' || policy.mode === 'manual') return true;
   if (!normalizeRunner(runner)) return false;
   if (policy.mode === 'preferred') {
     return [policy.preferred, ...policy.fallback]
@@ -1097,16 +1097,12 @@ export function modelPolicyLabel(task) {
   return 'unassigned';
 }
 
-// Claim-time guard: a restricted task is claimable only by an approved model.
-// A missing runner is refused rather than treated as unrestricted, and manual
-// reservations never fall back to the first available model.
+// Explicit model restrictions require a matching runner. The legacy
+// owner-choice label does not identify a restricted model.
 export function claimAssignmentBlocker(task, runner, modelGroups = new Map()) {
   const policy = modelPolicyFor(task, modelGroups);
-  if (policy.mode === 'any') return null;
+  if (policy.mode === 'any' || policy.mode === 'manual') return null;
   const label = modelPolicyLabel(task);
-  if (policy.mode === 'manual') {
-    return `${label}; record the chosen model on the task before claiming it, no model falls back`;
-  }
   if (!normalizeRunner(runner)) {
     return `${label}; pass --runner <model> so the claim matches the assignment`;
   }
@@ -1143,6 +1139,7 @@ export function evaluateTask(task, getBlocker, {
   capabilities,
   modelGroups = new Map(),
   accepted = false,
+  claims = [],
 } = {}) {
   const hasImplementation = typeof isImplemented === 'function'
     ? Boolean(isImplemented(task))
@@ -1197,7 +1194,9 @@ export function evaluateTask(task, getBlocker, {
   }
   const needs = task.needs ?? [];
   let ownership = 'unassigned';
-  if (task.requested_model) {
+  if (task.requested_model === MANUAL_MODEL) {
+    ownership = 'owner-choice (no model restriction)';
+  } else if (task.requested_model) {
     ownership = `reserved for ${task.requested_model}, matched by runner ${runner}`;
   } else if (task.requested_models?.length) {
     ownership = `reserved for one of ${task.requested_models.join(', ')}, matched by runner ${runner}`;
@@ -1212,7 +1211,7 @@ export function evaluateTask(task, getBlocker, {
   return {
     eligible: true,
     lifecycle,
-    reason: `${ownership}; ${needs.length
+    reason: `${lifecycle === 'awaiting verification' ? 'verify recorded work, do not rebuild; ' : ''}${ownership}; ${needs.length
       ? `prerequisites ${needs.join(', ')} done with evidence`
       : 'no prerequisites'}`,
   };
@@ -1502,7 +1501,8 @@ async function main() {
     const text = readPlaybook(task.playbook);
     return typeof text === 'string' && hasImplementationRecord(text);
   };
-  const options = { runner, isImplemented, capabilities, modelGroups };
+  const { claimsDirectory, listClaims } = await import('./plan-claim.mjs');
+  const options = { runner, isImplemented, capabilities, modelGroups, claims: listClaims(claimsDirectory()) };
   const acceptedCount = [...tracker.rows.keys()].filter((id) => getBlocker(id) === null).length;
   const json = process.argv.includes('--json');
 
@@ -1586,7 +1586,7 @@ async function main() {
     }
     if (runner) console.log(`Runner: ${runner}`);
     if (!selection.task) {
-      console.log('No eligible todo task found.');
+      console.log('No eligible task found.');
       if (selection.skipped.length) {
         console.log(`Blocked: ${selection.skipped.length} tasks; run npm run plan:blocked for reasons.`);
       }
@@ -1615,7 +1615,6 @@ async function main() {
       process.exitCode = 1;
       return;
     }
-    const { claimsDirectory, listClaims } = await import('./plan-claim.mjs');
     process.stdout.write(formatView(tasks, {
       claims: listClaims(claimsDirectory()),
       modelGroups,

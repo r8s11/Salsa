@@ -23,6 +23,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildEntityStructuredData } from "../../src/shared/seo/entityStructuredData.mjs";
 import { renderDjSleeve, SLEEVE_HEIGHT, SLEEVE_WIDTH } from "../dj-share-sleeve.mjs";
 import {
   CANONICAL_ORIGIN,
@@ -207,28 +208,6 @@ function eventPage(event, data) {
   };
 }
 
-/** schema.org Person for a DJ: public profile facts and the approved nights they are linked to. */
-function djStructuredData(entity, profile, upcoming, path, name) {
-  const sameAs = [entity.website, entity.instagram, ...Object.values(profile?.social_links ?? {})].map(httpUrl).filter(Boolean);
-  const image = httpUrl(entity.image_url) ?? httpUrl(profile?.cover_image_url);
-  const description = text(profile?.tagline) || text(entity.description);
-  const performerIn = (Array.isArray(upcoming) ? upcoming : []).filter(usableEvent).slice(0, 10).map((event) => ({
-    "@type": "DanceEvent", name: event.title, startDate: event.event_date, url: `${CANONICAL_ORIGIN}${eventPath(event)}`,
-    ...(text(event.location) && { location: { "@type": "Place", name: text(event.location) } }),
-  }));
-  return {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name,
-    ...(name !== entity.name && { alternateName: entity.name }),
-    jobTitle: "DJ",
-    url: `${CANONICAL_ORIGIN}${path}`,
-    ...(image && { image }),
-    ...(description && { description }),
-    ...(sameAs.length && { sameAs: [...new Set(sameAs)] }),
-    ...(performerIn.length && { performerIn }),
-  };
-}
 
 function residencyItems(profile) {
   return (Array.isArray(profile?.residencies) ? profile.residencies : [])
@@ -250,6 +229,7 @@ function entityPage(route, detail, data) {
   } : null;
   const directory = routeMeta.directories.find((item) => item.kind === entity.kind);
   const items = (events, limit) => (Array.isArray(events) ? events : []).filter(usableEvent).slice(0, limit).map(eventItem);
+  const structuredData = buildEntityStructuredData(detail, CANONICAL_ORIGIN);
   return {
     path: route.path,
     title: entity.kind === "dj" ? `${name} · DJ${where ? ` in ${where}` : ""}` : entity.name,
@@ -260,7 +240,8 @@ function entityPage(route, detail, data) {
         : `Find ${kind.label.toLowerCase()} information and related dance events on Salsa Segura.`,
     ),
     image: sleeve ? `${CANONICAL_ORIGIN}${route.path}/share.jpg` : httpUrl(entity.image_url),
-    ...(sleeve && { sleeve, profileJsonLd: jsonLd(djStructuredData(entity, dj, upcoming, route.path, name)) }),
+    ...(sleeve && { sleeve }),
+    ...(structuredData && { profileJsonLd: jsonLd(structuredData) }),
     body: pageMain(
       name,
       `<p>${escapeHtml(kind.label)}${where ? ` · ${escapeHtml(where)}` : ""}</p>`,
@@ -386,8 +367,8 @@ export function renderPage(template, page, titleSuffix) {
     html = replaceOnce(html, /<\/head>/, `    <script type="application/ld+json" id="event-detail-data">${page.eventJsonLd}</script>\n  </head>`, "</head>");
   }
   if (page.profileJsonLd) {
-    // The app renders no DJ structured data, so this static block is the only copy.
-    html = replaceOnce(html, /<\/head>/, `    <script type="application/ld+json" id="dj-profile-data">${page.profileJsonLd}</script>\n  </head>`, "</head>");
+    // The client replaces this same script when it loads or navigates.
+    html = replaceOnce(html, /<\/head>/, `    <script type="application/ld+json" id="entity-profile-data">${page.profileJsonLd}</script>\n  </head>`, "</head>");
   }
   html = replaceOnce(html, /<div id="app"><\/div>/, `<div id="app">${page.body}</div>`, "empty #app mount");
   // Keep the supplied no-JavaScript navigation/store content, but avoid a

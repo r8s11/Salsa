@@ -464,3 +464,54 @@ describe("AuthContext first-touch attribution", () => {
     expect(supabase.rpc).not.toHaveBeenCalled();
   });
 });
+
+describe("private scene cache across authentication changes", () => {
+  it("clears cached scene content on account switch and external sign-out", async () => {
+    const first = makeSession(makeUser("first"));
+    const second = makeSession(makeUser("second"));
+    let onChange: (event: "SIGNED_IN" | "SIGNED_OUT", session: Session | null) => void = () => {};
+    vi.mocked(supabase.auth.getSession).mockResolvedValue({ data: { session: first } } as never);
+    vi.mocked(supabase.auth.onAuthStateChange).mockImplementationOnce((callback) => {
+      onChange = callback;
+      return { data: { subscription: { unsubscribe: vi.fn() } } } as never;
+    });
+    const client = new QueryClient();
+    render(<QueryClientProvider client={client}><AuthProvider><SignInTrigger /></AuthProvider></QueryClientProvider>);
+    await waitFor(() => expect(screen.getByTestId("user-id")).toHaveTextContent(first.user.id));
+
+    client.setQueryData(["scene", first.user.id, "thread", "nyc", "one"], { title: "Private" });
+    client.setQueryData(["public", "events"], ["public"]);
+    act(() => onChange("SIGNED_IN", second));
+    expect(client.getQueriesData({ queryKey: ["scene"] })).toEqual([]);
+    expect(client.getQueryData(["public", "events"])).toEqual(["public"]);
+
+    client.setQueryData(["scene", second.user.id, "thread", "nyc", "one"], { title: "Other private" });
+    act(() => onChange("SIGNED_OUT", null));
+    expect(client.getQueriesData({ queryKey: ["scene"] })).toEqual([]);
+    expect(screen.getByTestId("user-id")).toHaveTextContent("none");
+  });
+});
+
+it("does not repopulate the scene cache when an old-account request finishes after sign-out", async () => {
+  const first = makeSession(makeUser("pending"));
+  let onChange: (event: "SIGNED_OUT", session: null) => void = () => {};
+  let resolveRequest: (value: string) => void = () => {};
+  vi.mocked(supabase.auth.getSession).mockResolvedValue({ data: { session: first } } as never);
+  vi.mocked(supabase.auth.onAuthStateChange).mockImplementationOnce((callback) => {
+    onChange = callback;
+    return { data: { subscription: { unsubscribe: vi.fn() } } } as never;
+  });
+  const client = new QueryClient();
+  render(<QueryClientProvider client={client}><AuthProvider><SignInTrigger /></AuthProvider></QueryClientProvider>);
+  await waitFor(() => expect(screen.getByTestId("user-id")).toHaveTextContent(first.user.id));
+  const pending = client.fetchQuery({
+    queryKey: ["scene", first.user.id, "thread", "nyc", "one"],
+    queryFn: () => new Promise<string>((resolve) => { resolveRequest = resolve; }),
+    retry: false,
+  });
+  const rejected = expect(pending).rejects.toBeDefined();
+  act(() => onChange("SIGNED_OUT", null));
+  resolveRequest("Private");
+  await rejected;
+  expect(client.getQueriesData({ queryKey: ["scene"] })).toEqual([]);
+});

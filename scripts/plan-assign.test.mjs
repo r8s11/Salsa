@@ -403,7 +403,7 @@ describe("assignment CLI", () => {
       id: 2,
       policy: "manual",
       ownerChoice: true,
-      restriction: "manual only; no runner fallback",
+      restriction: "administrative label; any runner",
       assignment: { requested_model: "owner-choice" },
     });
 

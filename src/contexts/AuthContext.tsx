@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { posthog } from "../shared/analytics/posthog";
 import { firstTouchProperties, getFirstTouch, type FirstTouch } from "../shared/analytics/attribution";
 import { recordOwnFirstTouch } from "../features/account/api/accountRepo";
+import { clearSceneCache } from "../features/scene/api/sceneRepo";
 import type { User, Session } from "@supabase/supabase-js";
 import { supabase, supabaseAuthStorageKey } from "../lib/supabase";
 import { setAuthIntent } from "../lib/authIntent";
@@ -17,6 +18,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const role = roleFromUser(user);
   const identifiedUserId = useRef<string | null>(null);
+  const sceneUserId = useRef<string | null | undefined>(undefined);
+  const setSceneUser = useCallback((nextUserId: string | null) => {
+    if (sceneUserId.current !== nextUserId) {
+      clearSceneCache(queryClient);
+      sceneUserId.current = nextUserId;
+    }
+  }, [queryClient]);
 
   useEffect(() => {
     const previousUserId = identifiedUserId.current;
@@ -52,10 +60,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [role, user]);
 
   useEffect(() => {
+    let authEventReceived = false;
     const getSession = async () => {
       const {
         data: { session },
       } = await supabase.auth.getSession();
+      if (authEventReceived) return;
+      setSceneUser(session?.user.id ?? null);
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
@@ -65,19 +76,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
+      authEventReceived = true;
+      setSceneUser(session?.user.id ?? null);
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
     });
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [setSceneUser]);
 
   const signInWithPassword = useCallback(async (email: string, password: string) => {
     setLoading(true);
     try {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (!error) {
+        setSceneUser(data.session?.user.id ?? null);
         setSession(data.session);
         setUser(data.user);
       }
@@ -85,7 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [setSceneUser]);
 
   const signUp = useCallback(async (email: string, password: string) => {
     setLoading(true);
@@ -105,6 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       const freshUser = data.session?.user ?? null;
       if (!error) {
+        setSceneUser(freshUser?.id ?? null);
         setSession(data.session);
         setUser(freshUser);
       }
@@ -112,7 +127,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [setSceneUser]);
 
   const resendConfirmation = useCallback(async (email: string) => {
     setLoading(true);
@@ -174,6 +189,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         if (scope !== "others") {
+          setSceneUser(null);
           setSession(null);
           setUser(null);
           queryClient.clear();
@@ -187,16 +203,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         };
       }
     },
-    [queryClient]
+    [queryClient, setSceneUser]
   );
 
   const clearDeletedAccount = useCallback(() => {
+    setSceneUser(null);
     setSession(null);
     setUser(null);
     queryClient.clear();
     window.localStorage.removeItem(supabaseAuthStorageKey);
     window.localStorage.removeItem(`${supabaseAuthStorageKey}-user`);
-  }, [queryClient]);
+  }, [queryClient, setSceneUser]);
 
   const value: AuthContextValue = {
     user,

@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
+import { buildEntityStructuredData } from "../../src/shared/seo/entityStructuredData.mjs";
 import { buildPage, renderPage } from "./prerender-routes.mjs";
 import { buildRouteTable, routeMeta } from "./public-routes.mjs";
 
@@ -9,6 +10,7 @@ const builtAt = new Date("2026-10-28T16:00:00Z");
 const EVENT_ID = "123e4567-e89b-12d3-a456-426614174000";
 
 const data = (overrides = {}) => ({ loaded: true, builtAt, events: [], entities: [], details: new Map(), ...overrides });
+const FUTURE = "2099-01-01T00:00:00Z";
 const route = (path) => buildRouteTable(routeMeta).find((item) => item.path === path);
 const render = (page) => renderPage(template, page, routeMeta.titleSuffix);
 const appContent = (html) => html.match(/<div id="app">([\s\S]*?)<\/div>\s*<noscript>/)?.[1] ?? "";
@@ -161,6 +163,63 @@ describe("prerendered entity page", () => {
     expect(app).toContain('<a href="/o/boston-salsa">Boston Salsa</a>');
     expect(app).not.toContain("Bad Slug");
   });
+});
+
+describe("entity structured data", () => {
+  const profiles = [
+    ["venue", "/v", "Place"],
+    ["school", "/s", "EducationalOrganization"],
+    ["instructor", "/i", "Person"],
+    ["dj", "/dj", "Person"],
+    ["artist", "/a", "Person"],
+  ];
+
+  it.each(profiles)("renders one public graph for %s", (kind, prefix, type) => {
+    const entity = { kind, id: "e1", slug: "dance", name: "Dance </script> & friends", city: "Boston", metro_slug: "boston", description: null };
+    const detail = {
+      entity,
+      upcoming: [
+        { id: EVENT_ID, slug: "next-night", title: "Next night", event_date: FUTURE, location: "Hall" },
+        { id: EVENT_ID, slug: "old-night", title: "Old night", event_date: "2000-01-01T00:00:00Z" },
+        { id: EVENT_ID, slug: "private-night", title: "Private", event_date: FUTURE, status: "pending" },
+      ],
+      past: [],
+      related: [],
+    };
+    const path = `${prefix}/dance`;
+    const html = render(buildPage({ type: "entity", path, entity }, data({ details: new Map([[path, detail]]) })));
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json" id="entity-profile-data">([\s\S]*?)<\/script>/g)];
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0][1]).not.toContain("</script>");
+    const graph = JSON.parse(blocks[0][1]);
+    expect(graph).toMatchObject({ "@type": type, name: entity.name, url: `https://www.salsasegura.com${path}` });
+    expect(JSON.stringify(graph)).toContain("Boston");
+    expect(JSON.stringify(graph)).toContain("https://www.salsasegura.com/events/boston");
+    expect(JSON.stringify(graph)).toContain("next-night");
+    expect(JSON.stringify(graph)).not.toContain("old-night");
+    expect(JSON.stringify(graph)).not.toContain("private-night");
+    expect(graph.address.addressLocality).toBe("Boston");
+    expect(graph.address).not.toHaveProperty("streetAddress");
+    expect(graph.telephone).toBeUndefined();
+    expect(graph.openingHours).toBeUndefined();
+    expect(graph.priceRange).toBeUndefined();
+  });
+
+  it("keeps public DJ facts while omitting unsafe URLs and unknown location", () => {
+    const entity = { kind: "dj", id: "d1", slug: "dj-name", name: "Original", city: null, website: "javascript:alert(1)", instagram: "https://instagram.com/dj", image_url: "data:text/html,x" };
+    const detail = { entity, upcoming: [], past: [], related: [], dj_profile: { display_name: "DJ Name", tagline: "Music", cover_image_url: "https://example.com/photo.jpg", social_links: { unsafe: "javascript:alert(1)", safe: "https://example.com/music" } } };
+    const path = "/dj/dj-name";
+    const html = render(buildPage({ type: "entity", path, entity }, data({ details: new Map([[path, detail]]) })));
+    const graph = JSON.parse(html.match(/id="entity-profile-data">([\s\S]*?)<\/script>/)[1]);
+    expect(graph).toMatchObject({ "@type": "Person", name: "DJ Name", alternateName: "Original", jobTitle: "DJ", image: "https://example.com/photo.jpg", description: "Music", sameAs: ["https://instagram.com/dj", "https://example.com/music"] });
+    expect(graph.address).toBeUndefined();
+    expect(graph.homeLocation).toBeUndefined();
+    expect(JSON.stringify(graph)).not.toContain("javascript:");
+  });
+});
+
+it("drops the graph when the configured canonical origin is malformed", () => {
+  expect(buildEntityStructuredData({ entity: { kind: "school", slug: "school", name: "School" }, upcoming: [], past: [], related: [] }, "not a url")).toBeNull();
 });
 
 describe("stable routes", () => {

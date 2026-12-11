@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { ReactElement } from "react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { StrictMode, type ReactElement } from "react";
+import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import PublicEntityPage from "../../../pages/PublicEntityPage";
 import { EntityDirectoryPage } from "../components/directory/EntityDirectoryPage";
@@ -53,6 +53,77 @@ beforeEach(() => {
 });
 
 describe("PublicEntityPage", () => {
+  it.each([
+    ["venue", "/v", "Place"],
+    ["school", "/s", "EducationalOrganization"],
+    ["instructor", "/i", "Person"],
+    ["dj", "/dj", "Person"],
+    ["artist", "/a", "Person"],
+  ] as const)("publishes one canonical graph for a %s profile", async (kind, prefix, schemaType) => {
+    rpc.mockResolvedValueOnce({ data: { ...detail, entity: { ...detail.entity, kind } }, error: null });
+    const { unmount } = renderRoute(
+      <StrictMode><PublicEntityPage kind={kind} /></StrictMode>,
+      `${prefix}/ritmo-vivo`,
+      `${prefix}/:slug`,
+    );
+
+    await waitFor(() => expect(document.querySelector("#entity-profile-data")).not.toBeNull());
+    const scripts = document.querySelectorAll<HTMLScriptElement>("#entity-profile-data");
+    expect(scripts).toHaveLength(1);
+    expect(scripts[0].type).toBe("application/ld+json");
+    const graph = JSON.parse(scripts[0].textContent!);
+    expect(graph["@type"]).toBe(schemaType);
+    expect(graph.name).toBe("Ritmo Vivo");
+    expect(graph.url).toBe(`https://www.salsasegura.com${prefix}/ritmo-vivo`);
+    unmount();
+    expect(document.querySelector("#entity-profile-data")).toBeNull();
+  });
+
+  it("replaces prerendered data and removes it while navigating, on error, and on unmount", async () => {
+    const stale = document.createElement("script");
+    stale.id = "entity-profile-data";
+    stale.type = "application/ld+json";
+    stale.textContent = '{"name":"Old static graph"}';
+    document.head.appendChild(stale);
+    const first = Promise.withResolvers<{ data: typeof detail; error: null }>();
+    const second = Promise.withResolvers<{ data: null; error: { message: string } }>();
+    rpc.mockImplementation((name: string, args: { p_slug?: string }) => {
+      if (name !== "public_entity_detail") return Promise.resolve({ data: null, error: null });
+      if (args.p_slug === "ritmo-vivo") return first.promise;
+      if (args.p_slug === "another") return second.promise;
+      return Promise.resolve({
+        data: { ...detail, entity: { ...detail.entity, slug: "third", name: "Third School" } },
+        error: null,
+      });
+    });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { unmount } = render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={["/s/ritmo-vivo"]}>
+          <Link to="/s/another">Another school</Link>
+          <Link to="/s/third">Third school</Link>
+          <Routes><Route path="/s/:slug" element={<PublicEntityPage kind="school" />} /></Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent(/loading school/i);
+    expect(document.querySelector("#entity-profile-data")).toBeNull();
+    await act(async () => first.resolve({ data: detail, error: null }));
+    await waitFor(() => expect(document.querySelector("#entity-profile-data")?.textContent).toContain("Ritmo Vivo"));
+    fireEvent.click(screen.getByRole("link", { name: "Another school" }));
+    expect(screen.getByRole("status")).toHaveTextContent(/loading school/i);
+    expect(document.querySelector("#entity-profile-data")).toBeNull();
+    await act(async () => second.resolve({ data: null, error: { message: "offline" } }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/couldn’t load/i);
+    expect(document.querySelector("#entity-profile-data")).toBeNull();
+    fireEvent.click(screen.getByRole("link", { name: "Third school" }));
+    await waitFor(() => expect(document.querySelector("#entity-profile-data")?.textContent).toContain("Third School"));
+    expect(document.querySelectorAll("#entity-profile-data")).toHaveLength(1);
+    unmount();
+    expect(document.querySelector("#entity-profile-data")).toBeNull();
+  });
+
   it("renders the entity description and approved upcoming event links", async () => {
     rpc.mockResolvedValueOnce({ data: { ...detail, entity: { ...detail.entity, kind: "venue" } }, error: null });
 

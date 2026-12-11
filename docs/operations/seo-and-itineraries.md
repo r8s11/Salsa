@@ -18,8 +18,8 @@ edge configuration outside this repository.
 
 Every public route is prerendered to `dist/<path>/index.html` with its own title,
 description, canonical, robots and social tags and real content in `#app` (event
-and entity pages also list their public details; event pages add `DanceEvent`
-JSON-LD). React replaces that markup when JavaScript starts. The public homepage
+and entity pages also list their public details; event and supported entity pages
+add JSON-LD). React replaces that markup when JavaScript starts. The public homepage
 in `dist/index.html` also remains the SPA fallback; it contains no private data.
 Hosts must serve a directory's `index.html` for `/path` (nginx `try_files $uri $uri/index.html`, Azure Static Web Apps).
 The pages are a build-time snapshot, so rebuild on a schedule or when events are
@@ -100,6 +100,54 @@ Run `node scripts/entity-accessibility/verify.mjs` against the local Supabase
 stack for real anonymous/admin JWT and RLS checks. The verifier refuses hosted
 URLs; `--keep-fixtures` retains isolated browser fixtures, and
 `--cleanup <artifact-path>` removes only those recorded fixtures.
+
+## Community calendar feed
+
+`/feeds/<metro>.ics` serves a read-only iCalendar feed of a metro's approved,
+upcoming events from the same anonymous Node 22 Azure Functions bundle. The
+`/feeds/*` rule in `staticwebapp.config.json` rewrites to `/api/ics-feed`; the
+handler resolves metro aliases (`nyc` → `new-york-city`), confirms the metro is
+active in `metros`, then reads only allowlisted `public_events` columns
+(`id, slug, title, description, event_type, event_date, location, address,
+updated_at`) filtered to `status = approved` with an upcoming floor.
+
+Feed contract:
+
+- Times are rendered in the metro's display zone (the shared map in
+  `api/src/lib/metroTimeZones.json`, the same rung-4 fallback the site uses)
+  with a `VTIMEZONE` block; each event spans the site's default four hours.
+- `UID:<event-uuid>@salsasegura.com` is stable across rebuilds, so a calendar
+  client updates an event in place instead of duplicating it.
+- Draft, pending, rejected, cancelled and archived rows cannot appear (the
+  projection exposes only `approved`), and host, contact, organizer, artist,
+  gallery and submitter fields are never selected.
+- `200` responses are `text/calendar; charset=utf-8` with
+  `Cache-Control: public, max-age=300`; unknown metros and malformed paths are
+  plain-text `404`, and missing settings or upstream failures are plain-text
+  `503`, both `Cache-Control: no-store`.
+
+To subscribe, paste `https://www.salsasegura.com/feeds/<metro>.ics` into any
+client that accepts a remote calendar URL:
+
+- Google Calendar: Settings → **Add calendar** → **Subscribe to calendar**.
+- Apple Calendar: **File** → **New Calendar Subscription…**.
+- Outlook.com: Settings → **Calendar** → **Subscribe from web**.
+
+Clients poll on their own schedule (typically every few hours to daily), so a
+cancelled or newly approved event shows up on the client's next refresh.
+
+Local smoke (after `npm ci --prefix api`, with runtime settings `SUPABASE_URL`
+and `SUPABASE_ANON_KEY`):
+
+```sh
+npx @azure/static-web-apps-cli start dist --api-location api
+curl -i http://localhost:4280/feeds/new-york-city.ics
+curl -i http://localhost:4280/feeds/nowhere.ics
+```
+
+The first response must be `text/calendar` containing `BEGIN:VCALENDAR` and at
+least one `BEGIN:VEVENT`; the second must be a plain-text `404`. Handler
+regression checks: `npx vitest run api/src/lib/icsFeed.test.mjs`.
 
 ## Weekly itinerary database verification
 

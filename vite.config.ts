@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { searchForWorkspaceRoot } from "vite";
 
 const projectRoot = dirname(fileURLToPath(import.meta.url));
+  "api/src/lib/icsFeed.test.mjs",
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],

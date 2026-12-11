@@ -273,6 +273,31 @@ async function main() {
     return;
   }
   const planDirectory = path.dirname(file);
+  const completeText = optionValue(argv, '--complete');
+  if (argv.includes('--complete')) {
+    const id = Number(completeText);
+    const errors = [];
+    const backlog = readFileSync(file, 'utf8');
+    const trackerPath = trackerFile(file);
+    const tracker = existsSync(trackerPath) ? readFileSync(trackerPath, 'utf8') : null;
+    const task = parseBacklog(backlog, errors).find((entry) => entry.id === id);
+    let result;
+    if (!/^\d+$/.test(completeText ?? '') || !Number.isSafeInteger(id) || !task || errors.length) {
+      result = { ok: false, reason: errors[0] ?? 'provide an open task ID with --complete' };
+    } else {
+      const claim = listClaims(claimsDirectory()).find((entry) => entry.sessionId === id);
+      const evidence = reviewEvidence({ file, task });
+      result = planOwnerAction({
+        file, id, action: 'agent-complete', owner: auditOwner(), runner: optionValue(argv, '--runner'),
+        expectedClaim: claim, expectedEvidence: evidence.snapshot,
+        expectedSnapshot: { backlog, tracker },
+      });
+    }
+    if (json) process.stdout.write(`${JSON.stringify({ command: 'complete', taskId: id, ...result })}\n`);
+    else (result.ok ? console.log : console.error)(result.ok ? `Task ${id} completed.` : result.reason);
+    if (!result.ok) process.exitCode = 1;
+    return;
+  }
   const owner = optionValue(argv, '--owner') || auditOwner();
   const startText = optionValue(argv, '--start');
   const reset = argv.includes('--reset');

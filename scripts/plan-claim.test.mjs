@@ -502,7 +502,7 @@ tasks:
     expect(readClaim(claims, 86)).toBeNull();
   });
 
-  it("refuses owner-choice claims and keeps a missing plan unrestricted", () => {
+  it("allows owner-choice claims and keeps a missing plan unrestricted", () => {
     expect(assignmentGuard(86, "Sol", { planFile: "/nonexistent/backlog.yaml" })).toBeNull();
 
     const planFile = path.join(claimsDir(), "backlog.yaml");
@@ -521,8 +521,7 @@ tasks:
       runner: "Sol",
       validate: assignmentGuard(86, "Sol", { planFile }),
     });
-    expect(refused.ok).toBe(false);
-    expect(refused.reason).toContain("record the chosen model on the task before claiming it");
+    expect(refused.ok).toBe(true);
   });
 
   it("stores claims in the Git common directory unless an override is set", () => {
@@ -550,8 +549,8 @@ tasks:
     const workspace = eligibilityWorkspace({ plan, tracker });
     expect(selectFrom(plan, tracker, new Set(["terminal"])).task.id).toBe(86);
 
-    const changedPlan = plan.replace('status: "todo"', 'status: "in review"');
-    const changedTracker = tracker.replace("| todo |", "| in review |");
+    const changedPlan = plan.replace('status: "todo"', 'status: "blocked"');
+    const changedTracker = tracker.replace("| todo |", "| blocked |");
     writeFileSync(workspace.file, changedPlan);
     writeFileSync(workspace.tracker, changedTracker);
 
@@ -559,7 +558,7 @@ tasks:
       planFile: workspace.file,
       capabilities: new Set(["terminal"]),
     });
-    expect(guard()).toBe('status is "in review"');
+    expect(guard()).toBe('status is "blocked"');
   });
 
   it("revalidates dependencies after selection", () => {
@@ -683,7 +682,7 @@ tasks:
       planFile: workspace.file,
       capabilities: new Set(["terminal"]),
     });
-    expect(guard()).toBe("implementation recorded; awaiting verification, not rebuilt");
+    expect(guard()).toBeNull();
   });
 
   it("enforces capabilities through the claim CLI", () => {

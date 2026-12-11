@@ -46,7 +46,7 @@ Run these steps once per task, in order. `docs/plans/phases-rules.md` → **Next
 owns the full rules; this is the command sequence.
 
 1. **Select:** `npm run plan:next` (`-- --runner <model>`, `-- --capabilities …`, or
-   `-- --json` for agent use). Do not scan the backlog to pick a task yourself.
+   `-- --json` for agent use). Verify implemented tasks instead of rebuilding them.
 2. **Claim:** `npm run plan:claim -- <id> [--baseline "<command>"]`. Stop when another
    owner holds an active claim; `--takeover` is only for a stale one.
 3. **Read:** the selected playbook, its named sources and its prior handoff. Nothing else
@@ -60,14 +60,40 @@ owns the full rules; this is the command sequence.
 7. **Evidence:** record acceptance criterion, exact command, result, tested commit or
    working-tree state, timestamp, artifact paths and known limitations in the handoff,
    then `npm run check:evidence -- --session <id>`.
-8. **State:** update `backlog.yaml` first, then mirror the status in `phases.md`. `done`
-   only when acceptance passes; otherwise `in review` or `blocked` with the next action.
+8. **Complete:** When all acceptance checks pass, use
+   `npm run plan:review -- --complete <id>` while holding your claim. The tool preserves
+   dependencies, model restrictions, holds, evidence checks and the audit trail. Otherwise
+   keep the task open with the next verification step or genuine human decision.
 9. **Release:** `npm run plan:release -- <id>`. Release only your own claim.
 10. **Report:** Finished / Waiting / Next, naming the commands, evidence and any missing
    artifacts.
 
 Never stash, reset, clean or overwrite another session's uncommitted work. Claims and
 release touch only files outside the working tree.
+
+## Autonomous execution policy
+
+Operate autonomously within the approved task scope and existing permissions.
+
+Do not request owner authorization or review for routine implementation, testing, documentation, maintenance or technically verified closeout.
+
+Use existing playbooks and acceptance criteria as the execution contract.
+
+Resolve technical uncertainty through inspection, implementation and testing.
+
+Escalate only when genuine human judgment, unavailable information or additional authorization is required.
+
+Do not block independent work because another task requires human input.
+
+Dependencies must represent genuine technical or business prerequisites, not administrative sequencing.
+
+Automatically close tasks with satisfied mandatory acceptance criteria and recorded evidence.
+
+Never fabricate evidence, weaken security requirements or bypass explicit owner restrictions.
+
+Keep the owner approval inbox limited to decisions that genuinely require the owner.
+
+This policy does not authorize production writes, outreach or other actions requiring separate permission.
 
 ## Commands
 

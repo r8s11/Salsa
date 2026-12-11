@@ -58,9 +58,9 @@ const installedModels = (() => {
 })();
 
 describe("plan task selector", () => {
-  it("preserves backlog order and skips non-todo, reserved, and unproven tasks", () => {
+  it("preserves backlog order and skips blocked, reserved, and unproven tasks", () => {
     const tasks = [
-      task(8, { status: "in review" }),
+      task(8, { status: "blocked" }),
       task(4, { requested_model: "Sol" }),
       task(12, { needs: [91] }),
       task(3),
@@ -72,7 +72,7 @@ describe("plan task selector", () => {
 
     expect(result.task.id).toBe(3);
     expect(result.skipped).toEqual([
-      { id: 8, reason: 'status is "in review"', lifecycle: "awaiting verification" },
+      { id: 8, reason: 'status is "blocked"', lifecycle: "blocked" },
       { id: 4, reason: "reserved for Sol", lifecycle: "pending" },
       { id: 12, reason: 'prerequisite 91 tracker status is "in review", not "done"', lifecycle: "blocked" },
     ]);
@@ -81,14 +81,14 @@ describe("plan task selector", () => {
 
   it("returns no task when every todo task is reserved or lacks prerequisite evidence", () => {
     const result = selectNextTask([
-      task(7, { requested_model: "owner-choice" }),
+      task(7, { requested_model: "Sol" }),
       task(6, { needs: [40, 41] }),
       task(5, { status: "blocked" }),
     ], (id) => `session ${id} lacks completion evidence`);
 
     expect(result.task).toBeNull();
     expect(result.skipped).toEqual([
-      { id: 7, reason: "reserved for owner-choice", lifecycle: "pending" },
+      { id: 7, reason: "reserved for Sol", lifecycle: "pending" },
       { id: 6, reason: "prerequisite 40 session 40 lacks completion evidence; prerequisite 41 session 41 lacks completion evidence", lifecycle: "blocked" },
       { id: 5, reason: 'status is "blocked"', lifecycle: "blocked" },
     ]);
@@ -145,11 +145,9 @@ describe("plan dependency filtering", () => {
 
     const result = selectNextTask(tasks, getBlocker);
 
-    expect(result.task.id).toBe(90);
+    expect(result.task.id).toBe(79);
     expect(result.skipped).toEqual([
       { id: 164, reason: 'prerequisite 80 tracker status is "in review", not "done"', lifecycle: "blocked" },
-      { id: 79, reason: 'status is "in review"', lifecycle: "awaiting verification" },
-      { id: 80, reason: 'status is "in review"', lifecycle: "awaiting verification" },
     ]);
   });
 
@@ -260,11 +258,10 @@ describe("plan runner reservations", () => {
     expect(reservedFirstUnequal.task.id).toBe(90);
   });
 
-  it("does not let a named runner take an owner-choice reservation", () => {
+  it("treats owner-choice as an administrative label, not a model restriction", () => {
     const tasks = [task(7, { requested_model: "owner-choice" })];
-
-    expect(selectNextTask(tasks, ready).skipped[0].reason).toBe("reserved for owner-choice");
-    expect(selectNextTask(tasks, ready, { runner: "Sol" }).task).toBeNull();
+    expect(selectNextTask(tasks, ready).task.id).toBe(7);
+    expect(selectNextTask(tasks, ready, { runner: "Sol" }).task.id).toBe(7);
   });
 
   it("matches reservation identifiers on case and whitespace only", () => {
@@ -323,33 +320,16 @@ describe("plan selection reporting", () => {
     expect(evaluateTask(tasks[0], blocker).reason)
       .toBe('prerequisite 80 tracker status is "in review", not "done"');
     expect(evaluateTask(tasks[3], blocker).reason).toBe("reserved for Sol");
-    expect(selectNextTask(tasks, blocker).task.id).toBe(90);
+    expect(selectNextTask(tasks, blocker).task.id).toBe(79);
   });
 
   it("lists ready tasks with id, title, playbook and selection reason", () => {
     const report = buildSelectionReport(reportTasks(), blocker);
 
-    expect(report.ready).toEqual([
-      {
-        id: 90,
-        title: "Make it easy to invite a friend to a dance night",
-        playbook: "sessions/090-seen-by-a-friend-sharing.md",
-        status: "todo",
-        requestedModel: null,
-        needs: [],
-        capabilities: [],
-        missingCapabilities: [],
-        lifecycle: "pending",
-        reason: "unassigned; no prerequisites",
-      },
+    expect(report.ready.map(({ id, lifecycle }) => [id, lifecycle])).toEqual([
+      [79, "awaiting verification"], [80, "awaiting verification"], [90, "pending"],
     ]);
-    expect(formatReady(report)).toEqual([
-      "Lifecycle: pending 1, awaiting verification 2, blocked 2, accepted 0 (tracker done with handoff evidence).",
-      "Ready tasks (1), in priority order:",
-      "1. 90 — Make it easy to invite a friend to a dance night [pending]",
-      "   Playbook: sessions/090-seen-by-a-friend-sharing.md",
-      "   Reason: unassigned; no prerequisites",
-    ]);
+    expect(formatReady(report)).toContain("Ready tasks (3), in priority order:");
   });
 
   it("names a matching reserved task as ready for that runner", () => {
@@ -364,7 +344,7 @@ describe("plan selection reporting", () => {
   it("generates dependency chains for blocked tasks", () => {
     const report = buildSelectionReport(reportTasks(), blocker);
     const blocked164 = report.blocked.find((task) => task.id === 164);
-    const blocked79 = report.blocked.find((task) => task.id === 79);
+    const ready79 = report.ready.find((task) => task.id === 79);
 
     expect(blocked164.reason).toBe('prerequisite 80 tracker status is "in review", not "done"');
     expect(blocked164.lifecycle).toBe("blocked");
@@ -378,9 +358,8 @@ describe("plan selection reporting", () => {
         blockedBy: [],
       },
     ]);
-    expect(blocked79.reason).toBe('status is "in review"');
-    expect(blocked79.lifecycle).toBe("awaiting verification");
-    expect(blocked79.chain).toEqual([]);
+    expect(ready79.reason).toContain("verify");
+    expect(ready79.lifecycle).toBe("awaiting verification");
   });
 
   it("walks one level deeper and prints the chain for blocked tasks", () => {
@@ -404,7 +383,7 @@ describe("plan selection reporting", () => {
     ]);
 
     const lines = formatBlocked(report);
-    expect(lines[0]).toBe("Blocked tasks (4):");
+    expect(lines[0]).toBe("Blocked tasks (3):");
     expect(lines).toContain("- 164 — Walk from a new account to a shareable Artist or DJ page [blocked]");
     expect(lines).toContain("  Playbook: sessions/164-artist-dj-first-profile-walkthrough.md");
     expect(lines.some((line) => line.includes("  Chain: ") && line.includes("80 (Write first-job guides"))).toBe(true);
@@ -437,26 +416,16 @@ describe("plan task lifecycle", () => {
       .toBe(false);
   });
 
-  it("does not schedule session 90 for rebuilding once its implementation is recorded", () => {
-    const tasks = [
-      task(90, { playbook: "sessions/090-seen-by-a-friend-sharing.md" }),
-      task(94),
-    ];
-    const isImplemented = (candidate) => candidate.id === 90;
-
-    const result = selectNextTask(tasks, () => null, { isImplemented });
-
-    expect(result.task.id).toBe(94);
-    expect(result.skipped).toEqual([
-      {
-        id: 90,
-        reason: "implementation recorded; awaiting verification, not rebuilt",
-        lifecycle: "awaiting verification",
-      },
-    ]);
+  it("schedules recorded implementation for verification, not rebuilding", () => {
+    const candidate = task(90);
+    const result = selectNextTask([candidate, task(94)], () => null, { isImplemented: () => true });
+    expect(result.task.id).toBe(90);
+    expect(evaluateTask(candidate, () => null, { isImplemented: true })).toMatchObject({
+      eligible: true, lifecycle: "awaiting verification", reason: expect.stringContaining("verify"),
+    });
   });
 
-  it("keeps implemented sessions 80 and 86 out of the ready set", () => {
+  it("makes implemented sessions 80 and 86 ready for verification", () => {
     const tracker = doneTracker(REGRESSION_NEEDS[80]);
     const readPlaybook = () => "## Handoff\n\n- **Checks:** 3 passed.\n";
     const report = buildSelectionReport(
@@ -475,10 +444,9 @@ describe("plan task lifecycle", () => {
       { isImplemented: () => true },
     );
 
-    expect(report.ready).toEqual([]);
-    expect(report.blocked.map((record) => [record.id, record.lifecycle])).toEqual([
-      [80, "awaiting verification"],
-      [86, "awaiting verification"],
+    expect(report.blocked).toEqual([]);
+    expect(report.ready.map((record) => [record.id, record.lifecycle])).toEqual([
+      [80, "awaiting verification"], [86, "awaiting verification"],
     ]);
     expect(lifecycleCounts(report, 4)).toEqual({
       pending: 0,
@@ -491,10 +459,8 @@ describe("plan task lifecycle", () => {
   it("never treats a committed implementation as accepted work", () => {
     const implemented = task(90, { playbook: "sessions/090-seen-by-a-friend-sharing.md" });
 
-    expect(evaluateTask(implemented, () => null, { isImplemented: () => true })).toEqual({
-      eligible: false,
-      lifecycle: "awaiting verification",
-      reason: "implementation recorded; awaiting verification, not rebuilt",
+    expect(evaluateTask(implemented, () => null, { isImplemented: () => true })).toMatchObject({
+      eligible: true, lifecycle: "awaiting verification", reason: expect.stringContaining("verify"),
     });
     expect(implemented.status).toBe("todo");
 
@@ -581,12 +547,10 @@ describe("plan model assignment policies", () => {
       .toBe("preferred for Sol, fallback OpenCode, Opus");
   });
 
-  it("keeps owner-choice as manual assignment only", () => {
+  it("allows owner-choice administrative labels without restricting a runner", () => {
     const manual = task(7, { requested_model: "owner-choice" });
-
     expect(modelPolicyFor(manual).mode).toBe("manual");
-    expect(select([manual], { runner: "owner-choice" }).task).toBeNull();
-    expect(select([manual], { runner: "Sol" }).task).toBeNull();
+    expect(select([manual], { runner: "Sol" }).task.id).toBe(7);
   });
 
   it("reports the resolved ownership for a matching runner", () => {
@@ -934,13 +898,10 @@ describe("claim assignment validation", () => {
       .toBe("preferred for Sol, fallback OpenCode; runner Opus is not allowed (allowed: Sol, OpenCode)");
   });
 
-  it("never treats owner-choice as a claimable model", () => {
+  it("does not block claims on owner-choice administrative labels", () => {
     const manual = task(7, { requested_model: "owner-choice" });
-
-    expect(claimAssignmentBlocker(manual, "owner-choice"))
-      .toBe("reserved for owner-choice; record the chosen model on the task before claiming it, no model falls back");
-    expect(claimAssignmentBlocker(manual, "Sol"))
-      .toContain("record the chosen model on the task before claiming it");
+    expect(claimAssignmentBlocker(manual, "Sol")).toBeNull();
+    expect(claimAssignmentBlocker(manual, undefined)).toBeNull();
   });
 });
 
@@ -973,7 +934,7 @@ describe("plan view assignment review", () => {
       + "| runner must be in group design | agent-b (stale) |");
     expect(view).toContain("preferred: Sol; fallback: OpenCode");
     expect(view).toContain("runner must be Sol, then OpenCode");
-    expect(view).toContain("| manual | owner-choice | — | manual only; no runner fallback |");
+    expect(view).toContain("| manual | owner-choice | — | administrative label; any runner |");
     expect(view).toContain("agent-b (stale)");
   });
 

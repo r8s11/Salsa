@@ -1,7 +1,9 @@
+import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import NotFoundPage from "./NotFoundPage";
 import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
-import { canonicalUrl } from "../utils/seo";
+import { CANONICAL_ORIGIN, canonicalUrl, injectStructuredData } from "../utils/seo";
+import { buildEntityStructuredData } from "../shared/seo/entityStructuredData.mjs";
 import { useEntityDetail } from "../features/entities/hooks/useEntityDetail";
 import { InstructorProfile } from "../features/entities/components/profiles/instructor/InstructorProfile";
 import { DjProfile } from "../features/entities/components/profiles/dj/DjProfile";
@@ -245,6 +247,17 @@ export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
     robots: entity ? "index, follow" : "noindex, follow",
     image: entity?.image_url,
   });
+
+  useEffect(() => {
+    const id = "entity-profile-data";
+    document.getElementById(id)?.remove();
+    if (!slug || isPending || error || !data) return;
+
+    const graph = buildEntityStructuredData(data, CANONICAL_ORIGIN);
+    if (!graph) return;
+    injectStructuredData(JSON.stringify(graph).replace(/</g, "\\u003c"), id);
+    return () => document.getElementById(id)?.remove();
+  }, [data, error, isPending, kind, slug]);
 
   if (!slug) return <NotFoundPage />;
   if (isPending) {

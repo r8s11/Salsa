@@ -357,8 +357,6 @@ Case K131 added to `scripts/artist-rsvp-acceptance/verify.mjs` (cases array + `c
 - Session 164 has no handoff or implementation evidence. Its `todo` status remains; it depends on 80, so it is not eligible.
 - `phases-compressed.md` is a stale historical snapshot, not current task metadata.
 
-## 2026-12-10 — Quick capture template (session 94)
-
 ## 2026-12-10 — Session 113 closeout (verification only)
 
 - Task 113 implementation is already present: `SchoolRoster` serves both roster desks, and `SchoolRosterPage` routes `/host/schools/:id/roster` and `/host/instructors/:id/schools`.
@@ -368,6 +366,8 @@ Case K131 added to `scripts/artist-rsvp-acceptance/verify.mjs` (cases array + `c
 - Full `npx vitest run src/features/workspaces`: 18 files passed and 2 failed; 178 tests passed and 1 test failed. Failures come from session 133 work outside task 113: missing `instructorStats.css`, missing instructor-stats exports, and a modified stats workspace-section test.
 - Two-account browser loop at 390 and 1280 wide was not run. No browser tool or disposable PostgREST stack was available. No database or public file change was made.
 - Next: leave 113 in `in review` until full workspaces evidence and the two-account browser/screenshot check pass.
+
+## 2026-12-10 — Quick capture template (session 94)
 
 Normal work captures friction here. Append one entry per issue under a dated heading; this file is the default inbox, not a second system.
 
@@ -415,3 +415,66 @@ Rules:
 - **Recommendation, not scheduled:** Consider migrating only request-status badges first. Preserve their labels, icons and request-specific classes across organizer and founder views. Confirm behavior and visuals before adopting. Do not replace interactive quality badges or toolbar-specific date and sorting controls wholesale.
 - **Observed:** `AdminBadge` accepts a config `title` but does not render it (`src/features/admin/components/common/AdminBadge.constants.ts:10-11`, `AdminBadge.tsx:24-33`). Check tooltip requirements before any adoption.
 - **Skipped:** Browser and runtime checks; this was a static audit with no application changes.
+
+
+## 2026-12-11 — Session 202: Scene Board reuse inventory (SC-01)
+
+- Applied in session 202: source inventory covers all six surfaces; reuse patterns do not grant board visibility or moderation authority. `npm run check:plan` and `npm run check:docs` passed.
+- No runtime, database or live pilot checks: documentation-only scope. SC-04/05 own identity and moderation decisions; SC-02 needs outreach approval. No Participants contacted.
+
+
+## 2026-12-11 — Session 205: Scene Board identity (SC-04)
+
+- Applied in session 205: member-only identity and metro audience contract recorded in its playbook. Runtime authorization and cache tests remain for SC-07; no pilot launched.
+
+## 2026-12-11 — Session 206: Scene Board moderation (SC-05)
+
+- Applied in session 206: fair criticism, conflicts, private safety escalation and non-retaliation contract recorded in its playbook. Existing report targets do not cover board content; staffing and safety intake require approval before launch. Runtime moderation checks remain for SC-14/15.
+
+
+## 2026-12-11 — Session 207: Scene Board metro routing (SC-06)
+
+- Applied in session 207: route, explicit city switcher, draft protection and negative-case contract recorded in the playbook. UI and server enforcement remain for later sessions; no pilot launched.
+
+
+## 2026-12-11 — Session 208: Scene Board access evaluation (SC-07)
+
+- Drafted access evaluation and linted it; implementation and all security tests remain unexecuted pending owner approval. Parrot is required for database acceptance.
+
+## 2026-12-11 — Session 86 verification
+
+- K86 passed on disposable parrot Postgres using committed checkout cc7ff75. Signed-out fixture captures at 390 and 1280 are in docs/plans/sessions/086-shots/.
+- Manager save and clear were verified by RPC and K86; the editor UI was not repeated in this run. Historical unrelated typecheck and legacy venue SQL failures remain recorded in the session handoff.
+
+## 2026-12-11 — Session 208: private scene access
+
+- Implemented private metro-scoped scene RPCs and client cache clearing. Scoped SQL acceptance passed on disposable parrot and 25 client tests passed.
+- Browser back, real account switching and deep-link UI remain unverified; SQL proof did not exercise HTTP. Full suite, build and approved eval runner remain release checks. No pilot metro enabled or production writes.
+
+## 2026-12-11 — Session 112: school instructor relationships
+
+- K112 passed on disposable parrot Postgres and PostgREST from committed checkout cc7ff75, with migration replay. Session 108 lacks a status-bearing completion row; preserve the prerequisite gate until reconciled. No production writes.
+
+## 2026-12-11 — Autonomous workflow patch
+
+- Scoped workflow tests: 205 passed; installed OpenCode registry test failed because openrouter/recursive/flint-v1.1:free is absent locally. Check model registration separately before relying on that alias.
+- Human-input audit: docs/plans/autonomous-workflow-audit.md. Session 94 needs real observations; eligible selection permits an agent to investigate, not fabricate them.
+
+## 2026-12-11 — Session 90: share an event
+
+- 94 focused tests passed. Signed-out WebKit exercised stubbed native-share and clipboard paths against an isolated fixture at 390 and 1280; screenshots are in docs/plans/sessions/090-shots/.
+- A real OS share sheet, cross-device delivery and production URL were not exercised. The draft route test used a mocked public projection, so it does not independently prove server-side authorization. No production writes or messages.
+
+## 2026-12-11 — Session 94: friction-capture evidence
+
+- Repaired the existing quick-capture heading placement without changing its template or prior findings.
+- The three firsthand captures remain uncollected. Knowledge-base searches found no qualifying source, and the Gmail connector reports an authentication failure with its last successful ingest on 2026-11-21. Keep session 94 blocked until sanitized Contact feedback or observed sessions supply the examples.
+
+## 2026-12-11 — Session 204: pilot city staffing
+
+- Owner requested skipping this session. No committed city, independent reviewer and backup coverage, or participant limit was established in the available sources. Gmail knowledge-base sync is stale after an authentication failure. No outreach or production writes.
+
+## 2026-12-11 — Session 208: HTTP access verification
+
+- Disposable parrot PostgREST checks passed for scoped thread/reply reads, ineligible-role denial, session revocation, and direct table selects/deletes. Scoped cache and public metro tests passed 25 tests.
+- F4 browser-back, account-switch and copied-deep-link integration remains unverified. Session 209 owns the board view but depends on 208, so resolve this sequencing without dropping F4. No production writes or pilot activation.

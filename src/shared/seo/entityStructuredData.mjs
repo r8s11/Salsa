@@ -26,6 +26,11 @@ function originUrl(value) {
     return null;
   }
 }
+
+/** Builds structured data solely from the public entity detail projection. */
+export function buildEntityStructuredData(detail, origin) {
+  const base = originUrl(origin);
+  if (!base) return null;
   const entity = detail?.entity;
   const kind = Object.hasOwn(KINDS, entity?.kind) ? KINDS[entity.kind] : null;
   const name = text(entity?.kind === "dj" && detail.dj_profile?.display_name) || text(entity?.name);

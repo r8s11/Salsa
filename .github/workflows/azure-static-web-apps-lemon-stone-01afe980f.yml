@@ -33,12 +33,35 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY }}
       - name: Build
+        # Quality Gate produces and validates the single frontend artifact Azure deploys.
         run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY }}
+          VITE_WEB3FORMS_ACCESS_KEY: ${{ secrets.VITE_WEB3FORMS_ACCESS_KEY }}
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
           VITE_SHOPIFY_STORE_DOMAIN: ${{ secrets.VITE_SHOPIFY_STORE_DOMAIN }}
           VITE_SHOPIFY_STOREFRONT_TOKEN: ${{ secrets.VITE_SHOPIFY_STOREFRONT_TOKEN }}
+      - name: Validate production artifact
+        run: |
+          cmp staticwebapp.config.json dist/staticwebapp.config.json
+          test -s dist/index.html
+          test -s dist/calendar/index.html
+          test -s dist/sitemap.xml
+      - name: Stage artifact
+        run: |
+          mkdir -p artifact
+          cp -R dist artifact/dist
+          {
+            printf 'commit=%s\n' "$(git rev-parse HEAD)"
+            printf 'artifact_sha256=%s\n' "$(shasum -a 256 dist/index.html | cut -d' ' -f1)"
+          } | tee artifact/frontend-identity.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-${{ github.sha }}
+          path: artifact
+          if-no-files-found: error
+          retention-days: 1
 
   integrity:
     name: Integrity report (advisory)
@@ -70,7 +93,6 @@ jobs:
           python -m unittest scripts.integrity.test_engine
           SALSA_INTEGRITY_PYTHON=python node --test scripts/integrity/ics-adapter.node.mjs
       - name: Compare against migrated PostgreSQL with Supabase roles
-        if: always()
         run: |
           mkdir -p integrity-reports
           node scripts/artist-rsvp-acceptance/verify.mjs --integrity-observations > "$RUNNER_TEMP/integrity-observations.json"
@@ -111,6 +133,19 @@ jobs:
           lfs: false
           # Remove Git credentials before the Azure container can change workspace permissions.
           persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-${{ github.sha }}
+          path: artifact
+      - name: Validate transferred artifact
+        run: |
+          cmp staticwebapp.config.json artifact/dist/staticwebapp.config.json
+          test -s artifact/dist/index.html
+          test -s artifact/dist/calendar/index.html
+          test -s artifact/dist/sitemap.xml
+          test "$(git rev-parse HEAD)" = "${{ github.sha }}"
+          test "$(sed -n 's/^commit=//p' artifact/frontend-identity.txt)" = "$(git rev-parse HEAD)"
+          test "$(sed -n 's/^artifact_sha256=//p' artifact/frontend-identity.txt)" = "$(shasum -a 256 artifact/dist/index.html | cut -d' ' -f1)"
       - name: Build And Deploy
         id: builddeploy
         uses: Azure/static-web-apps-deploy@v1
@@ -118,21 +153,11 @@ jobs:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_LEMON_STONE_01AFE980F }}
           repo_token: ${{ secrets.GITHUB_TOKEN }} # Used for Github integrations (i.e. PR comments)
           action: "upload"
-          ###### Repository/Build Configurations - These values can be configured to match your app requirements. ######
-          # For more information regarding Static Web App workflow configurations, please visit: https://aka.ms/swaworkflowconfig
-          app_location: "/" # App source code path
-          api_location: "api" # Anonymous itinerary link-preview function
-          output_location: "dist" # Built app content directory - Vite outputs to dist
-          app_build_command: "npm run build" # Build command for Vue + Vite
-          ###### End of Repository/Build Configurations ######
-        env:
-          VITE_WEB3FORMS_ACCESS_KEY: ${{ secrets.VITE_WEB3FORMS_ACCESS_KEY }}
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY }}
-          VITE_SHOPIFY_STORE_DOMAIN: ${{ secrets.VITE_SHOPIFY_STORE_DOMAIN }}
-          VITE_SHOPIFY_STOREFRONT_TOKEN: ${{ secrets.VITE_SHOPIFY_STOREFRONT_TOKEN }}
-          # Public (not secret). Social buttons follow Supabase Auth's enabled providers at runtime.
-          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+          app_location: "/"
+          api_location: "api"
+          output_location: "artifact/dist"
+          skip_app_build: "true"
+          config_file_location: "artifact/dist"
 
   close_pull_request_job:
     if: github.event_name == 'pull_request' && github.event.action == 'closed'

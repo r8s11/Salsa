@@ -15,6 +15,16 @@ prerender fails the build instead, and writes only stable routes when no Supabas
 credentials are configured. Azure Static Web Apps route
 rules are path-based, so redirecting the non-`www` hostname requires domain or
 edge configuration outside this repository.
+The production build copies `staticwebapp.config.json` into `dist/` alongside the
+sitemap and prerendered pages. The quality gate validates that artifact and uses
+the same browser-visible build settings as deployment. GitHub Actions transfers
+the artifact to the deploy job, verifies its source commit and `index.html`
+digest, then Azure deploys it with `skip_app_build: true`. Azure still builds
+`api/` separately; API runtime settings remain separate from frontend build
+inputs. To roll back, restore the previous workflow revision with
+`git revert <artifact-deployment-commit>` and push to `main`; Azure then
+rebuilds through its previous workflow and deploys the prior source revision.
+
 
 Every public route is prerendered to `dist/<path>/index.html` with its own title,
 description, canonical, robots and social tags and real content in `#app` (event

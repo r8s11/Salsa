@@ -702,7 +702,10 @@ const checks={
    sql(`update public.profiles set status='active' where id=${q(users.owner.id)}`);
    sql(`delete from public.entity_members where entity_kind='instructor' and entity_id=${q(artist)}`);
    sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('instructor',${q(artist)},${q(users.owner.id)},'owner','active')`);
-   sql(`insert into public.instructor_teaching(instructor_id,intake,time_zone) values(${q(artist)},'open','America/New_York') on conflict do nothing`);
+    // K102 closes intake when it removes the controller at the end, so this must
+    // reopen an existing row rather than trust it: `on conflict do nothing` left
+    // intake 'off' and the first submit answered 'unavailable'.
+    sql(`insert into public.instructor_teaching(instructor_id,intake,time_zone) values(${q(artist)},'open','America/New_York') on conflict (instructor_id) do update set intake='open', time_zone='America/New_York'`);
    const rA=users.manager,rB=users.editor,rC=users.unrelated;
   const sub=(user,extra={})=>rpc('instructor_inquiry_submit',service,{
     p_slug:'ari-rivera',p_name:'Guest',p_email:user.email,p_service:'private_lesson',p_style_id:null,
@@ -730,6 +733,9 @@ const checks={
   const mix=sql(`select * from public.instructor_requested_mix(${q(artist)},${q(from)},${q(to)})`);
   assert.ok(mix.includes('private_lesson'),'mix service');
   assert.ok(mix.includes('not_specified'),'mix not_specified bucket');
+  // Earlier cases save this instructor for other members; the count below is
+  // about these two rows only.
+  sql(`delete from public.instructor_saves where instructor_id=${q(artist)}`);
   sql(`insert into public.instructor_saves(instructor_id,user_id) values(${q(artist)},${q(users.manager.id)}),(${q(artist)},${q(users.editor.id)})`);
   const saves=sql(`select * from public.instructor_saves_count(${q(artist)},${q(from)},${q(to)})`);
   assert.equal(saves.split('|')[1],'2');

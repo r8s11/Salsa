@@ -12,6 +12,9 @@ entity directory, and a Shopify-backed shop.
 
 ## Read by task
 
+- For “do the next task,” “what's next,” or a session/model assignment, run
+  `npm run plan:next` and follow **Do the next task** below. Never choose by scanning
+  `backlog.yaml` by hand, past chat, or the order of tracker rows.
 - Start with [README.md](README.md) for local setup and documentation navigation;
   read [PRODUCT.md](PRODUCT.md) when changing product behavior.
 - Before any UI change, read [DESIGN.md](DESIGN.md): the visual authority for Ritmo
@@ -30,10 +33,41 @@ entity directory, and a Shopify-backed shop.
   and owner-approved goals, not generic template percentages.
 - For storefront or checkout changes, read
   [Shopify storefront](docs/operations/shopify-storefront.md).
+- For quick friction notes from normal work, use the quick capture template at the end
+  of [Findings.md](Findings.md); it is the default inbox.
 - Product help is rendered from `docs/user-guides/`; keep it the canonical Markdown
   source. `improvements.md` is a backlog, not a published guide.
 - Plans, audits, status snapshots, and archived guides are dated evidence, not live
   implementation contracts. Check the current code before following them.
+
+## Do the next task
+
+Run these steps once per task, in order. `docs/plans/phases-rules.md` → **Next task**
+owns the full rules; this is the command sequence.
+
+1. **Select:** `npm run plan:next` (`-- --runner <model>`, `-- --capabilities …`, or
+   `-- --json` for agent use). Do not scan the backlog to pick a task yourself.
+2. **Claim:** `npm run plan:claim -- <id> [--baseline "<command>"]`. Stop when another
+   owner holds an active claim; `--takeover` is only for a stale one.
+3. **Read:** the selected playbook, its named sources and its prior handoff. Nothing else
+   from `docs/plans/`.
+4. **Skills:** activate the skills the work needs, now that the task is known. No
+   implementation skill before selection.
+5. **Execute:** the assigned work only. When the handoff already records the change,
+   verify it instead of rebuilding.
+6. **Checks:** run the acceptance checks the playbook names. Reuse recorded passing
+   evidence; do not repeat a passing check on unchanged files.
+7. **Evidence:** record acceptance criterion, exact command, result, tested commit or
+   working-tree state, timestamp, artifact paths and known limitations in the handoff,
+   then `npm run check:evidence -- --session <id>`.
+8. **State:** update `backlog.yaml` first, then mirror the status in `phases.md`. `done`
+   only when acceptance passes; otherwise `in review` or `blocked` with the next action.
+9. **Release:** `npm run plan:release -- <id>`. Release only your own claim.
+10. **Report:** Finished / Waiting / Next, naming the commands, evidence and any missing
+   artifacts.
+
+Never stash, reset, clean or overwrite another session's uncommitted work. Claims and
+release touch only files outside the working tree.
 
 ## Commands
 
@@ -49,6 +83,14 @@ npm run import-events     # scripts/import-ics.mjs: dry run by default; --insert
 npm run db:start          # Local Supabase stack (Docker); db:stop stops it; db:reset resets local data
 npm run check:admin-tokens                 # scripts/check-admin-tokens.sh
 npm run check:docs                         # Offline maintained Markdown and instruction-preservation checks
+npm run check:plan                         # Backlog, tracker and playbook consistency
+npm run plan:next                          # Next eligible task; plan:ready / plan:blocked list the rest
+npm run plan:claim -- <id>                 # Claim a task; plan:release -- <id> releases it; plan:claims lists claims
+npm run plan:models                        # Registered models, groups and group membership
+npm run plan:assign -- <id> --group <name> # Set an assignment (--model/--models/--group/--manual/--any; --dry-run, --json); plan:unassign -- <id> clears it
+npm run plan:assignments                   # Open-task assignment report (--unassigned/--reserved/--owner-choice/--group/--model; --json); --audit shows the change trail
+npm run plan:review                        # Keyboard review of tasks and assignments (--list / --json; q saves position)
+npm run check:evidence -- --session <id>   # Score a handoff's acceptance evidence
 npm run verify:storage:no-docker           # bun scripts/storage-acceptance/verify.mjs
 ```
 
@@ -172,6 +214,11 @@ calls `createSubmission()` (`features/admin/api/submissionsRepo.ts`), which inse
 `approve_event_submission` RPC; nothing is public until approved.
 
 ## Database changes
+
+- Run all database testing on **parrot**, not this computer, including disposable
+  Postgres instances, migration replays, SQL acceptance tests, and database-backed
+  browser fixtures. If parrot is unavailable, report the blocked check; do not
+  start a local database or use production as a substitute.
 
 - Add new migrations with a new timestamp; never edit an applied one. A migration must be applied
   to the deployed database before deploying the frontend that depends on it.

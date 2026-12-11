@@ -299,9 +299,119 @@ Session 132 adds internal SECURITY DEFINER aggregate functions over the 104 inqu
 
 **Not run:** 390/1280 signed-in browser check (no browser tool). Live role runs (no disposable-account stack).
 Case K131 added to `scripts/artist-rsvp-acceptance/verify.mjs` (cases array + `checks.K131`): anon execute grants on both track RPCs = 2, armed all three metrics, single-client dedupe at count 1, second client increments to 2, bogus source denied, unknown slug writes nothing, batch appearance writes one row, book_click unarmed writes 0, then armed. `K131 PASS`.
+## 2026-12-10 — Findings review and draft dispatch contract
+
+- **Backlog identity:** The reported 28-of-42 mismatch is historical. The 35 current open backlog records link to matching playbook headings. Session 158 now matches its flyer playbook and prerequisite 70; session 134 remains revenue design. Do not dispatch from the old snapshot.
+- **Still open:** Session 126 is blocked; its backlog record omits prerequisites 118, 125 and 169, which the tracker and playbook both require. Completed sessions 131 and 132 remain in the open backlog contrary to the closeout rule. Preserve their tracker rows and handoffs. Draft only: give each dispatch one verified session ID, read list, scope, acceptance and stop rule; use the normal worker by default and let the owner choose Sol, Astra or Opus per task. Keep model preference separate from the actual runner field.
+- **UI:** The seven admin filter drawers already share `AdminFilterDrawer`; `AdminPage.css` is shared by Activity and Events. `AdminToolbar` and `AdminBadge` exist, but no JSX consumers were found; check adoption, not extraction. Discover still wraps the result cards in a polite live region. Prefer a short settled-result announcement without changing session 172 focus behavior. Screen-reader proof is still owed. No UI or tooling upgrades applied.
+- **Product:** The public calendar already loads city-scoped school class occurrences. A private saved-schools filter for planning one week is a separate proposal; use published class names and display level only when supplied. Keep the role/workspace, opt-in Members, Scene Board and Practice Room proposals parked.
+- **Evidence:** Session 132 derives counting start from the first inquiry, not when inquiries were enabled. Before 133 presents a measured zero or a “counting since” date, reconcile that difference against the metrics dictionary; do not invent an enablement date. Signed-in browser and role acceptance gaps recorded above were not rerun. Application, backlog and tracker unchanged; no dispatch or publication.
+
+## 2026-12-10 — Findings intake executed
+
+- Added approved backlog sessions 196 (worker dispatch), 197 (Discover result announcements), 198 (admin primitive adoption audit) and 199 (saved-schools weekly calendar spec). Each has a scoped playbook and tracker row. Session 199 authorizes the spec only; implementation needs separate approval.
+- Restored session 126 prerequisites 118, 125 and 169 without unblocking it. Removed completed 131 and 132 from the open backlog; their tracker rows and handoffs remain. Added the inquiry counting-start acceptance check to existing session 133.
+- No workers dispatched, app changes, production checks, or publication. Screen-reader proof belongs to 197; app and role acceptance belong to their existing sessions. The role, Members and community proposals remain parked.
+
+## 2026-12-10 — Worker queue and owed acceptance
+
+- Added 200 for the reported admin token gate failure and 201 for the Activity Detail stylesheet audit. Keep extraction work conditional on 198’s adoption evidence; keep saved-schools implementation conditional on the 199 spec review.
+- Widened 141 to name the outstanding roster/trust browser evidence and the 121/123 role and browser cases. Fixtures and capturing sender only. No prior work was moved to done or reopened.
+- The tracker now explains optional owner-selected model escalation by session ID without changing the worker default or bypassing gates. No model override selected, workers dispatched, app code changed, or browser/role acceptance run in this planning pass.
+
+## 2026-12-10 — Portable next-task workflow
+
+- `AGENTS.md` points every supported harness at the shared Next task rules. The same local backlog supplies priority, prerequisites, status and reservations. Normal selection skips reserved work; stop-at-escalation pauses on the first eligible reservation. Missing local plan files stop selection rather than creating a new queue.
+- Put dispatch verification (196) first without changing task status or ID. No task started, no model reserved and no harness settings changed. Cross-harness verification remains session 196.
+
+## 2026-12-10 — Session 196 (cross-harness dispatch verification)
+
+- Two fresh read-only Codex CLI runs proved session identity, dependency mismatch rejection, blocked/parked rejection, reservation skip/pause, and resumption from repo records. The next eligible session is 134 design only; it was not started.
+- The earlier status-only simulation missed 118’s completed evidence report. The Next task rules now distinguish a delivered report from its verdict: Session 134 may document a design, but 126 and commercial work remain gated. No application, database, model reservation, or production changes.
+
+## 2026-12-10 — Session 133 acceptance review
+
+- Session 133 is in review with 13 acceptance cases and a static Listings Desk reference captured at 390 and 1280 px. No app, migration or counter changes. K133 and signed-in application acceptance are unrun and remain implementation gates.
+- The planned ranking regression pointed at K109, which is listed without a case body. The existing `K103` checks `public_instructor_search` result order; the review uses that fixture for the ranking regression. Privacy thresholds, cohort policy and production arming still require separate owner decisions. Modern Web Guidance reported an available skill revision; no tooling change.
+
+## 2026-12-10 — Session 133 closeout (verification only)
+
+- Added the owner and admin analytics reads, owner Stats page, admin Analytics section, phase report and analytics operations guidance.
+- Passing: owner/admin Vitest suites 32 tests, `npx tsc --noEmit -p tsconfig.json`, scoped ESLint and `npm run check:docs`.
+- Blocked: `node scripts/artist-rsvp-acceptance/verify.mjs --case K133` stops in untracked migration `20261210070000_instructor_discovery_extensions.sql` with mismatched parentheses before reaching K133.
+- Not run: 390/1280 signed-in browser, screenshots and role fixture proof. No counter arming or production command ran.
+- Session 133 remains in review until K133 replay and browser acceptance pass.
+
+## 2026-12-10 — Session 86 closeout (verification only)
+
+- Session 86 was implemented and committed (`ec1b681`) with a passing handoff but never marked done. Nothing in the app changed here: backlog record removed, tracker row moved from the earlier To-do table to the cross-cutting table as `done`, and the handoff gained a closeout note.
+- Re-ran `EntityPages`, `SchoolVenueProfile` and `EntityWorkspaceProfilePage` tests: 72 passed. `npm run check:docs` passed. K86 SQL replay and the 390/1280 screenshots were not re-run: `scripts/artist-rsvp-acceptance/verify.mjs` is modified by another session in the working tree and no screenshot artifacts exist in the checkout.
+- Observed, not fixed: `npx tsc --noEmit` fails on `AdminAnalyticsPage.test.tsx` and `InstructorStatsPage.tsx` (`fetchAdminInstructorStats`, `fetchInstructorOwnerStats` missing) from session 133's uncommitted work. Findings.md already carried uncommitted entries, so this entry is left uncommitted rather than taking another session's text.
+- Next: 87 (needs 84, complete), still unstarted.
+
+## 2026-12-10 — Backlog audit: Sessions 79, 80, 86, 164
+
+- Session 79's organizer guide is committed in `549b446`; session 162's organizer payload fix is committed in `5c6c152`. Backlog, status tracker and playbook now agree on needs `69, 72, 77, 78, 157, 162`. The unfamiliar-reader poster-to-draft walkthrough remains acceptance, so 79 is `in review`.
+- Session 80's guide changes are committed in `9ba2098d0a`. Signed-in owner/manager/editor walkthrough and screenshot inspection remain acceptance; 80 stays `in review` and must be skipped.
+- Session 86's feature is committed in `ec1b681`, and its handoff records prior K86 acceptance. The screenshot artifacts are absent, and the working verifier differs from HEAD. No parrot replay was available, so 86 stays `in review` until committed-HEAD K86 passes and screenshots are recaptured and inspected.
+- Session 164 has no handoff or implementation evidence. Its `todo` status remains; it depends on 80, so it is not eligible.
+- `phases-compressed.md` is a stale historical snapshot, not current task metadata.
+
+## 2026-12-10 — Quick capture template (session 94)
+
+## 2026-12-10 — Session 113 closeout (verification only)
+
+- Task 113 implementation is already present: `SchoolRoster` serves both roster desks, and `SchoolRosterPage` routes `/host/schools/:id/roster` and `/host/instructors/:id/schools`.
+- `npx vitest run src/features/workspaces/pages/SchoolRosterPage.test.tsx src/features/workspaces/workspaceSections.test.tsx`: 1 file passed, 5 tests passed.
+- `npx eslint src/features/workspaces/components/SchoolRoster.tsx src/features/workspaces/pages/SchoolRosterPage.tsx src/features/workspaces/pages/SchoolRosterPage.test.tsx src/features/workspaces/api/workspacesRepo.ts src/features/workspaces/workspaceSections.ts src/app/App.tsx --max-warnings 0`: passed.
+- `npm run check:evidence -- --session 113`: incomplete; browser and full-workspaces acceptance remain not run.
+- Full `npx vitest run src/features/workspaces`: 18 files passed and 2 failed; 178 tests passed and 1 test failed. Failures come from session 133 work outside task 113: missing `instructorStats.css`, missing instructor-stats exports, and a modified stats workspace-section test.
+- Two-account browser loop at 390 and 1280 wide was not run. No browser tool or disposable PostgREST stack was available. No database or public file change was made.
+- Next: leave 113 in `in review` until full workspaces evidence and the two-account browser/screenshot check pass.
+
+Normal work captures friction here. Append one entry per issue under a dated heading; this file is the default inbox, not a second system.
+
+```md
+### YYYY-MM-DD — <tag> — <short title>
+
+- Task or session: <id, or "support">
+- Page, route or metro: </events/miami, /contact, poster upload, …>
+- Expected: <one line>
+- Observed: <one line>
+- Evidence: <URL, command, screenshot path, or "asked on <date> via <channel>">
+- Sanitized: <yes — no names, credentials, roster details or unredacted feedback>
+```
+
+Tags: `site`, `workflow`, `help`, `growth`.
+
+Rules:
+
+- Search this file for the page and tag before adding; link the existing entry instead of duplicating it.
+- Sanitize at the source. Keep personal or restricted details in the authorized system and record only reproducible, non-identifying facts.
+- Contact is the public feedback source. Turn a support question into one note here; do not add a second public form.
+- Every note carries one piece of evidence: a link, a command, a screenshot path, or the date and channel the question arrived.
+
 ## 2026-12-11 — Session 197: Discover result announcements
 
 - Result: applied in session 197. `EntityDirectoryResults` region-wide `aria-live="polite"` removed; one screen-reader-only `role="status"` outside the card list announces `Showing <range>` / `No <label> found.` only when settled. Region keeps name, focusability and `aria-busy`.
 - Evidence: `npx tsc --noEmit` exit 0; scoped eslint exit 0; `npx vitest run` directory tests 13 passed, `EntityPages.test.tsx` 38 passed. Headless Chromium at 390 and 1280 px: typing → no status elements, URL unchanged; "See all venues" → focus on results section (no `aria-live`, `tabindex=-1`), single status `Showing 1–7`; Back → focus on search input. Handoff: `docs/plans/sessions/197-discover-result-announcements.md`.
 - Still owed: screen-reader speech checks (typing, settled, pagination, no matches, error/retry) **not run** — no screen-reader harness; DOM assertions are not speech evidence. Browsers on this machine cannot reach the LAN backend (`192.168.1.159` unreachable from WebKit/Chromium, host probe 200), so the browser proof used fixture rows via request interception.
 - Out of scope noted: `DjDirectoryPage` and `DiscoverHub` still carry their own `aria-live` region-wide announcements.
+
+## 2026-12-10 — plan:review graph refresh
+
+- `graphify update .` could not extract 274 SQL files because `tree_sitter_sql` is missing; it recommended installing `graphifyy[sql]`. Not installed.
+- Graphify recommended `graphify label` to refresh community names. Not run.
+
+## 2026-12-10 — plan:review reliability review
+
+- Assignment updates span backlog and tracker files. A process kill or machine failure between their renames can leave them inconsistent; rollback only handles caught errors. Disposition: unresolved; recovery or transactional storage needs a separate design.
+- Abrupt termination while holding a planning lock leaves its lock file until stale-lock recovery; Ctrl-C during interactive confirmation left no lock. Disposition: documented limitation; immediate cleanup after SIGKILL cannot be guaranteed.
+- PTY workflow checks used disposable fixtures manually; the interactive flow is not yet a permanent automated regression test.
+
+## 2026-12-11 — Session 198 admin primitive adoption audit
+
+- **Observed:** Shared `AdminToolbar` and `AdminBadge` have no consumers; seven drawers use `AdminFilterDrawer`, and two pages import `AdminPage.css`. The session handoff cites the current source and distinguishes imports from class usage.
+- **Recommendation, not scheduled:** Consider migrating only request-status badges first. Preserve their labels, icons and request-specific classes across organizer and founder views. Confirm behavior and visuals before adopting. Do not replace interactive quality badges or toolbar-specific date and sorting controls wholesale.
+- **Observed:** `AdminBadge` accepts a config `title` but does not render it (`src/features/admin/components/common/AdminBadge.constants.ts:10-11`, `AdminBadge.tsx:24-33`). Check tooltip requirements before any adoption.
+- **Skipped:** Browser and runtime checks; this was a static audit with no application changes.

@@ -645,7 +645,8 @@ describe("EntityDirectoryPage", () => {
 
     renderRoute(<EntityDirectoryPage kind="instructor" />, "/instructors", "*");
 
-    expect(await screen.findByText(/no instructors found/i)).toBeInTheDocument();
+    // The full visible sentence: a screen-reader-only status echoes the short form.
+    expect(await screen.findByText(/no instructors found\. try another/i)).toBeInTheDocument();
   });
 
   it("points a missing listing to the request form, preselecting the kind where one can be requested", () => {

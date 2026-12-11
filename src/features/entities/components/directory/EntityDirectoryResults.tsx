@@ -137,8 +137,16 @@ export function EntityDirectoryResults({ label, resultLabel, directory }: Props)
     }
   }, [directory, data]);
 
+  // One settled summary for screen readers, outside the card list. The region
+  // itself is not a live region: it would read every card on each update.
+  const settledStatus = isPending || error ? ""
+    : data.length === 0 ? `No ${resultLabel} found.`
+      : `Showing ${offset + 1}–${offset + data.length}`;
+
   return (
-    <section className="entity-directory__results" aria-label={label} aria-live="polite" aria-busy={isPending} tabIndex={-1}>
+    <>
+    <p className="entity-directory__sr-status" role="status">{settledStatus}</p>
+    <section className="entity-directory__results" aria-label={label} aria-busy={isPending} tabIndex={-1}>
       {isPending ? (
         <>
           <p className="entity-directory__loading" role="status">Loading {resultLabel}…</p>
@@ -187,5 +195,6 @@ export function EntityDirectoryResults({ label, resultLabel, directory }: Props)
         </>
       )}
     </section>
+    </>
   );
 }

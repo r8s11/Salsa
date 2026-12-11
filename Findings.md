@@ -299,3 +299,9 @@ Session 132 adds internal SECURITY DEFINER aggregate functions over the 104 inqu
 
 **Not run:** 390/1280 signed-in browser check (no browser tool). Live role runs (no disposable-account stack).
 Case K131 added to `scripts/artist-rsvp-acceptance/verify.mjs` (cases array + `checks.K131`): anon execute grants on both track RPCs = 2, armed all three metrics, single-client dedupe at count 1, second client increments to 2, bogus source denied, unknown slug writes nothing, batch appearance writes one row, book_click unarmed writes 0, then armed. `K131 PASS`.
+## 2026-12-11 — Session 197: Discover result announcements
+
+- Result: applied in session 197. `EntityDirectoryResults` region-wide `aria-live="polite"` removed; one screen-reader-only `role="status"` outside the card list announces `Showing <range>` / `No <label> found.` only when settled. Region keeps name, focusability and `aria-busy`.
+- Evidence: `npx tsc --noEmit` exit 0; scoped eslint exit 0; `npx vitest run` directory tests 13 passed, `EntityPages.test.tsx` 38 passed. Headless Chromium at 390 and 1280 px: typing → no status elements, URL unchanged; "See all venues" → focus on results section (no `aria-live`, `tabindex=-1`), single status `Showing 1–7`; Back → focus on search input. Handoff: `docs/plans/sessions/197-discover-result-announcements.md`.
+- Still owed: screen-reader speech checks (typing, settled, pagination, no matches, error/retry) **not run** — no screen-reader harness; DOM assertions are not speech evidence. Browsers on this machine cannot reach the LAN backend (`192.168.1.159` unreachable from WebKit/Chromium, host probe 200), so the browser proof used fixture rows via request interception.
+- Out of scope noted: `DjDirectoryPage` and `DiscoverHub` still carry their own `aria-live` region-wide announcements.

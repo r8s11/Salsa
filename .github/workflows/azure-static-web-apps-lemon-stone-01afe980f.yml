@@ -154,9 +154,9 @@ jobs:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_LEMON_STONE_01AFE980F }}
           repo_token: ${{ secrets.GITHUB_TOKEN }} # Used for Github integrations (i.e. PR comments)
           action: "upload"
-          app_location: "artifact/frontend"
+          app_location: "artifact"
           api_location: "artifact/api/source"
-          output_location: "dist"
+          output_location: "frontend/dist"
           skip_app_build: "true"
           config_file_location: "artifact/frontend/dist"
 

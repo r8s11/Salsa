@@ -153,7 +153,43 @@ export type TeachingCriteria = {
   date?: string;
   /** "HH:MM"; only with a date. */
   time?: string;
+  /** School slug; instructor must have a current confirmed appointment there. */
+  school?: string;
+  /** Specialty role slug; matches an active artist role on the instructor. */
+  specialty?: string;
+  /** Language code; must be listed on the instructor's professional profile. */
+  language?: string;
 };
+/** Artist roles offered as discovery specialty filters; labels mirror the profile kit. */
+export const SPECIALTY_LABELS: Record<string, string> = {
+  instructor: "Instructor",
+  musician: "Musician",
+  dance_performer: "Dance performer",
+  singer: "Singer",
+  band: "Band",
+};
+
+/** Seeded language vocabulary for discovery filters; the RPC validates against public.languages. */
+export const LANGUAGE_OPTIONS: { code: string; name: string }[] = [
+  { code: "en", name: "English" },
+  { code: "es", name: "Spanish" },
+  { code: "pt", name: "Portuguese" },
+  { code: "fr", name: "French" },
+  { code: "ht", name: "Haitian Creole" },
+  { code: "it", name: "Italian" },
+  { code: "de", name: "German" },
+  { code: "nl", name: "Dutch" },
+  { code: "pl", name: "Polish" },
+  { code: "ru", name: "Russian" },
+  { code: "el", name: "Greek" },
+  { code: "he", name: "Hebrew" },
+  { code: "ar", name: "Arabic" },
+  { code: "hi", name: "Hindi" },
+  { code: "tl", name: "Tagalog" },
+  { code: "zh", name: "Chinese" },
+  { code: "ja", name: "Japanese" },
+  { code: "ko", name: "Korean" },
+];
 
 export function hasTeachingCriteria(teaching: TeachingCriteria | undefined): boolean {
   return Boolean(teaching && Object.values(teaching).some(Boolean));

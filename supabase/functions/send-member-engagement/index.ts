@@ -67,6 +67,7 @@ export function runtimeDependencies(): MemberEngagementWorkerDependencies {
     },
     log: (id, category) => console.error("member_engagement_delivery", { id, category }),
   };
+}
 
 if (import.meta.main) {
   Deno.serve(async (request) => {

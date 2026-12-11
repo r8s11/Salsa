@@ -65,6 +65,18 @@ describe("typed directory results", () => {
     renderResults(directory, "venues");
     expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(["Gold Roomboston", "Club Azulboston"]);
   });
+
+  it("announces only a settled range, never the card text or the whole region", () => {
+    const directory = {
+      search: { query: "", city: "boston", kind: "venue" }, entities: [ref("venue", "Gold Room", "v1"), ref("venue", "Club Azul", "v2")],
+      isPending: false, error: null, offset: 24, pageSize: 24, retry: vi.fn(), setOffset: vi.fn(),
+    } as unknown as EntityDirectory;
+    renderResults(directory, "venues");
+    expect(screen.getByRole("region", { name: "Results" })).not.toHaveAttribute("aria-live");
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent("Showing 25–26");
+    expect(status.textContent).not.toMatch(/Gold Room|Club Azul/);
+  });
 });
 
 describe("instructor lesson-fit results", () => {
@@ -77,6 +89,7 @@ describe("instructor lesson-fit results", () => {
   it("names every active choice on no match and removes only the one asked for", () => {
     const directory = instructors({});
     renderResults(directory, "instructors");
+    expect(screen.getByRole("status")).toHaveTextContent("No instructors found.");
     const choices = screen.getByRole("list", { name: "Your choices" });
     expect(within(choices).getAllByRole("listitem").map((item) => item.firstChild?.textContent))
       .toEqual(["City: Boston", "Style: Salsa", "Level: Beginner", "Private"]);
@@ -88,6 +101,7 @@ describe("instructor lesson-fit results", () => {
   it("treats a failed lookup as an error, never as no matches", () => {
     renderResults(instructors({ error: new Error("boom") }), "instructors");
     expect(screen.getByRole("alert")).toHaveTextContent("We couldn’t load these instructors.");
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
     expect(screen.queryByRole("list", { name: "Your choices" })).not.toBeInTheDocument();
   });
 

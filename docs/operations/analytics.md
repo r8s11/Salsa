@@ -91,3 +91,16 @@ real-world market coverage; renamed events and unlinked venue aliases can split 
 Rollback-only local SQL verification:
 `docker exec -i supabase_db_Salsa psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < supabase/manual/admin-coverage-smoke.sql`.
 Instructor metrics are defined in `docs/operations/instructor-metrics.md`; the metric counters and aggregate reads are built by sessions 131 and 132.
+
+### Instructor analytics
+
+Instructor Stats collects only listing-level activity defined in
+`docs/operations/instructor-metrics.md`: eligible profile visits, directory appearances,
+Book Instructor clicks, inquiry outcomes and private saves. It stores closed category keys
+and daily counts, not search text, referrers, visitor lists, message text or who saved a
+listing. The controlling instructor owner sees only their own listing; managers, editors,
+delegates and admins do not use the owner read.
+
+Admin analytics shows platform totals only. Segments and small-denominator rates stay
+hidden unless an approved privacy threshold exists. Unknown counting starts remain
+untracked, and a measured zero requires an approved or recorded start date.

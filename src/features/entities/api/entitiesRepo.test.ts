@@ -11,6 +11,15 @@ describe("instructor directory reads", () => {
     expect(rpc).toHaveBeenLastCalledWith("public_instructor_search", expect.objectContaining({
       p_city: "los-angeles", p_audience: "private", p_level: "beginner", p_style: null, p_accepting: false,
       p_date: "2027-03-16", p_time: "18:30", p_zone: "America/Los_Angeles", p_limit: 24, p_offset: 0,
+      p_school: null, p_specialty: null, p_language: null,
+    }));
+  });
+
+  it("sends school, specialty and language profile filters", async () => {
+    await fetchEntityDirectory({ kind: "instructor", city: "boston", limit: 24, offset: 0,
+      teaching: { school: "salsa-y-control", specialty: "musician", language: "es" } });
+    expect(rpc).toHaveBeenLastCalledWith("public_instructor_search", expect.objectContaining({
+      p_city: "boston", p_school: "salsa-y-control", p_specialty: "musician", p_language: "es",
     }));
   });
 

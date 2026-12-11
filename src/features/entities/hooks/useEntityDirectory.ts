@@ -22,6 +22,9 @@ const PARAM: Record<keyof TeachingCriteria, string> = {
   accepting: "accepting",
   date: "date",
   time: "time",
+  school: "school",
+  specialty: "specialty",
+  language: "language",
 };
 
 function readTeaching(params: URLSearchParams): TeachingCriteria {
@@ -36,6 +39,9 @@ function readTeaching(params: URLSearchParams): TeachingCriteria {
     accepting: params.get(PARAM.accepting) === "1" || undefined,
     date,
     time: date ? value("time") : undefined,
+    school: value("school"),
+    specialty: value("specialty"),
+    language: value("language"),
   };
 }
 

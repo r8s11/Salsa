@@ -10,14 +10,22 @@ import {
   AUDIENCE_LABELS,
   LEVEL_LABELS,
   SERVICE_LABELS,
+  SPECIALTY_LABELS,
   TEACHING_LEVELS,
   TEACHING_SERVICES,
+  LANGUAGE_OPTIONS,
   type TeachingAudience,
   type TeachingCriteria,
   type TeachingLevel,
   type TeachingService,
 } from "../../model/teaching";
 
+import { metroTimeZone } from "../../../../shared/utils/timezone";
+
+/** The IANA zone the chosen city is searched in (device zone when no city is set). */
+function searchZone(city: string | null | undefined): string {
+  return metroTimeZone(city ?? null) ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
 /** The most-searched types; the rest sit behind "More types" so they don't fill a phone screen. */
 const PRIMARY_KINDS: (PublicEntityKind | "")[] = ["", "school", "venue", "instructor", "artist", "dj"];
 const MORE_KINDS = PUBLIC_ENTITY_KINDS.filter((entityKind) => !PRIMARY_KINDS.includes(entityKind));
@@ -82,7 +90,7 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
           aria-label="Search"
           value={draftQuery}
           onChange={(event) => setDraftQuery(event.target.value)}
-          placeholder={kind ? "Name or description" : "Search schools, venues, and artists…"}
+          placeholder={kind ? "Name, school or specialty" : "Search schools, venues, and artists…"}
         />
       </label>
       <label>
@@ -126,6 +134,24 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
             </select>
           </label>
           <label>
+            <span>Specialty</span>
+            <select name="specialty" value={teaching.specialty ?? ""} onChange={(event) => setCriterion("specialty", event.target.value)}>
+              <option value="">Any specialty</option>
+              {Object.entries(SPECIALTY_LABELS).map(([key, label]) => (
+                <option key={key} value={key}>{label}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <span>Language</span>
+            <select name="language" value={teaching.language ?? ""} onChange={(event) => setCriterion("language", event.target.value)}>
+              <option value="">Any language</option>
+              {LANGUAGE_OPTIONS.map((language) => (
+                <option key={language.code} value={language.code}>{language.name}</option>
+              ))}
+            </select>
+          </label>
+          <label>
             <span>Private or group</span>
             <select name="lesson" value={teaching.audience ?? ""} onChange={(event) => setCriterion("audience", event.target.value as TeachingAudience)}>
               <option value="">Either</option>
@@ -150,6 +176,7 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
             <input type="time" name="time" value={teaching.time ?? ""} disabled={!teaching.date} aria-describedby="lesson-time-hint"
               onChange={(event) => setCriterion("time", event.target.value)} />
             <small id="lesson-time-hint">Pick a date first. Matched against usual hours, not booked slots.</small>
+            <span className="entity-directory__zone">Searched in {searchZone(city)}</span>
           </label>
           <label className="entity-directory__check">
             <input type="checkbox" name="accepting" checked={teaching.accepting ?? false} onChange={(event) => setCriterion("accepting", event.target.checked)} />

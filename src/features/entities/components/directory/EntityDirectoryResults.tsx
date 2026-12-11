@@ -5,7 +5,7 @@ import type { DirectorySearch, EntityDirectory, TeachingCriterion } from "../../
 import { useDanceStyleOptions } from "../../../workspaces/hooks/useDanceStyleOptions";
 import { useMetros } from "../../../metros/hooks/useMetros";
 import { NYC_SUBLOCATIONS, subLocationLabel } from "../../../metros/model/sublocation";
-import { AUDIENCE_LABELS, LEVEL_LABELS, SERVICE_LABELS, hasTeachingCriteria, type TeachingCriteria } from "../../model/teaching";
+import { AUDIENCE_LABELS, LEVEL_LABELS, SERVICE_LABELS, SPECIALTY_LABELS, LANGUAGE_OPTIONS, hasTeachingCriteria, type TeachingCriteria } from "../../model/teaching";
 import { ENTITY_LABELS, entityHref, type PublicEntityRef } from "../../model";
 import type { InstructorTrustLabels } from "../../model/trustLabels";
 import { useInstructorTrustLabels } from "../../hooks/useInstructorTrustLabels";
@@ -74,9 +74,12 @@ function criteriaLabels(search: DirectorySearch, styleName: (slug: string) => st
   const rows: { key: TeachingCriterion; label: string }[] = [];
   if (search.query) rows.push({ key: "query", label: `Name: ${search.query}` });
   if (search.city) rows.push({ key: "city", label: `City: ${metroName(search.city)}` });
+  if (teaching.school) rows.push({ key: "school", label: `School: ${teaching.school}` });
   if (teaching.service) rows.push({ key: "service", label: `Lesson: ${SERVICE_LABELS[teaching.service]}` });
   if (teaching.style) rows.push({ key: "style", label: `Style: ${styleName(teaching.style)}` });
+  if (teaching.specialty) rows.push({ key: "specialty", label: `Specialty: ${SPECIALTY_LABELS[teaching.specialty] ?? teaching.specialty}` });
   if (teaching.level) rows.push({ key: "level", label: `Level: ${LEVEL_LABELS[teaching.level]}` });
+  if (teaching.language) rows.push({ key: "language", label: `Language: ${LANGUAGE_OPTIONS.find((l) => l.code === teaching.language)?.name ?? teaching.language}` });
   if (teaching.audience) rows.push({ key: "audience", label: AUDIENCE_LABELS[teaching.audience] });
   if (teaching.delivery) rows.push({ key: "delivery", label: teaching.delivery === "virtual" ? "Virtual" : "In person" });
   if (teaching.date) rows.push({ key: "date", label: `When: ${teaching.date}${teaching.time ? ` at ${teaching.time}` : ""}` });
@@ -137,8 +140,16 @@ export function EntityDirectoryResults({ label, resultLabel, directory }: Props)
     }
   }, [directory, data]);
 
+  // One settled summary for screen readers, outside the card list. The region
+  // itself is not a live region: it would read every card on each update.
+  const settledStatus = isPending || error ? ""
+    : data.length === 0 ? `No ${resultLabel} found.`
+      : `Showing ${offset + 1}–${offset + data.length}`;
+
   return (
-    <section className="entity-directory__results" aria-label={label} aria-live="polite" aria-busy={isPending} tabIndex={-1}>
+    <>
+    <p className="entity-directory__sr-status" role="status">{settledStatus}</p>
+    <section className="entity-directory__results" aria-label={label} aria-busy={isPending} tabIndex={-1}>
       {isPending ? (
         <>
           <p className="entity-directory__loading" role="status">Loading {resultLabel}…</p>
@@ -187,5 +198,6 @@ export function EntityDirectoryResults({ label, resultLabel, directory }: Props)
         </>
       )}
     </section>
+    </>
   );
 }

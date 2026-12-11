@@ -5,6 +5,16 @@ import { parseOperations, parseReport, type AnalyticsReport, type OperationOffse
 import { parseMonitoring, parsePreferences } from "../model/analyticsMonitoring";
 import type { AnalyticsPreferences, Monitoring } from "../model/analyticsMonitoring";
 import { parseCoverage, type Coverage } from "../model/coverage";
+import type { AdminInstructorStats } from "../../../shared/analytics/instructorStats";
+
+/** Administrator-only platform instructor totals; no instructor-level breakdown is returned. */
+export async function fetchAdminInstructorStats(): Promise<AdminInstructorStats> {
+  const { data, error } = await supabase.rpc("admin_instructor_stats");
+  if (error || !data || typeof data !== "object" || Array.isArray(data)) {
+    throw new Error("Unable to load instructor analytics. Please try again.");
+  }
+  return data as AdminInstructorStats;
+}
 
 /** One administrator-gated aggregation snapshot; no private rows reach the browser. */
 export async function fetchAnalytics(range: DateRange): Promise<AnalyticsData> {

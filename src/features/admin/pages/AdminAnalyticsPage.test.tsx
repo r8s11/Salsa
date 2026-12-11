@@ -1,11 +1,19 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRouter, RouterProvider, useLocation, type RouteObject } from "react-router-dom";
 import type { AnalyticsEngagement, AnalyticsInsights, AnalyticsMetrics, CityCount } from "../model/analyticsQuery";
 import { useAdminAnalytics } from "../hooks/useAdminAnalytics";
 import AdminAnalyticsPage from "./AdminAnalyticsPage";
+import { fetchAdminInstructorStats } from "../api/analyticsRepo";
+import type { AdminInstructorStats, InstructorMetric } from "../../../shared/analytics/instructorStats";
 
 vi.mock("../hooks/useAdminAnalytics");
+vi.mock("../api/analyticsRepo", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../api/analyticsRepo")>(),
+  fetchAdminInstructorStats: vi.fn(),
+}));
 // Monitoring has its own authenticated query/component integration suite.
 vi.mock("../components/analytics/AnalyticsMonitoring", () => ({ default: () => null }));
 
@@ -113,7 +121,14 @@ function renderPage(initialEntries: string[] = ["/admin/analytics?range=30d&tab=
     initialEntries,
     initialIndex: initialEntries.length - 1,
   });
-  return { ...render(<RouterProvider router={router} />), router };
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const result = render(<QueryClientProvider client={client}><RouterProvider router={router} /></QueryClientProvider>);
+  return {
+    ...result,
+    router,
+    rerender: (ui: ReactNode) =>
+      result.rerender(<QueryClientProvider client={client}>{ui}</QueryClientProvider>),
+  };
 }
 
 function analyticsState(overrides: {
@@ -424,5 +439,72 @@ describe("AdminAnalyticsPage", () => {
     expect(ranking).toHaveFocus();
     expect(screen.getByText("Loading engagement analytics…")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Havana Nights" })).not.toBeInTheDocument();
+  });
+});
+
+const untracked = { state: "not_tracked", value: null, since: null } as const;
+const measured = (value: number): InstructorMetric => ({ state: "measured", value, since: "2026-12-01" });
+const emptyInstructorMetrics = { inquiries: untracked, replied: untracked, accepted: untracked, completed: untracked };
+const instructorTotals: AdminInstructorStats = {
+  days_7: { inquiries: measured(9), replied: measured(4), accepted: measured(2), completed: measured(1) },
+  days_30: { inquiries: measured(28), replied: measured(15), accepted: measured(8), completed: measured(5) },
+};
+
+describe("platform instructor analytics", () => {
+  beforeEach(() => {
+    mockAnalytics.mockReturnValue(analyticsState());
+    vi.mocked(fetchAdminInstructorStats).mockReset();
+  });
+
+  it("changes only the instructor window and renders platform totals without a listing breakdown", async () => {
+    vi.mocked(fetchAdminInstructorStats).mockResolvedValue(instructorTotals);
+    renderPage();
+    const section = within(screen.getByRole("region", { name: "Instructor analytics" }));
+    expect(await section.findByText("28")).toBeInTheDocument();
+    fireEvent.click(section.getByRole("button", { name: "Last 7 days" }));
+    expect(section.getByText("9")).toBeInTheDocument();
+    expect(section.queryByText("28")).not.toBeInTheDocument();
+    expect(section.getAllByRole("term").map((term) => term.querySelector("strong")?.textContent)).toEqual(["Inquiries", "Replied", "Accepted", "Marked completed"]);
+    expect(screen.getByRole("region", { name: "Activity during selected period" })).toBeInTheDocument();
+  });
+
+  it("does not replace untracked platform totals with zeros", async () => {
+    vi.mocked(fetchAdminInstructorStats).mockResolvedValue({ days_7: emptyInstructorMetrics, days_30: emptyInstructorMetrics });
+    renderPage();
+    const section = within(screen.getByRole("region", { name: "Instructor analytics" }));
+    expect(await section.findAllByText("Not tracked yet")).toHaveLength(4);
+    expect(section.queryByText("0")).not.toBeInTheDocument();
+  });
+
+  it("shows a measured zero with its date alongside untracked totals", async () => {
+    vi.mocked(fetchAdminInstructorStats).mockResolvedValue({
+      ...instructorTotals, days_30: { ...emptyInstructorMetrics, replied: measured(0) },
+    });
+    renderPage();
+    const section = within(screen.getByRole("region", { name: "Instructor analytics" }));
+    expect(await section.findByText("0")).toBeInTheDocument();
+    expect(section.getByText("Dec 1, 2026")).toBeInTheDocument();
+    expect(section.getAllByText("Not tracked yet")).toHaveLength(3);
+  });
+
+  it("shows a privacy state without a numeric value or date", async () => {
+    vi.mocked(fetchAdminInstructorStats).mockResolvedValue({
+      ...instructorTotals, days_30: { ...emptyInstructorMetrics, accepted: { state: "suppressed", value: null, since: null } },
+    });
+    renderPage();
+    const section = within(screen.getByRole("region", { name: "Instructor analytics" }));
+    expect(await section.findByText("Too few to show")).toBeInTheDocument();
+    expect(section.queryByText(/Counting since/)).not.toBeInTheDocument();
+  });
+
+  it("retries a failed instructor read without refreshing existing analytics", async () => {
+    vi.mocked(fetchAdminInstructorStats).mockRejectedValueOnce(new Error("Network failed")).mockResolvedValue(instructorTotals);
+    renderPage();
+    const section = within(screen.getByRole("region", { name: "Instructor analytics" }));
+    expect(await section.findByRole("alert")).toHaveTextContent("We couldn’t load instructor analytics.");
+    expect(screen.getByRole("region", { name: "Current platform state" })).toBeInTheDocument();
+    fireEvent.click(section.getByRole("button", { name: "Try again" }));
+    expect(await section.findByText("28")).toBeInTheDocument();
+    expect(refetch).not.toHaveBeenCalled();
   });
 });

@@ -15,7 +15,7 @@ const integrityObservations=process.argv.includes('--integrity-observations');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K108P','K119','K109','K110','K101','K112','K123','K125','K155','K163','K131','K132'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K108P','K119','K109','K110','K101','K112','K122','K123','K125','K155','K163','K131','K132','K133'];
 if (integrityObservations && (serve || caseIndex !== -1)) throw Error('Choose one verification mode');
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
@@ -666,6 +666,16 @@ const checks={
   for(const bad of [{p_level:'expert'},{p_time:'18:00'},{p_date:tue,p_time:'18:00',p_zone:'Mars/Base'},{p_limit:500}])assert.equal((await http('rpc/public_instructor_search',null,{p_query:'K103',...bad})).ok,false);
   const row=(await rpc('public_instructor_search',null,{p_query:'K103 Beg'}))[0];assert.equal(row.intake,'open');assert.equal(row.kind,'instructor');assert.ok(!('controller_user_id' in row));
   assert.equal(sql("select count(*) from information_schema.routine_privileges where routine_schema='public' and routine_name='public_instructor_search' and grantee='PUBLIC'"),'0');
+  // Equal-fit listings still sort by name when the later listing has more activity.
+  sql(`insert into public.instructor_metric_daily(instructor_id,day,metric,source,count) values
+    (${q(c)},(now() at time zone 'UTC')::date,'view','directory',1),
+    (${q(d)},(now() at time zone 'UTC')::date,'view','directory',90),
+    (${q(d)},(now() at time zone 'UTC')::date,'appearance','na',120);
+    insert into public.instructor_saves(instructor_id,user_id) values
+    (${q(d)},${q(users.unrelated.id)}),(${q(d)},${q(users.organizer.id)});`);
+  assert.deepEqual(await find(beginner),pages);
+  sql(`delete from public.instructor_metric_daily where instructor_id in (${q(c)},${q(d)});
+    delete from public.instructor_saves where instructor_id=${q(d)};`);
  },
  async K131(){
    sql("insert into public.instructor_metric_armed(metric,armed_at) values('view',current_date),('appearance',current_date),('book_click',current_date) on conflict(metric) do update set armed_at=current_date");
@@ -692,7 +702,10 @@ const checks={
    sql(`update public.profiles set status='active' where id=${q(users.owner.id)}`);
    sql(`delete from public.entity_members where entity_kind='instructor' and entity_id=${q(artist)}`);
    sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values('instructor',${q(artist)},${q(users.owner.id)},'owner','active')`);
-   sql(`insert into public.instructor_teaching(instructor_id,intake,time_zone) values(${q(artist)},'open','America/New_York') on conflict do nothing`);
+    // K102 closes intake when it removes the controller at the end, so this must
+    // reopen an existing row rather than trust it: `on conflict do nothing` left
+    // intake 'off' and the first submit answered 'unavailable'.
+    sql(`insert into public.instructor_teaching(instructor_id,intake,time_zone) values(${q(artist)},'open','America/New_York') on conflict (instructor_id) do update set intake='open', time_zone='America/New_York'`);
    const rA=users.manager,rB=users.editor,rC=users.unrelated;
   const sub=(user,extra={})=>rpc('instructor_inquiry_submit',service,{
     p_slug:'ari-rivera',p_name:'Guest',p_email:user.email,p_service:'private_lesson',p_style_id:null,
@@ -720,6 +733,9 @@ const checks={
   const mix=sql(`select * from public.instructor_requested_mix(${q(artist)},${q(from)},${q(to)})`);
   assert.ok(mix.includes('private_lesson'),'mix service');
   assert.ok(mix.includes('not_specified'),'mix not_specified bucket');
+  // Earlier cases save this instructor for other members; the count below is
+  // about these two rows only.
+  sql(`delete from public.instructor_saves where instructor_id=${q(artist)}`);
   sql(`insert into public.instructor_saves(instructor_id,user_id) values(${q(artist)},${q(users.manager.id)}),(${q(artist)},${q(users.editor.id)})`);
   const saves=sql(`select * from public.instructor_saves_count(${q(artist)},${q(from)},${q(to)})`);
   assert.equal(saves.split('|')[1],'2');
@@ -735,6 +751,144 @@ const checks={
   }
   assert.equal((await rpc('instructor_outcomes_by_day',null,{p_instructor_id:artist,p_from:from,p_to:to},true))?.code,'42501');
   assert.equal((await rpc('instructor_outcomes_by_day',users.unrelated,{p_instructor_id:artist,p_from:from,p_to:to},true))?.code,'42501');
+ },
+ async K133(){
+  const member=(name)=>{
+   const user={id:randomUUID(),email:`${name}@fixture.example`,platform:'user'};
+   sql(`insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data)
+      values(${q(user.id)},${q(user.email)},now(),'{"role":"user"}','{}');
+      update public.profiles set onboarding_completed_at=now(),username=${q(name)} where id=${q(user.id)};`);
+   return user;
+  };
+  const [delegate,schoolManager,requester]=['k133delegate','k133school','k133student'].map(member);
+  const listing=(slug,controller,roles=[])=>{
+   const id=sql(`insert into public.instructors(name,slug,status,controller_user_id)
+     values(${q(slug)},${q(slug)},'active',${q(controller.id)}) returning id;`);
+   sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status) values
+     ${[[controller,'owner'],...roles].map(([user,role])=>`('instructor',${q(id)},${q(user.id)},${q(role)},'active')`).join(',')};`);
+   return id;
+  };
+  const target=listing('k133-instructor',users.owner,[[users.manager,'manager'],[users.editor,'editor']]);
+  const elsewhere=listing('k133-elsewhere',users.unrelated);
+  const empty=listing('k133-empty',users.owner);
+  const inactive=listing('k133-inactive',users.inactive);
+  const adminOwned=listing('k133-admin-owned',users.admin);
+  const school=sql("insert into public.schools(name,slug,status) values('K133 School','k133-school','active') returning id;");
+  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status)
+      values('school',${q(school)},${q(schoolManager.id)},'manager','active');
+    insert into public.school_instructor_relationships(school_id,instructor_id,status,roles,revision,updated_at)
+      values(${q(school)},${q(target)},'confirmed',array['instructor'],1,now());`);
+  const today=sql("select (now() at time zone 'UTC')::date");
+  const day=`date ${q(today)}`;
+  const start=(offset)=>sql(`select ${day}-${offset}`);
+  const createInquiry=(id,offset,user)=>{
+   const email=user?.email??'k133guest@fixture.example';
+   return sql(`insert into public.instructor_inquiries
+     (instructor_id,requester_user_id,guest_email,email_key,requester_name,service,participants,format,created_at)
+     values(${q(id)},${user?q(user.id):'null'},${user?'null':q(email)},${q(hash(email))},
+       'K133 private requester','private_lesson',1,'virtual',((${day}-${offset})+time '00:05') at time zone 'UTC')
+     returning id;`);
+  };
+  const delegated=createInquiry(target,6,requester);
+  const guestInquiry=createInquiry(target,29,null);
+  createInquiry(target,30,requester);
+  createInquiry(elsewhere,0,requester);
+  const args={p_instructor_id:target};
+  const owner=(id=target)=>rpc('instructor_owner_stats',users.owner,{p_instructor_id:id});
+  const untracked={state:'not_tracked',value:null,since:null};
+  const measured=(value,since)=>({state:'measured',value,since});
+  const outcomes={inquiries:untracked,replied:untracked,accepted:untracked,completed:untracked};
+  const ownerUntracked={...outcomes,two_way:untracked,view:untracked,appearance:untracked,book_click:untracked};
+  const pair=(days_7,days_30=days_7)=>({days_7,days_30});
+
+  // This fixture must also run after K131, which arms counters in its disposable database.
+  sql("delete from public.instructor_metric_armed;");
+  assert.deepEqual(await owner(),pair(ownerUntracked),'existing inquiries do not establish a counting start');
+  assert.deepEqual(await owner(empty),pair(ownerUntracked),'no activity does not establish measured zero');
+  assert.deepEqual(await rpc('admin_instructor_stats',users.admin,{}),pair(outcomes));
+
+  const guestSession=hash('K133 guest session');
+  sql(`insert into public.instructor_inquiry_guest_sessions(inquiry_id,session_hash,expires_at)
+      values(${q(guestInquiry)},${q(guestSession)},now()+interval '1 hour');`);
+  assert.equal((await rpc('instructor_inquiry_guest_read',service,{p_session_hash:guestSession,p_inquiry_id:guestInquiry})).id,guestInquiry);
+  assert.deepEqual(await rpc('instructor_inquiry_assign',users.owner,{p_inquiry_ids:[delegated],p_username:'k133delegate'}),
+    {assigned:1,replaced:0,unchanged:0});
+  const replyArgs={p_inquiry_id:delegated,p_client_key:null};
+  await rpc('instructor_inquiry_reply',delegate,{...replyArgs,p_body:'K133 private delegate reply'});
+  await rpc('instructor_inquiry_reply',users.owner,{...replyArgs,p_body:'K133 private owner reply'});
+  await rpc('my_instructor_inquiry_reply',requester,{...replyArgs,p_body:'K133 private requester reply'});
+  await rpc('instructor_inquiry_set_status',delegate,{p_inquiry_id:delegated,p_status:'accepted'});
+  await rpc('instructor_inquiry_set_status',users.owner,{p_inquiry_id:delegated,p_status:'completed'});
+
+  for(const [label,actor,id] of [
+   ['member',requester,target],['manager',users.manager,target],['editor',users.editor,target],
+   ['delegate',delegate,target],['school manager',schoolManager,target],['unrelated owner',users.unrelated,target],
+   ['owner of another listing',users.owner,elsewhere],['inactive controller',users.inactive,inactive],
+   ['admin',users.admin,target],['admin who controls the listing',users.admin,adminOwned],['missing listing',users.owner,randomUUID()],
+  ]){
+   const denial=await denied('instructor_owner_stats',actor,{p_instructor_id:id});
+   assert.equal(denial.code,'P0002',label);
+   assert.equal(denial.message,'Inquiry not found.',label);
+  }
+  for(const actor of [null,guestSession]){
+   assert.equal((await http('rpc/instructor_owner_stats',actor,args)).ok,false,'anon/guest owner RPC');
+   assert.equal((await http('rpc/admin_instructor_stats',actor,{})).ok,false,'anon/guest admin RPC');
+  }
+  assert.equal((await denied('admin_instructor_stats',users.owner,{})).code,'42501');
+  assert.equal((await denied('admin_instructor_stats',delegate,{})).code,'42501');
+  assert.equal((await http('rpc/instructor_owner_stats',jwt(users.owner),{...args,p_include_segments:true})).ok,false);
+  assert.equal((await http('rpc/admin_instructor_stats',jwt(users.admin),{p_instructor_id:target})).ok,false);
+  for(const table of [
+   'instructor_metric_daily','instructor_metric_armed','instructor_metric_salt','instructor_metric_seen',
+   'instructor_inquiries','instructor_inquiry_messages','instructor_inquiry_events','instructor_inquiry_assignments',
+   'instructor_inquiry_guest_sessions','instructor_saves',
+  ])for(const token of [null,jwt(users.owner),jwt(users.admin)]){
+   const response=await http(table,token);
+   assert.equal(response.ok,false,`${table} must not be directly readable`);
+  }
+  for(const name of ['instructor_tracking_since','instructor_outcomes_by_day','instructor_weekly_cohorts','instructor_requested_mix','instructor_saves_count']){
+   assert.equal(sql(`select count(*) from information_schema.routine_privileges where routine_schema='public'
+     and routine_name=${q(name)} and grantee in ('PUBLIC','anon','authenticated')`),'0',name);
+  }
+
+  sql(`insert into public.instructor_metric_armed(metric,armed_at) values ('view',${day}-29),('appearance',${day}-2);
+    insert into public.instructor_metric_daily(instructor_id,day,metric,source,count) values
+    (${q(target)},${day}-30,'view','social',70),
+    (${q(target)},${day}-29,'view','search_engine',8),
+    (${q(target)},${day}-7,'view','social',4),
+    (${q(target)},${day}-6,'view','directory',2),
+    (${q(target)},${day}-6,'view','school_page',3),
+    (${q(target)},${day}+1,'view','social',90),
+    (${q(target)},${day}-3,'appearance','na',40),
+    (${q(target)},${day}-1,'book_click','na',50),
+    (${q(elsewhere)},${day}-6,'view','directory',80);
+    insert into public.instructor_saves(instructor_id,user_id) values
+    (${q(target)},${q(requester.id)}),(${q(elsewhere)},${q(requester.id)});`);
+  const viewSince=start(29), appearance=measured(0,start(2));
+  const short={...ownerUntracked,view:measured(5,viewSince),appearance};
+  const long={...short,view:measured(17,viewSince)};
+  const expected=pair(short,long);
+  assert.deepEqual(await owner(),expected,'only armed, in-window UTC buckets; no sources or inquiry details');
+  assert.deepEqual(await owner(empty),pair({...ownerUntracked,view:measured(0,viewSince),appearance}));
+  assert.deepEqual(await rpc('instructor_owner_stats',users.unrelated,{p_instructor_id:elsewhere}),
+    pair({...short,view:measured(80,viewSince)}),'a controller only reads their own listing');
+  assert.deepEqual(await rpc('admin_instructor_stats',users.admin,{}),pair(outcomes),'no per-listing data, segments or unsupported totals');
+
+  const readInZone=(zone,user,select)=>JSON.parse(sql(`set role authenticated;
+    set request.jwt.claims=${q(JSON.stringify({role:'authenticated',sub:user.id,app_metadata:{role:user.platform}}))};
+    set timezone=${q(zone)}; select ${select};`));
+  for(const zone of ['Pacific/Kiritimati','Pacific/Pago_Pago']){
+   assert.deepEqual(readInZone(zone,users.owner,`public.instructor_owner_stats(${q(target)})`),expected,zone);
+   assert.deepEqual(readInZone(zone,users.admin,'public.admin_instructor_stats()'),pair(outcomes),zone);
+  }
+
+  sql(`insert into public.instructor_metric_armed(metric,armed_at) values ('book_click',${day});`);
+  assert.deepEqual(await owner(),pair({...short,book_click:measured(0,today)},{...long,book_click:measured(0,today)}));
+  await rpc('instructor_track',null,{p_slug:'k133-instructor',p_metric:'book_click',p_source:'na',p_client_id:randomUUID()});
+  assert.deepEqual(await owner(),pair({...short,book_click:measured(1,today)},{...long,book_click:measured(1,today)}));
+  sql(`update public.entity_members set status='removed' where entity_kind='instructor'
+    and entity_id=${q(target)} and user_id=${q(users.owner.id)};`);
+  assert.equal((await denied('instructor_owner_stats',users.owner,args)).code,'P0002','revoked controller');
  },
 };
 async function browserStack(){

@@ -1,0 +1,48 @@
+.instructor-metrics {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--admin-border);
+}
+
+.instructor-metrics__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 220px);
+  gap: var(--space-md, 16px);
+  align-items: center;
+  min-height: 44px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.instructor-metrics__row dt,
+.instructor-metrics__row dd {
+  margin: 0;
+}
+
+.instructor-metrics__detail {
+  display: block;
+  color: var(--admin-text-secondary);
+  font-size: var(--desk-agate-size, 0.8125rem);
+  font-weight: 400;
+}
+
+.instructor-metrics__value {
+  display: block;
+  color: var(--admin-text-primary);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.instructor-metrics__pair {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .instructor-metrics__row {
+    grid-template-columns: minmax(0, 1fr) 120px;
+  }
+}

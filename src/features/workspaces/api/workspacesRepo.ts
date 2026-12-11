@@ -40,6 +40,7 @@ import type {
 } from "../model";
 import type { TopFriend } from "../../entities/model";
 import type { TeachingIntake, TeachingWindow } from "../../entities/model/teaching";
+import type { InstructorOwnerStats } from "../../../shared/analytics/instructorStats";
 
 /** The database refused the caller (42501): not a member, or the role is too low. */
 export class WorkspaceAccessError extends Error {
@@ -121,6 +122,11 @@ export function moderateDjGuestbook(commentId: string, action: "approve" | "hide
 /** Owner-only engagement totals; the RPC refuses anyone but the verified owner. */
 export function fetchDjStats(djId: string): Promise<DjStats> {
   return call<DjStats>("dj_stats", { p_dj_id: djId });
+}
+
+/** The verified instructor owner reads only their own instructor aggregates. */
+export function fetchInstructorOwnerStats(instructorId: string): Promise<InstructorOwnerStats> {
+  return call<InstructorOwnerStats>("instructor_owner_stats", { p_instructor_id: instructorId });
 }
 
 type OfferingInput = { class: SchoolClassInput; private: PrivateOfferInput; plan: PricePlanInput };

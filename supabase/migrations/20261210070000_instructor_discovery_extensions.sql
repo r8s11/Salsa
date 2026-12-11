@@ -143,7 +143,7 @@ begin
                 select 1 from public.school_instructor_relationships r
                 join public.schools s on s.id = r.school_id
                where r.instructor_id = i.id and r.status = 'confirmed' and 'instructor' = any(r.roles)
-                 and s.name ilike '%' || replace(replace(v_query, '%', ''), '_', '') || '%'))
+                 and s.name ilike '%' || replace(replace(v_query, '%', ''), '_', '') || '%')
               or exists (
                 select 1 from public.artists a
                where a.instructor_id = i.id and a.status = 'active'

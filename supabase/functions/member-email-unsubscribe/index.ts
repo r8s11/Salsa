@@ -20,11 +20,16 @@ if (import.meta.main) {
         const client = createClient(url, key, {
           auth: { persistSession: false, autoRefreshToken: false },
         });
-        const { data, error } = await client.rpc("member_email_unsubscribe", {
-          p_token: token,
-        });
-        if (error) throw Error("Unsubscribe unavailable");
-        return data === true;
+        // The token decides the scope: an engagement token turns off only its
+        // own category, a digest token turns off the weekly digest.
+        const call = (name: string) =>
+          client.rpc(name, { p_token: token });
+        const engagement = await call("member_notification_unsubscribe");
+        if (engagement.error) throw Error("Unsubscribe unavailable");
+        if (engagement.data === true) return true;
+        const digest = await call("member_email_unsubscribe");
+        if (digest.error) throw Error("Unsubscribe unavailable");
+        return digest.data === true;
       },
       {
         title: "Email preferences",

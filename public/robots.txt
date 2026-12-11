@@ -1,4 +1,31 @@
+# Salsa Segura crawler policy
+# Search and AI answer crawlers may read the public guide: listings, calendar,
+# directory and help pages. Account, admin and host areas are private and must
+# not be read by any crawler.
+# Machine-readable summary of public listings: https://www.salsasegura.com/llms.txt
+
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Googlebot
+User-agent: Bingbot
+Allow: /
+Disallow: /admin/
+Disallow: /host/
+Disallow: /signin
+Disallow: /auth/
+Disallow: /founders
+
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /host/
+Disallow: /signin
+Disallow: /auth/
+Disallow: /founders
 
 Sitemap: https://www.salsasegura.com/sitemap.xml

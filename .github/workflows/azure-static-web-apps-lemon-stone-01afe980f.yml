@@ -50,9 +50,9 @@ jobs:
           test -s dist/sitemap.xml
       - name: Stage artifact
         run: |
-          mkdir -p artifact/api
-          cp -R api artifact/api/source
+          mkdir -p artifact
           cp -R dist/. artifact/
+          cp -R api deployment-api
           {
             printf 'commit=%s\n' "$(git rev-parse HEAD)"
             printf 'artifact_sha256=%s\n' "$(shasum -a 256 dist/index.html | cut -d' ' -f1)"
@@ -61,6 +61,12 @@ jobs:
         with:
           name: frontend-${{ github.sha }}
           path: artifact
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: api-source-${{ github.sha }}
+          path: deployment-api
           if-no-files-found: error
           retention-days: 1
 
@@ -138,6 +144,10 @@ jobs:
         with:
           name: frontend-${{ github.sha }}
           path: artifact
+      - uses: actions/download-artifact@v4
+        with:
+          name: api-source-${{ github.sha }}
+          path: deployment-api
       - name: Validate transferred artifact
         run: |
           cmp staticwebapp.config.json artifact/staticwebapp.config.json
@@ -155,7 +165,7 @@ jobs:
           repo_token: ${{ secrets.GITHUB_TOKEN }} # Used for Github integrations (i.e. PR comments)
           action: "upload"
           app_location: "artifact"
-          api_location: "artifact/api/source"
+          api_location: "deployment-api"
           output_location: "."
           skip_app_build: "true"
           config_file_location: "artifact"

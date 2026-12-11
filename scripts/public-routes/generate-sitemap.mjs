@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import {
   CANONICAL_ORIGIN,
   buildRouteTable,
+  fetchActiveMetros,
   fetchApprovedEvents,
   fetchPublicEntities,
   isIndexable,
@@ -26,12 +27,13 @@ export function lastmodTag(value) {
   return `<lastmod>${W3C_DATETIME.test(source) ? source : new Date(source).toISOString()}</lastmod>`;
 }
 
-export function buildSitemapXml(events, entities = []) {
-  const urls = buildRouteTable(routeMeta, events, entities)
+export function buildSitemapXml(events, entities = [], metros = []) {
+  const urls = buildRouteTable(routeMeta, events, entities, metros)
     .filter(isIndexable)
     .map((route) => {
       // public_events exposes updated_at; the public entity directory exposes no timestamp, so entity URLs stay undated.
       const lastmod = lastmodTag(route.event?.updated_at ?? route.entity?.updated_at);
+      // public_active_metros exposes no update timestamp, so metro URLs stay undated like entities.
       return `  <url><loc>${CANONICAL_ORIGIN}${route.path}</loc>${lastmod}</url>`;
     });
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
@@ -45,27 +47,28 @@ export async function collectPublicRows(fetchRows, warn = console.warn) {
     warn(
       `Sitemap dynamic URLs omitted; using stable routes only: ${error instanceof Error ? error.message : String(error)}`
     );
-    return { events: [], entities: [] };
+    return { events: [], entities: [], metros: [] };
   }
 }
 
 async function fetchPublicRows() {
   const config = supabaseConfig();
-  if (!config) return { events: [], entities: [] };
-  const [events, entities] = await Promise.all([
+  if (!config) return { events: [], entities: [], metros: [] };
+  const [events, entities, metros] = await Promise.all([
     fetchApprovedEvents(config, "id,slug,status,updated_at"),
     fetchPublicEntities(config),
+    fetchActiveMetros(config),
   ]);
-  return { events, entities };
+  return { events, entities, metros };
 }
 
 async function main() {
   loadBuildEnv();
 
-  const { events, entities } = await collectPublicRows(fetchPublicRows);
+  const { events, entities, metros } = await collectPublicRows(fetchPublicRows);
   const output = resolve("dist/sitemap.xml");
   await mkdir(dirname(output), { recursive: true });
-  await writeFile(output, buildSitemapXml(events, entities), "utf8");
+  await writeFile(output, buildSitemapXml(events, entities, metros), "utf8");
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {

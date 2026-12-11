@@ -9,9 +9,15 @@ const template = await readFile("index.html", "utf8");
 const builtAt = new Date("2026-10-28T16:00:00Z");
 const EVENT_ID = "123e4567-e89b-12d3-a456-426614174000";
 
-const data = (overrides = {}) => ({ loaded: true, builtAt, events: [], entities: [], details: new Map(), ...overrides });
+const data = (overrides = {}) => ({ loaded: true, builtAt, events: [], entities: [], metros: [], details: new Map(), ...overrides });
 const FUTURE = "2099-01-01T00:00:00Z";
-const route = (path) => buildRouteTable(routeMeta).find((item) => item.path === path);
+// Rows shaped like public_active_metros: a metro page exists only with events.
+const METROS = [
+  { slug: "boston", name: "Boston" },
+  { slug: "new-york-city", name: "New York City" },
+  { slug: "miami", name: "Miami" },
+].map((metro) => ({ ...metro, upcoming_event_count: 3, next_event_at: FUTURE }));
+const route = (path) => buildRouteTable(routeMeta, [], [], METROS).find((item) => item.path === path);
 const render = (page) => renderPage(template, page, routeMeta.titleSuffix);
 const appContent = (html) => html.match(/<div id="app">([\s\S]*?)<\/div>\s*<noscript>/)?.[1] ?? "";
 
@@ -245,11 +251,18 @@ describe("stable routes", () => {
 });
 
 describe("route table", () => {
+  it("keeps a metro without approved upcoming events out of the build", () => {
+    const table = buildRouteTable(routeMeta, [], [], [METROS[0]]);
+    expect(table.find((item) => item.path === "/events/boston")?.type).toBe("metro");
+    expect(table.some((item) => item.path === "/events/miami")).toBe(false);
+  });
+
   it("lets a stable route win over an event slug and never routes unsafe slugs", () => {
     const table = buildRouteTable(
       routeMeta,
       [{ ...event, slug: "boston" }, { ...event, id: "423e4567-e89b-12d3-a456-426614174000", slug: "Bad Slug" }],
       [{ kind: "venue", name: "x", slug: "../etc" }],
+      METROS,
     );
     expect(table.find((item) => item.path === "/events/boston").type).toBe("metro");
     expect(table.some((item) => item.path.includes(".."))).toBe(false);

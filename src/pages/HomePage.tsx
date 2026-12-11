@@ -9,7 +9,7 @@ import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
 import { canonicalUrl } from "../utils/seo";
 import routeMeta from "../shared/seo/routeMeta.json";
 
-function HomePage({ metro }: { metro?: string }) {
+function HomePage({ metro, indexable = true }: { metro?: string; indexable?: boolean }) {
   const { calendarPath } = useCity();
   const metroName = useMetroName();
   const cityName = metro ? metroName(metro) : null;
@@ -19,6 +19,7 @@ function HomePage({ metro }: { metro?: string }) {
     title: cityName ? routeMeta.metroHome.title.replace("{city}", cityName) : routeMeta.home.title,
     description: cityName ? routeMeta.metroHome.description.replace("{city}", cityName) : routeMeta.home.description,
     canonical: canonicalUrl(metro ? `/events/${metro}` : routeMeta.home.path),
+    robots: indexable ? undefined : "noindex, follow",
   });
 
   return (

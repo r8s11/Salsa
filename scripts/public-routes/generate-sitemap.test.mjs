@@ -2,6 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 import { buildSitemapXml, collectPublicRows, lastmodTag } from "./generate-sitemap.mjs";
 import { buildRouteTable, isIndexable, routeMeta } from "./public-routes.mjs";
 
+// Rows shaped like public_active_metros: a metro is indexable only with an approved upcoming event.
+const METROS = [
+  { slug: "boston", name: "Boston" },
+  { slug: "new-york-city", name: "New York City" },
+  { slug: "miami", name: "Miami" },
+].map((metro) => ({ ...metro, upcoming_event_count: 2, next_event_at: "2099-01-01T00:00:00Z" }));
+
 const listedPaths = (xml) =>
   [...xml.matchAll(/<loc>https:\/\/www\.salsasegura\.com([^<]*)<\/loc>/g)].map((match) => match[1]);
 
@@ -52,9 +59,9 @@ describe("buildSitemapXml", () => {
   it("lists exactly the indexable routes that get prerendered, and leaves out noindex pages", () => {
     const events = [{ id: "123e4567-e89b-12d3-a456-426614174000", slug: "friday-dance" }];
     const entities = [{ kind: "dj", slug: "dj-ana" }];
-    const xml = buildSitemapXml(events, entities);
+    const xml = buildSitemapXml(events, entities, METROS);
     const listed = [...xml.matchAll(/<loc>https:\/\/www\.salsasegura\.com([^<]*)<\/loc>/g)].map((match) => match[1]);
-    expect(listed).toEqual(buildRouteTable(routeMeta, events, entities).filter(isIndexable).map((route) => route.path));
+    expect(listed).toEqual(buildRouteTable(routeMeta, events, entities, METROS).filter(isIndexable).map((route) => route.path));
     expect(listed).toEqual(expect.arrayContaining(["/", "/calendar", "/events/boston", "/discover", "/djs", "/dj/dj-ana", "/events/friday-dance"]));
     expect(listed).not.toContain("/submit");
     expect(listed).not.toContain("/lessons");
@@ -121,13 +128,22 @@ describe("sitemap freshness and public-only URLs", () => {
       throw new Error("Event query failed (503)");
     }, warn);
 
-    expect(rows).toEqual({ events: [], entities: [] });
+    expect(rows).toEqual({ events: [], entities: [], metros: [] });
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls[0][0]).toContain("using stable routes only");
     expect(warn.mock.calls[0][0]).toContain("Event query failed (503)");
 
-    const xml = buildSitemapXml(rows.events, rows.entities);
+    const xml = buildSitemapXml(rows.events, rows.entities, rows.metros);
     expect(listedPaths(xml)).toContain("/calendar");
     expect(xml).not.toContain("<lastmod>");
+  });
+
+  it("lists one landing page per metro with approved upcoming events, and no empty metro", () => {
+    const listed = listedPaths(buildSitemapXml([approvedEvent], [], METROS));
+    const metroPaths = listed.filter((path) => path.startsWith("/events/"));
+    expect(metroPaths).toEqual(["/events/boston", "/events/new-york-city", "/events/miami", "/events/friday-dance"]);
+    expect(listed).not.toContain("/events/philadelphia");
+    // public_active_metros exposes no update timestamp, so metro URLs carry no lastmod.
+    expect(buildSitemapXml([], [], METROS)).toContain("<loc>https://www.salsasegura.com/events/miami</loc></url>");
   });
 });

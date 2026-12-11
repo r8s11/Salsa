@@ -31,6 +31,7 @@ import {
   buildRouteTable,
   entityPath,
   eventPath,
+  fetchActiveMetros,
   fetchApprovedEvents,
   fetchPublicEntities,
   loadBuildEnv,
@@ -412,17 +413,23 @@ async function main() {
   const config = supabaseConfig();
   let events = [];
   let entities = [];
+  let metros = [];
   if (config) {
-    [events, entities] = await Promise.all([fetchApprovedEvents(config, EVENT_FIELDS), fetchPublicEntities(config)]);
+    [events, entities, metros] = await Promise.all([
+      fetchApprovedEvents(config, EVENT_FIELDS),
+      fetchPublicEntities(config),
+      fetchActiveMetros(config),
+    ]);
   } else {
     console.warn("Prerender: Supabase is not configured; writing stable routes only.");
   }
-  const routes = buildRouteTable(routeMeta, events, entities);
+  const routes = buildRouteTable(routeMeta, events, entities, metros);
   const data = {
     loaded: Boolean(config),
     builtAt: new Date(),
     events,
     entities,
+    metros,
     details: config ? await fetchEntityDetails(config, routes) : new Map(),
   };
   const distRoot = resolve("dist");

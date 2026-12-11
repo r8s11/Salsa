@@ -31,8 +31,10 @@ const PAGE_KEYS = ["calendar", "about", "danceProfessionals", "contact", "privac
 const ENV_FILES = [".env", ".env.local", ".env.production", ".env.production.local"];
 const EVENT_PAGE_SIZE = 200;
 const ENTITY_PAGE_SIZE = 100;
+const METRO_PAGE_SIZE = 200;
 const MAX_EVENTS = 20_000;
 const MAX_ENTITIES_PER_KIND = 5_000;
+const MAX_METROS = 2_000;
 
 export const isSafeSlug = (value) => typeof value === "string" && SLUG.test(value);
 
@@ -55,20 +57,36 @@ export function entityPath(entity) {
   return kind && isSafeSlug(entity.slug) ? `/${kind.prefix}/${entity.slug}` : null;
 }
 
+/**
+ * Metro landing pages, one per row of public_active_metros. The view already
+ * requires an approved upcoming event, so a metro without events never gets a
+ * page: the client shows it noindex and the build leaves it out of the sitemap.
+ * Rows with an unroutable slug or no name are skipped rather than guessed.
+ */
+export function metroRoutes(meta, activeMetros = []) {
+  const routes = new Map();
+  for (const metro of Array.isArray(activeMetros) ? activeMetros : []) {
+    const name = typeof metro?.name === "string" ? metro.name.trim() : "";
+    if (!isSafeSlug(metro?.slug) || !name) continue;
+    routes.set(`/events/${metro.slug}`, {
+      path: `/events/${metro.slug}`,
+      type: "metro",
+      metro: metro.slug,
+      name,
+      title: meta.metroHome.title.replace("{city}", name),
+      description: meta.metroHome.description.replace("{city}", name),
+    });
+  }
+  return [...routes.values()];
+}
+
 /** Stable routes in sitemap order. `type` selects the page renderer; `robots` is only set when not indexable. */
-export function publicRoutes(meta) {
+export function publicRoutes(meta, activeMetros = []) {
   return [
     { ...meta.home, type: "home" },
     ...PAGE_KEYS.map((key) => ({ ...meta[key], type: key === "calendar" ? "calendar" : "page" })),
     ...helpGuides.map(({ slug, title, description }) => ({ path: `/help/${slug}`, title, description, type: "page" })),
-    ...meta.prerenderedMetros.map(({ slug, name }) => ({
-      path: `/events/${slug}`,
-      type: "metro",
-      metro: slug,
-      name,
-      title: meta.metroHome.title.replace("{city}", name),
-      description: meta.metroHome.description.replace("{city}", name),
-    })),
+    ...metroRoutes(meta, activeMetros),
     ...meta.directories.map((directory) => ({ ...directory, type: "directory" })),
   ];
 }
@@ -80,8 +98,8 @@ export const isIndexable = (route) => !/noindex/i.test(route.robots ?? "");
  * ones (the app's router resolves a metro name before an event slug), and the
  * first record wins among dynamic ones.
  */
-export function buildRouteTable(meta, events = [], entities = []) {
-  const routes = new Map(publicRoutes(meta).map((route) => [route.path, route]));
+export function buildRouteTable(meta, events = [], entities = [], activeMetros = []) {
+  const routes = new Map(publicRoutes(meta, activeMetros).map((route) => [route.path, route]));
   for (const event of events) {
     const path = eventPath(event);
     if (path && !routes.has(path)) routes.set(path, { path, type: "event", event });
@@ -134,6 +152,20 @@ async function fetchAllPages(label, pageSize, maxRows, fetchPage) {
     if (rows.length > maxRows) throw new Error(`${label} returned more than the ${maxRows}-row build limit.`);
     if (page.length < pageSize) return rows;
   }
+}
+
+/** Metros with approved upcoming events — the only metros that get a landing page. */
+export function fetchActiveMetros(config) {
+  return fetchAllPages("Active metro query", METRO_PAGE_SIZE, MAX_METROS, (offset) =>
+    supabaseJson(config, "Active metro query", "/rest/v1/public_active_metros", {
+      params: {
+        select: "slug,name,upcoming_event_count,next_event_at",
+        order: "slug.asc",
+        limit: String(METRO_PAGE_SIZE),
+        offset: String(offset),
+      },
+    }),
+  );
 }
 
 /** Approved events from the public_events projection, in a stable order so pages never skip or repeat rows. */

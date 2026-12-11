@@ -1,6 +1,9 @@
-import { describe, expect, it } from "vitest";
-import { buildSitemapXml } from "./generate-sitemap.mjs";
+import { describe, expect, it, vi } from "vitest";
+import { buildSitemapXml, collectPublicRows, lastmodTag } from "./generate-sitemap.mjs";
 import { buildRouteTable, isIndexable, routeMeta } from "./public-routes.mjs";
+
+const listedPaths = (xml) =>
+  [...xml.matchAll(/<loc>https:\/\/www\.salsasegura\.com([^<]*)<\/loc>/g)].map((match) => match[1]);
 
 describe("buildSitemapXml", () => {
   it("indexes the public help hub and all audience guides", () => {
@@ -55,5 +58,76 @@ describe("buildSitemapXml", () => {
     expect(listed).toEqual(expect.arrayContaining(["/", "/calendar", "/events/boston", "/discover", "/djs", "/dj/dj-ana", "/events/friday-dance"]));
     expect(listed).not.toContain("/submit");
     expect(listed).not.toContain("/lessons");
+  });
+});
+
+describe("sitemap freshness and public-only URLs", () => {
+  const approvedEvent = {
+    id: "123e4567-e89b-12d3-a456-426614174000",
+    slug: "friday-dance",
+    status: "approved",
+    updated_at: "2026-08-25T11:32:00+00:00",
+  };
+
+  it("prints the public update timestamp verbatim as lastmod", () => {
+    const xml = buildSitemapXml([approvedEvent]);
+    expect(xml).toContain(
+      "<loc>https://www.salsasegura.com/events/friday-dance</loc><lastmod>2026-08-25T11:32:00+00:00</lastmod></url>"
+    );
+  });
+
+  it("omits lastmod rather than inventing one", () => {
+    const xml = buildSitemapXml([
+      { id: "223e4567-e89b-12d3-a456-426614174000", status: "approved" },
+      { id: "323e4567-e89b-12d3-a456-426614174000", status: "approved", updated_at: "not-a-date" },
+    ]);
+    expect(xml).toContain("<loc>https://www.salsasegura.com/events/223e4567-e89b-12d3-a456-426614174000</loc></url>");
+    expect(xml).not.toContain("not-a-date");
+    expect(xml).not.toContain("<lastmod>");
+  });
+
+  it("normalises a non-W3C timestamp and rejects blanks", () => {
+    expect(lastmodTag("Tue, 25 Aug 2026 11:32:00 GMT")).toBe("<lastmod>2026-08-25T11:32:00.000Z</lastmod>");
+    expect(lastmodTag("  ")).toBe("");
+    expect(lastmodTag(null)).toBe("");
+    expect(lastmodTag(1756121520000)).toBe("");
+  });
+
+  it("lists only approved events, never pending, rejected, archived or cancelled rows", () => {
+    const events = ["pending", "rejected", "archived", "cancelled", "approved"].map((status, index) => ({
+      id: `123e4567-e89b-12d3-a456-42661417400${index}`,
+      slug: `status-${status}`,
+      status,
+    }));
+    const eventPaths = listedPaths(buildSitemapXml(events)).filter((path) => path.startsWith("/events/status-"));
+    expect(eventPaths).toEqual(["/events/status-approved"]);
+  });
+
+  it("never lists admin, host, auth or founder routes", () => {
+    const listed = listedPaths(buildSitemapXml([approvedEvent], [{ kind: "venue", slug: "dance-hall" }]));
+    expect(listed.length).toBeGreaterThan(0);
+    expect(listed.filter((path) => /^\/(admin|host|signin|auth|founders)(\/|$)/.test(path))).toEqual([]);
+  });
+
+  it("keeps entity URLs undated because the public directory exposes no timestamp", () => {
+    const xml = buildSitemapXml([], [{ kind: "venue", slug: "dance-hall" }]);
+    expect(xml).toContain("<loc>https://www.salsasegura.com/v/dance-hall</loc></url>");
+    expect(xml).not.toContain("<lastmod>");
+  });
+
+  it("falls back to the stable routes with a warning when the public read fails", async () => {
+    const warn = vi.fn();
+    const rows = await collectPublicRows(async () => {
+      throw new Error("Event query failed (503)");
+    }, warn);
+
+    expect(rows).toEqual({ events: [], entities: [] });
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain("using stable routes only");
+    expect(warn.mock.calls[0][0]).toContain("Event query failed (503)");
+
+    const xml = buildSitemapXml(rows.events, rows.entities);
+    expect(listedPaths(xml)).toContain("/calendar");
+    expect(xml).not.toContain("<lastmod>");
   });
 });

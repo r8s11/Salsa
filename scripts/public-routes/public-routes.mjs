@@ -36,13 +36,21 @@ const MAX_ENTITIES_PER_KIND = 5_000;
 
 export const isSafeSlug = (value) => typeof value === "string" && SLUG.test(value);
 
-/** Canonical event path: the slug when it is URL-safe, else the UUID. Null for rows that cannot be routed. */
+/**
+ * Canonical event path: the slug when it is URL-safe, else the UUID. Null for
+ * rows that cannot be routed, and for any row whose status the caller surfaced
+ * and that is not approved (pending, rejected, archived and cancelled never
+ * reach the sitemap even if a query returns them).
+ */
 export function eventPath(event) {
+  if (event?.status != null && event.status !== "approved") return null;
   if (typeof event?.id !== "string" || !UUID.test(event.id)) return null;
   return `/events/${isSafeSlug(event.slug) ? event.slug : event.id}`;
 }
 
+/** Public entity path. `status` is absent on the public directory refs, so only an explicit non-active row is dropped. */
 export function entityPath(entity) {
+  if (entity?.status != null && entity.status !== "active") return null;
   const kind = typeof entity?.kind === "string" && Object.hasOwn(ENTITY_KINDS, entity.kind) ? ENTITY_KINDS[entity.kind] : null;
   return kind && isSafeSlug(entity.slug) ? `/${kind.prefix}/${entity.slug}` : null;
 }

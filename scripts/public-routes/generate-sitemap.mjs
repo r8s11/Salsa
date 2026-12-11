@@ -12,30 +12,57 @@ import {
   supabaseConfig,
 } from "./public-routes.mjs";
 
+const W3C_DATETIME = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2}))?$/;
+
+/**
+ * `<lastmod>` for a public timestamp, or an empty string when the row exposes
+ * none or exposes something that is not a date. A valid W3C datetime is
+ * emitted verbatim, so the sitemap never invents or rounds a date; anything
+ * else that parses is normalised to ISO, and unparseable values are omitted.
+ */
+export function lastmodTag(value) {
+  const source = typeof value === "string" ? value.trim() : "";
+  if (!source || !Number.isFinite(Date.parse(source))) return "";
+  return `<lastmod>${W3C_DATETIME.test(source) ? source : new Date(source).toISOString()}</lastmod>`;
+}
+
 export function buildSitemapXml(events, entities = []) {
   const urls = buildRouteTable(routeMeta, events, entities)
     .filter(isIndexable)
     .map((route) => {
-      const updatedAt = route.event?.updated_at;
-      const lastmod = updatedAt && Number.isFinite(Date.parse(updatedAt)) ? `<lastmod>${new Date(updatedAt).toISOString()}</lastmod>` : "";
+      // public_events exposes updated_at; the public entity directory exposes no timestamp, so entity URLs stay undated.
+      const lastmod = lastmodTag(route.event?.updated_at ?? route.entity?.updated_at);
       return `  <url><loc>${CANONICAL_ORIGIN}${route.path}</loc>${lastmod}</url>`;
     });
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }
 
+/** Dynamic rows, or the stable-route fallback with a warning when the public read fails. */
+export async function collectPublicRows(fetchRows, warn = console.warn) {
+  try {
+    return await fetchRows();
+  } catch (error) {
+    warn(
+      `Sitemap dynamic URLs omitted; using stable routes only: ${error instanceof Error ? error.message : String(error)}`
+    );
+    return { events: [], entities: [] };
+  }
+}
+
+async function fetchPublicRows() {
+  const config = supabaseConfig();
+  if (!config) return { events: [], entities: [] };
+  const [events, entities] = await Promise.all([
+    fetchApprovedEvents(config, "id,slug,status,updated_at"),
+    fetchPublicEntities(config),
+  ]);
+  return { events, entities };
+}
+
 async function main() {
   loadBuildEnv();
 
-  let events = [];
-  let entities = [];
-  try {
-    const config = supabaseConfig();
-    if (config) [events, entities] = await Promise.all([fetchApprovedEvents(config, "id,slug,updated_at"), fetchPublicEntities(config)]);
-  } catch (error) {
-    console.warn(
-      `Sitemap dynamic URLs omitted; using stable routes only: ${error instanceof Error ? error.message : String(error)}`
-    );
-  }
+  const { events, entities } = await collectPublicRows(fetchPublicRows);
   const output = resolve("dist/sitemap.xml");
   await mkdir(dirname(output), { recursive: true });
   await writeFile(output, buildSitemapXml(events, entities), "utf8");

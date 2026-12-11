@@ -32,6 +32,39 @@ export type PrefillResult = {
   applied: Partial<Record<keyof EventFormDraft, unknown>>;
 };
 
+/** The draft fields each `filled` label can write, so a later edit can reset it. */
+const FILLED_LABEL_FIELDS: Record<string, ReadonlyArray<keyof EventFormDraft>> = {
+  Title: ["title"],
+  Description: ["description"],
+  "Event type": ["event_type", "event_types"],
+  City: ["city", "sublocation"],
+  Date: ["event_date"],
+  "Start time": ["event_time"],
+  Venue: ["location"],
+  Address: ["address"],
+  Price: ["price_type", "price_amount"],
+  "RSVP link": ["rsvp_link"],
+  "Dance styles": ["dance_styles"],
+};
+
+/**
+ * Narrows a prefill's `filled` notice to labels whose values still differ
+ * between `before` and `after`. Extraction reports what it proposed; an admin
+ * editor restores fields edited afterwards, so a cleared or corrected field
+ * must not be announced as filled.
+ */
+export function changedFilledLabels(
+  filled: readonly string[],
+  before: EventFormDraft,
+  after: EventFormDraft
+): string[] {
+  return filled.filter((label) => {
+    const fields = FILLED_LABEL_FIELDS[label];
+    if (!fields) return true;
+    return fields.some((field) => JSON.stringify(after[field]) !== JSON.stringify(before[field]));
+  });
+}
+
 const EVENT_TYPE_ALIASES: Record<string, EventType> = {
   social: "social",
   socials: "social",

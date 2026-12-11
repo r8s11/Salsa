@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { EventFormDraft } from "../events/components/EventForm";
 import type { ExtractedEvent } from "./types";
-import { applyExtractionToDraft } from "./prefill";
+import { applyExtractionToDraft, changedFilledLabels } from "./prefill";
 
 const BASE_DRAFT: EventFormDraft = {
   title: "",
@@ -371,5 +371,37 @@ describe("applyExtractionToDraft manual city precedence", () => {
       METROS
     );
     expect(draft.sublocation).toBe("queens");
+  });
+});
+
+describe("changedFilledLabels", () => {
+  it("keeps a label whose field the extraction changed", () => {
+    const after = { ...BASE_DRAFT, title: "Salsa Rooftop" };
+    expect(changedFilledLabels(["Title"], BASE_DRAFT, after)).toEqual(["Title"]);
+  });
+
+  it("drops a label whose field ended up unchanged", () => {
+    expect(changedFilledLabels(["Title"], BASE_DRAFT, BASE_DRAFT)).toEqual([]);
+  });
+
+  it("drops a cleared field while keeping the fields that still changed", () => {
+    const after = { ...BASE_DRAFT, title: "", event_time: "21:00" };
+    expect(changedFilledLabels(["Title", "Start time"], BASE_DRAFT, after)).toEqual(["Start time"]);
+  });
+
+  it("treats price as changed when only the amount moves", () => {
+    const after: EventFormDraft = { ...BASE_DRAFT, price_type: "paid", price_amount: "20" };
+    expect(changedFilledLabels(["Price"], BASE_DRAFT, after)).toEqual(["Price"]);
+  });
+
+  it("compares list fields by value", () => {
+    const before = { ...BASE_DRAFT, dance_styles: ["salsa"] };
+    expect(changedFilledLabels(["Dance styles"], before, { ...before })).toEqual([]);
+    expect(
+      changedFilledLabels(["Dance styles"], before, {
+        ...before,
+        dance_styles: ["salsa", "bachata"],
+      })
+    ).toEqual(["Dance styles"]);
   });
 });

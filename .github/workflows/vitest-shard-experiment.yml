@@ -1,0 +1,95 @@
+name: Vitest shard experiment
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - experiment/vitest-shards-20261211
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    name: Unsharded baseline
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix api
+      - name: Run full suite
+        run: npx vitest run --reporter=json --outputFile=baseline.json
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vitest-baseline
+          path: baseline.json
+          if-no-files-found: error
+          retention-days: 7
+
+  shards:
+    name: Shard ${{ matrix.shard }} of 2
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix api
+      - name: Run shard
+        run: npx vitest run --shard=${{ matrix.shard }}/2 --reporter=json --outputFile=shard-${{ matrix.shard }}.json
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vitest-shard-${{ matrix.shard }}
+          path: shard-${{ matrix.shard }}.json
+          if-no-files-found: error
+          retention-days: 7
+
+  coverage:
+    name: Verify shard coverage
+    if: always()
+    needs: [baseline, shards]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: vitest-*
+          merge-multiple: true
+      - name: Compare executed test files
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const report = name => JSON.parse(fs.readFileSync(name, 'utf8'));
+          const baseline = report('baseline.json');
+          const shards = [report('shard-1.json'), report('shard-2.json')];
+          const files = r => r.testResults.map(t => t.name);
+          const expected = files(baseline);
+          const actual = shards.flatMap(files);
+          const duplicates = actual.filter((name, index) => actual.indexOf(name) !== index);
+          const missing = expected.filter(name => !actual.includes(name));
+          const extra = actual.filter(name => !expected.includes(name));
+          const summary = `Baseline: ${expected.length} files; shards: ${shards.map(s => files(s).length).join(' + ')} files. Missing: ${missing.length}; duplicates: ${duplicates.length}; extra: ${extra.length}.`;
+          console.log(summary);
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`);
+          if (missing.length || duplicates.length || extra.length || actual.length !== expected.length) {
+            console.error({ missing, duplicates, extra });
+            process.exitCode = 1;
+          }
+          NODE

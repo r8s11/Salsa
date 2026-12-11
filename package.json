@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "postbuild": "node scripts/public-routes/generate-sitemap.mjs && node scripts/public-routes/prerender-routes.mjs",
+    "postbuild": "node scripts/public-routes/generate-sitemap.mjs && node scripts/public-routes/prerender-routes.mjs && node -e \"require('node:fs').copyFileSync('staticwebapp.config.json', 'dist/staticwebapp.config.json')\"",
     "preview": "vite preview",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",

@@ -128,7 +128,6 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "jsdom",
-    setupFiles: "./src/test/setup.ts",
     projects: [
       { test: { name: "node", environment: "node", include: nodeTests } },
       { test: { name: "dom", exclude: nodeTests, setupFiles: ["./src/test/setup.ts", "./src/test/setup.browser.ts"] } },

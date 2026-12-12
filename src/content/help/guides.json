@@ -56,6 +56,13 @@
       "audience": "Bailarines que leen en español",
       "lastReviewed": "2026-12-04",
       "lang": "es"
+    },
+    {
+      "slug": "affordable-dance",
+      "title": "Dancing on a budget",
+      "description": "Tell a free night from a paid one, check a price before you go, and dance more often for less.",
+      "audience": "Dancers watching their spending",
+      "lastReviewed": "2026-12-12"
     }
   ]
 }

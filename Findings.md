@@ -845,3 +845,9 @@ The prerenderer read env files with `process.loadEnvFile`, which keeps a value t
 
 - Mapped 16 more NYC/Boston search intents (32 total) in the external `search-intent-registry.yaml`, each with a verified route or a labelled gap, competition notes and 10 prioritized opportunities. No code changed, no volume invented.
 - Evidence: YAML parses with 32 unique intents, the 16 old entries unchanged; 6 web searches + today's route reads are the sources; 8 NYC, 6 Boston, 2 all-city.
+
+## 2026-12-12 — Session 315 closeout
+
+- Added the "Dancing on a budget" help guide (`/help/affordable-dance`): free vs paid vs unknown entry with the checked counts and date (107 free, 496 priced, 603 approved on 2026-12-12), how to re-check a price, and cheap ways to dance more often. No price promise.
+- Evidence: 124 help tests passed, `check:docs` passed, and the build prerendered the page with its canonical and a sitemap entry.
+- Limitation: counts are from the dev dataset; the Markdown body loads client-side like every guide.

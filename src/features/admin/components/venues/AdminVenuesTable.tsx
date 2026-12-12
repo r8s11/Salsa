@@ -1,3 +1,4 @@
+import { formatAdminShortDate } from "../../model/dateFormat";
 import { Fragment } from "react";
 import { Link } from "react-router-dom";
 import { MapPin } from "lucide-react";
@@ -14,14 +15,6 @@ import { VENUE_QUALITY_ISSUE_LABEL } from "../../model/venuesQuery";
 import "./AdminVenuesTable.css";
 
 import "../common/AdminTables.css";
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
 
 const SortableHeader = (props: {
   label: string;
@@ -131,7 +124,7 @@ export default function AdminVenuesTable({
                       <AdminVenueStatusBadge status={venue.status} />
                     </td>
                     <td className="admin-venues-table__col--updated">
-                      {formatDate(venue.updated_at)}
+                      {formatAdminShortDate(venue.updated_at)}
                     </td>
                     <td className="admin-venues-table__col--actions">
                       <AdminActionMenu
@@ -196,7 +189,7 @@ export default function AdminVenuesTable({
               </div>
               <div className="admin-venues-cards__row">
                 <span className="admin-venues-cards__label">Updated</span>
-                <span>{formatDate(venue.updated_at)}</span>
+                <span>{formatAdminShortDate(venue.updated_at)}</span>
               </div>
               {errorId === venue.id && error && (
                 <p className="admin-venues-cards__error" role="alert">

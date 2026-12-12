@@ -1,12 +1,13 @@
+import { formatAdminShortDate } from "../../model/dateFormat";
 import { Fragment } from "react";
 import { Link } from "react-router-dom";
 import type { OrganizerRequestRow } from "../../model/organizerRequestsQuery";
 import {
   displayNameFor,
   identityLineFor,
-  type AdminUserRow,
 } from "../../model/usersQuery";
 import {
+  applicantRow,
   ORGANIZER_TYPE_LABEL,
   type RequestRowAction,
   requestActionItems,
@@ -23,40 +24,6 @@ import AdminTableEmpty from "../common/AdminTableEmpty";
 import "./AdminOrganizerRequestsTable.css";
 
 import "../common/AdminTables.css";
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
-/**
- * Extracts the applicant profile as an `AdminUserRow` so we can reuse
- * `AdminUserAvatar`, `displayNameFor`, and `identityLineFor` — the same
- * shared vocabulary Phase 6's user-detail page reuses from the users table.
- */
-function applicantRow(request: OrganizerRequestRow): AdminUserRow {
-  return {
-    kind: request.applicant_kind,
-    id: request.applicant_id,
-    user_id: request.applicant_user_id,
-    email: request.applicant_email,
-    display_name: request.applicant_display_name,
-    username: request.applicant_username,
-    avatar_url: request.applicant_avatar_url,
-    role: request.applicant_role,
-    status: request.applicant_status,
-    status_reason: request.applicant_status_reason,
-    created_at: request.applicant_created_at,
-    last_active_at: "",
-    contributions: request.applicant_contributions,
-    pending_count: request.applicant_pending_count,
-    email_confirmed_at: request.applicant_email_confirmed_at ?? null,
-    approved_count: request.applicant_approved_count,
-  };
-}
 
 const SortableHeader = (props: {
   label: string;
@@ -185,7 +152,7 @@ export default function AdminOrganizerRequestsTable({
                     <td className="admin-organizer-requests-table__col--type">
                       <TypeCell request={request} />
                     </td>
-                    <td>{formatDate(request.created_at)}</td>
+                    <td>{formatAdminShortDate(request.created_at)}</td>
                     <td>
                       <p>{request.applicant_contributions} submissions</p>
                       <p className="admin-organizer-requests-table__muted">
@@ -261,7 +228,7 @@ export default function AdminOrganizerRequestsTable({
               </div>
               <div className="admin-organizer-requests-cards__row">
                 <span className="admin-organizer-requests-cards__label">Requested</span>
-                <span>{formatDate(request.created_at)}</span>
+                <span>{formatAdminShortDate(request.created_at)}</span>
               </div>
               <div className="admin-organizer-requests-cards__row">
                 <span className="admin-organizer-requests-cards__label">Event Activity</span>

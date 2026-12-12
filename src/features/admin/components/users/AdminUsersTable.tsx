@@ -1,3 +1,4 @@
+import { formatAdminShortDate } from "../../model/dateFormat";
 import { Fragment, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Mail } from "lucide-react";
@@ -22,14 +23,6 @@ import AdminUserAvatar from "./AdminUserAvatar";
 import "./AdminUsersTable.css";
 
 import "../common/AdminTables.css";
-
-function formatJoined(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
 
 function contributionsLabel(row: AdminUserRow): string {
   if (row.contributions === 0) return "No contributions";
@@ -77,7 +70,7 @@ function UserCell({ row, currentUserId }: { row: AdminUserRow; currentUserId: st
           {identityLineFor(row)}
         </p>
         <p className="admin-users-table__secondary-line">
-          {row.email} · Joined {formatJoined(row.created_at)}
+          {row.email} · Joined {formatAdminShortDate(row.created_at)}
         </p>
       </div>
     </div>
@@ -168,7 +161,7 @@ export default function AdminUsersTable({
                       <AdminAccountStatusBadge status={row.status} reason={row.status_reason} />
                     </td>
                     <td className="admin-users-table__col--joined">
-                      {formatJoined(row.created_at)}
+                      {formatAdminShortDate(row.created_at)}
                     </td>
                     <td>
                       <p>{contributionsLabel(row)}</p>
@@ -232,7 +225,7 @@ export default function AdminUsersTable({
               </div>
               <div className="admin-users-cards__row">
                 <span className="admin-users-cards__label">Joined</span>
-                <span>{formatJoined(row.created_at)}</span>
+                <span>{formatAdminShortDate(row.created_at)}</span>
               </div>
               <div className="admin-users-cards__row">
                 <span className="admin-users-cards__label">Contributions</span>

@@ -12,9 +12,9 @@ import {
   displayNameFor,
   identityLineFor,
   ROLE_LABEL,
-  type AdminUserRow,
 } from "../model/usersQuery";
 import {
+  applicantRow,
   ORGANIZER_TYPE_LABEL,
   REJECTION_REASON_LABEL,
   requestActionItems,
@@ -39,27 +39,6 @@ import AdminRejectOrganizerDialog from "../components/organizers/AdminRejectOrga
 import type { ActionMenuItem } from "../components/common/AdminActionMenu";
 import { formatAdminDate, formatAdminShortDate } from "../model/dateFormat";
 import "./AdminOrganizerRequestDetailPage.css";
-
-function applicantRow(request: OrganizerRequestRow): AdminUserRow {
-  return {
-    kind: request.applicant_kind,
-    id: request.applicant_id,
-    user_id: request.applicant_user_id,
-    email: request.applicant_email,
-    display_name: request.applicant_display_name,
-    username: request.applicant_username,
-    avatar_url: request.applicant_avatar_url,
-    role: request.applicant_role,
-    status: request.applicant_status,
-    status_reason: request.applicant_status_reason,
-    created_at: request.applicant_created_at,
-    last_active_at: "",
-    contributions: request.applicant_contributions,
-    pending_count: request.applicant_pending_count,
-    email_confirmed_at: request.applicant_email_confirmed_at ?? null,
-    approved_count: request.applicant_approved_count,
-  };
-}
 
 type PendingAction = { kind: "approve" } | { kind: "reject" } | { kind: "revoke" } | null;
 

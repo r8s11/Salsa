@@ -1,6 +1,6 @@
 import { Clock, CircleCheck, CircleX } from "lucide-react";
 import type { ComponentType } from "react";
-import type { AccountStatus, UserRole } from "./usersQuery";
+import type { AccountStatus, AdminUserRow, UserRole } from "./usersQuery";
 import type { ActionMenuItem } from "../components/common/AdminActionMenu";
 import { enumParam, sortOptionParam, type ListDefinition, type SortDir } from "./listState";
 
@@ -318,4 +318,30 @@ export function requestViewCounts(requests: OrganizerRequestRow[]): Record<Reque
     counts[view] = applyRequestView(requests, view).length;
   });
   return counts;
+}
+
+/**
+ * Extracts the applicant profile as an `AdminUserRow` so we can reuse
+ * `AdminUserAvatar`, `displayNameFor`, and `identityLineFor` — the same
+ * shared vocabulary Phase 6's user-detail page reuses from the users table.
+ */
+export function applicantRow(request: OrganizerRequestRow): AdminUserRow {
+  return {
+    kind: request.applicant_kind,
+    id: request.applicant_id,
+    user_id: request.applicant_user_id,
+    email: request.applicant_email,
+    display_name: request.applicant_display_name,
+    username: request.applicant_username,
+    avatar_url: request.applicant_avatar_url,
+    role: request.applicant_role,
+    status: request.applicant_status,
+    status_reason: request.applicant_status_reason,
+    created_at: request.applicant_created_at,
+    last_active_at: "",
+    contributions: request.applicant_contributions,
+    pending_count: request.applicant_pending_count,
+    email_confirmed_at: request.applicant_email_confirmed_at ?? null,
+    approved_count: request.applicant_approved_count,
+  };
 }

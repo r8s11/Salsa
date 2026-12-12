@@ -1,3 +1,4 @@
+import { formatAdminLocalDate } from "../../model/dateFormat";
 import { CalendarDays, Clock, MapPin, User, Mail } from "lucide-react";
 import {
   type EventSubmission,
@@ -25,14 +26,6 @@ interface AdminSubmissionsTableProps {
   errorId?: string | null;
   error?: string | null;
   isLoading?: boolean;
-}
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
 }
 
 function SubmissionCell({ submission }: { submission: EventSubmission }) {
@@ -161,7 +154,7 @@ export default function AdminSubmissionsTable({
               <td>
                 <div className="admin-submissions-table__date">
                   <Clock size={14} aria-hidden="true" />
-                  {formatDate(submission.submitted_at)}
+                  {formatAdminLocalDate(submission.submitted_at)}
                 </div>
               </td>
               <td className="admin-submissions-table__actions">

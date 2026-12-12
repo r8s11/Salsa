@@ -30,6 +30,11 @@ export function formatAdminShortDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-US", SHORT_DATE);
 }
 
+/** Reader's language and time zone, with explicit short-month fields. */
+export function formatAdminLocalDate(iso: string): string {
+  return new Date(iso).toLocaleDateString(undefined, SHORT_DATE);
+}
+
 const MEDIUM_DATE = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 
 /** "Jan 5, 2026" in the reader's own locale (record sheets, linked-event lists). */

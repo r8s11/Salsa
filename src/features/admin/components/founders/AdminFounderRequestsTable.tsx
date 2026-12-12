@@ -1,3 +1,4 @@
+import { formatAdminLocalDate } from "../../model/dateFormat";
 import { type ComponentType, type ReactNode } from "react";
 import { Clock, MapPin, Globe } from "lucide-react";
 import MarginMark from "../../../../components/desk/MarginMark";
@@ -9,14 +10,6 @@ import {
   type FounderRequestSort,
 } from "../../model/founderRequestsQuery";
 import "./AdminFounderRequestsTable.css";
-
-function formatDateLocal(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
 
 /** One line of stacked, icon-led contact/location information. */
 function MetaItem({
@@ -123,7 +116,7 @@ function RequestRowDesktop({
       <td className="col-submitted">
         <div className="founder-date-cell">
           <Clock size={14} aria-hidden="true" />
-          <span>{formatDateLocal(request.created_at)}</span>
+          <span>{formatAdminLocalDate(request.created_at)}</span>
         </div>
       </td>
 
@@ -146,9 +139,9 @@ function RequestRowDesktop({
           {request.reviewed_at ? (
             <div
               className="founder-status-meta"
-              aria-label={`Reviewed ${formatDateLocal(request.reviewed_at)}`}
+              aria-label={`Reviewed ${formatAdminLocalDate(request.reviewed_at)}`}
             >
-              Reviewed {formatDateLocal(request.reviewed_at)}
+              Reviewed {formatAdminLocalDate(request.reviewed_at)}
             </div>
           ) : null}
         </div>
@@ -257,7 +250,7 @@ function RequestRowMobileCard({
           <div className="founder-mobile-card__field" data-label="Submitted">
             <div className="founder-date-cell">
               <Clock size={14} aria-hidden="true" />
-              <span>{formatDateLocal(request.created_at)}</span>
+              <span>{formatAdminLocalDate(request.created_at)}</span>
             </div>
           </div>
           <div className="founder-mobile-card__field" data-label="Status">
@@ -277,7 +270,7 @@ function RequestRowMobileCard({
               </span>
               {request.reviewed_at ? (
                 <div className="founder-status-meta">
-                  Reviewed {formatDateLocal(request.reviewed_at)}
+                  Reviewed {formatAdminLocalDate(request.reviewed_at)}
                 </div>
               ) : null}
             </div>

@@ -41,7 +41,7 @@ An admin is also a moderator. A moderator is not a host.
 | `entity_members` | `entity_members_*` RPCs, claim approval | `entity_workspace_role()`, `my_entity_memberships()` |
 | `organizer_members` | `organizer_members_*` RPCs, founder provisioning | `is_active_organizer_member()`, `organizer_member_role()` |
 | `event_editors` | `event_editor_grant()` | `event_credit_require_manager()`, `organizer_update_event()` |
-| `djs.owner_id` | Claim acceptance, `admin_revoke_dj_owner()` | `dj_owner_id()`, `dj_require_owner()` |
+| DJ page owner (`entity_members`, `entity_kind = 'dj'`, `member_role = 'owner'`; `djs` has no owner column) | Claim acceptance, `admin_revoke_dj_owner()` | `dj_owner_id()`, `dj_require_owner()` |
 | `instructor_inquiry_assignments` | `instructor_inquiry_assign()`, sweep triggers | `instructor_inquiry_access_role()` |
 
 ## Rules

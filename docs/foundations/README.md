@@ -61,7 +61,7 @@ test passed.
 | What exists, and where | [capability-inventory.md](capability-inventory.md) | `src/features/*/api/`, `supabase/migrations/` |
 | Which mechanism to reuse | [capability-reuse-matrix.yaml](capability-reuse-matrix.yaml) | the canonical seam named per capability |
 | Roles, membership, account state | [authorization-contract.md](authorization-contract.md) | `is_admin()`, `is_moderator()`, `entity_workspace_require()` |
-| Who owns a listing, event or DJ page | [entity-ownership.md](entity-ownership.md) | `entity_members`, `organizer_members`, `dj_owner_id()` |
+| Who owns a listing or is affiliated with one | [entity-ownership.md](entity-ownership.md) | `entity_members`, `organizer_members`, `dj_owner_id()`, `school_instructor_relationships` |
 | Request and review states | [workflow-lifecycle.md](workflow-lifecycle.md) | `docs/operations/workflow-lifecycle-contract.md` |
 | Consent, opt-out, removal, expiry | [consent-and-revocation.md](consent-and-revocation.md) | `event_credit_removals`, `dj_blocks`, notification categories |
 | Who did what, when | [audit-contract.md](audit-contract.md) | `audit_logs`, `log_event_change()`, history tables |

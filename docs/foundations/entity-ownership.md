@@ -1,84 +1,321 @@
-# Entity ownership
+# Entity ownership and affiliation
 
 ## Purpose
 
-State who controls a listing, an organizer profile or a DJ page. Use it before you
-add a team role, a claim or an ownership check.
+State who controls a listing, an organizer profile or a DJ page, and how a
+listing relates to another listing. Use it before you add a team role, a claim,
+an invitation, an affiliation row or an ownership check.
 
 ## Scope
 
-Covers the ownership relations and the seams that read them. Affiliation consent
-and credit permission are separate contracts:
-[consent-and-revocation.md](consent-and-revocation.md) and
-[workflow-lifecycle.md](workflow-lifecycle.md).
+Covers the relations that decide authority over an entity, and the relations
+that only record an affiliation. Affiliation consent, credit permission and
+inquiry delegation are separate contracts:
+[consent-and-revocation.md](consent-and-revocation.md),
+[workflow-lifecycle.md](workflow-lifecycle.md) and
+[authorization-contract.md](authorization-contract.md).
 
-## Ownership model
+Performance teams are out of scope. `school_performance_teams`, `artist_members`
+and `entity_media` were designed in session 173 and parked. No migration in this
+repository creates them. Do not build a team affiliation against a planned table.
 
-Four different relations exist. Do not merge them.
+## Canonical identifiers
 
-| Relation | Row | Who it grants |
+| Thing | Canonical ID | Public key |
 | --- | --- | --- |
-| Entity team | `entity_members` | Owner, manager or editor of one DJ, artist, school or venue |
-| Organizer team | `organizer_members` | Owner, manager or editor of one organizer profile |
-| Event editor | event editor row | Edit rights on one event |
-| DJ page control | `dj_owner_id(dj_id)` | The account that controls one DJ page |
+| School | `schools.id` | `schools.slug` |
+| Venue | `venues.id` | `venues.slug` |
+| Instructor (the listing the product calls Artist) | `instructors.id` | `instructors.slug` |
+| DJ | `djs.id` | `djs.slug` |
+| Organizer | `organizers.id` | `organizers.slug` |
+| Artist directory row | `artists.id` | `artists.slug` |
+| Account | `auth.users.id`, mirrored by `profiles.id` | `profiles.username` |
+| Event | `events.id` | `events.slug` |
 
 Rules:
 
-1. Membership is scoped by kind and ID. A membership on one school grants nothing
-   on another school, on an event, or on the platform.
-2. Platform role, entity membership and account state are independent. Read
-   [authorization-contract.md](authorization-contract.md) before combining them.
-3. A claim is a request. An accepted claim may create or extend membership. A
-   submitted claim grants nothing.
-4. Name matching never creates ownership. Canonical links use entity IDs and
-   explicit join rows.
-5. One active owner per listing is enforced by a partial unique index, not by a
-   screen check.
-6. Notices and in-app rows belong to the person they were sent to. They do not
-   move when a DJ page changes owner. This is stated in the header of
-   `20261201160000_notifications.sql`.
+1. A relation stores the canonical ID. A display name never identifies a row.
+2. `entity_members` and `entity_claims` are polymorphic: `entity_kind` plus
+   `entity_id`. The kind is `school`, `venue`, `instructor` or `dj`. The value is
+   the ID of the table the kind names. No foreign key enforces this, so the kind
+   and the ID must be written together.
+3. `artists` is a separate directory row, not a workspace. An artist has no team
+   of its own. Representation comes from the linked instructor or DJ listing
+   through `artists.instructor_id` and `artists.dj_id`, both unique.
 
-## Existing implementation references
+## Relationship map
 
-| Topic | Source |
-| --- | --- |
-| Entity kinds and team gate | `20261008000000_entity_workspaces.sql` (`entity_members:29`, `entity_workspace_require:181`); `dj` added at `20261017000000_dj_profiles.sql:62` |
-| Restore branches for a workspace | `20261203020000_entity_workspace_restore_branches.sql` |
-| Organizer team | `20260830000001_phase6_host_organizer_access.sql:109` |
-| Host edit rule | `docs/operations/integrity-verification.md` → **Audit and authority** |
-| Single owner per claim | `20261201050000_entity_claims_single_owner.sql` |
-| Event editors | `20261202010000_event_editors.sql` |
-| DJ page owner resolver | `public.dj_owner_id(uuid)`, used in `20261201160000_notifications.sql` |
-| Artist–DJ identity link | `20261202070000_dj_artist_profile_links.sql`; `artists.dj_id` |
-| School–instructor affiliation | `20261205120100_school_instructor_relationships.sql` |
-| Workspace UI seams | [workspace-components.md](workspace-components.md) |
+Each row is one existing table. No row may be merged into another, and no
+generic relationship table may replace them.
+
+| Relation | Table and key | Grants | Does not grant | Written by |
+| --- | --- | --- | --- | --- |
+| Listing team | `entity_members` on `(entity_kind, entity_id, user_id)` | Workspace access on that one listing, at `owner`, `manager` or `editor` | Any other listing, any event, any platform capability | `entity_member_add()`, `entity_member_update()`, claim approval, `admin_revoke_dj_owner()` |
+| Organizer team | `organizer_members` on `(organizer_id, user_id)` | The organizer's events, at `owner`, `manager` or `editor` | Any listing team, any event the organizer does not own | `admin_assign_organizer_member()`, `admin_approve_organizer_request()`, founder provisioning, `admin_revoke_organizer_access()` |
+| Event editor | `event_editors` on `(event_id, user_id)` | Edit of one published member event | The listing, the organizer, the event's credits | `event_editor_grant()`; only the poster |
+| Lineup credit | `event_djs`, `event_instructors`, `event_artists`, `event_credits` | A public credit on one event | Any edit right, any ownership | `event_credit_add()`, flyer import, moderator reconcile |
+| School–instructor affiliation | `school_instructor_relationships` on `(school_id, instructor_id)`, history in `school_instructor_relationship_history` | Consent to show the person on the school roster and the school on the instructor page | Profile editing on either side, roster control, credit control | `school_instructor_relationship_request/invite/approve/decline/withdraw/end()` |
+| Artist–instructor identity link | `artists.instructor_id` (unique) | One directory row describes one instructor listing | The listing's team or profile | Admin entity save; the link is the same identity |
+| Artist–DJ identity link | `artists.dj_id` (unique), requests in `artist_dj_link_requests` | One directory row describes one DJ page | Either listing's team, ownership or settings | `artist_dj_link_request()`, `artist_dj_link_decide()`, `artist_dj_link_unlink()` |
+| DJ page control | `entity_members` with `entity_kind = 'dj'`, `member_role = 'owner'` | The DJ page, its private inbox, guestbook and stats | Any other listing, any event | Claim approval only; removal by `admin_revoke_dj_owner()` only |
+| Inquiry delegation | `instructor_inquiry_assignments` | Answering another owner's inquiries | The listing, its team or its profile | `instructor_inquiry_assign()` |
+
+Request records grant nothing while they are open. They are `entity_claims`,
+`listing_requests`, `organizer_requests`, `artist_dj_link_requests` and
+`school_instructor_relationships` rows in a pending state.
+
+## Role ladder
+
+`entity_members.member_role` and `organizer_members.member_role` share one
+vocabulary: `owner`, `manager`, `editor`. There is no `viewer` role. The check
+constraint is in `20261008000000_entity_workspaces.sql:31`, extended to `dj` at
+`20261017000000_dj_profiles.sql:62`.
+
+| Action | Seam | Owner | Manager | Editor | Platform admin |
+| --- | --- | --- | --- | --- | --- |
+| Read the workspace | `entity_workspace()` (`owner, manager, editor`) | yes | yes | yes | yes |
+| Edit the public profile | `entity_profile_save()` (`owner, manager`) | yes | yes | no | yes |
+| Maintain school offerings | `school_offering_save()` (`owner, manager, editor`) | yes | yes | yes | yes |
+| Maintain the team | `entity_member_add()`, `entity_member_update()` (`owner`) | yes | no | no | yes |
+| Contact a DJ's private inbox | `dj_require_owner()` | yes | no | no | no |
+
+`entity_workspace_require()` returns `admin` before it reads any membership
+row, so a platform admin passes every listing check as an owner. `dj_require_owner()`
+is the one exception: it demands the membership row itself, so an admin cannot
+read a DJ's private inquiries.
+
+The client mirror is `canEditProfile()` and `canManageTeam()` in
+`src/features/workspaces/model.ts`. It repeats these two columns only. It is a
+convenience, never the decision.
+
+## Authority boundaries
+
+1. **Ownership is not affiliation.** A team role decides what a person may
+   change. An affiliation row records that two entities work together. A credit,
+   a school roster row and a linked profile each grant no edit right.
+2. **A listing never grants an event.** An event belongs to its poster
+   (`events.posted_by`) and, when it has one, to its organizer
+   (`events.organizer_id`). A listing team member who is neither edits nothing.
+3. **A school is not an instructor.** `school_instructor_relationships` is two
+   sided: each side acts as its own listing team through
+   `entity_workspace_require(p_side, …)`. Confirming an appointment never writes
+   `entity_members`.
+4. **Organizer membership and listing membership are separate.** They are
+   different tables with different gates. `admin_approve_organizer_request()`
+   writes `organizer_members`; it never writes `entity_members`.
+5. **The directory row is not the listing.** `artists` holds display data only.
+   `artist_profile_representative()` and `dj_profile_representative()` read the
+   linked listing team, and require `owner` or `manager` there.
+6. **A claim is a request.** Only an approved claim creates or extends
+   membership, and only `admin_review_entity_claim()` may approve one.
+7. **A listing request is not a claim.** An approved `listing_requests` row only
+   records a decision. `missing_listing` adds a listing with no owner, and
+   `event_link` adds `event_djs` or `event_instructors` only.
+8. **Platform role grants no listing access.** `is_admin()` grants the workspace,
+   because every listing gate names it. `is_moderator()` and `is_organizer()`
+   grant none.
+
+## Relationship lifecycle
+
+| Start | Step | End state | Who may act |
+| --- | --- | --- | --- |
+| No relation | `entity_claim_submit()` | `entity_claims.status = 'pending'` | Any active account, on an unowned active listing |
+| Pending claim | `admin_review_entity_claim(approve)` | `approved`, plus an `entity_members` row | An active admin |
+| Pending claim | `admin_review_entity_claim(reject)` | `rejected`, no membership | An active admin |
+| Approved claim | `entity_member_update(remove)` | `entity_members.status = 'removed'` | A listing owner or an admin |
+| No relation | `entity_member_add()` | Active membership at the chosen role | A listing owner or an admin |
+| Membership | `entity_member_update()` | New role, or `removed` | A listing owner or an admin |
+| No relation (DJ) | `entity_claim_submit('dj', …)` | `pending`, with a required message | An active account, on an unowned active DJ page |
+| Pending DJ claim | `admin_review_entity_claim(approve)` | Owner membership, or refusal | A different active admin, with a note |
+| DJ owner | `admin_revoke_dj_owner()` | `removed`, audit row with a reason | An active admin |
+| No relation (organizer) | `admin_approve_organizer_request()` | Organizer plus owner membership | An active admin |
+| Organizer membership | `admin_assign_organizer_member()` | Created, reactivated or role changed | An active admin |
+| Organizer membership | `admin_revoke_organizer_access()` | Revoked | An active admin |
+| No relation (school ↔ instructor) | `…_request()` or `…_invite()` | `requested_by_instructor` or `invited_by_school` | Owner or manager of the acting side |
+| Proposal | `…_approve()` | `confirmed`, with `roles` | Owner or manager of the other side, not the proposer |
+| Proposal | `…_decline()` or `…_withdraw()` | `declined` or `ended` | The counterpart, or the proposing side |
+| Confirmed appointment | `…_end()` | `ended`; the row and its history stay | Owner or manager of either side |
+| No relation (artist ↔ DJ) | `artist_dj_link_request()` | Linked at once, or a pending request | A representative of one side |
+| Pending link | `artist_dj_link_decide()` | `approved` and `artists.dj_id` set, or `declined` | A representative of the other side |
+| Linked | `artist_dj_link_unlink()` | `dj_id` cleared | A representative of either side |
+
+## Ownership change and revocation
+
+1. **A listing keeps an owner.** `entity_member_update()` refuses to leave a
+   listing with no active owner unless an admin makes the change. To hand over,
+   add the next owner first, then demote the old one.
+2. **No transfer path exists.** No RPC moves ownership from one account to
+   another in one step. Read the gap list before you build one.
+3. **Only admins change DJ ownership.** `entity_member_add()` and
+   `entity_member_update()` refuse the `owner` role on a DJ, and refuse any
+   change to an existing DJ owner. The claim path and `admin_revoke_dj_owner()`
+   are the only writers.
+4. **Only admins change organizer teams.** No member-facing RPC adds, promotes or
+   removes an `organizer_members` row. `admin_assign_organizer_member()` refuses
+   to demote the only active owner.
+5. **Revocation took effect on the next request.** A removed membership, an
+   archived listing and a suspended account each fail the next check:
+   `entity_workspace_role()` returns null for an inactive account or an archived
+   listing, and reads only `status = 'active'` rows.
+6. **Revocation keeps the history.** Removal sets `status = 'removed'`; it never
+   deletes the row. `school_instructor_relationship_history` keeps every
+   transition with its actor, side and before/after state.
+7. **A revoked person loses public attribution only if the representative asks.**
+   A credit removal is a separate row, `event_credit_removals`. Ending a
+   appointment removes the roster entry on the next read. Neither action touches
+   the other.
+8. **Access does not return by itself.** Reactivation is an explicit act:
+   `entity_member_add()` with the same account, `admin_assign_organizer_member()`
+   on a removed row, or a new approved claim.
+
+## Public display
+
+| Relation | Public | Where |
+| --- | --- | --- |
+| Listing team | No | Workspace and admin pages only |
+| Organizer team | No | Host and admin pages only |
+| Event editor | No | Never public; a grant is not a credit |
+| Lineup credit | Yes | Event page, DJ page, artist page |
+| Confirmed school–instructor appointment | Yes | `entity_roster()` on both listings, and school offers that name the instructor by ID |
+| Artist–instructor and artist–DJ link | Yes | The directory row shows the linked profile |
+| DJ ownership | One bit | `dj_public_profile.claimed`, plus `booking_open` |
+| Claim, listing request, organizer request | The claimant's own list only | `/account/claims`, request pages |
+| Inquiry delegation | No | Owner workspace only |
+
+Public shapes are in `entity_access_public_ref()`. A public reader never returns
+a user ID, an email or a membership row.
+
+## Reusable implementation references
+
+| Question | Reuse | Source |
+| --- | --- | --- |
+| What is the caller's role on this listing? | `entity_workspace_role(kind, id)` | `20261008000000_entity_workspaces.sql:181` region |
+| May the caller make this change? | `entity_workspace_require(kind, id, roles)` | same file |
+| Which listings does the caller manage? | `my_entity_memberships()` | same file |
+| Does this listing already have an owner? | `entity_has_owner(kind, id)` | `20261201050000_entity_claims_single_owner.sql:6` |
+| What is the caller's organizer role? | `organizer_member_role(organizer_id)` | `20260830000001_phase6_host_organizer_access.sql:158` region |
+| Is the caller an active member of this organizer? | `is_active_organizer_member(organizer_id)` | same file |
+| Who controls this DJ page? | `dj_owner_id(dj_id)`; gate with `dj_require_owner()` | `20261201040000_dj_profile_phase3.sql:83`, `:94` |
+| May the caller act for this artist or DJ profile? | `artist_profile_representative()`, `dj_profile_representative()` | `20261202070000_dj_artist_profile_links.sql` |
+| Is this a current teaching appointment? | `school_instructor_is_current_appointment()` | `20261205120100_school_instructor_relationships.sql:31` |
+| What is the confirmed roster? | `entity_roster(kind, slug)` | `20261205210000_school_roster_and_school_offers.sql:11` |
+| Is this the poster of the event? | `event_editor_require_poster()` | `20261202010000_event_editors.sql:37` |
+| May the caller remove this credit? | `event_credit_require_manager()` | `20261202020000_event_lineup_credits.sql:167` |
+
+Do not add a predicate for a question in this table. Call the row's seam.
+
+## Multi-entity and multi-role
+
+One account may hold several memberships at once, at different roles on
+different listings, and may be an organizer member at the same time.
+`my_entity_memberships()` returns them all with `member_role` per row, and the
+Host desk lists each. The account's platform role is separate and does not
+change because of a membership. Nothing limits how many listings one person
+manages, and nothing makes a role on one listing apply to another.
+
+## Orphaned and inconsistent relationships
+
+Read these before you trust a relation. Each one is code-derived; the runtime
+behaviour was not executed.
+
+- **O1. Polymorphic IDs have no foreign key.** `entity_members` and
+  `entity_claims` store `entity_id` without a reference, so a deleted listing
+  leaves team and claim rows behind. `entity_access_guard_delete()` blocks a
+  hard delete for `schools`, `instructors`, `djs`, `organizers` and
+  `event_series`, but only when event or member rows point at them, and it does
+  not cover `venues` at all. Archive listings; do not delete them.
+- **O2. A second school–instructor table exists in production only.**
+  `public.school_instructors` (roles `instructor`, `owner`, `director`, `guest`)
+  is recorded in `supabase/manual/production-only-migrations/` and has no repo
+  equivalent. No migration or TypeScript file in this repository reads it. It is
+  archived history; do not read from it or write to it. The contract is
+  `school_instructor_relationships`.
+- **O3. That table has direct grants.** `school_instructors` grants select,
+  insert, update and delete to `authenticated`, with admin and moderator
+  policies. That breaks the RPC-only rule every other relation follows. One more
+  reason to leave it unused.
+- **O4. One owner per listing is a rule, not an index.** No unique index
+  restricts active `owner` rows in `entity_members`; the primary key is
+  `(entity_kind, entity_id, user_id)`. `entity_has_owner()` and
+  `admin_review_entity_claim()` keep the claim path to one owner, and the DJ
+  RPCs keep the DJ page to one. A direct SQL insert can still add a second owner
+  to a school, venue or instructor.
+- **O5. Instructor inquiries need exactly one owner.**
+  `instructor_inquiry_available()` requires a count of exactly one active owner,
+  while `entity_member_add()` allows two. A second instructor owner silently
+  closes new inquiries. Fix the ladder or the counter before you rely on either.
+- **O6. The owner check disagrees about a suspended owner.**
+  `entity_has_owner()` counts an owner only when the account is active, so a
+  listing whose only owner is suspended is claimable again.
+  `admin_review_entity_claim()` still sees that owner row and therefore grants
+  the claimant `manager`, not `owner`. Such a listing can be left with no one
+  able to act as owner except an admin.
+- **O7. Organizer approval also writes a platform role.**
+  `admin_approve_organizer_request()` sets `profiles.role` and the JWT claim to
+  `organizer`. Server access still comes from `organizer_members`, because
+  `is_organizer()` has no caller. Treat the claim as display state.
+- **O8. Claim decisions for non-DJ kinds allow self-review.** Only the DJ branch
+  refuses a decision by the claimant. An admin approving their own school claim
+  gains no new right, because an admin already passes every listing gate.
 
 ## Verification status
 
-Table names and the referenced migrations were read or listed on 2026-12-12. The
-exact policy text of the entity workspaces migration was not read in full. No
-membership change was executed.
+Every RPC and table above was read on 2026-12-12, at the file and line named.
+No database was queried: database testing runs on parrot only, and parrot was
+not available. Nothing below was executed.
+
+Existing SQL acceptance tests in this repository cover part of the contract and
+were not re-run:
+
+| Check | Test |
+| --- | --- |
+| Owner and manager edit, editor and stranger refused, archived listing refused | `supabase/tests/venue_profile_editing.sql` |
+| Removed membership, archived listing and suspended account lose the role | `supabase/tests/claim_inbox.sql` |
+| The only active organizer owner cannot be demoted | `supabase/tests/admin_organizer_assignment.sql` |
+| DJ owner revocation removes the role | `supabase/tests/dj_profile_phase2.sql` |
+| Listing requests grant no ownership | `supabase/tests/listing_requests.sql` |
+
+Run these on parrot to close the gaps the tests do not cover:
+
+```sql
+-- V1 Cross-entity: the owner of school A writes school B. Expect 42501.
+-- V2 Cross-kind: the owner of venue V calls entity_workspace('school', V). Expect 42501.
+-- V3 Removed membership: set status = 'removed', then entity_workspace(kind, id). Expect 42501.
+-- V4 Suspended account: profiles.status = 'suspended', then entity_workspace_role(kind, id). Expect null.
+-- V5 Archived listing: schools.status = 'archived', then entity_member_add(kind, id, ...) as owner. Expect 42501.
+-- V6 School-instructor: a non-member calls school_instructor_relationship_invite. Expect 42501.
+--    The proposer calls ..._approve on their own proposal. Expect 42501.
+-- V7 DJ: entity_member_add('dj', id, email, 'owner') as the DJ owner. Expect 42501.
+--    A second claim on an owned DJ page. Expect 23514. After admin_revoke_dj_owner, dj_owner_id() is null.
+-- V8 Event credit: an event editor and a listing editor call event_credit_remove. Expect 42501 for both.
+-- V9 Inquiry delegation: an assignee with no inquiry assignment calls the owner inbox. Expect P0002.
+```
+
+The client mirror is pinned by `src/features/workspaces/model.test.ts`.
 
 ## Related sessions
 
-399 owns this contract. Consumers: 128, 215, 216, 252, 400, 401, 409, 410.
+399 owns this contract. Consumers: 113, 129, 164, 219–223, 400, 401, 409, 410.
 
 ## Ownership
 
-Session 399. A change to a membership rule updates this table.
+Session 399. A change to a membership rule, an affiliation table or a role
+ladder updates this document in the same change.
 
 ## Known gaps
 
-- No documented rule covers transfer of an entity between two owners. Confirm
-  whether a transfer path exists before you build one.
-- The DJ page ownership comment implies an owner change path without naming it.
-  Find the writer before you rely on it.
-- `entity_members` roles are `owner`, `manager` and `editor` for every kind,
-  `dj` included. No `viewer` role exists. The check constraint is in
-  `20261008000000_entity_workspaces.sql:31`, extended at `20261017000000:62`.
-- No SQL test covers school–instructor affiliation ownership. See
-  [test-scenario-catalog.md](test-scenario-catalog.md).
+- No transfer path moves a listing from one owner to another in one step. Add
+  the next owner, then demote the old one.
+- No RPC lets an admin add or change a non-DJ team member directly. The admin
+  team section is read-only. An admin acts through the owner RPCs, which accept
+  `admin` as a role.
+- `venues` has no hard-delete guard, unlike the other four listing kinds (O1).
+- O5 and O6 disagree about how many owners a listing may have. Decide the rule
+  before you build on either.
+- Performance teams have no schema (session 173, parked).
+- No SQL test covers the school–instructor transitions, and none covers
+  cross-entity denial for schools or instructors.
+- An artist directory row has no team of its own; representation is derived.
 
 ## Last verification date
 

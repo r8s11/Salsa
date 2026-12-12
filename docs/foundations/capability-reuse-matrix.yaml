@@ -272,29 +272,47 @@ capabilities:
 
   - capability: entity-ownership
     name: Entity ownership and membership
-    purpose: Know who controls a listing, organizer profile or DJ page.
-    status: partial
+    purpose: Know who controls a listing, organizer profile or DJ page, and which relations are affiliation only.
+    status: verified
     implementation_paths:
       - supabase/migrations/20261008000000_entity_workspaces.sql
       - supabase/migrations/20260830000001_phase6_host_organizer_access.sql
       - supabase/migrations/20261201050000_entity_claims_single_owner.sql
       - supabase/migrations/20261202010000_event_editors.sql
+      - supabase/migrations/20261201040000_dj_profile_phase3.sql
+      - supabase/migrations/20261202070000_dj_artist_profile_links.sql
+      - supabase/migrations/20261205120100_school_instructor_relationships.sql
+      - supabase/migrations/20261120000000_admin_organizer_assignment.sql
+      - src/features/workspaces/model.ts
     documentation_references:
       - docs/foundations/entity-ownership.md
       - docs/operations/integrity-verification.md
     consumers: [66, 113, 195]
-    potential_consuming_sessions: [215, 399]
+    potential_consuming_sessions: [215]
     ownership:
       foundation_session: 399
     test_coverage:
       - supabase/tests/listing_requests.sql
+      - supabase/tests/claim_inbox.sql
+      - supabase/tests/venue_profile_editing.sql
+      - supabase/tests/admin_organizer_assignment.sql
+      - src/features/workspaces/model.test.ts
     verification_evidence:
-      - read: entity_members at 20261008000000 line 29
-      - read: organizer_members at 20260830000001 line 109
-      - read: dj_owner_id() use in 20261201160000_notifications.sql
+      - read: entity_members at 20261008000000 line 29, entity_workspace_require at 181
+      - read: organizer_members at 20260830000001 line 109, organizer_member_role at 158
+      - read: dj_owner_id and dj_require_owner at 20261201040000 lines 83 and 94
+      - read: dj owner branches in 20261201020000 lines 60 to 80
+      - read: school_instructor_relationships transitions at 20261205120100 lines 48 to 165
+      - read: artist and dj representative predicates at 20261202070000 lines 30 to 58
+      - read: entity_access_guard_delete at 20261017000000 lines 81 to 98
+      - read: instructor_inquiry_available one-owner count at 20261202080000 line 129
+      - test: src/features/workspaces/model.test.ts pins the client role ladder on 2026-12-12
     known_limitations:
-      - Role values per entity kind are not listed in the contract.
-      - No documented transfer path between two owners.
+      - No transfer path between two owners; add the next owner first.
+      - One owner per listing is an RPC rule, not a unique index.
+      - entity_members and entity_claims store a polymorphic id without a foreign key, so a hard delete can orphan rows.
+      - public.school_instructors exists in production only and is archived history.
+      - The contract and this record are code-derived; no database was queried.
     security_considerations:
       - Membership is scoped by kind and ID.
       - A claim grants nothing until a reviewer accepts it.

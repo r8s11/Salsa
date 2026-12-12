@@ -153,7 +153,7 @@
   margin: calc(-1 * var(--dj-pad)) calc(-1 * var(--dj-pad)) 0;
   padding: 0.5rem var(--dj-pad);
   border-bottom: 2px solid var(--dj-rule);
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  border-radius: 11px 11px 0 0;
   background: var(--dj-header), var(--bg);
   color: var(--tertiary);
   font-family: var(--font-display);

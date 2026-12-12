@@ -317,6 +317,7 @@ typography:
     fontSize: "56px"
 rounded:
   dj-hardware: 10px
+  dj-inset: 11px
   sm: 0.25rem
   DEFAULT: 0.5rem
   md: 0.75rem
@@ -467,7 +468,7 @@ The DJ profile keeps four off-scale radii as documented local exceptions; see [D
 
 ## DJ profile: soft-retro exceptions
 
-The public DJ page ([`DjProfile.css`](src/features/entities/components/profiles/dj/DjProfile.css)) is a soft-retro sleeve, not a Ritmo Vivo screen. Its panels sit on the scale (`12px`, matching `rounded.md`) and its controls use `var(--radius)` (8px). The five values below are deliberately off-scale or off-family. They stay as they are; the 2026-11-30 review asked to keep them.
+The public DJ page ([`DjProfile.css`](src/features/entities/components/profiles/dj/DjProfile.css)) is a soft-retro sleeve, not a Ritmo Vivo screen. Its panels sit on the scale (`12px`, matching `rounded.md`) and its controls use `var(--radius)` (8px). The four fitted corner treatments below are deliberate sleeve geometry.
 
 | Exception | Value | Selector | Why it stays |
 |---|---|---|---|
@@ -475,9 +476,8 @@ The public DJ page ([`DjProfile.css`](src/features/entities/components/profiles/
 | Rounded portrait | `border-radius: 10px` | `.dj-retro__photo` | The photo carries a `3px double` gold frame; 10px keeps the frame's inner and outer corners concentric and reads as a sleeve photo, not a UI avatar. 8px pinches inside the double border, 12px collapses into the panel radius. |
 | Inset music deck | `border-radius: 10px` with `box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.35)` | `.dj-retro__music .dj-retro__load` | The deck is recessed equipment, not a card, so it takes an inset shadow and no elevation token. It shares the portrait's 10px so the two hardware-like elements match. |
 | Embedded player | `border-radius: 10px` | `.dj-retro__music iframe` | The player replaces the load button in the same slot and keeps that slot's corner and 1px border, so the deck does not change shape once it loads. |
-| Georgia headings | `font-family: Georgia, serif` | `.dj-retro[data-theme="classic-vinyl"] .dj-retro__panel > :is(h1,h2)` and the same rule for `[data-theme="golden-era"]` | Georgia is a system serif with no webfont cost, and it reads as liner-note lettering on the two themes modelled on record sleeves. Scoped to those two themes and to panel headings only; `underground` and `neon-nights` keep `--font-display` (Epilogue). |
 
-New DJ work reuses these five values instead of adding further off-scale ones. Any change to them needs an owner decision recorded here.
+The 2026-12-12 design alignment brief replaces Georgia with `--font-display` for classic-vinyl and golden-era panel headings. Other DJ themes already use the same display family. Keep the fitted corners above when changing the panels.
 
 ## Components
 

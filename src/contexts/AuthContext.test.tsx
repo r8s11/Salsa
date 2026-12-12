@@ -465,6 +465,16 @@ describe("AuthContext first-touch attribution", () => {
   });
 });
 
+it("finishes loading signed out when session restoration rejects", async () => {
+  vi.mocked(supabase.auth.getSession).mockRejectedValueOnce(new Error("Storage unavailable"));
+  function Status() {
+    const { loading, user } = useAuth();
+    return <span>{loading ? "Loading" : user?.id ?? "Signed out"}</span>;
+  }
+  render(<QueryClientProvider client={new QueryClient()}><AuthProvider><Status /></AuthProvider></QueryClientProvider>);
+  expect(await screen.findByText("Signed out")).toBeInTheDocument();
+});
+
 describe("private scene cache across authentication changes", () => {
   it("clears cached scene content on account switch and external sign-out", async () => {
     const first = makeSession(makeUser("first"));

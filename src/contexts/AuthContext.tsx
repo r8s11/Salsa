@@ -61,26 +61,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let authEventReceived = false;
-    const getSession = async () => {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      if (authEventReceived) return;
-      setSceneUser(session?.user.id ?? null);
-      setSession(session);
-      setUser(session?.user ?? null);
+    const applySession = (next: Session | null) => {
+      setSceneUser(next?.user.id ?? null);
+      setSession(next);
+      setUser(next?.user ?? null);
       setLoading(false);
     };
-    getSession();
+    const restoreSession = async () => {
+      let restored: Session | null = null;
+      try {
+        const { data, error } = await supabase.auth.getSession();
+        if (!error) restored = data.session;
+      } catch {
+        // Storage can reject. Stay signed out unless a newer auth event won.
+      }
+      if (!authEventReceived) applySession(restored);
+    };
+    void restoreSession();
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       authEventReceived = true;
-      setSceneUser(session?.user.id ?? null);
-      setSession(session);
-      setUser(session?.user ?? null);
-      setLoading(false);
+      applySession(session);
     });
 
     return () => subscription.unsubscribe();

@@ -24,11 +24,14 @@ The metro is the wider area, not the venue's exact location. For NYC, narrow the
 
 You do not need an account to browse the calendar or read this checklist.
 
-- **Level is the host's label, not the event type.** A class is not automatically a beginner class. Read the level in the listing title and description; if it does not say, ask the host before you travel.
-- **Lesson or social.** A class teaches a step; a social is open dancing. Many nights run both, so check which start time belongs to which.
-- **What to ask the host.** Is the lesson included with entry, do you need a partner, what should you wear, is there a beginner table or a host who will dance with newcomers, and when does the social start.
-- **Entry and cost.** Free or paid is on the listing. A listing is not a reservation and does not prove the door is open; confirm with the host.
-- **Getting home.** Check the address and the last entry time before you leave.
+- **Choose what to wear.** Wear clothes you can move in and shoes that let you turn comfortably. Bring a water bottle and an extra layer if the venue may feel cold. Check the listing or ask the host about a dress code.
+- **Arrive in time.** Open the event for the lesson and social start times, address, and entry details. Check in early enough to change shoes and find the host. The listing is not a reservation or proof that the door is open.
+- **Come alone or with a partner.** You do not need to bring a partner. Many socials let dancers ask or rotate partners; a listing or host may describe a different format.
+- **Ask someone to dance.** A simple "Would you like to dance?" is enough. The other person may accept or decline. Thank your partner at the end; you can stop with "Thank you, I am taking a break."
+- **Leave politely.** Thank your partner after the dance or song. If you need to leave early, say "Goodbye" or "I am heading out" and do not feel pressure to explain further.
+- **Check the level and format.** The host writes the level. A class is not automatically for beginners, and a social is open dancing. Check when the lesson and social start.
+- **Confirm entry.** Entry and ticket details come from the listing or host. Ask whether a lesson is included, whether a partner is required, and whether walk-ins are accepted.
+- **Plan the trip home.** Check the address, the last entry time, and your way home before you leave.
 
 If a listing does not name a level, treat it as unlabelled rather than beginner-friendly.
 

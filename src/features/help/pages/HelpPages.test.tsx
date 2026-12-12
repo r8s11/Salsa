@@ -29,6 +29,14 @@ it('marks the Spanish quickstart content as Spanish', async()=>{
   expect(screen.getByRole('heading',{level:1})).toHaveAttribute('lang','es');
   expect(screen.getByRole('link',{name:'Your first night'})).toHaveAttribute('href','/help/dancers#your-first-night');
 });
+it('answers first-night beginner questions without an account', async()=>{
+  open('/help/dancers#your-first-night');
+  await screen.findByRole('heading',{level:2,name:'Your first night'});
+  expect(screen.getByText(/Choose what to wear/i)).toBeInTheDocument();
+  expect(screen.getByText(/Come alone or with a partner/i)).toBeInTheDocument();
+  expect(screen.getByText(/Ask someone to dance/i)).toBeInTheDocument();
+  expect(screen.getByText(/Leave politely/i)).toBeInTheDocument();
+});
 it('loads a guide, metadata, contents and a deep heading anchor', async()=>{
   open('/help/schools#maintain-the-weekly-timetable');
   await screen.findByRole('heading',{level:2,name:'Maintain the weekly timetable'});

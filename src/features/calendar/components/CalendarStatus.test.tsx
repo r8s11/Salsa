@@ -26,6 +26,13 @@ function renderStatus(props: Partial<ComponentProps<typeof CalendarStatus>> = {}
 }
 
 describe("CalendarStatus", () => {
+  it("offers the first-night guide while the calendar loads", () => {
+    renderStatus({ loading: true });
+
+    expect(screen.getByRole("link", { name: "New to salsa or bachata? Read the first-night guide" }))
+      .toHaveAttribute("href", "/help/dancers#your-first-night");
+  });
+
   it("uses loading state before the empty and filtered states", () => {
     renderStatus({ loading: true, isEmpty: true, hasNoMatches: true });
 

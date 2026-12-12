@@ -20,6 +20,13 @@ Esta guía rápida explica cómo encontrar tu primera clase o social en Salsa Se
 - Un anuncio no es una reservación y no garantiza que la puerta esté abierta. Confirma con el organizador si la clase está incluida en la entrada, si necesitas pareja y a qué hora empieza el social.
 - Revisa la dirección y la última hora de entrada antes de salir.
 
+## Tu primera noche
+
+- Lleva ropa cómoda y zapatos que te permitan girar. Si no conoces el código de vestimenta, pregunta al organizador.
+- Puedes ir solo o sola. No necesitas llevar pareja. Pregunta con sencillez: «¿Bailamos?»
+- Cuando termine la canción, agradece a tu pareja. Si quieres descansar, puedes decir «Gracias, voy a tomar un descanso».
+- Al salir, puedes despedirte con «Gracias, me voy».
+
 ## Más ayuda
 
 La guía completa está en inglés: [Your first night](dancers.md#your-first-night). Para preguntas, usa [Contact Salsa Segura](https://www.salsasegura.com/contact).

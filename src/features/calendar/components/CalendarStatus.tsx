@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import Button from "../../../components/ui/Button";
 
 interface Props {
@@ -64,6 +65,9 @@ export default function CalendarStatus({
     return (
       <div className="calendar-status" role="status">
         Loading events…
+        <Link className="calendar-first-night-link" to="/help/dancers#your-first-night">
+          New to salsa or bachata? Read the first-night guide
+        </Link>
       </div>
     );
   }

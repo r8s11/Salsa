@@ -119,6 +119,13 @@
       "description": "How to confirm recurring dance-night patterns and why no weekly pattern is confirmed in the current public snapshot.",
       "audience": "Dancers and researchers",
       "lastReviewed": "2026-12-12"
+    },
+    {
+      "slug": "venue-floor-guide",
+      "title": "Dance floors and venue characteristics",
+      "description": "How to distinguish floor types and published venue access facts without inventing amenities.",
+      "audience": "Dancers checking a venue",
+      "lastReviewed": "2026-12-12"
     }
   ]
 }

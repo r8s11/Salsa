@@ -17,6 +17,7 @@
     "import-events": "node scripts/import-ics.mjs",
     "snapshot:scene": "node scripts/scene-snapshot.mjs",
     "recurring-nights": "node scripts/recurring-night-reference.mjs",
+    "venue-floor-guide": "node scripts/venue-floor-guide.mjs",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",

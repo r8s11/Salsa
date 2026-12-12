@@ -929,3 +929,11 @@ The prerenderer read env files with `process.loadEnvFile`, which keeps a value t
 - Added `npm run recurring-nights -- --as-of <timestamp> --markdown` and unit coverage excluding cancelled and pending rows.
 - Evidence: 91 targeted/help tests passed; docs, scoped lint and production build passed; the route was added to the sitemap.
 - Limitation: no real recurring occurrence was available. The result is Parrot snapshot evidence, not a claim about production or every dance in the two cities.
+
+## 2026-12-12 — Session 326 closeout
+
+- Added a venue-floor and characteristics guide (`/help/venue-floor-guide`) covering floor categories, accessibility unknowns, footwear and verification questions without ranking venues.
+- Public Parrot directory/detail audit checked 35 active venues; 0 published a visit and access note, so the guide reports missing facts rather than inferred amenities.
+- Added `npm run venue-floor-guide -- --as-of <timestamp> --markdown` and unit coverage for supplied facts and zero-evidence cases.
+- Evidence: 92 targeted/help tests passed; docs, scoped lint and production build passed; the route was added to the sitemap.
+- Limitation: no production inventory or floor-type field was verified. The guide makes no live floor or accessibility guarantee.

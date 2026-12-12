@@ -128,10 +128,9 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "jsdom",
-    setupFiles: "./src/test/setup.ts",
     projects: [
       { test: { name: "node", environment: "node", include: nodeTests } },
-      { test: { name: "dom", exclude: nodeTests, setupFiles: ["./src/test/setup.ts", "./src/test/setup.browser.ts"] } },
+      { test: { name: "dom", exclude: nodeTests, setupFiles: ["./src/test/setup.ts"] } },
     ],
     // DOM-heavy integration files approach the 5s test budget when workers
     // compete for CPU/memory. Keep files serial; do not relax test timeouts.

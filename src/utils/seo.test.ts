@@ -6,7 +6,7 @@ const event: Pick<
   DatabaseEvent,
   "id" | "title" | "description" | "event_date" | "location" | "address" | "rsvp_link" | "price_type" | "price_amount"
 > = {
-  id: "event-1",
+  id: "2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c",
   title: "Havana Nights",
   description: "A real event description.",
   event_date: "2026-10-25T01:00:00.000Z",
@@ -24,7 +24,7 @@ describe("generateEventStructuredData", () => {
     expect(data).not.toHaveProperty("organizer");
     expect(data).not.toHaveProperty("performer");
     expect(data.startDate).toBe(event.event_date);
-    expect(data.url).toBe("https://www.salsasegura.com/events/event-1");
+    expect(data.url).toBe("https://www.salsasegura.com/events/2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c");
     expect(data.location).toMatchObject({ name: "Grand Ballroom" });
     expect(data.offers).toMatchObject({
       url: "https://tickets.example.com/havana",

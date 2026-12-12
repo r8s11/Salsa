@@ -728,3 +728,10 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 - The dance-professionals page is now a one-screen organizer landing: it says what gets listed, that a person reviews every submission before it is public, that listing is free, and leads with one `Submit an event` action to `/submit`. `Browse the directory` stays as the secondary action; no attendance, reach or visitor number is used.
 - Verified signed out in Orca's browser at 390×844 and 1280×900: no horizontal overflow (`scrollWidth` equals `innerWidth`), and the primary action is on the first screen at both widths. Screenshots in `docs/plans/sessions/290-shots/`.
 - Evidence: `npx vitest run src/pages/DanceProfessionalsPage.test.tsx` → 4 passed; `npx tsc -b` and eslint on the two files → exit 0.
+
+## 2026-12-12 — Session 287 verification
+
+- Acceptance not satisfied: current route inventory has 1,066 routes, no missing files or metadata, and no titles or descriptions beyond length limits. Four duplicate-title groups cover eight event routes.
+- Evidence: 84 focused metadata and prerender tests passed across six files; `npx tsc -b --pretty false` exited 0; `npm run build` exited 0 and prerendered the current route inventory; local re-audit found 4 duplicate-title groups and 66 duplicate-description groups.
+- The remaining title duplicates are event rows agreeing on name, day, minute and place. No fact or ID was invented. Descriptions remain grounded in source text; duplicate text is in the public records.
+- Next decision: merge duplicate event rows or add an approved data-level disambiguator, then add a uniqueness assertion and re-audit.

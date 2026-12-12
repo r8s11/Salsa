@@ -389,23 +389,33 @@ capabilities:
       - supabase/migrations/20261202070000_dj_artist_profile_links.sql
       - supabase/migrations/20261201110000_dj_blocks.sql
       - supabase/migrations/20261205150000_member_notification_categories.sql
+      - supabase/migrations/20261210090000_member_engagement_claim_and_opt_out.sql
+      - supabase/migrations/20261110000000_member_weekly_digest.sql
+      - supabase/migrations/20261202020000_event_lineup_credits.sql
+      - supabase/migrations/20261109000100_public_member_profile.sql
+      - supabase/migrations/20261212090000_account_deletion_blocker_grants.sql
     documentation_references:
       - docs/foundations/consent-and-revocation.md
+      - docs/operations/consent-retention.md
       - docs/operations/notification-preferences.md
       - docs/operations/analytics.md
-    consumers: [129, 190, 228]
-    potential_consuming_sessions: [250, 401]
+    consumers: [129, 190, 228, 401]
+    potential_consuming_sessions: [250]
     ownership:
       foundation_session: 401
-    test_coverage: []
+    test_coverage:
+      - supabase/tests/consent_boundaries.sql
     verification_evidence:
       - read: credit removal and derived removed state in 20261205170000
       - read: guestbook_enabled check in 20261201150000_content_reports.sql
       - documented: unsubscribe in docs/operations/notification-preferences.md
+      - executed: supabase/tests/consent_boundaries.sql passed on a disposable migrated database on parrot (2026-12-12)
+      - fixed: account_deletion_blocker still granted anon/authenticated execute; revoked in 20261212090000
     known_limitations:
-      - No retention period for removed grants.
-      - No test proves a revocation suppresses a queued notice.
+      - No retention period is set for removed grants, submissions, audit logs, token tombstones, delivery payloads or inquiry guest data.
+      - The public lineup publishes a credit before the representative accepts it.
       - Photo consent for people in an image is not modelled.
+      - Scene Board RLS and account deletion execution are unverified.
     security_considerations:
       - Consent is per purpose. An absent row is not consent.
       - Suppress pending and leased notices when consent is removed.

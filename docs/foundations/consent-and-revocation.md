@@ -37,6 +37,12 @@ messaging. It does not cover authentication or authorization. See
 | Guestbook comments | Author posts while the page accepts comments | Hidden by the owner or a moderator | Public read excludes hidden rows |
 | Follow and notices | Follow or opt-in category | Unfollow or category off | See [notification-contract.md](notification-contract.md) |
 | Contact by an instructor | Requester sends an inquiry | Requester cancels; provider closes | Guest link 48 h; guest session 7 days, 24 h idle |
+| Category email | Owner stores exact `true` for one category | Owner switch or one-click token | Pending and leased notices for that category are suppressed |
+| Weekly digest | Owner stores exact `true` for `weekly_digest` | Owner switch or one-click token | Checked again before send |
+| Public profile | Owner enables `public_profile` | Owner disables it or `stats_public` | Lookup returns NULL; statistics are absent, not zero |
+| Media publication | Owner uploads to a public-read bucket | Owner deletes the object | Cache and copies outside the bucket cannot be recalled |
+| Attendance roster | Organizer records the attendee | Organizer deletes a never-checked-in attendee; check-ins are reversed | Host-only; no member view |
+| Account deletion | Owner requests deletion and passes the blockers | The request itself | Blocked by role, event, operational or storage history |
 | Analytics | Nothing to grant; memory-only | Do Not Track or Global Privacy Control skips collection | See [analytics-privacy.md](analytics-privacy.md) |
 
 ## Existing implementation references
@@ -53,11 +59,22 @@ messaging. It does not cover authentication or authorization. See
 | Inquiry expiry | `20261202090000_instructor_inquiry_links.sql` |
 | Analytics opt-out | `docs/operations/analytics.md` → **Analytics baseline** |
 | Credit consent rules | `docs/operations/workflow-lifecycle-contract.md` §2.3, §4.7 |
+| Digest consent | `20261110000000_member_weekly_digest.sql` |
+| Category consent and opt-out | `20261205150000_member_notification_categories.sql`; `20261210090000_member_engagement_claim_and_opt_out.sql` |
+| Public profile disclosure | `20261109000100_public_member_profile.sql` |
+| Media publication | `docs/foundations/media-access-contract.md` |
+| Attendance collection | `20260831000000_phase5_host_attendance.sql` |
+| Account deletion | `supabase/functions/delete-account/index.ts`; `20260829235959_account_deletion_storage_check.sql`; `20261212090000_account_deletion_blocker_grants.sql` |
+| Full current-state table and retention | `docs/operations/consent-retention.md` |
 
 ## Verification status
 
 Files were listed and the referenced documents read on 2026-12-12. The expiry
-values come from the workflow contract. No consent path was executed.
+values come from the workflow contract. `supabase/tests/consent_boundaries.sql`
+executed the category consent, unsubscribe scope, opt-out suppression, public
+profile, lineup removal and deletion-grant boundaries on a disposable migrated
+database on parrot; it passed. Scene Board RLS and account deletion execution
+remain unverified.
 
 ## Related sessions
 
@@ -69,13 +86,17 @@ Session 401. A new consent purpose adds a row to the precedents table.
 
 ## Known gaps
 
-- No retention period is written down for removed grants, blocked pairs or
-  suppressed notices. Session 401 must set one before it publishes a policy.
+- Retention periods are documented as current behaviour, but no period is set
+  for submissions, audit logs, token tombstones, delivery payloads or inquiry
+  guest data. The owner decides them: [consent-retention.md](../operations/consent-retention.md) §3 and §7.
+- The public lineup publishes a credit before the representative accepts it.
+  This is an owner decision, not an approved rule: [consent-retention.md](../operations/consent-retention.md) §4.
 - Guestbook moderation leaves no audit row. See [audit-contract.md](audit-contract.md).
-- No fixture proves a consent revocation suppresses a queued email. See
-  [test-scenario-catalog.md](test-scenario-catalog.md) S15.
-- Account deletion behaviour is not verified here. It needs its own check.
+- Account deletion execution is unverified; its blockers and grants were read and
+  the service-only grant drift was fixed in `20261212090000`.
 - Photo consent for people visible in uploaded images is not modelled.
+- Scene Board report, block, author removal and clip consent are not implemented,
+  and its RLS is untested on the verified database.
 
 ## Last verification date
 

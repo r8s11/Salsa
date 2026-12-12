@@ -211,6 +211,7 @@ graphify-out/
 !/docs/operations/desk-sweep.md
 !/docs/operations/integrity-verification.md
 !/docs/operations/instructor-metrics.md
+!/docs/operations/consent-retention.md
 !/docs/plans/
 /docs/plans/*
 !/docs/plans/documentation-ci/

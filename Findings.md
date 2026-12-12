@@ -660,3 +660,10 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 - Conflicts recorded, not patched, because each needs a decision: instructor inquiries require exactly one active owner while the team RPC allows two (O5); a suspended sole owner makes a listing claimable but the approval grants `manager` only (O6); `venues` has no hard-delete guard and the polymorphic IDs have no foreign key (O1).
 - Out of scope and stated: performance teams have no schema (session 173, parked); `public.school_instructors` exists in production only with direct grants, and nothing in this repository reads it.
 - Evidence: new `src/features/workspaces/model.test.ts` pins the client role ladder and mirrored vocabularies (7 cases, 18 with the claim inbox); `npx tsc --noEmit`, eslint, `npm run check:docs` and `npm run check:plan` passed; matrix parses with 29 records. No database was queried — parrot was unavailable — so V1–V9 and the five existing SQL acceptance tests were not run.
+
+## 2026-12-12 — Session 401 closeout
+
+- Consent and retention contract added at `docs/operations/consent-retention.md`: per-purpose consent/revocation matrix, retention table with unknown periods marked, unchecked-consent list and eight owner decisions. Foundation contract and reuse matrix updated.
+- Verified defect fixed: `account_deletion_blocker` still granted `EXECUTE` to `anon` and `authenticated` on the local database, so the service-only deletion check was an existence oracle for a user id or email. `20261212090000_account_deletion_blocker_grants.sql` revokes them; not yet applied to the deployed database.
+- Negative tests `supabase/tests/consent_boundaries.sql` passed on parrot: category consent exactness, stranger refusal, token scope, suppression of pending and leased notices, consumed-token non-revocation, private/suspended profile NULLs, private statistics absent, lineup removal and archived-listing hiding.
+- Gaps recorded, not patched: the public lineup shows a credit before the representative accepts; no photo consent for people in uploads; attendance guest data has no consent record; Scene Board RLS and account deletion execution unverified.

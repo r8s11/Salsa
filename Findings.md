@@ -793,3 +793,9 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 
 - Filter combinations are now capped: one named calendar view and a plain directory city/kind browse stay indexable; free text, stacked filters and directory combinations are `noindex, follow` with the canonical link unchanged. Shared policy in `src/shared/seo/filterCombinationRobots.ts`.
 - Evidence: 7 unit tests, 15 combinations measured in a browser, 194 entity/calendar tests, tsc and eslint all passed.
+
+## 2026-12-12 — Session 305 closeout
+
+- Directory paging is URL-held (`?from=`) and the pager is real `rel=prev/next` anchors, so deeper results are reachable without scrolling or clicking buttons. First, middle, last and empty pages are tested.
+- Evidence: 10 pagination tests passed; tsc and eslint exit 0. The 8 `src/features/entities` failures pre-date the change (ICU dates and the InstructorTeachingEvents pair, which fail with the change stashed too).
+- Limitation: the local dataset has under one page per directory, so Next on live data was not exercised.

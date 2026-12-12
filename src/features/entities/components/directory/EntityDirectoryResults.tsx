@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import "temporal-polyfill/global";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import type { DirectorySearch, EntityDirectory, TeachingCriterion } from "../../hooks/useEntityDirectory";
 import { useDanceStyleOptions } from "../../../workspaces/hooks/useDanceStyleOptions";
 import { useMetros } from "../../../metros/hooks/useMetros";
@@ -119,7 +119,16 @@ function ActiveCriteria({ directory }: { directory: EntityDirectory }) {
 }
 
 export function EntityDirectoryResults({ label, resultLabel, directory }: Props) {
-  const { entities: data, isPending, error, offset, pageSize, retry, setOffset } = directory;
+  const { entities: data, isPending, error, offset, pageSize, retry } = directory;
+  // The router's URL with only `from` changed, so filters and page survive a click.
+  const { pathname, search } = useLocation();
+  const pageHref = (from: number) => {
+    const next = new URLSearchParams(search);
+    if (from > 0) next.set("from", String(from));
+    else next.delete("from");
+    const query = next.toString();
+    return `${pathname}${query ? `?${query}` : ""}`;
+  };
   const roster = data.length > 0 && data.every((entity) => entity.kind === "instructor");
   // One bulk read for the whole page; a non-roster page asks for nothing.
   const { data: trustRows } = useInstructorTrustLabels(roster ? data.map((entity) => entity.slug) : []);
@@ -190,10 +199,21 @@ export function EntityDirectoryResults({ label, resultLabel, directory }: Props)
               ))}
             </ul>
           )}
+          {/* Real links, not buttons: a crawler with no JavaScript can follow
+              them, and the page lives in the URL (`?from=`). `rel` marks the
+              direction; the disabled state is an absent link. */}
           <nav className="entity-directory__pagination" aria-label="Directory pages">
-            <button type="button" className="ui-button ui-button--secondary" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - pageSize))}>Previous</button>
+            {offset > 0 ? (
+              <Link className="ui-button ui-button--secondary" rel="prev" to={pageHref(Math.max(0, offset - pageSize))}>Previous</Link>
+            ) : (
+              <span className="ui-button ui-button--secondary" aria-disabled="true">Previous</span>
+            )}
             <span>Showing {offset + 1}–{offset + data.length}</span>
-            <button type="button" className="ui-button ui-button--secondary" disabled={data.length < pageSize} onClick={() => setOffset(offset + pageSize)}>Next</button>
+            {data.length >= pageSize ? (
+              <Link className="ui-button ui-button--secondary" rel="next" to={pageHref(offset + pageSize)}>Next</Link>
+            ) : (
+              <span className="ui-button ui-button--secondary" aria-disabled="true">Next</span>
+            )}
           </nav>
         </>
       )}

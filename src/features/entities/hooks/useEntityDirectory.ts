@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { useCity } from "../../../contexts/useCity";
@@ -81,8 +80,17 @@ export function useEntityDirectory(kind?: PublicEntityKind) {
     kind: resolvedKind,
     teaching: resolvedKind === "instructor" ? readTeaching(params) : undefined,
   };
-  const [offset, setOffset] = useState(0);
+  // The page is in the URL (`from`), like the DJ directory: a page is then a
+  // real link a crawler can follow, not a button that needs JavaScript.
+  const offset = Math.max(0, Math.trunc(Number(params.get("from")) || 0));
   const limit = ENTITY_DIRECTORY_PAGE_SIZE;
+  const setOffset = (next: number) =>
+    setParams((current) => {
+      const updated = new URLSearchParams(current);
+      if (next > 0) updated.set("from", String(next));
+      else updated.delete("from");
+      return updated;
+    });
   const teachingSet = Object.values(search.teaching ?? {}).some(
     (value) => value === true || (typeof value === "string" && Boolean(value)),
   );
@@ -97,8 +105,10 @@ export function useEntityDirectory(kind?: PublicEntityKind) {
   });
 
   function submitSearch(next: DirectorySearch) {
-    setParams(writeParams(params, routeKind, { ...next, kind: routeKind ? undefined : next.kind ?? resolvedKind }));
-    setOffset(0);
+    // A new search starts at page 1; the old offset would skip its results.
+    const written = writeParams(params, routeKind, { ...next, kind: routeKind ? undefined : next.kind ?? resolvedKind });
+    written.delete("from");
+    setParams(written);
   }
 
   return {
@@ -133,8 +143,8 @@ export function useEntityDirectory(kind?: PublicEntityKind) {
       next.delete("borough");
       if (!routeKind) next.delete("kind");
       for (const name of Object.values(PARAM)) next.delete(name);
+      next.delete("from");
       setParams(next, { replace: true });
-      setOffset(0);
     },
   };
 }

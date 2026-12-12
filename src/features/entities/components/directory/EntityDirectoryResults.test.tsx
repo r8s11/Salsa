@@ -18,9 +18,9 @@ const ref = (kind: PublicEntityKind, name: string, id: string): PublicEntityRef 
 });
 
 // The results read trust labels through the query client, so every render needs one.
-const renderResults = (directory: EntityDirectory, resultLabel = "results") => render(
+const renderResults = (directory: EntityDirectory, resultLabel = "results", path = "/") => render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-    <MemoryRouter><EntityDirectoryResults label="Results" resultLabel={resultLabel} directory={directory} /></MemoryRouter>
+    <MemoryRouter initialEntries={[path]}><EntityDirectoryResults label="Results" resultLabel={resultLabel} directory={directory} /></MemoryRouter>
   </QueryClientProvider>,
 );
 
@@ -76,6 +76,40 @@ describe("typed directory results", () => {
     const status = screen.getByRole("status");
     expect(status).toHaveTextContent("Showing 25–26");
     expect(status.textContent).not.toMatch(/Gold Room|Club Azul/);
+  });
+});
+
+describe("directory pagination links", () => {
+  const page = (offset: number, count: number) => ({
+    search: { query: "", city: "boston", kind: "venue" },
+    entities: Array.from({ length: count }, (_, index) => ref("venue", `Room ${index}`, `v${offset + index}`)),
+    isPending: false, error: null, offset, pageSize: 24, retry: vi.fn(), setOffset: vi.fn(),
+  }) as unknown as EntityDirectory;
+
+  it("first page: Next is a link, Previous is not a link", () => {
+    renderResults(page(0, 24), "venues", "/venues?city=boston");
+    expect(screen.queryByRole("link", { name: "Previous" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute("href", "/venues?city=boston&from=24");
+    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute("rel", "next");
+  });
+
+  it("middle page: both are real links that keep the filters", () => {
+    renderResults(page(24, 24), "venues", "/venues?city=boston&from=24");
+    expect(screen.getByRole("link", { name: "Previous" })).toHaveAttribute("href", "/venues?city=boston");
+    expect(screen.getByRole("link", { name: "Previous" })).toHaveAttribute("rel", "prev");
+    expect(screen.getByRole("link", { name: "Next" })).toHaveAttribute("href", "/venues?city=boston&from=48");
+  });
+
+  it("last page: Previous is a link, Next is not", () => {
+    renderResults(page(48, 7), "venues", "/venues?city=boston&from=48");
+    expect(screen.getByRole("link", { name: "Previous" })).toHaveAttribute("href", "/venues?city=boston&from=24");
+    expect(screen.queryByRole("link", { name: "Next" })).not.toBeInTheDocument();
+  });
+
+  it("empty results: no pager and no invented links", () => {
+    renderResults(page(0, 0), "venues");
+    expect(screen.queryByRole("navigation", { name: "Directory pages" })).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("No venues found.");
   });
 });
 

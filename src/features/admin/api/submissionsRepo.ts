@@ -32,6 +32,11 @@ export type SubmissionCreate = {
   address: string | null;
   price_type: string | null;
   price_amount: number | null;
+  /** Optional practical facts; null when the submitter left them empty. */
+  dress_code?: string | null;
+  arrival_note?: string | null;
+  accessibility_note?: string | null;
+  age_limit?: string | null;
   rsvp_link: string | null;
   recurrence: string | null;
   dance_styles: string[];

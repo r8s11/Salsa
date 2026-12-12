@@ -51,6 +51,11 @@ export interface DatabaseEvent {
   address: string | null;
   price_type: "free" | "paid" | null;
   price_amount: number | null;
+  /** Optional practical facts from the public projection; null means unrecorded. */
+  dress_code?: string | null;
+  arrival_note?: string | null;
+  accessibility_note?: string | null;
+  age_limit?: string | null;
   rsvp_link: string | null;
   image_url: string | null;
   /** Ordered flyer list (max 5). `image_url` is the primary and equals `image_urls[0]`. */
@@ -142,6 +147,13 @@ export interface ScheduleXEvent {
   posterImageUrl?: string;
   priceType?: "free" | "paid";
   priceAmount?: number;
+  /** Recorded practical facts; each key is absent when unrecorded. */
+  practicalFacts?: {
+    dress?: string;
+    arrival?: string;
+    accessibility?: string;
+    age?: string;
+  };
   contactEmail?: string;
   contactInstagram?: string;
   contactWebsite?: string;

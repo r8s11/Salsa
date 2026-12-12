@@ -29,6 +29,11 @@ export type EventFormDraft = {
   venue_id: string;
   price_type: "free" | "paid" | "";
   price_amount: string;
+  /** Optional practical facts, free text; "" means unrecorded and is stored as null. */
+  dress_code: string;
+  arrival_note: string;
+  accessibility_note: string;
+  age_limit: string;
   rsvp_link: string;
   /** Primary flyer. Always the first of `image_urls` (or the lone legacy URL). */
   image_url: string;
@@ -181,6 +186,10 @@ export function draftToSubmission(draft: EventFormDraft, actor: Actor): Submissi
     address: draft.address || null,
     price_type: draft.price_type || null,
     price_amount: priceAmount(draft),
+    dress_code: draft.dress_code || null,
+    arrival_note: draft.arrival_note || null,
+    accessibility_note: draft.accessibility_note || null,
+    age_limit: draft.age_limit || null,
     rsvp_link: draft.rsvp_link || null,
     recurrence: draft.recurrence || null,
     dance_styles: draft.dance_styles,

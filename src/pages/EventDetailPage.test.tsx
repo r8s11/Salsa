@@ -261,6 +261,32 @@ describe("EventDetailPage", () => {
     }
   );
 
+  it("shows only the practical facts the record carries", async () => {
+    vi.mocked(fetchApprovedEventById).mockResolvedValue({
+      ...event,
+      dress_code: "Comfortable shoes",
+      accessibility_note: "Step-free entrance",
+    });
+    renderPage();
+
+    await screen.findByRole("heading", { name: "Havana Nights" });
+    const facts = screen.getByLabelText("Practical details");
+    expect(within(facts).getByText("Dress")).toBeInTheDocument();
+    expect(within(facts).getByText("Comfortable shoes")).toBeInTheDocument();
+    expect(within(facts).getByText("Accessibility")).toBeInTheDocument();
+    expect(within(facts).getByText("Step-free entrance")).toBeInTheDocument();
+    // Unrecorded facts get no row, never a placeholder.
+    expect(within(facts).queryByText("Arriving")).not.toBeInTheDocument();
+    expect(within(facts).queryByText("Age or ID")).not.toBeInTheDocument();
+  });
+
+  it("renders no practical facts block when nothing is recorded", async () => {
+    renderPage();
+
+    await screen.findByRole("heading", { name: "Havana Nights" });
+    expect(screen.queryByLabelText("Practical details")).not.toBeInTheDocument();
+  });
+
   it("publishes event-specific metadata and structured data on the canonical host", async () => {
     window.history.replaceState({}, "", "/events/2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c");
     renderPage();

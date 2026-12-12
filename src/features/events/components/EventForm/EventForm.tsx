@@ -479,6 +479,55 @@ export default function EventForm({
           <FormFieldError id="event-rsvp-link-error" message={errors.rsvp_link} />
         </div>}
       </section>
+      <section className="event-form__section event-form__section--practical">
+        <h2>Practical details <span className="event-form__optional">Optional</span></h2>
+        <p className="event-form__hint">
+          Only what you know for certain. Leave a field empty rather than guess: an empty
+          field shows nothing on the page.
+        </p>
+        <div className="event-form__row">
+          <div className="event-form__field">
+            <label htmlFor="event-dress-code">Dress code</label>
+            <input
+              id="event-dress-code"
+              value={draft.dress_code}
+              maxLength={120}
+              placeholder="Comfortable shoes, no heels needed"
+              onChange={(event) => update("dress_code", event.target.value)}
+            />
+          </div>
+          <div className="event-form__field">
+            <label htmlFor="event-age-limit">Age or ID</label>
+            <input
+              id="event-age-limit"
+              value={draft.age_limit}
+              maxLength={40}
+              placeholder="All ages or 21+"
+              onChange={(event) => update("age_limit", event.target.value)}
+            />
+          </div>
+        </div>
+        <div className="event-form__field">
+          <label htmlFor="event-arrival-note">Arriving</label>
+          <input
+            id="event-arrival-note"
+            value={draft.arrival_note}
+            maxLength={200}
+            placeholder="Doors at 8 PM; the lesson starts on time"
+            onChange={(event) => update("arrival_note", event.target.value)}
+          />
+        </div>
+        <div className="event-form__field">
+          <label htmlFor="event-accessibility-note">Accessibility</label>
+          <input
+            id="event-accessibility-note"
+            value={draft.accessibility_note}
+            maxLength={200}
+            placeholder="Step-free entrance, elevator to the floor"
+            onChange={(event) => update("accessibility_note", event.target.value)}
+          />
+        </div>
+      </section>
       {!flyerFirst && artworkSection}
 
       {capabilities.hostAndContact && (

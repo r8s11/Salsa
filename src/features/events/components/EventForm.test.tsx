@@ -30,6 +30,10 @@ const draft: EventFormDraft = {
   venue_id: "",
   price_type: "",
   price_amount: "",
+  dress_code: "",
+  arrival_note: "",
+  accessibility_note: "",
+  age_limit: "",
   rsvp_link: "",
   image_url: "",
   image_urls: [],
@@ -65,6 +69,7 @@ describe("EventForm", () => {
       "When",
       "Where",
       "Pricing & RSVP",
+      "Practical details Optional",
       "Your info",
     ]);
     expect(screen.queryByRole("heading", { name: "Artwork" })).not.toBeInTheDocument();
@@ -86,6 +91,7 @@ describe("EventForm", () => {
       "When",
       "Where",
       "Pricing & RSVP",
+      "Practical details Optional",
       "Artwork",
       "Host & contact",
     ]);
@@ -289,6 +295,7 @@ describe("EventForm", () => {
       "When",
       "Where",
       "Pricing & RSVP",
+      "Practical details Optional",
       "Artwork",
       "Host & contact",
     ]);
@@ -315,6 +322,7 @@ describe("EventForm", () => {
       "When",
       "Where",
       "Pricing & RSVP",
+      "Practical details Optional",
       "Host & contact",
     ]);
   });

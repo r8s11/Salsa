@@ -23,6 +23,10 @@ const draft: EventFormDraft = {
   venue_id: "venue-1",
   price_type: "paid",
   price_amount: "15",
+  dress_code: "",
+  arrival_note: "",
+  accessibility_note: "",
+  age_limit: "",
   rsvp_link: "https://example.com/rsvp",
   image_url: "https://example.com/flyer.jpg",
   image_urls: ["https://example.com/flyer.jpg", "https://example.com/second.jpg"],
@@ -44,8 +48,12 @@ describe("EventForm adapters", () => {
     expect(Object.keys(result).sort()).toEqual(
       [
         "address",
+        "age_limit",
+        "arrival_note",
+        "accessibility_note",
         "city",
         "dance_styles",
+        "dress_code",
         "description",
         "event_date",
         "event_time",

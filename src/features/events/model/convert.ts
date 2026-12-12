@@ -74,6 +74,12 @@ export function databaseEventToScheduleX(
     imageUrls: eventFlyerList(event),
     posterImageUrl: event.poster_image_url ?? undefined,
     priceType: event.price_type ?? undefined,
+    practicalFacts: {
+      dress: event.dress_code ?? undefined,
+      arrival: event.arrival_note ?? undefined,
+      accessibility: event.accessibility_note ?? undefined,
+      age: event.age_limit ?? undefined,
+    },
     priceAmount: event.price_amount ?? undefined,
     createdAt: event.created_at,
     sourceType: event.source_type,

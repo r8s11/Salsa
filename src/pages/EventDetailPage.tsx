@@ -223,6 +223,13 @@ export default function EventDetailPage() {
       : event.price_type === "paid" && event.price_amount != null
         ? `$${event.price_amount}`
         : null;
+  // Only facts the record carries: an unrecorded fact gets no row, never a guess.
+  const practicalFacts = [
+    ["Dress", event.dress_code],
+    ["Arriving", event.arrival_note],
+    ["Accessibility", event.accessibility_note],
+    ["Age or ID", event.age_limit],
+  ].filter((entry): entry is [string, string] => Boolean(entry[1]));
   const { weekday, day, month } = chipParts(scheduleEvent.start);
   const shareUrl = buildPublicEventUrl(event.slug || event.id);
   const eventProperties = {
@@ -465,6 +472,17 @@ export default function EventDetailPage() {
                 <Building2 size={16} aria-hidden="true" />
                 <Link to={metroLandingHref}>All {metroName(event.city)} events</Link>
               </p>
+            )}
+
+            {practicalFacts.length > 0 && (
+              <dl className="event-page__practical" aria-label="Practical details">
+                {practicalFacts.map(([label, value]) => (
+                  <div key={label} className="event-page__practical-row">
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
             )}
 
             <nav className="event-page__tabs" aria-label="Sections" role="tablist">

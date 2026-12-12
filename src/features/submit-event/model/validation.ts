@@ -20,6 +20,11 @@ export type SubmitForm = {
   address: string;
   price_type: "free" | "paid" | "";
   price_amount: string;
+  /** Optional practical facts; "" means unrecorded. */
+  dress_code: string;
+  arrival_note: string;
+  accessibility_note: string;
+  age_limit: string;
   rsvp_link: string;
   submitter_name: string;
   submitter_email: string;
@@ -49,6 +54,10 @@ export const buildInitialForm = (city: City): SubmitForm => ({
   address: "",
   price_type: "",
   price_amount: "",
+  dress_code: "",
+  arrival_note: "",
+  accessibility_note: "",
+  age_limit: "",
   rsvp_link: "",
   submitter_name: "",
   submitter_email: "",

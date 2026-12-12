@@ -53,6 +53,11 @@ import {
 } from "./model/calendarSidebar";
 import { clampEndToStartDay, monthGridEventHtml } from "./model/eventSpan";
 import { sortCalendarEvents } from "./model/calendarEvents";
+import {
+  eventsInWindow,
+  nextPopulatedDate,
+  type CalendarWindow,
+} from "./model/calendarWindow";
 
 const TYPE_OPTIONS: { value: TypeFilter; label: string }[] = [
   { value: "all", label: "All" },
@@ -91,6 +96,18 @@ export default function Calendar() {
     else updated.set("type", next);
     return updated;
   });
+  // "/calendar?window=tonight|weekend" is a stable, shareable view. The value is
+  // read from the URL, so back/forward and pasted links both work.
+  const requestedWindow = searchParams.get("window");
+  const windowFilter: CalendarWindow | null =
+    requestedWindow === "tonight" || requestedWindow === "weekend" ? requestedWindow : null;
+  const setWindowFilter = (next: CalendarWindow | null) =>
+    setSearchParams((params) => {
+      const updated = new URLSearchParams(params);
+      if (next) updated.set("window", next);
+      else updated.delete("window");
+      return updated;
+    });
   const [styleFilter, setStyleFilter] = useState<string>("all");
   const [priceFilter, setPriceFilter] = useState<PriceFilter>("all");
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get("q") ?? "");
@@ -201,6 +218,19 @@ export default function Calendar() {
     return expanded;
   }, [filteredEvents, schoolClassEvents]);
   const sortedEvents = useMemo(() => sortCalendarEvents(expandedEvents), [expandedEvents]);
+  // "Today" is the display day (the same zone Schedule-X renders in), so the
+  // window boundary agrees with the dates a visitor sees.
+  const today = useMemo(
+    () => Temporal.Now.plainDateISO(timeZoneForDisplay({ metro: city })),
+    [city]
+  );
+  const windowEvents = useMemo(
+    () => (windowFilter ? eventsInWindow(expandedEvents, windowFilter, today) : sortedEvents),
+    [windowFilter, expandedEvents, sortedEvents, today]
+  );
+  const nextDate = windowFilter && windowEvents.length === 0
+    ? nextPopulatedDate(expandedEvents, windowFilter, today)
+    : null;
 
   useEffect(() => {
     eventListRef.current = expandedEvents;
@@ -328,6 +358,7 @@ export default function Calendar() {
   const ready = !loading && !loadFailed;
   const isEmpty = ready && eventList.length === 0;
   const hasNoMatches = ready && eventList.length > 0 && filteredEvents.length === 0;
+  const windowEmpty = ready && windowFilter !== null && windowEvents.length === 0;
   const showCalendar =
     ready &&
     expandedEvents.length > 0 &&
@@ -335,7 +366,6 @@ export default function Calendar() {
     activeView !== "list";
   const showList = ready && expandedEvents.length > 0 && activeView === "list";
   const showCards = ready && expandedEvents.length > 0 && activeView === "cards";
-  const today = Temporal.Now.plainDateISO();
   const periodRange = calendarPeriodRange(
     visibleDate,
     activeView === "cards" ? "month-grid" : activeView,
@@ -490,6 +520,22 @@ export default function Calendar() {
                       ))}
                     </select>
                   </label>
+                  <div className="pill-group calendar-window-pills" role="group" aria-label="Filter by date">
+                    {([
+                      ["tonight", "Tonight"],
+                      ["weekend", "This weekend"],
+                    ] as const).map(([value, label]) => (
+                      <button
+                        type="button"
+                        key={value}
+                        className={`pill ${windowFilter === value ? "pill-active-type" : ""}`}
+                        aria-pressed={windowFilter === value}
+                        onClick={() => setWindowFilter(windowFilter === value ? null : value)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                 </FilterPanel>
               )
             }
@@ -503,6 +549,9 @@ export default function Calendar() {
               cityLabel={cityLabel}
               onRetry={() => void refetch()}
               onClearFilter={() => {
+                // The window first: its empty state hides the calendar, and a
+                // later update would re-hide it after the feed is restored.
+                setWindowFilter(null);
                 setTypeFilter("all");
                 setStyleFilter("all");
                 setPriceFilter("all");
@@ -510,17 +559,49 @@ export default function Calendar() {
               }}
             />
 
-            {showCalendar && (
+            {windowEmpty && (
+              <div className="calendar-window-empty" role="status">
+                <p>
+                  {windowFilter === "tonight" ? "No events tonight" : "No events this weekend"}
+                  {cityLabel ? ` in ${cityLabel}` : ""}.
+                </p>
+                {nextDate ? (
+                  <p>
+                    Next listed date:{" "}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setVisibleDate(nextDate);
+                        setWindowFilter(null);
+                      }}
+                    >
+                      {nextDate.toLocaleString("en-US", {
+                        weekday: "long",
+                        month: "long",
+                        day: "numeric",
+                      })}
+                    </button>
+                  </p>
+                ) : (
+                  <p>No upcoming events are listed for this city.</p>
+                )}
+              </div>
+            )}
+
+            {showCalendar && !windowFilter && (
               <div className="calendar-main">
                 <ScheduleXCalendar calendarApp={calendar} />
               </div>
             )}
-            {showList && <CalendarListView events={sortedEvents} onSelect={openOccurrence} />}
+            {showList && <CalendarListView events={windowEvents} onSelect={openOccurrence} />}
+            {windowFilter && !windowEmpty && activeView !== "list" && activeView !== "cards" && (
+              <CalendarListView events={windowEvents} onSelect={openOccurrence} />
+            )}
 
             {showCards && (
               <div className="calendar-card-view" aria-label="Events as cards">
                 <div className="calendar-card-grid">
-                  {sortedEvents.map((event) => (
+                  {windowEvents.map((event) => (
                     <EventCard key={event.id} event={event} onSelect={openOccurrence} />
                   ))}
                 </div>

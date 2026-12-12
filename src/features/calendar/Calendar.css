@@ -34,6 +34,17 @@
   background: var(--red);
   color: #fff;
 }
+.calendar-status .calendar-first-night-link {
+  display: block;
+  margin-top: var(--space-xs);
+  color: var(--secondary-fixed);
+  font-weight: 700;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.calendar-status .calendar-first-night-link:hover {
+  color: var(--text-bright);
+}
 .stage-header {
   border-bottom: 1px solid var(--border);
 }
@@ -755,4 +766,31 @@
   color: var(--primary);
   flex: 0 0 auto;
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Tonight / this-weekend window: the same pill row as the other filters. */
+.calendar-window-pills {
+  margin-top: 8px;
+}
+
+.calendar-window-empty {
+  padding: 32px 24px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.calendar-window-empty p {
+  margin: 0 0 12px;
+}
+
+.calendar-window-empty button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--border-md);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
 }

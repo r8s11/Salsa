@@ -1,16 +1,17 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import type { SyntheticEvent } from "react";
 import { posthog } from "../shared/analytics/posthog";
 import { useQuery } from "@tanstack/react-query";
 import {
-  CalendarDays,
+  Building2,
   CalendarPlus,
-  Clock3,
+  Camera,
+  Check,
   ExternalLink,
   LinkIcon,
-  MapPin,
   MessageCircle,
   Share2,
-  Users,
+  X,
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { RelatedEventsStrip } from "../features/events/components/RelatedEventsStrip";
@@ -24,17 +25,13 @@ import VenueMapCard from "../features/events/components/VenueMapCard";
 import { useEventViewTouch } from "../features/events/hooks/useEventViewTouch";
 import { databaseEventToScheduleX } from "../features/events/model/convert";
 import { selectRelatedEvents } from "../features/events/model/relatedEvents";
-import { EVENT_TYPE_LABELS, getEventTypes } from "../features/events/model/types";
 import EventEntityLinks from "../features/events/components/EventEntityLinks";
 import EventLineup from "../features/events/components/EventLineup";
 import PersonalCreditRequest from "../features/events/components/PersonalCreditRequest";
 import { entityHref } from "../features/entities/model";
 import { useActiveMetros, useMetroName } from "../features/metros/hooks/useMetros";
 import { neighborhoodLabel } from "../features/metros/model/neighborhood";
-import {
-  buildEventInvite,
-  buildPublicEventUrl,
-} from "../features/events/model/eventSharing";
+import { buildEventInvite, buildPublicEventUrl } from "../features/events/model/eventSharing";
 import { downloadIcs, mapsUrl } from "../utils/ics";
 import {
   resolveEventFlyer,
@@ -52,24 +49,8 @@ import { canonicalUrl, generateEventStructuredData, injectStructuredData } from 
 
 import "./EventDetailPage.css";
 
-function formatDate(start: string): string {
-  const [date] = start.split(" ");
-  const [year, month, day] = date.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(year, month - 1, day));
-}
-
-function formatTime(start: string): string {
-  const [, time = "00:00"] = start.split(" ");
-  const [hour, minute] = time.split(":").map(Number);
-  return new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(
-    new Date(2000, 0, 1, hour, minute)
-  );
-}
+/** Art flatter than this is cropped as a banner; a taller poster only tints it. */
+const BANNER_ASPECT = 1.2;
 
 function chipParts(start: string): { weekday: string; day: string; month: string } {
   const [date] = start.split(" ");
@@ -82,6 +63,14 @@ function chipParts(start: string): { weekday: string; day: string; month: string
   };
 }
 
+function formatTime(start: string): string {
+  const [, time = "00:00"] = start.split(" ");
+  const [hour, minute] = time.split(":").map(Number);
+  return new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(
+    new Date(2000, 0, 1, hour, minute)
+  );
+}
+
 export default function EventDetailPage() {
   const metroName = useMetroName();
   const { activeMetros } = useActiveMetros();
@@ -90,6 +79,7 @@ export default function EventDetailPage() {
     data: event,
     isLoading,
     error,
+    refetch,
   } = useQuery({
     queryKey: ["event", "approved", id],
     queryFn: () => fetchApprovedEventById(id!),
@@ -109,8 +99,7 @@ export default function EventDetailPage() {
   useDocumentMeta({
     title: event?.title ?? (!isLoading && !error ? "Event not found" : "Dance event"),
     description:
-      event?.description ??
-      "Find salsa, bachata, and Latin dance events by city on Salsa Segura.",
+      event?.description ?? "Find salsa, bachata, and Latin dance events by city on Salsa Segura.",
     canonical: canonicalPath ? canonicalUrl(canonicalPath) : undefined,
     image: event?.image_url ?? event?.poster_image_url,
     robots: canonicalPath ? "index, follow" : "noindex, follow",
@@ -140,27 +129,67 @@ export default function EventDetailPage() {
 
   const [tab, setTab] = useState<"about" | "album">("about");
 
+  // The album tab exists only when there are photos, so the arrow keys move
+  // through the tabs the page actually shows.
+  const tabOrder = useMemo<Array<"about" | "album">>(() => ["about", "album"], []);
+
   const focusTab = (index: number) => {
-    const tabs: Array<"about" | "album"> = ["about", "album"];
-    const next = ((index % tabs.length) + tabs.length) % tabs.length;
+    const next = ((index % tabOrder.length) + tabOrder.length) % tabOrder.length;
     tabRefs.current[next]?.focus();
-    setTab(tabs[next]);
+    setTab(tabOrder[next]);
   };
   const [copied, setCopied] = useState(false);
+  const [savedToCalendar, setSavedToCalendar] = useState(false);
+  const [posterOpen, setPosterOpen] = useState(false);
+  // The flyer URL that measured as taller than the banner, if any.
+  const [tallCover, setTallCover] = useState<string | null>(null);
+  const posterCloseRef = useRef<HTMLButtonElement | null>(null);
   const [shareFeedback, setShareFeedback] = useState<{
     kind: "status" | "error";
     message: string;
   } | null>(null);
 
+  // A vertical poster is cropped badly by a wide banner, so the banner shows
+  // only an atmospheric enlargement of it; the whole poster sits in the card.
+  const handleCoverLoad = (loaded: SyntheticEvent<HTMLImageElement>) => {
+    const image = loaded.currentTarget;
+    if (!image.naturalWidth || !image.naturalHeight) return;
+    const isTall = image.naturalWidth / image.naturalHeight < BANNER_ASPECT;
+    setTallCover(isTall ? image.getAttribute("src") : null);
+  };
+
+  // The lightbox holds the page still and takes focus while it is open.
+  useEffect(() => {
+    if (!posterOpen) return;
+    // The control that opened the dialog takes focus again when it closes.
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    posterCloseRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      if (opener?.isConnected) opener.focus();
+    };
+  }, [posterOpen]);
+
   if (isLoading) return <EventPageStatus>Loading event…</EventPageStatus>;
   if (error) {
     return (
-      <EventPageStatus tone="alert">
-        We couldn&apos;t load this event. Please try again.
+      <EventPageStatus
+        tone="alert"
+        action={
+          <Button variant="ghost" onClick={() => void refetch()}>
+            Try again
+          </Button>
+        }
+      >
+        We couldn&apos;t load this event.
       </EventPageStatus>
     );
   }
   if (!event || !scheduleEvent) return <NotFoundPage />;
+
+  const coverIsTall = tallCover !== null && tallCover === flyerPager.url;
 
   // The metro landing is indexed only while the city has approved upcoming
   // events, so link it only for a metro that is actually published.
@@ -173,6 +202,10 @@ export default function EventDetailPage() {
     : { events: [], hasStrictWindowEvents: false };
 
   const mapHref = mapsUrl(scheduleEvent);
+  // A night with no RSVP route still needs a way forward, so the action bar
+  // links the venue page, or the host page when the venue has no page.
+  const hasRsvp = Boolean((event.artist_id && event.rsvp_enabled) || event.rsvp_link);
+  const fallbackEntity = event.public_entities?.venue ?? event.public_entities?.organizer ?? null;
   const styles = event.taxonomy_terms.filter((term) => term.category === "dance_style");
   const attributes = event.taxonomy_terms.filter((term) => term.category === "event_attribute");
   const neighborhood = neighborhoodLabel(event.neighborhood);
@@ -252,8 +285,10 @@ export default function EventDetailPage() {
 
   return (
     <div className="event-page">
+      {/* A short banner, not a poster wall: the poster itself lives in the card
+          beside the title, so the top of the page stays a landscape strip. */}
       <div
-        className="event-page__cover"
+        className={`event-page__cover${coverIsTall ? " event-page__cover--atmospheric" : ""}`}
         {...(flyerPager.count > 1 && {
           role: "group",
           "aria-roledescription": "carousel",
@@ -262,202 +297,250 @@ export default function EventDetailPage() {
           onKeyDown: flyerPager.onKeyDown,
         })}
       >
-        <img
-          className="event-page__cover-img"
-          src={flyerPager.url}
-          alt=""
-          loading="eager"
-          fetchPriority="high"
-          width={400}
-          height={500}
-          onError={flyerPager.onImageError}
-        />
         <div className="event-page__cover-art" />
+        <div
+          className="event-page__cover-backdrop"
+          aria-hidden="true"
+          style={{ backgroundImage: `url("${flyerPager.url}")` }}
+        />
+        <div className="event-page__cover-stage">
+          <img
+            className="event-page__cover-img"
+            src={flyerPager.url}
+            alt=""
+            loading="eager"
+            fetchPriority="high"
+            width={400}
+            height={500}
+            onLoad={handleCoverLoad}
+            onError={flyerPager.onImageError}
+          />
+        </div>
         <div className="event-page__cover-bar">
           <Link to="/calendar" className="event-page__back">
             ← The calendar
           </Link>
-        </div>
-        {flyerPager.count > 1 && (
-          <div className="event-page__cover-flyers">
-            <FlyerPagerControls pager={flyerPager} />
-          </div>
-        )}
-        <div className="event-page__cover-body" role="group" aria-label="Event facts">
-          <div className="event-page__chips">
-            {getEventTypes(event).map((type) => (
-              <span key={type} className="event-page__badge">
-                {EVENT_TYPE_LABELS[type]}
-              </span>
-            ))}
-            {attributes.map((term) => (
-              <Link key={term.id} to={`/styles/${encodeURIComponent(term.slug)}`} className="event-page__badge event-page__badge--warn">{term.name}</Link>
-            ))}
-          </div>
-          <h1 className="event-page__title">{event.title}</h1>
-          <div className="event-page__facts">
-            <span>
-              <Clock3 size={16} aria-hidden="true" /> {formatDate(scheduleEvent.start)} ·{" "}
-              {formatTime(scheduleEvent.start)}
-            </span>
-            {event.location && (
-              <span>
-                <MapPin size={16} aria-hidden="true" />{" "}
-                {event.public_entities?.venue
-                  ? <Link to={entityHref(event.public_entities.venue)}>{event.public_entities.venue.name}</Link>
-                  : event.location}
-              </span>
-            )}
-            {neighborhood && <span>{neighborhood}</span>}
-            {price !== null && <span>{price}</span>}
-            {metroLandingHref && (
-              <span>
-                <CalendarDays size={16} aria-hidden="true" />{" "}
-                <Link to={metroLandingHref}>{metroName(event.city)} events</Link>
-              </span>
-            )}
-            {event.host && (
-              <span>
-                <Users size={16} aria-hidden="true" />{" "}
-                {event.public_entities?.organizer
-                  ? <Link to={entityHref(event.public_entities.organizer)}>{event.public_entities.organizer.name}</Link>
-                  : event.host}
-              </span>
-            )}
-          </div>
+          {flyerPager.count > 1 && (
+            <div className="event-page__cover-flyers">
+              <FlyerPagerControls pager={flyerPager} />
+            </div>
+          )}
         </div>
       </div>
 
       <div className="event-page__body">
-        <div className="event-page__strip">
-          <div className="event-page__datechip">
-            <span className="event-page__datechip-weekday">{weekday}</span>
-            <span className="event-page__datechip-day">{day}</span>
-            <span className="event-page__datechip-month">{month}</span>
-          </div>
-          <div className="event-page__strip-body">
-            {event.address && <div className="event-page__muted">{event.address}</div>}
-          </div>
-          <div className="event-page__strip-actions">
-            {event.artist_id && event.rsvp_enabled ? (
-              <ButtonLink to={`/events/${event.id}/rsvp`}>RSVP on Salsa Segura</ButtonLink>
-            ) : event.rsvp_link && (
-              <ButtonLink
-                href={event.rsvp_link}
-                external
-                onClick={() => {
-                  void recordEventTouch(event.id, event.price_type === "paid" ? "ticket_click" : "rsvp_click", event.city);
-                  posthog.capture("event_rsvp_clicked", {
-                    ...eventProperties,
-                    attendance_type: event.price_type === "paid" ? "ticket" : "rsvp",
-                  });
+        <div className="event-page__split">
+          <div className="event-page__col-main">
+            <div className="event-page__head">
+              {/* The title opens the block; the pills follow it so no label
+                  reads as a kicker above the name. */}
+              <h1 className="event-page__title">{event.title}</h1>
+              <div className="event-page__chips">
+                {attributes.map((term) => (
+                  <Link
+                    key={term.id}
+                    to={`/styles/${encodeURIComponent(term.slug)}`}
+                    className="event-page__badge event-page__badge--warn"
+                  >
+                    {term.name}
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {/* One card answers "where and who": the date, the room, the rest
+                of the facts, the ways in, then the people and styles behind
+                the night. Every fact lives here once. */}
+            <div className="event-page__strip" role="group" aria-label="Event facts">
+              <div className="event-page__strip-main">
+                <div className="event-page__datechip">
+                  <span className="event-page__datechip-weekday">{weekday}</span>
+                  <span className="event-page__datechip-day">{day}</span>
+                  <span className="event-page__datechip-month">{month}</span>
+                </div>
+                <div className="event-page__strip-body">
+                  <span className="event-page__strip-venue">
+                    {event.public_entities?.venue ? (
+                      <Link to={entityHref(event.public_entities.venue)}>
+                        {event.public_entities.venue.name}
+                      </Link>
+                    ) : (
+                      event.location
+                    )}
+                  </span>
+                  {event.address && (
+                    <span className="event-page__strip-address">{event.address}</span>
+                  )}
+                  <span className="event-page__strip-meta">
+                    <span>{formatTime(scheduleEvent.start)}</span>
+                    {neighborhood && <span>{neighborhood}</span>}
+                    {price !== null && <span>{price}</span>}
+                    {event.host && (
+                      <span>
+                        {event.public_entities?.organizer ? (
+                          <Link to={entityHref(event.public_entities.organizer)}>
+                            {event.public_entities.organizer.name}
+                          </Link>
+                        ) : (
+                          event.host
+                        )}
+                      </span>
+                    )}
+                  </span>
+                </div>
+                <div className="event-page__strip-actions">
+                  {event.artist_id && event.rsvp_enabled ? (
+                    <ButtonLink to={`/events/${event.id}/rsvp`}>RSVP on Salsa Segura</ButtonLink>
+                  ) : (
+                    event.rsvp_link && (
+                      <ButtonLink
+                        href={event.rsvp_link}
+                        external
+                        onClick={() => {
+                          void recordEventTouch(
+                            event.id,
+                            event.price_type === "paid" ? "ticket_click" : "rsvp_click",
+                            event.city
+                          );
+                          posthog.capture("event_rsvp_clicked", {
+                            ...eventProperties,
+                            attendance_type: event.price_type === "paid" ? "ticket" : "rsvp",
+                          });
+                        }}
+                      >
+                        RSVP <ExternalLink size={15} aria-hidden="true" />
+                      </ButtonLink>
+                    )
+                  )}
+                  {!hasRsvp && fallbackEntity && (
+                    <ButtonLink to={entityHref(fallbackEntity)} variant="ghost">
+                      See {fallbackEntity.name}
+                    </ButtonLink>
+                  )}
+                  <Button
+                    variant="ghost"
+                    className={savedToCalendar ? "event-page__calendar-saved" : undefined}
+                    onClick={() => {
+                      downloadIcs(scheduleEvent);
+                      posthog.capture("event_calendar_downloaded", eventProperties);
+                      setSavedToCalendar(true);
+                    }}
+                  >
+                    {savedToCalendar ? (
+                      <Check size={16} aria-hidden="true" />
+                    ) : (
+                      <CalendarPlus size={16} aria-hidden="true" />
+                    )}
+                    {savedToCalendar ? "In your calendar" : "Add to calendar"}
+                  </Button>
+                  {savedToCalendar && (
+                    <p className="event-page__status" role="status">
+                      Added to your calendar.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="event-page__entities">
+                {/* The venue and the host already link above, in the card's
+                    top row: the row below names the rest of the night. */}
+                <EventEntityLinks
+                  entities={event.public_entities}
+                  omit={event.host ? ["venue", "organizer"] : ["venue"]}
+                />
+                <EventLineup eventId={event.id} />
+              </div>
+            </div>
+
+            {metroLandingHref && (
+              <p className="event-page__citylink">
+                <Building2 size={16} aria-hidden="true" />
+                <Link to={metroLandingHref}>All {metroName(event.city)} events</Link>
+              </p>
+            )}
+
+            <nav className="event-page__tabs" aria-label="Sections" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                id={aboutTabId}
+                aria-controls={aboutPanelId}
+                aria-selected={tab === "about"}
+                tabIndex={tab === "about" ? 0 : -1}
+                className="event-page__tab"
+                ref={(el) => {
+                  tabRefs.current[0] = el;
+                }}
+                onClick={() => setTab("about")}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowRight") {
+                    e.preventDefault();
+                    focusTab(1);
+                  } else if (e.key === "ArrowLeft") {
+                    e.preventDefault();
+                    focusTab(1);
+                  } else if (e.key === "Home") {
+                    e.preventDefault();
+                    focusTab(0);
+                  } else if (e.key === "End") {
+                    e.preventDefault();
+                    focusTab(1);
+                  }
                 }}
               >
-                RSVP <ExternalLink size={15} aria-hidden="true" />
-              </ButtonLink>
-            )}
-            <Button variant="ghost" onClick={() => {
-              downloadIcs(scheduleEvent);
-              posthog.capture("event_calendar_downloaded", eventProperties);
-            }}>
-              <CalendarPlus size={16} aria-hidden="true" /> Add to calendar
-            </Button>
-          </div>
-        </div>
-        <EventEntityLinks entities={event.public_entities} />
-        <EventLineup eventId={event.id} />
-        <PersonalCreditRequest eventId={event.id} />
+                About the night
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id={albumTabId}
+                aria-controls={albumPanelId}
+                aria-selected={tab === "album"}
+                tabIndex={tab === "album" ? 0 : -1}
+                className="event-page__tab"
+                ref={(el) => {
+                  tabRefs.current[1] = el;
+                }}
+                onClick={() => setTab("album")}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "Home") {
+                    e.preventDefault();
+                    focusTab(0);
+                  } else if (e.key === "End") {
+                    e.preventDefault();
+                    focusTab(1);
+                  }
+                }}
+              >
+                Photo album
+              </button>
+            </nav>
 
-        <nav className="event-page__tabs" aria-label="Sections" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            id={aboutTabId}
-            aria-controls={aboutPanelId}
-            aria-selected={tab === "about"}
-            tabIndex={tab === "about" ? 0 : -1}
-            className="event-page__tab"
-            ref={(el) => {
-              tabRefs.current[0] = el;
-            }}
-            onClick={() => setTab("about")}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowRight") {
-                e.preventDefault();
-                focusTab(1);
-              } else if (e.key === "ArrowLeft") {
-                e.preventDefault();
-                focusTab(1);
-              } else if (e.key === "Home") {
-                e.preventDefault();
-                focusTab(0);
-              } else if (e.key === "End") {
-                e.preventDefault();
-                focusTab(1);
-              }
-            }}
-          >
-            About the night
-          </button>
-          <button
-            type="button"
-            role="tab"
-            id={albumTabId}
-            aria-controls={albumPanelId}
-            aria-selected={tab === "album"}
-            tabIndex={tab === "album" ? 0 : -1}
-            className="event-page__tab"
-            ref={(el) => {
-              tabRefs.current[1] = el;
-            }}
-            onClick={() => setTab("album")}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowRight") {
-                e.preventDefault();
-                focusTab(0);
-              } else if (e.key === "ArrowLeft") {
-                e.preventDefault();
-                focusTab(0);
-              } else if (e.key === "Home") {
-                e.preventDefault();
-                focusTab(0);
-              } else if (e.key === "End") {
-                e.preventDefault();
-                focusTab(1);
-              }
-            }}
-          >
-            Photo album
-            {event.gallery?.length ? (
-              <span className="event-page__tab-count">{event.gallery.length}</span>
-            ) : null}
-          </button>
-        </nav>
-
-        {tab === "about" ? (
-          <div
-            id={aboutPanelId}
-            role="tabpanel"
-            aria-labelledby={aboutTabId}
-            className="event-page__columns"
-          >
-            <div className="event-page__main">
+            <div
+              id={aboutPanelId}
+              role="tabpanel"
+              aria-labelledby={aboutTabId}
+              className="event-page__panel"
+              hidden={tab !== "about"}
+            >
               <section>
                 <h2 className="event-page__h2">About the night</h2>
                 {event.description && <p className="event-page__desc">{event.description}</p>}
                 {styles.length > 0 && (
                   <div className="event-page__chips event-page__styles">
                     {styles.map((term) => (
-                      <Link to={`/styles/${encodeURIComponent(term.slug)}`} className="event-page__badge event-page__badge--chip" key={term.id}>
+                      <Link
+                        to={`/styles/${encodeURIComponent(term.slug)}`}
+                        className="event-page__badge event-page__badge--chip"
+                        key={term.id}
+                      >
                         {term.name}
                       </Link>
                     ))}
                   </div>
                 )}
               </section>
-            </div>
 
-            <aside className="event-page__aside">
               {event.host && (
                 <div className="event-page__card event-page__hostcard">
                   <div className="event-page__aside-label">Hosted by</div>
@@ -465,84 +548,135 @@ export default function EventDetailPage() {
                     <span className="event-page__avatar event-page__host-avatar">
                       {event.host.charAt(0)}
                     </span>
-                    {event.public_entities?.organizer
-                      ? <Link className="event-page__host-name" to={entityHref(event.public_entities.organizer)}>{event.public_entities.organizer.name}</Link>
-                      : <span className="event-page__host-name">{event.host}</span>}
+                    {event.public_entities?.organizer ? (
+                      <Link
+                        className="event-page__host-name"
+                        to={entityHref(event.public_entities.organizer)}
+                      >
+                        {event.public_entities.organizer.name}
+                      </Link>
+                    ) : (
+                      <span className="event-page__host-name">{event.host}</span>
+                    )}
                   </div>
                 </div>
               )}
+            </div>
 
+            <section
+              id={albumPanelId}
+              role="tabpanel"
+              aria-labelledby={albumTabId}
+              className="event-page__panel event-page__album"
+              hidden={tab !== "album"}
+            >
+              {event.gallery?.length ? (
+                <div className="event-page__gallery">
+                  {event.gallery.map((url, index) => (
+                    <img
+                      key={url}
+                      className="event-page__shot"
+                      src={url}
+                      alt={`${event.title} gallery image ${index + 1}`}
+                      loading="lazy"
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="event-page__album-empty">
+                  <Camera size={26} aria-hidden="true" />
+                  <p className="event-page__muted">No photos yet.</p>
+                </div>
+              )}
+            </section>
+          </div>
+
+          <aside className="event-page__col-side" aria-label="Poster, venue and sharing">
+            <figure className="event-page__poster-card">
+              {/* The print is the control: no labelled bar covers the art, and
+                  a click still opens the poster full size. */}
+              <button
+                type="button"
+                className="event-page__poster-open"
+                aria-label="View poster full size"
+                onClick={() => setPosterOpen(true)}
+              >
+                <img
+                  className="event-page__poster"
+                  src={flyerPager.url}
+                  alt={`${event.title} poster`}
+                  width={850}
+                  height={1100}
+                  onError={flyerPager.onImageError}
+                />
+              </button>
+            </figure>
+
+            {/* One column: the poster, the venue, the ways to share and, last,
+                the way to join the night. */}
+            <div className="event-page__side-map">
               <VenueMapCard
                 venueName={event.location}
                 streetAddress={event.address}
                 cityLabel={metroName(event.city)}
                 directionsHref={mapHref}
-                venuePageHref={event.public_entities?.venue ? entityHref(event.public_entities.venue) : undefined}
-                cityPageHref={event.public_entities?.city ? entityHref(event.public_entities.city) : undefined}
+                venuePageHref={
+                  event.public_entities?.venue ? entityHref(event.public_entities.venue) : undefined
+                }
+                cityPageHref={
+                  event.public_entities?.city ? entityHref(event.public_entities.city) : undefined
+                }
               />
+            </div>
 
-              <div className="event-page__card">
-                <div className="event-page__aside-label">Share this night</div>
-                <div className="event-page__share">
-                  <Button variant="ghost" size="compact" onClick={() => void handleCopyLink()}>
-                    <LinkIcon size={14} aria-hidden="true" /> {copied ? "Copied" : "Copy link"}
-                  </Button>
-                  <Button variant="ghost" size="compact" onClick={handleShare}>
-                    <Share2 size={14} aria-hidden="true" /> Invite a friend
-                  </Button>
-                  <ButtonLink href={whatsappHref} external variant="ghost" size="compact" onClick={() => {
+            <div className="event-page__card event-page__share-card">
+              <div className="event-page__aside-label">Share this night</div>
+              <div className="event-page__share">
+                <Button variant="ghost" size="compact" onClick={() => void handleCopyLink()}>
+                  {copied ? (
+                    <Check size={14} aria-hidden="true" />
+                  ) : (
+                    <LinkIcon size={14} aria-hidden="true" />
+                  )}{" "}
+                  {copied ? "Copied" : "Copy link"}
+                </Button>
+                <Button variant="ghost" size="compact" onClick={handleShare}>
+                  <Share2 size={14} aria-hidden="true" /> Invite a friend
+                </Button>
+                <ButtonLink
+                  href={whatsappHref}
+                  external
+                  variant="ghost"
+                  size="compact"
+                  onClick={() => {
                     void recordEventTouch(event.id, "share", event.city);
                     captureShare("whatsapp");
-                  }}>
-                    <MessageCircle size={14} aria-hidden="true" /> WhatsApp
-                  </ButtonLink>
-                </div>
-                <InstagramStoryShare
-                  event={scheduleEvent}
-                  flyerUrl={event.image_url}
-                  cachedFlyerUrl={event.poster_image_url ?? null}
-                  shareUrl={shareUrl}
-                  shareText={invite.clipboard}
-                  onShareAction={() => {
-                    void recordEventTouch(event.id, "share", event.city);
-                    captureShare("story");
                   }}
-                />
-                {shareFeedback && (
-                  <p role={shareFeedback.kind === "error" ? "alert" : "status"}>
-                    {shareFeedback.message}
-                  </p>
-                )}
+                >
+                  <MessageCircle size={14} aria-hidden="true" /> WhatsApp
+                </ButtonLink>
               </div>
-            </aside>
-          </div>
-        ) : (
-          <section
-            id={albumPanelId}
-            role="tabpanel"
-            aria-labelledby={albumTabId}
-            className="event-page__album"
-          >
-            <div className="event-page__album-head">
-              <h2 className="event-page__album-title">Photo album</h2>
+              <InstagramStoryShare
+                event={scheduleEvent}
+                flyerUrl={event.image_url}
+                cachedFlyerUrl={event.poster_image_url ?? null}
+                shareUrl={shareUrl}
+                shareText={invite.clipboard}
+                onShareAction={() => {
+                  void recordEventTouch(event.id, "share", event.city);
+                  captureShare("story");
+                }}
+              />
+              {shareFeedback && (
+                <p role={shareFeedback.kind === "error" ? "alert" : "status"}>
+                  {shareFeedback.message}
+                </p>
+              )}
             </div>
-            {event.gallery?.length ? (
-              <div className="event-page__gallery">
-                {event.gallery.map((url, index) => (
-                  <img
-                    key={url}
-                    className="event-page__shot"
-                    src={url}
-                    alt={`${event.title} gallery image ${index + 1}`}
-                    loading="lazy"
-                  />
-                ))}
-              </div>
-            ) : (
-              <p className="event-page__muted">No photos yet.</p>
-            )}
-          </section>
-        )}
+
+            <PersonalCreditRequest eventId={event.id} />
+          </aside>
+        </div>
 
         <RelatedEventsStrip
           events={relatedSelection.events}
@@ -550,6 +684,44 @@ export default function EventDetailPage() {
           hasStrictWindowEvents={relatedSelection.hasStrictWindowEvents}
         />
       </div>
+
+      {posterOpen && (
+        <div
+          className="event-page__lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Event poster"
+          onClick={() => setPosterOpen(false)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setPosterOpen(false);
+            // One control sits inside, so Tab stays on it.
+            else if (e.key === "Tab") {
+              e.preventDefault();
+              posterCloseRef.current?.focus();
+            }
+          }}
+        >
+          <div className="event-page__lightbox-card" onClick={(e) => e.stopPropagation()}>
+            <div className="event-page__lightbox-bar">
+              <span className="event-page__aside-label">Event poster</span>
+              <button
+                type="button"
+                className="event-page__lightbox-close"
+                aria-label="Close poster"
+                ref={posterCloseRef}
+                onClick={() => setPosterOpen(false)}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+            <img
+              className="event-page__lightbox-img"
+              src={flyerPager.url}
+              alt={`${event.title} poster`}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

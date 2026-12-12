@@ -5,53 +5,122 @@
 }
 /* ---------- cover ---------- */
 
+/* A controlled banner: the flyer shows as a landscape strip, never as a
+   poster wall. The whole poster lives in the card beside the title. */
 .event-page__cover {
   position: relative;
-  min-height: 340px;
-  aspect-ratio: 4/5;
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
+  /* Half the screen on every device, with a floor for short laptops and a
+     ceiling for tall monitors. */
+  height: clamp(200px, 50dvh, 520px);
+  background: var(--bg);
 }
 
-.event-page__cover-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
+/* Ground for an event with no flyer at all. */
 .event-page__cover-art {
   position: absolute;
   inset: 0;
+  z-index: 0;
   background: linear-gradient(140deg, var(--surface-high), #241733 55%, var(--red-dim));
 }
 
-.event-page__cover-art::after {
+/* A blurred enlargement of the flyer fills the frame around the whole poster,
+   so art of any shape reads as a hero instead of a crop or a black band. */
+.event-page__cover-backdrop {
+  position: absolute;
+  inset: -60px;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(48px) saturate(1.1) brightness(0.32);
+  transform: scale(1.05);
+  animation: event-page-backdrop-in 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* The frame settles around the poster as it arrives. */
+@keyframes event-page-backdrop-in {
+  from {
+    opacity: 0;
+    transform: scale(1.14);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+/* Vertical scrim over the art itself: it darkens the top for the back link,
+   then dissolves the bottom of the picture into the page background. It sits
+   above the image so the fade lands on the art, not behind it. */
+.event-page__cover::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, var(--bg) 4%, rgba(11, 19, 38, 0.15) 70%);
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(11, 19, 38, 0.55) 0%,
+    rgba(11, 19, 38, 0.42) 30%,
+    rgba(11, 19, 38, 0.5) 60%,
+    rgba(11, 19, 38, 0.82) 88%,
+    var(--bg) 100%
+  );
 }
 
-.event-page__cover-bar,
-.event-page__cover-flyers,
-.event-page__cover-body {
-  position: relative;
+/* The banner crops the flyer to a landscape strip. It never squeezes the art. */
+.event-page__cover-stage {
+  position: absolute;
+  inset: 0;
   z-index: 2;
-  max-width: var(--container-max);
+  line-height: 0;
+}
+
+.event-page__cover-img {
+  display: block;
   width: 100%;
-  margin: 0 auto;
-  padding: 0 28px;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  animation: event-page-poster-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* A vertical poster would lose too much in a landscape crop, so the banner
+   shows only an atmospheric enlargement and the card keeps the whole poster. */
+.event-page__cover--atmospheric .event-page__cover-img {
+  filter: blur(22px) saturate(1.15) brightness(0.72);
+  transform: scale(1.12);
 }
 
 .event-page__cover-bar {
-  padding-top: 22px;
-  padding-bottom: 22px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: var(--container-max);
+  width: 100%;
+  margin: 0 auto;
+  padding: 18px 28px;
 }
 
-/* Flyer pager for events with several flyers; keeps clear of the bar and body. */
+/* One authored entrance: the flyer settles into the banner. */
+@keyframes event-page-poster-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Flyer pager for events with several flyers, in the bar row. */
 .event-page__cover-flyers {
   display: flex;
   justify-content: flex-end;
@@ -69,15 +138,6 @@
   outline-offset: -4px;
 }
 
-.event-page__cover-body {
-  margin-top: auto;
-  padding-bottom: 30px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-}
-
 .event-page__back {
   display: inline-flex;
   align-items: center;
@@ -88,7 +148,8 @@
   letter-spacing: 0.04em;
   padding: 9px 16px;
   border-radius: var(--radius-full);
-  background: rgba(11, 19, 38, 0.6);
+  /* Sits on bright flyer art, so the pill stays close to opaque. */
+  background: rgba(11, 19, 38, 0.84);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--border);
@@ -104,8 +165,13 @@
 .event-page__title {
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: clamp(32px, 5vw, 48px);
+  /* Font-relative floor and ceiling: the line grows with browser zoom, and the
+     ceiling stays under 2.5 times the floor. */
+  font-size: clamp(2rem, 1.5rem + 1.8vw, 3rem);
   line-height: 1;
+  /* The copy sits on a photograph. The scrim carries most of the contrast; a
+     soft shadow keeps a pale flyer from swallowing the words. */
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.55);
   letter-spacing: -0.02em;
   color: #fff;
   margin: 0;
@@ -113,27 +179,17 @@
   text-wrap: pretty;
 }
 
-.event-page__facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px;
-  font-family: var(--font-body);
-  font-size: 0.875rem;
-  color: var(--text-muted);
-}
-
-.event-page__facts span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
 /* ---------- badges/chips ---------- */
 
 .event-page__badge {
   display: inline-flex;
+  align-items: center;
+  /* Every pill keeps one height and one width, so two kinds side by side read
+     as a pair instead of two different sizes. */
+  justify-content: center;
+  min-block-size: 2.125rem;
+  min-inline-size: 8rem;
+  gap: 7px;
   border: 1px solid var(--border-md);
   border-radius: var(--radius-full);
   padding: 5px 12px;
@@ -146,9 +202,16 @@
 }
 
 .event-page__cover-body .event-page__badge {
-  background: var(--red);
-  border-color: var(--red);
-  color: #fff;
+  background: var(--red-deep);
+  border-color: var(--red-deep);
+  color: var(--on-rose);
+}
+
+/* Gold on --red gives 3.6:1; these style links take a dark tint instead. */
+.event-page__cover-body .event-page__badge--warn {
+  background: rgba(11, 19, 38, 0.78);
+  border-color: var(--gold);
+  color: var(--gold-light);
 }
 
 .event-page__badge--warn {
@@ -162,6 +225,11 @@
   gap: 8px;
 }
 
+/* No attribute pills: the row and its gap go away. */
+.event-page__chips:empty {
+  display: none;
+}
+
 .event-page__styles {
   margin-top: 16px;
 }
@@ -173,68 +241,136 @@
 /* ---------- action strip ---------- */
 
 .event-page__body {
+  position: relative;
+  /* Above the cover scrim (3) and its bar (4): the poster card overlaps the
+     foot of the banner and must stay clear of the fade. */
+  z-index: 5;
   max-width: var(--container-max);
   margin: 0 auto;
+  /* The copy always starts at 20% of the screen height: the banner is half the
+     screen, so the pull-up is 30% of it plus the header and the head padding. */
+  margin-top: calc(-30dvh - 80px);
   padding: 0 28px;
 }
 
+/* The card is the page's anchor under the title: a raised surface, a firmer
+   edge and a larger date chip, so it carries weight without a glow. */
 .event-page__strip {
+  display: grid;
+  padding: 20px 22px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-high);
+  border: 1px solid var(--border-md);
+}
+
+/* Top row of the card: the date, the room and the ways in. */
+.event-page__strip-main {
   display: flex;
   align-items: center;
   gap: 18px;
   flex-wrap: wrap;
-  padding: 18px 20px;
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  border: 1px solid var(--border);
 }
 
+/* The ticket chip and the venue, then the actions. */
 .event-page__datechip {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 72px;
-  padding: 10px 14px;
+  min-width: 84px;
+  padding: 12px 16px;
   border-radius: var(--radius-md);
-  background: var(--red);
-  color: #fff;
+  /* --red-deep keeps white text at 5.92:1; --red falls to 4.70:1. */
+  background: var(--red-deep);
+  color: var(--on-rose);
 }
 
 .event-page__datechip-weekday,
 .event-page__datechip-month {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .event-page__datechip-weekday {
-  opacity: 0.85;
+  letter-spacing: 0.18em;
 }
 
 .event-page__datechip-day {
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: 1.5rem;
+  font-size: 1.75rem;
   line-height: 1.05;
 }
 
+/* The address and the facts need a real column: a small basis makes the
+   actions drop to their own line instead of squeezing words into one letter
+   per line. */
 .event-page__strip-body {
-  flex: 1;
+  flex: 1 1 14rem;
   min-width: 0;
-  flex-basis: 150px;
-  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  overflow-wrap: break-word;
 }
 
-.event-page__strip-price {
+.event-page__strip-venue {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1rem;
-  color: var(--gold);
+  font-weight: 900;
+  font-size: 1.0625rem;
+  line-height: 1.2;
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+
+.event-page__strip-venue a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.event-page__strip-address {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+/* The rest of the facts, under the address: time, area, price, host and the
+   way to the whole city calendar. */
+.event-page__strip-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.event-page__strip-meta > * + *::before {
+  content: "·";
+  margin-right: 8px;
+  color: var(--text-dim);
+}
+
+.event-page__strip-meta a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* The way to the whole city calendar, under the card. */
+.event-page__citylink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.event-page__citylink a {
+  color: var(--gold-light);
 }
 
 .event-page__strip-actions {
@@ -254,8 +390,8 @@
   gap: 8px;
   flex-wrap: wrap;
   margin-top: 26px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border);
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
 }
 
 .event-page__tab {
@@ -294,20 +430,184 @@
   opacity: 0.7;
 }
 
-/* ---------- columns ---------- */
+/* ---------- 12-column split ---------- */
 
-.event-page__columns {
+.event-page__split {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: 44px;
-  margin-top: 32px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 32px;
   align-items: start;
 }
 
-.event-page__main {
-  min-width: 0;
+/* Seven columns: pills, title, facts, actions and the tabs. */
+.event-page__col-main {
+  grid-column: span 7;
+  grid-row: 1 / span 2;
   display: grid;
-  gap: 34px;
+  gap: 22px;
+  min-width: 0;
+}
+
+/* Five columns: the poster card and its links. Pulled higher than the title
+   so the poster sits beside the name, not below it. */
+/* One column beside the story: poster, venue, sharing, then the credit ask.
+   It spans both rows so the column keeps a single width and rhythm. */
+.event-page__col-side {
+  grid-column: span 5;
+  grid-row: 1 / span 2;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  margin-top: -64px;
+  min-width: 0;
+}
+
+.event-page__head {
+  display: grid;
+  gap: 14px;
+  /* The title starts near the foot of the banner, level with the poster top. */
+  padding-top: 8px;
+}
+
+/* Second row of the same card: the people, places and styles behind the night.
+   A hairline separates them from the room, so the card reads as two facts. */
+.event-page__entities {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+/* No entities and no lineup: the row and its hairline go away. */
+.event-page__entities:empty {
+  display: none;
+}
+
+.event-page__entities .event-entity-links {
+  margin-block: 0;
+}
+
+.event-page__panel {
+  display: grid;
+  gap: 24px;
+}
+
+/* Both panels stay in the DOM so each tab owns a real region; the closed one
+   is hidden by its `hidden` attribute. */
+.event-page__panel[hidden] {
+  display: none;
+}
+
+/* ---------- poster card ---------- */
+
+/* The sheet sits on a thin mat, with its control as a bar under the print.
+   The width follows the viewport height (8.5/11 → width = height × 0.773) so
+   the whole poster is on screen when the event opens on a laptop. */
+.event-page__poster-card {
+  position: relative;
+  display: grid;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 7px;
+  overflow: hidden;
+  border: 1px solid var(--border-md);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 26px 60px var(--shadow-text);
+}
+
+.event-page__poster {
+  display: block;
+  width: 100%;
+  /* US Letter, 8.5 x 11, so a printed flyer keeps its true shape. */
+  aspect-ratio: 8.5 / 11;
+  /* The width/height attributes are a ratio hint only: without this, the
+     height attribute wins and the sheet runs past the viewport. */
+  height: auto;
+  object-fit: cover;
+  /* The mat shows at the corners, so the sheet keeps a small radius. */
+  border-radius: 8px;
+  background: var(--surface-high);
+}
+
+/* The print is the control: no bar under it and no pill over it, so nothing
+   covers a date or a price the flyer printed near its edge. */
+.event-page__poster-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.event-page__poster-open:focus-visible {
+  outline: 2px solid var(--red-bright);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* ---------- poster lightbox ---------- */
+
+.event-page__lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--media-opaque);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* A framed card with a titled bar, so the poster reads as a sheet, not a
+   loose image floating on the page. */
+.event-page__lightbox-card {
+  display: grid;
+  gap: 10px;
+  width: min(92vw, 720px);
+  padding: 10px;
+  border: 1px solid var(--border-md);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 30px 80px var(--shadow-deep);
+}
+
+.event-page__lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-inline: 2px;
+}
+
+.event-page__lightbox-img {
+  display: block;
+  width: 100%;
+  max-height: 78vh;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+}
+
+.event-page__lightbox-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border-md);
+  background: var(--surface-high);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.event-page__lightbox-close:hover {
+  color: #fff;
+  border-color: var(--red);
 }
 
 .event-page__h2 {
@@ -331,13 +631,6 @@
 }
 
 /* ---------- sidebar ---------- */
-
-.event-page__aside {
-  display: grid;
-  gap: 16px;
-  align-self: start;
-  min-width: 0;
-}
 
 .event-page__card {
   padding: 20px;
@@ -422,28 +715,22 @@
   margin-top: 32px;
 }
 
-.event-page__album-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.event-page__album-title {
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: clamp(24px, 3vw, 32px);
-  letter-spacing: -0.01em;
-  color: var(--text);
-  margin: 0;
-}
-
 .event-page__gallery {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 12px;
+}
+
+.event-page__album-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 40px 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-dim);
+  text-align: center;
 }
 
 .event-page__shot {
@@ -456,10 +743,67 @@
 
 /* ---------- responsive ---------- */
 
-@media (max-width: 767.98px) {
-  .event-page__columns {
-    grid-template-columns: 1fr;
-    gap: 30px;
+/* ---------- responsive: one column ---------- */
+
+@media (max-width: 1023.98px) {
+  /* Below the two-column split the page no longer pulls the title over the
+     banner: white type on a pale flyer fails contrast. The title starts under
+     the cover instead. */
+  /* The cover keeps its height here; the words climb into its foot instead. */
+  .event-page__body {
+    margin-top: calc(-30dvh - 80px);
+  }
+  /* The split flattens so the poster can slot in after the title. */
+  .event-page__split {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .event-page__col-main,
+  .event-page__col-side {
+    display: contents;
+  }
+  .event-page__col-side {
+    margin-top: 0;
+  }
+  /* The head flattens so the poster can slot between the name and the facts:
+     on a phone the print comes first, the details follow it. */
+  .event-page__head {
+    display: contents;
+  }
+  .event-page__title {
+    order: 1;
+    margin-top: 8px;
+  }
+  .event-page__chips {
+    order: 2;
+  }
+  .event-page__poster-card {
+    order: 3;
+    /* A 3:4 poster reads at a phone width; on a tablet it is capped. */
+    max-width: 420px;
+    margin: 0 auto;
+  }
+  .event-page__strip {
+    order: 4;
+  }
+  .event-page__citylink {
+    order: 5;
+  }
+  .event-page__tabs {
+    order: 6;
+  }
+  .event-page__panel {
+    order: 7;
+  }
+  .event-page__side-map {
+    order: 8;
+  }
+  .event-page__share-card {
+    order: 9;
+  }
+  .event-page__split .personal-credit-request {
+    order: 10;
   }
   .event-page__gallery {
     grid-template-columns: repeat(2, 1fr);
@@ -470,14 +814,10 @@
   .event-page {
     padding-bottom: calc(110px + env(safe-area-inset-bottom));
   }
-  .event-page__cover {
-    min-height: 280px;
-  }
   .event-page__cover-bar {
     padding: calc(16px + env(safe-area-inset-top)) 18px 16px;
   }
-  .event-page__cover-flyers,
-  .event-page__cover-body,
+  .event-page__cover-bar,
   .event-page__body {
     padding-left: 18px;
     padding-right: 18px;
@@ -488,5 +828,44 @@
   }
   .event-page__strip-actions .ui-button {
     flex: 1 1 160px;
+  }
+}
+
+/* ---------- confirmation ---------- */
+
+/* The calendar button snaps shut like a wristband: one short press. */
+.event-page__calendar-saved {
+  border-color: var(--gold);
+  color: var(--gold-light);
+  animation: event-page-stamp 180ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+@keyframes event-page-stamp {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Status text is announced, not seen: the button label already changed. */
+.event-page__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-page__calendar-saved,
+  .event-page__cover-img,
+  .event-page__cover-backdrop {
+    animation: none;
   }
 }

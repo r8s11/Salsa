@@ -87,14 +87,38 @@ const fallback: DatabaseEvent = {
 };
 
 const linkedEntities: PublicEventEntities = {
-  venue: { kind: "venue", id: "venue-1", name: "Grand Ballroom", slug: "grand-ballroom", description: null, image_url: null, city: "boston" },
-  organizer: { kind: "organizer", id: "organizer-1", name: "Carlos", slug: "carlos", description: null, image_url: null, city: "boston" },
+  venue: {
+    kind: "venue",
+    id: "venue-1",
+    name: "Grand Ballroom",
+    slug: "grand-ballroom",
+    description: null,
+    image_url: null,
+    city: "boston",
+  },
+  organizer: {
+    kind: "organizer",
+    id: "organizer-1",
+    name: "Carlos",
+    slug: "carlos",
+    description: null,
+    image_url: null,
+    city: "boston",
+  },
   school: null,
   instructors: [],
   djs: [],
   schools: [],
   series: null,
-  city: { kind: "city", id: "city-1", name: "Boston", slug: "boston", description: null, image_url: null, city: "boston" },
+  city: {
+    kind: "city",
+    id: "city-1",
+    name: "Boston",
+    slug: "boston",
+    description: null,
+    image_url: null,
+    city: "boston",
+  },
   styles: [],
 };
 
@@ -145,53 +169,97 @@ describe("EventDetailPage", () => {
     renderPage();
     await screen.findByRole("heading", { name: "Havana Nights" });
     const facts = screen.getByRole("group", { name: "Event facts" });
-    expect(within(facts).getByText(/Oct/)).toBeInTheDocument();
+    // The date is the chip at the head of the card: month and day.
+    expect(within(facts).getByText("OCT")).toBeInTheDocument();
+    expect(within(facts).getByText("23")).toBeInTheDocument();
     expect(within(facts).getByText(/Grand Ballroom/)).toBeInTheDocument();
+    expect(within(facts).getByText(/288 Green St/)).toBeInTheDocument();
     expect(within(facts).getByText(/Back Bay/)).toBeInTheDocument();
     expect(within(facts).getByText(/Carlos/)).toBeInTheDocument();
     expect(within(facts).getByText("$15")).toBeInTheDocument();
-    expect(within(facts).getByText("Social")).toBeInTheDocument();
-    expect(within(facts).getByText("Beginner friendly")).toBeInTheDocument();
-    expect(facts.compareDocumentPosition(screen.getByText("A real event description.")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The attribute pills stay with the title, above the card.
+    expect(screen.getByText("Beginner friendly")).toBeInTheDocument();
+    expect(
+      facts.compareDocumentPosition(screen.getByText("A real event description.")) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
   });
 
   it("does not invent optional event facts", async () => {
     vi.mocked(fetchApprovedEventById).mockResolvedValue({
-      ...event, location: null, host: null, price_type: null, price_amount: null,
-      neighborhood: null, taxonomy_terms: [],
+      ...event,
+      location: null,
+      host: null,
+      price_type: null,
+      price_amount: null,
+      neighborhood: null,
+      taxonomy_terms: [],
     });
     renderPage();
     await screen.findByRole("heading", { name: "Havana Nights" });
     const facts = screen.getByRole("group", { name: "Event facts" });
-    expect(within(facts).queryByText(/Grand Ballroom|Carlos|Back Bay|Beginner|\$15/)).not.toBeInTheDocument();
+    expect(
+      within(facts).queryByText(/Grand Ballroom|Carlos|Back Bay|Beginner|\$15/)
+    ).not.toBeInTheDocument();
     expect(within(facts).queryByText(/unknown|unavailable/i)).not.toBeInTheDocument();
   });
 
   it("R4 artist capture route replaces the external action without changing canonical sharing", async () => {
-    vi.mocked(fetchApprovedEventById).mockResolvedValue({ ...event, source_type: "artist", artist_id: "artist", rsvp_enabled: true, rsvp_link: null });
+    vi.mocked(fetchApprovedEventById).mockResolvedValue({
+      ...event,
+      source_type: "artist",
+      artist_id: "artist",
+      rsvp_enabled: true,
+      rsvp_link: null,
+    });
     renderPage();
-    expect(await screen.findByRole("link", { name: "RSVP on Salsa Segura" })).toHaveAttribute("href", "/events/2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c/rsvp");
-    expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute("href", "https://www.salsasegura.com/events/2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c");
+    expect(await screen.findByRole("link", { name: "RSVP on Salsa Segura" })).toHaveAttribute(
+      "href",
+      "/events/2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c/rsvp"
+    );
+    expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      "https://www.salsasegura.com/events/2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c"
+    );
     expect(screen.queryByRole("link", { name: "RSVP" })).not.toBeInTheDocument();
   });
+  it("offers the venue page when the host gave no RSVP link", async () => {
+    vi.mocked(fetchApprovedEventById).mockResolvedValue({
+      ...event,
+      rsvp_link: null,
+      public_entities: linkedEntities,
+    });
+    renderPage();
+    await screen.findByRole("heading", { name: "Havana Nights" });
+
+    expect(screen.getByRole("link", { name: "See Grand Ballroom" })).toHaveAttribute(
+      "href",
+      "/v/grand-ballroom"
+    );
+    expect(screen.getByRole("button", { name: /add to calendar/i })).toBeInTheDocument();
+  });
+
   it.each([
     { price_type: null, price_amount: null, expected: null },
     { price_type: "paid" as const, price_amount: null, expected: null },
     { price_type: "free" as const, price_amount: null, expected: "Free" },
     { price_type: "paid" as const, price_amount: 0, expected: "$0" },
     { price_type: "paid" as const, price_amount: 15, expected: "$15" },
-  ])("shows pricing only when available: $price_type / $price_amount", async ({ expected, ...pricing }) => {
-    vi.mocked(fetchApprovedEventById).mockResolvedValue({ ...event, ...pricing });
-    renderPage();
-    await screen.findByRole("heading", { name: "Havana Nights" });
-    if (expected === null) {
-      expect(document.querySelector(".event-page__strip-price")).not.toBeInTheDocument();
-    } else {
-      expect(screen.getByText(expected)).toBeInTheDocument();
+  ])(
+    "shows pricing only when available: $price_type / $price_amount",
+    async ({ expected, ...pricing }) => {
+      vi.mocked(fetchApprovedEventById).mockResolvedValue({ ...event, ...pricing });
+      renderPage();
+      await screen.findByRole("heading", { name: "Havana Nights" });
+      if (expected === null) {
+        expect(document.querySelector(".event-page__strip-price")).not.toBeInTheDocument();
+      } else {
+        expect(screen.getByText(expected)).toBeInTheDocument();
+      }
+      expect(screen.queryByText("Pricing unavailable")).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /add to calendar/i })).toBeInTheDocument();
     }
-    expect(screen.queryByText("Pricing unavailable")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /add to calendar/i })).toBeInTheDocument();
-  });
+  );
 
   it("publishes event-specific metadata and structured data on the canonical host", async () => {
     window.history.replaceState({}, "", "/events/2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c");
@@ -237,7 +305,9 @@ describe("EventDetailPage", () => {
     await userEvent.click(screen.getByRole("button", { name: "Previous flyer" }));
     expect(cover()).toBe(flyers[2]);
 
-    expect(JSON.parse(document.querySelector("#event-detail-data")!.textContent!).image).toEqual(flyers);
+    expect(JSON.parse(document.querySelector("#event-detail-data")!.textContent!).image).toEqual(
+      flyers
+    );
   });
 
   it("keeps a single-flyer event's cover free of pager controls", async () => {
@@ -248,21 +318,12 @@ describe("EventDetailPage", () => {
     });
     renderPage();
     await screen.findByRole("heading", { name: "Havana Nights" });
-    expect(document.querySelector(".event-page__cover-img")).toHaveAttribute("src", "https://x.test/a.jpg");
+    expect(document.querySelector(".event-page__cover-img")).toHaveAttribute(
+      "src",
+      "https://x.test/a.jpg"
+    );
     expect(screen.queryByRole("button", { name: "Next flyer" })).not.toBeInTheDocument();
     expect(document.querySelector(".event-page__cover")).not.toHaveAttribute("tabindex");
-  });
-
-  it("shows every category as its own badge, Concert included", async () => {
-    vi.mocked(fetchApprovedEventById).mockResolvedValue({
-      ...event,
-      event_type: "social",
-      event_types: ["social", "concert"],
-    });
-    renderPage();
-    await screen.findByRole("heading", { name: "Havana Nights" });
-    expect(screen.getByText("Social")).toHaveClass("event-page__badge");
-    expect(screen.getByText("Concert")).toHaveClass("event-page__badge");
   });
 
   it("renders the v2 cover, action strip, and sidebar cards", async () => {
@@ -275,14 +336,13 @@ describe("EventDetailPage", () => {
     );
     expect(coverImage).toHaveAttribute("alt", "");
 
-    // Cover: back pill, type badge, facts
+    // Cover: back pill, then the facts card
     expect(screen.getByRole("link", { name: /the calendar/i })).toHaveAttribute(
       "href",
       "/calendar"
     );
-    expect(screen.getByText("Social")).toBeInTheDocument();
 
-    // Action strip: date chip, price, address, actions
+    // Event facts and attendance actions
     expect(screen.getByText("$15")).toBeInTheDocument();
     expect(screen.getAllByText("288 Green St")[0]).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /rsvp/i })).toHaveAttribute(
@@ -307,19 +367,19 @@ describe("EventDetailPage", () => {
     expect(screen.getByRole("link", { name: "WhatsApp" })).toBeInTheDocument();
   });
 
-  it("shows the host in the cover facts on every tab", async () => {
+  it("shows the host in the event facts card on every tab", async () => {
     const user = userEvent.setup();
     renderPage();
     await screen.findByRole("heading", { name: "Havana Nights" });
 
-    const facts = document.querySelector(".event-page__facts");
-    if (!facts) throw new Error("Expected the cover fact row.");
+    const facts = document.querySelector(".event-page__strip");
+    if (!facts) throw new Error("Expected the event facts card.");
     expect(facts).toHaveTextContent("Carlos");
 
     // The sidebar "Hosted by" card only renders on the About tab, so the
-    // cover fact row is what keeps the host visible on the album tab too.
+    // facts card is what keeps the host visible on the album tab too.
     await user.click(screen.getByRole("tab", { name: /photo album/i }));
-    expect(document.querySelector(".event-page__facts")).toHaveTextContent("Carlos");
+    expect(document.querySelector(".event-page__strip")).toHaveTextContent("Carlos");
   });
 
   it("shows styles and tags as chips on the About tab", async () => {
@@ -333,6 +393,19 @@ describe("EventDetailPage", () => {
     expect(screen.getByText("Salsa")).toBeInTheDocument();
     expect(screen.getByText("Beginner friendly")).toBeInTheDocument();
     expect(screen.getByText("A real event description.")).toBeInTheDocument();
+  });
+
+  it("opens the full-size poster in a dialog and closes it with Escape", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByRole("heading", { name: "Havana Nights" });
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /view poster/i }));
+    expect(screen.getByRole("dialog", { name: "Event poster" })).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("switches to the Photo album tab and shows gallery images", async () => {
@@ -359,7 +432,7 @@ describe("EventDetailPage", () => {
     renderPage();
 
     expect(
-       await screen.findByRole("heading", { name: "More this week in Boston" })
+      await screen.findByRole("heading", { name: "More this week in Boston" })
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /within week/i })).toHaveAttribute(
       "href",
@@ -376,15 +449,21 @@ describe("EventDetailPage", () => {
   });
   it("links the event to its metro landing, city page, venue page and a sibling event", async () => {
     vi.mocked(fetchActiveMetros).mockResolvedValue([activeBoston]);
-    vi.mocked(fetchApprovedEventById).mockResolvedValue({ ...event, public_entities: linkedEntities });
+    vi.mocked(fetchApprovedEventById).mockResolvedValue({
+      ...event,
+      public_entities: linkedEntities,
+    });
     vi.mocked(fetchApprovedEvents).mockResolvedValue([event, withinWeek]);
     renderPage();
 
-    expect(await screen.findByRole("link", { name: "Boston events" })).toHaveAttribute(
+    expect(await screen.findByRole("link", { name: "All Boston events" })).toHaveAttribute(
       "href",
       "/events/boston"
     );
-    expect(screen.getByRole("link", { name: "City Boston" })).toHaveAttribute("href", "/cities/boston");
+    expect(screen.getByRole("link", { name: "City Boston" })).toHaveAttribute(
+      "href",
+      "/cities/boston"
+    );
     const venueLinks = screen.getAllByRole("link", { name: "Grand Ballroom" });
     expect(venueLinks.length).toBeGreaterThan(0);
     for (const anchor of venueLinks) {
@@ -413,7 +492,15 @@ describe("EventDetailPage", () => {
       ...event,
       public_entities: {
         venue: null,
-        organizer: { kind: "organizer", id: "org-9", name: "Carlos", slug: "carlos", description: null, image_url: null, city: "boston" },
+        organizer: {
+          kind: "organizer",
+          id: "org-9",
+          name: "Carlos",
+          slug: "carlos",
+          description: null,
+          image_url: null,
+          city: "boston",
+        },
         school: null,
         instructors: [],
         djs: [],
@@ -426,7 +513,11 @@ describe("EventDetailPage", () => {
     renderPage();
     await screen.findByRole("heading", { name: "Havana Nights" });
 
-    const ids = { event_id: "2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c", city: "boston", organizer_id: "org-9" };
+    const ids = {
+      event_id: "2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c",
+      city: "boston",
+      organizer_id: "org-9",
+    };
     expect(posthog.capture).toHaveBeenCalledWith("event_viewed", expect.objectContaining(ids));
     await user.click(screen.getByRole("link", { name: /RSVP/ }));
     expect(posthog.capture).toHaveBeenCalledWith(
@@ -622,15 +713,29 @@ describe("EventDetailPage", () => {
     renderPage();
     await screen.findByRole("heading", { name: "Havana Nights" });
 
-    expect(recordEventTouch).toHaveBeenCalledWith("2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c", "view", event.city);
+    expect(recordEventTouch).toHaveBeenCalledWith(
+      "2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c",
+      "view",
+      event.city
+    );
 
     const rsvpLink = screen.getByRole("link", { name: /RSVP/i });
     await user.click(rsvpLink);
     await user.click(rsvpLink);
 
     expect(recordEventTouch).toHaveBeenCalledTimes(3);
-    expect(recordEventTouch).toHaveBeenNthCalledWith(2, "2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c", "ticket_click", event.city);
-    expect(recordEventTouch).toHaveBeenNthCalledWith(3, "2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c", "ticket_click", event.city);
+    expect(recordEventTouch).toHaveBeenNthCalledWith(
+      2,
+      "2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c",
+      "ticket_click",
+      event.city
+    );
+    expect(recordEventTouch).toHaveBeenNthCalledWith(
+      3,
+      "2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c",
+      "ticket_click",
+      event.city
+    );
     expect(rsvpLink).toHaveAttribute("href", "https://example.com/rsvp");
   });
 
@@ -644,7 +749,11 @@ describe("EventDetailPage", () => {
     await user.click(screen.getByRole("button", { name: "Invite a friend" }));
 
     expect(share).toHaveBeenCalledOnce();
-    expect(recordEventTouch).toHaveBeenCalledWith("2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c", "share", event.city);
+    expect(recordEventTouch).toHaveBeenCalledWith(
+      "2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c",
+      "share",
+      event.city
+    );
   });
 
   it("tracks copy and destination-share actions without treating poster generation as a share", async () => {
@@ -658,8 +767,14 @@ describe("EventDetailPage", () => {
     await user.click(screen.getByRole("link", { name: "WhatsApp" }));
     await user.click(screen.getByRole("button", { name: /Instagram story/i }));
 
-    expect(recordEventTouch).toHaveBeenCalledWith("2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c", "share", event.city);
-    expect(vi.mocked(recordEventTouch).mock.calls.filter(([, kind]) => kind === "share")).toHaveLength(2);
+    expect(recordEventTouch).toHaveBeenCalledWith(
+      "2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c",
+      "share",
+      event.city
+    );
+    expect(
+      vi.mocked(recordEventTouch).mock.calls.filter(([, kind]) => kind === "share")
+    ).toHaveLength(2);
   });
 
   it("uses rsvp_click for free-event registration actions", async () => {
@@ -672,6 +787,10 @@ describe("EventDetailPage", () => {
     await screen.findByRole("heading", { name: "Havana Nights" });
     await user.click(screen.getByRole("link", { name: /RSVP/i }));
 
-    expect(recordEventTouch).toHaveBeenCalledWith("2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c", "rsvp_click", event.city);
+    expect(recordEventTouch).toHaveBeenCalledWith(
+      "2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c",
+      "rsvp_click",
+      event.city
+    );
   });
 });

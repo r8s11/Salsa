@@ -91,6 +91,13 @@
       "description": "Compare sneakers, suede-soled shoes, and other footwear for different floors and venue rules.",
       "audience": "Dancers choosing social-dance footwear",
       "lastReviewed": "2026-12-12"
+    },
+    {
+      "slug": "dance-vocabulary",
+      "title": "Salsa and bachata vocabulary",
+      "description": "Common salsa and bachata terms for classes, social dancing, music, Cuban rueda, and bachata styles.",
+      "audience": "Dancers learning common dance terminology",
+      "lastReviewed": "2026-12-12"
     }
   ]
 }

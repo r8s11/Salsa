@@ -891,3 +891,11 @@ The prerenderer read env files with `process.loadEnvFile`, which keeps a value t
 - The guide distinguishes venue rules from general advice, warns against assuming grip or turn behavior, and links venue and calendar discovery. It makes no brand or medical claim.
 - Evidence: `npm run check:docs` passed; 80 guide-integrity tests passed across guide parsing, route links and FAQ rendering; scoped ESLint passed; `npm run build` prerendered the canonical route and sitemap entry.
 - Limitation: the route is verified in the local build, not deployed. No traffic or ranking result is claimed.
+
+## 2026-12-12 — Session 321 closeout
+
+- Added a 30-term salsa and bachata vocabulary guide (`/help/dance-vocabulary`) covering social dancing, partner basics, timing and music, Cuban rueda, and bachata styles.
+- Each term includes a plain-language definition and contextual example. Stable H3 headings provide section anchors; internal links point to the On1/On2 guide and event calendar.
+- Cited source: Kennedy Center bachata education, Salsa Vida, The Dance Dojo, and Bailar Biblioteca, checked December 12, 2026. The guide states that terminology varies by region and instructor.
+- Evidence: `npm run check:docs` passed; 82 guide-integrity tests passed; scoped ESLint passed; `npm run build` prerendered the canonical route and sitemap entry.
+- Limitation: the guide is verified locally, not deployed. No traffic or ranking result is claimed.

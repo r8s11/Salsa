@@ -21,7 +21,7 @@ it('offers all audience guides publicly', async()=>{
     '/help/dancers', '/help/djs', '/help/venues', '/help/organizers',
     '/help/artists', '/help/schools', '/help/listing-access', '/help/primera-noche',
     '/help/affordable-dance', '/help/dancing-alone', '/help/on1-on2',
-    '/help/salsa-social-etiquette', '/help/dance-shoes',
+    '/help/salsa-social-etiquette', '/help/dance-shoes', '/help/dance-vocabulary',
   ]);
 });
 it('marks the Spanish quickstart content as Spanish', async()=>{

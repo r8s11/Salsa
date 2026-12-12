@@ -737,6 +737,7 @@ const runs: Record<string, Run> = {
   },
   'request-listing-send': {
     render() {
+      h.hooks.useAuth.mockReturnValue(authValue({ user: { id: 'user-1' } }));
       const mine: unknown[] = [];
       h.rpc.mockImplementation(async (fn: string, args: { p_name: string }) => {
         if (fn === 'public_entity_directory') return { data: [], error: null };

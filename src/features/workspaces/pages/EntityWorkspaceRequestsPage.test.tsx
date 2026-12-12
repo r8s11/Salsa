@@ -9,6 +9,7 @@ import EntityWorkspaceRequestsPage from "./EntityWorkspaceRequestsPage";
 import { member, renderWorkspacePage } from "./workspaceTestKit";
 
 const rpc = vi.hoisted(() => vi.fn());
+vi.mock("../../../contexts/useAuth", () => ({ useAuth: () => ({ user: { id: "applicant" } }) }));
 vi.mock("../../../lib/supabase", () => ({ supabase: { rpc } }));
 
 type RpcResult = { data: unknown; error: { message: string; code?: string } | null };

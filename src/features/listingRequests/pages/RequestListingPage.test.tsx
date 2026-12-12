@@ -8,6 +8,7 @@ import type { ListingRequest } from "../model";
 import RequestListingPage from "./RequestListingPage";
 
 const rpc = vi.hoisted(() => vi.fn());
+vi.mock("../../../contexts/useAuth", () => ({ useAuth: () => ({ user: { id: "applicant" } }) }));
 vi.mock("../../../lib/supabase", () => ({ supabase: { rpc } }));
 
 type Result = { data: unknown; error: { message: string; code?: string } | null };

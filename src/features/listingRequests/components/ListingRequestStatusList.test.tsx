@@ -7,6 +7,8 @@ import { eventLinkRequest, listingRequest } from "../listingRequestTestKit";
 import type { ListingRequest } from "../model";
 import ListingRequestStatusList from "./ListingRequestStatusList";
 
+const auth = vi.hoisted(() => ({ user: { id: "first" } as { id: string } | null }));
+vi.mock("../../../contexts/useAuth", () => ({ useAuth: () => auth }));
 const rpc = vi.hoisted(() => vi.fn());
 vi.mock("../../../lib/supabase", () => ({ supabase: { rpc } }));
 
@@ -29,9 +31,33 @@ function renderList(filter?: (request: ListingRequest) => boolean) {
 
 const row = (name: RegExp) => screen.findByRole("listitem", { name });
 
-beforeEach(() => rpc.mockReset());
+beforeEach(() => {
+  rpc.mockReset();
+  auth.user = { id: "first" };
+});
 
 describe("ListingRequestStatusList", () => {
+  it("never reuses fresh requests across accounts or fetches while signed out", async () => {
+    const client = new QueryClient();
+    const list = () => (
+      <QueryClientProvider client={client}>
+        <MemoryRouter><ListingRequestStatusList emptyText="No requests" /></MemoryRouter>
+      </QueryClientProvider>
+    );
+    mockRequests([listingRequest()]);
+    const view = render(list());
+    await row(/Casa Habana/);
+    auth.user = { id: "second" };
+    mockRequests([listingRequest({ proposed_name: "Club Tropical" })]);
+    view.rerender(list());
+    expect(screen.queryByRole("listitem", { name: /Casa Habana/ })).not.toBeInTheDocument();
+    await row(/Club Tropical/);
+    auth.user = null;
+    view.rerender(list());
+    expect(screen.queryByRole("listitem", { name: /Club Tropical/ })).not.toBeInTheDocument();
+    expect(rpc).toHaveBeenCalledTimes(2);
+  });
+
   it("shows each request with its status word", async () => {
     mockRequests([
       listingRequest({ id: "r1" }),

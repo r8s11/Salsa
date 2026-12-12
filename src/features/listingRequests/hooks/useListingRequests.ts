@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "../../../contexts/useAuth";
 import type { ManagedKind } from "../../workspaces/model";
 import {
   fetchEventLinkCandidates,
@@ -16,8 +17,10 @@ export const EVENT_LINK_CANDIDATES_KEY = "listing-request-event-candidates";
 
 /** The caller's own requests, newest first. */
 export function useMyListingRequests() {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: [MY_LISTING_REQUESTS_KEY],
+    queryKey: [MY_LISTING_REQUESTS_KEY, user?.id],
+    enabled: !!user?.id,
     queryFn: fetchMyListingRequests,
     staleTime: 30_000,
   });

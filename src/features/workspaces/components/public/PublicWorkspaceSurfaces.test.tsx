@@ -116,6 +116,37 @@ describe("school offerings on the public page", () => {
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("public_school_offerings", { p_slug: "ritmo-vivo" }));
     expect(screen.queryByRole("heading", { name: "Weekly classes" })).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Prices" })).not.toBeInTheDocument();
+    expect(document.getElementById("school-course-data")).toBeNull();
+  });
+
+  it("emits one Course per scheduled class, and nothing a class does not support", async () => {
+    mockRpc({ offerings: { data: offerings, error: null } });
+
+    renderPage();
+
+    await screen.findByRole("heading", { name: "Weekly classes" });
+    const script = document.querySelector<HTMLScriptElement>("#school-course-data")!;
+    expect(script.type).toBe("application/ld+json");
+    const graph = JSON.parse(script.textContent!);
+    expect(graph["@graph"]).toHaveLength(2);
+    const [bachata, salsa] = graph["@graph"];
+    expect(bachata).toMatchObject({ "@type": "Course", name: "Bachata Basics" });
+    expect(bachata.provider).toMatchObject({ "@type": "EducationalOrganization", name: "Ritmo Vivo" });
+    expect(bachata.hasCourseInstance).toMatchObject({
+      "@type": "CourseInstance",
+      instructor: { "@type": "Person", name: "Ana Rivera" },
+      offers: { "@type": "Offer", price: "12.50", priceCurrency: "USD" },
+    });
+    expect(bachata.hasCourseInstance.courseSchedule).toMatchObject({
+      byDay: "https://schema.org/Wednesday",
+      startTime: "20:00",
+      duration: "PT60M",
+      repeatFrequency: "P1W",
+    });
+    expect(salsa.hasCourseInstance.offers).toMatchObject({ price: "20.00" });
+    expect(salsa.hasCourseInstance.instructor).toBeUndefined();
+    // No rating, review or completion claim is invented.
+    expect(JSON.stringify(graph)).not.toMatch(/aggregateRating|reviewCount|educationalCredential/);
   });
 });
 

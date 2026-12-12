@@ -1,6 +1,8 @@
+import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { fetchPublicSchoolOfferings } from "../../api/workspacesRepo";
+import { canonicalUrl, generateSchoolCourseStructuredData, injectStructuredData } from "@/utils/seo";
 import {
   CLASS_LEVEL_LABELS,
   WEEKDAY_LABELS,
@@ -37,12 +39,36 @@ function formatPlanTerms(classCount: number | null, validDays: number | null): s
   return parts.length > 0 ? parts.join(" · ") : null;
 }
 
-export function SchoolOfferingsSection({ slug }: { slug: string }) {
+export function SchoolOfferingsSection({ slug, schoolName }: { slug: string; schoolName: string }) {
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ["public-school-offerings", slug],
     queryFn: () => fetchPublicSchoolOfferings(slug),
     enabled: Boolean(slug),
   });
+
+  // Course data exists only where real classes do: with no class the script is
+  // removed, and a school that never had one never gets it.
+  const scheduledClasses = data?.classes;
+  useEffect(() => {
+    const id = "school-course-data";
+    document.getElementById(id)?.remove();
+    if (!scheduledClasses?.length) return;
+    const graph = generateSchoolCourseStructuredData(
+      { name: schoolName, url: canonicalUrl(`/s/${slug}`) },
+      scheduledClasses.map((cls) => ({
+        title: cls.title,
+        level: CLASS_LEVEL_LABELS[cls.level],
+        weekday: cls.weekday,
+        startTime: cls.start_time,
+        durationMinutes: cls.duration_minutes,
+        instructorName: cls.instructor_name,
+        priceCents: cls.drop_in_cents,
+      }))
+    );
+    if (!graph) return;
+    injectStructuredData(graph.replace(/</g, "\\u003c"), id);
+    return () => document.getElementById(id)?.remove();
+  }, [scheduledClasses, slug, schoolName]);
 
   if (isPending) {
     return (

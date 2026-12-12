@@ -760,3 +760,8 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 
 - Every venue page now carries a crawlable summary above its event list: what the venue is, its city and state, the next approved nights (real links) or an honest "none right now", and links to maps and the city page. Only recorded facts appear; no accessibility, transit, hours or price note is invented.
 - Evidence: `npm run build` → 1,072 routes, checked in `dist/v/5th-mad` and `dist/v/ball-and-chain-miami`; `npx vitest run scripts/public-routes/prerender-routes.test.mjs` → 25 passed; `npx tsc -b` and eslint → exit 0.
+
+## 2026-12-12 — Session 296 closeout
+
+- School pages now emit `Course` structured data for each real weekly class: weekday, start time, duration, weekly repeat, the provider school, an instructor only when named, and a price only when the school lists one. A school without classes gets no Course markup, and the markup is removed when the last class goes. No rating, review or completion claim is emitted.
+- Evidence: `npx vitest run src/features/workspaces/components/public/PublicWorkspaceSurfaces.test.tsx src/features/entities/tests/EntityPages.test.tsx` → 59 passed; `npx tsc -b` and eslint → exit 0; `npm run build` → 1,072 routes.

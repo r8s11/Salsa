@@ -154,3 +154,63 @@ export function generateWebSiteStructuredData(): string {
   };
   return JSON.stringify(data);
 }
+
+/** One real recurring class offer, as the school's public timetable shows it. */
+export type CourseOffer = {
+  title: string;
+  level: string;
+  weekday: number;
+  startTime: string;
+  durationMinutes: number;
+  instructorName: string | null;
+  priceCents: number | null;
+};
+
+const WEEKDAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+/**
+ * Course structured data for a school's weekly timetable, or null when the
+ * school has no scheduled class. Each class is one Course with a CourseInstance
+ * on its weekday and start time; a price appears only when the school lists one,
+ * and no completion claim or rating is ever made.
+ */
+export function generateSchoolCourseStructuredData(
+  school: { name: string; url: string },
+  classes: CourseOffer[],
+): string | null {
+  if (classes.length === 0) return null;
+  const data = {
+    "@context": "https://schema.org",
+    "@graph": classes.map((cls) => ({
+      "@type": "Course",
+      name: cls.title,
+      description: `${cls.title} at ${school.name}: ${cls.level} level, ${WEEKDAY_NAMES[cls.weekday - 1] ?? ""}s.`,
+      provider: {
+        "@type": "EducationalOrganization",
+        name: school.name,
+        sameAs: school.url,
+      },
+      hasCourseInstance: {
+        "@type": "CourseInstance",
+        courseMode: "onsite",
+        courseSchedule: {
+          "@type": "Schedule",
+          byDay: `https://schema.org/${WEEKDAY_NAMES[cls.weekday - 1] ?? ""}`,
+          startTime: cls.startTime,
+          duration: `PT${cls.durationMinutes}M`,
+          repeatFrequency: "P1W",
+        },
+        ...(cls.instructorName && { instructor: { "@type": "Person", name: cls.instructorName } }),
+        ...(cls.priceCents != null && {
+          offers: {
+            "@type": "Offer",
+            category: "Paid",
+            price: (cls.priceCents / 100).toFixed(2),
+            priceCurrency: "USD",
+          },
+        }),
+      },
+    })),
+  };
+  return JSON.stringify(data);
+}

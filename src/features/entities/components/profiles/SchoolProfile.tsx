@@ -129,7 +129,7 @@ export function SchoolProfile({ detail }: { detail: EntityDetail }) {
               />
             </ProfileSection>
           )}
-          <SchoolOfferingsSection slug={school.slug} />
+          <SchoolOfferingsSection slug={school.slug} schoolName={school.name} />
           {confirmed.length > 0 && (
             <ProfileSection id="school-instructors" title="Instructors at this school">
               <p className="pf-page__note">Confirmed current teaching appointments. The school and the instructor both agreed to list this link.</p>

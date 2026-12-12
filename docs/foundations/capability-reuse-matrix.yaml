@@ -1,0 +1,1278 @@
+# Machine-readable capability reuse matrix.
+#
+# Purpose: for each shared capability, name the one mechanism to reuse, where it
+# lives, who consumes it and what must not be rebuilt.
+# Owner: session 397. Foundation contracts: sessions 398-414.
+# Read the named contract before you add a second mechanism.
+#
+# Session IDs are plain integers. Do not zero-pad them: YAML reads 067 as octal.
+# This file is a capability reference, not a dependency graph. "consumers" and
+# "potential_consuming_sessions" are reuse hints. They create no task dependency
+# and no prerequisite. Do not add a "needs" field here.
+#
+# Validation: every session ID below has a playbook in docs/plans/sessions/ and a
+# row in docs/plans/phases.md. Every path below exists on 2026-12-12.
+# Re-run with:
+#   python3 -c "import yaml; yaml.safe_load(open('docs/foundations/capability-reuse-matrix.yaml'))"
+#   then check paths and session IDs as described in docs/foundations/README.md
+#   under the heading Validating the matrix.
+#
+version: 2
+generated_on: 2026-12-12
+verified_on: 2026-12-12
+owner: 397
+
+# A session ID is valid when docs/plans/sessions/ has its playbook. Files for
+# ids below 100 are zero-padded: 023-notifications-database.md for id 23. A row
+# in phases.md or phases-compressed.md is checked as well. These early sessions
+# have no row in either phase file, so their playbook is the only registry record.
+legacy_playbook_only: [23, 53, 66, 67, 74]
+
+status_values: [verified, partial, missing, unverified]
+
+status_meaning:
+  verified: mechanism read in source, referenced paths exist, no known gap in the core rule
+  partial: mechanism exists, but a named part is unread or a known gap remains
+  missing: no implementation found for the capability
+  unverified: no evidence found either way, so do not claim it works
+
+reuse_policy_defaults:
+  inspect_existing_first: true
+  avoid_parallel_implementations: true
+  preserve_existing_contracts: true
+
+capabilities:
+  - capability: row-level-security
+    name: Row-level security predicates
+    purpose: Enforce access in the database, not only in the client.
+    status: partial
+    implementation_paths:
+      - supabase/migrations/20260817000000_event_submissions.sql
+      - supabase/migrations/20260830000001_phase6_host_organizer_access.sql
+      - supabase/migrations/20261008000000_entity_workspaces.sql
+      - supabase/migrations/20261211000000_scene_board_security.sql
+    documentation_references:
+      - docs/foundations/authorization-contract.md
+      - AGENTS.md
+    consumers: [136, 137, 139, 141, 203, 208, 216]
+    potential_consuming_sessions: [398, 399, 408]
+    ownership:
+      foundation_session: 398
+    test_coverage:
+      - supabase/migrations/public_projections.test.ts
+      - src/features/auth/components/RequireAdmin.test.tsx
+    verification_evidence:
+      - read: is_moderator() at 20260817000000 line 25
+      - read: is_admin() and is_active_organizer_member() at 20260830000001 lines 148, 161
+      - counted on 2026-12-12: 61 migration files enable row level security; 105 create policy statements
+    known_limitations:
+      - is_admin() and is_platform_admin() both exist and are not reconciled.
+      - No test exercises every policy; client guards do not prove a server policy.
+    security_considerations:
+      - Anonymous readers must never read a raw table that a projection protects.
+      - A policy must not recurse through a table that the same policy protects.
+    expected_write_locations:
+      - supabase/migrations/ for a policy or predicate change
+    potential_concurrent_write_conflicts:
+      - Two sessions adding predicates can create a second admin check.
+      - A policy rewrite on a public view can drop security_invoker settings.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: public.is_admin(), public.is_moderator(), public.entity_workspace_require()
+      recommended_action: Reuse the named predicate. Add a policy before you add a client check, and reconcile the two admin predicates in session 398.
+      do_not_duplicate:
+        - a second admin or moderator predicate
+        - a client-only authorization check
+        - one policy per calling screen
+
+  - capability: public-event-read
+    name: Public event read
+    purpose: Show approved upcoming events to visitors and signed-in dancers.
+    status: verified
+    implementation_paths:
+      - src/features/events/api/eventsRepo.ts
+      - src/features/events/hooks/useEvent.ts
+      - src/features/events/model/convert.ts
+    documentation_references:
+      - docs/foundations/visibility-and-cache.md
+      - AGENTS.md
+    consumers: [136, 141, 303]
+    potential_consuming_sessions: [276, 305, 408]
+    ownership:
+      foundation_session: 408
+    test_coverage:
+      - src/features/calendar/Calendar.test.tsx
+      - src/pages/EventDetailPage.test.tsx
+      - src/app/App.publicRoutes.test.tsx
+    verification_evidence:
+      - read: src/features/events/api/eventsRepo.ts on 2026-12-12
+      - read: public.public_events in 20261028120200_event_neighborhoods.sql
+    known_limitations:
+      - Calendar duration is a four-hour display default, not a stored end time.
+      - The deployed view definition is not proven by the newest migration.
+    security_considerations:
+      - Anonymous readers must not read the raw events table.
+      - A projection must not expose a private column or a draft row.
+    expected_write_locations:
+      - src/features/events/api/
+      - src/features/events/model/
+      - supabase/migrations/ for a view change
+    potential_concurrent_write_conflicts:
+      - A view rebuild in two sessions can reorder columns.
+      - A query-key change breaks every page that reads the same key.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: public.public_events plus src/features/events/api/eventsRepo.ts
+      recommended_action: Extend eventsRepo and the projection. Do not add a second view or a client status filter.
+      do_not_duplicate:
+        - a second events view
+        - a client-side status filter
+        - a second time converter
+
+  - capability: submission-approval
+    name: Submission approval
+    purpose: Turn a community submission into a public event.
+    status: partial
+    implementation_paths:
+      - supabase/migrations/20261120120000_registered_event_auto_publish.sql
+      - supabase/migrations/20260817000000_event_submissions.sql
+      - src/features/admin/api/submissionsRepo.ts
+    documentation_references:
+      - docs/foundations/workflow-lifecycle.md
+      - docs/operations/integrity-verification.md
+      - AGENTS.md
+    consumers: [67, 71, 141]
+    potential_consuming_sessions: [303, 360]
+    ownership:
+      foundation_session: 400
+    test_coverage:
+      - src/features/admin/pages/AdminSubmissionDetailPage.test.tsx
+      - supabase/tests/listing_requests.sql
+    verification_evidence:
+      - read: function signature approve_event_submission(uuid, uuid[]) at 20261120120000 line 137
+      - read: submission states in 20260817000000_event_submissions.sql
+    known_limitations:
+      - The row lock and repeat-approval guard are not proven.
+      - The member self-publish lane is documented, not re-read.
+    security_considerations:
+      - Only an active moderator or admin may approve.
+      - Approval must not accept a non-pending row twice.
+    expected_write_locations:
+      - supabase/migrations/ for the RPC
+      - src/features/admin/api/ and src/features/admin/pages/
+    potential_concurrent_write_conflicts:
+      - A submitter update racing a moderator approval.
+      - A second approval creating a duplicate event.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: public.approve_event_submission(uuid, uuid[])
+      recommended_action: Reuse the existing RPC. Add a lock and a test before you add another approval path.
+      do_not_duplicate:
+        - a direct insert into events from a submission screen
+        - a second approval function per channel
+
+  - capability: member-self-publish
+    name: Member self-publish
+    purpose: Let an eligible member publish their own pending submission.
+    status: partial
+    implementation_paths:
+      - supabase/migrations/20261120120000_registered_event_auto_publish.sql
+      - supabase/migrations/20261121012558_fix_member_auto_publish_guard.sql
+    documentation_references:
+      - docs/operations/integrity-verification.md
+      - docs/foundations/eligibility-and-evidence.md
+    consumers: [141]
+    potential_consuming_sessions: [405, 413]
+    ownership:
+      foundation_session: 405
+    test_coverage: []
+    verification_evidence:
+      - documented: docs/operations/integrity-verification.md, submission lifecycle row
+    known_limitations:
+      - No test covers a failed eligibility check that leaves the row for review.
+    security_considerations:
+      - Requires an active confirmed account, own submission and payload checks.
+      - A failed check must never publish.
+    expected_write_locations:
+      - supabase/migrations/
+      - src/features/submit-event/
+    potential_concurrent_write_conflicts:
+      - Self-publish racing moderator approval on the same submission.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: the existing self-publish guard in 20261120120000
+      recommended_action: Reuse the guard. Add evidence checks to the gap list before you extend it.
+      do_not_duplicate:
+        - a second publish switch
+        - a client-side eligibility decision
+
+  - capability: authorization
+    name: Authorization and role predicates
+    purpose: Decide whether a caller may act on a resource.
+    status: partial
+    implementation_paths:
+      - supabase/migrations/20260817000000_event_submissions.sql
+      - supabase/migrations/20260830000001_phase6_host_organizer_access.sql
+      - supabase/migrations/20260901235959_platform_admin_function.sql
+      - supabase/migrations/20261008000000_entity_workspaces.sql
+      - src/features/host/hooks/useHostCapabilities.ts
+    documentation_references:
+      - docs/foundations/authorization-contract.md
+      - docs/operations/integrity-verification.md
+    consumers: [113, 136, 215]
+    potential_consuming_sessions: [127, 190]
+    ownership:
+      foundation_session: 398
+    test_coverage:
+      - supabase/tests/listing_requests.sql
+      - supabase/tests/scene_board_security.sql
+    verification_evidence:
+      - read: is_moderator() body at 20260817000000 line 25
+      - read: entity_workspace_require(kind, id, allowed[]) at 20261008000000 line 181
+      - named: is_admin() at 20260830000001 line 148, is_platform_admin() at 20260901235959 line 9
+    known_limitations:
+      - Two admin predicates exist and their difference is not written down.
+      - account_is_active() is call-site specific.
+      - UI capability helpers are not mapped to server guards.
+    security_considerations:
+      - Never accept a role from the client.
+      - Check account state and entity state with the role.
+      - Return the same not-found answer for a hidden row.
+    expected_write_locations:
+      - supabase/migrations/ for a predicate or policy
+      - src/features/host/hooks/ and src/features/admin/
+    potential_concurrent_write_conflicts:
+      - Two sessions editing the same policy or predicate.
+      - A policy change that silently widens access for another feature.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: auth.uid() plus is_admin(), is_moderator(), is_platform_admin(), entity_workspace_require()
+      recommended_action: Reuse a predicate. Read both admin bodies before you copy a guard.
+      do_not_duplicate:
+        - a client-supplied role parameter
+        - a new is_owner column
+        - a generic permission table
+
+  - capability: entity-ownership
+    name: Entity ownership and membership
+    purpose: Know who controls a listing, organizer profile or DJ page.
+    status: partial
+    implementation_paths:
+      - supabase/migrations/20261008000000_entity_workspaces.sql
+      - supabase/migrations/20260830000001_phase6_host_organizer_access.sql
+      - supabase/migrations/20261201050000_entity_claims_single_owner.sql
+      - supabase/migrations/20261202010000_event_editors.sql
+    documentation_references:
+      - docs/foundations/entity-ownership.md
+      - docs/operations/integrity-verification.md
+    consumers: [66, 113, 195]
+    potential_consuming_sessions: [215, 399]
+    ownership:
+      foundation_session: 399
+    test_coverage:
+      - supabase/tests/listing_requests.sql
+    verification_evidence:
+      - read: entity_members at 20261008000000 line 29
+      - read: organizer_members at 20260830000001 line 109
+      - read: dj_owner_id() use in 20261201160000_notifications.sql
+    known_limitations:
+      - Role values per entity kind are not listed in the contract.
+      - No documented transfer path between two owners.
+    security_considerations:
+      - Membership is scoped by kind and ID.
+      - A claim grants nothing until a reviewer accepts it.
+      - Name matching never creates ownership.
+    expected_write_locations:
+      - supabase/migrations/
+      - src/features/workspaces/api/workspacesRepo.ts
+    potential_concurrent_write_conflicts:
+      - Two accepted claims for one listing.
+      - A membership removal racing a workspace save.
+      - A DJ page owner change racing notification rows.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: entity_members, organizer_members, dj_owner_id()
+      recommended_action: Reuse the membership tables and the workspace gate.
+      do_not_duplicate:
+        - a second membership table
+        - listing name matching
+        - a new owner column
+
+  - capability: transition-guard
+    name: Guarded state transition
+    purpose: Move a request or record between states with one server rule.
+    status: verified
+    implementation_paths:
+      - supabase/migrations/20261202080000_instructor_inquiries.sql
+      - supabase/migrations/20261205120100_school_instructor_relationships.sql
+      - supabase/migrations/20261202030000_event_join_requests.sql
+    documentation_references:
+      - docs/foundations/workflow-lifecycle.md
+      - docs/operations/workflow-lifecycle-contract.md
+    consumers: [104, 126, 127]
+    potential_consuming_sessions: [231, 258]
+    ownership:
+      foundation_session: 400
+    test_coverage:
+      - supabase/tests/listing_requests.sql
+    verification_evidence:
+      - read: instructor_inquiry_transition at 20261202080000 line 163
+      - read: shared conventions in docs/operations/workflow-lifecycle-contract.md section 3
+    known_limitations:
+      - "Approved is overloaded across workflows."
+      - Reviews, community requests and recognition have no schema.
+    security_considerations:
+      - Resolve the actor on the server.
+      - Lock or compare a version before the decision.
+      - Reject an unknown edge with 55000.
+    expected_write_locations:
+      - supabase/migrations/ for the transition function
+      - src/features/<feature>/api/ for the caller
+    potential_concurrent_write_conflicts:
+      - Two decisions on one row.
+      - Approve racing withdraw.
+      - A crossed affiliation proposal.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: one security definer RPC per workflow with a pinned search_path
+      recommended_action: Copy the shape, not the states. Keep each workflow's vocabulary.
+      do_not_duplicate:
+        - a generic transition engine
+        - a shared status enum column
+
+  - capability: consent
+    name: Consent record and revocation
+    purpose: Record, limit and remove a person's permission for a stated purpose.
+    status: partial
+    implementation_paths:
+      - supabase/migrations/20261202030000_event_join_requests.sql
+      - supabase/migrations/20261205170000_my_credit_request_removed_status.sql
+      - supabase/migrations/20261202070000_dj_artist_profile_links.sql
+      - supabase/migrations/20261201110000_dj_blocks.sql
+      - supabase/migrations/20261205150000_member_notification_categories.sql
+    documentation_references:
+      - docs/foundations/consent-and-revocation.md
+      - docs/operations/notification-preferences.md
+      - docs/operations/analytics.md
+    consumers: [129, 190, 228]
+    potential_consuming_sessions: [250, 401]
+    ownership:
+      foundation_session: 401
+    test_coverage: []
+    verification_evidence:
+      - read: credit removal and derived removed state in 20261205170000
+      - read: guestbook_enabled check in 20261201150000_content_reports.sql
+      - documented: unsubscribe in docs/operations/notification-preferences.md
+    known_limitations:
+      - No retention period for removed grants.
+      - No test proves a revocation suppresses a queued notice.
+      - Photo consent for people in an image is not modelled.
+    security_considerations:
+      - Consent is per purpose. An absent row is not consent.
+      - Suppress pending and leased notices when consent is removed.
+    expected_write_locations:
+      - supabase/migrations/
+      - src/features/account/ and src/features/workspaces/
+    potential_concurrent_write_conflicts:
+      - A revocation racing a queued send.
+      - A new invite racing a removal for the same subject.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: a per-purpose grant row plus a removal row
+      recommended_action: Reuse the purpose you find. Do not add a universal consent column.
+      do_not_duplicate:
+        - a universal consent column
+        - treating silence as consent
+        - a second unsubscribe path
+
+  - capability: audit
+    name: Audit and activity history
+    purpose: Prove who changed what, and when.
+    status: partial
+    implementation_paths:
+      - supabase/migrations/20260813000100_audit_logs.sql
+      - supabase/migrations/20260818000000_phase12_audit_view_and_rpc.sql
+      - supabase/migrations/20261202080000_instructor_inquiries.sql
+      - supabase/migrations/20261205120100_school_instructor_relationships.sql
+    documentation_references:
+      - docs/foundations/audit-contract.md
+      - docs/operations/workflow-lifecycle-contract.md
+    consumers: [139, 141]
+    potential_consuming_sessions: [127, 232, 402]
+    ownership:
+      foundation_session: 402
+    test_coverage: []
+    verification_evidence:
+      - read: audit_logs columns at 20260813000100 lines 1-7
+      - read: log_event_change() must not raise, comment at 20260813000100 line 13
+    known_limitations:
+      - Guestbook moderation, roster and check-in changes and artist-DJ link decisions write no audit row.
+      - The audit view filters are not documented.
+    security_considerations:
+      - Write in the same transaction as the change.
+      - Never update or delete an audit row.
+      - Do not expose the audit view to anon.
+    expected_write_locations:
+      - supabase/migrations/
+      - the RPC that performs the change
+    potential_concurrent_write_conflicts:
+      - Two sessions adding a trigger to one table.
+      - A status change that writes no row while another path does.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: public.audit_logs plus log_event_change() and typed history tables
+      recommended_action: Add a row to the existing seam. Close the known gaps before adding actions.
+      do_not_duplicate:
+        - a second audit table
+        - an audit row written from the browser
+
+  - capability: notification-dispatch
+    name: Notification dispatch
+    purpose: Send an email, in-app notice or reminder after a change.
+    status: partial
+    implementation_paths:
+      - supabase/migrations/20261201160000_notifications.sql
+      - supabase/migrations/20261202090000_instructor_inquiry_links.sql
+      - supabase/migrations/20261201170000_dj_notification_emails.sql
+      - supabase/functions/send-submission-email/
+    documentation_references:
+      - docs/foundations/notification-contract.md
+      - docs/operations/notification-preferences.md
+      - docs/operations/event-submission-email-notifications.md
+    consumers: [23, 24, 124, 129]
+    potential_consuming_sessions: [214, 403]
+    ownership:
+      foundation_session: 403
+    test_coverage:
+      - supabase/functions/send-submission-email/index.test.ts
+    verification_evidence:
+      - read: notifications triggers and collapse index in 20261201160000
+      - documented: outbox lease, attempt cap and 23-hour cutoff in docs/operations/workflow-lifecycle-contract.md section 4.7
+    known_limitations:
+      - No single inventory lists every sender and its consent class.
+      - Retention for sent rows is not stated.
+      - Push and SMS are not implemented.
+    security_considerations:
+      - Enqueue in the cause transaction. Never send inside it.
+      - Recheck consent at claim time.
+      - Use a server-side key. Never expose it to the browser.
+    expected_write_locations:
+      - supabase/migrations/ for a trigger or outbox
+      - supabase/functions/ for a sender
+    potential_concurrent_write_conflicts:
+      - Two triggers enqueueing for one cause.
+      - A send racing a consent revocation.
+      - A retry creating a second row.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: an outbox row in the cause transaction, claimed and sent later
+      recommended_action: Reuse the outbox for the message class. Do not add a service or a third outbox.
+      do_not_duplicate:
+        - a new notification service
+        - a third outbox table
+        - a send inside the write transaction
+
+  - capability: in-app-notification-read
+    name: In-app notification read
+    purpose: List a user's notices with keyset pagination.
+    status: verified
+    implementation_paths:
+      - supabase/migrations/20261201160000_notifications.sql
+    documentation_references:
+      - docs/foundations/notification-contract.md
+    consumers: [24]
+    potential_consuming_sessions: [403]
+    ownership:
+      foundation_session: 403
+    test_coverage: []
+    verification_evidence:
+      - read: my_notifications(limit, before, before_id) at 20261201160000 line 77
+      - read: table revoked from public, anon and authenticated
+    known_limitations:
+      - The check constraint lists four DJ types only.
+      - No UI test covers the read path.
+    security_considerations:
+      - Return only the caller's rows.
+      - Name an actor only through the existing public reference.
+    expected_write_locations:
+      - supabase/migrations/
+      - src/features/ for the bell UI
+    potential_concurrent_write_conflicts:
+      - A new notice type widening the check while a sender is deployed.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: public.my_notifications(limit, before, before_id)
+      recommended_action: Reuse the RPC. Widen the type check for a new notice.
+      do_not_duplicate:
+        - a direct select on public.notifications
+        - a second pagination scheme
+
+  - capability: moderation-intake
+    name: Report intake and moderation
+    purpose: Take a report, hide content and record a decision.
+    status: partial
+    implementation_paths:
+      - supabase/migrations/20261201150000_content_reports.sql
+      - supabase/migrations/20261201130000_dj_guestbook.sql
+      - src/features/workspaces/components/DjModerationRow.tsx
+    documentation_references:
+      - docs/foundations/moderation-contract.md
+      - docs/foundations/audit-contract.md
+    consumers: [127, 139]
+    potential_consuming_sessions: [195, 216]
+    ownership:
+      foundation_session: 404
+    test_coverage:
+      - src/features/admin/pages/AdminSubmissionDetailPage.test.tsx
+    verification_evidence:
+      - read: content_reports table, indexes and intake guards at 20261201150000 lines 3-40
+    known_limitations:
+      - Targets are DJ pages and guestbook comments only.
+      - The duplicate-report response is unread.
+      - Guestbook moderation writes no audit row.
+    security_considerations:
+      - Intake needs an active account.
+      - A hidden target returns not found, not a hint.
+      - Do not reveal the reporter.
+    expected_write_locations:
+      - supabase/migrations/
+      - src/features/workspaces/ and src/features/admin/
+    potential_concurrent_write_conflicts:
+      - Two moderators deciding one report.
+      - A hide racing a new report on the same target.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: public.submit_content_report(text, uuid, text, text)
+      recommended_action: Add a target kind to the existing table. Keep the decision effect separate.
+      do_not_duplicate:
+        - a table per target kind
+        - an email-only report path
+        - a decision that changes status and hides content in one step
+
+  - capability: eligibility
+    name: Eligibility and evidence
+    purpose: Decide whether a person or row qualifies for an action.
+    status: partial
+    implementation_paths:
+      - supabase/migrations/20260817000000_event_submissions.sql
+      - supabase/migrations/20260831000000_phase5_host_attendance.sql
+      - supabase/migrations/20261028000000_admin_coverage_score.sql
+    documentation_references:
+      - docs/foundations/eligibility-and-evidence.md
+      - docs/operations/instructor-metrics.md
+    consumers: [126, 261]
+    potential_consuming_sessions: [250, 258, 405]
+    ownership:
+      foundation_session: 405
+    test_coverage: []
+    verification_evidence:
+      - read: account_is_active usage in 20260817000000 line 144
+      - documented: coverage score inputs in docs/operations/analytics.md
+    known_limitations:
+      - Review eligibility has no schema.
+      - Trust labels are named but their rule is not documented.
+      - No test proves a missing evidence row blocks publication.
+    security_considerations:
+      - Read stored evidence, never a status word.
+      - Refuse with the missing evidence named.
+    expected_write_locations:
+      - supabase/migrations/
+      - the RPC that decides the action
+    potential_concurrent_write_conflicts:
+      - Evidence arriving while a decision is open.
+      - A label written before its proof row.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: stored evidence checked inside the deciding RPC
+      recommended_action: Add the evidence read to the existing RPC. Do not build one universal predicate.
+      do_not_duplicate:
+        - a universal eligibility predicate
+        - a badge without a source row
+        - treating an RSVP as attendance
+
+  - capability: idempotency
+    name: Idempotent create
+    purpose: Make a retried create safe.
+    status: partial
+    implementation_paths:
+      - supabase/migrations/20261205190000_event_create_request_ids.sql
+      - supabase/migrations/20261202080000_instructor_inquiries.sql
+      - supabase/migrations/20261205120100_school_instructor_relationships.sql
+    documentation_references:
+      - docs/foundations/idempotency-and-reversals.md
+      - docs/operations/workflow-lifecycle-contract.md
+    consumers: [53, 113]
+    potential_consuming_sessions: [128, 406]
+    ownership:
+      foundation_session: 406
+    test_coverage: []
+    verification_evidence:
+      - read: client_key use in 20261202080000
+      - named: revision and 40001 in 20261205120100
+    known_limitations:
+      - No shared request-ID convention covers every create RPC.
+      - No concurrency test exists.
+    security_considerations:
+      - Enforce with a unique index, not a prior select.
+      - A retry must not append a second history row.
+    expected_write_locations:
+      - supabase/migrations/
+    potential_concurrent_write_conflicts:
+      - Two creates with one natural key.
+      - A stale revision overwriting a newer one.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: a natural key plus a partial unique index, or a revision in the where clause
+      recommended_action: Reuse the key you find. Return the stored outcome for an honest retry.
+      do_not_duplicate:
+        - a client-side duplicate check
+        - a global idempotency table
+
+  - capability: reversal
+    name: Reversal
+    purpose: Undo a recorded fact without losing the original.
+    status: partial
+    implementation_paths:
+      - supabase/migrations/20260831000000_phase5_host_attendance.sql
+      - supabase/migrations/20261202030000_event_join_requests.sql
+      - supabase/migrations/20261205170000_my_credit_request_removed_status.sql
+    documentation_references:
+      - docs/foundations/idempotency-and-reversals.md
+    consumers: [53, 116]
+    potential_consuming_sessions: [258, 406]
+    ownership:
+      foundation_session: 406
+    test_coverage: []
+    verification_evidence:
+      - documented: check-in reversal and credit removal in docs/operations/workflow-lifecycle-contract.md section 3
+    known_limitations:
+      - No concurrency test covers two reversals of one fact.
+      - No award ledger exists.
+    security_considerations:
+      - Only the workflow's authorized actor may reverse.
+      - Keep the original timestamp.
+    expected_write_locations:
+      - supabase/migrations/
+      - the RPC that owns the fact
+    potential_concurrent_write_conflicts:
+      - A reversal racing the original write.
+      - Two reversals of one check-in.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: a reversal row or timestamp beside the original
+      recommended_action: Reuse the reversal columns. Do not delete the original row.
+      do_not_duplicate:
+        - an undo that deletes the original
+        - a second reversal table per feature
+
+  - capability: time-resolution
+    name: Time zone resolution
+    purpose: Show an event or class at the right local time.
+    status: verified
+    implementation_paths:
+      - src/features/events/model/convert.ts
+      - src/shared/utils/timezone.ts
+      - src/utils/ics.ts
+    documentation_references:
+      - docs/foundations/occurrence-and-timezone.md
+      - AGENTS.md
+    consumers: [307, 360]
+    potential_consuming_sessions: [407]
+    ownership:
+      foundation_session: 407
+    test_coverage:
+      - src/shared/utils/timezone.test.ts
+      - src/utils/series.test.ts
+    verification_evidence:
+      - read: timeZoneForDisplay at src/shared/utils/timezone.ts line 107
+      - read: DEFAULT_DURATION_HOURS and the conversion in convert.ts
+    known_limitations:
+      - No end time is stored for a general event.
+      - School class series across DST is untested.
+    security_considerations:
+      - Never render a server timestamp as local time without a zone.
+    expected_write_locations:
+      - src/shared/utils/
+      - src/features/events/model/
+    potential_concurrent_write_conflicts:
+      - A second converter appearing in a new feature.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: timeZoneForDisplay() plus src/features/events/model/convert.ts
+      recommended_action: Reuse both. Do not add a resolver or use new Date() in convert.ts.
+      do_not_duplicate:
+        - a second time zone resolver
+        - a second event converter
+        - date math outside Temporal
+
+  - capability: recurring-occurrence
+    name: Recurring occurrence
+    purpose: Repeat an event or class on a schedule without copying rows.
+    status: partial
+    implementation_paths:
+      - src/utils/series.ts
+      - supabase/migrations/20261202100000_school_class_series.sql
+      - supabase/migrations/20261203010000_school_class_changes.sql
+    documentation_references:
+      - docs/foundations/occurrence-and-timezone.md
+    consumers: [74, 113]
+    potential_consuming_sessions: [307, 407]
+    ownership:
+      foundation_session: 407
+    test_coverage:
+      - src/utils/series.test.ts
+    verification_evidence:
+      - named: series and class series migrations, listed 2026-12-12
+      - read: series FK rule in docs/operations/integrity-verification.md
+    known_limitations:
+      - Expansion logic is not documented in the contract.
+      - No test covers a moved class across DST.
+    security_considerations:
+      - A series row is not a publication. Only the event row is.
+    expected_write_locations:
+      - src/utils/
+      - supabase/migrations/
+    potential_concurrent_write_conflicts:
+      - A series edit racing a single-occurrence change.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: series_id plus src/utils/series.ts
+      recommended_action: Reuse the series link. Do not copy one row per occurrence.
+      do_not_duplicate:
+        - a new recurrence field
+        - materialized occurrence rows
+
+  - capability: public-cache
+    name: Public visibility and cache
+    purpose: Serve public data and refresh it after a change.
+    status: partial
+    implementation_paths:
+      - src/app/providers.tsx
+      - src/features/events/api/eventsRepo.ts
+      - scripts/public-routes/prerender-routes.mjs
+    documentation_references:
+      - docs/foundations/visibility-and-cache.md
+      - AGENTS.md
+    consumers: [136, 303]
+    potential_consuming_sessions: [302, 408]
+    ownership:
+      foundation_session: 408
+    test_coverage:
+      - scripts/public-routes/public-routes.test.mjs
+      - supabase/migrations/public_projections.test.ts
+    verification_evidence:
+      - read: staleTime 5 minutes and retry 1 in src/app/providers.tsx
+      - read: projection security test name
+    known_limitations:
+      - No single invalidation map.
+      - Deployed HTTP cache headers are not documented.
+    security_considerations:
+      - Never cache a private row in a public projection.
+    expected_write_locations:
+      - src/app/providers.tsx
+      - src/features/*/api/
+      - scripts/public-routes/
+    potential_concurrent_write_conflicts:
+      - Two sessions changing one query key.
+      - A view rebuild that moves a column.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: a projection view plus TanStack Query defaults
+      recommended_action: Add a key to the existing query cache. Record the invalidation in the contract.
+      do_not_duplicate:
+        - a second client cache
+        - a service-worker data cache
+        - a second projection
+
+  - capability: media-upload
+    name: Media upload and access
+    purpose: Accept, store and show an image.
+    status: partial
+    implementation_paths:
+      - supabase/migrations/20261205160000_listing_images.sql
+      - supabase/migrations/20261205120000_instructor_profile_media.sql
+      - supabase/migrations/20261201020000_dj_profile_phase2.sql
+      - supabase/migrations/20260919201305_public_event_flyer_uploads.sql
+    documentation_references:
+      - docs/foundations/media-access-contract.md
+      - docs/operations/events-and-geography.md
+    consumers: [119, 280]
+    potential_consuming_sessions: [228, 341, 409]
+    ownership:
+      foundation_session: 409
+    test_coverage:
+      - scripts/storage-acceptance/verify.mjs
+    verification_evidence:
+      - read: bucket rows and limits at 20261205160000 line 6, 20261205120000 line 64, 20261201020000 line 99
+      - read: processor-only insert policy at 20261201020000 line 100
+    known_limitations:
+      - No retention rule for replaced or archived images.
+      - No rule for a person shown in a flyer they did not upload.
+      - EXIF stripping is unverified.
+    security_considerations:
+      - A public bucket is published data.
+      - Write access is a policy, not a UI rule.
+      - Re-encoding happens only in the trusted processor.
+    expected_write_locations:
+      - supabase/migrations/ for a bucket
+      - src/features/*/components/ for the uploader
+    potential_concurrent_write_conflicts:
+      - A replacement overwriting a URL another page still shows.
+      - Two sessions adding a policy to storage.objects.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: a bucket with a size and MIME limit plus storage.objects policies
+      recommended_action: Reuse the bucket for that purpose. Use a new path for a replacement.
+      do_not_duplicate:
+        - a base64 column
+        - a bucket without a policy
+        - a second URL convention
+
+  - capability: workspace-ui
+    name: Workspace and desk components
+    purpose: Give editors one consistent shell, state and field set.
+    status: partial
+    implementation_paths:
+      - src/features/workspaces/components/
+      - src/components/desk/
+      - src/features/workspaces/pages/workspaceTestKit.tsx
+    documentation_references:
+      - docs/foundations/workspace-components.md
+      - design/components/README.md
+      - DESIGN.md
+    consumers: [113, 116]
+    potential_consuming_sessions: [410]
+    ownership:
+      foundation_session: 410
+    test_coverage:
+      - src/features/workspaces/components/EventJoinRequests.test.tsx
+      - src/features/workspaces/components/EventAssociationsPanel.test.tsx
+      - src/components/desk/Desk.test.tsx
+    verification_evidence:
+      - listed: src/features/workspaces/components on 2026-12-12
+      - read: design/components/README.md
+    known_limitations:
+      - Only VenueMapCard has a documented prop contract.
+      - No test proves a viewer sees disabled controls rather than a hidden page.
+    security_considerations:
+      - A disabled control is not authorization. The server still decides.
+    expected_write_locations:
+      - src/features/workspaces/components/
+      - src/components/desk/
+    potential_concurrent_write_conflicts:
+      - Two sessions editing workspace.css or one shared component.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: WorkspaceFrame, WorkspaceQueryState, WorkspaceMutationStatus, WorkspaceField
+      recommended_action: Reuse the kit. Import from src, never from design/.
+      do_not_duplicate:
+        - a second workspace shell
+        - a second status line
+        - an import from design/
+
+  - capability: metrics
+    name: Private metrics and aggregation
+    purpose: Report counts without exposing a person.
+    status: partial
+    implementation_paths:
+      - supabase/migrations/20261028000000_admin_coverage_score.sql
+      - supabase/migrations/20261201200000_dj_metrics.sql
+      - src/shared/analytics/posthog.ts
+    documentation_references:
+      - docs/foundations/analytics-privacy.md
+      - docs/operations/analytics.md
+      - docs/operations/instructor-metrics.md
+    consumers: [132, 139]
+    potential_consuming_sessions: [411]
+    ownership:
+      foundation_session: 411
+    test_coverage: []
+    verification_evidence:
+      - read: memory-only and DNT rules in docs/operations/analytics.md
+      - named: coverage score migration
+    known_limitations:
+      - No small-count suppression rule is recorded.
+      - Retention for analytics facts is not stated.
+      - The Umami rotation instant needs owner verification.
+    security_considerations:
+      - No browser export of person-level rows.
+      - No join from analytics to a named account outside admin.
+      - Honour Do Not Track and Global Privacy Control.
+    expected_write_locations:
+      - supabase/migrations/ for an aggregate RPC
+      - src/features/admin/model/
+    potential_concurrent_write_conflicts:
+      - Two sessions changing one aggregate definition.
+      - An event added to one taxonomy and not another.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: an admin-only RPC returning aggregates
+      recommended_action: Reuse the aggregate path. State window, zone and denominator.
+      do_not_duplicate:
+        - row-level export to the browser
+        - a second analytics client
+        - a persistent visitor identifier
+
+  - capability: test-fixtures
+    name: Test fixtures and scenario builders
+    purpose: Build actors, events and requests for a repeatable test.
+    status: partial
+    implementation_paths:
+      - src/test/setup.ts
+      - src/test/mockMetros.ts
+      - src/features/workspaces/pages/workspaceTestKit.tsx
+      - src/features/listingRequests/listingRequestTestKit.ts
+      - scripts/artist-rsvp-acceptance/verify.mjs
+    documentation_references:
+      - docs/foundations/test-scenario-catalog.md
+      - docs/operations/test-scenario-catalog.md
+    consumers: [141, 258]
+    potential_consuming_sessions: [412]
+    ownership:
+      foundation_session: 412
+    test_coverage:
+      - supabase/tests/listing_requests.sql
+      - supabase/tests/scene_board_security.sql
+    verification_evidence:
+      - read: both SQL harness files and the fixture kit
+      - read: isolation rules in docs/operations/test-scenario-catalog.md section 5
+    known_limitations:
+      - No shared SQL actor factory.
+      - No event, request or consent factory.
+      - No concurrency helper.
+    security_considerations:
+      - Never run a fixture against production.
+      - Use a disposable cluster and roll back.
+    expected_write_locations:
+      - src/test/
+      - supabase/tests/support/
+      - scripts/
+    potential_concurrent_write_conflicts:
+      - Two test files sharing one schema or one fixed row.
+      - A global seed database.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: the SQL harness, workspaceTestKit and listingRequestTestKit
+      recommended_action: Extend the existing harness. Add plain factories, not a runner.
+      do_not_duplicate:
+        - a new test runner
+        - a browser runner
+        - a shared mutable seed database
+
+  - capability: journey-proof
+    name: Journey verification
+    purpose: Prove a multi-step flow from actor to result.
+    status: missing
+    implementation_paths: []
+    documentation_references:
+      - docs/foundations/journey-verification.md
+      - docs/operations/test-scenario-catalog.md
+    consumers: [141, 360]
+    potential_consuming_sessions: [413, 414]
+    ownership:
+      foundation_session: 413
+    test_coverage:
+      - scripts/artist-rsvp-acceptance/verify.mjs
+    verification_evidence:
+      - read: no browser automation dependency in package.json
+      - read: manual screenshot rule in docs/operations/test-scenario-catalog.md section 1
+    known_limitations:
+      - No journey checklist file exists.
+      - Every UI step is a manual run with screenshots.
+    security_considerations:
+      - Use a disposable database and test accounts.
+      - Do not record a real person's data in evidence.
+    expected_write_locations:
+      - docs/plans/sessions/ evidence folders
+      - scripts/
+    potential_concurrent_write_conflicts:
+      - Two sessions writing one evidence folder.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: a recorded command plus a screenshot per step
+      recommended_action: Add per-journey checklists. Do not add a browser runner for one flow.
+      do_not_duplicate:
+        - a claim without a command and a result
+        - a second acceptance harness
+
+  - capability: release-gate
+    name: Release validation
+    purpose: Decide that a change may ship.
+    status: verified
+    implementation_paths:
+      - package.json
+      - scripts/check-docs.mjs
+      - scripts/check-plan.mjs
+      - scripts/check-acceptance-evidence.mjs
+    documentation_references:
+      - docs/foundations/release-validation.md
+      - AGENTS.md
+      - docs/plans/phases-rules.md
+    consumers: [142]
+    potential_consuming_sessions: [414]
+    ownership:
+      foundation_session: 414
+    test_coverage:
+      - scripts/check-docs.test.mjs
+      - scripts/plan-shortcuts.test.mjs
+    verification_evidence:
+      - ran: npm run check:docs passed on 2026-12-12
+      - read: scripts and commands in package.json
+    known_limitations:
+      - No staging environment is documented.
+      - No automated browser regression.
+    security_considerations:
+      - A migration must reach the database before a dependent frontend.
+      - Never edit an applied migration.
+    expected_write_locations:
+      - package.json
+      - .github/workflows/
+      - scripts/
+    potential_concurrent_write_conflicts:
+      - Two sessions editing one workflow file.
+      - Two migrations with the same timestamp order.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: lint, vitest, build, check:docs, check:plan
+      recommended_action: Run the existing gates. Do not add a private checklist.
+      do_not_duplicate:
+        - a second documentation checker
+        - a release script that skips the gates
+
+  - capability: institution-reviews
+    name: Instructor reviews
+    purpose: Collect, moderate and publish a review with proof.
+    status: missing
+    implementation_paths: []
+    documentation_references:
+      - docs/plans/sessions/126-review-eligibility-and-proof.md
+      - docs/plans/sessions/127-reporting-moderation-disputes.md
+      - docs/plans/sessions/128-publish-reviews-and-responses.md
+      - docs/foundations/eligibility-and-evidence.md
+    consumers: [126, 127, 128]
+    potential_consuming_sessions: [405]
+    ownership:
+      foundation_session: 405
+    test_coverage: []
+    verification_evidence:
+      - searched: no review table in supabase/migrations on 2026-12-12
+      - read: planned policy in docs/operations/workflow-lifecycle-contract.md section 2.4
+    known_limitations:
+      - No table, status constraint or RPC exists.
+      - Session 126 is blocked.
+    security_considerations:
+      - A reviewer must not be the instructor, delegate, owner or acting school member.
+      - One proof per account and instructor.
+    expected_write_locations:
+      - supabase/migrations/
+      - src/features/entities/
+    potential_concurrent_write_conflicts:
+      - Two reviews for one proof.
+      - Two moderators deciding one review.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: none yet. Reuse the transition guard and audit seams when built.
+      recommended_action: Treat every review claim as unverified. Build on sessions 126-128 only.
+      do_not_duplicate:
+        - a review table before session 126 decides eligibility
+        - a public rating without proof
+
+  - capability: peer-recognition
+    name: Peer recognition
+    purpose: Record a peer thanks or an issued recognition.
+    status: missing
+    implementation_paths: []
+    documentation_references:
+      - docs/plans/sessions/248-scene-sc-47.md
+      - docs/plans/sessions/250-scene-sc-49.md
+      - docs/operations/workflow-lifecycle-contract.md
+    consumers: [248, 250]
+    potential_consuming_sessions: [268, 269]
+    ownership:
+      foundation_session: 406
+    test_coverage: []
+    verification_evidence:
+      - searched: no recognition table in supabase/migrations on 2026-12-12
+    known_limitations:
+      - No schema. Sessions 245 and 249-252 are planned or blocked.
+      - Duplicate-award prevention is not implemented.
+    security_considerations:
+      - A recognition must not reveal a private relationship.
+      - Consent is required before a name appears.
+    expected_write_locations:
+      - supabase/migrations/
+      - src/features/entities/
+    potential_concurrent_write_conflicts:
+      - Two awards for one act.
+      - An opt-out racing a new award.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: none yet. Reuse the credit and reversal seams when built.
+      recommended_action: Do not build an award ledger before session 406 defines reversals.
+      do_not_duplicate:
+        - a second credit ledger
+        - a public badge without consent
+
+  - capability: community-request
+    name: Community request
+    purpose: Track a request for a class, night or scene activity.
+    status: missing
+    implementation_paths: []
+    documentation_references:
+      - docs/plans/sessions/195-scene-board-and-practice-room.md
+      - docs/operations/workflow-lifecycle-contract.md
+    consumers: [195]
+    potential_consuming_sessions: [224, 231]
+    ownership:
+      foundation_session: 400
+    test_coverage: []
+    verification_evidence:
+      - searched: no community request table in supabase/migrations on 2026-12-12
+      - read: planned states Open, Considering, Trying, listed, closed in the workflow contract
+    known_limitations:
+      - No schema and no stored vocabulary. Session 224 owns it.
+    security_considerations:
+      - A requester must not see another requester's private contact.
+      - A listed outcome must not imply organizer commitment.
+    expected_write_locations:
+      - supabase/migrations/
+      - src/features/
+    potential_concurrent_write_conflicts:
+      - Two moderators moving one request.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: none yet. Reuse the transition guard when built.
+      recommended_action: Wait for session 224 to define the states. Do not add a status enum now.
+      do_not_duplicate:
+        - a generic request table
+        - the shared status enum
+
+  - capability: clip-feedback
+    name: Clip feedback
+    purpose: Give or receive feedback on a shared practice clip.
+    status: missing
+    implementation_paths: []
+    documentation_references:
+      - docs/plans/sessions/228-scene-sc-27.md
+      - docs/plans/sessions/232-scene-sc-31.md
+      - docs/foundations/moderation-contract.md
+    consumers: [228, 232]
+    potential_consuming_sessions: [404]
+    ownership:
+      foundation_session: 404
+    test_coverage: []
+    verification_evidence:
+      - searched: no clip or feedback table in supabase/migrations on 2026-12-12
+      - read: scene membership gate in 20261211000000_scene_board_security.sql
+    known_limitations:
+      - Scene has a membership gate but no clip or feedback rows.
+      - Recording consent and removal request path are undecided.
+    security_considerations:
+      - Access must not outlive the revocation window.
+      - A clip of another person needs their permission.
+    expected_write_locations:
+      - supabase/migrations/
+      - src/features/
+    potential_concurrent_write_conflicts:
+      - A stop-sharing request racing a playback grant.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: none yet. Reuse the media and moderation seams when built.
+      recommended_action: Do not build intake before session 228 decides consent and removal.
+      do_not_duplicate:
+        - a second media bucket for clips
+        - a report path outside content_reports
+
+  - capability: retention-and-deletion
+    name: Retention and account deletion
+    purpose: Decide how long a fact is kept and what deletion removes.
+    status: unverified
+    implementation_paths: []
+    documentation_references:
+      - docs/plans/sessions/138-deletion-retention.md
+      - docs/foundations/consent-and-revocation.md
+    consumers: [138]
+    potential_consuming_sessions: [401]
+    ownership:
+      foundation_session: 401
+    test_coverage:
+      - supabase/tests/listing_requests.sql
+    verification_evidence:
+      - searched: no retention policy document found on 2026-12-12
+      - read: profile cascade in 20261201160000_notifications.sql
+    known_limitations:
+      - No retention period is written for grants, notices, audit rows or media.
+      - Account deletion behaviour is not verified here.
+    security_considerations:
+      - Deletion must not break an audit trail or another person's record.
+      - A cascade must not silently delete shared evidence.
+    expected_write_locations:
+      - supabase/migrations/
+      - docs/operations/
+    potential_concurrent_write_conflicts:
+      - A cascade added by one feature deleting another feature's rows.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: none yet. Session 401 sets the rule first.
+      recommended_action: Report the gap. Do not delete rows from a new path before 401 decides.
+      do_not_duplicate:
+        - a per-feature deletion policy
+        - a hard delete that removes audit evidence

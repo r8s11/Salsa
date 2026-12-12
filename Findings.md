@@ -782,3 +782,9 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 
 - An event URL that no longer resolves is never shown as a current listing. One shared rule (`eventRecovery`) prefers the series page, then the city page, and otherwise shows a clear not-found that says the event is no longer listed and links the calendar. Prerendering never emits an expired listing, so both paths agree.
 - Evidence: `npx vitest run src/features/events/model/eventRecovery.test.ts src/pages/EventDetailPage.test.tsx` → 44 passed; `npx tsc -b` and eslint → exit 0; `npm run build` → 1,072 routes.
+
+## 2026-12-12 — Session 302 closeout
+
+- IndexNow adapter added (`scripts/public-routes/indexnow.mjs`) with an opt-in runner (`npm run notify:indexnow`). It submits only indexable URLs from the public route table, reports created/updated/removed URLs, suppresses duplicates, retries 429/5xx and never retries a bad key. Disabled without `INDEXNOW_KEY`.
+- Evidence: 27 tests passed; eslint exit 0; the dry run printed a valid payload; a real POST without a hosted key got HTTP 403, so nothing was indexed.
+- Remaining: the owner must host `public/<key>.txt` and set `INDEXNOW_KEY` to enable it.

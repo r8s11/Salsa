@@ -266,3 +266,6 @@ marketing/video/
 
 *storybook.log
 storybook-static
+
+# IndexNow published-URL state (scripts/public-routes/notify-indexnow.mjs)
+.indexnow/

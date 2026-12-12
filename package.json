@@ -20,6 +20,7 @@
     "db:reset": "supabase db reset",
     "check:docs": "node scripts/check-docs.mjs",
     "check:seo": "node scripts/public-routes/seo-smoke.mjs",
+    "notify:indexnow": "node scripts/public-routes/notify-indexnow.mjs",
     "check:evidence": "node scripts/check-acceptance-evidence.mjs",
     "check:plan": "node scripts/check-plan.mjs",
     "plan:view": "node scripts/check-plan.mjs --format",

@@ -1,11 +1,9 @@
 import AdminEventsToolbar from "./AdminEventsToolbar";
-import AdminFilterChips from "../common/AdminFilterChips";
+import AdminFilterChips, { type AdminFilterChip } from "../common/AdminFilterChips";
 import type { EventFilters, SortKey } from "../../model/eventsQuery";
 import type { SortDir } from "../../model/listState";
 
 type EventSort = { key: SortKey; dir: SortDir };
-
-export type EventsFilterChip = { key: string; label: string; onRemove: () => void };
 
 /**
  * The list's filter card: the toolbar, then one chip per active filter so the
@@ -27,7 +25,7 @@ export default function AdminEventsFilterBar({
   onSortChange: (next: EventSort) => void;
   drawerFilterCount: number;
   onOpenDrawer: () => void;
-  chips: EventsFilterChip[];
+  chips: AdminFilterChip[];
   onClearAll: () => void;
 }) {
   return (

@@ -21,10 +21,10 @@ import gsap from "gsap";
  * Text is painted at rest in CSS. These hooks only run when motion is
  * allowed and never set opacity to 0 on copy — the heading and CTAs stay
  * readable throughout. Reduced motion never adds `hero--motion`, so the
- * unsplit source stays visible and the record rests.
+ * heading stays visible and the record rests.
  */
 export function useHeroMotion(heroRef: RefObject<HTMLElement | null>, headingKey: string) {
-  // Text: word-by-word rise, then eyebrow / subtitle / actions behind it.
+  // Text: word-by-word rise, then subtitle / actions behind it.
   useLayoutEffect(() => {
     const hero = heroRef.current;
     if (!hero || typeof window.matchMedia !== "function") return;
@@ -36,7 +36,7 @@ export function useHeroMotion(heroRef: RefObject<HTMLElement | null>, headingKey
       const ctx = gsap.context(() => {
         const words = hero.querySelectorAll(".hero-split-word");
         const support = hero.querySelectorAll(
-          '[data-enter="eyebrow"], [data-enter="subtitle"], [data-enter="cta"]'
+          '[data-enter="subtitle"], [data-enter="cta"]'
         );
         const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
 

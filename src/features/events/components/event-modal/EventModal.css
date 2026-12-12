@@ -32,7 +32,7 @@
   background: var(--surface);
   border-radius: var(--radius-xl);
   /* One elevation, stated once: a real offset shadow. */
-  box-shadow: 0 30px 60px -18px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 30px 60px -18px var(--shadow-text);
   overflow: hidden;
 }
 

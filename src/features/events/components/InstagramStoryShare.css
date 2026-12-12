@@ -82,7 +82,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-md);
-  background: rgba(6, 10, 21, 0.82);
+  background: var(--media-scrim);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }

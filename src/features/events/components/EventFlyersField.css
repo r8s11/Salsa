@@ -183,7 +183,7 @@
   padding: 2px 8px;
   border-radius: var(--radius-full);
   background: var(--gold);
-  color: #1a1206;
+  color: var(--on-gold);
   font-family: var(--font-ui);
   font-size: 0.6875rem;
   font-weight: 700;
@@ -198,7 +198,7 @@
   place-content: center;
   justify-items: center;
   gap: 6px;
-  background: rgb(0 0 0 / 0.6);
+  background: var(--shadow-deep);
   color: var(--text);
   font-family: var(--font-body);
   font-size: 0.8125rem;

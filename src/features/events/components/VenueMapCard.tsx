@@ -50,7 +50,6 @@ export default function VenueMapCard({
   return (
     <section className="venue-card" aria-labelledby="venue-card-label">
           <div className="venue-card__preview">
-            <div className="venue-card__grid" aria-hidden="true" />
             <span className="venue-card__pin" aria-hidden="true">
               <MapPin size={26} />
             </span>

@@ -135,6 +135,25 @@ colors:
   sleeve-live-music: "#ffb690"
   sleeve-live-music-deep: "#bf5300"
   sleeve-live-music-ink: "#552100"
+  ink: "#000000"
+  metal-shadow: "#77777b"
+  metal-highlight: "#dedbd5"
+  metal-steel: "#85858a"
+  metal-brass: "#c5b89d"
+  admin-logo-light: "#fdf2f8"
+  admin-logo-mid: "#fce7f3"
+  admin-logo-shade: "#fbcfe8"
+  vinyl-highlight: "#ef2c58"
+  vinyl-shadow: "#9c1035"
+  portrait-indigo: "#1b2542"
+  portrait-violet: "#4a1d6e"
+  portrait-night: "#1a2440"
+  shadow-soft: "rgba(0, 0, 0, 0.3)"
+  shadow-panel: "rgba(0, 0, 0, 0.45)"
+  shadow-text: "rgba(0, 0, 0, 0.5)"
+  shadow-deep: "rgba(0, 0, 0, 0.6)"
+  media-scrim: "rgba(6, 10, 21, 0.82)"
+  media-opaque: "rgba(6, 10, 22, 0.92)"
 typography:
   display-lg:
     fontFamily: Epilogue
@@ -236,7 +255,68 @@ typography:
     fontWeight: "800"
     lineHeight: "1.15"
     fontFeature: '"tnum", "lnum"'
+  micro-badge:
+    fontFamily: Epilogue
+    fontSize: "0.625rem"
+  section-title:
+    fontFamily: Epilogue
+    fontSize: "1.75rem"
+  event-display:
+    fontFamily: Epilogue
+    fontSize: 2.5rem
+  section-display:
+    fontFamily: Epilogue
+    fontSize: "2.25rem"
+  lead:
+    fontFamily: Be Vietnam Pro
+    fontSize: "1.25rem"
+  retail-title:
+    fontFamily: Barlow Condensed
+    fontSize: "clamp(2.75rem, 5vw, 4.75rem)"
+  retail-collection:
+    fontFamily: Barlow Condensed
+    fontSize: "clamp(3.5rem, 7vw, 7rem)"
+  retail-masthead:
+    fontFamily: Barlow Condensed
+    fontSize: "clamp(4.25rem, 7.4vw, 6rem)"
+  missing-page:
+    fontFamily: Epilogue
+    fontSize: "clamp(5rem, 15vw, 9rem)"
+  vinyl-title:
+    fontFamily: Epilogue
+    fontSize: "6.6px"
+  vinyl-imprint:
+    fontFamily: Epilogue
+    fontSize: "3.6px"
+  export-lettering:
+    fontFamily: Poster Lettering
+    fontSize: "46px"
+  export-condensed:
+    fontFamily: Poster Condensed
+    fontSize: "34px"
+  export-fine:
+    fontFamily: Poster Condensed
+    fontSize: "25px"
+  export-caption:
+    fontFamily: Poster Condensed
+    fontSize: "26px"
+  export-credit:
+    fontFamily: Poster Condensed
+    fontSize: "28px"
+  export-label:
+    fontFamily: Poster Condensed
+    fontSize: "30px"
+  export-detail:
+    fontFamily: Poster Condensed
+    fontSize: "38px"
+  export-headline:
+    fontFamily: Poster Condensed
+    fontSize: "44px"
+  export-display:
+    fontFamily: Poster Condensed
+    fontSize: "56px"
 rounded:
+  dj-hardware: 10px
   sm: 0.25rem
   DEFAULT: 0.5rem
   md: 0.75rem

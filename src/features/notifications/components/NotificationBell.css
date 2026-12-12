@@ -145,11 +145,11 @@ a.notification-bell__row:hover {
   background: var(--row-hover);
 }
 
-/* Unread is marked by the rule and weight, not by color alone. */
+/* Unread is marked by a tint and weight, not by color alone. */
 .notification-bell__item[data-unread="true"] .notification-bell__row {
   color: var(--text);
   font-weight: 600;
-  box-shadow: inset 3px 0 0 var(--red-bright);
+  background-color: var(--red-dim);
 }
 
 .notification-bell__time {

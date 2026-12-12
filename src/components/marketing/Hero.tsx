@@ -1,9 +1,8 @@
 import "temporal-polyfill/global";
 import { useLocation } from "react-router-dom";
 import ButtonLink from "../ui/ButtonLink";
-import IconButton from "../ui/IconButton";
-import { Diamond, Pause, Play } from "lucide-react";
-import { Fragment, useMemo, useEffect, useRef, useState, type CSSProperties } from "react";
+import { Diamond } from "lucide-react";
+import { Fragment, useMemo, useEffect, useRef, type CSSProperties } from "react";
 import "./Hero.css";
 import "./Hero.responsive.css";
 import { useEvents } from "../../features/events/hooks/useEvent";
@@ -84,8 +83,6 @@ function Hero() {
     { num: loadFailed ? null : venueCount, label: venueCount === 1 ? "Venue" : "Venues" },
     { num: cityShort, label: "On The Floor" },
   ];
-
-  const [tickerPaused, setTickerPaused] = useState(false);
 
   // The heading's words never break, so its size is capped by the longest
   // one: a long city name or 200% text zoom shrinks the type to fit the
@@ -178,7 +175,7 @@ function Hero() {
   }, []);
 
   // Park the ambient animations while the hero is off-screen: the glow
-  // pulse, grid drift, marquee and disc spin run forever by design, but
+  // pulse and disc spin run forever by design, but
   // there is no reason to composite them behind the fold.
   useEffect(() => {
     const hero = heroRef.current;
@@ -196,7 +193,6 @@ function Hero() {
       {/* Atmospheric background */}
       <div className="hero-bg hero-enter" data-enter="bg" aria-hidden="true">
         <div className="hero-glow" />
-        <div className="hero-grid" />
         <div className="hero-vinyl hero-enter" data-enter="vinyl" aria-hidden="true">
           <div className="hero-vinyl__glow" />
           <div className="hero-vinyl__disc">
@@ -238,44 +234,13 @@ function Hero() {
 
       <div className="container">
         <div className="hero-content">
-          <div className="hero-eyebrow hero-enter" data-enter="eyebrow">
-            <span className="hero-eyebrow-line" aria-hidden="true" />
-            <span>
-              {cityLabel
-                ? `Salsa & Bachata Events ${nearby ? "near" : "in"} ${cityLabel}`
-                : "Salsa & Bachata Events"}
-            </span>
-          </div>
-
           <h1
             className="hero-heading hero-enter"
             data-enter="heading"
             data-split-words
             style={{ "--hero-word-ch": longestHeadingWord } as CSSProperties}
           >
-            <span className="hero-split-source">
-              {cityLabel && isMetroLanding ? (
-                <>
-                  <span className="hero-heading-line" data-line="1">
-                    Salsa &amp; Bachata
-                  </span>{" "}
-                  <span className="hero-heading-line" data-line="2">
-                    <span className="hero-heading-accent">in {cityLabel}</span>
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span className="hero-heading-line" data-line="1">
-                    Find Your
-                  </span>
-                  <span className="hero-heading-line" data-line="2">
-                    <span className="hero-heading-accent">Rhythm</span>
-                    <span className="hero-heading-dot">.</span>
-                  </span>
-                </>
-              )}
-            </span>
-            <span className="hero-split-live" aria-hidden="true">
+            <span>
               {cityLabel && isMetroLanding ? (
                 <>
                   <span className="hero-heading-line" data-line="1">
@@ -285,7 +250,7 @@ function Hero() {
                         <span className="hero-split-word">{word}</span>
                       </Fragment>
                     ))}
-                  </span>
+                  </span>{" "}
                   <span className="hero-heading-line" data-line="2">
                     {["in", ...cityLabel.split(/\s+/).filter(Boolean)].map((word, index) => (
                       <Fragment key={`${word}-${index}`}>
@@ -300,7 +265,7 @@ function Hero() {
                   <span className="hero-heading-line" data-line="1">
                     <span className="hero-split-word">Find</span>{" "}
                     <span className="hero-split-word">Your</span>
-                  </span>
+                  </span>{" "}
                   <span className="hero-heading-line" data-line="2">
                     <span className="hero-split-word hero-heading-accent hero-rhythm-bars">
                       {"Rhythm".split("").map((letter, i) => (
@@ -317,8 +282,8 @@ function Hero() {
           </h1>
 
           <p className="hero-subtitle hero-enter" data-enter="subtitle">
-            Find your next place to dance{cityLabel ? (nearby ? " near you" : ` in ${cityLabel}`) : ""}.
-            {" "}Explore salsa and bachata socials, classes, and workshops.
+            <span>Salsa &amp; Bachata Events{cityLabel ? ` ${nearby ? "near" : "in"} ${cityLabel}` : ""}</span>
+            {" — "}explore socials, classes, and workshops.
           </p>
 
           <div className="hero-metro hero-enter" data-enter="subtitle">
@@ -363,33 +328,14 @@ function Hero() {
 
       {tickerItems.length > 0 && (
         <div className="hero-ticker">
-          <div
-            className={`hero-ticker-track${tickerPaused ? " is-paused" : ""}`}
-            aria-hidden="true"
-          >
-            {[...tickerItems, ...tickerItems].map((title, i) => (
-              <span
-                className={`hero-ticker-item${i >= tickerItems.length ? " hero-ticker-item--echo" : ""}`}
-                key={i}
-              >
-                {title}
+          <ul className="hero-ticker-track" aria-label="Upcoming events">
+            {tickerItems.map((title, i) => (
+              <li className="hero-ticker-item" key={i}>
                 <Diamond className="hero-ticker-dot" size={10} fill="currentColor" aria-hidden="true" />
-              </span>
+                {title}
+              </li>
             ))}
-          </div>
-          <IconButton
-            className="hero-ticker-control"
-            variant="outline"
-            aria-label={tickerPaused ? "Resume event ticker" : "Pause event ticker"}
-            aria-pressed={tickerPaused}
-            onClick={() => setTickerPaused((paused) => !paused)}
-          >
-            {tickerPaused ? (
-              <Play size={16} aria-hidden="true" />
-            ) : (
-              <Pause size={16} aria-hidden="true" />
-            )}
-          </IconButton>
+          </ul>
         </div>
       )}
     </section>

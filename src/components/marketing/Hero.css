@@ -1,6 +1,6 @@
 /* ========================================
    Hero — Ritmo Vivo
-   Choreographed entrance: atmosphere → eyebrow → headline → copy → action
+   Choreographed entrance: atmosphere → headline → copy → action
    ======================================== */
 
 .hero {
@@ -76,7 +76,7 @@
       #070510 90%,
       #0b0714 100%
     );
-  box-shadow: 0 42px 120px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 42px 120px var(--shadow-deep);
 }
 
 /* Groove pitch is in px so it stays physical instead of scaling with the disc. */
@@ -100,24 +100,19 @@
       rgba(255, 255, 255, 0.09) 96.6% 98.6%,
       rgba(255, 255, 255, 0.16) 98.8% 99.6%,
       transparent 99.8%
-    ),
-    repeating-radial-gradient(
-      circle closest-side,
-      rgba(255, 255, 255, 0.075) 0 0.7px,
-      rgba(0, 0, 0, 0.34) 0.7px 2.2px
     );
   mask-image: radial-gradient(
     circle closest-side,
     transparent 0 34.4%,
-    #000 37.4% 96.4%,
-    rgba(0, 0, 0, 0.55) 96.6% 99.4%,
+    var(--ink) 37.4% 96.4%,
+    var(--shadow-text) 96.6% 99.4%,
     transparent 99.8%
   );
   -webkit-mask-image: radial-gradient(
     circle closest-side,
     transparent 0 34.4%,
-    #000 37.4% 96.4%,
-    rgba(0, 0, 0, 0.55) 96.6% 99.4%,
+    var(--ink) 37.4% 96.4%,
+    var(--shadow-text) 96.6% 99.4%,
     transparent 99.8%
   );
 }
@@ -127,7 +122,7 @@
     radial-gradient(
       circle closest-side,
       #08060f 0 2.4%,
-      rgba(0, 0, 0, 0.6) 2.4% 2.9%,
+      var(--shadow-deep) 2.4% 2.9%,
       rgba(233, 195, 73, 0.75) 2.9% 3.3%,
       transparent 3.3%
     ),
@@ -146,14 +141,9 @@
       rgba(0, 0, 0, 0.42) 32.6% 33.6%,
       transparent 33.9%
     ),
-    repeating-conic-gradient(
-      from 0deg,
-      rgba(255, 255, 255, 0.022) 0deg 1.1deg,
-      transparent 1.1deg 2.2deg
-    ),
     var(--gradient-vinyl-label);
-  mask-image: radial-gradient(circle closest-side, #000 0 33.9%, transparent 34.2%);
-  -webkit-mask-image: radial-gradient(circle closest-side, #000 0 33.9%, transparent 34.2%);
+  mask-image: radial-gradient(circle closest-side, var(--ink) 0 33.9%, transparent 34.2%);
+  -webkit-mask-image: radial-gradient(circle closest-side, var(--ink) 0 33.9%, transparent 34.2%);
 }
 
 /* Curved label printing — rides the label, so it turns with the record. */
@@ -206,13 +196,13 @@
   mask-image: radial-gradient(
     circle closest-side,
     transparent 0 33%,
-    #000 36% 99.2%,
+    var(--ink) 36% 99.2%,
     transparent 99.8%
   );
   -webkit-mask-image: radial-gradient(
     circle closest-side,
     transparent 0 33%,
-    #000 36% 99.2%,
+    var(--ink) 36% 99.2%,
     transparent 99.8%
   );
 }
@@ -233,13 +223,13 @@
   mask-image: radial-gradient(
     circle closest-side,
     transparent 0 33%,
-    #000 36% 99.2%,
+    var(--ink) 36% 99.2%,
     transparent 99.8%
   );
   -webkit-mask-image: radial-gradient(
     circle closest-side,
     transparent 0 33%,
-    #000 36% 99.2%,
+    var(--ink) 36% 99.2%,
     transparent 99.8%
   );
 }
@@ -289,31 +279,6 @@
   animation: heroGlowPulse 12s ease-in-out infinite;
 }
 
-/* Subtle line grid */
-.hero-grid {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  overflow: hidden;
-  mask-image: radial-gradient(80% 70% at 50% 30%, #000, transparent);
-  -webkit-mask-image: radial-gradient(80% 70% at 50% 30%, #000, transparent);
-}
-
-/* The lines live on an oversized child so the drift is a compositor-only
-   transform (a 26px pan on a 52px tile) instead of a per-frame repaint of
-   the masked backdrop via background-position. */
-.hero-grid::before {
-  content: "";
-  position: absolute;
-  inset: -52px 0 0 -52px;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
-  background-size: 52px 52px;
-  animation: heroGridDrift 20s ease-in-out infinite;
-  will-change: transform;
-}
-
 /* ── Content ── */
 .hero .container {
   position: relative;
@@ -325,30 +290,6 @@
 .hero-content {
   max-width: 860px;
   container-type: inline-size;
-}
-
-/* Eyebrow */
-.hero-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 1.6rem;
-}
-
-.hero-eyebrow-line {
-  width: 34px;
-  height: 2px;
-  background: var(--red);
-  flex-shrink: 0;
-}
-
-.hero-eyebrow span:last-child {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 0.75rem;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--tertiary);
 }
 
 /* Main heading */
@@ -363,7 +304,7 @@
   font-weight: 900;
   line-height: 0.92;
   letter-spacing: -0.02em;
-  font-size: min(clamp(3.25rem, 9vw, 8rem), var(--hero-fit));
+  font-size: min(clamp(3rem, 9vw, 8rem), var(--hero-fit));
   margin: 0;
   position: relative;
   padding-bottom: 12px;
@@ -390,26 +331,6 @@
 .hero-heading-line {
   display: block;
   color: var(--text);
-}
-
-.hero-split-live {
-  display: none;
-}
-
-/* Visually hidden, never display:none — the unsplit heading stays in the
-   accessibility tree as the h1's name while the split words (aria-hidden)
-   are what sighted users see. */
-.hero--motion .hero-split-source {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.hero--motion .hero-split-live {
-  display: block;
 }
 
 .hero-split-word {
@@ -564,9 +485,9 @@
 /* Subtitle */
 .hero-subtitle {
   font-family: var(--font-body);
-  font-size: clamp(0.95rem, 1.5vw, 1.2rem);
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
   color: var(--text-muted);
-  max-width: 540px;
+  max-inline-size: min(540px, 65ch);
   line-height: 1.5;
   margin-top: 1.4rem;
 }
@@ -640,7 +561,7 @@
 .hero-stat-num {
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: 1.9rem;
+  font-size: 2rem;
   line-height: 1;
   color: var(--gold);
 }
@@ -662,65 +583,40 @@
   margin-top: 0.4rem;
 }
 
-/* ── Ticker ── */
+/* Static event index */
 .hero-ticker {
-  position: relative;
   border-block: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.02);
-  overflow: hidden;
-  padding: 13px 0;
-  white-space: nowrap;
-}
-
-/* Items fade out before they reach the pause control, so no title ever
-   slides underneath it and reads half-covered. */
-.hero-ticker::after {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: 0;
-  z-index: 1;
-  width: 7rem;
-  background: linear-gradient(to right, transparent, var(--bg) 55%);
-  pointer-events: none;
+  background: var(--surface);
+  padding: 13px var(--gutter, 24px);
 }
 
 .hero-ticker-track {
-  display: inline-flex;
-  animation: heroMarquee 34s linear infinite;
-  will-change: transform;
-}
-
-.hero-ticker-track.is-paused {
-  animation-play-state: paused;
-}
-
-.hero-ticker-control {
-  position: absolute;
-  z-index: 2;
-  inset-block: 50%;
-  inset-inline-end: 12px;
-  transform: translateY(-50%);
-  background: var(--surface);
-}
-.hero-ticker-control:active:not(:disabled) {
-  transform: translateY(-50%) scale(0.97);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 24px;
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
 }
 
 .hero-ticker-item {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 0.8125rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted);
-  padding: 0 22px;
   display: inline-flex;
   align-items: center;
-  gap: 22px;
+  gap: 8px;
 }
 
 .hero-ticker-dot {
+  flex: none;
   color: var(--red);
 }
 
@@ -734,26 +630,6 @@
   50% {
     opacity: 0.88;
     transform: scale(1.015);
-  }
-}
-
-/* Subtle grid drift */
-@keyframes heroGridDrift {
-  0%,
-  100% {
-    transform: translate3d(26px, 26px, 0);
-  }
-  50% {
-    transform: translate3d(52px, 52px, 0);
-  }
-}
-
-@keyframes heroMarquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
   }
 }
 
@@ -776,20 +652,11 @@
 
 /* ── Idle park: off-screen, the ambient layers pause ── */
 .hero--idle .hero-glow,
-.hero--idle .hero-grid::before,
-.hero--idle .hero-ticker-track,
 .hero--idle .hero-vinyl__disc {
   animation-play-state: paused;
 }
 
-/* ── Reduced Motion ──
-   Every spatial loop stops: the record rests, the grid holds, the ticker
-   sets its titles still and wrapped, and the backdrop no longer follows the pointer.
-   The spotlight keeps an opacity-only breath — no scale, no travel — so the
-   floor still reads as lit rather than frozen. */
 @media (prefers-reduced-motion: reduce) {
-  .hero-grid::before,
-  .hero-ticker-track,
   .hero-vinyl__disc {
     animation: none;
   }
@@ -797,39 +664,6 @@
   .hero-glow {
     animation-name: heroGlowBreath;
     will-change: auto;
-  }
-
-  .hero-ticker-track {
-    will-change: auto;
-  }
-
-  /* With no marquee there is no reason to clip: the titles set once (the
-     duplicate loop copy hidden) and wrap onto as many rows as they need,
-     so no title is cut mid-word at the edge. */
-  .hero-ticker {
-    white-space: normal;
-  }
-
-  .hero-ticker::after {
-    content: none;
-  }
-
-  .hero-ticker-track {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    row-gap: 8px;
-    max-width: 1300px;
-    margin-inline: auto;
-  }
-
-  .hero-ticker-item--echo {
-    display: none;
-  }
-
-  /* Nothing moves, so Pause/Resume would control nothing. */
-  .hero-ticker-control {
-    display: none;
   }
 
   .hero-btn:hover {

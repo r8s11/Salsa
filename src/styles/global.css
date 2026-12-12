@@ -7,6 +7,13 @@
    1. Design Tokens
    ---------------------------------------- */
 :root {
+  --ink: #000000;
+  --shadow-soft: rgba(0, 0, 0, 0.3);
+  --shadow-panel: rgba(0, 0, 0, 0.45);
+  --shadow-text: rgba(0, 0, 0, 0.5);
+  --shadow-deep: rgba(0, 0, 0, 0.6);
+  --media-scrim: rgba(6, 10, 21, 0.82);
+  --media-opaque: rgba(6, 10, 22, 0.92);
   /* Backgrounds */
   --bg: #0b1326;
   --surface: #131b2e;

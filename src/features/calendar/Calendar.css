@@ -106,7 +106,7 @@
   margin: 0;
   color: var(--text);
   font-family: var(--font-display);
-  font-size: 1.0625rem;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.35;
@@ -176,7 +176,7 @@
   width: 8px;
   height: 8px;
   margin: 0 10px 1px 0;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   background: var(--type-color);
 }
 .sidebar-row-empty .sidebar-type-swatch {
@@ -204,7 +204,7 @@
   display: flex;
   height: 2px;
   overflow: hidden;
-  border-radius: 1px;
+  border-radius: var(--radius-full);
   background: var(--border);
 }
 .sidebar-share-fill {
@@ -504,6 +504,10 @@
   font-size: 0.75rem;
   border-radius: 4px;
 }
+/* Schedule-X supplies an inline start stripe and category background. */
+.sx-react-calendar-wrapper .sx__event.sx__month-grid-event {
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent) !important;
+}
 .sx-react-calendar-wrapper .sx__month-grid-event > div:has(> .calendar-month-event) {
   display: contents;
 }
@@ -591,17 +595,6 @@
     border-color 220ms ease,
     box-shadow 220ms ease;
 }
-/* The event's own colour marks the row's leading edge — the same
-   --event-color the type dot already reads. */
-.calendar-list-row::before {
-  content: "";
-  position: absolute;
-  inset: 8px auto 8px 0;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--event-color);
-  opacity: 0.85;
-}
 .calendar-list-row:active {
   background: var(--surface-high);
 }
@@ -615,7 +608,7 @@
   align-self: center;
   padding: 4px 0;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--surface);
   font-variant-numeric: tabular-nums;
   line-height: 1;

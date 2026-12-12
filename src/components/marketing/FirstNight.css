@@ -22,10 +22,10 @@
 }
 
 .first-night__body {
+  max-inline-size: min(65ch, 34rem);
   font: 400 1rem / 1.6 var(--font-body);
   text-wrap: pretty;
   margin: 0;
-  max-width: 62ch;
 }
 
 .first-night__actions {

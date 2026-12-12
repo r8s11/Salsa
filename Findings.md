@@ -828,3 +828,9 @@ The prerenderer read env files with `process.loadEnvFile`, which keeps a value t
 - Approved event flyers are now discoverable: the sitemap lists them as image entries under their event pages, and entity pages show a gallery of linked, captioned images in the anonymous HTML with fixed dimensions.
 - Evidence: 16 sitemap tests and 60 total tests passed; the built `dist` had 603 image entries and 5 gallery images on the sampled profile; sampled images returned 200 image/jpeg; tsc and eslint exited 0.
 - Limitation: up to 5 images per profile, and the caption date uses the event's UTC day.
+
+## 2026-12-12 — Session 309 closeout
+
+- Added a tested hreflang helper (`src/shared/seo/languageAlternates.ts`) that annotates only complete, reciprocal English/Spanish pairs with self references and an `x-default`. No pair exists yet (8 English help guides, 1 Spanish-only guide), so the inventory is empty and nothing false is published.
+- Evidence: 6 tests passed; tsc and eslint exit 0; the built help HTML contains no `hreflang`.
+- Next: add `{ en, es, complete: true }` when a person verifies a complete Spanish translation.

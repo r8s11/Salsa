@@ -110,8 +110,14 @@ owns the full rules; this is the command sequence.
 10. **Commit:** Commit the task's own changes after the handoff and release, including
     incomplete work with its limitations recorded. Do not include another session's changes;
     if there are no task changes to commit, say so.
-11. **Report:** Finished / Waiting / Next, naming the commands, evidence, commit and any
-    missing artifacts.
+11. **Push:** Push that commit to `origin/main` before you report. Run the checks first, then
+    `git fetch`, then push. A rejection means someone else pushed: rebase your commit on
+    `origin/main`, re-run the affected check, and push again. Never force-push. Stop and report
+    when the remote holds changes you cannot rebase safely, or when the owner asked you to hold
+    the push.
+12. **Report:** Finished / Waiting / Next, naming the commands, evidence, commit, push result
+    (`<old>..<new>` or the exact rejection) and any missing artifacts. A handoff is not
+    finished until the commit is on `origin/main`.
 
 Never stash, reset, clean or overwrite another session's uncommitted work. Claims and
 release touch only files outside the working tree.

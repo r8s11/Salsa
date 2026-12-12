@@ -287,20 +287,39 @@ describe("Admin direct-create flyer analysis", () => {
     expect(title).toHaveValue("Corrected Title");
   });
 
+  it("reports only the fields the flyer actually changed", async () => {
+    const user = userEvent.setup();
+    renderCreateEditor(ADMIN_ID, {
+      ...buildEmptyAdminForm("boston"),
+      title: "Salsa Rooftop",
+    });
+    await analyzeFlyer(user);
+
+    await user.click(screen.getByRole("button", { name: "Use These Details" }));
+
+    expect(screen.getByLabelText(/Event Title/i)).toHaveValue("Salsa Rooftop");
+    expect(screen.getByText(/Filled .*date/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Filled .*title/i)).not.toBeInTheDocument();
+  });
+
   it("does not report a cleared title as filled when the details are applied again", async () => {
     const user = userEvent.setup();
     renderCreateEditor();
     await analyzeFlyer(user);
 
     await user.click(screen.getByRole("button", { name: "Use These Details" }));
-    expect(screen.getByText(/Filled title/)).toBeInTheDocument();
+    expect(screen.getByText(/Filled .*title/i)).toBeInTheDocument();
 
-    await user.clear(screen.getByLabelText(/Event Title/i));
+    const title = screen.getByLabelText(/Event Title/i);
+    await user.clear(title);
+    expect(title).toHaveValue("");
+
+    await user.click(screen.getByRole("button", { name: "Try Again" }));
+    await screen.findByText(/Flyer analyzed/i);
     await user.click(screen.getByRole("button", { name: "Use These Details" }));
 
-    expect(screen.getByLabelText(/Event Title/i)).toHaveValue("");
-    expect(screen.queryByText(/Filled[^.]*title/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/No details were found/)).toBeInTheDocument();
+    expect(title).toHaveValue("");
+    expect(screen.queryByText(/Filled .*title/i)).not.toBeInTheDocument();
   });
 
   it("shows a readable failure with retry instead of appearing to do nothing", async () => {

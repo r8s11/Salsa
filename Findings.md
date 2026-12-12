@@ -803,3 +803,7 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 ## 2026-12-12 — Session 287 closeout
 
 Public route metadata now has 0 duplicate titles across 1,070 prerendered paths. Two causes were data-shaped, not code-shaped: `eventDayLabel` had no year, and the name clip removed the words that separate one series variant from another. Both are fixed in `src/shared/seo/pageMeta.mjs`. The cost is 376 event titles longer than 60 characters, because the event's own name is long and clipping it back put two pages on one title. Short descriptions (79 routes under 40 characters) now carry the page's own name, day and place.
+
+## 2026-12-12 — Session 288 verification note
+
+The built route inventory holds no upcoming event: the latest date in `dist/events/*/index.html` is Oct 29, 2026, and today is Dec 12, 2026. Since expired event URLs recover to their city page, the event share kit cannot be reached from the built site until a future event is approved. Check it with a request fixture, not with a prerendered route.

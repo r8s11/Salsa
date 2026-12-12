@@ -29,9 +29,10 @@ landing UTMs. `metro` is registered on every event from `useCity()`. Apply
 `supabase/migrations/20261121000000_first_touch_attribution.sql` before
 deploying the frontend that writes these columns.
 
-PostHog product events: `$pageview` (SPA history changes), `event_viewed`,
-`event_rsvp_clicked`, `event_shared`, `event_calendar_downloaded` (all with
-`event_id`, `city`, `organizer_id`), `event_submitted` (`submission_id`,
+PostHog product events: `$pageview` (SPA history changes), `event_viewed`
+(`event_id`, `city`, `organizer_id`, `landing_source`), `event_rsvp_clicked`,
+`event_shared`, `event_calendar_downloaded` (all with `event_id`, `city`,
+`organizer_id`), `event_submitted` (`submission_id`,
 `city`), `event_submission_approved|rejected` (`submission_id`, `city`),
 `event_submission_updated|withdrawn` (`event_id`), `host_event_created`
 (`event_id`, `organizer_id`, `city`), `attendee_checked_in` (`event_id`),
@@ -104,3 +105,22 @@ delegates and admins do not use the owner read.
 Admin analytics shows platform totals only. Segments and small-denominator rates stay
 hidden unless an approved privacy threshold exists. Unknown counting starts remain
 untracked, and a measured zero requires an approved or recorded start date.
+
+### Share-link tagging convention
+
+Every link the product hands out for sharing follows one convention, applied by
+`tagShareUrl()` in `src/shared/analytics/attribution.ts`:
+
+| Parameter | Meaning | Example |
+| --- | --- | --- |
+| `utm_medium` | The channel the link travels in: `share`, `partner` or `email` | `share` |
+| `utm_source` | Who sends it: `member`, `instagram`, `newsletter`, a partner slug | `member` |
+| `utm_campaign` | The content it points at | `event` |
+| `utm_content` | The exact surface, usually the event slug | `noche-latina` |
+
+Values are lowercase slugs. Only shared links carry them: canonical URLs,
+`robots.txt` and the sitemap never do, and a link that already has UTMs is
+re-tagged rather than stacked. To connect a landing to a page view, read the
+`event_viewed` event's `landing_source` property, which is the first touch's
+`utm_source`, else its referrer host, else `direct`. It adds no new identifier:
+the first touch is already held in memory for the tab.

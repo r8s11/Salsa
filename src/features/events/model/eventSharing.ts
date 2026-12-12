@@ -1,4 +1,5 @@
 import { CANONICAL_ORIGIN } from "../../../utils/seo";
+import { tagShareUrl } from "../../../shared/analytics/attribution";
 
 export type NativeEventSharePayload = {
   title: string;
@@ -39,15 +40,32 @@ export function buildNativeSharePayload(input: EventShareInput): NativeEventShar
   };
 }
 
-export function buildShareDestinations(input: EventShareInput): {
+/**
+ * Share targets for one event. The link inside is tagged with the documented
+ * convention (`utm_medium` is the channel, `utm_source` the surface), while
+ * the canonical URL of the page itself is untouched.
+ */
+export function buildShareDestinations(
+  input: EventShareInput,
+  tag: { source?: string; campaign?: string } = {}
+): {
   whatsApp: string;
   email: string;
   facebook: string;
 } {
-  const caption = buildEventPromoCaption(input);
+  const campaign = tag.campaign ?? "event";
+  const source = tag.source ?? "member";
+  const content = input.publicUrl.split("/").filter(Boolean).pop() ?? "";
+  const tagged = (medium: "share" | "email") =>
+    tagShareUrl(input.publicUrl, { medium, source, campaign, content });
   return {
-    whatsApp: `https://wa.me/?text=${encodeURIComponent(caption)}`,
-    email: `mailto:?subject=${encodeURIComponent(input.title)}&body=${encodeURIComponent(caption)}`,
+    whatsApp: `https://wa.me/?text=${encodeURIComponent(
+      buildEventPromoCaption({ ...input, publicUrl: tagged("share") })
+    )}`,
+    email: `mailto:?subject=${encodeURIComponent(input.title)}&body=${encodeURIComponent(
+      buildEventPromoCaption({ ...input, publicUrl: tagged("email") })
+    )}`,
+    // The sharer crawls the URL it is given; keep its canonical target clean.
     facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(input.publicUrl)}`,
   };
 }

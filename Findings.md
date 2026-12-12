@@ -772,3 +772,8 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 - Acceptance on a disposable Postgres 17: a submission with all four empty still creates the event, and one with them recorded keeps exactly those values.
 - Evidence: `npx vitest run src/pages/EventDetailPage.test.tsx src/features/events src/features/submit-event src/features/admin/model src/features/workspaces/components/public` → 920 passed, then 338 after the final edits; `npx tsc -b` and eslint → exit 0; `npm run build` → 1,072 routes.
 - Deployment: the migration `20261212120000_event_practical_facts.sql` is not applied to any deployed database, so the prerendered event page cannot show the facts yet; the client page shows them once the API returns them. Apply the migration before deploying.
+
+## 2026-12-12 — Session 298 closeout
+
+- Share links now use one documented UTM convention (`utm_medium` = channel, `utm_source` = sender, `utm_campaign`, `utm_content`), applied in the share helpers for WhatsApp and email; canonical URLs, robots.txt and the sitemap stay untagged. `event_viewed` now carries `landing_source` (first-touch UTM source, else referrer host, else `direct`) with no new identifier or storage.
+- Evidence: `npx vitest run src/shared/analytics src/features/events/model/eventSharing.test.ts src/features/events/components/EventShareControls.test.tsx src/features/events/components/event-modal/EventModal.test.tsx src/pages/EventDetailPage.test.tsx` → 127 passed; `npx tsc -b` and eslint → exit 0; `npm run build` → 1,072 routes.

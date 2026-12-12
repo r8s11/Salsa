@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { captureFirstTouch, firstTouchProperties, getFirstTouch, parseFirstTouch } from "./attribution";
+import { captureFirstTouch, firstTouchProperties, getFirstTouch, landingSource, parseFirstTouch, tagShareUrl } from "./attribution";
 
 const NOW = new Date("2026-05-01T12:00:00.000Z");
 const SITE = "www.salsasegura.com";
@@ -82,5 +82,40 @@ describe("captureFirstTouch", () => {
     vi.stubGlobal("navigator", { ...navigator, globalPrivacyControl: false, doNotTrack: "1" });
     expect(captureFirstTouch()).toBeNull();
     expect(getFirstTouch()).toBeNull();
+  });
+});
+
+describe("share tagging convention", () => {
+  const LINK = "https://www.salsasegura.com/events/noche-latina?ref=host";
+
+  it("adds medium, source, campaign and content while keeping the path and other parameters", () => {
+    const url = new URL(
+      tagShareUrl(LINK, { medium: "share", source: "Instagram DM", campaign: "Holiday Social", content: "story" })
+    );
+    expect(url.origin + url.pathname).toBe("https://www.salsasegura.com/events/noche-latina");
+    expect(url.searchParams.get("ref")).toBe("host");
+    expect(url.searchParams.get("utm_medium")).toBe("share");
+    expect(url.searchParams.get("utm_source")).toBe("instagram_dm");
+    expect(url.searchParams.get("utm_campaign")).toBe("holiday_social");
+    expect(url.searchParams.get("utm_content")).toBe("story");
+  });
+
+  it("replaces an already tagged link instead of stacking UTMs", () => {
+    const url = new URL(
+      tagShareUrl(`${LINK}&utm_source=old&utm_medium=old`, { medium: "email", source: "newsletter", campaign: "weekly" })
+    );
+    expect(url.searchParams.getAll("utm_source")).toEqual(["newsletter"]);
+    expect(url.searchParams.get("utm_medium")).toBe("email");
+    expect(url.searchParams.has("utm_content")).toBe(false);
+  });
+
+  it("returns an invalid URL unchanged so a share link never breaks", () => {
+    expect(tagShareUrl("not a url", { medium: "share", source: "x", campaign: "y" })).toBe("not a url");
+  });
+
+  it("names the landing source, and says direct when there is none", () => {
+    expect(landingSource({ utm_source: "instagram", landing_path: "/", captured_at: NOW.toISOString() })).toBe("instagram");
+    expect(landingSource({ referrer_host: "www.google.com", landing_path: "/", captured_at: NOW.toISOString() })).toBe("www.google.com");
+    expect(landingSource(null)).toBe("direct");
   });
 });

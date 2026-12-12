@@ -64,3 +64,56 @@ export function captureFirstTouch(): FirstTouch | null {
 export function getFirstTouch(): FirstTouch | null {
   return current;
 }
+
+// ── Share-link tagging ────────────────────────────────────────────────────
+//
+// One convention for every link we hand out. `utm_medium` says which channel
+// the link travels in, `utm_source` who sends it, `utm_campaign` the content it
+// points at, and `utm_content` the exact surface. Values are lowercase slugs so
+// a report groups them without cleanup. The parameters are only ever added to
+// links people share: canonical URLs and the sitemap never carry them.
+
+export const SHARE_MEDIUMS = ["share", "partner", "email"] as const;
+export type ShareMedium = (typeof SHARE_MEDIUMS)[number];
+
+export type ShareTag = {
+  medium: ShareMedium;
+  source: string;
+  campaign: string;
+  content?: string;
+};
+
+const slug = (value: string): string =>
+  value
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, MAX_LENGTH);
+
+/**
+ * Adds the convention's parameters to a public link. The origin, path and any
+ * existing non-UTM parameters are kept; an invalid URL is returned unchanged,
+ * because a broken share link is worse than an untagged one.
+ */
+export function tagShareUrl(publicUrl: string, tag: ShareTag): string {
+  let url: URL;
+  try {
+    url = new URL(publicUrl);
+  } catch {
+    return publicUrl;
+  }
+  const params = url.searchParams;
+  for (const key of UTM_KEYS) params.delete(key);
+  params.set("utm_medium", slug(tag.medium));
+  params.set("utm_source", slug(tag.source));
+  params.set("utm_campaign", slug(tag.campaign));
+  if (tag.content) params.set("utm_content", slug(tag.content));
+  return url.toString();
+}
+
+/** The landing source of a visit, for the analytics report: first touch, named. */
+export function landingSource(touch: FirstTouch | null): string {
+  if (!touch) return "direct";
+  return touch.utm_source ?? touch.referrer_host ?? "direct";
+}

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { posthog } from "../../../shared/analytics/posthog";
+import { getFirstTouch, landingSource } from "../../../shared/analytics/attribution";
 import { recordEventTouch } from "../api/eventsRepo";
 
 /**
@@ -20,6 +21,8 @@ export function useEventViewTouch(
       event_id: eventId,
       city: metro ?? null,
       organizer_id: organizerId ?? null,
+      // The landing source joins the visit to the view without a new identifier.
+      landing_source: landingSource(getFirstTouch()),
     });
   }, [eventId, metro, organizerId]);
 }

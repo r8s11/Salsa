@@ -60,8 +60,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [role, user]);
 
   useEffect(() => {
+    let disposed = false;
     let authEventReceived = false;
     const applySession = (next: Session | null) => {
+      if (disposed) return;
       setSceneUser(next?.user.id ?? null);
       setSession(next);
       setUser(next?.user ?? null);
@@ -86,7 +88,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       applySession(session);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      disposed = true;
+      subscription.unsubscribe();
+    };
   }, [setSceneUser]);
 
   const signInWithPassword = useCallback(async (email: string, password: string) => {

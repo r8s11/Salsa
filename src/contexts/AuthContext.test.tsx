@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { useState } from "react";
+import { StrictMode, useState } from "react";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Session, User } from "@supabase/supabase-js";
@@ -463,6 +463,24 @@ describe("AuthContext first-touch attribution", () => {
     await waitFor(() => expect(analytics.identify).toHaveBeenCalled());
     expect(supabase.rpc).not.toHaveBeenCalled();
   });
+});
+
+it("ignores a late session from a disposed startup effect", async () => {
+  const current = makeSession(makeUser("current"));
+  let finish!: () => void;
+  vi.mocked(supabase.auth.getSession)
+    .mockImplementationOnce(() => new Promise((resolve) => {
+      finish = () => resolve({ data: { session: makeSession(makeUser("old")) }, error: null });
+    }))
+    .mockResolvedValueOnce({ data: { session: current }, error: null });
+  render(
+    <StrictMode>
+      <QueryClientProvider client={new QueryClient()}><AuthProvider><SignInTrigger /></AuthProvider></QueryClientProvider>
+    </StrictMode>,
+  );
+  await waitFor(() => expect(screen.getByTestId("user-id")).toHaveTextContent(current.user.id));
+  await act(async () => finish());
+  expect(screen.getByTestId("user-id")).toHaveTextContent(current.user.id);
 });
 
 it("finishes loading signed out when session restoration rejects", async () => {

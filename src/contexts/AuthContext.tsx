@@ -98,7 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       disposed = true;
       subscription.unsubscribe();
     };
-  }, [setSceneUser]);
+  }, [queryClient, setSceneUser]);
 
   const signInWithPassword = useCallback(async (email: string, password: string) => {
     setLoading(true);

@@ -169,7 +169,7 @@ export function heartbeatTask({ directory, id, owner, now = Date.now(), planFile
   return withPlanState(planFile, run);
 }
 
-export function releaseTask({ directory, id, owner, planFile }) {
+export function releaseTask({ directory, id, owner, planFile, expectedClaim, recordRelease }) {
   const run = () => withClaimLock(directory, id, () => {
     const existing = readClaim(directory, id);
     if (!existing) return { ok: false, reason: `task ${id} has no claim` };
@@ -180,10 +180,26 @@ export function releaseTask({ directory, id, owner, planFile }) {
         claim: existing,
       };
     }
+    if (expectedClaim && ['owner', 'createdAt', 'heartbeatAt', 'worktree', 'head']
+      .some((key) => existing[key] !== expectedClaim[key])) {
+      return { ok: false, reason: `claim ${id} changed after preview; inspect it again` };
+    }
     try {
       unlinkSync(path.join(directory, `${id}.json`));
     } catch (error) {
       return { ok: false, reason: `cannot release claim: ${error.message}` };
+    }
+    if (recordRelease) {
+      try {
+        recordRelease(existing);
+      } catch (error) {
+        try {
+          writeFileSync(path.join(directory, `${id}.json`), `${JSON.stringify(existing, null, 2)}\n`);
+        } catch (restoreError) {
+          return { ok: false, reason: `claim released but audit and restoration failed: ${error.message}; ${restoreError.message}` };
+        }
+        return { ok: false, reason: `release cancelled; audit failed: ${error.message}` };
+      }
     }
     return { ok: true, claim: existing };
   });

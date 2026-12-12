@@ -139,3 +139,47 @@ export function injectStructuredData(data: string, id: string = "structured-data
   script.textContent = data;
   document.head.appendChild(script);
 }
+
+/**
+ * Generate BreadcrumbList structured data from a real page hierarchy.
+ * Items must match visible navigation or the URL structure. Skip when the
+ * trail would be invented.
+ */
+export function generateBreadcrumbStructuredData(
+  items: Array<{ name: string; url: string }>,
+): string | null {
+  if (items.length === 0) return null;
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: canonicalUrl(item.url),
+    })),
+  };
+  return JSON.stringify(data);
+}
+
+/**
+ * Generate WebSite structured data with SearchAction targeting the calendar.
+ * The calendar reads the `q` parameter for the search query.
+ */
+export function generateWebSiteStructuredData(): string {
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Salsa Segura",
+    url: CANONICAL_ORIGIN,
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${CANONICAL_ORIGIN}/calendar?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
+  };
+  return JSON.stringify(data);
+}

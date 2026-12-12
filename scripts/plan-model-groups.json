@@ -1,8 +1,14 @@
 {
   "version": 1,
-  "note": "Reusable plan model groups. Identifiers verified with `opencode models` on 2026-12-10; a model may appear in several groups. A `model_groups:` entry in docs/plans/backlog.yaml replaces the group of the same name in this file.",
+  "note": "Reusable plan model groups. Identifiers verified with `opencode models` on 2026-12-10; a model may appear in several groups. A `model_groups:` entry in docs/plans/backlog.yaml replaces the group of the same name in this file. Aliases are case-insensitive shortcuts; each one must point to a provider-qualified model that a group already registers, and an alias that reads as a bare basename fitting several providers is rejected as ambiguous. `npm run plan:aliases` lists, adds and removes them through the same resolver.",
   "aliases": {
-    "Sol": "openai/gpt-6.2-sol"
+    "sol": "openai/gpt-6.2-sol",
+    "astra": "openai/gpt-6.2-astra",
+    "neon": "openrouter/google/gemini-4-neon",
+    "opus": "anthropic/claude-opus-5-5",
+    "sonnet": "anthropic/claude-sonnet-5-5",
+    "flash": "opencode-go/deepseek-v4.1-flash",
+    "flint": "openrouter/recursive/flint-v1.1:free"
   },
   "groups": {
     "complex-engineering": [
@@ -21,7 +27,7 @@
       "opencode-go/deepseek-v4.1-flash",
       "opencode/deepseek-v4.1-flash-free",
       "openrouter/deepseek/deepseek-v4.1-flash",
-      "opencode/flint-40b-free"
+      "openrouter/recursive/flint-v1.1:free"
     ],
     "design": [
       "openai/gpt-6.2-astra",

@@ -11,12 +11,13 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   assignmentView,
+  canonicalModelId,
   canonicalizePolicyAssignment,
   filterViewTasks,
   loadModelGroups,
+  modelIdentities,
   modelOwnershipLabel,
   modelPolicyFor,
-  normalizeRunner,
   parseBacklog,
   parseTracker,
   parseViewFilters,
@@ -24,6 +25,11 @@ import {
 } from './check-plan.mjs';
 import { claimsDirectory, listClaims } from './plan-claim.mjs';
 import { withPlanLock } from './plan-lock.mjs';
+import {
+  buildDiscoveryCatalog,
+  formatDiscoveryReport,
+  resolveModelDiscovery,
+} from './plan-model-discovery.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const defaultBacklogPath = path.join(root, 'docs/plans/backlog.yaml');
@@ -48,7 +54,7 @@ export function trackerFile(file, env = process.env) {
 // A legacy row without a Model column is upgraded in place: the missing Status,
 // Model and Date cells are appended after Needs, so the row reaches the supported
 // tracker shape instead of being refused.
-export function applyTrackerAssignment(text, id, label, status = 'todo') {
+export function applyTrackerAssignment(text, id, label, status = 'todo', { syncStatus = false, date = '' } = {}) {
   const { rows } = parseTracker(text);
   const row = rows.get(id);
   if (!row) {
@@ -58,7 +64,7 @@ export function applyTrackerAssignment(text, id, label, status = 'todo') {
   const cells = lines[row.line - 1].split('|');
   if (row.statusIndex < 0) {
     const upgraded = [...cells];
-    upgraded.splice(upgraded.length - 1, 0, ` ${status} `, ` ${label} `, '  ');
+    upgraded.splice(upgraded.length - 1, 0, ` ${status} `, ` ${label} `, ` ${date} `);
     lines[row.line - 1] = upgraded.join('|');
     return {
       ok: true,
@@ -77,8 +83,17 @@ export function applyTrackerAssignment(text, id, label, status = 'todo') {
     };
   }
   const before = cells[cell].trim();
-  if (before === label) return { ok: true, text, changed: false, before, after: label };
+  if (syncStatus && cell + 1 >= cells.length - 1) {
+    return { ok: false, reason: `phases.md:${row.line}: tracker row for session ${id} has no Date cell` };
+  }
+  if (before === label && (!syncStatus || (row.status === status && cells[cell + 1].trim() === date))) {
+    return { ok: true, text, changed: false, before, after: label };
+  }
   cells[cell] = ` ${label} `;
+  if (syncStatus) {
+    cells[cell - 1] = ` ${status} `;
+    cells[cell + 1] = ` ${date} `;
+  }
   lines[row.line - 1] = cells.join('|');
   return {
     ok: true, text: lines.join('\n'), changed: true, before, after: label,
@@ -130,6 +145,23 @@ function recordRange(lines, id) {
     }
   }
   return { start, end };
+}
+
+export function editTaskFields(text, task, changes) {
+  const lines = text.split(/\r?\n/);
+  const range = recordRange(lines, task.id);
+  if (!range) return null;
+  if (changes === null) {
+    return lines.filter((line, index) => index < range.start || index >= range.end
+      || (index > range.start && !/^    [a-z_]+:/.test(line))).join('\n');
+  }
+  const fields = new Set(Object.keys(changes));
+  const updated = lines.filter((line, index) => index <= range.start || index >= range.end
+    || !fields.has(line.match(/^    ([a-z_]+):/)?.[1]));
+  updated.splice(range.start + 1, 0, ...assignmentLines(
+    Object.fromEntries(Object.entries(changes).filter(([, value]) => value !== undefined)),
+  ));
+  return updated.join('\n');
 }
 
 // Rewrites one record's assignment lines in place, preserving every other line
@@ -239,28 +271,9 @@ export function assignmentRecords(tasks, claims = []) {
   return tasks.filter(hasAssignment).map((task) => assignmentRecord(task, claims));
 }
 
-// Flat, sorted catalog derived only from the resolved registry: group members,
-// alias targets, and the aliases that resolve to each model.
+// Flat, sorted catalog derived only from the resolved registry.
 export function modelCatalog(groups = new Map()) {
-  const models = new Map();
-  const ensure = (identifier) => {
-    const key = normalizeRunner(identifier);
-    if (!models.has(key)) models.set(key, { id: key, groups: [], aliases: [] });
-    return models.get(key);
-  };
-  for (const [name, members] of groups) {
-    for (const member of members) ensure(member).groups.push(name);
-  }
-  for (const [alias, target] of groups.aliases ?? []) {
-    ensure(target).aliases.push(alias);
-  }
-  return [...models.values()]
-    .map((entry) => ({
-      ...entry,
-      groups: [...new Set(entry.groups)].sort(),
-      aliases: [...new Set(entry.aliases)].sort(),
-    }))
-    .sort((left, right) => left.id.localeCompare(right.id));
+  return modelIdentities(groups);
 }
 
 export function formatGroupLines(groups) {
@@ -345,8 +358,9 @@ function runAssignments(argv) {
   if (flags.audit) {
     const history = readAudit();
     output(flags, { ok: true, command: 'assignments', audit: history }, history.length
-      ? history.map((entry) => `${entry.at} ${entry.owner} ${entry.command} ${entry.taskId} → ${entry.label}`)
-      : ['No assignment changes recorded yet.']);
+      ? history.map((entry) => `${entry.at} ${entry.owner} ${entry.command} ${entry.taskId}`
+        + (entry.label === undefined ? '' : ` → ${entry.label || '(none)'}`))
+      : ['No plan owner actions recorded yet.']);
     return;
   }
   const parsed = parseViewFilters(argv, plan.groups);
@@ -383,6 +397,16 @@ export function appendAudit(entry, { file = auditFile(), now = new Date() } = {}
   mkdirSync(path.dirname(file), { recursive: true });
   appendFileSync(file, `${JSON.stringify(record)}\n`);
   return record;
+}
+
+// One append for a whole bulk change: every entry lands in a single write, so a
+// failure cannot leave half of the batch recorded.
+export function appendAuditMany(entries, { file = auditFile(), now = new Date() } = {}) {
+  if (!entries.length) return [];
+  const records = entries.map((entry) => ({ at: now.toISOString(), ...entry }));
+  mkdirSync(path.dirname(file), { recursive: true });
+  appendFileSync(file, records.map((record) => `${JSON.stringify(record)}\n`).join(''));
+  return records;
 }
 
 export function readAudit({ file = auditFile(), limit = 20 } = {}) {
@@ -448,12 +472,91 @@ export function policyFromOptions(values = {}) {
   };
 }
 
+// Assignment text shared by plan:review and saved presets: "model Sol",
+// "models A,B", "group design", "prefer A fallback B", "manual" or "any".
+export function parseAssignmentText(text) {
+  const value = String(text ?? '').trim();
+  if (!value) return { error: 'enter a policy, for example model Sol or group design' };
+  const [head, ...tail] = value.split(/\s+/);
+  const rest = tail.join(' ').trim();
+  const lower = head.toLowerCase();
+  const values = {
+    model: undefined, models: [], groups: [], prefer: undefined, fallback: [], manual: false,
+  };
+  const list = () => rest.split(',').map((part) => part.trim()).filter(Boolean);
+  if (lower === 'clear' || lower === 'none' || lower === 'any') {
+    return { assignment: { policy: 'none' } };
+  }
+  if (lower === 'manual') return { assignment: { policy: 'manual' } };
+  if (lower === 'model') {
+    const items = list();
+    if (items.length !== 1) return { error: 'model needs exactly one identifier; use models for several' };
+    values.model = items[0];
+  } else if (lower === 'models') {
+    values.models = list();
+    if (!values.models.length) return { error: 'models needs a comma-separated list' };
+  } else if (lower === 'group' || lower === 'groups') {
+    values.groups = list();
+    if (!values.groups.length) return { error: 'group needs one or more group names' };
+  } else if (lower === 'prefer') {
+    const match = /^prefer\s+(\S+)(?:\s+fallback\s+(.+))?$/i.exec(value);
+    if (!match) return { error: 'use prefer <model> fallback <a,b>' };
+    values.prefer = match[1];
+    values.fallback = (match[2] ?? '').split(',').map((part) => part.trim()).filter(Boolean);
+  } else {
+    return {
+      error: `unknown policy "${head}"; use model, models, group, manual, prefer, or clear`,
+    };
+  }
+  const policy = policyFromOptions(values);
+  if (policy.error) return policy;
+  return { assignment: policy.assignment };
+}
+
+// Reads an assignment back from recorded metadata (audit `after`, or a task).
+// Priority follows the write order in assignmentMetadata, so a preset or a
+// repeated assignment keeps the policy it was saved with.
+export function assignmentFromMetadata(metadata = {}) {
+  if (metadata.preferred_model) {
+    return {
+      policy: 'preferred',
+      preferred: metadata.preferred_model,
+      fallback: [...(metadata.fallback_models ?? [])],
+    };
+  }
+  if (Array.isArray(metadata.requested_models) && metadata.requested_models.length) {
+    return { policy: 'models', models: [...metadata.requested_models] };
+  }
+  if (Array.isArray(metadata.requested_model_groups) && metadata.requested_model_groups.length) {
+    return { policy: 'groups', groups: [...metadata.requested_model_groups] };
+  }
+  if (metadata.requested_model === 'owner-choice') return { policy: 'manual' };
+  if (metadata.requested_model) return { policy: 'one', model: metadata.requested_model };
+  return { policy: 'none' };
+}
+
+/** Latest recorded assignment change, newest first, for the repeat shortcut. */
+export function previousAssignment(entries = []) {
+  for (const entry of [...entries].reverse()) {
+    if (entry?.command !== 'assign' || !entry.after) continue;
+    const assignment = assignmentFromMetadata(entry.after);
+    if (assignment.policy === 'none') continue;
+    return { assignment, entry };
+  }
+  return null;
+}
+
 function parseOptions(argv) {
   const values = {
     model: undefined, models: [], groups: [], prefer: undefined, fallback: [], manual: false,
-    any: false, owner: undefined,
+    any: false, owner: undefined, ids: [], status: undefined, search: undefined,
+    assigned: false, unassigned: false, assignedModel: undefined, assignedGroup: undefined,
+    all: false,
   };
-  const flags = { dryRun: false, json: false, allowClaimed: false, audit: false };
+  const flags = {
+    dryRun: false, json: false, allowClaimed: false, audit: false, refresh: false,
+    noDiscovery: false, yes: false,
+  };
   const positionals = [];
   for (let index = 0; index < argv.length; index += 1) {
     if (!argv[index].startsWith('--')) {
@@ -519,23 +622,65 @@ function parseOptions(argv) {
       case '--audit':
         flags.audit = true;
         break;
+      case '--refresh':
+        flags.refresh = true;
+        break;
+      case '--no-discovery':
+        flags.noDiscovery = true;
+        break;
       case '--owner': {
         const value = take();
         if (value === null) return { error: '--owner needs a value' };
         values.owner = value;
         break;
       }
+      case '--ids': {
+        const value = take();
+        if (value === null) return { error: '--ids needs a comma-separated list' };
+        values.ids.push(...splitList(value).map(Number));
+        break;
+      }
+      case '--status': {
+        const value = take();
+        if (value === null) return { error: '--status needs a task status' };
+        values.status = value.toLowerCase();
+        break;
+      }
+      case '--search': {
+        const value = take();
+        if (value === null) return { error: '--search needs text' };
+        values.search = value;
+        break;
+      }
+      case '--assigned':
+        values.assigned = true;
+        break;
+      case '--unassigned':
+        values.unassigned = true;
+        break;
+      case '--assigned-model': {
+        const value = take();
+        if (value === null) return { error: '--assigned-model needs a model identifier' };
+        values.assignedModel = value;
+        break;
+      }
+      case '--assigned-group': {
+        const value = take();
+        if (value === null) return { error: '--assigned-group needs a group name' };
+        values.assignedGroup = value;
+        break;
+      }
+      case '--all':
+        values.all = true;
+        break;
+      case '--yes':
+        flags.yes = true;
+        break;
       default:
         return { error: `unknown option ${flag}` };
     }
   }
   return { values, flags, positionals };
-}
-
-function writeBacklog(file, text) {
-  const temporary = `${file}.tmp-${process.pid}`;
-  writeFileSync(temporary, text);
-  renameSync(temporary, file);
 }
 
 // One backlog-wide lock for assignment writes and claim acquisition. The lock
@@ -588,6 +733,36 @@ function loadPlan(file) {
   return { ok: true, text, tasks, groups };
 }
 
+// Stage both files before replacing either. Roll back if a replacement or the
+// caller's required audit write fails.
+export function writePlanPair(changes, finalize = () => {}) {
+  const staged = [];
+  const applied = [];
+  try {
+    for (const { file, before, text } of changes) {
+      if (text === before) continue;
+      const temporary = `${file}.tmp-${process.pid}`;
+      writeFileSync(temporary, text, { flag: 'wx' });
+      staged.push({ file, before, temporary });
+    }
+    for (const change of staged) {
+      renameSync(change.temporary, change.file);
+      applied.push(change);
+    }
+    finalize();
+    return { ok: true };
+  } catch (error) {
+    const restoration = [];
+    for (const { file, before } of applied.reverse()) {
+      try { writeFileSync(file, before); } catch (failure) { restoration.push(failure.message); }
+    }
+    return { ok: false, reason: `plan update failed: ${error.message}`
+      + (restoration.length ? `; restoration failed: ${restoration.join('; ')}` : '') };
+  } finally {
+    for (const { temporary } of staged) rmSync(temporary, { force: true });
+  }
+}
+
 // The single validated write path used by plan:assign, plan:unassign and
 // plan:review. It checks the claim, canonicalizes identities, validates the
 // edited record, writes the backlog, then appends the audit entry.
@@ -606,6 +781,7 @@ export function performAssignmentChange({
   tracker: trackerOverride,
   audit,
   expectedSnapshot,
+  requireAudit = false,
   holdMs = 0,
 }) {
   if (!existsSync(file)) {
@@ -627,6 +803,7 @@ export function performAssignmentChange({
       || expectedSnapshot.tracker !== trackerText)) {
       return { ok: false, reason: 'planning files changed during review; restart review before saving' };
     }
+    if (requireAudit && trackerText === null) return { ok: false, reason: 'review requires a tracker to mirror the assignment' };
     const result = planAssignment({
       text: backlogText,
       id,
@@ -669,48 +846,9 @@ export function performAssignmentChange({
     // backlog, so the write runs whenever either file needs a change.
     if (dryRun || !write) return payload;
     if (!result.changed && !tracker?.changed) return payload;
-    if (tracker?.changed) {
-      // Both new files are staged before either rename, so a failure while
-      // writing leaves the backlog and the tracker exactly as they were.
-      const trackerTemp = `${tracker.file}.tmp-${process.pid}`;
-      const backlogTemp = `${file}.tmp-${process.pid}`;
-      const discard = () => {
-        for (const temporary of [trackerTemp, backlogTemp]) {
-          try {
-            rmSync(temporary, { force: true });
-          } catch {
-            // A leftover temp file is harmless; the real files are untouched.
-          }
-        }
-      };
-      try {
-        writeFileSync(trackerTemp, tracker.text);
-        writeFileSync(backlogTemp, result.text);
-      } catch (error) {
-        discard();
-        return { ok: false, reason: `assignment not written: ${error.message}` };
-      }
-      try {
-        renameSync(trackerTemp, tracker.file);
-      } catch (error) {
-        discard();
-        return { ok: false, reason: `tracker update failed; assignment discarded: ${error.message}` };
-      }
-      try {
-        renameSync(backlogTemp, file);
-      } catch (error) {
-        try {
-          writeFileSync(tracker.file, trackerText);
-        } catch {
-          // The tracker keeps the new label; the caller reports the failure below.
-        }
-        discard();
-        return { ok: false, reason: `backlog update failed; tracker restored: ${error.message}` };
-      }
-    } else {
-      writeBacklog(file, result.text);
-    }
-    try {
+    const changes = [{ file, before: backlogText, text: result.text }];
+    if (tracker?.changed) changes.push({ file: tracker.file, before: trackerText, text: tracker.text });
+    const recordAudit = () => {
       payload.audit = appendAudit({
         owner,
         command,
@@ -720,11 +858,317 @@ export function performAssignmentChange({
         label,
         worktree: root,
       }, { file: audit ?? auditFile() });
-    } catch (error) {
-      payload.auditError = `assignment written, but the audit entry failed: ${error.message}`;
+    };
+    const saved = writePlanPair(changes, requireAudit ? recordAudit : undefined);
+    if (!saved.ok) return saved;
+    if (!requireAudit) {
+      try { recordAudit(); } catch (error) {
+        payload.auditError = `assignment written, but the audit entry failed: ${error.message}`;
+      }
     }
     return payload;
   }, { holdMs });
+}
+
+// ---- Bulk assignment -------------------------------------------------------
+// Selection is read-only. It resolves tasks by id, status, search text or the
+// assignment already on record, and reports claimed tasks instead of skipping
+// them, so the caller can reject the whole batch before previewing.
+
+export function assignmentValues(task) {
+  return Object.values(assignmentOf(task)).flat().map((value) => String(value));
+}
+
+function matchesAssignment(task, wanted, groups) {
+  if (!wanted) return true;
+  if (wanted.has === true) return hasAssignment(task);
+  if (wanted.has === false) return !hasAssignment(task);
+  if (wanted.model) {
+    const canonical = canonicalModelId(wanted.model, groups) ?? wanted.model.toLowerCase();
+    return assignmentValues(task).some((value) =>
+      (canonicalModelId(value, groups) ?? value.toLowerCase()) === canonical);
+  }
+  if (wanted.group) {
+    return (task.requested_model_groups ?? []).includes(wanted.group);
+  }
+  return true;
+}
+
+/** Parse "ids 11,12 | status=todo | search=metro | assigned | all" text. */
+export function parseBulkSelection(raw) {
+  const text = String(raw ?? '').trim();
+  if (!text) {
+    return { error: 'choose a selection: ids=11,12, status=todo, search=text, assigned, unassigned, assignment=model:<id> or all' };
+  }
+  const selector = {
+    ids: null, status: null, search: null, assignment: null, all: false,
+  };
+  let rest = text;
+  const searchMatch = text.match(/(?:^|\s)search=(.*)$/s);
+  if (searchMatch) {
+    selector.search = searchMatch[1].trim();
+    if (!selector.search) return { error: 'search= needs text' };
+    rest = text.slice(0, text.indexOf('search=', searchMatch.index)).trim();
+  }
+  const tokens = rest.split(/\s+/).filter(Boolean);
+  for (let offset = 0; offset < tokens.length; offset += 1) {
+    const token = tokens[offset];
+    const [rawKey, ...valueParts] = token.split(/[=:]/);
+    const key = rawKey.toLowerCase();
+    let value = valueParts.join(':').trim();
+    if (!value && ['ids', 'status', 'assignment'].includes(key)
+      && tokens[offset + 1] && !tokens[offset + 1].includes('=')) {
+      value = tokens[offset + 1];
+      offset += 1;
+    }
+    switch (key) {
+      case 'all':
+        selector.all = true;
+        break;
+      case 'assigned':
+        selector.assignment = { has: true };
+        break;
+      case 'unassigned':
+        selector.assignment = { has: false };
+        break;
+      case 'ids': {
+        const ids = value.split(',').map((part) => Number(part.trim()));
+        if (!ids.length || ids.some((id) => !Number.isInteger(id) || id <= 0)) {
+          return { error: `ids= needs numeric task ids, got "${value}"` };
+        }
+        selector.ids = [...new Set(ids)];
+        break;
+      }
+      case 'status':
+        if (!value) return { error: 'status= needs a task status' };
+        selector.status = value.toLowerCase().replace(/[-_]/g, ' ');
+        break;
+      case 'assignment': {
+        const [kind, ...name] = value.split(':');
+        const target = name.join(':').trim();
+        if (kind === 'model' && target) selector.assignment = { model: target };
+        else if (kind === 'group' && target) selector.assignment = { group: target };
+        else if (kind === 'none') selector.assignment = { has: false };
+        else return { error: 'assignment= needs model:<id>, group:<name> or none' };
+        break;
+      }
+      default:
+        if (/^\d+(,\d+)*$/.test(token)) {
+          selector.ids = [...new Set(token.split(',').map(Number))];
+        } else {
+          return { error: `unknown selection "${token}"` };
+        }
+    }
+  }
+  if (!selector.ids && !selector.status && !selector.search
+    && !selector.assignment && !selector.all) {
+    return { error: 'choose at least one selection criterion' };
+  }
+  return { selector };
+}
+
+export function selectBulkTasks(tasks, selector = {}, { groups = new Map(), claims = [] } = {}) {
+  const chosen = tasks.filter((task) => {
+    if (selector.ids && !selector.ids.includes(task.id)) return false;
+    if (selector.status && String(task.status).toLowerCase() !== selector.status) return false;
+    if (selector.search) {
+      const haystack = [task.id, task.title, task.playbook, ...(task.needs ?? []), ...assignmentValues(task)]
+        .join(' ').toLowerCase();
+      if (!haystack.includes(selector.search.toLowerCase())) return false;
+    }
+    return matchesAssignment(task, selector.assignment, groups);
+  });
+  const records = chosen.map((task) => assignmentRecord(task, claims));
+  return {
+    ok: true,
+    ids: chosen.map((task) => task.id),
+    tasks: records,
+    claimed: records.filter((record) => record.claim),
+  };
+}
+
+function claimBlockersFor(ids, claims, { allowClaimed }) {
+  return ids.map((id) => assignmentClaimBlocker(id, claims, { allowClaimed })).filter(Boolean);
+}
+
+// All-or-nothing bulk write. Every id is checked for a live claim, parsed and
+// validated before the first file is staged; the tracker rows are updated in
+// the same transaction, and one batched audit write follows the rename.
+export function performBulkAssignmentChange({
+  file,
+  ids = [],
+  assignment,
+  groups = new Map(),
+  claims = [],
+  command = 'assign',
+  owner = auditOwner(),
+  allowClaimed = false,
+  dryRun = false,
+  write = true,
+  reloadClaims = false,
+  tracker: trackerOverride,
+  audit,
+  expectedSnapshot,
+  requireAudit = false,
+} = {}) {
+  const unique = [...new Set(ids.map(Number))];
+  if (!unique.length) return { ok: false, reason: 'bulk assignment needs at least one task id' };
+  if (unique.some((id) => !Number.isInteger(id) || id <= 0)) {
+    return { ok: false, reason: 'bulk assignment ids must be positive integers' };
+  }
+  if (!existsSync(file)) {
+    return { ok: false, reason: 'docs/plans/backlog.yaml is missing; the local plan is unavailable.' };
+  }
+  return withBacklogLock(file, () => {
+    const effectiveClaims = reloadClaims
+      ? mergeClaims(claims, listClaims(claimsDirectory()))
+      : claims;
+    const blockers = claimBlockersFor(unique, effectiveClaims, { allowClaimed });
+    if (blockers.length) {
+      return { ok: false, reason: blockers.join('; '), taskIds: unique, rejected: 'claimed' };
+    }
+    const canonical = canonicalizePolicyAssignment(assignment, groups);
+    if (canonical.error) return { ok: false, reason: canonical.error, taskIds: unique };
+    const backlogText = readFileSync(file, 'utf8');
+    const trackerPath = trackerOverride ?? trackerFile(file);
+    const trackerText = existsSync(trackerPath) ? readFileSync(trackerPath, 'utf8') : null;
+    if (expectedSnapshot && (expectedSnapshot.backlog !== backlogText
+      || expectedSnapshot.tracker !== trackerText)) {
+      return { ok: false, reason: 'planning files changed during review; restart review before saving' };
+    }
+    if (requireAudit && trackerText === null) {
+      return { ok: false, reason: 'review requires a tracker to mirror the assignment' };
+    }
+
+    let text = backlogText;
+    let tracker = trackerText;
+    const rows = [];
+    for (const id of unique) {
+      const result = planAssignment({ text, id, assignment: canonical.assignment, groups });
+      if (!result.ok) {
+        return {
+          ok: false, reason: `task ${id}: ${result.reason}`, taskIds: unique, failedTaskId: id,
+        };
+      }
+      text = result.text;
+      const row = {
+        id,
+        title: result.task.title,
+        status: result.task.status,
+        before: result.before,
+        after: result.after,
+        label: modelOwnershipLabel(result.afterTask),
+        changed: result.changed,
+      };
+      if (tracker !== null) {
+        const applied = applyTrackerAssignment(
+          tracker, id, row.label, result.afterTask.status,
+        );
+        if (!applied.ok) {
+          return {
+            ok: false, reason: applied.reason, taskIds: unique, failedTaskId: id,
+          };
+        }
+        tracker = applied.text;
+        row.tracker = { changed: applied.changed, before: applied.before, after: applied.after };
+      }
+      rows.push(row);
+    }
+
+    const trackerChanged = tracker !== null && tracker !== trackerText;
+    const changed = text !== backlogText || trackerChanged;
+    const payload = {
+      ok: true,
+      command,
+      owner,
+      taskIds: unique,
+      changed,
+      dryRun,
+      tasks: rows,
+      tracker: tracker === null
+        ? null
+        : { file: trackerPath, changed: trackerChanged, rows: rows.map((row) => ({ id: row.id, ...(row.tracker ?? { changed: false }) })) },
+    };
+    if (dryRun || !write) return payload;
+    if (!changed) return payload;
+    const changes = [];
+    if (text !== backlogText) changes.push({ file, before: backlogText, text });
+    if (trackerChanged) changes.push({ file: trackerPath, before: trackerText, text: tracker });
+    const recordAudit = () => {
+      payload.audit = appendAuditMany(rows
+        .filter((row) => row.changed || row.tracker?.changed)
+        .map((row) => ({
+          owner,
+          command,
+          taskId: row.id,
+          before: row.before,
+          after: row.after,
+          label: row.label,
+          worktree: root,
+          bulk: unique.length,
+        })), { file: audit ?? auditFile() });
+    };
+    const saved = writePlanPair(changes, requireAudit ? recordAudit : undefined);
+    if (!saved.ok) return saved;
+    if (!requireAudit) {
+      try { recordAudit(); } catch (error) {
+        payload.auditError = `assignments written, but the audit entry failed: ${error.message}`;
+      }
+    }
+    return payload;
+  });
+}
+
+// Read-only registry + discovery report. Discovery probes are bounded and
+// cached (see plan-model-discovery.mjs); this command never assigns a model,
+// touches credentials or installs a provider.
+async function runModels(flags, file) {
+  const errors = [];
+  const backlogText = existsSync(file) ? readFileSync(file, 'utf8') : '';
+  const groups = loadModelGroups({ backlogText, errors });
+  if (errors.length) {
+    fail(flags, 'models', { taskId: null }, errors[0]);
+    return;
+  }
+  const configured = modelCatalog(groups);
+  const discovery = await resolveModelDiscovery({ enabled: !flags.noDiscovery, refresh: flags.refresh });
+  const catalog = discovery.enabled ? buildDiscoveryCatalog({ configured, harnesses: discovery.harnesses }) : [];
+  const discoveryPayload = discovery.enabled
+    ? {
+        enabled: true,
+        cachePath: discovery.cachePath,
+        cacheWritten: discovery.cacheWritten,
+        cacheError: discovery.cacheError ?? null,
+        ttlHours: discovery.ttlHours,
+        probeTimeoutMs: discovery.probeTimeoutMs,
+        harnesses: discovery.harnesses.map(({ models: _models, ...summary }) => summary),
+      }
+    : { enabled: false };
+  output(flags, {
+    ok: true,
+    command: 'models',
+    registry: 'scripts/plan-model-groups.json',
+    groups: Object.fromEntries(groups),
+    models: Object.fromEntries(configured.map((model) => [model.id, model])),
+    aliases: Object.fromEntries(groups.aliases ?? []),
+    discovery: discoveryPayload,
+    ...(discovery.enabled ? { catalog } : {}),
+  }, [
+    ...formatGroupLines(groups),
+    '',
+    ...(discovery.enabled
+      ? formatDiscoveryReport(discovery, catalog)
+      : ['Model discovery disabled (--no-discovery); registry only.']),
+  ]);
+}
+
+function printUsage() {
+  console.error('usage: plan-assign.mjs <models|assign|unassign|assignments> [ids...] '
+    + '[--model <id|alias> | --models <a,b> | --group <name> | --prefer <id> --fallback <a,b> '
+    + '| --manual | --any] [--dry-run] [--json] [--allow-claimed]');
+  console.error('       bulk: --ids 11,12 | --status <status> | --search <text> | --assigned '
+    + '| --unassigned | --assigned-model <id> | --assigned-group <name> | --all  (preview; --yes saves)');
+  console.error('       plan-assign.mjs models [--json] [--refresh] [--no-discovery]  (read-only)');
 }
 
 export function main() {
@@ -735,30 +1179,18 @@ export function main() {
     return;
   }
   const parsed = parseOptions(rest);
-  const idText = parsed.positionals?.[0];
   const flags = parsed.flags ?? { dryRun: false, json: argv.includes('--json') };
   if (parsed.error) {
+    printUsage();
     fail(flags, command, { taskId: null }, parsed.error);
     return;
   }
   const file = backlogFile();
 
   if (command === 'models') {
-    const errors = [];
-    const backlogText = existsSync(file) ? readFileSync(file, 'utf8') : '';
-    const groups = loadModelGroups({ backlogText, errors });
-    if (errors.length) {
-      fail(flags, command, { taskId: null }, errors[0]);
-      return;
-    }
-    output(flags, {
-      ok: true,
-      command,
-      registry: 'scripts/plan-model-groups.json',
-      groups: Object.fromEntries(groups),
-      models: Object.fromEntries(modelCatalog(groups).map((model) => [model.id, model])),
-      aliases: Object.fromEntries(groups.aliases ?? []),
-    }, formatGroupLines(groups));
+    runModels(flags, file).catch((error) => {
+      fail(flags, command, { taskId: null }, error instanceof Error ? error.message : String(error));
+    });
     return;
   }
 
@@ -770,28 +1202,135 @@ export function main() {
   const claims = listClaims(claimsDirectory());
 
   if (command !== 'assign' && command !== 'unassign') {
-    console.error('usage: plan-assign.mjs <models|assign|unassign|assignments> [id] '
-      + '[--model <id> | --models <a,b> | --group <name> | --prefer <id> --fallback <a,b> '
-      + '| --manual | --any] [--dry-run] [--json] [--allow-claimed]');
+    printUsage();
     process.exitCode = 1;
     return;
   }
 
-  const id = Number(idText);
-  if (!Number.isInteger(id)) {
-    fail(flags, command, { taskId: null }, `${command} needs a numeric task id`);
+  const values = parsed.values;
+  const positionalIds = [];
+  for (const positional of parsed.positionals ?? []) {
+    const numeric = Number(positional);
+    if (!Number.isInteger(numeric) || numeric <= 0) {
+      fail(flags, command, { taskId: null }, `${command} needs numeric task ids, got "${positional}"`);
+      return;
+    }
+    positionalIds.push(numeric);
+  }
+  const declaredAssignment = [values.assigned, values.unassigned, values.assignedModel !== undefined,
+    values.assignedGroup !== undefined].filter(Boolean).length;
+  if (declaredAssignment > 1) {
+    fail(flags, command, { taskId: null }, 'choose one assignment filter: --assigned, --unassigned, --assigned-model or --assigned-group');
     return;
   }
-  const task = plan.tasks.find((entry) => entry.id === id);
-  if (!task) {
-    fail(flags, command, { taskId: id }, `task ${id} is not an open backlog record`);
+  const selector = {
+    ids: [...new Set([...positionalIds, ...values.ids])].length
+      ? [...new Set([...positionalIds, ...values.ids])]
+      : null,
+    status: values.status ?? null,
+    search: values.search ?? null,
+    assignment: values.assigned
+      ? { has: true }
+      : values.unassigned
+        ? { has: false }
+        : values.assignedModel !== undefined
+          ? { model: values.assignedModel }
+          : values.assignedGroup !== undefined
+            ? { group: values.assignedGroup }
+            : null,
+    all: values.all,
+  };
+  const usesSelection = Boolean(selector.status || selector.search || selector.assignment
+    || selector.all || (selector.ids?.length ?? 0) > 1);
+  if (!selector.ids && !usesSelection) {
+    fail(flags, command, { taskId: null }, `${command} needs a task id or a bulk selection`);
     return;
   }
   const policy = command === 'unassign'
     ? { assignment: { policy: 'none' } }
-    : (parsed.values ? policyFromOptions(parsed.values) : { error: 'no policy given' });
+    : (values ? policyFromOptions(values) : { error: 'no policy given' });
   if (policy.error) {
-    fail(flags, command, { taskId: id }, policy.error);
+    fail(flags, command, { taskId: selector.ids?.[0] ?? null }, policy.error);
+    return;
+  }
+
+  if (usesSelection) {
+    const selected = selectBulkTasks(plan.tasks, selector, { groups: plan.groups, claims });
+    if (!selected.tasks.length) {
+      fail(flags, command, { taskId: null }, 'no open task matches the bulk selection');
+      return;
+    }
+    if (selected.claimed.length) {
+      fail(flags, command, { taskIds: selected.ids }, `rejected: ${selected.claimed
+        .map((record) => `task ${record.id} is actively claimed by ${record.claim.owner}`)
+        .join('; ')}; no task was changed`);
+      return;
+    }
+    const canonical = canonicalizePolicyAssignment(policy.assignment, plan.groups);
+    if (canonical.error) {
+      fail(flags, command, { taskIds: selected.ids }, canonical.error);
+      return;
+    }
+    const metadata = assignmentMetadata(canonical.assignment);
+    const targetTask = plan.tasks.find((entry) => entry.id === selected.ids[0]);
+    const targetBase = { ...targetTask };
+    for (const key of ASSIGNMENT_KEYS) delete targetBase[key];
+    const targetLabel = modelOwnershipLabel({ ...targetBase, ...metadata });
+    const previewLines = [
+      `Bulk preview: ${selected.tasks.length} task(s) → ${targetLabel || '(none)'}`,
+      ...selected.tasks.map((record) =>
+        `  ${record.id} — ${record.title} [${record.status}] · now: ${record.label || '(none)'}`),
+    ];
+    if (flags.dryRun || !flags.yes) {
+      output(flags, {
+        ok: true,
+        command,
+        preview: true,
+        dryRun: flags.dryRun,
+        taskIds: selected.ids,
+        target: metadata,
+        label: targetLabel,
+        tasks: selected.tasks,
+      }, [
+        ...previewLines,
+        flags.dryRun ? 'Dry run: no file written.' : 'Preview only: no file written. Re-run with --yes to save.',
+      ]);
+      return;
+    }
+    const bulk = performBulkAssignmentChange({
+      file,
+      ids: selected.ids,
+      assignment: policy.assignment,
+      groups: plan.groups,
+      claims,
+      command,
+      owner: values.owner ?? auditOwner(),
+      allowClaimed: flags.allowClaimed,
+      reloadClaims: true,
+    });
+    if (!bulk.ok) {
+      fail(flags, command, { taskIds: selected.ids }, bulk.reason);
+      return;
+    }
+    const changed = bulk.tasks.filter((row) => row.changed).length;
+    output(flags, { ...bulk, preview: false }, [
+      ...previewLines,
+      bulk.changed
+        ? `Assigned ${changed} task(s) → ${targetLabel || '(none)'}; tracker and audit updated.`
+        : 'Every selected task already had this assignment; nothing written.',
+      'Actual execution history (model, date) was not changed.',
+    ]);
+    if (bulk.auditError) {
+      console.error(`AUDIT FAILED: ${bulk.auditError}`);
+      process.exitCode = 1;
+    }
+    return;
+  }
+
+  const id = selector.ids[0];
+  const task = plan.tasks.find((entry) => entry.id === id);
+  if (!task) {
+    fail(flags, command, { taskId: id }, `task ${id} is not an open backlog record`);
     return;
   }
   const result = performAssignmentChange({

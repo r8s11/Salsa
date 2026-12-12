@@ -151,6 +151,7 @@ export function inspectSessionEvidence({
   headCommit = null,
   artifactExists = () => false,
   scriptStatus = () => 'missing',
+  humanInput = [],
 }) {
   const body = handoffSection(text) ?? '';
   const commands = extractCommands(body);
@@ -241,6 +242,15 @@ export function inspectSessionEvidence({
   for (const line of notRun) {
     closureRequirements.push(`Run and record: ${stripRecordingPrefix(line)}`);
   }
+  for (const failure of failures) {
+    closureRequirements.push(`Resolve the failed check (${clip(failure, 120)}) and rerun the command that proves the criterion.`);
+  }
+  for (const reason of historicalReasons) {
+    closureRequirements.push(`Refresh historical evidence now: ${clip(reason, 120)}.`);
+  }
+  for (const decision of humanInput) {
+    closureRequirements.push(`Obtain the required human decision: ${clip(decision, 160)}.`);
+  }
   for (const artifact of missingArtifacts) {
     closureRequirements.push(`Create or recapture ${artifact.path} and reference it in the handoff.`);
   }
@@ -281,6 +291,25 @@ export function inspectSessionEvidence({
     state = 'successful';
   }
 
+  const requirements = unique(closureRequirements).map((entry) => clip(entry, 220));
+  const decisions = unique(humanInput.map((entry) => String(entry))).map((entry) => clip(entry, 160));
+  // A commit, deployment line or handoff assertion never makes acceptance pass:
+  // only positive checks plus the recorded criterion and closeout do that.
+  const blockedBy = decisions.length
+    ? { kind: 'human-input', label: 'human-input blocker', requirements: decisions }
+    : acceptance.satisfied && state === 'successful'
+      ? { kind: 'none', label: 'no blocker', requirements: [] }
+      : {
+        kind: 'technical',
+        label: 'technical blocker',
+        requirements: requirements.filter((entry) => !entry.startsWith('Obtain the required human decision')),
+      };
+  const remediation = {
+    kind: blockedBy.kind,
+    label: blockedBy.label,
+    requirements,
+  };
+
   return {
     id,
     playbook,
@@ -292,7 +321,9 @@ export function inspectSessionEvidence({
     commands,
     implementation,
     missingEvidence: acceptance.unmet.map((entry) => clip(entry, 160)),
-    closureRequirements: unique(closureRequirements).map((entry) => clip(entry, 220)),
+    closureRequirements: requirements,
+    remediation,
+    blockedBy,
     results: {
       successes: unique(successes).map((entry) => clip(entry, 160)),
       failures: unique(failures).map((entry) => clip(entry, 160)),
@@ -434,11 +465,12 @@ export function formatRecord(record) {
     ? record.limitations.join('; ')
     : '(none recorded)'}`);
   if (record.missingFields.length) lines.push(`  Missing fields: ${record.missingFields.join(', ')}`);
-  if (status.satisfied) {
+  if (status.satisfied && record.state === 'successful') {
     lines.push('  To close this task: nothing — acceptance evidence is complete.');
   } else {
+    lines.push(`  Remediation required: ${record.remediation?.label ?? 'technical blocker'}`);
     lines.push('  To close this task:');
-    record.closureRequirements.forEach((requirement, index) => {
+    (record.closureRequirements ?? []).forEach((requirement, index) => {
       lines.push(`    ${index + 1}. ${requirement}`);
     });
   }

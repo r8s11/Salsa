@@ -75,6 +75,56 @@ function selectFrom(planText, trackerText, capabilities, runner = "openai/gpt-6.
   });
 }
 
+it("allows routine execution without approval while enforcing holds and capabilities", () => {
+  const plan = `version: 1
+tasks:
+  - id: 86
+    title: "Gated"
+    stage: "S"
+    status: "todo"
+    source: "phases.md"
+    playbook: "sessions/086-gated.md"
+    needs: []
+    capabilities: ["terminal"]
+`;
+  const { directory, file, tracker } = eligibilityWorkspace({
+    plan, tracker: "| 86 | S | [Gated](sessions/086-gated.md) | — | todo |  |  |\n",
+  });
+  const acquire = (capabilities) => claim(directory, {
+    planFile: file,
+    validate: claimEligibilityGuard(86, "Sol", { planFile: file, trackerFile: tracker, capabilities }),
+  });
+  writeFileSync(file, `${plan}    execution_approval: "pending"\n`);
+  expect(acquire(new Set()).reason).toMatch(/missing capabilities: terminal/);
+  writeFileSync(file, `${plan}    execution_approval: "approved"\n    execution_hold: "held"\n`);
+  expect(acquire(new Set(["terminal"])).reason).toMatch(/on hold/);
+  expect(readClaim(directory, 86)).toBeNull();
+  writeFileSync(file, `${plan}    execution_approval: "pending"\n    requested_model: "owner-choice"\n`);
+  expect(acquire(new Set(["terminal"])).ok).toBe(true);
+});
+
+it("claims in-review work for verification without bypassing concurrent ownership", () => {
+  const plan = `version: 1
+tasks:
+  - id: 86
+    title: "Verify"
+    stage: "S"
+    status: "in review"
+    source: "phases.md"
+    playbook: "sessions/086-gated.md"
+    needs: []
+    capabilities: ["terminal"]
+`;
+  const { directory, file, tracker } = eligibilityWorkspace({
+    plan, tracker: "| 86 | S | [Verify](sessions/086-gated.md) | — | in review |  |  |\n",
+  });
+  const validate = claimEligibilityGuard(86, "Sol", {
+    planFile: file, trackerFile: tracker, capabilities: new Set(["terminal"]),
+  });
+  expect(claim(directory, { planFile: file, validate }).ok).toBe(true);
+  expect(claim(directory, { planFile: file, validate, owner: "agent-b" }).reason).toMatch(/actively claimed/);
+});
+
 function raceWorkspace() {
   const directory = mkdtempSync(path.join(os.tmpdir(), "plan-lock-race-"));
   temporary.push(directory);

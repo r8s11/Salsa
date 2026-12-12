@@ -60,6 +60,8 @@ const GROUPS = parseModelGroupRegistry({
   groups: {
     design: ["openai/gpt-6.2-astra", "anthropic/claude-opus-5-5"],
     economy: ["opencode/deepseek-v4.1-flash-free"],
+    frontier: ["openai/gpt-6.2-sol"],
+    experimental: ["opencode/big-pickle"],
   },
 });
 
@@ -459,14 +461,22 @@ describe("assignment CLI", () => {
     expect(models.models["openai/gpt-6.2-astra"]).toEqual({
       id: "openai/gpt-6.2-astra",
       groups: ["complex-engineering", "design"],
-      aliases: [],
+      aliases: ["astra"],
     });
     expect(models.models["openai/gpt-6.2-sol"]).toEqual({
       id: "openai/gpt-6.2-sol",
       groups: ["complex-engineering", "general-development", "verification"],
       aliases: ["sol"],
     });
-    expect(models.aliases).toEqual({ sol: "openai/gpt-6.2-sol" });
+    expect(models.aliases).toEqual({
+      astra: "openai/gpt-6.2-astra",
+      flash: "opencode-go/deepseek-v4.1-flash",
+      flint: "openrouter/recursive/flint-v1.1:free",
+      neon: "openrouter/google/gemini-4-neon",
+      opus: "anthropic/claude-opus-5-5",
+      sol: "openai/gpt-6.2-sol",
+      sonnet: "anthropic/claude-sonnet-5-5",
+    });
 
     const human = run(["models"], { file }).stdout;
     expect(human).toContain("Registered models (");
@@ -491,6 +501,53 @@ describe("assignment CLI", () => {
     expect(allowed.status).toBe(0);
     expect(JSON.parse(allowed.stdout).after).toEqual({});
     expect(parse(readFileSync(file, "utf8"))[1].requested_model).toBeUndefined();
+  });
+
+  it("assigns several aliases at once and stores canonical identifiers", () => {
+    const { file, tracker } = workspace();
+
+    const result = run(["assign", "1", "--models", "opus,sonnet", "--json"], { file });
+
+    expect(result.status).toBe(0);
+    expect(JSON.parse(result.stdout).after).toEqual({
+      requested_models: ["anthropic/claude-opus-5-5", "anthropic/claude-sonnet-5-5"],
+    });
+    expect(readFileSync(file, "utf8")).toContain(
+      '    requested_models: ["anthropic/claude-opus-5-5", "anthropic/claude-sonnet-5-5"]',
+    );
+    expect(readFileSync(tracker, "utf8"))
+      .toContain("reserved: anthropic/claude-opus-5-5 or anthropic/claude-sonnet-5-5");
+    expect(parse(readFileSync(file, "utf8"))[1].requested_model).toBe("owner-choice");
+  });
+
+  it("reserves a single alias and leaves a legacy owner-choice row untouched", () => {
+    const { file, tracker } = workspace();
+
+    const result = run(["assign", "1", "--model", "OPUS", "--json"], { file });
+
+    expect(result.status).toBe(0);
+    expect(JSON.parse(result.stdout).after)
+      .toEqual({ requested_model: "anthropic/claude-opus-5-5" });
+    expect(readFileSync(file, "utf8")).toContain('    requested_model: "owner-choice"');
+    expect(readFileSync(tracker, "utf8")).toContain("| todo | reserved: owner-choice |");
+  });
+
+  it("lists every provider when a basename is ambiguous and writes nothing", () => {
+    const { file } = workspace();
+    const before = readFileSync(file, "utf8");
+
+    const ambiguous = run(["assign", "1", "--model", "deepseek-v4.1-flash"], { file });
+
+    expect(ambiguous.status).toBe(1);
+    expect(ambiguous.stdout).toContain("is ambiguous across providers:");
+    expect(ambiguous.stdout).toContain("opencode-go/deepseek-v4.1-flash");
+    expect(ambiguous.stdout).toContain("openrouter/deepseek/deepseek-v4.1-flash");
+    expect(readFileSync(file, "utf8")).toBe(before);
+
+    const unknown = run(["assign", "1", "--model", "gpt-9-nova"], { file });
+    expect(unknown.status).toBe(1);
+    expect(unknown.stdout).toContain("has no declared alias");
+    expect(readFileSync(file, "utf8")).toBe(before);
   });
 
   it("resolves aliases to canonical ids and rejects unqualified or unknown models", () => {

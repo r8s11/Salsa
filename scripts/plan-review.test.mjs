@@ -18,6 +18,9 @@ import {
   saveReviewSession,
   searchTasks,
 } from "./plan-review.mjs";
+import { planOwnerAction, reviewEvidence, releaseReviewClaim } from "./plan-owner.mjs";
+import { claimTask, listClaims } from "./plan-claim.mjs";
+import { evaluateTask, parseBacklog, parseTracker } from "./check-plan.mjs";
 
 const FIXTURE = `version: 1
 tasks:
@@ -41,10 +44,13 @@ tasks:
 
 const GROUPS = parseModelGroupRegistry({
   version: 1,
-  aliases: { Sol: "openai/gpt-6.2-sol" },
+  aliases: {
+    Sol: "openai/gpt-6.2-sol",
+    Sonnet: "anthropic/claude-sonnet-5-5",
+  },
   groups: {
-    design: ["openai/gpt-6.2-astra"],
-    economy: ["opencode/deepseek-v4.1-flash-free"],
+    design: ["openai/gpt-6.2-astra", "openai/gpt-6.2-sol"],
+    economy: ["opencode/deepseek-v4.1-flash-free", "anthropic/claude-sonnet-5-5"],
   },
 });
 
@@ -96,6 +102,274 @@ function run(args, env) {
     return { status: error.status, output: `${error.stdout ?? ""}${error.stderr ?? ""}` };
   }
 }
+
+function ownerFixture({ legacy = false, status = "in review" } = {}) {
+  const { directory, planDirectory, file } = workspace();
+  const claims = path.join(directory, "claims");
+  const audit = path.join(directory, "audit");
+  const findings = path.join(directory, "Findings.md");
+  const tracker = path.join(planDirectory, "phases.md");
+  const playbook = path.join(planDirectory, "sessions/012-second.md");
+  const evidence = `# Session 12
+
+- **Done when:** The integration and privacy tests both pass.
+- **Mandatory checks:** integration, privacy
+
+## Handoff
+
+- Files: implementation.
+- Date: 2026-12-10.
+- Working tree verified.
+- Checks: \`npm run check:plan\` passed.
+- Check integration: passed — integration test green.
+- Check privacy: passed — privacy test green.
+- Limitations: none.
+`;
+  const trackerText = legacy
+    ? "| 12 | S | [Second Alpha](sessions/012-second.md) | — |\n"
+    : `| 12 | S | [Second Alpha](sessions/012-second.md) | — | ${status} | Sol |  |\n`;
+  const text = FIXTURE.slice(0, FIXTURE.indexOf("  - id: 11"))
+    + FIXTURE.slice(FIXTURE.indexOf("  - id: 12")).replace('status: "todo"', `status: "${status}"`);
+  writeFileSync(file, text);
+  writeFileSync(tracker, trackerText);
+  writeFileSync(findings, "## 2026-12-10 — Session 12 closeout\n");
+  writeFileSync(playbook, evidence);
+  const options = { file, id: 12, tracker, directory: claims, audit, owner: "operator", findings };
+  const snapshot = () => ({ backlog: readFileSync(file, "utf8"), tracker: readFileSync(tracker, "utf8") });
+  const apply = (action, extra) => planOwnerAction({ ...options, action, expectedSnapshot: snapshot(), ...extra });
+  return { options, snapshot, apply, evidence, playbook, audit, claims };
+}
+
+describe("owner actions", () => {
+  it("keeps execution approval and holds independent", () => {
+    const { options, snapshot, apply, audit } = ownerFixture({ status: "todo" });
+    writeFileSync(options.file, `${snapshot().backlog}    execution_approval: "pending"\n`);
+    const task = () => parseBacklog(snapshot().backlog, [])[0];
+    expect(apply("hold").ok).toBe(true);
+    expect(apply("unhold").ok).toBe(true);
+    expect(task().execution_approval).toBe("pending");
+    expect(evaluateTask(task(), () => null, { runner: "Sol" }).eligible).toBe(true);
+    expect(apply("approve-execution").ok).toBe(true);
+    expect(task()).toMatchObject({ execution_approval: "approved", status: "todo", requested_model: "Sol" });
+    expect(readFileSync(audit, "utf8").trim().split("\n").map(JSON.parse).map(({ command }) => command))
+      .toEqual(["hold", "unhold", "approve-execution"]);
+  });
+
+  it("reuses owner model restrictions without clearing a hold", () => {
+    const { options, apply, snapshot } = ownerFixture({ status: "todo" });
+    expect(apply("hold").ok).toBe(true);
+    expect(performAssignmentChange({ ...options, groups: GROUPS, assignment: { policy: "manual" } }).ok).toBe(true);
+    expect(parseBacklog(snapshot().backlog, [])[0]).toMatchObject({ requested_model: "owner-choice", execution_hold: "held" });
+    expect(performAssignmentChange({ ...options, assignment: { policy: "none" } }).ok).toBe(true);
+    expect(parseBacklog(snapshot().backlog, [])[0]).toMatchObject({ execution_hold: "held" });
+    expect(parseTracker(snapshot().tracker).rows.get(12).cells.at(-2)).toBe("");
+  });
+
+  it("supports claims inspection and owned release", () => {
+    const { options, claims, audit } = ownerFixture();
+    const now = Date.now();
+    claimTask({ directory: claims, id: 12, owner: "operator", now });
+    claimTask({ directory: claims, id: 89, owner: "other", now: now - 7200001 });
+    const listed = listClaims(claims, now);
+    expect(listed.map(({ sessionId, state }) => [sessionId, state])).toEqual([[12, "active"], [89, "stale"]]);
+    expect(releaseReviewClaim({ ...options, claim: listed[0] }).ok).toBe(true);
+    expect(listClaims(claims).map(({ sessionId }) => sessionId)).toEqual([89]);
+    expect(JSON.parse(readFileSync(audit, "utf8"))).toMatchObject({ command: "release-claim", owner: "operator", taskId: 12 });
+  });
+
+  it("rejects foreign or replaced claims", () => {
+    const { options, claims, audit } = ownerFixture();
+    const now = Date.now();
+    for (const delta of [7200001, 0]) {
+      claimTask({ directory: claims, id: 12, owner: "other", now: now - delta });
+      expect(releaseReviewClaim({ ...options, claim: listClaims(claims)[0] }).ok).toBe(false);
+    }
+    claimTask({ directory: claims, id: 13, owner: "operator", now: now - 7200001 });
+    const stale = listClaims(claims).find(({ sessionId }) => sessionId === 13);
+    claimTask({ directory: claims, id: 13, owner: "operator", now });
+    expect(releaseReviewClaim({ ...options, claim: stale }).ok).toBe(false);
+    expect(listClaims(claims)).toHaveLength(2);
+    expect(existsSync(audit)).toBe(false);
+  });
+
+
+  it("lets the claiming agent complete verified work and audits the action", () => {
+    const { options, snapshot, claims, audit } = ownerFixture();
+    const claim = claimTask({ directory: claims, id: 12, owner: "operator", runner: "Sol" }).claim;
+    const task = parseBacklog(snapshot().backlog, [])[0];
+    const expectedEvidence = reviewEvidence({ ...options, task }).snapshot;
+    const result = planOwnerAction({ ...options, action: "agent-complete", runner: "Sol",
+      groups: GROUPS, expectedClaim: claim, expectedEvidence, expectedSnapshot: snapshot() });
+    expect(result.ok).toBe(true);
+    expect(parseBacklog(snapshot().backlog, [])).toEqual([]);
+    expect(parseTracker(snapshot().tracker).rows.get(12).status).toBe("done");
+    expect(JSON.parse(readFileSync(audit, "utf8"))).toMatchObject({ command: "agent-complete", owner: "operator" });
+  });
+
+  it("completes a todo task only when implementation and mandatory evidence are recorded", () => {
+    const { options, snapshot, claims, playbook, evidence } = ownerFixture({ status: "todo" });
+    const claim = claimTask({ directory: claims, id: 12, owner: "operator", runner: "Sol" }).claim;
+    const complete = () => {
+      const task = parseBacklog(snapshot().backlog, [])[0];
+      return planOwnerAction({ ...options, action: "agent-complete", runner: "Sol", groups: GROUPS,
+        expectedClaim: claim, expectedEvidence: reviewEvidence({ ...options, task }).snapshot,
+        expectedSnapshot: snapshot() });
+    };
+    writeFileSync(playbook, evidence.replace("- Files: implementation.\n", ""));
+    expect(complete().ok).toBe(false);
+    writeFileSync(playbook, evidence);
+    expect(complete().ok).toBe(true);
+    expect(parseTracker(snapshot().tracker).rows.get(12).status).toBe("done");
+  });
+
+  it("refuses agent completion for foreign, stale, replaced, or disallowed claims", () => {
+    const { options, snapshot, claims } = ownerFixture();
+    const initial = snapshot();
+    const expectedEvidence = reviewEvidence({ ...options, task: parseBacklog(initial.backlog, [])[0] }).snapshot;
+    const claim = claimTask({ directory: claims, id: 12, owner: "other", runner: "Sol" }).claim;
+    const apply = (extra) => planOwnerAction({ ...options, action: "agent-complete", runner: "Sol",
+      groups: GROUPS, expectedClaim: claim, expectedEvidence, expectedSnapshot: initial, ...extra });
+    expect(apply({}).ok).toBe(false);
+    expect(apply({ owner: "other", runner: "Sonnet" }).ok).toBe(false);
+    expect(apply({ owner: "other", expectedClaim: { ...claim, heartbeatAt: "old" } }).ok).toBe(false);
+    writeFileSync(path.join(claims, "12.json"), JSON.stringify({ ...claim, heartbeatAt: "2000-01-01T00:00:00Z" }));
+    expect(apply({ owner: "other" }).ok).toBe(false);
+    expect(snapshot()).toEqual(initial);
+  });
+
+  it("never completes agent work with missing mandatory evidence or a hold", () => {
+    const { options, snapshot, claims, playbook, evidence } = ownerFixture();
+    const claim = claimTask({ directory: claims, id: 12, owner: "operator", runner: "Sol" }).claim;
+    writeFileSync(playbook, evidence.replace(/^- Check privacy:.*$/m, ""));
+    const complete = () => planOwnerAction({ ...options, action: "agent-complete", runner: "Sol", groups: GROUPS,
+      expectedClaim: claim, expectedEvidence: reviewEvidence({
+        ...options, task: parseBacklog(snapshot().backlog, [])[0],
+      }).snapshot, expectedSnapshot: snapshot() });
+    expect(complete().ok).toBe(false);
+    writeFileSync(playbook, evidence);
+    writeFileSync(options.file, `${snapshot().backlog}    execution_hold: "held"\n`);
+    expect(complete().ok).toBe(false);
+  });
+
+  it("allows unrestricted work without a runner", () => {
+    const { options, snapshot, claims } = ownerFixture();
+    writeFileSync(options.file, snapshot().backlog.replace('    requested_model: "Sol"\n', ""));
+    const claim = claimTask({ directory: claims, id: 12, owner: "operator" }).claim;
+    const task = parseBacklog(snapshot().backlog, [])[0];
+    const expectedEvidence = reviewEvidence({ ...options, task }).snapshot;
+    expect(planOwnerAction({ ...options, action: "agent-complete", groups: GROUPS, expectedClaim: claim,
+      expectedEvidence, expectedSnapshot: snapshot() }).ok).toBe(true);
+  });
+
+  it("refuses changed evidence and unmet prerequisites for the claiming agent", () => {
+    const { options, snapshot, claims, playbook, evidence } = ownerFixture();
+    const claim = claimTask({ directory: claims, id: 12, owner: "operator", runner: "Sol" }).claim;
+    const task = parseBacklog(snapshot().backlog, [])[0];
+    const expectedEvidence = reviewEvidence({ ...options, task }).snapshot;
+    writeFileSync(playbook, `${evidence}\nChanged after preview.\n`);
+    const complete = (expected) => planOwnerAction({ ...options, action: "agent-complete",
+      runner: "Sol", groups: GROUPS, expectedClaim: claim, expectedEvidence: expected,
+      expectedSnapshot: snapshot() });
+    expect(complete(expectedEvidence).ok).toBe(false);
+    writeFileSync(options.file, snapshot().backlog.replace("needs: []", "needs: [9]"));
+    const current = reviewEvidence({ ...options, task: parseBacklog(snapshot().backlog, [])[0] });
+    expect(complete(current.snapshot).reason).toMatch(/prerequisite 9/);
+  });
+
+  it("offers a noninteractive completion command that refuses missing evidence", () => {
+    const { options, claims, playbook, evidence } = ownerFixture();
+    claimTask({ directory: claims, id: 12, owner: "operator", runner: "Sol" });
+    writeFileSync(playbook, evidence.replace(/^- Check privacy:.*$/m, ""));
+    const result = run(["--complete", "12", "--runner", "Sol", "--json"], {
+      SALSA_PLAN_BACKLOG: options.file, SALSA_PLAN_TRACKER: options.tracker,
+      SALSA_PLAN_CLAIMS_DIR: claims, SALSA_PLAN_AUDIT: options.audit, SALSA_AGENT_ID: "operator",
+    });
+    expect(result.status).toBe(1);
+    expect(JSON.parse(result.output)).toMatchObject({ command: "complete", taskId: 12, ok: false });
+    expect(readFileSync(options.file, "utf8")).toContain('status: "in review"');
+  });
+  it("records completion with mandatory evidence and retains the handoff", () => {
+    const { options, apply, snapshot, evidence, playbook, audit } = ownerFixture();
+    const task = parseBacklog(snapshot().backlog, [])[0];
+    const presented = reviewEvidence({ ...options, task });
+    expect(presented.blockers).toEqual([]);
+    expect(apply("complete", { expectedEvidence: presented.snapshot }).ok).toBe(true);
+    expect(parseBacklog(snapshot().backlog, [])).toEqual([]);
+    expect(parseTracker(snapshot().tracker).rows.get(12).status).toBe("done");
+    expect(readFileSync(playbook, "utf8")).toBe(evidence);
+    expect(JSON.parse(readFileSync(audit, "utf8"))).toMatchObject({ command: "complete", taskId: 12 });
+  });
+
+  it("can request additional work without losing the handoff or assignment", () => {
+    const { options, apply, snapshot, playbook, evidence, audit } = ownerFixture();
+    expect(apply("request-work", { note: " " }).ok).toBe(false);
+    expect(apply("request-work", { note: "Cover mixed accounts" }).ok).toBe(true);
+    expect(parseBacklog(snapshot().backlog, [])[0]).toMatchObject({
+      status: "in review", requested_model: "Sol", owner_work_request: "Cover mixed accounts",
+    });
+    expect(readFileSync(playbook, "utf8")).toBe(evidence);
+    expect(JSON.parse(readFileSync(audit, "utf8"))).toMatchObject({ command: "request-work" });
+    const refreshed = `${evidence}- Addresses owner request: Cover mixed accounts\n`;
+    writeFileSync(playbook, refreshed);
+    const presented = reviewEvidence({ ...options, task: parseBacklog(snapshot().backlog, [])[0] });
+    expect(apply("complete", { expectedEvidence: presented.snapshot }).ok).toBe(true);
+  });
+
+  it("rejects incomplete mandatory evidence even if some checks passed", () => {
+    const { options, apply, snapshot, playbook, evidence, audit } = ownerFixture();
+    const initial = snapshot();
+    const humanFixture = ownerFixture();
+    const humanTask = parseBacklog(humanFixture.snapshot().backlog, [])[0];
+    const humanReview = reviewEvidence({
+      ...humanFixture.options,
+      task: { ...humanTask, owner_work_request: "choose the retention period" },
+    });
+    expect(humanReview.record.remediation.kind).toBe("human-input");
+    expect(humanReview.record.closureRequirements.some((line) =>
+      line.includes("Obtain the required human decision"))).toBe(true);
+    for (const candidate of [
+      evidence.replace(/^- Check privacy:.*$/m, ""),
+      evidence.replace("Check privacy: passed", "Check privacy: failed"),
+      evidence.replace("Check privacy: passed", "Check privacy: skipped"),
+      evidence.replace("Checks: `npm run check:plan` passed.", "Verification: `npm run check:plan` passed."),
+      evidence.replace("Working tree verified.", "Tested commit `1234abc`."),
+      evidence.replace("- **Mandatory checks:** integration, privacy\n", ""),
+    ]) {
+      writeFileSync(playbook, candidate);
+      const presented = reviewEvidence({ ...options, task: parseBacklog(initial.backlog, [])[0] });
+      expect(presented.blockers.length).toBeGreaterThan(0);
+      expect(presented.record.remediation.kind).toBe("technical");
+      expect(presented.record.remediation.requirements.length).toBeGreaterThan(0);
+      expect(apply("complete", { expectedEvidence: presented.snapshot }).ok).toBe(false);
+    }
+    expect(snapshot()).toEqual(initial);
+    expect(existsSync(audit)).toBe(false);
+  });
+
+  it("refuses a cancelled or stale owner mutation", () => {
+    const { options, apply, snapshot, claims, audit } = ownerFixture();
+    const initial = snapshot();
+    expect(apply("hold", { expectedSnapshot: null }).ok).toBe(false);
+    expect(apply("hold", { expectedSnapshot: { ...initial, tracker: "" } }).ok).toBe(false);
+    claimTask({ directory: claims, id: 12, owner: "other" });
+    expect(apply("hold").ok).toBe(false);
+    expect(snapshot()).toEqual(initial);
+    expect(existsSync(audit)).toBe(false);
+    expect(readFileSync(options.file, "utf8")).toBe(initial.backlog);
+  });
+
+  it("keeps legacy tracker owner writes paired, including when staging fails", () => {
+    const { options, apply, snapshot, audit } = ownerFixture({ legacy: true });
+    const initial = snapshot();
+    mkdirSync(`${options.tracker}.tmp-${process.pid}`);
+    expect(apply("hold").ok).toBe(false);
+    expect(snapshot()).toEqual(initial);
+    expect(existsSync(audit)).toBe(false);
+    rmSync(`${options.tracker}.tmp-${process.pid}`, { recursive: true, force: true });
+    expect(apply("hold").ok).toBe(true);
+    expect(parseTracker(snapshot().tracker).rows.get(12)).toMatchObject({ status: "in review", statusIndex: 4 });
+  });
+});
 
 describe("review entries", () => {
   it("shows scope, acceptance, restriction and claim state per task", () => {
@@ -157,7 +431,7 @@ describe("review entries", () => {
     expect(lines.join("\n")).toContain("» Ready.");
     expect(lines.join("\n")).toContain("Task 2/5 · j/k move");
     expect(reviewPanel(entry, { availableGroups: [], showHelp: true }).join("\n"))
-      .toContain("save position and exit");
+      .toContain("bulk assign");
   });
 });
 

@@ -324,3 +324,73 @@ describe("session 94 acceptance evidence regression", () => {
     expect(formatRecord(record).join("\n")).toContain("To close this task: nothing");
   });
 });
+
+describe("automatic verification and closeout evidence", () => {
+  it("reports incomplete acceptance as a technical remediation requirement", () => {
+    const record = inspect94();
+
+    expect(record.remediation.kind).toBe("technical");
+    expect(record.blockedBy.kind).toBe("technical");
+    expect(record.remediation.requirements).toEqual(expect.arrayContaining([
+      expect.stringContaining("Run and record: the three acceptance captures"),
+    ]));
+    expect(formatRecord(record).join("\n")).toContain("Remediation required: technical blocker");
+    expect(formatRecord(record).join("\n")).toContain("To close this task:");
+  });
+
+  it("gives a failed check a specific remediation instead of a generic approval message", () => {
+    const record = inspect94({
+      text: SESSION_94.replace(
+        "- **Checks:** `npm run check:docs` passed. `npm run check:evidence -- --session 94` run after this handoff.",
+        "- **Checks:** `npm run check:docs` failed (2 errors).",
+      ),
+    });
+
+    expect(record.state).toBe("failed");
+    expect(record.closureRequirements.some((line) =>
+      line.includes("Resolve the failed check") && line.includes("rerun the command"))).toBe(true);
+    expect(record.remediation.kind).toBe("technical");
+  });
+
+  it("classifies a human-input wait separately from missing checks", () => {
+    const record = inspect94({ humanInput: ["choose the retention period"] });
+
+    expect(record.blockedBy.kind).toBe("human-input");
+    expect(record.remediation.kind).toBe("human-input");
+    expect(record.closureRequirements.some((line) =>
+      line.includes("Obtain the required human decision: choose the retention period"))).toBe(true);
+  });
+
+  it("does not treat a commit or deployment assertion as sufficient acceptance", () => {
+    const record = inspect94({
+      text: `# Session 94: Capture friction where it happens
+
+- **Done when:** Capture three reproducible friction notes.
+- **Checks:** Follow the session rules.
+
+## Handoff
+
+- The feature is committed as 6521109 and deployed to production.
+- **Files:** Findings.md
+`,
+      findings: "",
+    });
+
+    expect(record.acceptanceStatus.satisfied).toBe(false);
+    expect(record.results.successes).toEqual([]);
+    expect(record.remediation.kind).toBe("technical");
+    expect(record.closureRequirements.some((line) =>
+      line.includes("Run the named checks and record their results"))).toBe(true);
+  });
+
+  it("reports no blocker when every mandatory criterion has positive evidence", () => {
+    const record = inspect94({
+      text: SESSION_94.replace("- **Not run:** the three acceptance captures. No Contact feedback is available here.\n", ""),
+      findings: "## 2026-12-10 — Session 94 (friction capture)\n\n- Done.\n",
+    });
+
+    expect(record.state).toBe("successful");
+    expect(record.blockedBy.kind).toBe("none");
+    expect(record.remediation.kind).toBe("none");
+  });
+});

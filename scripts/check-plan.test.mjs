@@ -4,10 +4,12 @@ import {
   DEFAULT_MODEL_GROUP_NAMES,
   KNOWN_CAPABILITIES,
   MODEL_GROUPS_FILE,
+  BLOCKER_KINDS,
   buildSelectionReport,
   canonicalModelId,
   canonicalizePolicyAssignment,
   claimAssignmentBlocker,
+  classifyBlocker,
   evaluateTask,
   filterViewTasks,
   findDependencyCycles,
@@ -26,6 +28,7 @@ import {
   missingCapabilitiesFor,
   assignmentLabelMatches,
   modelAssignmentTokens,
+  modelIdentities,
   modelOwnershipLabel,
   modelResolutionError,
   modelPolicyFor,
@@ -35,10 +38,12 @@ import {
   parseModelGroups,
   parseViewFilters,
   readModelGroupRegistry,
+  searchModels,
   selectNextTask,
   validateDependencies,
   validateTracker,
   validateModelMetadata,
+  workModeOf,
 } from "./check-plan.mjs";
 
 const task = (id, overrides = {}) => ({
@@ -46,6 +51,34 @@ const task = (id, overrides = {}) => ({
   status: "todo",
   needs: [],
   ...overrides,
+});
+
+it("keeps holds, model, capabilities and dependencies without routine approval gates", () => {
+  const candidate = task(86, {
+    requested_model: "Sol", capabilities: ["browser"], needs: [12], execution_approval: "pending",
+  });
+  const ready = { runner: "Sol", capabilities: new Set(["browser"]) };
+  expect(evaluateTask(candidate, () => null, ready).eligible).toBe(true);
+  const approved = { ...candidate, execution_approval: "approved" };
+  expect(evaluateTask({ ...approved, execution_hold: "held" }, () => null, ready).reason).toMatch(/on hold/);
+  expect(evaluateTask(approved, () => null, { ...ready, runner: "Astra" }).eligible).toBe(false);
+  expect(evaluateTask(approved, () => null, { ...ready, capabilities: new Set() }).reason).toContain("browser");
+  expect(evaluateTask(approved, () => "not done", ready).reason).toContain("prerequisite 12");
+  expect(evaluateTask(approved, () => null, ready).eligible).toBe(true);
+});
+it("skips active or stale claims and respects constraints for verification", () => {
+  const review = task(1, { status: "in review", needs: [10], capabilities: ["browser"], requested_model: "Sol" });
+  const options = { runner: "Sol", capabilities: new Set(["browser"]) };
+  expect(evaluateTask(review, () => null, options)).toMatchObject({ eligible: true, lifecycle: "awaiting verification" });
+  expect(evaluateTask(review, () => "not done", options).eligible).toBe(false);
+  expect(evaluateTask(review, () => null, { ...options, capabilities: new Set() }).eligible).toBe(false);
+  expect(evaluateTask(review, () => null, { ...options, runner: "Other" }).eligible).toBe(false);
+  expect(evaluateTask(task(3, { status: "in progress" }), () => null, { isImplemented: true }))
+    .toMatchObject({ eligible: true, lifecycle: "awaiting verification" });
+  expect(evaluateTask(task(3, { status: "in progress" }), () => null).eligible).toBe(false);
+  expect(evaluateTask({ ...review, execution_hold: "held" }, () => null, options).eligible).toBe(false);
+  const claims = [{ sessionId: 1, owner: "other", state: "active" }];
+  expect(selectNextTask([review, task(2)], () => null, { ...options, claims }).task.id).toBe(2);
 });
 
 const installedModels = (() => {
@@ -71,7 +104,7 @@ describe("plan task selector", () => {
     const result = selectNextTask(tasks, getBlocker);
 
     expect(result.task.id).toBe(3);
-    expect(result.skipped).toEqual([
+    expect(result.skipped).toMatchObject([
       { id: 8, reason: 'status is "blocked"', lifecycle: "blocked" },
       { id: 4, reason: "reserved for Sol", lifecycle: "pending" },
       { id: 12, reason: 'prerequisite 91 tracker status is "in review", not "done"', lifecycle: "blocked" },
@@ -87,7 +120,7 @@ describe("plan task selector", () => {
     ], (id) => `session ${id} lacks completion evidence`);
 
     expect(result.task).toBeNull();
-    expect(result.skipped).toEqual([
+    expect(result.skipped).toMatchObject([
       { id: 7, reason: "reserved for Sol", lifecycle: "pending" },
       { id: 6, reason: "prerequisite 40 session 40 lacks completion evidence; prerequisite 41 session 41 lacks completion evidence", lifecycle: "blocked" },
       { id: 5, reason: 'status is "blocked"', lifecycle: "blocked" },
@@ -146,7 +179,7 @@ describe("plan dependency filtering", () => {
     const result = selectNextTask(tasks, getBlocker);
 
     expect(result.task.id).toBe(79);
-    expect(result.skipped).toEqual([
+    expect(result.skipped).toMatchObject([
       { id: 164, reason: 'prerequisite 80 tracker status is "in review", not "done"', lifecycle: "blocked" },
     ]);
   });
@@ -179,7 +212,7 @@ describe("plan dependency filtering", () => {
     );
 
     expect(selection.task.id).toBe(164);
-    expect(selection.skipped).toEqual([]);
+    expect(selection.skipped).toMatchObject([]);
   });
 
   it("reports unknown prerequisite ids as invalid references", () => {
@@ -217,7 +250,7 @@ describe("plan runner reservations", () => {
     const selection = selectNextTask([reserved134(), task(90)], ready);
 
     expect(selection.task.id).toBe(90);
-    expect(selection.skipped).toEqual([
+    expect(selection.skipped).toMatchObject([
       { id: 134, reason: "reserved for Sol", lifecycle: "pending" },
     ]);
   });
@@ -226,14 +259,14 @@ describe("plan runner reservations", () => {
     const incompatible = selectNextTask([reserved134(), task(90)], ready, { runner: "OpenCode" });
 
     expect(incompatible.task.id).toBe(90);
-    expect(incompatible.skipped).toEqual([
+    expect(incompatible.skipped).toMatchObject([
       { id: 134, reason: "reserved for Sol (runner OpenCode is not assigned)", lifecycle: "pending" },
     ]);
 
     const assigned = selectNextTask([reserved134(), task(90)], ready, { runner: "Sol" });
 
     expect(assigned.task.id).toBe(134);
-    expect(assigned.skipped).toEqual([]);
+    expect(assigned.skipped).toMatchObject([]);
   });
 
   it("still requires prerequisite evidence when the reserved runner is supplied", () => {
@@ -244,7 +277,7 @@ describe("plan runner reservations", () => {
     );
 
     expect(selection.task).toBeNull();
-    expect(selection.skipped).toEqual([
+    expect(selection.skipped).toMatchObject([
       { id: 134, reason: 'prerequisite 118 tracker status is "todo", not "done" for 118', lifecycle: "blocked" },
     ]);
   });
@@ -312,7 +345,7 @@ describe("plan selection reporting", () => {
 
   it("reports the same decision the selector uses", () => {
     const tasks = reportTasks();
-    expect(evaluateTask(tasks[4], blocker)).toEqual({
+    expect(evaluateTask(tasks[4], blocker)).toMatchObject({
       eligible: true,
       lifecycle: "pending",
       reason: "unassigned; no prerequisites",
@@ -348,7 +381,7 @@ describe("plan selection reporting", () => {
 
     expect(blocked164.reason).toBe('prerequisite 80 tracker status is "in review", not "done"');
     expect(blocked164.lifecycle).toBe("blocked");
-    expect(blocked164.chain).toEqual([
+    expect(blocked164.chain).toMatchObject([
       {
         id: 80,
         title: "Write first-job guides for artists and listing managers",
@@ -371,7 +404,7 @@ describe("plan selection reporting", () => {
     const report = buildSelectionReport(reportTasks(), blockerWithGap);
     const blocked164 = report.blocked.find((task) => task.id === 164);
 
-    expect(blocked164.chain.find((node) => node.id === 80).blockedBy).toEqual([
+    expect(blocked164.chain.find((node) => node.id === 80).blockedBy).toMatchObject([
       {
         id: 66,
         title: null,
@@ -387,7 +420,7 @@ describe("plan selection reporting", () => {
     expect(lines).toContain("- 164 — Walk from a new account to a shareable Artist or DJ page [blocked]");
     expect(lines).toContain("  Playbook: sessions/164-artist-dj-first-profile-walkthrough.md");
     expect(lines.some((line) => line.includes("  Chain: ") && line.includes("80 (Write first-job guides"))).toBe(true);
-    expect(lines.some((line) => line.includes("-> 66: has no tracker completion row"))).toBe(true);
+    expect(lines.some((line) => line.includes("-> 66 [verification blocker]: has no tracker completion row"))).toBe(true);
   });
 });
 
@@ -677,7 +710,7 @@ describe("plan capability selection", () => {
     });
 
     expect(result.task.id).toBe(94);
-    expect(result.skipped).toEqual([
+    expect(result.skipped).toMatchObject([
       { id: 80, reason: "missing capabilities: browser, accounts", lifecycle: "blocked" },
     ]);
   });
@@ -688,7 +721,7 @@ describe("plan capability selection", () => {
     });
 
     expect(result.task.id).toBe(80);
-    expect(result.skipped).toEqual([]);
+    expect(result.skipped).toMatchObject([]);
   });
 
   it("reports session 86's missing Parrot database capability", () => {
@@ -697,7 +730,7 @@ describe("plan capability selection", () => {
     });
 
     expect(blocked.task.id).toBe(94);
-    expect(blocked.skipped[0]).toEqual({
+    expect(blocked.skipped[0]).toMatchObject({
       id: 86,
       reason: "missing capabilities: database",
       lifecycle: "blocked",
@@ -728,7 +761,7 @@ describe("plan capability selection", () => {
     expect(selectNextTask([reserved()], ready, {
       runner: "Sol",
       capabilities: new Set(["edit"]),
-    }).skipped[0]).toEqual({
+    }).skipped[0]).toMatchObject({
       id: 134,
       reason: "missing capabilities: terminal",
       lifecycle: "blocked",
@@ -1058,6 +1091,59 @@ describe("model identity resolution", () => {
       .toContain("did you mean openai/gpt-6.2-sol?");
   });
 
+  it("ships short aliases for the common planning models", () => {
+    expect(Object.fromEntries([...shipped.aliases].sort())).toEqual({
+      astra: "openai/gpt-6.2-astra",
+      flash: "opencode-go/deepseek-v4.1-flash",
+      flint: "openrouter/recursive/flint-v1.1:free",
+      neon: "openrouter/google/gemini-4-neon",
+      opus: "anthropic/claude-opus-5-5",
+      sol: "openai/gpt-6.2-sol",
+      sonnet: "anthropic/claude-sonnet-5-5",
+    });
+    for (const alias of ["sol", "astra", "opus", "sonnet", "flash", "flint", "neon"]) {
+      expect(canonicalModelId(alias, shipped)).toBe(shipped.aliases.get(alias));
+    }
+    expect(canonicalModelId("OPUS", shipped)).toBe("anthropic/claude-opus-5-5");
+  });
+
+  it("rejects an alias that points outside the registered models", () => {
+    const errors = [];
+    const partial = parseModelGroupRegistry({
+      version: 1,
+      aliases: { ghost: "openai/gpt-9-ghost", Sol: "openai/gpt-6.2-sol" },
+      groups: { engineering: ["openai/gpt-6.2-sol"] },
+    }, errors);
+
+    expect(errors).toEqual([
+      'scripts/plan-model-groups.json: alias "ghost" points to "openai/gpt-9-ghost", '
+      + 'which no model group registers',
+    ]);
+    expect(canonicalModelId("ghost", partial)).toBeNull();
+    expect(canonicalModelId("Sol", partial)).toBe("openai/gpt-6.2-sol");
+  });
+
+  it("searches ids, aliases, basenames and groups without choosing a provider", () => {
+    expect(searchModels("opus", shipped).map((model) => model.id)).toEqual([
+      "anthropic/claude-opus-5-5",
+      "openrouter/anthropic/claude-opus-5.5",
+    ]);
+    expect(searchModels("SOL", shipped)[0]).toMatchObject({
+      id: "openai/gpt-6.2-sol", aliases: ["sol"],
+    });
+    expect(searchModels("gpt-6.2-sol", shipped).map((model) => model.id))
+      .toEqual(["openai/gpt-6.2-sol"]);
+    expect(searchModels("design", shipped).every((model) => model.groups.includes("design")))
+      .toBe(true);
+    expect(searchModels("no-such-model", shipped)).toEqual([]);
+    expect(modelIdentities(shipped).find((model) => model.id === "anthropic/claude-opus-5-5"))
+      .toEqual({
+        id: "anthropic/claude-opus-5-5",
+        groups: ["complex-engineering", "design"],
+        aliases: ["opus"],
+      });
+  });
+
   it("rejects unknown identifiers and never guesses a provider", () => {
     expect(modelResolutionError("opencode/not-a-model", registry))
       .toBe('unknown model identifier "opencode/not-a-model"; add it to scripts/plan-model-groups.json');
@@ -1115,5 +1201,90 @@ describe("model identity resolution", () => {
     for (const target of new Set(shipped.aliases.values())) {
       expect(installedModels).toContain(target);
     }
+  });
+});
+
+describe("autonomous lifecycle blockers", () => {
+  it("labels missing capabilities as a technical blocker with remediation", () => {
+    const result = evaluateTask(task(86, { capabilities: ["database"] }), () => null, {
+      capabilities: new Set(),
+    });
+
+    expect(result).toMatchObject({
+      eligible: false,
+      blockerKind: "technical",
+      blockerLabel: BLOCKER_KINDS.technical,
+      humanInput: false,
+    });
+    expect(result.remediation).toContain("--capabilities");
+    expect(result.remediation).toContain("database");
+  });
+
+  it("labels an execution hold and a blocked task as human-input blockers", () => {
+    const held = evaluateTask(task(1, { execution_hold: "held" }), () => null);
+    const blocked = evaluateTask(task(2, { status: "blocked" }), () => null);
+
+    expect(held).toMatchObject({
+      eligible: false,
+      blockerKind: "hold",
+      humanInput: true,
+    });
+    expect(held.remediation).toContain("plan:review");
+    expect(blocked).toMatchObject({
+      eligible: false,
+      blockerKind: "human-input",
+      blockerLabel: BLOCKER_KINDS["human-input"],
+      humanInput: true,
+    });
+    expect(blocked.remediation).toContain("plan:review");
+  });
+
+  it("classifies claims and model restrictions separately from human decisions", () => {
+    const claim = evaluateTask(task(3), () => null, {
+      claims: [{ sessionId: 3, state: "active", owner: "sol" }],
+    });
+    const model = evaluateTask(task(4, { requested_model: "Sol" }), () => null, { runner: "Astra" });
+
+    expect(claim.blockerKind).toBe("claim");
+    expect(claim.humanInput).toBe(false);
+    expect(model.blockerKind).toBe("model");
+    expect(model.humanInput).toBe(false);
+  });
+
+  it("labels a blocked upstream in the dependency chain as human input", () => {
+    const tasks = [task(10, { needs: [9] }), task(9, { status: "blocked" })];
+    const report = buildSelectionReport(tasks, (id) => id === 9 ? 'tracker status is "blocked", not "done"' : null);
+
+    expect(report.blocked[0].chain[0]).toMatchObject({
+      id: 9,
+      blockerKind: "human-input",
+      humanInput: true,
+    });
+    expect(formatBlocked(report).join("\n")).toContain("human-input blocker");
+  });
+
+  it("reports verification as work mode for implemented tasks and implementation for pending tasks", () => {
+    expect(workModeOf(task(5))).toBe("implementation");
+    expect(workModeOf(task(6, { status: "in review" }))).toBe("verification");
+    expect(evaluateTask(task(7), () => null, { isImplemented: true }).mode).toBe("verification");
+    expect(selectNextTask([task(8)], () => null).task.id).toBe(8);
+  });
+
+  it("keeps an independent task eligible while unrelated work is human-blocked", () => {
+    const tasks = [
+      task(1, { status: "blocked" }),
+      task(2, { needs: [99] }),
+      task(3),
+    ];
+    const selection = selectNextTask(tasks, (id) => id === 99 ? "has no tracker completion row" : null);
+
+    expect(selection.task.id).toBe(3);
+    expect(selection.skipped.find((entry) => entry.id === 2).blockerKind).toBe("verification");
+    expect(selection.skipped.find((entry) => entry.id === 1).humanInput).toBe(true);
+  });
+
+  it("preserves a genuine human prerequisite while clearing a stale approval-style dependency", () => {
+    expect(classifyBlocker(task(1), 'prerequisite 169 tracker status is "parked", not "done"').humanInput).toBe(false);
+    expect(classifyBlocker(task(1, { execution_hold: "held" }), "on hold by owner").humanInput).toBe(true);
   });
 });

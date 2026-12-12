@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import routeMeta from "../../../../shared/seo/routeMeta.json";
 import { useDocumentMeta } from "../../../../shared/seo/useDocumentMeta";
+import { filterCombinationRobots } from "../../../../shared/seo/filterCombinationRobots";
 import { canonicalUrl, generateBreadcrumbStructuredData, injectStructuredData } from "../../../../utils/seo";
 import { ENTITY_COLLECTIONS, ENTITY_DIRECTORY_PATHS, ENTITY_LABELS, type PublicEntityKind } from "../../model";
 import { hasTeachingCriteria } from "../../model/teaching";
@@ -27,12 +28,21 @@ export default function EntityDirectoryPage({ kind }: { kind?: PublicEntityKind 
   const [focusRequest, setFocusRequest] = useState<"results" | "search" | null>(null);
   const teachingSet = Boolean(directory.search.teaching && hasTeachingCriteria(directory.search.teaching));
   const filtered = Boolean(directory.search.query) || teachingSet || Boolean(directory.search.borough);
+  const directoryParams = new URLSearchParams();
+  if (directory.search.query) directoryParams.set("q", directory.search.query);
+  if (directory.search.city) directoryParams.set("city", directory.search.city);
+  if (directory.search.borough) directoryParams.set("borough", directory.search.borough);
+  if (!kind && directory.search.kind) directoryParams.set("kind", directory.search.kind);
+  if (teachingSet) directoryParams.set("teaching", "1");
   useDocumentMeta({
     title: label,
     description: routeMeta.directories.find((entry) => entry.path === path)?.description
       ?? "Explore the people and places behind salsa and bachata on Salsa Segura.",
     canonical: canonicalUrl(path),
-    robots: filtered ? "noindex, follow" : "index, follow",
+    // A plain city browse stays indexable; a stacked filter combination does
+    // not (see filterCombinationRobots). Free text is always noindex.
+    robots: filterCombinationRobots(directoryParams, { directory: true })
+      ?? (filtered ? undefined : "index, follow"),
   });
 
   useEffect(() => {

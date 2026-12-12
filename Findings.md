@@ -788,3 +788,8 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 - IndexNow adapter added (`scripts/public-routes/indexnow.mjs`) with an opt-in runner (`npm run notify:indexnow`). It submits only indexable URLs from the public route table, reports created/updated/removed URLs, suppresses duplicates, retries 429/5xx and never retries a bad key. Disabled without `INDEXNOW_KEY`.
 - Evidence: 27 tests passed; eslint exit 0; the dry run printed a valid payload; a real POST without a hosted key got HTTP 403, so nothing was indexed.
 - Remaining: the owner must host `public/<key>.txt` and set `INDEXNOW_KEY` to enable it.
+
+## 2026-12-12 — Session 304 closeout
+
+- Filter combinations are now capped: one named calendar view and a plain directory city/kind browse stay indexable; free text, stacked filters and directory combinations are `noindex, follow` with the canonical link unchanged. Shared policy in `src/shared/seo/filterCombinationRobots.ts`.
+- Evidence: 7 unit tests, 15 combinations measured in a browser, 194 entity/calendar tests, tsc and eslint all passed.

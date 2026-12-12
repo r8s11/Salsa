@@ -37,6 +37,7 @@ import {
   injectStructuredData,
 } from "../../utils/seo";
 import { useDocumentMeta } from "../../shared/seo/useDocumentMeta";
+import { filterCombinationRobots } from "../../shared/seo/filterCombinationRobots";
 import routeMeta from "../../shared/seo/routeMeta.json";
 import { useEventDeepLink } from "./hooks/useEventDeepLink";
 import { usePeriodTravel } from "./hooks/usePeriodTravel";
@@ -348,7 +349,14 @@ export default function Calendar() {
     }
   };
 
-  useDocumentMeta({ ...routeMeta.calendar, canonical: canonicalUrl(routeMeta.calendar.path) });
+  // Filters live in the URL, so a crawler can reach them by stacking. Only one
+  // named view stays indexable; the rest are noindex, follow (see
+  // filterCombinationRobots).
+  useDocumentMeta({
+    ...routeMeta.calendar,
+    canonical: canonicalUrl(routeMeta.calendar.path),
+    robots: filterCombinationRobots(searchParams),
+  });
   useEventDeepLink(eventList, setSelectedEvent);
 
   const cityLabel = city ? metroName(city) : null;

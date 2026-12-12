@@ -635,3 +635,9 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 - Extended the external `docs/growth/public-data-contract.md` with public event and entity field mappings, canonical paths, distinct freshness and availability states, and a measurement hypothesis. Pending and private records remain excluded; unsupported values are unknown.
 - Evidence: `npm run check:docs` and `npm run check:plan` passed; focused public projection, public path, and timezone tests passed (35 tests). Session handoff records sources, the tested state, checks, and limitations.
 - Limitations: repository definitions are not proof of deployed data, real-world event accuracy, or image rights. Growth workspace is external to Git; preserve other edits when rolling back.
+
+## 2026-12-12 — Session 386 closeout
+
+- Extended external growth `audiences.md` and `jobs-to-be-done.md` with twelve evidence-labeled audience situations and testable job hypotheses; preserved prior work and marked unsupported claims unverified.
+- Evidence: source and segment coverage check passed; `npm run check:docs` and `npm run check:plan` passed. Handoff records sources, measured state, and limitations.
+- No participant responses or interviews were claimed. Draft survey materials are not response evidence; metrics and baselines remain unknown. No outreach or publication was performed.

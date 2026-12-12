@@ -1,38 +1,33 @@
 {
   "version": 1,
-  "note": "Reusable plan model groups. Identifiers verified with `opencode models` on 2026-12-10; a model may appear in several groups. A `model_groups:` entry in docs/plans/backlog.yaml replaces the group of the same name in this file. Aliases are case-insensitive shortcuts; each one must point to a provider-qualified model that a group already registers, and an alias that reads as a bare basename fitting several providers is rejected as ambiguous. `npm run plan:aliases` lists, adds and removes them through the same resolver.",
+  "note": "Reusable plan model groups. Identifiers verified with `opencode models` on 2026-12-12; a model may appear in several groups. A `model_groups:` entry in docs/plans/backlog.yaml replaces the group of the same name in this file. Aliases are case-insensitive shortcuts; each one must point to a provider-qualified model that a group already registers, and an alias that reads as a bare basename fitting several providers is rejected as ambiguous. `npm run plan:aliases` lists, adds and removes them through the same resolver. OpenRouter entries were removed on 2026-12-12 because no OpenRouter provider is authenticated, so `opencode models` cannot list them; add them back only after that provider appears in `opencode models`.",
   "aliases": {
     "sol": "openai/gpt-6.2-sol",
     "astra": "openai/gpt-6.2-astra",
-    "neon": "openrouter/google/gemini-4-neon",
     "opus": "anthropic/claude-opus-5-5",
     "sonnet": "anthropic/claude-sonnet-5-5",
-    "flash": "opencode-go/deepseek-v4.1-flash",
-    "flint": "openrouter/recursive/flint-v1.1:free"
+    "flash": "opencode-go/deepseek-v4.1-flash"
   },
   "groups": {
     "complex-engineering": [
       "openai/gpt-6.2-sol",
       "openai/gpt-6.2-astra",
-      "anthropic/claude-opus-5-5",
-      "openrouter/anthropic/claude-opus-5.5"
+      "anthropic/claude-opus-5-5"
     ],
     "general-development": [
       "openai/gpt-6.2-sol",
       "anthropic/claude-sonnet-5-5",
-      "openrouter/anthropic/claude-sonnet-5.5",
       "opencode-go/deepseek-v4-pro"
     ],
     "economy": [
       "opencode-go/deepseek-v4.1-flash",
       "opencode/deepseek-v4.1-flash-free",
-      "openrouter/deepseek/deepseek-v4.1-flash",
-      "openrouter/recursive/flint-v1.1:free"
+      "opencode-go/qwen3.8-max"
     ],
     "design": [
       "openai/gpt-6.2-astra",
       "anthropic/claude-opus-5-5",
-      "openrouter/google/gemini-4-neon"
+      "opencode-go/gemini-4-argon"
     ],
     "verification": [
       "anthropic/claude-sonnet-5-5",

@@ -1095,13 +1095,11 @@ describe("model identity resolution", () => {
     expect(Object.fromEntries([...shipped.aliases].sort())).toEqual({
       astra: "openai/gpt-6.2-astra",
       flash: "opencode-go/deepseek-v4.1-flash",
-      flint: "openrouter/recursive/flint-v1.1:free",
-      neon: "openrouter/google/gemini-4-neon",
       opus: "anthropic/claude-opus-5-5",
       sol: "openai/gpt-6.2-sol",
       sonnet: "anthropic/claude-sonnet-5-5",
     });
-    for (const alias of ["sol", "astra", "opus", "sonnet", "flash", "flint", "neon"]) {
+    for (const alias of ["sol", "astra", "opus", "sonnet", "flash"]) {
       expect(canonicalModelId(alias, shipped)).toBe(shipped.aliases.get(alias));
     }
     expect(canonicalModelId("OPUS", shipped)).toBe("anthropic/claude-opus-5-5");
@@ -1126,7 +1124,6 @@ describe("model identity resolution", () => {
   it("searches ids, aliases, basenames and groups without choosing a provider", () => {
     expect(searchModels("opus", shipped).map((model) => model.id)).toEqual([
       "anthropic/claude-opus-5-5",
-      "openrouter/anthropic/claude-opus-5.5",
     ]);
     expect(searchModels("SOL", shipped)[0]).toMatchObject({
       id: "openai/gpt-6.2-sol", aliases: ["sol"],

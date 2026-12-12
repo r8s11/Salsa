@@ -57,8 +57,6 @@ describe("shipped aliases", () => {
     expect(aliases).toEqual({
       astra: "openai/gpt-6.2-astra",
       flash: "opencode-go/deepseek-v4.1-flash",
-      flint: "openrouter/recursive/flint-v1.1:free",
-      neon: "openrouter/google/gemini-4-neon",
       opus: "anthropic/claude-opus-5-5",
       sol: "openai/gpt-6.2-sol",
       sonnet: "anthropic/claude-sonnet-5-5",
@@ -71,14 +69,13 @@ describe("shipped aliases", () => {
       expect(canonicalModelId(target, shipped.groups), target).toBe(target);
       expect(modelResolutionError(alias, shipped.groups), alias).toBeNull();
     }
-    // The same basename exists on another provider; the alias keeps its own.
-    expect(canonicalModelId("opus", shipped.groups)).not.toBe("openrouter/anthropic/claude-opus-5.5");
-    expect(aliasEntries(shipped.groups).find(({ alias }) => alias === "neon").groups).toEqual(["design"]);
+    expect(aliasEntries(shipped.groups).find(({ alias }) => alias === "opus").groups)
+      .toEqual(["complex-engineering", "design"]);
   });
 
   it("uses the one resolver for assignment, reservation and claim-time checks", () => {
-    expect(canonicalizePolicyAssignment({ policy: "one", model: "neon" }, shipped.groups))
-      .toEqual({ assignment: { policy: "one", model: "openrouter/google/gemini-4-neon" } });
+    expect(canonicalizePolicyAssignment({ policy: "one", model: "opus" }, shipped.groups))
+      .toEqual({ assignment: { policy: "one", model: "anthropic/claude-opus-5-5" } });
     expect(matchesReservation("Astra", "openai/gpt-6.2-astra", shipped.groups)).toBe(true);
     expect(matchesReservation("Astra", "opencode-go/gpt-6.2-astra", shipped.groups)).toBe(false);
   });

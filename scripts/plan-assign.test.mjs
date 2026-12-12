@@ -471,8 +471,6 @@ describe("assignment CLI", () => {
     expect(models.aliases).toEqual({
       astra: "openai/gpt-6.2-astra",
       flash: "opencode-go/deepseek-v4.1-flash",
-      flint: "openrouter/recursive/flint-v1.1:free",
-      neon: "openrouter/google/gemini-4-neon",
       opus: "anthropic/claude-opus-5-5",
       sol: "openai/gpt-6.2-sol",
       sonnet: "anthropic/claude-sonnet-5-5",
@@ -533,7 +531,11 @@ describe("assignment CLI", () => {
   });
 
   it("lists every provider when a basename is ambiguous and writes nothing", () => {
-    const { file } = workspace();
+    // The tracked registry lists one provider per basename, so the ambiguity
+    // comes from a backlog group the test declares itself.
+    const { file } = workspace({
+      backlog: `${FIXTURE}\nmodel_groups:\n  economy: ["opencode-go/deepseek-v4.1-flash", "openai/deepseek-v4.1-flash"]\n`,
+    });
     const before = readFileSync(file, "utf8");
 
     const ambiguous = run(["assign", "1", "--model", "deepseek-v4.1-flash"], { file });
@@ -541,7 +543,7 @@ describe("assignment CLI", () => {
     expect(ambiguous.status).toBe(1);
     expect(ambiguous.stdout).toContain("is ambiguous across providers:");
     expect(ambiguous.stdout).toContain("opencode-go/deepseek-v4.1-flash");
-    expect(ambiguous.stdout).toContain("openrouter/deepseek/deepseek-v4.1-flash");
+    expect(ambiguous.stdout).toContain("openai/deepseek-v4.1-flash");
     expect(readFileSync(file, "utf8")).toBe(before);
 
     const unknown = run(["assign", "1", "--model", "gpt-9-nova"], { file });

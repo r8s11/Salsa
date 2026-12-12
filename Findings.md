@@ -607,3 +607,10 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 - Added `npm run check:seo -- <base-origin>` to inspect sitemap route status, title uniqueness, canonical host and JSON-LD without writes.
 - Evidence: six smoke tests, typecheck and docs check passed. A clean build and static preview of 29 stable routes passed the check; see session 286 handoff for commands and results.
 - Known: Vite preview serves the SPA shell for extensionless paths; use a static preview that serves prerendered directory indexes. Live event routes were not tested and some configured-build event titles repeat.
+
+## 2026-12-11 — Session 384 closeout
+
+- Audited the only hand-written publishing path: `docs/user-guides/*.md` → `src/content/help/guides.json` → `src/features/help/guides.ts` → restricted renderer → `/help` and `/help/:slug` → sitemap/prerender. City, entity and event pages are data-driven from approved public records; no CMS, blog route or MDX loader exists.
+- Added the external content publishing contract (`content-publishing-contract.md`), extended `content-inventory.yaml` with publication-record fields and 11 proposed reusable assets (neighborhood, comparison, practical question, educational, seasonal, research, Spanish), and added/extended templates for those formats. No asset was published.
+- Evidence: YAML parse and reference check (16 assets, unique ids, intents and template paths valid), `npm run check:docs` passed, `npm run check:plan` passed (225 open tasks), no repository reference to the external workspace. Full evidence and rollback in `docs/plans/sessions/384-reusable-content-publishing-foundation.md` (`## Handoff`).
+- Known: external workspace has no VCS; templates are untested proposals; `hreflang` and Spanish shells outside the help pipeline do not exist.

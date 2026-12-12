@@ -1,6 +1,7 @@
-import { Children, Fragment, useRef, useState, type ReactNode } from "react";
+import { Children, Fragment, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Desk, DeskEmpty, DeskError, DeskSkeleton } from "../../../components/desk/Desk";
+import AdminReviewPanel from "../components/common/AdminReviewPanel";
+import { useReviewFeedback } from "../hooks/useReviewFeedback";
 import MarginMark from "../../../components/desk/MarginMark";
 import type { DeskState } from "../../../components/desk/deskModel";
 import {
@@ -74,13 +75,12 @@ export default function AdminListingRequestsPage() {
   const view = REQUEST_VIEWS.find((option) => option.view === params.get("view"))?.view ?? "pending";
   const { requests, counts, isLoading, error, refetch, review, isReviewing } = useAdminListingRequests(view, scope);
 
-  const [announcement, setAnnouncement] = useState("");
+  const { panelRef, announcement, announceDecision } = useReviewFeedback();
   const [deciding, setDeciding] = useState<Decision | null>(null);
   const [decisionError, setDecisionError] = useState<string | null>(null);
   /** The listing the admin created, per missing-listing request. */
   const [created, setCreated] = useState<Record<string, string>>({});
   const [needsListing, setNeedsListing] = useState<string | null>(null);
-  const galleyRef = useRef<HTMLDivElement>(null);
 
   const open = (request: AdminListingRequest, approve: boolean) => {
     if (approve && request.request_type === "missing_listing" && !created[request.id]) {
@@ -102,8 +102,7 @@ export default function AdminListingRequestsPage() {
         resultingEntityId: approve && request.request_type === "missing_listing" ? created[request.id] : null,
       });
       setDeciding(null);
-      setAnnouncement(`${approve ? "Approved" : "Rejected"}: ${requestHeadline(request)}.`);
-      galleyRef.current?.focus();
+      announceDecision(`${approve ? "Approved" : "Rejected"}: ${requestHeadline(request)}.`);
     } catch (reason) {
       // The server's own words; the request stays pending.
       setDecisionError(reason instanceof Error ? reason.message : "We couldn't record this decision.");
@@ -144,174 +143,164 @@ export default function AdminListingRequestsPage() {
         }}
       />
 
-      <Desk>
-        <div
-          role="tabpanel"
-          aria-labelledby={`admin-view-tab-${view}`}
-          className="admin-listing-requests__galley"
-          ref={galleyRef}
-          tabIndex={-1}
-        >
-          {isLoading ? (
-            <DeskSkeleton rows={4} />
-          ) : error ? (
-            <DeskError message="We couldn't load listing requests." onRetry={() => void refetch()} />
-          ) : requests.length === 0 ? (
-            <DeskEmpty>{EMPTY_COPY[view]}</DeskEmpty>
-          ) : (
-            <ul className="desk__list">
-              {requests.map((request) => {
-                const headline = requestHeadline(request);
-                const isPending = request.status === "pending";
-                const kind = request.entity_kind;
-                return (
-                  <li key={request.id} className="desk__entry" aria-label={headline}>
-                    <span className="desk__entry-mark">
-                      <MarginMark state={STATUS_STATE[request.status]} labelled />
-                    </span>
-                    <div className="desk__entry-body">
-                      <h3 className="desk__entry-title">{headline}</h3>
-                      <p className="desk__entry-meta">
-                        <b>{requesterName(request)}</b>
-                        {request.display_name?.trim() && (
-                          <>
-                            <Sep />
-                            <span>{request.email}</span>
-                          </>
-                        )}
-                        {request.member_role && (
-                          <>
-                            <Sep />
-                            <span>{MEMBER_ROLE_LABELS[request.member_role]}</span>
-                          </>
-                        )}
+      <AdminReviewPanel
+        ref={panelRef}
+        view={view}
+        items={requests}
+        loading={isLoading}
+        errorMessage={error ? "We couldn't load listing requests." : null}
+        onRetry={() => void refetch()}
+        emptyMessage={EMPTY_COPY[view]}
+      >
+        {(request) => {
+          const headline = requestHeadline(request);
+          const isPending = request.status === "pending";
+          const kind = request.entity_kind;
+          return (
+            <li key={request.id} className="desk__entry" aria-label={headline}>
+              <span className="desk__entry-mark">
+                <MarginMark state={STATUS_STATE[request.status]} labelled />
+              </span>
+              <div className="desk__entry-body">
+                <h3 className="desk__entry-title">{headline}</h3>
+                <p className="desk__entry-meta">
+                  <b>{requesterName(request)}</b>
+                  {request.display_name?.trim() && (
+                    <>
+                      <Sep />
+                      <span>{request.email}</span>
+                    </>
+                  )}
+                  {request.member_role && (
+                    <>
+                      <Sep />
+                      <span>{MEMBER_ROLE_LABELS[request.member_role]}</span>
+                    </>
+                  )}
+                  <Sep />
+                  <time dateTime={request.created_at}>{dateFormat.format(new Date(request.created_at))}</time>
+                </p>
+
+                {request.request_type === "event_link" && request.event_id && (
+                  <p className="desk__entry-meta">
+                    <Link to={`/admin/events?edit=${request.event_id}`} className="admin-listing-requests__link">
+                      {request.event_title ?? "Event"}
+                    </Link>
+                    {request.event_date && (
+                      <>
                         <Sep />
-                        <time dateTime={request.created_at}>{dateFormat.format(new Date(request.created_at))}</time>
-                      </p>
+                        <time dateTime={request.event_date}>{dateFormat.format(new Date(request.event_date))}</time>
+                      </>
+                    )}
+                    {request.event_location && (
+                      <>
+                        <Sep />
+                        <span>{request.event_location}</span>
+                      </>
+                    )}
+                    {request.event_status && (
+                      <>
+                        <Sep />
+                        <span>{request.event_status}</span>
+                      </>
+                    )}
+                    <Sep />
+                    <span>{request.event_organizer_name ? `Organizer: ${request.event_organizer_name}` : "No organizer"}</span>
+                  </p>
+                )}
 
-                      {request.request_type === "event_link" && request.event_id && (
-                        <p className="desk__entry-meta">
-                          <Link to={`/admin/events?edit=${request.event_id}`} className="admin-listing-requests__link">
-                            {request.event_title ?? "Event"}
-                          </Link>
-                          {request.event_date && (
-                            <>
-                              <Sep />
-                              <time dateTime={request.event_date}>{dateFormat.format(new Date(request.event_date))}</time>
-                            </>
-                          )}
-                          {request.event_location && (
-                            <>
-                              <Sep />
-                              <span>{request.event_location}</span>
-                            </>
-                          )}
-                          {request.event_status && (
-                            <>
-                              <Sep />
-                              <span>{request.event_status}</span>
-                            </>
-                          )}
-                          <Sep />
-                          <span>{request.event_organizer_name ? `Organizer: ${request.event_organizer_name}` : "No organizer"}</span>
-                        </p>
-                      )}
+                {request.request_type === "missing_listing" && kind && (
+                  <MetaLine>
+                    {request.proposed_city && <span>{`City: ${request.proposed_city}`}</span>}
+                    {request.website && <span>{`Website: ${request.website}`}</span>}
+                    {request.instagram && <span>{`Instagram: ${request.instagram}`}</span>}
+                    {isPending && (
+                      <Link to={`/admin/${ADMIN_SEGMENT[kind]}/new`} className="admin-listing-requests__link">
+                        Create the listing
+                      </Link>
+                    )}
+                  </MetaLine>
+                )}
 
-                      {request.request_type === "missing_listing" && kind && (
-                        <MetaLine>
-                          {request.proposed_city && <span>{`City: ${request.proposed_city}`}</span>}
-                          {request.website && <span>{`Website: ${request.website}`}</span>}
-                          {request.instagram && <span>{`Instagram: ${request.instagram}`}</span>}
-                          {isPending && (
-                            <Link to={`/admin/${ADMIN_SEGMENT[kind]}/new`} className="admin-listing-requests__link">
-                              Create the listing
-                            </Link>
-                          )}
-                        </MetaLine>
-                      )}
+                {request.request_type === "profile_change" && kind && request.entity_id && (
+                  <MetaLine>
+                    {request.proposed_name && <span>{`New name: ${request.proposed_name}`}</span>}
+                    {request.proposed_city && <span>{`New city: ${request.proposed_city}`}</span>}
+                    <Link to={`/admin/${ADMIN_SEGMENT[kind]}/${request.entity_id}`} className="admin-listing-requests__link">
+                      Open the listing
+                    </Link>
+                  </MetaLine>
+                )}
 
-                      {request.request_type === "profile_change" && kind && request.entity_id && (
-                        <MetaLine>
-                          {request.proposed_name && <span>{`New name: ${request.proposed_name}`}</span>}
-                          {request.proposed_city && <span>{`New city: ${request.proposed_city}`}</span>}
-                          <Link to={`/admin/${ADMIN_SEGMENT[kind]}/${request.entity_id}`} className="admin-listing-requests__link">
-                            Open the listing
-                          </Link>
-                        </MetaLine>
-                      )}
+                {request.details && <p className="admin-review-panel__message">{request.details}</p>}
 
-                      {request.details && <p className="admin-listing-requests__message">{request.details}</p>}
+                {isPending && request.request_type === "event_link" && request.already_linked && (
+                  <p className="desk__entry-flags">Already on this profile</p>
+                )}
 
-                      {isPending && request.request_type === "event_link" && request.already_linked && (
-                        <p className="desk__entry-flags">Already on this profile</p>
-                      )}
+                {isPending && request.request_type === "missing_listing" && kind && (
+                  <CreatedListingSelect
+                    kind={kind}
+                    label={`Listing created for: ${headline}`}
+                    value={created[request.id] ?? ""}
+                    onChange={(id) => {
+                      setCreated((current) => ({ ...current, [request.id]: id }));
+                      setNeedsListing(null);
+                    }}
+                  />
+                )}
 
-                      {isPending && request.request_type === "missing_listing" && kind && (
-                        <CreatedListingSelect
-                          kind={kind}
-                          label={`Listing created for: ${headline}`}
-                          value={created[request.id] ?? ""}
-                          onChange={(id) => {
-                            setCreated((current) => ({ ...current, [request.id]: id }));
-                            setNeedsListing(null);
-                          }}
-                        />
-                      )}
+                {needsListing === request.id && (
+                  <p className="admin-review-panel__error" role="alert">
+                    Choose the listing you created for this request.
+                  </p>
+                )}
 
-                      {needsListing === request.id && (
-                        <p className="admin-listing-requests__error" role="alert">
-                          Choose the listing you created for this request.
-                        </p>
-                      )}
+                {!isPending && (
+                  <p className="desk__entry-meta admin-listing-requests__decision">
+                    <b>{requestStatusWord(request)}</b>
+                    {request.reviewed_at && (
+                      <>
+                        <Sep />
+                        <time dateTime={request.reviewed_at}>{dateFormat.format(new Date(request.reviewed_at))}</time>
+                      </>
+                    )}
+                    {request.review_note && (
+                      <>
+                        <Sep />
+                        <span>{request.review_note}</span>
+                      </>
+                    )}
+                  </p>
+                )}
 
-                      {!isPending && (
-                        <p className="desk__entry-meta admin-listing-requests__decision">
-                          <b>{requestStatusWord(request)}</b>
-                          {request.reviewed_at && (
-                            <>
-                              <Sep />
-                              <time dateTime={request.reviewed_at}>{dateFormat.format(new Date(request.reviewed_at))}</time>
-                            </>
-                          )}
-                          {request.review_note && (
-                            <>
-                              <Sep />
-                              <span>{request.review_note}</span>
-                            </>
-                          )}
-                        </p>
-                      )}
-
-                      {isPending && (
-                        <div className="desk__actions">
-                          <button
-                            type="button"
-                            className="desk__action desk__action--set"
-                            aria-label={`Approve: ${headline}`}
-                            disabled={isReviewing}
-                            onClick={() => open(request, true)}
-                          >
-                            Approve
-                          </button>
-                          <button
-                            type="button"
-                            className="desk__action desk__action--kill"
-                            aria-label={`Reject: ${headline}`}
-                            disabled={isReviewing}
-                            onClick={() => open(request, false)}
-                          >
-                            Reject
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-      </Desk>
+                {isPending && (
+                  <div className="desk__actions">
+                    <button
+                      type="button"
+                      className="desk__action desk__action--set"
+                      aria-label={`Approve: ${headline}`}
+                      disabled={isReviewing}
+                      onClick={() => open(request, true)}
+                    >
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      className="desk__action desk__action--kill"
+                      aria-label={`Reject: ${headline}`}
+                      disabled={isReviewing}
+                      onClick={() => open(request, false)}
+                    >
+                      Reject
+                    </button>
+                  </div>
+                )}
+              </div>
+            </li>
+          );
+        }}
+      </AdminReviewPanel>
 
       {deciding && (
         <AdminConfirmDialog

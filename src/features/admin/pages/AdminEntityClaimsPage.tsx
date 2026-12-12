@@ -1,6 +1,7 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Desk, DeskEmpty, DeskError, DeskSkeleton } from "../../../components/desk/Desk";
+import AdminReviewPanel from "../components/common/AdminReviewPanel";
+import { useReviewFeedback } from "../hooks/useReviewFeedback";
 import MarginMark from "../../../components/desk/MarginMark";
 import type { DeskState } from "../../../components/desk/deskModel";
 import AdminPageHeader from "../components/shell/AdminPageHeader";
@@ -65,13 +66,12 @@ export default function AdminEntityClaimsPage() {
   const { claims, counts, isLoading, error, refetch, review, isReviewing } =
     useAdminEntityClaims(view);
 
-  const [announcement, setAnnouncement] = useState("");
+  const { panelRef, announcement, announceDecision } = useReviewFeedback();
   const [leaving, setLeaving] = useState<{ id: string; outcome: "set" | "killed" } | null>(null);
   const [rowError, setRowError] = useState<{ id: string; message: string } | null>(null);
   const [rejecting, setRejecting] = useState<AdminEntityClaim | null>(null);
   const [rejectError, setRejectError] = useState<string | null>(null);
   const [verifying, setVerifying] = useState<AdminEntityClaim | null>(null);
-  const galleyRef = useRef<HTMLDivElement>(null);
 
   const changeView = (next: ClaimView) => {
     setParams({ view: next }, { replace: true });
@@ -81,8 +81,7 @@ export default function AdminEntityClaimsPage() {
 
   const settle = (claim: AdminEntityClaim, outcome: "set" | "killed", sentence: string) => {
     setLeaving({ id: claim.id, outcome });
-    setAnnouncement(sentence);
-    galleyRef.current?.focus();
+    announceDecision(sentence);
   };
 
   const approve = async (claim: AdminEntityClaim, note?: string) => {
@@ -138,154 +137,144 @@ export default function AdminEntityClaimsPage() {
         onChange={changeView}
       />
 
-      <Desk>
-        <div
-          role="tabpanel"
-          aria-labelledby={`admin-view-tab-${view}`}
-          className="admin-entity-claims__galley"
-          ref={galleyRef}
-          tabIndex={-1}
-        >
-          {isLoading ? (
-            <DeskSkeleton rows={4} />
-          ) : error ? (
-            <DeskError message="We couldn't load listing claims." onRetry={() => void refetch()} />
-          ) : claims.length === 0 ? (
-            <DeskEmpty>{EMPTY_COPY[view]}</DeskEmpty>
-          ) : (
-            <ul className="desk__list">
-              {claims.map((claim) => {
-                const isPending = claim.status === "pending";
-                const isLeaving = activeLeaving?.id === claim.id;
-                const busy = isReviewing || isLeaving;
-                const name = claimantName(claim);
-                const message = claim.message?.trim();
-                return (
-                  <li
-                    key={claim.id}
-                    className="desk__entry"
-                    data-leaving={isLeaving ? activeLeaving.outcome : undefined}
+      <AdminReviewPanel
+        ref={panelRef}
+        view={view}
+        items={claims}
+        loading={isLoading}
+        errorMessage={error ? "We couldn't load listing claims." : null}
+        onRetry={() => void refetch()}
+        emptyMessage={EMPTY_COPY[view]}
+      >
+        {(claim) => {
+          const isPending = claim.status === "pending";
+          const isLeaving = activeLeaving?.id === claim.id;
+          const busy = isReviewing || isLeaving;
+          const name = claimantName(claim);
+          const message = claim.message?.trim();
+          return (
+            <li
+              key={claim.id}
+              className="desk__entry"
+              data-leaving={isLeaving ? activeLeaving.outcome : undefined}
+            >
+              <span className="desk__entry-mark">
+                <MarginMark state={STATUS_STATE[claim.status]} labelled />
+              </span>
+              <div className="desk__entry-body">
+                <h3 className="desk__entry-title">
+                  <Link to={publicEntityPath(claim.kind, claim.entity_slug)}>
+                    {claim.entity_name}
+                  </Link>
+                </h3>
+                <p className="desk__entry-meta">
+                  <b>{MANAGED_KIND_LABELS[claim.kind]}</b>
+                  {claim.entity_city && (
+                    <>
+                      <span className="desk__entry-sep" aria-hidden>
+                        ·
+                      </span>
+                      {claim.entity_city}
+                    </>
+                  )}
+                  <span className="desk__entry-sep" aria-hidden>
+                    ·
+                  </span>
+                  <Link
+                    to={`/admin/${ADMIN_SEGMENT[claim.kind]}/${claim.entity_id}`}
+                    className="admin-entity-claims__admin-link"
+                    aria-label={`Admin record for ${claim.entity_name}`}
                   >
-                    <span className="desk__entry-mark">
-                      <MarginMark state={STATUS_STATE[claim.status]} labelled />
-                    </span>
-                    <div className="desk__entry-body">
-                      <h3 className="desk__entry-title">
-                        <Link to={publicEntityPath(claim.kind, claim.entity_slug)}>
-                          {claim.entity_name}
-                        </Link>
-                      </h3>
-                      <p className="desk__entry-meta">
-                        <b>{MANAGED_KIND_LABELS[claim.kind]}</b>
-                        {claim.entity_city && (
-                          <>
-                            <span className="desk__entry-sep" aria-hidden>
-                              ·
-                            </span>
-                            {claim.entity_city}
-                          </>
-                        )}
+                    Admin record
+                  </Link>
+                </p>
+                <p className="desk__entry-meta">
+                  <b>{name}</b>
+                  {claim.display_name?.trim() && (
+                    <>
+                      <span className="desk__entry-sep" aria-hidden>
+                        ·
+                      </span>
+                      <span>{claim.email}</span>
+                    </>
+                  )}
+                  <span className="desk__entry-sep" aria-hidden>
+                    ·
+                  </span>
+                  {CLAIM_RELATIONSHIP_LABELS[claim.relationship]}
+                  <span className="desk__entry-sep" aria-hidden>
+                    ·
+                  </span>
+                  <time dateTime={claim.created_at}>
+                    {dateFormat.format(new Date(claim.created_at))}
+                  </time>
+                </p>
+                {message && <p className="admin-review-panel__message">{message}</p>}
+
+                {isPending && claim.active_owner_count > 0 && (
+                  <p className="desk__entry-flags">
+                    {claim.kind === "dj" ? "Already has an owner — review ownership before approving another claim." : "Already has an owner — approving makes them a manager"}
+                  </p>
+                )}
+
+                {!isPending && (
+                  <p className="desk__entry-meta admin-entity-claims__decision">
+                    <b>{STATUS_WORD[claim.status]}</b>
+                    {claim.reviewed_at && (
+                      <>
                         <span className="desk__entry-sep" aria-hidden>
                           ·
                         </span>
-                        <Link
-                          to={`/admin/${ADMIN_SEGMENT[claim.kind]}/${claim.entity_id}`}
-                          className="admin-entity-claims__admin-link"
-                          aria-label={`Admin record for ${claim.entity_name}`}
-                        >
-                          Admin record
-                        </Link>
-                      </p>
-                      <p className="desk__entry-meta">
-                        <b>{name}</b>
-                        {claim.display_name?.trim() && (
-                          <>
-                            <span className="desk__entry-sep" aria-hidden>
-                              ·
-                            </span>
-                            <span>{claim.email}</span>
-                          </>
-                        )}
+                        {dateFormat.format(new Date(claim.reviewed_at))}
+                      </>
+                    )}
+                    {claim.review_note && (
+                      <>
                         <span className="desk__entry-sep" aria-hidden>
                           ·
                         </span>
-                        {CLAIM_RELATIONSHIP_LABELS[claim.relationship]}
-                        <span className="desk__entry-sep" aria-hidden>
-                          ·
-                        </span>
-                        <time dateTime={claim.created_at}>
-                          {dateFormat.format(new Date(claim.created_at))}
-                        </time>
-                      </p>
-                      {message && <p className="admin-entity-claims__message">{message}</p>}
+                        <span>{claim.review_note}</span>
+                      </>
+                    )}
+                  </p>
+                )}
 
-                      {isPending && claim.active_owner_count > 0 && (
-                        <p className="desk__entry-flags">
-                          {claim.kind === "dj" ? "Already has an owner — review ownership before approving another claim." : "Already has an owner — approving makes them a manager"}
-                        </p>
-                      )}
+                {!verifying && rowError?.id === claim.id && (
+                  <p className="admin-review-panel__error" role="alert">
+                    {rowError.message}
+                  </p>
+                )}
 
-                      {!isPending && (
-                        <p className="desk__entry-meta admin-entity-claims__decision">
-                          <b>{STATUS_WORD[claim.status]}</b>
-                          {claim.reviewed_at && (
-                            <>
-                              <span className="desk__entry-sep" aria-hidden>
-                                ·
-                              </span>
-                              {dateFormat.format(new Date(claim.reviewed_at))}
-                            </>
-                          )}
-                          {claim.review_note && (
-                            <>
-                              <span className="desk__entry-sep" aria-hidden>
-                                ·
-                              </span>
-                              <span>{claim.review_note}</span>
-                            </>
-                          )}
-                        </p>
-                      )}
-
-                      {!verifying && rowError?.id === claim.id && (
-                        <p className="admin-entity-claims__error" role="alert">
-                          {rowError.message}
-                        </p>
-                      )}
-
-                      {isPending && (
-                        <div className="desk__actions">
-                          <button
-                            type="button"
-                            className="desk__action desk__action--set"
-                            aria-label={`Approve ${name}'s claim on ${claim.entity_name}`}
-                            disabled={busy || (claim.kind === "dj" && claim.active_owner_count > 0)}
-                            onClick={() => { setRowError(null); setVerifying(claim); }}
-                          >
-                            Approve
-                          </button>
-                          <button
-                            type="button"
-                            className="desk__action desk__action--kill"
-                            aria-label={`Reject ${name}'s claim on ${claim.entity_name}`}
-                            disabled={busy}
-                            onClick={() => {
-                              setRejectError(null);
-                              setRejecting(claim);
-                            }}
-                          >
-                            Reject
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-      </Desk>
+                {isPending && (
+                  <div className="desk__actions">
+                    <button
+                      type="button"
+                      className="desk__action desk__action--set"
+                      aria-label={`Approve ${name}'s claim on ${claim.entity_name}`}
+                      disabled={busy || (claim.kind === "dj" && claim.active_owner_count > 0)}
+                      onClick={() => { setRowError(null); setVerifying(claim); }}
+                    >
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      className="desk__action desk__action--kill"
+                      aria-label={`Reject ${name}'s claim on ${claim.entity_name}`}
+                      disabled={busy}
+                      onClick={() => {
+                        setRejectError(null);
+                        setRejecting(claim);
+                      }}
+                    >
+                      Reject
+                    </button>
+                  </div>
+                )}
+              </div>
+            </li>
+          );
+        }}
+      </AdminReviewPanel>
 
       {verifying && <AdminConfirmDialog
         title={`Approve ${claimantName(verifying)}'s claim on ${verifying.entity_name}?`}

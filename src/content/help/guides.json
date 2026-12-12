@@ -112,6 +112,13 @@
       "description": "A dated, reproducible count of approved upcoming salsa and bachata listings in NYC and Boston.",
       "audience": "Dancers, researchers, and local scene partners",
       "lastReviewed": "2026-12-12"
+    },
+    {
+      "slug": "recurring-nights",
+      "title": "Recurring dance nights",
+      "description": "How to confirm recurring dance-night patterns and why no weekly pattern is confirmed in the current public snapshot.",
+      "audience": "Dancers and researchers",
+      "lastReviewed": "2026-12-12"
     }
   ]
 }

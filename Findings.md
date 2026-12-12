@@ -921,3 +921,11 @@ The prerenderer read env files with `process.loadEnvFile`, which keeps a value t
 - Added `npm run snapshot:scene -- --as-of <timestamp> --markdown` for reproducible public JSON/Markdown exports. Style groups below 5 listings are suppressed and affected counts are disclosed.
 - Evidence: public Parrot API query reconciled 72 rows; 88 snapshot/help tests passed; docs, scoped lint and production build passed. The route was added to the sitemap.
 - Limitation: the figures describe the Parrot public projection at December 12, 2026, not production or attendance. A later run changes with the public data.
+
+## 2026-12-12 — Session 325 closeout
+
+- Added a recurring-night reference (`/help/recurring-nights`) that reports what the public record supports instead of inventing weekly patterns.
+- The public Parrot query returned 0 approved weekly rows for Boston and New York City at 2026-12-12T23:41:34Z, so the guide reports no confirmed recurring night and links real current calendars.
+- Added `npm run recurring-nights -- --as-of <timestamp> --markdown` and unit coverage excluding cancelled and pending rows.
+- Evidence: 91 targeted/help tests passed; docs, scoped lint and production build passed; the route was added to the sitemap.
+- Limitation: no real recurring occurrence was available. The result is Parrot snapshot evidence, not a claim about production or every dance in the two cities.

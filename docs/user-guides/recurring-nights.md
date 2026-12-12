@@ -1,0 +1,50 @@
+# Recurring dance nights
+
+As of December 12, 2026, the public approved record returned **0 weekly recurring rows** for Boston or New York City.
+
+That means no recurring dance-night cadence is confirmed by the public directory for this snapshot. It does not mean that these cities have no recurring dances.
+
+## How to read this result
+
+- Do not infer a weekday or start time from a social media post, a flyer or one event listing.
+- A pattern needs repeated approved occurrences that agree on the same cadence.
+- Cancelled, rejected, draft and private rows do not establish a pattern.
+- An exception can change the next date even when most occurrences follow a weekday.
+
+## Use real occurrences
+
+Find current approved dance nights on the [Boston calendar](https://www.salsasegura.com/events/boston), [New York City calendar](https://www.salsasegura.com/events/new-york-city), or the [Salsa Segura calendar](https://www.salsasegura.com/calendar).
+
+Open an individual event and confirm:
+
+- the date;
+- the local start time;
+- the venue;
+- the city;
+- the host or organizer;
+- cancellation or exception notices.
+
+One public occurrence is not enough to publish a weekly claim.
+
+## Method
+
+This reference queries approved rows in the public `public_events` projection where:
+
+- `recurrence = weekly`;
+- `city` is Boston or New York City;
+- `status = approved`.
+
+The public query at December 12, 2026 returned 0 rows.
+
+Reproduce or refresh the check with:
+
+`npm run recurring-nights -- --as-of 2026-12-12T23:41:34Z --markdown`
+
+The command reports:
+
+- the snapshot timestamp;
+- the number of approved recurring rows;
+- confirmed series only when at least two approved occurrences support it;
+- cancelled or pending rows excluded.
+
+The public directory can change after the snapshot. A later result replaces this historical snapshot rather than being silently added to it.

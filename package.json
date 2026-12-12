@@ -16,6 +16,7 @@
     "liner-search:example": "node scripts/liner-search-example.mjs",
     "import-events": "node scripts/import-ics.mjs",
     "snapshot:scene": "node scripts/scene-snapshot.mjs",
+    "recurring-nights": "node scripts/recurring-night-reference.mjs",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",

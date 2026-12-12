@@ -506,3 +506,27 @@ describe("route table", () => {
     );
   });
 });
+
+describe("prerendered classes near me page", () => {
+  const classEvent = { ...event, id: "423e4567-e89b-12d3-a456-426614174000", slug: "beginner-salsa", title: "Beginner Salsa", event_type: "class", event_types: ["class"], event_date: FUTURE };
+  const social = { ...event, id: "523e4567-e89b-12d3-a456-426614174000", slug: "salsa-social", title: "Salsa Social", event_type: "social", event_types: ["social"], event_date: FUTURE };
+  const classesRoute = (events) =>
+    buildRouteTable(routeMeta, events, [], METROS).find((item) => item.path === "/events/boston/classes");
+
+  it("lists only classes and workshops with their venue", () => {
+    const html = render(
+      buildPage(classesRoute([classEvent, social, { ...classEvent, id: "623e4567-e89b-12d3-a456-426614174000", slug: "workshop", title: "Bachata Workshop", event_type: "workshop", event_types: ["workshop"] }]), data({ events: [classEvent, social, { ...classEvent, id: "623e4567-e89b-12d3-a456-426614174000", slug: "workshop", title: "Bachata Workshop", event_type: "workshop", event_types: ["workshop"] }] }))
+    );
+    const content = appContent(html);
+    expect(html).toContain("<title>Salsa &amp; Bachata Classes in Boston | Salsa Segura</title>");
+    expect(content).toContain("Beginner Salsa");
+    expect(content).toContain("Bachata Workshop");
+    expect(content).toContain("Havana Club");
+    expect(content).not.toContain("Salsa Social");
+  });
+
+  it("has no route, and so no indexable page, for a metro without classes", () => {
+    expect(classesRoute([social])).toBeUndefined();
+    expect(buildRouteTable(routeMeta, [], [], METROS).some((item) => item.path === "/events/boston/classes")).toBe(false);
+  });
+});

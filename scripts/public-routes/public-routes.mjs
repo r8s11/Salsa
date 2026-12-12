@@ -78,13 +78,56 @@ export function metroRoutes(meta, activeMetros = []) {
   return [...routes.values()];
 }
 
+/** Event types that make a metro a real classes page. A social or a show does not. */
+export const CLASS_EVENT_TYPES = ["class", "workshop"];
+
+/** Event types, mirroring eventTypesOf() in the app: the multi-type list wins, then the single type. */
+function eventTypesOf(event) {
+  return Array.isArray(event?.event_types) && event.event_types.length
+    ? [...new Set(event.event_types)]
+    : event?.event_type ? [event.event_type] : [];
+}
+
+export function hasClassEvent(event) {
+  return eventTypesOf(event).some((type) => CLASS_EVENT_TYPES.includes(type));
+}
+
+/**
+ * One "/events/<metro>/classes" page per metro that has an approved upcoming
+ * class or workshop. A metro with only socials or shows gets no page, so its
+ * URL is never indexable; the empty filter canonicalises to the metro page.
+ */
+export function classRoutes(meta, activeMetros = [], events = []) {
+  const metros = new Set((Array.isArray(activeMetros) ? activeMetros : []).map((metro) => metro?.slug));
+  const withClasses = new Set(
+    (Array.isArray(events) ? events : [])
+      .filter((event) => (event?.status == null || event.status === "approved") && hasClassEvent(event))
+      .map((event) => event.city)
+  );
+  return [...withClasses]
+    .filter((slug) => metros.has(slug) && isSafeSlug(slug))
+    .sort()
+    .map((slug) => {
+      const name = (activeMetros.find((metro) => metro.slug === slug)?.name ?? "").trim();
+      return {
+        path: `/events/${slug}/classes`,
+        type: "classes",
+        metro: slug,
+        name,
+        title: meta.classesNearMe.title.replace("{city}", name),
+        description: meta.classesNearMe.description.replace("{city}", name),
+      };
+    });
+}
+
 /** Stable routes in sitemap order. `type` selects the page renderer; `robots` is only set when not indexable. */
-export function publicRoutes(meta, activeMetros = []) {
+export function publicRoutes(meta, activeMetros = [], events = []) {
   return [
     { ...meta.home, type: "home" },
     ...PAGE_KEYS.map((key) => ({ ...meta[key], type: key === "calendar" ? "calendar" : "page" })),
     ...helpGuides.map(({ slug, title, description }) => ({ path: `/help/${slug}`, title, description, type: "page" })),
     ...metroRoutes(meta, activeMetros),
+    ...classRoutes(meta, activeMetros, events),
     ...meta.directories.map((directory) => ({ ...directory, type: "directory" })),
   ];
 }
@@ -97,7 +140,7 @@ export const isIndexable = (route) => !/noindex/i.test(route.robots ?? "");
  * first record wins among dynamic ones.
  */
 export function buildRouteTable(meta, events = [], entities = [], activeMetros = []) {
-  const routes = new Map(publicRoutes(meta, activeMetros).map((route) => [route.path, route]));
+  const routes = new Map(publicRoutes(meta, activeMetros, events).map((route) => [route.path, route]));
   for (const event of events) {
     const path = eventPath(event);
     if (path && !routes.has(path)) routes.set(path, { path, type: "event", event });

@@ -10,6 +10,10 @@
     "title": "Find Salsa & Bachata Events",
     "description": "Find salsa, bachata, and Latin dance socials, classes, and workshops by city. Cities appear on the calendar when they have upcoming events."
   },
+  "classesNearMe": {
+    "title": "Salsa & Bachata Classes in {city}",
+    "description": "Upcoming salsa, bachata, and Latin dance classes and workshops in {city}, with the level and venue for each."
+  },
   "metroHome": {
     "title": "Salsa & Bachata Events in {city}",
     "description": "Find salsa, bachata, and Latin dance events in {city}. Browse local socials, classes, and workshops."

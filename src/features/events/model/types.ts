@@ -146,6 +146,8 @@ export interface ScheduleXEvent {
   contactInstagram?: string;
   contactWebsite?: string;
   danceStyles?: string[];
+  /** Event-attribute taxonomy names, e.g. "Beginner-Friendly", "Intermediate", "Advanced". */
+  eventAttributes?: string[];
   createdAt?: string;
   sourceType?: DatabaseEvent["source_type"];
   artistId?: string;

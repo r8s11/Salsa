@@ -735,3 +735,8 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 - Evidence: 84 focused metadata and prerender tests passed across six files; `npx tsc -b --pretty false` exited 0; `npm run build` exited 0 and prerendered the current route inventory; local re-audit found 4 duplicate-title groups and 66 duplicate-description groups.
 - The remaining title duplicates are event rows agreeing on name, day, minute and place. No fact or ID was invented. Descriptions remain grounded in source text; duplicate text is in the public records.
 - Next decision: merge duplicate event rows or add an approved data-level disambiguator, then add a uniqueness assertion and re-audit.
+
+## 2026-12-12 — Session 291 closeout
+
+- `/events/<metro>/classes` now exists only for a metro with an approved upcoming class or workshop: Boston, Miami, New York City and Orlando today (1,072 prerendered routes, four `/classes` URLs in the sitemap). A metro with only socials or shows gets no page, and the client page canonicalises to the metro page with `noindex` in that case. Each page lists the real classes and workshops with time, type, level when the event has one, and venue.
+- Evidence: `npx vitest run scripts/public-routes` → 60 tests passed in 5 files; `npx tsc -b` and eslint → exit 0; `npm run build` → 1,072 routes.

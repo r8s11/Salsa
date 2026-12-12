@@ -42,6 +42,7 @@ import {
   fetchActiveMetros,
   fetchApprovedEvents,
   fetchPublicEntities,
+  hasClassEvent,
   loadBuildEnv,
   routeMeta,
   supabaseConfig,
@@ -374,6 +375,35 @@ function stablePage(route, data) {
           exploreLinks(data)
         ),
       };
+    case "classes": {
+      const classes = data.loaded
+        ? upcomingEvents(
+            data,
+            (event) => event.city === route.metro && hasClassEvent(event)
+          )
+        : [];
+      const items = classes.map((event) => {
+        const type = [...new Set(event.event_types?.length ? event.event_types : [event.event_type])]
+          .filter((value) => Object.hasOwn(EVENT_TYPE_LABELS, value))
+          .map((value) => EVENT_TYPE_LABELS[value])
+          .join(", ");
+        const venue = text(event.location) ? ` · ${escapeHtml(text(event.location))}` : "";
+        const level = text(event.level) ? ` · ${escapeHtml(text(event.level))}` : "";
+        return `${link(eventPath(event), event.title)} · <time datetime="${escapeHtml(event.event_date)}">${escapeHtml(shortWhen.format(new Date(event.event_date)))}</time>${type ? ` · ${escapeHtml(type)}` : ""}${level}${venue}`;
+      });
+      return {
+        ...base,
+        body: pageMain(
+          route.title,
+          `<p>${escapeHtml(route.description)}</p>`,
+          data.loaded && !items.length
+            ? `<p>No upcoming ${escapeHtml(route.name)} classes are listed right now.</p>`
+            : section("Upcoming classes and workshops", items),
+          `<p>${link(`/events/${route.metro}`, `All ${escapeHtml(route.name)} events`)} · ${link("/calendar", "Dance calendar")}</p>`,
+          asOfNote(data)
+        ),
+      };
+    }
     case "metro": {
       const events = data.loaded
         ? eventItems(upcomingEvents(data, (event) => event.city === route.metro))

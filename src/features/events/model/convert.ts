@@ -58,12 +58,18 @@ export function databaseEventToScheduleX(
     contactEmail: event.contact_email ?? undefined,
     contactInstagram: event.contact_instagram ?? undefined,
     contactWebsite: event.contact_website ?? undefined,
-    danceStyles:
+   danceStyles:
       event.taxonomy_terms.length > 0
         ? event.taxonomy_terms
             .filter((term) => term.category === "dance_style")
             .map((term) => term.name)
         : (event.dance_styles ?? []),
+    eventAttributes:
+      event.taxonomy_terms.length > 0
+        ? event.taxonomy_terms
+            .filter((term) => term.category === "event_attribute")
+            .map((term) => term.name)
+        : undefined,
     imageUrl: event.image_url ?? undefined,
     imageUrls: eventFlyerList(event),
     posterImageUrl: event.poster_image_url ?? undefined,

@@ -55,7 +55,8 @@ async function fetchPublicRows() {
   const config = supabaseConfig();
   if (!config) return { events: [], entities: [], metros: [] };
   const [events, entities, metros] = await Promise.all([
-    fetchApprovedEvents(config, "id,slug,status,updated_at"),
+    // city and the event types decide which metros get an indexable classes page.
+    fetchApprovedEvents(config, "id,slug,status,updated_at,city,event_type,event_types"),
     fetchPublicEntities(config),
     fetchActiveMetros(config),
   ]);

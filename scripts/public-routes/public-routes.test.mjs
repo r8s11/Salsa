@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import metroAliases from "../../api/src/lib/metroAliases.json";
 import { resolveMetroSlug } from "../../src/features/metros/model/metro";
-import { buildRouteTable, eventPath, isIndexable, metroRoutes, routeMeta } from "./public-routes.mjs";
+import { buildRouteTable, classRoutes, eventPath, isIndexable, metroRoutes, routeMeta } from "./public-routes.mjs";
 import { eventPublicPath } from "../../src/shared/seo/publicPaths.mjs";
 
 // Rows shaped like public_active_metros. Every canonical alias target is active
@@ -71,5 +71,54 @@ describe("metro landing routes", () => {
     ]).find((route) => route.metro === "boston");
     expect(page.title).toBe("Salsa & Bachata Events in Boston");
     expect(page.description).toBe("Find salsa, bachata, and Latin dance events in Boston. Browse local socials, classes, and workshops.");
+  });
+});
+
+describe("classes near me routes", () => {
+  const metro = (slug) => ({ slug, name: slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()), upcoming_event_count: 2, next_event_at: "2099-01-01T00:00:00Z" });
+  const event = (city, type, extra = {}) => ({ city, event_type: type, status: "approved", ...extra });
+
+  it("creates a page only for a metro with an approved class or workshop", () => {
+    const routes = classRoutes(
+      routeMeta,
+      [metro("boston"), metro("miami")],
+      [event("boston", "social"), event("boston", "class"), event("miami", "concert")]
+    );
+    expect(routes.map((route) => route.path)).toEqual(["/events/boston/classes"]);
+    expect(routes[0].title).toBe("Salsa & Bachata Classes in Boston");
+  });
+
+  it("counts a workshop and a multi-type event that includes a class", () => {
+    const routes = classRoutes(
+      routeMeta,
+      [metro("boston"), metro("new-york-city")],
+      [
+        event("boston", "workshop"),
+        event("new-york-city", "social", { event_types: ["social", "class"] }),
+      ]
+    );
+    expect(routes.map((route) => route.path)).toEqual([
+      "/events/boston/classes",
+      "/events/new-york-city/classes",
+    ]);
+  });
+
+  it("gives a metro with no classes no page, so nothing is indexable for it", () => {
+    const table = buildRouteTable(routeMeta, [event("boston", "social")], [], [metro("boston")]);
+    expect(table.some((route) => route.path === "/events/boston/classes")).toBe(false);
+    expect(table.find((route) => route.path === "/events/boston")?.type).toBe("metro");
+  });
+
+  it("drops a class in a metro that has no active landing page", () => {
+    expect(classRoutes(routeMeta, [], [event("boston", "class")])).toEqual([]);
+  });
+
+  it("ignores a non-approved class row", () => {
+    const routes = classRoutes(
+      routeMeta,
+      [metro("boston")],
+      [event("boston", "class", { status: "pending" })]
+    );
+    expect(routes).toEqual([]);
   });
 });

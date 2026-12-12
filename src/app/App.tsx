@@ -25,6 +25,7 @@ const FoundersPage = lazy(() => import("../features/founder/pages/FoundersPage")
 const FoundersAcceptPage = lazy(() => import("../features/founder/pages/FoundersAcceptPage"));
 const FoundersWelcomePage = lazy(() => import("../features/founder/pages/FoundersWelcomePage"));
 const ShortEventLinkPage = lazy(() => import("../pages/ShortEventLinkPage"));
+const ClassesNearMePage = lazy(() => import("../pages/ClassesNearMePage"));
 const ItineraryPage = lazy(() => import("../features/itineraries/pages/ItineraryPage"));
 const PublicEntityPage = lazy(() => import("../pages/PublicEntityPage"));
 const PublicMemberProfilePage = lazy(() => import("../pages/PublicMemberProfilePage"));
@@ -384,6 +385,7 @@ function App() {
               <Route path="shop/:collection" element={<CollectionPage />} />
               <Route path="events/:id" element={<EventsParamRoute />} />
               <Route path="events/:id/rsvp" element={<PublicArtistRsvpPage />} />
+              <Route path="events/:id/classes" element={<ClassesNearMePage />} />
               <Route path="e/:code" element={<ShortEventLinkPage />} />
               <Route path="itineraries/:city/:weekStart" element={<ItineraryPage />} />
               <Route path="v/:slug" element={<PublicEntityPage kind="venue" />} />

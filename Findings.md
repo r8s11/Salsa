@@ -840,3 +840,8 @@ The prerenderer read env files with `process.loadEnvFile`, which keeps a value t
 - Added a bounded internal link crawl (`scripts/public-routes/link-crawl.mjs`). The production build had no broken internal links (58 pages crawled), so nothing was repaired; every declared public route and 80 sampled sitemap URLs returned 200.
 - Evidence: 8 crawl tests passed; the real crawl printed 0 BROKEN lines and skipped private areas by design.
 - Limitation: bounded to 60 pages and to the served HTML; external links are not checked offline.
+
+## 2026-12-12 — Session 311 closeout
+
+- Mapped 16 more NYC/Boston search intents (32 total) in the external `search-intent-registry.yaml`, each with a verified route or a labelled gap, competition notes and 10 prioritized opportunities. No code changed, no volume invented.
+- Evidence: YAML parses with 32 unique intents, the 16 old entries unchanged; 6 web searches + today's route reads are the sources; 8 NYC, 6 Boston, 2 all-city.

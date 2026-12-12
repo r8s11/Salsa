@@ -18,7 +18,7 @@ Four different relations exist. Do not merge them.
 
 | Relation | Row | Who it grants |
 | --- | --- | --- |
-| Entity team | `entity_members` | Owner, manager, editor or viewer of one DJ, artist, school or venue |
+| Entity team | `entity_members` | Owner, manager or editor of one DJ, artist, school or venue |
 | Organizer team | `organizer_members` | Owner, manager or editor of one organizer profile |
 | Event editor | event editor row | Edit rights on one event |
 | DJ page control | `dj_owner_id(dj_id)` | The account that controls one DJ page |
@@ -43,7 +43,7 @@ Rules:
 
 | Topic | Source |
 | --- | --- |
-| Entity kinds and team gate | `20261008000000_entity_workspaces.sql` (`entity_members:29`, `entity_workspace_require:181`) |
+| Entity kinds and team gate | `20261008000000_entity_workspaces.sql` (`entity_members:29`, `entity_workspace_require:181`); `dj` added at `20261017000000_dj_profiles.sql:62` |
 | Restore branches for a workspace | `20261203020000_entity_workspace_restore_branches.sql` |
 | Organizer team | `20260830000001_phase6_host_organizer_access.sql:109` |
 | Host edit rule | `docs/operations/integrity-verification.md` → **Audit and authority** |
@@ -74,8 +74,9 @@ Session 399. A change to a membership rule updates this table.
   whether a transfer path exists before you build one.
 - The DJ page ownership comment implies an owner change path without naming it.
   Find the writer before you rely on it.
-- `entity_members` roles are not listed per kind in this contract. Read the check
-  constraint in `20261008000000_entity_workspaces.sql`.
+- `entity_members` roles are `owner`, `manager` and `editor` for every kind,
+  `dj` included. No `viewer` role exists. The check constraint is in
+  `20261008000000_entity_workspaces.sql:31`, extended at `20261017000000:62`.
 - No SQL test covers school–instructor affiliation ownership. See
   [test-scenario-catalog.md](test-scenario-catalog.md).
 

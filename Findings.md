@@ -647,3 +647,9 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 - Inventoried existing metadata, canonical, social, structured-data, breadcrumb, language, crawler and sitemap ownership in the external SEO/AEO contracts. No competing implementation or application changes.
 - Evidence: seven focused metadata/build test files passed (66 tests); `npm run check:docs` and `npm run check:plan` passed. Handoff records source paths and tested working-tree state.
 - Gaps: client/prerender event JSON-LD duplicate logic and assume USD for qualifying offers without a public currency field; calendar uses a four-hour display default. Local FAQ/breadcrumb changes belong to another session. Production behavior, listing accuracy and ranking were not verified.
+## 2026-12-12 — Session 398 closeout
+
+- Reconciled the admin predicates: `is_admin()` and `is_platform_admin()` have identical bodies, so the difference was naming. `is_organizer()` is defined and granted with no caller; the organizer claim alone opens only the `/host` landing page.
+- Two open risks recorded, not patched: a live session keeps the old role claim after `admin_set_user_role()`; a suspended moderator keeps the claim, and the founder RPCs check `is_moderator()` without `account_is_active()`. No defect was proven at runtime, so no migration was added.
+- Delivered `docs/foundations/authorization-contract.md` with a 22-row actor–permission matrix, 15 enforcing functions, 10 numbered mismatches, the active-member rule and six SQL cases that close the untested rows. Corrected a `viewer` team role that no constraint allows, in `entity-ownership.md`.
+- Evidence: guard tests passed (53 tests, including two new cases for moderator and organizer refusal); `npx tsc --noEmit`, eslint, `npm run check:docs` and `npm run check:plan` passed; matrix parses with 29 records. No database was queried — parrot was unavailable — so no policy was executed and A3/A4 stay untested.

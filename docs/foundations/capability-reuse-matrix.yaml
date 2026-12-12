@@ -66,8 +66,8 @@ capabilities:
       - read: is_admin() and is_active_organizer_member() at 20260830000001 lines 148, 161
       - counted on 2026-12-12: 61 migration files enable row level security; 105 create policy statements
     known_limitations:
-      - is_admin() and is_platform_admin() both exist and are not reconciled.
-      - No test exercises every policy; client guards do not prove a server policy.
+      - is_admin() and is_platform_admin() have identical bodies; docs/foundations/authorization-contract.md records which one to reuse.
+      - No policy was executed on 2026-12-12. No test exercises every policy; client guards do not prove a server policy.
     security_considerations:
       - Anonymous readers must never read a raw table that a projection protects.
       - A policy must not recurse through a table that the same policy protects.
@@ -236,12 +236,19 @@ capabilities:
       - supabase/tests/scene_board_security.sql
     verification_evidence:
       - read: is_moderator() body at 20260817000000 line 25
-      - read: entity_workspace_require(kind, id, allowed[]) at 20261008000000 line 181
-      - named: is_admin() at 20260830000001 line 148, is_platform_admin() at 20260901235959 line 9
+      - read: is_admin() body at 20260830000001 line 148 and is_platform_admin() body at 20260901235959 line 9; the two bodies are textually identical
+      - read: is_organizer() at 20260831000000 line 14; no policy or RPC calls it
+      - read: account_is_active() at 20260815000000 line 188; true when no profile row exists
+      - read: entity_workspace_role() and entity_workspace_require(kind, id, allowed[]) at 20261008000000 lines 181 and 200
+      - read: can_manage_event_attendance() at 20260831000000 line 31, event_credit_require_manager() at 20261202020000 line 167, dj_require_owner() at 20261201040000 line 94
+      - read: admin_set_user_role() at 20260815000000 line 80 writes profiles.role and auth.users.raw_app_meta_data together
+      - ran on 2026-12-12: RequireAdmin, RequireReviewer and RequireOrganizer Vitest files
     known_limitations:
-      - Two admin predicates exist and their difference is not written down.
-      - account_is_active() is call-site specific.
-      - UI capability helpers are not mapped to server guards.
+      - is_admin() and is_platform_admin() answer the same question under two names; the contract tells you which one to reuse where.
+      - account_is_active() is call-site specific and cannot tell a guest from a deleted profile.
+      - A live session keeps the old role claim after admin_set_user_role(); suspension keeps the claim until the session ends.
+      - The founder RPCs check is_moderator() without account_is_active().
+      - UI capability helpers are mapped to their server guards in docs/foundations/authorization-contract.md, but no test compares the two ladders.
     security_considerations:
       - Never accept a role from the client.
       - Check account state and entity state with the role.
@@ -257,7 +264,7 @@ capabilities:
       avoid_parallel_implementations: true
       preserve_existing_contracts: true
       canonical_seam: auth.uid() plus is_admin(), is_moderator(), is_platform_admin(), entity_workspace_require()
-      recommended_action: Reuse a predicate. Read both admin bodies before you copy a guard.
+      recommended_action: Reuse a predicate. is_admin() is the general admin check; is_platform_admin() is the same body used by platform settings and content reports. Read docs/foundations/authorization-contract.md before you copy a guard.
       do_not_duplicate:
         - a client-supplied role parameter
         - a new is_owner column

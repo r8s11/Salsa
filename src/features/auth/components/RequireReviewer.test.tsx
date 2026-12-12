@@ -74,4 +74,21 @@ describe("RequireReviewer", () => {
       unmount();
     }
   });
+
+  it("denies a signed-in organizer and a plain member — an entity or host role grants no review access", () => {
+    for (const role of ["organizer", null] as const) {
+      vi.mocked(useAuth).mockReturnValue(
+        authValue({
+          user: { id: "u1", app_metadata: role ? { role } : {} } as unknown as User,
+          role,
+          isOrganizer: role === "organizer",
+        })
+      );
+
+      const { unmount } = renderAdminRoute();
+      expect(screen.getByText("Home Page")).toBeInTheDocument();
+      expect(screen.queryByText("Reviewer Page")).not.toBeInTheDocument();
+      unmount();
+    }
+  });
 });

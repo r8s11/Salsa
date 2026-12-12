@@ -99,6 +99,30 @@ describe("RequireAdmin", () => {
     expect(screen.getByText("Home Page")).toBeInTheDocument();
   });
 
+  it("redirects a moderator — moderator status admits the review desk, not the admin desk", () => {
+    vi.mocked(useAuth).mockReturnValue({
+      user: { id: "u1", app_metadata: { role: "moderator" } } as unknown as User,
+      session: null,
+      loading: false,
+      isAdmin: false,
+      isModerator: true,
+      isOrganizer: false,
+      role: "moderator",
+      signInWithPassword: vi.fn(),
+      resendConfirmation: vi.fn(),
+      requestPasswordReset: vi.fn(),
+      updateEmail: vi.fn(),
+      signUp: vi.fn(),
+      signOut: vi.fn(),
+      clearDeletedAccount: vi.fn(),
+    } as AuthContextValue);
+
+    renderAtAdmin();
+
+    expect(screen.getByText("Home Page")).toBeInTheDocument();
+    expect(screen.queryByText("Admin Page")).not.toBeInTheDocument();
+  });
+
   it("renders children for signed-in admins", () => {
     vi.mocked(useAuth).mockReturnValue({
       user: { id: "u1", app_metadata: { role: "admin" } } as unknown as User,

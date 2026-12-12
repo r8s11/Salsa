@@ -34,6 +34,14 @@ const runbooks = [
 const maintainedFiles = [
   "README.md", "AGENTS.md", ...adapters, "PRODUCT.md", "GLOSSARY.md",
   "docs/DASHBOARD.md", ...runbooks, "docs/user-guides/index.md",
+  ...[
+    "README", "capability-inventory", "authorization-contract", "entity-ownership",
+    "workflow-lifecycle", "consent-and-revocation", "audit-contract", "notification-contract",
+    "moderation-contract", "eligibility-and-evidence", "idempotency-and-reversals",
+    "occurrence-and-timezone", "visibility-and-cache", "media-access-contract",
+    "workspace-components", "analytics-privacy", "test-scenario-catalog",
+    "journey-verification", "release-validation", "execution-waves",
+  ].map((name) => `docs/foundations/${name}.md`),
   "docs/plans/documentation-ci/rd.md", "docs/plans/documentation-ci/eval.md",
 ];
 

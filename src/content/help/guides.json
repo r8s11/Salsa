@@ -98,6 +98,13 @@
       "description": "Common salsa and bachata terms for classes, social dancing, music, Cuban rueda, and bachata styles.",
       "audience": "Dancers learning common dance terminology",
       "lastReviewed": "2026-12-12"
+    },
+    {
+      "slug": "listing-methodology",
+      "title": "How Salsa Segura verifies and updates listings",
+      "description": "How approved events become public, what moderator and member publication mean, and how corrections and takedowns work.",
+      "audience": "Dancers, organizers, and venue managers",
+      "lastReviewed": "2026-12-12"
     }
   ]
 }

@@ -24,15 +24,15 @@ function mapPoint(lat: number, lon: number): CSSProperties {
 const REVIEW_STEPS = [
   {
     title: "Submitted",
-    body: "A dancer, organizer, or school sends in a night with its date, venue, and details.",
+    body: "A dancer, organizer, or school sends in a night or makes an authorized edit.",
   },
   {
-    title: "Reviewed",
-    body: "A moderator reviews the submission before it goes public.",
+    title: "Checked or published",
+    body: "The server applies publication rules; some eligible member posts go live, while other submissions wait for moderator review.",
   },
   {
     title: "On the calendar",
-    body: "Approved nights appear on the calendar for their city.",
+    body: "Approved nights appear in the public city calendar. Hosts can correct them, and moderators can take them down.",
   },
 ];
 
@@ -41,6 +41,11 @@ const DIRECTORY = [
     to: "/calendar",
     title: "Calendar",
     body: "Socials, classes, workshops, and live music, week by week.",
+  },
+  {
+    to: "/help/listing-methodology",
+    title: "Listing methodology",
+    body: "How approved listings become public, how they change, and how to report a correction.",
   },
   { to: "/schools", title: "Schools", body: "Where to learn, with weekly class timetables." },
   { to: "/instructors", title: "Instructors", body: "Local teachers and the classes they run." },
@@ -198,7 +203,7 @@ function AboutPage() {
             <p className="about-hero__intro" data-reveal>
               Salsa Segura works for the dance community: the dancers looking for a floor and the
               people who run the socials, classes, and live music that make one. Submissions are
-              reviewed by a person before they go live.
+              checked by publication rules or by a moderator where review is required.
             </p>
             <div className="about-hero__actions" data-reveal>
               <ButtonLink to="/calendar" variant="primary">
@@ -254,7 +259,7 @@ function AboutPage() {
         <div className="about-wide about-chapter__inner">
           <h2 id="about-review" data-split-words>
             <span className="about-split-source">
-              Submissions are reviewed before they go live.
+            Every public night follows a defined publication path.
             </span>
           </h2>
           <ol className="about-route">

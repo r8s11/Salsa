@@ -27,6 +27,7 @@ Start at [Salsa Segura](https://www.salsasegura.com). You do not need an account
 | Understand invitations, boundaries, and floorcraft | [Salsa social etiquette](salsa-social-etiquette.md) |
 | Choose shoes for a social floor | [Dance shoes guide](dance-shoes.md) |
 | Learn common salsa and bachata terms | [Dance vocabulary](dance-vocabulary.md) |
+| Understand how listings are published and corrected | [Listing methodology](listing-methodology.md) |
 
 The [improvement tracker](improvements.md) records locally implemented fixes, rollout prerequisites, and plans for proposed additions. Planned additions are not available features.
 

@@ -899,3 +899,10 @@ The prerenderer read env files with `process.loadEnvFile`, which keeps a value t
 - Cited source: Kennedy Center bachata education, Salsa Vida, The Dance Dojo, and Bailar Biblioteca, checked December 12, 2026. The guide states that terminology varies by region and instructor.
 - Evidence: `npm run check:docs` passed; 82 guide-integrity tests passed; scoped ESLint passed; `npm run build` prerendered the canonical route and sitemap entry.
 - Limitation: the guide is verified locally, not deployed. No traffic or ranking result is claimed.
+
+## 2026-12-12 — Session 322 closeout
+
+- Added a listing methodology guide (`/help/listing-methodology`) describing the approved-public projection, submission and direct-publication paths, moderator review, listing requests, updated timestamps, corrections and takedowns.
+- Updated the About page to distinguish server publication rules from moderator review instead of saying every submission is reviewed before publication.
+- Evidence: source files and migrations were cross-checked; 84 guide-integrity tests and the public guide-list test passed; `check:docs`, scoped ESLint and production build passed. The build prerendered the canonical route and sitemap entry.
+- Limitation: no live database or deployed workflow was verified. The guide makes no real-time verification or guarantee claim.

@@ -716,3 +716,9 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 - Behaviour change: the prerendered graph no longer names an `organizer`. The task lists the fields to keep and the client never emitted one; the visible "Hosted by" text is unchanged.
 - Evidence: 80 tests passed across `src/shared/seo/eventStructuredData.test.ts`, `src/utils/seo.test.ts`, `src/pages/EventDetailPage.test.tsx` and `scripts/public-routes/prerender-routes.test.mjs`; `npx tsc -b` and eslint on the 8 touched files exited 0; `npm run build` prerendered 1,068 routes. `src/utils/seo.test.ts` no longer carries its old host/performer assertion mismatch.
 - Limits: offers still assume USD; the client graph was checked in jsdom, not in a browser.
+
+## 2026-12-12 — Session 273 closeout
+
+- Venue pages now emit the `PerformingArtsTheater` subtype instead of the generic `Place`; it is still a `Place`, so `containedInPlace` stays correct. `KINDS` carries `place: true` rather than testing the schema type by name. The other kinds are unchanged: `EducationalOrganization` for schools, `Person` for instructors, DJs and artists.
+- Each entity page emits exactly one `#entity-profile-data` graph from the public projection only, with canonical URL, name and city, a metro link and up to ten approved upcoming events; absent address, hours, phone and price stay absent. The five-type test, the stale-graph replacement test and the unsafe-URL test cover each kind.
+- Evidence: 99 tests passed across `src/features/entities/tests/EntityPages.test.tsx`, `scripts/public-routes/prerender-routes.test.mjs` and `src/shared/seo`; `npx tsc -b` clean; `npm run build` prerendered 1,068 routes and the first venue page carries one `PerformingArtsTheater` graph.

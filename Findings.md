@@ -595,3 +595,9 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 - `npx tsc --noEmit` → 0 errors. `npx vitest run scripts/public-routes/prerender-routes.test.mjs` → 22 passed. `npm run build` → exit 0, 790 routes prerendered; prerendered event HTML verified to contain `og:image:width="1200"`, `og:image:height="630"`, `og:image:alt`, `twitter:image:alt`.
 - `src/utils/seo.test.ts`: 1 pre-existing baseline failure (structured data host/performer), unrelated, not fixed.
 - Full handoff: `docs/plans/sessions/280-social-preview-images.md` (`## Handoff` section).
+
+## 2026-12-12 — Session 284 closeout
+
+- Event cover groups known type, attributes, display-zone date/time, venue, neighborhood, price and host before the description; unknown facts stay absent.
+- Evidence: `npx vitest run src/pages/EventDetailPage.test.tsx` (36 passed), `npx tsc -b --pretty false` (passed), `npm run build` (1,068 routes), and 390×844 fixture screenshot `docs/plans/sessions/284-shots/event-facts-390.png`. Handoff records the tested working tree and viewport measurements.
+- Known: events have no dedicated level field. The screenshot uses the isolated event page rather than shared navigation.

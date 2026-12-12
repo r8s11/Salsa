@@ -30,6 +30,7 @@ import EventLineup from "../features/events/components/EventLineup";
 import PersonalCreditRequest from "../features/events/components/PersonalCreditRequest";
 import { entityHref } from "../features/entities/model";
 import { useActiveMetros, useMetroName } from "../features/metros/hooks/useMetros";
+import { neighborhoodLabel } from "../features/metros/model/neighborhood";
 import {
   buildEventInvite,
   buildPublicEventUrl,
@@ -174,6 +175,7 @@ export default function EventDetailPage() {
   const mapHref = mapsUrl(scheduleEvent);
   const styles = event.taxonomy_terms.filter((term) => term.category === "dance_style");
   const attributes = event.taxonomy_terms.filter((term) => term.category === "event_attribute");
+  const neighborhood = neighborhoodLabel(event.neighborhood);
   const price =
     event.price_type === "free"
       ? "Free"
@@ -280,12 +282,15 @@ export default function EventDetailPage() {
             <FlyerPagerControls pager={flyerPager} />
           </div>
         )}
-        <div className="event-page__cover-body">
+        <div className="event-page__cover-body" role="group" aria-label="Event facts">
           <div className="event-page__chips">
             {getEventTypes(event).map((type) => (
               <span key={type} className="event-page__badge">
                 {EVENT_TYPE_LABELS[type]}
               </span>
+            ))}
+            {attributes.map((term) => (
+              <Link key={term.id} to={`/styles/${encodeURIComponent(term.slug)}`} className="event-page__badge event-page__badge--warn">{term.name}</Link>
             ))}
           </div>
           <h1 className="event-page__title">{event.title}</h1>
@@ -302,6 +307,8 @@ export default function EventDetailPage() {
                   : event.location}
               </span>
             )}
+            {neighborhood && <span>{neighborhood}</span>}
+            {price !== null && <span>{price}</span>}
             {metroLandingHref && (
               <span>
                 <CalendarDays size={16} aria-hidden="true" />{" "}
@@ -328,7 +335,6 @@ export default function EventDetailPage() {
             <span className="event-page__datechip-month">{month}</span>
           </div>
           <div className="event-page__strip-body">
-            {price !== null && <div className="event-page__strip-price">{price}</div>}
             {event.address && <div className="event-page__muted">{event.address}</div>}
           </div>
           <div className="event-page__strip-actions">
@@ -442,15 +448,6 @@ export default function EventDetailPage() {
                   <div className="event-page__chips event-page__styles">
                     {styles.map((term) => (
                       <Link to={`/styles/${encodeURIComponent(term.slug)}`} className="event-page__badge event-page__badge--chip" key={term.id}>
-                        {term.name}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-                {attributes.length > 0 && (
-                  <div className="event-page__chips event-page__tags">
-                    {attributes.map((term) => (
-                      <Link to={`/styles/${encodeURIComponent(term.slug)}`} className="event-page__badge event-page__badge--warn" key={term.id}>
                         {term.name}
                       </Link>
                     ))}

@@ -1,6 +1,6 @@
 import "temporal-polyfill/global";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -130,6 +130,33 @@ describe("EventDetailPage", () => {
     vi.mocked(fetchMetros).mockResolvedValue([]);
     vi.mocked(fetchActiveMetros).mockResolvedValue([]);
   });
+  it("shows known event facts together before the description", async () => {
+    vi.mocked(fetchApprovedEventById).mockResolvedValue({ ...event, neighborhood: "back-bay" });
+    renderPage();
+    await screen.findByRole("heading", { name: "Havana Nights" });
+    const facts = screen.getByRole("group", { name: "Event facts" });
+    expect(within(facts).getByText(/Oct/)).toBeInTheDocument();
+    expect(within(facts).getByText(/Grand Ballroom/)).toBeInTheDocument();
+    expect(within(facts).getByText(/Back Bay/)).toBeInTheDocument();
+    expect(within(facts).getByText(/Carlos/)).toBeInTheDocument();
+    expect(within(facts).getByText("$15")).toBeInTheDocument();
+    expect(within(facts).getByText("Social")).toBeInTheDocument();
+    expect(within(facts).getByText("Beginner friendly")).toBeInTheDocument();
+    expect(facts.compareDocumentPosition(screen.getByText("A real event description.")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("does not invent optional event facts", async () => {
+    vi.mocked(fetchApprovedEventById).mockResolvedValue({
+      ...event, location: null, host: null, price_type: null, price_amount: null,
+      neighborhood: null, taxonomy_terms: [],
+    });
+    renderPage();
+    await screen.findByRole("heading", { name: "Havana Nights" });
+    const facts = screen.getByRole("group", { name: "Event facts" });
+    expect(within(facts).queryByText(/Grand Ballroom|Carlos|Back Bay|Beginner|\$15/)).not.toBeInTheDocument();
+    expect(within(facts).queryByText(/unknown|unavailable/i)).not.toBeInTheDocument();
+  });
+
   it("R4 artist capture route replaces the external action without changing canonical sharing", async () => {
     vi.mocked(fetchApprovedEventById).mockResolvedValue({ ...event, source_type: "artist", artist_id: "artist", rsvp_enabled: true, rsvp_link: null });
     renderPage();

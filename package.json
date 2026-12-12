@@ -19,6 +19,7 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "check:docs": "node scripts/check-docs.mjs",
+    "check:seo": "node scripts/public-routes/seo-smoke.mjs",
     "check:evidence": "node scripts/check-acceptance-evidence.mjs",
     "check:plan": "node scripts/check-plan.mjs",
     "plan:view": "node scripts/check-plan.mjs --format",

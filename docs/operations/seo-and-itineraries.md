@@ -111,6 +111,10 @@ stack for real anonymous/admin JWT and RLS checks. The verifier refuses hosted
 URLs; `--keep-fixtures` retains isolated browser fixtures, and
 `--cleanup <artifact-path>` removes only those recorded fixtures.
 
+## Weekly SEO smoke check
+
+Run `npm run check:seo -- https://www.salsasegura.com` weekly to check the public sitemap without writing to production. For a built preview, run `npm run build`, start `npm run preview`, then run `npm run check:seo -- http://localhost:4173` (use the preview's actual origin if different). The check reads `/sitemap.xml` from that origin and requests each listed route there; canonical links must still point to `https://www.salsasegura.com`. It reports route-specific non-200 responses, missing or multiple title elements, duplicate titles across routes, missing, multiple or off-host canonicals, and invalid JSON-LD. Pages without JSON-LD are allowed. A failed sitemap, invalid sitemap route, or empty route list fails the check. Vite preview can serve the SPA shell for extensionless prerendered paths; the check reports the resulting duplicate titles instead of treating that fallback as a successful prerender.
+
 ## Community calendar feed
 
 `/feeds/<metro>.ics` serves a read-only iCalendar feed of a metro's approved,

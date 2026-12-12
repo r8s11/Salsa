@@ -755,3 +755,8 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 
 - The first-night guide answers what to wear, when to arrive, whether a partner is needed, how to ask someone to dance and how to leave politely, in the canonical Markdown guide, with a link from the calendar for signed-out visitors while it loads. It makes no venue or price claim.
 - Evidence: `npx tsc -b` → exit 0 (after the concurrent calendar work settled); 17 tests passed across `CalendarStatus.test.tsx`, `HelpPages.test.tsx` and `FirstNight.test.tsx`; `npm run check:docs` passed.
+
+## 2026-12-12 — Session 295 closeout
+
+- Every venue page now carries a crawlable summary above its event list: what the venue is, its city and state, the next approved nights (real links) or an honest "none right now", and links to maps and the city page. Only recorded facts appear; no accessibility, transit, hours or price note is invented.
+- Evidence: `npm run build` → 1,072 routes, checked in `dist/v/5th-mad` and `dist/v/ball-and-chain-miami`; `npx vitest run scripts/public-routes/prerender-routes.test.mjs` → 25 passed; `npx tsc -b` and eslint → exit 0.

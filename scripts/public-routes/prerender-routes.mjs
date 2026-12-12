@@ -192,6 +192,24 @@ const asOfNote = (data) =>
     : "";
 
 /**
+ * A crawlable text summary for a venue page: what it is, its public place,
+ * the next approved events, and a map and city link. Only recorded facts
+ * appear; a missing address, accessibility note or transit note stays absent.
+ */
+function venueSummary(entity, upcoming) {
+  const name = escapeHtml(text(entity.name) || "This venue");
+  // "New York City, NY": no street or country in the prose; the map query keeps the full address.
+  const place = placeLabel({ city: entity.city, state: entity.state_region });
+  const next = (Array.isArray(upcoming) ? upcoming : []).filter(usableEvent).slice(0, 3);
+  const mapQuery = [text(entity.name), text(entity.address), text(entity.city).replace(/-/g, " "), text(entity.state_region)].filter(Boolean).join(", ");
+  const map = mapQuery
+    ? link(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`, "Open in maps")
+    : "";
+  const city = text(entity.city) ? link(`/events/${entity.city}`, `${text(entity.city).replace(/-/g, " ")} events`) : "";
+  return `<p>${name} is a dance venue${place ? ` at ${escapeHtml(place)}` : ""}.${next.length ? ` Next approved nights: ${next.map(eventItem).join("; ")}.` : " No approved upcoming nights are listed right now."}</p>${map || city ? `<p>${[map, city].filter(Boolean).join(" · ")}</p>` : ""}`;
+}
+
+/**
  * A two-day suggestion for a visitor, from approved upcoming events only.
  * Labelled as a suggestion with its generation date; the live calendar stays
  * authoritative. Walking or transit notes appear only when the record carries
@@ -360,6 +378,7 @@ function entityPage(route, detail, data) {
       name,
       `<p>${escapeHtml(kind.label)}${where ? ` · ${escapeHtml(where)}` : ""}</p>`,
       text(dj?.tagline) ? `<p>${escapeHtml(text(dj.tagline))}</p>` : "",
+      entity.kind === "venue" ? venueSummary(entity, upcoming) : "",
       paragraphs(entity.description),
       website
         ? `<p><a href="${escapeHtml(website)}" rel="noopener noreferrer">Website</a></p>`

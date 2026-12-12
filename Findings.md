@@ -818,3 +818,7 @@ The built route inventory holds no upcoming event: the latest date in `dist/even
 
 - A series page now states its repeating pattern only when its own approved dates support it (most common weekday and time, city time zone), and otherwise says the schedule is unconfirmed. Cancelled dates are never counted and each occurrence keeps its unique event URL.
 - Evidence: 8 series tests and 52 total tests passed; on the dev series page the Past list had 5 unique links and the pattern was derived from real dates; tsc and eslint exited 0.
+
+## 2026-12-12 — Session 303 closeout
+
+The prerenderer read env files with `process.loadEnvFile`, which keeps a value that is already set. `.env` and `.env.local` name two different Supabase projects here, so the build made static HTML from one project and the app read the other. Every prerendered venue, school, instructor, DJ and organizer page then answered "Page not found" in the browser. `loadBuildEnv` now applies Vite's precedence, and `scripts/public-routes/public-routes.test.mjs` pins it. Paste a route file and its browser render from the same project before trusting a parity check.

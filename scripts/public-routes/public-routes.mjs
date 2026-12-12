@@ -6,6 +6,7 @@
 // public_entity_directory RPC), through the publishable key only.
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { parseEnv } from "node:util";
 import { entityPublicPath, eventPublicPath, isSafeSlug } from "../../src/shared/seo/publicPaths.mjs";
 
 export const CANONICAL_ORIGIN = "https://www.salsasegura.com";
@@ -27,6 +28,7 @@ export const ENTITY_KINDS = {
 };
 
 const PAGE_KEYS = ["calendar", "about", "danceProfessionals", "contact", "privacy", "dataDeletion", "communityVoice", "help", "submit", "lessons"];
+/** Least specific first, so a later file wins: the same order Vite applies. */
 const ENV_FILES = [".env", ".env.local", ".env.production", ".env.production.local"];
 const EVENT_PAGE_SIZE = 200;
 const ENTITY_PAGE_SIZE = 100;
@@ -152,10 +154,24 @@ export function buildRouteTable(meta, events = [], entities = [], activeMetros =
   return [...routes.values()];
 }
 
-export function loadBuildEnv() {
-  for (const envFile of ENV_FILES) {
-    if (existsSync(envFile)) process.loadEnvFile(envFile);
+/**
+ * The values of the env files, least specific first. `process.loadEnvFile` keeps
+ * a value that is already set, so it cannot apply Vite's precedence: a
+ * `.env.local` value would lose to `.env`, and the prerendered HTML would then
+ * come from a different Supabase project than the app reads.
+ */
+export function envFileValues(files = ENV_FILES, dir = process.cwd()) {
+  const values = {};
+  for (const envFile of files) {
+    const path = resolve(dir, envFile);
+    if (!existsSync(path)) continue;
+    Object.assign(values, parseEnv(readFileSync(path, "utf8")));
   }
+  return values;
+}
+
+export function loadBuildEnv() {
+  Object.assign(process.env, envFileValues());
 }
 
 /** Null when Supabase is not configured at all; a half-configured build is an error, not a quiet skip. */

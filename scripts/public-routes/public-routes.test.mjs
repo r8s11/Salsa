@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import metroAliases from "../../api/src/lib/metroAliases.json";
 import { resolveMetroSlug } from "../../src/features/metros/model/metro";
-import { buildRouteTable, classRoutes, eventPath, isIndexable, metroRoutes, routeMeta } from "./public-routes.mjs";
+import { buildRouteTable, classRoutes, envFileValues, eventPath, isIndexable, metroRoutes, routeMeta } from "./public-routes.mjs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { eventPublicPath } from "../../src/shared/seo/publicPaths.mjs";
 
 // Rows shaped like public_active_metros. Every canonical alias target is active
@@ -11,6 +14,22 @@ const activeMetros = (slugs) =>
   slugs.map((slug) => ({ slug, name: slug.replace(/-/g, " "), upcoming_event_count: 2, next_event_at: "2099-01-01T00:00:00Z" }));
 const ACTIVE = activeMetros(canonicalSlugs);
 const table = buildRouteTable(routeMeta, [], [], ACTIVE);
+
+describe("build env", () => {
+  it("lets .env.local win over .env, as Vite does", () => {
+    // The prerendered HTML and the app must read one Supabase project.
+    const dir = mkdtempSync(join(tmpdir(), "salsa-env-"));
+    try {
+      writeFileSync(join(dir, ".env"), "VITE_SUPABASE_URL=https://base.example\nSHARED=base\n");
+      writeFileSync(join(dir, ".env.local"), "VITE_SUPABASE_URL=https://local.example\n");
+      const values = envFileValues([".env", ".env.local"], dir);
+      expect(values.VITE_SUPABASE_URL).toBe("https://local.example");
+      expect(values.SHARED).toBe("base");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
 
 describe("metro landing routes", () => {
   it("gives every active metro exactly one indexable /events/<slug> page", () => {

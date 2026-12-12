@@ -40,7 +40,7 @@
 .stage-inner {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 40px 40px 32px;
+  padding: var(--space-lg) var(--space-xl);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -59,7 +59,7 @@
   color: var(--primary);
 }
 .stage-accent {
-  margin: 10px 0 0;
+  margin: var(--space-xs) 0 0;
   color: var(--text-muted);
   font-size: 1rem;
   line-height: 1.5;
@@ -72,7 +72,7 @@
   grid-template-columns: 208px minmax(0, 1fr);
   gap: 32px;
   max-width: 1440px;
-  padding: 32px 40px 0;
+  padding: var(--space-lg) var(--space-xl) 0;
   margin: 0 auto;
 }
 .calendar-content {

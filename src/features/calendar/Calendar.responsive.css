@@ -6,7 +6,7 @@
     padding: 28px 24px 0;
   }
   .stage-inner {
-    padding: 32px 24px;
+    padding: var(--space-lg);
   }
   .calendar-card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -17,7 +17,7 @@
     padding-bottom: calc(48px + env(safe-area-inset-bottom));
   }
   .stage-inner {
-    padding: 20px 16px;
+    padding: var(--space-md);
     align-items: flex-start;
     flex-direction: column;
     gap: 12px;
@@ -74,7 +74,7 @@
   }
   .event-manager__filters {
     display: block;
-    margin-bottom: 24px;
+    margin-bottom: var(--space-md);
   }
   .calendar-filter-panel {
     display: block;
@@ -98,8 +98,15 @@
     outline-offset: 3px;
     border-radius: 8px;
   }
+  .calendar-filter-toggle > svg {
+    flex: none;
+  }
   .calendar-filter-context {
     margin-left: auto;
+    min-width: 0;
+    padding-block: var(--space-sm);
+    overflow-wrap: anywhere;
+    text-align: end;
     color: var(--text-muted);
     font-size: 0.8125rem;
   }

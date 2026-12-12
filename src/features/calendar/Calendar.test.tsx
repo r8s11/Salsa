@@ -419,6 +419,28 @@ describe("Calendar", () => {
     expect(screen.queryByRole("button", { name: /Noche de Salón/ })).not.toBeInTheDocument();
   });
 
+  it("reads the initial search query from the q parameter", () => {
+    compact = true;
+    useEvents.mockReturnValue({
+      events: [
+        { ...event, id: "salon", title: "Noche de Salón" },
+        { ...event, id: "musica", title: "Musica en vivo" },
+      ],
+      loading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+    renderCalendar("/calendar?q=salon");
+    expect(screen.getByRole("searchbox")).toHaveValue("salon");
+    expect(screen.getByRole("button", { name: /Noche de Salón/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Musica en vivo/ })).not.toBeInTheDocument();
+  });
+
+  it("opens on the week from the week parameter", async () => {
+    renderCalendar("/calendar?week=2030-01-07");
+    expect(await screen.findByText("January 2030")).toBeInTheDocument();
+  });
+
   it("switches views in response to media-query changes and unsubscribes", () => {
     const { unmount } = renderCalendar();
     act(() => {
@@ -471,7 +493,7 @@ describe("Calendar", () => {
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "Salsa" } });
     fireEvent.click(toggle);
     expect(disclosure).not.toHaveAttribute("open");
-    expect(toggle).toHaveTextContent("2 active");
+    expect(toggle).toHaveTextContent("Social · Salsa");
     fireEvent.click(screen.getByRole("button", { name: "Cards" }));
     expect(screen.getByRole("heading", { name: "Boston Social" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Bachata class" })).not.toBeInTheDocument();

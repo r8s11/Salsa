@@ -83,7 +83,8 @@ export default function Calendar() {
   const [selectedEvent, setSelectedEvent] = useState<ScheduleXEvent | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedType = searchParams.get("type");
-  const typeFilter = TYPE_OPTIONS.find(({ value }) => value === requestedType)?.value ?? "all";
+  const selectedType = TYPE_OPTIONS.find(({ value }) => value === requestedType);
+  const typeFilter = selectedType?.value ?? "all";
   const setTypeFilter = (next: TypeFilter) => setSearchParams((params) => {
     const updated = new URLSearchParams(params);
     if (next === "all") updated.delete("type");
@@ -92,15 +93,24 @@ export default function Calendar() {
   });
   const [styleFilter, setStyleFilter] = useState<string>("all");
   const [priceFilter, setPriceFilter] = useState<PriceFilter>("all");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get("q") ?? "");
   const [submissionOpen, setSubmissionOpen] = useState(false);
   const [isCompact, setIsCompact] = useState(initialCompact);
   const [activeView, setActiveView] = useState<CalendarView>(
     typeFilter === "live-music" ? "cards" : initialCompact ? "list" : "month-grid"
   );
-  const [visibleDate, setVisibleDate] = useState<Temporal.PlainDate>(() =>
-    Temporal.Now.plainDateISO()
-  );
+  const [visibleDate, setVisibleDate] = useState<Temporal.PlainDate>(() => {
+    // Deep links (e.g. the homepage week answer) open on their week.
+    const week = searchParams.get("week");
+    if (week) {
+      try {
+        return Temporal.PlainDate.from(week);
+      } catch {
+        // Malformed week keeps the current week.
+      }
+    }
+    return Temporal.Now.plainDateISO();
+  });
   const navigate = useNavigate();
   const { city, setCity } = useCity();
   const {
@@ -350,8 +360,11 @@ export default function Calendar() {
   const weekEventCount = countEventsInRange(expandedEvents, today, today.add({ days: 6 }));
   const sidebarEventCountLabel = formatEventCountLabel(weekEventCount);
   const FilterPanel = isCompact ? "details" : "div";
-  const activeFilterCount =
-    Number(typeFilter !== "all") + Number(styleFilter !== "all") + Number(priceFilter !== "all");
+  const filterSummary = [
+    typeFilter !== "all" && selectedType?.label,
+    priceFilter === "free" && "Free",
+    styleFilter !== "all" && styleFilter,
+  ].filter(Boolean).join(" · ");
 
   return (
     <div className="calendar-page" ref={pageRef}>
@@ -423,7 +436,7 @@ export default function Calendar() {
                       <SlidersHorizontal size={18} aria-hidden />
                       <span>Filters</span>
                       <span className="calendar-filter-context">
-                        {activeFilterCount ? `${activeFilterCount} active` : "All events"}
+                        {filterSummary || "All events"}
                       </span>
                       <ChevronDown className="calendar-filter-chevron" size={16} aria-hidden />
                     </summary>

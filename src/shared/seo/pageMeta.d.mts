@@ -2,6 +2,8 @@ export function placeLabel(place?: { city?: string | null; state?: string | null
 
 export function eventDayLabel(eventDate: unknown, timeZone?: string): string;
 
+export function eventClockLabel(eventDate: unknown, timeZone?: string): string;
+
 export function eventMetaTitle(
   event: { title?: string | null; event_date?: string | null } | null | undefined,
   timeZone?: string

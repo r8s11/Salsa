@@ -145,7 +145,7 @@ describe("prerendered event page", () => {
   );
 
   it("renders crawlable details with the event's own head, image and canonical", () => {
-    // The night keeps its date, so two occurrences never share a title.
+    // The night keeps its date; this name cannot also fit the start time.
     expect(html).toContain(
       "<title>Noche &lt;Latina&gt; &amp; Friends · Fri, Oct 30 | Salsa Segura</title>"
     );

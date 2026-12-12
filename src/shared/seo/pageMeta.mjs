@@ -56,15 +56,34 @@ export function eventDayLabel(eventDate, timeZone = DEFAULT_ZONE) {
   }).format(time);
 }
 
+/** "8:00 PM" in the event's zone, or "" when the date is unusable. */
+export function eventClockLabel(eventDate, timeZone = DEFAULT_ZONE) {
+  const time = Date.parse(typeof eventDate === "string" ? eventDate : "");
+  if (!Number.isFinite(time)) return "";
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(time);
+}
+
 /**
- * A night's title keeps its date, so two occurrences of one series and the
- * series page itself never share a title.
+ * A night's title keeps its date and start time, so two occurrences of one
+ * series, two events sharing a name on one day, and the series page itself
+ * never share a title. A long name that cannot fit both keeps the date alone.
+ * Rows that agree on name, day, minute and place still need deduplication in
+ * the data; a title can never tell them apart without inventing a fact.
  */
 export function eventMetaTitle(event, timeZone) {
-  return withQualifier(
-    flat(event?.title) || "Dance event",
-    eventDayLabel(event?.event_date, timeZone)
-  );
+  const name = flat(event?.title) || "Dance event";
+  const day = eventDayLabel(event?.event_date, timeZone);
+  if (!day) return withQualifier(name, "");
+  const clock = eventClockLabel(event?.event_date, timeZone);
+  const dated = `${day}, ${clock}`;
+  const title = withQualifier(name, dated);
+  // A clipped name loses more than the start time gains: keep the whole name.
+  if (title.endsWith(dated) && title.startsWith(name)) return title;
+  return withQualifier(name, day);
 }
 
 export function eventMetaDescription(event, timeZone) {

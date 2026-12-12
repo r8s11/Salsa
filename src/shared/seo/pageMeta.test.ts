@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   entityMetaDescription,
   entityMetaTitle,
+  eventClockLabel,
   eventDayLabel,
   eventMetaDescription,
   eventMetaTitle,
@@ -28,9 +29,21 @@ describe("event titles", () => {
     expect(second.startsWith("Latin Mondays")).toBe(true);
   });
 
-  it("names the night and its own day", () => {
-    expect(eventMetaTitle(night())).toBe(`Latin Mondays · ${eventDayLabel(night().event_date)}`);
+  it("names the night, its own day and its start time", () => {
+    expect(eventMetaTitle(night())).toBe(
+      `Latin Mondays · ${eventDayLabel(night().event_date)}, ${eventClockLabel(night().event_date)}`
+    );
     expect(eventDayLabel("2026-12-13T18:00:00-05:00")).toBe("Sun, Dec 13");
+    expect(eventClockLabel("2026-12-13T18:00:00-05:00")).toBe("6:00 PM");
+  });
+
+  it("separates two events with one name on one day by their start time", () => {
+    const early = eventMetaTitle(night({ event_date: "2026-12-15T00:00:00+00:00" }));
+    const late = eventMetaTitle(night({ event_date: "2026-12-15T00:30:00+00:00" }));
+    expect(early).not.toBe(late);
+    expect(early.endsWith("7:00 PM")).toBe(true);
+    expect(late.endsWith("7:30 PM")).toBe(true);
+    expect(eventDayLabel("2026-12-15T00:00:00+00:00")).toBe("Mon, Dec 14");
   });
 
   it("keeps the date when the name is long and stays under the title limit", () => {

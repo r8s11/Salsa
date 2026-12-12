@@ -869,3 +869,25 @@ The prerenderer read env files with `process.loadEnvFile`, which keeps a value t
 - Applied: `WorkspaceFrame` holds its cached payload until an entity-scoped fresh read succeeds. A warm revisit rendered the former school before the correction. Mocked WebKit at 390px and 1280px hid it during browser Back and after denial. Scoped Vitest: 182 passed; TypeScript and scoped ESLint passed.
 - Parrot dev evidence: the anonymous public event view contained zero non-approved rows; the metro view contained zero inactive metros; anonymous submissions returned zero rows and the workspace RPC had no anonymous execute grant. This is not production certification.
 - Remaining verification: exercise full-app multi-tab/whole-document restoration and same-session revocation on Parrot; audit singular event and metro rollup invalidation after takedown and deployed HTTP/CDN behavior. Sessions 229/232 have no approved, verified Scene playback TTL; do not claim one. See `docs/foundations/visibility-and-cache.md`.
+
+## 2026-12-12 — Session 400 closeout
+
+- Applied: versioned the existing workflow contract and documented which request, permission, visibility, and credit states are independent. Existing writers unchanged.
+- Verified on disposable Parrot fixtures: inquiry edges and authorization (K104), affiliation revisions/authority (K112), concurrent lineup decisions (K54), and RSVP replay and capacity (F4/F6). Parrot dev catalog: read-only status-constraint inventory. Targeted client coverage: 53 tests passed.
+- Open findings: collect direct-write versus guarded-decision parity evidence for organizer and moderation paths; establish whether an approved listing link has actually materialized; add aggregate-level concurrency coverage for artist–DJ linking and non-DJ claims. Check whether owner reapproval should restore a report-hidden comment. No deployed results inferred.
+- Candidate review, Scene request, feedback, recognition and points workflows lack verified executable transitions. Keep role, consent, occurrence, decision and ledger evidence separate. See `docs/operations/workflow-lifecycle-contract.md`.
+- Added isolated submission approval regression: wrong actor and invalid taxonomy leave state intact; overlapping approval retries converge on one event; rejection-first is preserved. The separate desk rejection writer lacks an expected-state check; no universal first-decision-wins claim.
+
+## 2026-12-12 — Session 319 closeout
+
+- Added the "Salsa social etiquette" help guide (`/help/salsa-social-etiquette`) with respectful examples for invitations and declines, ongoing boundaries, floorcraft, stopping a dance and venue policy distinctions.
+- Added a clear event-discovery link to the public calendar. It does not promise a venue's safety policy or represent a live event.
+- Evidence: `npm run check:docs` passed; 78 guide-integrity tests passed across guide parsing, route links and FAQ rendering; scoped ESLint passed; `npm run build` prerendered the canonical route and sitemap entry.
+- Limitation: no search intent or asset record was assigned, and no traffic or ranking result is claimed. The route is verified in the local build, not deployed.
+
+## 2026-12-12 — Session 320 closeout
+
+- Added the "Choosing shoes for a salsa social" guide (`/help/dance-shoes`) with practical comparisons for suede soles, sneakers, dance shoes and open shoes across floor conditions.
+- The guide distinguishes venue rules from general advice, warns against assuming grip or turn behavior, and links venue and calendar discovery. It makes no brand or medical claim.
+- Evidence: `npm run check:docs` passed; 80 guide-integrity tests passed across guide parsing, route links and FAQ rendering; scoped ESLint passed; `npm run build` prerendered the canonical route and sitemap entry.
+- Limitation: the route is verified in the local build, not deployed. No traffic or ranking result is claimed.

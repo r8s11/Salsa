@@ -84,6 +84,13 @@
       "description": "Consent, invitations, declining dances, floorcraft, and respectful conduct at salsa socials.",
       "audience": "Social dancers and first-time attendees",
       "lastReviewed": "2026-12-12"
+    },
+    {
+      "slug": "dance-shoes",
+      "title": "Choosing shoes for a salsa social",
+      "description": "Compare sneakers, suede-soled shoes, and other footwear for different floors and venue rules.",
+      "audience": "Dancers choosing social-dance footwear",
+      "lastReviewed": "2026-12-12"
     }
   ]
 }

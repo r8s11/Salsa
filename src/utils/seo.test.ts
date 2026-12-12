@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DatabaseEvent } from "../features/events/model/types";
-import { generateEventStructuredData } from "./seo";
+import { generateBreadcrumbStructuredData, generateEventStructuredData, generateWebSiteStructuredData } from "./seo";
 
 const event: Pick<
   DatabaseEvent,
@@ -54,7 +54,38 @@ describe("generateEventStructuredData", () => {
     expect(data.image).toEqual(["https://x.test/a.jpg"]);
   });
 
-  it("preserves the ordered flyer gallery", () => {
+  it("pins BreadcrumbList items to the real hierarchy", () => {
+  const data = JSON.parse(generateBreadcrumbStructuredData([
+    { name: "Home", url: "/" },
+    { name: "Venues", url: "/venues" },
+    { name: "Blue Room", url: "/v/blue-room" },
+  ]) ?? "null");
+  expect(data).toEqual({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://www.salsasegura.com/" },
+      { "@type": "ListItem", position: 2, name: "Venues", item: "https://www.salsasegura.com/venues" },
+      { "@type": "ListItem", position: 3, name: "Blue Room", item: "https://www.salsasegura.com/v/blue-room" },
+    ],
+  });
+});
+
+it("emits no breadcrumb for an empty trail", () => {
+  expect(generateBreadcrumbStructuredData([])).toBeNull();
+});
+
+it("pins WebSite SearchAction to the calendar q parameter", () => {
+  const data = JSON.parse(generateWebSiteStructuredData());
+  expect(data["@type"]).toBe("WebSite");
+  expect(data.potentialAction).toEqual({
+    "@type": "SearchAction",
+    target: { "@type": "EntryPoint", urlTemplate: "https://www.salsasegura.com/calendar?q={search_term_string}" },
+    "query-input": "required name=search_term_string",
+  });
+});
+
+it("preserves the ordered flyer gallery", () => {
     const data = JSON.parse(generateEventStructuredData({
       ...event,
       image_urls: ["https://x.test/a.jpg", "https://x.test/b.jpg"],

@@ -5,11 +5,13 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { DatabaseEvent } from "../features/events/model/types";
+import type { PublicEventEntities } from "../features/entities/model";
 import {
   fetchApprovedEventById,
   fetchApprovedEvents,
   recordEventTouch,
 } from "../features/events/api/eventsRepo";
+import { fetchActiveMetros, fetchMetros } from "../features/metros/api/metrosRepo";
 import EventDetailPage from "./EventDetailPage";
 import { posthog } from "../shared/analytics/posthog";
 
@@ -20,6 +22,12 @@ vi.mock("../features/events/api/eventsRepo", () => ({
   fetchApprovedEventById: vi.fn(),
   fetchApprovedEvents: vi.fn(),
   recordEventTouch: vi.fn(),
+}));
+
+vi.mock("../features/metros/api/metrosRepo", () => ({
+  fetchMetros: vi.fn(),
+  fetchActiveMetros: vi.fn(),
+  fetchActiveLocations: vi.fn(),
 }));
 
 const event: DatabaseEvent = {
@@ -78,6 +86,29 @@ const fallback: DatabaseEvent = {
   event_date: "2026-11-05T01:00:00Z",
 };
 
+const linkedEntities: PublicEventEntities = {
+  venue: { kind: "venue", id: "venue-1", name: "Grand Ballroom", slug: "grand-ballroom", description: null, image_url: null, city: "boston" },
+  organizer: { kind: "organizer", id: "organizer-1", name: "Carlos", slug: "carlos", description: null, image_url: null, city: "boston" },
+  school: null,
+  instructors: [],
+  djs: [],
+  schools: [],
+  series: null,
+  city: { kind: "city", id: "city-1", name: "Boston", slug: "boston", description: null, image_url: null, city: "boston" },
+  styles: [],
+};
+
+const activeBoston = {
+  slug: "boston",
+  name: "Boston",
+  stateRegion: "MA",
+  countryCode: "US",
+  latitude: null,
+  longitude: null,
+  upcomingEventCount: 3,
+  nextEventAt: "2099-01-01T00:00:00Z",
+};
+
 function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
@@ -96,6 +127,8 @@ describe("EventDetailPage", () => {
     vi.mocked(recordEventTouch).mockClear();
     vi.mocked(fetchApprovedEventById).mockResolvedValue(event);
     vi.mocked(fetchApprovedEvents).mockResolvedValue([event]);
+    vi.mocked(fetchMetros).mockResolvedValue([]);
+    vi.mocked(fetchActiveMetros).mockResolvedValue([]);
   });
   it("R4 artist capture route replaces the external action without changing canonical sharing", async () => {
     vi.mocked(fetchApprovedEventById).mockResolvedValue({ ...event, source_type: "artist", artist_id: "artist", rsvp_enabled: true, rsvp_link: null });
@@ -303,6 +336,38 @@ describe("EventDetailPage", () => {
 
     await screen.findByRole("heading", { name: "Havana Nights" });
     expect(screen.queryByRole("region", { name: /more/i })).not.toBeInTheDocument();
+  });
+  it("links the event to its metro landing, city page, venue page and a sibling event", async () => {
+    vi.mocked(fetchActiveMetros).mockResolvedValue([activeBoston]);
+    vi.mocked(fetchApprovedEventById).mockResolvedValue({ ...event, public_entities: linkedEntities });
+    vi.mocked(fetchApprovedEvents).mockResolvedValue([event, withinWeek]);
+    renderPage();
+
+    expect(await screen.findByRole("link", { name: "Boston events" })).toHaveAttribute(
+      "href",
+      "/events/boston"
+    );
+    expect(screen.getByRole("link", { name: "City Boston" })).toHaveAttribute("href", "/cities/boston");
+    const venueLinks = screen.getAllByRole("link", { name: "Grand Ballroom" });
+    expect(venueLinks.length).toBeGreaterThan(0);
+    for (const anchor of venueLinks) {
+      expect(anchor).toHaveAttribute("href", "/v/grand-ballroom");
+    }
+    expect(await screen.findByRole("link", { name: /within week/i })).toHaveAttribute(
+      "href",
+      "/events/event-2"
+    );
+  });
+  it("omits metro, city and venue anchors when their targets are unpublished", async () => {
+    vi.mocked(fetchActiveMetros).mockResolvedValue([]);
+    vi.mocked(fetchApprovedEventById).mockResolvedValue({ ...event, public_entities: null });
+    renderPage();
+
+    await screen.findByRole("heading", { name: "Havana Nights" });
+    expect(screen.queryByRole("link", { name: "Boston events" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "City Boston" })).not.toBeInTheDocument();
+    expect(document.querySelector('a[href^="/v/"]')).toBeNull();
+    expect(document.querySelector('a[href^="/cities/"]')).toBeNull();
   });
   it("sends PostHog view and RSVP events with event, city and organizer ids", async () => {
     const user = userEvent.setup();

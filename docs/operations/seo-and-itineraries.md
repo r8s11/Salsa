@@ -15,6 +15,16 @@ prerender fails the build instead, and writes only stable routes when no Supabas
 credentials are configured. Azure Static Web Apps route
 rules are path-based, so redirecting the non-`www` hostname requires domain or
 edge configuration outside this repository.
+The production build copies `staticwebapp.config.json` into `dist/` alongside the
+sitemap and prerendered pages. The quality gate validates that artifact and uses
+the same browser-visible build settings as deployment. GitHub Actions transfers
+the artifact to the deploy job, verifies its source commit and `index.html`
+digest, then Azure deploys it with `skip_app_build: true`. Azure still builds
+`api/` separately; API runtime settings remain separate from frontend build
+inputs. To roll back, restore the previous workflow revision with
+`git revert <artifact-deployment-commit>` and push to `main`; Azure then
+rebuilds through its previous workflow and deploys the prior source revision.
+
 
 Every public route is prerendered to `dist/<path>/index.html` with its own title,
 description, canonical, robots and social tags and real content in `#app` (event
@@ -175,3 +185,23 @@ comparison excludes private event fields and ignores derived flyer-cache warming
 when its original artwork source is unchanged. Unavailable, cancelled, moved or
 deleted picks disappear from fresh public reads; stale card URLs are suppressed
 until regeneration. Already-shared JPEGs or messaging-app caches cannot be recalled.
+
+## AI crawlers and llms.txt
+
+`public/robots.txt` states the crawler policy: named search and AI answer
+crawlers (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot,
+PerplexityBot, Perplexity-User, Googlebot, Bingbot) and every other crawler
+may read public pages, and no crawler may read the private areas (`/admin/`,
+`/host/`, `/signin`, `/auth/`, `/founders`).
+
+The postbuild step also writes `dist/llms.txt`
+(`scripts/public-routes/generate-llms-summary.mjs`, wired in `package.json`
+after the sitemap step): a plain-format summary generated only from the
+public projections — approved upcoming events from `public_events`, metros
+from `public_active_metros`, and active directory counts from the
+`public_entity_directory` RPC. It lists each active metro with its upcoming
+approved-event count and up to five next events (public URL, date, venue when
+present), then directory counts per kind. Non-approved, past, or unroutable
+rows never appear, and no private route is listed. When Supabase is not
+configured the summary still writes its stable frame (calendar, directory and
+sitemap links) with a warning, matching the sitemap fallback.

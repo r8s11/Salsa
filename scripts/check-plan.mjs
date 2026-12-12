@@ -14,6 +14,7 @@ const TASK_KEYS = new Set([
   'id', 'title', 'stage', 'tag', 'status', 'source', 'playbook', 'acceptance',
   'model', 'requested_model', 'requested_models', 'requested_model_groups',
   'preferred_model', 'fallback_models', 'date', 'scope', 'needs', 'capabilities',
+  'execution_approval', 'execution_hold', 'owner_work_request', 'owner_work_baseline',
 ]);
 // Reservation and model-policy identifiers. Runner labels and provider ids are
 // accepted; spaces and parentheses appear in existing runner names. Control
@@ -70,6 +71,7 @@ export function parseBacklog(text, errors) {
   const tasks = [];
   let current = null;
   let topLevel = null;
+  let sawTasks = false;
   const lines = text.split(/\r?\n/);
 
   for (let index = 0; index < lines.length; index += 1) {
@@ -86,6 +88,7 @@ export function parseBacklog(text, errors) {
       const [, key, value] = match;
       if (key === 'tasks') {
         if (value.trim()) lineError(errors, file, lineNumber, 'tasks must be a block list');
+        sawTasks = true;
         topLevel = 'tasks';
         continue;
       }
@@ -153,7 +156,7 @@ export function parseBacklog(text, errors) {
   }
 
   if (current) tasks.push(current);
-  if (!tasks.length) lineError(errors, file, 1, 'no task records found');
+  if (!sawTasks) lineError(errors, file, 1, 'no task records found (missing tasks section)');
 
   return tasks.map(({ line, values }) => ({ line, ...values }));
 }
@@ -269,6 +272,14 @@ export function parseModelGroupRegistry(document, errors = []) {
     if (!validated.length) continue;
     groups.set(name.toLowerCase(), [...new Set(validated.map(normalizeRunner))]);
   }
+  // Registered models by basename: an alias that reads as the basename of two
+  // providers is ambiguous, because the reader cannot tell which model it means.
+  const byBasename = new Map();
+  for (const member of new Set([...groups.values()].flat())) {
+    const basename = normalizeRunner(member.split('/').pop());
+    if (!byBasename.has(basename)) byBasename.set(basename, []);
+    byBasename.get(basename).push(member);
+  }
   if (document.aliases !== undefined) {
     if (!document.aliases || typeof document.aliases !== 'object' || Array.isArray(document.aliases)) {
       errors.push(`${origin}: aliases must be an object`);
@@ -276,6 +287,12 @@ export function parseModelGroupRegistry(document, errors = []) {
       for (const [alias, target] of Object.entries(document.aliases)) {
         if (!MODEL_ID.test(alias)) {
           errors.push(`${origin}: invalid alias "${alias}"`);
+          continue;
+        }
+        const shared = byBasename.get(normalizeRunner(alias)) ?? [];
+        if (shared.length > 1) {
+          errors.push(`${origin}: alias "${alias}" is ambiguous: ${shared.join(', ')} `
+            + 'share the basename; give the alias a distinct name');
           continue;
         }
         if (typeof target !== 'string' || !MODEL_ID.test(target)) {
@@ -301,6 +318,13 @@ export function parseModelGroupRegistry(document, errors = []) {
     for (const member of members) memberIndex.set(member, member);
   }
   for (const [alias, target] of aliases) {
+    // An alias may only shorten a model that a group already registers; a
+    // mistyped target would otherwise introduce an unregistered identity.
+    if (!memberIndex.has(target)) {
+      errors.push(`${origin}: alias "${alias}" points to "${target}", which no model group registers`);
+      aliases.delete(alias);
+      continue;
+    }
     if (memberIndex.has(alias) && memberIndex.get(alias) !== target) {
       errors.push(`${origin}: alias "${alias}" conflicts with canonical model "${memberIndex.get(alias)}"`);
     }
@@ -625,6 +649,17 @@ function validateTask(task, errors, modelGroups = new Map()) {
       }
     }
   }
+  if (task.execution_approval !== undefined && !['pending', 'approved'].includes(task.execution_approval)) {
+    errors.push(`${origin}: execution_approval must be pending or approved`);
+  }
+  if (task.execution_hold !== undefined && task.execution_hold !== 'held') {
+    errors.push(`${origin}: execution_hold must be held when set`);
+  }
+  if ((task.owner_work_request !== undefined || task.owner_work_baseline !== undefined)
+    && (typeof task.owner_work_request !== 'string' || !task.owner_work_request.trim()
+      || !/^[a-f0-9]{64}$/.test(task.owner_work_baseline ?? ''))) {
+    errors.push(`${origin}: owner work request must have a note and a SHA-256 handoff baseline`);
+  }
   if (Boolean(task.model) !== Boolean(task.date)) {
     errors.push(`${origin}: model and date must be recorded together`);
   }
@@ -856,7 +891,7 @@ function claimLabel(task, claims, { heartbeat = false } = {}) {
 // Open-task review table in backlog order. Assignment columns come before the
 // playbook so a restriction is visible before a runner starts the task.
 export function formatView(tasks, {
-  claims = [], modelGroups = new Map(), filters = {}, compact = false,
+  claims = [], modelGroups = new Map(), filters = {}, compact = false, approvalCounts = null,
 } = {}) {
   const escape = (value) => String(value ?? '').replaceAll('|', '\\|').replace(/\s+/g, ' ').trim();
   const visible = filterViewTasks(tasks, filters, modelGroups);
@@ -866,6 +901,7 @@ export function formatView(tasks, {
   if (filters.group) notes.push(`group ${filters.group}`);
   if (filters.model) notes.push(`model ${filters.model}`);
   const footer = `Filters: ${notes.join(', ') || 'none'} · ${visible.length} of ${tasks.length} open tasks.`;
+  const approvalLine = approvalCounts ? formatApprovalCounts(approvalCounts) : null;
   if (compact) {
     const blocks = ['<!-- Generated from docs/plans/backlog.yaml. Do not edit by hand. -->', ''];
     for (const [index, task] of visible.entries()) {
@@ -881,6 +917,7 @@ export function formatView(tasks, {
       );
     }
     blocks.push(footer);
+    if (approvalLine) blocks.push(approvalLine);
     return `${blocks.join('\n')}\n`;
   }
   const rows = visible.map((task, index) => {
@@ -900,8 +937,106 @@ export function formatView(tasks, {
     ...rows,
     '',
     footer,
+    ...(approvalLine ? [approvalLine] : []),
   ];
   return `${lines.join('\n')}\n`;
+}
+
+// Owner approval inbox. A task lands in at most one group, and the groups keep
+// three different things apart: owner authorization to execute, technical
+// verification evidence, and owner acceptance of a verified task. Missing
+// evidence is never an approval item, and an owner action never replaces a
+// mandatory acceptance criterion.
+export const APPROVAL_GROUPS = [
+  { key: 'authorization', label: 'Awaiting owner authorization' },
+  { key: 'acceptance', label: 'Awaiting acceptance approval' },
+  { key: 'assignment', label: 'Awaiting model assignment' },
+  { key: 'decision', label: 'Awaiting an owner decision' },
+  { key: 'evidence', label: 'Blocked by missing verification evidence' },
+];
+export const APPROVAL_GROUP_KEYS = APPROVAL_GROUPS.map((group) => group.key);
+
+// Older groups resolve by key; the label always comes from the canonical list.
+export function approvalLabel(key) {
+  return APPROVAL_GROUPS.find((group) => group.key === key)?.label ?? String(key ?? '—');
+}
+
+// Classifies one open task from existing metadata only. `evidence` is the result
+// of the acceptance-evidence review, passed in so this stays pure and testable.
+// An unavailable or incomplete verification record fails closed: it is evidence
+// work, never an owner approval.
+export function classifyApproval(task, { evidence = null } = {}) {
+  const verification = evidence ?? { available: false, blockers: [], summary: '—' };
+  const blockers = Array.isArray(verification.blockers) ? verification.blockers : [];
+  const base = {
+    id: task.id,
+    title: task.title,
+    status: task.status,
+    evidence: verification.summary || '—',
+  };
+  const item = (group, reason, action, kind, eligible = false) => ({
+    ...base,
+    group,
+    label: approvalLabel(group),
+    reason,
+    action,
+    eligible,
+    kind,
+    blockerKind: kind,
+    blockerLabel: kind === 'human-input' ? 'human-input blocker' : 'technical blocker',
+  });
+  if (task.execution_hold !== undefined) {
+    return item('decision', 'the owner placed execution on hold',
+      'remove the hold in plan:review when execution may resume', 'human-input');
+  }
+  if (task.status === 'blocked') {
+    return item('decision', 'the task status is blocked',
+      'decide the unblocking step before it can be selected again', 'human-input');
+  }
+  if (task.status === 'in review') {
+    if (!verification.available) {
+      return item('evidence', 'the verification record could not be read',
+        'record the handoff and rerun the acceptance checks', 'technical');
+    }
+    if (blockers.length) {
+      return item('evidence', blockers.join('; '),
+        'supply the missing verification evidence and rerun the acceptance checks; '
+        + 'owner approval cannot replace it', 'technical');
+    }
+    return null;
+  }
+  return null;
+}
+
+// Builds the inbox from open tasks. `evidenceFor` returns
+// `{ available, blockers, summary }`; without it every in-review task fails
+// closed into the evidence group.
+export function buildApprovalInbox(tasks, {
+  getBlocker = () => null, evidenceFor = null, modelGroups = new Map(),
+} = {}) {
+  const groups = Object.fromEntries(APPROVAL_GROUPS.map((group) => [group.key, []]));
+  for (const task of tasks) {
+    const prerequisite = (task.needs ?? [])
+      .map((id) => ({ id, reason: getBlocker(id) }))
+      .find((entry) => entry.reason);
+    const evidence = typeof evidenceFor === 'function' ? evidenceFor(task) : null;
+    const approval = classifyApproval(task, {
+      policy: modelPolicyFor(task, modelGroups),
+      prerequisite: prerequisite ? `${prerequisite.id} ${prerequisite.reason}` : null,
+      evidence,
+    });
+    if (approval) groups[approval.group].push(approval);
+  }
+  const counts = Object.fromEntries(
+    APPROVAL_GROUPS.map((group) => [group.key, groups[group.key].length]),
+  );
+  counts.total = APPROVAL_GROUPS.reduce((sum, group) => sum + counts[group.key], 0);
+  return { groups, counts };
+}
+
+export function formatApprovalCounts(counts) {
+  const parts = APPROVAL_GROUPS.map((group) => `${group.key} ${counts?.[group.key] ?? 0}`);
+  return `Approvals: ${parts.join(' · ')} · total ${counts?.total ?? 0}`;
 }
 
 function handoffBody(text) {
@@ -953,6 +1088,50 @@ export function getPrerequisiteBlocker(id, tracker, readPlaybook) {
 // never infers capability from a name.
 export function normalizeRunner(value) {
   return String(value ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+// Every registered identity with its groups and declared aliases. This is the
+// one catalog derived from the resolved registry; callers never keep a copy.
+export function modelIdentities(modelGroups = new Map()) {
+  const models = new Map();
+  const ensure = (identifier) => {
+    const key = normalizeRunner(identifier);
+    if (!models.has(key)) models.set(key, { id: key, groups: [], aliases: [] });
+    return models.get(key);
+  };
+  for (const [name, members] of modelGroups) {
+    for (const member of members) ensure(member).groups.push(name);
+  }
+  for (const [alias, target] of modelGroups.aliases ?? []) ensure(target).aliases.push(alias);
+  return [...models.values()]
+    .map((entry) => ({
+      ...entry,
+      groups: [...new Set(entry.groups)].sort(),
+      aliases: [...new Set(entry.aliases)].sort(),
+    }))
+    .sort((left, right) => left.id.localeCompare(right.id));
+}
+
+// Ranked, searchable matches over canonical ids, aliases, basenames and group
+// names. A query that fits several models returns all of them, so a picker or an
+// error can show the choices instead of choosing a provider.
+export function searchModels(query, modelGroups = new Map()) {
+  const text = normalizeRunner(query);
+  const scored = [];
+  for (const model of modelIdentities(modelGroups)) {
+    const basename = model.id.split('/').pop();
+    let rank = 0;
+    if (!text) rank = 1;
+    else if (model.id === text || model.aliases.includes(text)) rank = 5;
+    else if (basename === text) rank = 4;
+    else if (model.aliases.some((alias) => alias.startsWith(text))) rank = 3;
+    else if (model.id.includes(text)) rank = 2;
+    else if (basename.includes(text) || model.groups.some((group) => group.includes(text))) rank = 1;
+    if (rank) scored.push({ ...model, rank });
+  }
+  return scored
+    .sort((left, right) => right.rank - left.rank || left.id.localeCompare(right.id))
+    .map(({ rank, ...model }) => model);
 }
 
 // Resolves an identifier to its canonical id, or null when the registry does
@@ -1125,6 +1304,78 @@ export function lifecycleOf(task, { accepted = false, hasImplementation = false,
   return 'pending';
 }
 
+// A blocked task must say WHY it is blocked. Kinds describe the next action, not
+// a generic "awaiting review": missing capabilities are technical work, holds and
+// blocked statuses are genuine human input, and missing evidence is verification.
+// The existing prerequisite chain field (`blockedBy`) is kept for graph edges.
+export const BLOCKER_KINDS = {
+  technical: 'technical blocker',
+  verification: 'verification blocker',
+  'human-input': 'human-input blocker',
+  model: 'model restriction',
+  claim: 'claim',
+  hold: 'execution hold',
+};
+
+export function workModeOf(task, { hasImplementation = false } = {}) {
+  if (task.status === 'in review' || hasImplementation) return 'verification';
+  return 'implementation';
+}
+
+export function classifyBlocker(task, reason = '', options = {}) {
+  const text = String(reason ?? '');
+  if (text.includes('missing capabilities')) {
+    return {
+      kind: 'technical',
+      label: BLOCKER_KINDS.technical,
+      remediation: `declare the required capability with --capabilities or run on an agent that has it: ${text.replace(/^missing capabilities:\s*/, '')}`,
+      humanInput: false,
+    };
+  }
+  if (task.execution_hold !== undefined || text.includes('on hold by owner')) {
+    return {
+      kind: 'hold',
+      label: BLOCKER_KINDS.hold,
+      remediation: 'remove the execution hold in plan:review when execution may resume',
+      humanInput: true,
+    };
+  }
+  if (task.status === 'blocked' || text.startsWith('status is "blocked"')) {
+    return {
+      kind: 'human-input',
+      label: BLOCKER_KINDS['human-input'],
+      remediation: 'decide the unblocking step in plan:review before selection',
+      humanInput: true,
+    };
+  }
+  if (/claim by|claimed by/.test(text) || options.claim) {
+    return {
+      kind: 'claim',
+      label: BLOCKER_KINDS.claim,
+      remediation: 'wait for the active claim to be released or take over a stale claim',
+      humanInput: false,
+    };
+  }
+  if (/reserved for|is not assigned|is not allowed/.test(text)) {
+    return {
+      kind: 'model',
+      label: BLOCKER_KINDS.model,
+      remediation: 'run with the reserved model or change the assignment in plan:review',
+      humanInput: false,
+    };
+  }
+  // Prerequisites and in-review acceptance gaps are agent work. A parked or
+  // blocked upstream is genuine human input and is classified on its own node
+  // in the prerequisite chain so the dependent task is not falsely human-gated.
+  return {
+    kind: 'verification',
+    label: BLOCKER_KINDS.verification,
+    remediation: options.remediation
+      ?? 'supply the missing verification evidence or complete the prerequisite and rerun the checks',
+    humanInput: false,
+  };
+}
+
 export function missingCapabilitiesFor(task, capabilities) {
   if (!(capabilities instanceof Set)) return [];
   const required = Array.isArray(task.capabilities) ? task.capabilities : [];
@@ -1159,38 +1410,43 @@ export function evaluateTask(task, getBlocker, {
     hasImplementation,
     blocked: task.status === 'blocked' || unmet.length > 0 || missingCapabilities.length > 0,
   });
-  if (task.status !== 'todo') {
-    return { eligible: false, lifecycle, reason: `status is "${task.status}"` };
-  }
-  if (hasImplementation) {
+  const blockedResult = (reason, options = {}) => {
+    const blocker = classifyBlocker(task, reason, options);
     return {
       eligible: false,
       lifecycle,
-      reason: 'implementation recorded; awaiting verification, not rebuilt',
+      reason,
+      mode: workModeOf(task, { hasImplementation }),
+      blockerKind: blocker.kind,
+      blockerLabel: blocker.label,
+      remediation: blocker.remediation,
+      humanInput: blocker.humanInput,
     };
+  };
+  if (task.execution_hold !== undefined) {
+    return blockedResult('on hold by owner');
+  }
+  if (!['todo', 'in review'].includes(task.status)
+    && !(task.status === 'in progress' && hasImplementation)) {
+    return blockedResult(`status is "${task.status}"`);
+  }
+  const claim = claims.find((entry) => entry.sessionId === task.id);
+  if (claim) {
+    return blockedResult(`${claim.state} claim by ${claim.owner}`, { claim });
   }
   if (!matchesModelPolicy(task, runner, modelGroups)) {
     const reserved = modelPolicyLabel(task);
     const mismatch = task.requested_model ? 'is not assigned' : 'is not allowed';
-    return {
-      eligible: false,
-      lifecycle,
-      reason: runner ? `${reserved} (runner ${runner} ${mismatch})` : reserved,
-    };
+    return blockedResult(runner ? `${reserved} (runner ${runner} ${mismatch})` : reserved);
   }
   if (missingCapabilities.length) {
-    return {
-      eligible: false,
-      lifecycle,
-      reason: `missing capabilities: ${missingCapabilities.join(', ')}`,
-    };
+    return blockedResult(`missing capabilities: ${missingCapabilities.join(', ')}`);
   }
   if (unmet.length) {
-    return {
-      eligible: false,
-      lifecycle,
-      reason: unmet.map(({ id, reason }) => `prerequisite ${id} ${reason}`).join('; '),
-    };
+    return blockedResult(
+      unmet.map(({ id, reason }) => `prerequisite ${id} ${reason}`).join('; '),
+      { remediation: 'complete the prerequisite handoff and rerun its acceptance checks' },
+    );
   }
   const needs = task.needs ?? [];
   let ownership = 'unassigned';
@@ -1211,13 +1467,14 @@ export function evaluateTask(task, getBlocker, {
   return {
     eligible: true,
     lifecycle,
+    mode: workModeOf(task, { hasImplementation }),
     reason: `${lifecycle === 'awaiting verification' ? 'verify recorded work, do not rebuild; ' : ''}${ownership}; ${needs.length
       ? `prerequisites ${needs.join(', ')} done with evidence`
       : 'no prerequisites'}`,
   };
 }
 
-function taskRecord(task, reason, lifecycle, missingCapabilities = []) {
+function taskRecord(task, evaluation, missingCapabilities = []) {
   return {
     id: task.id,
     title: task.title,
@@ -1234,8 +1491,17 @@ function taskRecord(task, reason, lifecycle, missingCapabilities = []) {
     ...(task.preferred_model
       ? { preferredModel: task.preferred_model, fallbackModels: task.fallback_models ?? [] }
       : {}),
-    lifecycle,
-    reason,
+    lifecycle: evaluation.lifecycle,
+    mode: evaluation.mode ?? workModeOf(task),
+    reason: evaluation.reason,
+    ...(evaluation.blockerKind
+      ? {
+        blockerKind: evaluation.blockerKind,
+        blockerLabel: evaluation.blockerLabel,
+        remediation: evaluation.remediation,
+        humanInput: Boolean(evaluation.humanInput),
+      }
+      : {}),
   };
 }
 
@@ -1250,12 +1516,16 @@ function prerequisiteTrail(task, tasksById, getBlocker, seen = new Set()) {
     const blockedBy = upstream && !seen.has(need)
       ? prerequisiteTrail(upstream, tasksById, getBlocker, new Set([...seen, need, task.id]))
       : [];
+    const blocker = classifyBlocker(upstream ?? { id: need }, reason);
     trail.push({
       id: need,
       title: upstream?.title ?? null,
       playbook: upstream?.playbook ?? null,
       status: upstream?.status ?? null,
       reason,
+      blockerKind: blocker.kind,
+      blockerLabel: blocker.label,
+      humanInput: blocker.humanInput,
       blockedBy,
     });
   }
@@ -1271,16 +1541,11 @@ export function buildSelectionReport(tasks, getBlocker, options = {}) {
   for (const task of tasks) {
     const evaluation = evaluateTask(task, getBlocker, options);
     if (evaluation.eligible) {
-      ready.push(taskRecord(task, evaluation.reason, evaluation.lifecycle));
+      ready.push(taskRecord(task, evaluation));
       continue;
     }
     blocked.push({
-      ...taskRecord(
-        task,
-        evaluation.reason,
-        evaluation.lifecycle,
-        missingCapabilitiesFor(task, options.capabilities),
-      ),
+      ...taskRecord(task, evaluation, missingCapabilitiesFor(task, options.capabilities)),
       chain: prerequisiteTrail(task, tasksById, getBlocker),
     });
   }
@@ -1352,7 +1617,16 @@ export function selectNextTask(tasks, getBlocker, options = {}) {
   for (const task of tasks) {
     const evaluation = evaluateTask(task, getBlocker, options);
     if (!evaluation.eligible) {
-      skipped.push({ id: task.id, reason: evaluation.reason, lifecycle: evaluation.lifecycle });
+      skipped.push({
+        id: task.id,
+        reason: evaluation.reason,
+        lifecycle: evaluation.lifecycle,
+        mode: evaluation.mode,
+        blockerKind: evaluation.blockerKind ?? null,
+        blockerLabel: evaluation.blockerLabel ?? null,
+        remediation: evaluation.remediation ?? null,
+        humanInput: Boolean(evaluation.humanInput),
+      });
       continue;
     }
     return { task, skipped };
@@ -1364,8 +1638,13 @@ function formatTaskLines(task, prefix, indent) {
   const lines = [
     `${prefix}${task.id} — ${task.title} [${task.lifecycle}]`,
     `${indent}Playbook: ${task.playbook}`,
+    `${indent}Work: ${task.mode ?? workModeOf(task)}`,
     `${indent}Reason: ${task.reason}`,
   ];
+  if (task.blockerLabel) lines.push(`${indent}Blocker: ${task.blockerLabel}`);
+  if (task.remediation && task.blockerKind) {
+    lines.push(`${indent}Remediation: ${task.remediation}`);
+  }
   if (task.capabilities?.length) {
     const missing = task.missingCapabilities?.length
       ? ` (missing: ${task.missingCapabilities.join(', ')})`
@@ -1379,8 +1658,9 @@ function formatChain(nodes) {
   return nodes.map((node) => {
     const label = node.title ? `${node.id} (${node.title})` : `${node.id}`;
     const status = node.status ? ` [${node.status}]` : '';
+    const kind = node.blockerLabel ? ` [${node.blockerLabel}]` : '';
     const nested = node.blockedBy.length ? ` -> ${formatChain(node.blockedBy)}` : '';
-    return `${label}${status}: ${node.reason}${nested}`;
+    return `${label}${status}${kind}: ${node.reason}${nested}`;
   }).join('; ');
 }
 
@@ -1531,7 +1811,8 @@ async function main() {
       ? evaluateTask(selection.task, getBlocker, options)
       : null;
     if (json) {
-      const skipped = selection.skipped.map(({ id, reason: skipReason, lifecycle }) => {
+      const skipped = selection.skipped.map((entry) => {
+        const { id, reason: skipReason, lifecycle } = entry;
         const task = tasks.find((candidate) => candidate.id === id);
         return {
           id,
@@ -1549,7 +1830,12 @@ async function main() {
           needs: task?.needs ?? [],
           capabilities: task?.capabilities ?? [],
           lifecycle,
+          mode: entry.mode,
           reason: skipReason,
+          blockerKind: entry.blockerKind,
+          blockerLabel: entry.blockerLabel,
+          remediation: entry.remediation,
+          humanInput: entry.humanInput,
         };
       });
       process.stdout.write(`${JSON.stringify({
@@ -1577,6 +1863,7 @@ async function main() {
             needs: selection.task.needs ?? [],
             capabilities: selection.task.capabilities ?? [],
             lifecycle: evaluation.lifecycle,
+            mode: evaluation.mode,
             reason: evaluation.reason,
           }
           : null,
@@ -1596,6 +1883,7 @@ async function main() {
       `Next eligible task: ${selection.task.id} — ${selection.task.title} [${evaluation.lifecycle}]`,
     );
     console.log(`Playbook: ${selection.task.playbook}`);
+    console.log(`Work: ${evaluation.mode}`);
     console.log(`Reason: ${evaluation.reason}`);
     if (selection.task.capabilities?.length) {
       console.log(`Capabilities: ${selection.task.capabilities.join(', ')}`);
@@ -1615,11 +1903,19 @@ async function main() {
       process.exitCode = 1;
       return;
     }
+    // Approval counts need the acceptance-evidence review, which reads the
+    // playbooks; the dynamic import keeps the shared semantics module free of a
+    // cycle with the owner and assignment tools.
+    const { approvalReportForPlan } = await import('./plan-approvals.mjs');
+    const approvals = approvalReportForPlan({
+      file: backlogPath, tasks, getBlocker, modelGroups, findings: path.join(root, 'Findings.md'),
+    });
     process.stdout.write(formatView(tasks, {
       claims: listClaims(claimsDirectory()),
       modelGroups,
       filters,
       compact: process.argv.includes('--compact'),
+      approvalCounts: approvals.counts,
     }));
     return;
   }

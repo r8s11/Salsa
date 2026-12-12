@@ -1,8 +1,8 @@
 import type { DatabaseEvent } from "../features/events/model/types";
 import type { ScheduleXEvent } from "../types/events";
-import { eventFlyerList } from "../features/events/model/eventFlyers";
 import routeMeta from "../shared/seo/routeMeta.json";
 import { eventPublicPath } from "../shared/seo/publicPaths.mjs";
+import { eventStructuredDataScript } from "../shared/seo/eventStructuredData.mjs";
 export const CANONICAL_ORIGIN = "https://www.salsasegura.com";
 
 export function canonicalUrl(path: string): string {
@@ -11,50 +11,21 @@ export function canonicalUrl(path: string): string {
 
 
 /**
- * Generate Event structured data for SEO
+ * The event page's one DanceEvent graph, as inline `<script>` text.
+ *
+ * The prerenderer calls the same shared builder, so the static HTML and the
+ * loaded page cannot drift. Returns null when the row has no name or no usable
+ * start date, because then no valid DanceEvent exists to publish.
  */
-export function generateEventStructuredData(event: Pick<
-  DatabaseEvent,
-  "id" | "slug" | "title" | "description" | "event_date" | "location" | "address" | "rsvp_link" | "price_type" | "price_amount"
-> &
-  Partial<Pick<DatabaseEvent, "image_url" | "image_urls">>) {
-  const flyers = eventFlyerList(event);
-  const hasKnownPrice =
-    event.price_type === "free" ||
-    (event.price_type === "paid" && typeof event.price_amount === "number");
-  // Same rule as the sitemap: the slug when routable, else the UUID.
-  const path = eventPublicPath(event);
-  const eventData = {
-    "@context": "https://schema.org",
-    "@type": "DanceEvent",
-    name: event.title,
-    description: event.description || undefined,
-    startDate: event.event_date,
-    ...(path && { url: canonicalUrl(path) }),
-    ...(flyers.length > 0 && { image: flyers }),
-    eventStatus: "https://schema.org/EventScheduled",
-    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    location: event.location
-      ? {
-          "@type": "Place",
-          name: event.location,
-          address: event.address
-            ? { "@type": "PostalAddress", streetAddress: event.address }
-            : undefined,
-        }
-      : undefined,
-    ...(event.rsvp_link &&
-      hasKnownPrice && {
-        offers: {
-          "@type": "Offer",
-          url: event.rsvp_link,
-          price: event.price_type === "free" ? 0 : event.price_amount,
-          priceCurrency: "USD",
-        },
-      }),
-  };
-
-  return JSON.stringify(eventData);
+export function generateEventStructuredData(
+  event: Pick<
+    DatabaseEvent,
+    "id" | "slug" | "title" | "description" | "event_date" | "location" | "address" | "rsvp_link" | "price_type" | "price_amount"
+  > &
+    Partial<Pick<DatabaseEvent, "image_url" | "image_urls">>
+): string | null {
+  // Same route rule as the sitemap: the slug when routable, else the UUID.
+  return eventStructuredDataScript(event, eventPublicPath(event));
 }
 
 /**

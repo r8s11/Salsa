@@ -285,6 +285,11 @@ describe("EventDetailPage", () => {
       location: { name: "Grand Ballroom" },
     });
     expect(JSON.parse(schema!.textContent!)).not.toHaveProperty("performer");
+    // One graph only: a second partial DanceEvent would split the page's facts.
+    const danceGraphs = [...document.querySelectorAll('script[type="application/ld+json"]')].filter(
+      (node) => node.textContent?.includes('"@type":"DanceEvent"')
+    );
+    expect(danceGraphs).toHaveLength(1);
   });
 
   it("pages through every flyer on the cover and lists them all in the structured data", async () => {

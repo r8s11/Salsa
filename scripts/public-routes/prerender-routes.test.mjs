@@ -197,6 +197,15 @@ describe("prerendered event page", () => {
     expect(parsed.description).toContain("</script><script>alert(1)</script>");
   });
 
+  it("emits one DanceEvent graph and never a second partial one", () => {
+    const blocks = [
+      ...html.matchAll(/<script type="application\/ld\+json" id="([^"]+)">([\s\S]*?)<\/script>/g),
+    ].map(([, id, body]) => ({ id, body }));
+    const dance = blocks.filter(({ body }) => body.includes('"@type":"DanceEvent"'));
+
+    expect(dance.map(({ id }) => id)).toEqual(["event-detail-data"]);
+  });
+
   it("does not invent a location, price or link the data does not support", () => {
     const bare = {
       ...event,

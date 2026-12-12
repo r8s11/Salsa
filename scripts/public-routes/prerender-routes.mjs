@@ -24,6 +24,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildEntityStructuredData } from "../../src/shared/seo/entityStructuredData.mjs";
+import { eventStructuredDataScript } from "../../src/shared/seo/eventStructuredData.mjs";
 import {
   entityMetaDescription,
   entityMetaTitle,
@@ -205,57 +206,6 @@ function upcomingEvents(data, filter = () => true) {
   );
 }
 
-function eventStructuredData(event, path) {
-  const images = [
-    ...new Set(
-      (event.image_urls?.length ? event.image_urls : [event.image_url]).map(httpUrl).filter(Boolean)
-    ),
-  ].slice(0, 5);
-  const rsvp = httpUrl(event.rsvp_link);
-  const knownPrice =
-    event.price_type === "free" ||
-    (event.price_type === "paid" && typeof event.price_amount === "number");
-  const venue = text(event.location);
-  const organizer = event.public_entities?.organizer;
-  const organizerUrl = entityPath(organizer);
-  return {
-    "@context": "https://schema.org",
-    "@type": "DanceEvent",
-    name: event.title,
-    ...(text(event.description) && { description: text(event.description) }),
-    startDate: event.event_date,
-    url: `${CANONICAL_ORIGIN}${path}`,
-    ...(images.length && { image: images }),
-    eventStatus: "https://schema.org/EventScheduled",
-    ...(venue && {
-      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-      location: {
-        "@type": "Place",
-        name: venue,
-        ...(text(event.address) && {
-          address: { "@type": "PostalAddress", streetAddress: text(event.address) },
-        }),
-      },
-    }),
-    ...(text(organizer?.name) && {
-      organizer: {
-        "@type": "Organization",
-        name: organizer.name,
-        ...(organizerUrl && { url: `${CANONICAL_ORIGIN}${organizerUrl}` }),
-      },
-    }),
-    ...(rsvp &&
-      knownPrice && {
-        offers: {
-          "@type": "Offer",
-          url: rsvp,
-          price: event.price_type === "free" ? 0 : event.price_amount,
-          priceCurrency: "USD",
-        },
-      }),
-  };
-}
-
 function eventPage(event, data) {
   if (!usableEvent(event))
     throw new Error(`Prerender: event ${event.id} has no title or a missing/invalid event_date.`);
@@ -320,7 +270,7 @@ function eventPage(event, data) {
     description: eventMetaDescription(event, TIME_ZONE),
     imageAlt: event.title,
     image: [event.image_url, event.poster_image_url].map(httpUrl).find(Boolean),
-    eventJsonLd: jsonLd(eventStructuredData(event, path)),
+    eventJsonLd: eventStructuredDataScript(event, path),
     body: pageMain(
       event.title,
       `<ul>${facts.map(([label, value]) => `<li>${label}: ${value}</li>`).join("")}</ul>`,

@@ -111,7 +111,11 @@ export default function EventDetailPage() {
 
   useEffect(() => {
     if (!event) return;
-    injectStructuredData(generateEventStructuredData(event), "event-detail-data");
+    // One graph per page: the shared builder replaces the prerendered block
+    // instead of adding a second one.
+    const graph = generateEventStructuredData(event);
+    if (!graph) return;
+    injectStructuredData(graph, "event-detail-data");
     return () => document.getElementById("event-detail-data")?.remove();
   }, [event]);
 

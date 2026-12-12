@@ -708,3 +708,11 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 - Verified defect fixed: `account_deletion_blocker` still granted `EXECUTE` to `anon` and `authenticated` on the local database, so the service-only deletion check was an existence oracle for a user id or email. `20261212090000_account_deletion_blocker_grants.sql` revokes them; not yet applied to the deployed database.
 - Negative tests `supabase/tests/consent_boundaries.sql` passed on parrot: category consent exactness, stranger refusal, token scope, suppression of pending and leased notices, consumed-token non-revocation, private/suspended profile NULLs, private statistics absent, lineup removal and archived-listing hiding.
 - Gaps recorded, not patched: the public lineup shows a credit before the representative accepts; no photo consent for people in uploads; attendance guest data has no consent record; Scene Board RLS and account deletion execution unverified.
+
+## 2026-12-12 — Session 272 closeout
+
+- Event pages now publish one `DanceEvent` graph from one shared builder. `src/shared/seo/eventStructuredData.mjs` serves both `src/utils/seo.ts` and `scripts/public-routes/prerender-routes.mjs`, so the prerendered block and the block the client injects are the same JSON under the same `event-detail-data` id.
+- Unknown facts stay absent: no venue means no `location` and no `attendanceMode`, no flyer means no `image`, no known price means no `offers`. `startDate` is one UTC instant from `Temporal.Instant`.
+- Behaviour change: the prerendered graph no longer names an `organizer`. The task lists the fields to keep and the client never emitted one; the visible "Hosted by" text is unchanged.
+- Evidence: 80 tests passed across `src/shared/seo/eventStructuredData.test.ts`, `src/utils/seo.test.ts`, `src/pages/EventDetailPage.test.tsx` and `scripts/public-routes/prerender-routes.test.mjs`; `npx tsc -b` and eslint on the 8 touched files exited 0; `npm run build` prerendered 1,068 routes. `src/utils/seo.test.ts` no longer carries its old host/performer assertion mismatch.
+- Limits: offers still assume USD; the client graph was checked in jsdom, not in a browser.

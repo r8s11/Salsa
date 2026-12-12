@@ -1159,15 +1159,9 @@ export function evaluateTask(task, getBlocker, {
     hasImplementation,
     blocked: task.status === 'blocked' || unmet.length > 0 || missingCapabilities.length > 0,
   });
-  if (task.status !== 'todo') {
+  // "in review" work is verified rather than rebuilt, so it stays selectable.
+  if (!['todo', 'in review'].includes(task.status)) {
     return { eligible: false, lifecycle, reason: `status is "${task.status}"` };
-  }
-  if (hasImplementation) {
-    return {
-      eligible: false,
-      lifecycle,
-      reason: 'implementation recorded; awaiting verification, not rebuilt',
-    };
   }
   if (!matchesModelPolicy(task, runner, modelGroups)) {
     const reserved = modelPolicyLabel(task);

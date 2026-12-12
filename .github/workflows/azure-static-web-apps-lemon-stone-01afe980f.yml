@@ -10,7 +10,37 @@ on:
       - main
 
 jobs:
+  # Isolate shards on separate runners; DOM tests stay serial within each runner.
+  tests:
+    if: github.event.action != 'closed'
+    name: Vitest ${{ matrix.shard }} of ${{ strategy.job-total }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install API dependencies
+        run: npm ci --prefix api
+      - name: Test
+        run: npx vitest run --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY }}
+
   quality:
+    if: github.event.action != 'closed'
     runs-on: ubuntu-24.04
     name: Quality Gate
     steps:
@@ -27,11 +57,6 @@ jobs:
         run: npm run check:docs
       - name: Lint
         run: npm run lint
-      - name: Test
-        run: npx vitest run
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_DEFAULT_KEY }}
       - name: Build
         # Quality Gate produces and validates the single frontend artifact Azure deploys.
         run: npm run build
@@ -129,7 +154,7 @@ jobs:
           retention-days: 14
 
   build_and_deploy_job:
-    needs: quality
+    needs: [quality, tests]
     if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
     runs-on: ubuntu-24.04
     name: Build and Deploy Job

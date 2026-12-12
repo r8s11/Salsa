@@ -387,6 +387,16 @@ describe("EventDetailPage", () => {
     // Sidebar cards
     expect(screen.getByText("Hosted by")).toBeInTheDocument();
     expect(screen.getAllByText("Carlos").length).toBeGreaterThan(0);
+    expect(screen.getByText("Listing source")).toBeInTheDocument();
+    expect(screen.getByText("Independent verification date")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "How listings are checked and updated" })).toHaveAttribute(
+      "href",
+      "/help/listing-methodology"
+    );
+    expect(screen.getByRole("link", { name: "Report a correction" })).toHaveAttribute(
+      "href",
+      "/contact"
+    );
     expect(screen.getByText("Where")).toBeInTheDocument();
     expect(screen.getByText("Map preview")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /get directions/i })).toHaveAttribute(

@@ -906,3 +906,10 @@ The prerenderer read env files with `process.loadEnvFile`, which keeps a value t
 - Updated the About page to distinguish server publication rules from moderator review instead of saying every submission is reviewed before publication.
 - Evidence: source files and migrations were cross-checked; 84 guide-integrity tests and the public guide-list test passed; `check:docs`, scoped ESLint and production build passed. The build prerendered the canonical route and sitemap entry.
 - Limitation: no live database or deployed workflow was verified. The guide makes no real-time verification or guarantee claim.
+
+## 2026-12-12 — Session 323 closeout
+
+- Added a public event provenance card with source labels, public entity or official website links, record-change time, unknown independent verification status and correction links.
+- Known public source, unknown source and private community-submitter cases have test coverage. Unsafe external URLs are rejected; submitter name, email, ID and posted-by fields are never read or rendered.
+- Evidence: 43 provenance/EventDetailPage tests passed, scoped ESLint and `check:docs` passed, and the production build completed.
+- Limitation: no independent verification date is currently exposed by the approved public projection, so the card records it as not recorded. Live event data and deployed browser layout were not checked.

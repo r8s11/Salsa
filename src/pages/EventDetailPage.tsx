@@ -28,6 +28,7 @@ import { selectRelatedEvents } from "../features/events/model/relatedEvents";
 import EventEntityLinks from "../features/events/components/EventEntityLinks";
 import EventLineup from "../features/events/components/EventLineup";
 import PersonalCreditRequest from "../features/events/components/PersonalCreditRequest";
+import { EventProvenance } from "../features/events/components/EventProvenance";
 import { entityHref } from "../features/entities/model";
 import { useActiveMetros, useMetroName } from "../features/metros/hooks/useMetros";
 import { neighborhoodLabel } from "../features/metros/model/neighborhood";
@@ -602,6 +603,8 @@ export default function EventDetailPage() {
                   </div>
                 </div>
               )}
+
+              <EventProvenance event={event} />
             </div>
 
             <section

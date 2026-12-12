@@ -709,6 +709,65 @@
   align-items: center;
 }
 
+.event-page__provenance-kind {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--text);
+}
+
+.event-page__provenance-note,
+.event-page__provenance-correction {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.event-page__provenance-links {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event-page__provenance-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold-light);
+}
+
+.event-page__provenance-facts {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.event-page__provenance-facts div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+}
+
+.event-page__provenance-facts dt,
+.event-page__provenance-facts dd {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.event-page__provenance-facts dt {
+  color: var(--text-dim);
+}
+
+.event-page__provenance-facts dd {
+  color: var(--text-muted);
+  text-align: right;
+}
+
 /* Compact share actions must still meet the 44px touch target */
 .event-page__share .ui-button--compact {
   min-height: 44px;

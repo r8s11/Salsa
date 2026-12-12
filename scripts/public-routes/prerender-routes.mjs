@@ -24,6 +24,8 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildEntityStructuredData } from "../../src/shared/seo/entityStructuredData.mjs";
+import { buildVisitorPlan } from "../../src/features/itineraries/model/visitorPlan.mjs";
+import metroTimeZones from "../../api/src/lib/metroTimeZones.json" with { type: "json" };
 import { eventStructuredDataScript } from "../../src/shared/seo/eventStructuredData.mjs";
 import {
   entityMetaDescription,
@@ -188,6 +190,32 @@ const asOfNote = (data) =>
   data.loaded
     ? `<p>Details as of ${escapeHtml(asOfDay.format(data.builtAt))}. Current details load when JavaScript is enabled.</p>`
     : "";
+
+/**
+ * A two-day suggestion for a visitor, from approved upcoming events only.
+ * Labelled as a suggestion with its generation date; the live calendar stays
+ * authoritative. Walking or transit notes appear only when the record carries
+ * an address, never as an invented distance.
+ */
+function visitorPlanSection(route, data) {
+  if (!data.loaded) return "";
+  // Same zone rule as the app's itinerary: the metro's zone, else Eastern.
+  const zone = metroTimeZones[route.metro] ?? "America/New_York";
+  const plan = buildVisitorPlan(
+    upcomingEvents(data, (event) => event.city === route.metro),
+    Temporal.Instant.from(data.builtAt.toISOString()).toZonedDateTimeISO(zone)
+  );
+  const days = plan.days.map((day) => {
+    const stops = day.stops.map(
+      (stop) =>
+        `<li><strong>${escapeHtml(stop.timeLabel)}</strong> · ${link(eventPath({ id: stop.id }), stop.title)}${stop.venue ? ` · ${escapeHtml(stop.venue)}` : ""}${stop.priceNote ? ` · ${escapeHtml(stop.priceNote)}` : ""}</li>`
+    );
+    return `<h3>${escapeHtml(day.label)}</h3>${
+      stops.length ? `<ul>${stops.join("")}</ul>` : "<p>No approved events listed yet.</p>"
+    }`;
+  });
+  return `<section><h2>48 hours in ${escapeHtml(route.name)}</h2><p>A suggestion of what is on over the next two days, made from approved listings. The ${link(`/calendar?city=${route.metro}`, "live calendar")} is authoritative and may change after this page was built.</p><p>Generated for ${escapeHtml(asOfDay.format(data.builtAt))}.</p>${days.join("")}</section>`;
+}
 
 function exploreLinks(data) {
   const metros = routeMeta.prerenderedMetros.map((metro) =>
@@ -417,6 +445,7 @@ function stablePage(route, data) {
           visit
             ? `<section><h2>Visiting ${escapeHtml(route.name)}?</h2>${paragraphs(visit.visitArea)}${paragraphs(routeMeta.metroVisitAdvice)}<p>${link(`/calendar?city=${route.metro}`, `Open the ${route.name} calendar`)}</p></section>`
             : "",
+          visitorPlanSection(route, data),
           data.loaded && !events.length
             ? `<p>No upcoming ${escapeHtml(route.name)} events are listed right now.</p>`
             : section("Upcoming events", events),

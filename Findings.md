@@ -745,3 +745,8 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 
 - The calendar now has explicit Tonight and This weekend views at stable URLs (`/calendar?window=tonight|weekend`). The window uses the display day in the city's timezone, so an event never appears outside its real date; the empty state names the next listed date only when one exists. The canonical link stays `/calendar`.
 - Evidence: `npx vitest run src/features/calendar` → 119 passed; `npx tsc -b` and eslint → exit 0; `npm run build` → 1,072 prerendered routes (unchanged, since the window is client-side).
+
+## 2026-12-12 — Session 294 closeout
+
+- Every published metro page now carries a "48 hours in <city>" suggestion: today and tomorrow in the metro's zone, chronological, built only from approved upcoming events, with the generation date shown and a link to the authoritative live calendar. A changed event disappears at the next build. Price and venue appear only when the record has them; no distance or transit time is invented.
+- Evidence: `npx vitest run src/features/itineraries src/features/calendar src/shared/seo scripts/public-routes` → 293 passed; `npx tsc -b` and eslint → exit 0; `npm run build` → 1,072 prerendered routes, and the New York City metro page shows the plan with real stops.

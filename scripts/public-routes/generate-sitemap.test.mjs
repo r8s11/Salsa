@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildSitemapXml, collectPublicRows, lastmodTag } from "./generate-sitemap.mjs";
+import { buildSitemapXml, collectPublicRows, imageLoc, lastmodTag } from "./generate-sitemap.mjs";
 import { buildRouteTable, isIndexable, routeMeta } from "./public-routes.mjs";
 
 // Rows shaped like public_active_metros: a metro is indexable only with an approved upcoming event.
@@ -11,6 +11,43 @@ const METROS = [
 
 const listedPaths = (xml) =>
   [...xml.matchAll(/<loc>https:\/\/www\.salsasegura\.com([^<]*)<\/loc>/g)].map((match) => match[1]);
+
+describe("event images", () => {
+  const event = {
+    id: "123e4567-e89b-12d3-a456-426614174000",
+    slug: "friday-dance",
+    status: "approved",
+    event_date: "2099-01-01T00:00:00Z",
+    city: "boston",
+    image_url: "https://img.example/main.jpg",
+    image_urls: ["https://img.example/main.jpg", "https://img.example/second.jpg"],
+  };
+
+  it("lists each approved event image once, under its page", () => {
+    const xml = buildSitemapXml([event]);
+    expect(xml).toContain('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"');
+    expect(xml.match(/<image:loc>https:\/\/img\.example\/main\.jpg<\/image:loc>/g)).toHaveLength(1);
+    expect(xml).toContain("<image:loc>https://img.example/second.jpg</image:loc>");
+  });
+
+  it("declares no image namespace and lists no image when there is nothing to show", () => {
+    const xml = buildSitemapXml([{ ...event, image_url: null, image_urls: [] }]);
+    expect(xml).not.toContain("xmlns:image");
+    expect(xml).not.toContain("<image:image>");
+  });
+
+  it("never lists an image for a page that is not in the sitemap (unapproved or noindex)", () => {
+    // A pending event has no public path, so its image cannot appear.
+    const xml = buildSitemapXml([{ ...event, status: "pending" }]);
+    expect(xml).not.toContain("img.example");
+  });
+
+  it("drops a relative or non-http image value instead of guessing an origin", () => {
+    expect(imageLoc("/local.jpg")).toBe("");
+    expect(imageLoc("javascript:alert(1)")).toBe("");
+    expect(imageLoc("https://img.example/a.jpg")).toBe("https://img.example/a.jpg");
+  });
+});
 
 describe("buildSitemapXml", () => {
   it("indexes the public help hub and all audience guides", () => {

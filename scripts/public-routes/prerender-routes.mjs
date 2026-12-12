@@ -24,6 +24,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildEntityStructuredData } from "../../src/shared/seo/entityStructuredData.mjs";
+import { profileMedia } from "../../src/features/entities/model/profileMedia.mjs";
 import { buildVisitorPlan } from "../../src/features/itineraries/model/visitorPlan.mjs";
 import metroTimeZones from "../../api/src/lib/metroTimeZones.json" with { type: "json" };
 import { eventStructuredDataScript } from "../../src/shared/seo/eventStructuredData.mjs";
@@ -340,6 +341,21 @@ function residencyItems(profile) {
     );
 }
 
+/**
+ * A profile's flyer gallery as crawlable `<img>` links. Only the public
+ * detail's own upcoming/past events are used, so unapproved media cannot
+ * appear; each image gets the same caption the app shows.
+ */
+function gallerySection(detail) {
+  const media = profileMedia(detail);
+  if (media.length === 0) return "";
+  const rows = media.map((item) => {
+    const img = `<img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt)}" width="800" height="600" loading="lazy" decoding="async">`;
+    return item.to ? `<a href="${escapeHtml(item.to)}">${img}</a>` : img;
+  });
+  return section("Photos", rows);
+}
+
 function entityPage(route, detail, data) {
   const { entity, upcoming, past, related } = detail;
   const kind = ENTITY_KINDS[entity.kind];
@@ -388,6 +404,9 @@ function entityPage(route, detail, data) {
         items(upcoming, LIST_LIMIT)
       ),
       section(entity.kind === "dj" ? "Past performances" : "Past events", items(past, PAST_LIMIT)),
+      // The same gallery the profile shows, as plain linked images: an
+      // anonymous crawler reaches each approved flyer and its event page.
+      gallerySection(detail),
       section("Residencies", residencyItems(dj)),
       section(
         "Related",

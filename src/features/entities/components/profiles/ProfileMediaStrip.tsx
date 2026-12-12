@@ -7,7 +7,12 @@ import "./ProfileMediaStrip.css";
 
 function Tile({ item, onFail }: { item: ProfileMedia; onFail: () => void }) {
   const img = <SafeImage src={item.src} alt={item.alt} decoding="async" onFail={onFail} />;
-  return item.to ? <Link className="profile-media__tile" to={item.to}>{img}</Link> : <span className="profile-media__tile">{img}</span>;
+  // The caption is the image's own meaningful text (the night and its date),
+  // visible to people and readable by image search; never a file name.
+  const caption = <span className="profile-media__caption">{item.alt}</span>;
+  return item.to
+    ? <Link className="profile-media__tile" to={item.to}>{img}{caption}</Link>
+    : <span className="profile-media__tile">{img}{caption}</span>;
 }
 
 /** A row of photo tiles under a profile hero; scrolls sideways on a phone. */

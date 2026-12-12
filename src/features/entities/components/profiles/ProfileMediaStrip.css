@@ -44,3 +44,18 @@ a.profile-media__tile:focus-visible { outline: 2px solid var(--gold); outline-of
   .profile-media li { flex: none; scroll-snap-align: start; }
   .profile-media__tile { width: 148px; height: 186px; border-radius: var(--radius-md); }
 }
+
+/* Image search reads this; the tile has a fixed height, so it overlays instead of moving layout. */
+.profile-media__caption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 4px 8px;
+  overflow: hidden;
+  color: var(--on-dark, #fff);
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: linear-gradient(transparent, rgb(0 0 0 / 60%));
+}

@@ -29,6 +29,7 @@
 }
 
 .site-footer .footer-tagline {
+  text-wrap: balance;
   margin-top: 0.25rem;
   font-family: var(--font-ui);
   font-size: 0.875rem;

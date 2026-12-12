@@ -347,7 +347,7 @@
 
 /* "Rhythm" plays the 2-3 son clave. Every letter is a bar that strikes to full
    height on one hit of the pattern and decays to rest between hits, and shines
-   as it is struck: the letter flashes to gold-light, throws a rose glow and pops
+   as it is struck: the letter flashes to gold-light and pops
    one glint, all inside the same decay so the light can never drift from the
    beat. The loop is two bars of 4/4 at 88 BPM: 16 sixteenth steps of 0.17s,
    2.72s in all, with the hits on steps 2, 4, 8, 11 and 14: the two-hit bar first,
@@ -363,7 +363,7 @@
 }
 
 /* 0 is the flat accent, 100 is full gold-light. Registered so the browser can
-   interpolate it, which lets one animated number drive colour and glow together. */
+   interpolate the mix between the resting and struck colours. */
 @property --shine {
   syntax: "<number>";
   inherits: false;
@@ -379,7 +379,6 @@
   /* Mixed in oklch, so rose to gold stays clean instead of dipping through mud.
      At --shine 0 this is exactly --red-bright. */
   color: color-mix(in oklch, var(--gold-light) calc(var(--shine) * 1%), var(--red-bright));
-  text-shadow: 0 0.04em 0.18em color-mix(in srgb, var(--red-glow) calc(var(--shine) * 1%), transparent);
 }
 
 .hero-rhythm-char::after {
@@ -425,7 +424,7 @@
 /* A struck note: a short eased rise to full height and full shine, then a soft
    decay back to rest. Each interval carries its own easing: the rise accelerates
    out of rest, the fall eases out of the peak. Only `scale` and `--shine` animate;
-   the letter's colour and glow are derived from `--shine`.
+   the letter's colour is derived from `--shine`.
    Percentages are of the 2.72s loop (one 0.17s step is 6.25%). */
 @keyframes rhythmClave {
   0% {

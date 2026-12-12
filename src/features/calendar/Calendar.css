@@ -576,6 +576,7 @@
   gap: 8px;
 }
 .calendar-list-row {
+  font-family: var(--font-body);
   position: relative;
   display: flex;
   align-items: center;

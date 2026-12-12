@@ -38,6 +38,14 @@ describe("DanceProfessionalsPage", () => {
     );
   });
 
+  it("starts a listing with one clear action and states the review step", () => {
+    renderPage();
+
+    expect(screen.getByRole("link", { name: "Submit an event" })).toHaveAttribute("href", "/submit");
+    expect(screen.getByText(/reviews every submission before it is public/i)).toBeInTheDocument();
+    expect(screen.queryByText(/thousand|visitors|reach|attendance/i)).not.toBeInTheDocument();
+  });
+
   it("does not offer the Founders invitation as general eligibility", () => {
     renderPage();
 

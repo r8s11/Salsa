@@ -52,6 +52,15 @@
   gap: var(--space-sm, 0.5rem);
 }
 
+.dp-hero__note {
+  margin: var(--space-sm, 0.5rem) 0 0;
+  font: 400 0.9375rem / 1.5 var(--font-body);
+}
+
+.dp-hero__note a {
+  color: var(--gold);
+}
+
 /* ── Shared section rhythm ── */
 .dp-page section {
   margin-top: var(--space-xl, 2.5rem);

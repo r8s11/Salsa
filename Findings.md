@@ -722,3 +722,9 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 - Venue pages now emit the `PerformingArtsTheater` subtype instead of the generic `Place`; it is still a `Place`, so `containedInPlace` stays correct. `KINDS` carries `place: true` rather than testing the schema type by name. The other kinds are unchanged: `EducationalOrganization` for schools, `Person` for instructors, DJs and artists.
 - Each entity page emits exactly one `#entity-profile-data` graph from the public projection only, with canonical URL, name and city, a metro link and up to ten approved upcoming events; absent address, hours, phone and price stay absent. The five-type test, the stale-graph replacement test and the unsafe-URL test cover each kind.
 - Evidence: 99 tests passed across `src/features/entities/tests/EntityPages.test.tsx`, `scripts/public-routes/prerender-routes.test.mjs` and `src/shared/seo`; `npx tsc -b` clean; `npm run build` prerendered 1,068 routes and the first venue page carries one `PerformingArtsTheater` graph.
+
+## 2026-12-12 — Session 290 closeout
+
+- The dance-professionals page is now a one-screen organizer landing: it says what gets listed, that a person reviews every submission before it is public, that listing is free, and leads with one `Submit an event` action to `/submit`. `Browse the directory` stays as the secondary action; no attendance, reach or visitor number is used.
+- Verified signed out in Orca's browser at 390×844 and 1280×900: no horizontal overflow (`scrollWidth` equals `innerWidth`), and the primary action is on the first screen at both widths. Screenshots in `docs/plans/sessions/290-shots/`.
+- Evidence: `npx vitest run src/pages/DanceProfessionalsPage.test.tsx` → 4 passed; `npx tsc -b` and eslint on the two files → exit 0.

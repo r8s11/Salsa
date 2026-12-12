@@ -51,18 +51,22 @@ export default function DanceProfessionalsPage() {
         <header className="dp-hero">
           <h1>For dance professionals</h1>
           <p className="dp-hero__lede">
-            Schools, venues, artists, DJs and organizers keep one public page on Salsa Segura: what you
-            run, when you run it, and where to find it. Every claim and request is reviewed by a person
-            before anything is public.
+            List the night you run: what it is, when it is, and where. It shows on the city calendar and
+            on your own public page. A person reviews every submission before it is public, and listing
+            is free.
           </p>
           <div className="dp-actions">
-            <ButtonLink to="/discover" variant="primary">
+            <ButtonLink to="/submit" variant="primary">
+              Submit an event
+            </ButtonLink>
+            <ButtonLink to="/discover" variant="ghost">
               Browse the directory
             </ButtonLink>
-            <ButtonLink to="/help" variant="ghost">
-              Read the guides
-            </ButtonLink>
           </div>
+          <p className="dp-hero__note">
+            <Link to="/help">Read the guides</Link> or see{" "}
+            <Link to="#dp-review">what review means</Link>.
+          </p>
         </header>
 
         <section aria-labelledby="dp-values">

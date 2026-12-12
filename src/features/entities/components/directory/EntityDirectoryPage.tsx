@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import routeMeta from "../../../../shared/seo/routeMeta.json";
 import { useDocumentMeta } from "../../../../shared/seo/useDocumentMeta";
-import { canonicalUrl } from "../../../../utils/seo";
+import { canonicalUrl, generateBreadcrumbStructuredData, injectStructuredData } from "../../../../utils/seo";
 import { ENTITY_COLLECTIONS, ENTITY_DIRECTORY_PATHS, ENTITY_LABELS, type PublicEntityKind } from "../../model";
 import { hasTeachingCriteria } from "../../model/teaching";
 import { useEntityDirectory } from "../../hooks/useEntityDirectory";
@@ -34,6 +34,22 @@ export default function EntityDirectoryPage({ kind }: { kind?: PublicEntityKind 
     canonical: canonicalUrl(path),
     robots: filtered ? "noindex, follow" : "index, follow",
   });
+
+  useEffect(() => {
+    const id = "directory-breadcrumb-data";
+    document.getElementById(id)?.remove();
+    const directoryLabel = kind
+      ? ENTITY_COLLECTIONS[kind].charAt(0).toUpperCase() + ENTITY_COLLECTIONS[kind].slice(1)
+      : "Discover";
+    const breadcrumbItems = [
+      { name: "Home", url: "/" },
+      { name: directoryLabel, url: path },
+    ];
+    const breadcrumbData = generateBreadcrumbStructuredData(breadcrumbItems);
+    if (!breadcrumbData) return;
+    injectStructuredData(breadcrumbData.replace(/</g, "\\u003c"), id);
+    return () => document.getElementById(id)?.remove();
+  }, [kind, path]);
 
   // Both views render a results region, so focus lands on whatever the new URL
   // shows: the narrowed list after "See all", the search field after Back.

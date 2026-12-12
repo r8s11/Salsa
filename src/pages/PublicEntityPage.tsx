@@ -2,7 +2,13 @@ import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import NotFoundPage from "./NotFoundPage";
 import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
-import { CANONICAL_ORIGIN, canonicalUrl, injectStructuredData } from "../utils/seo";
+import { entityMetaDescription, entityMetaTitle, placeLabel } from "../shared/seo/pageMeta.mjs";
+import {
+  CANONICAL_ORIGIN,
+  canonicalUrl,
+  generateBreadcrumbStructuredData,
+  injectStructuredData,
+} from "../utils/seo";
 import { buildEntityStructuredData } from "../shared/seo/entityStructuredData.mjs";
 import { useEntityDetail } from "../features/entities/hooks/useEntityDetail";
 import { InstructorProfile } from "../features/entities/components/profiles/instructor/InstructorProfile";
@@ -23,6 +29,8 @@ import {
 } from "../features/entities/model/format";
 import { useMetros } from "../features/metros/hooks/useMetros";
 import {
+  ENTITY_COLLECTIONS,
+  ENTITY_DIRECTORY_PATHS,
   ENTITY_LABELS,
   canonicalEntityHref,
   entityHref,
@@ -69,14 +77,18 @@ function EventList({
             const zone = eventSummaryTimeZone(event);
             const night = showWhen ? eventNightLabel(event) : null;
             // The label already says which day it is, so an upcoming row only needs the time.
-            const when = night ? (eventDateParts(event.event_date, zone)?.time ?? "") : formatEventDate(event.event_date, zone);
+            const when = night
+              ? (eventDateParts(event.event_date, zone)?.time ?? "")
+              : formatEventDate(event.event_date, zone);
             return (
               <li key={event.id}>
                 <Link
                   className="public-entity-page__event"
                   to={entityHref({ kind: "event", slug: event.slug })}
                 >
-                  {event.image_url && <img src={event.image_url} alt="" loading="lazy" decoding="async" />}
+                  {event.image_url && (
+                    <img src={event.image_url} alt="" loading="lazy" decoding="async" />
+                  )}
                   <span className="public-entity-page__event-copy">
                     <strong>{event.title}</strong>
                     <span className="public-entity-page__event-when">
@@ -147,7 +159,9 @@ function ArtistProfile({ kind, detail }: { kind: PublicEntityKind; detail: Entit
       day: parts?.day ?? "",
       title: event.title,
       // The date badge already carries month and day, so only the imminent nights are worth spelling out.
-      meta: isImminentNight(night) ? [night, parts?.time].filter(Boolean).join(" · ") : (parts?.time ?? ""),
+      meta: isImminentNight(night)
+        ? [night, parts?.time].filter(Boolean).join(" · ")
+        : (parts?.time ?? ""),
     };
   });
   const soonest = upcoming[0] ? eventNightLabel(upcoming[0]) : null;
@@ -156,7 +170,11 @@ function ArtistProfile({ kind, detail }: { kind: PublicEntityKind; detail: Entit
   return (
     <article className="pf-page" aria-labelledby="artist-page-title">
       <ProfileHero
-        crumbs={[{ label: "Directory", to: "/discover" }, { label: "Artists", to: "/artists" }, { label: entity.name }]}
+        crumbs={[
+          { label: "Directory", to: "/discover" },
+          { label: "Artists", to: "/artists" },
+          { label: entity.name },
+        ]}
         eyebrow={eyebrow}
         name={entity.name}
         titleId="artist-page-title"
@@ -238,14 +256,28 @@ export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
   const { data, isPending, error, refetch } = useEntityDetail(kind, slug);
   const { metros } = useMetros();
   const entity = data?.entity;
-  const { copied, state: shareState, share } = useShareLink(entityHref(entity ?? { kind, slug }), entity?.name);
+  const {
+    copied,
+    state: shareState,
+    share,
+  } = useShareLink(entityHref(entity ?? { kind, slug }), entity?.name);
   // A slug that is not URL-safe has no built page, so it gets no canonical.
   const canonicalPath = entity ? canonicalEntityHref(entity) : null;
+  // The prerenderer calls the same builders, so the static HTML and the loaded
+  // page never disagree on a title or a description.
   useDocumentMeta({
-    title: entity?.name ?? ENTITY_LABELS[kind],
-    description:
-      entity?.description ??
-      `Find ${ENTITY_LABELS[kind].toLowerCase()} information and related dance events on Salsa Segura.`,
+    title: entity
+      ? entityMetaTitle({
+          name: entity.name,
+          kind: ENTITY_LABELS[kind],
+          where: placeLabel({ city: entity.city, state: entity.state_region }),
+        })
+      : ENTITY_LABELS[kind],
+    description: entityMetaDescription({
+      name: entity?.name,
+      where: placeLabel({ city: entity?.city, state: entity?.state_region }),
+      description: entity?.description,
+    }),
     canonical: canonicalPath ? canonicalUrl(canonicalPath) : undefined,
     robots: canonicalPath ? "index, follow" : "noindex, follow",
     image: entity?.image_url,
@@ -259,6 +291,33 @@ export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
     const graph = buildEntityStructuredData(data, CANONICAL_ORIGIN);
     if (!graph) return;
     injectStructuredData(JSON.stringify(graph).replace(/</g, "\\u003c"), id);
+    return () => document.getElementById(id)?.remove();
+  }, [data, error, isPending, kind, slug]);
+
+  useEffect(() => {
+    const id = "entity-breadcrumb-data";
+    document.getElementById(id)?.remove();
+    if (!slug || isPending || error || !data) return;
+
+    const entityName = data.entity?.name;
+    if (!entityName) return;
+
+    const entityHref = canonicalEntityHref(data.entity);
+    if (!entityHref) return;
+
+    const directoryPath = ENTITY_DIRECTORY_PATHS[kind];
+    const directoryLabel = ENTITY_COLLECTIONS[kind];
+    const breadcrumbItems = [
+      { name: "Home", url: "/" },
+      {
+        name: directoryLabel.charAt(0).toUpperCase() + directoryLabel.slice(1),
+        url: directoryPath,
+      },
+      { name: entityName, url: entityHref },
+    ];
+    const breadcrumbData = generateBreadcrumbStructuredData(breadcrumbItems);
+    if (!breadcrumbData) return;
+    injectStructuredData(breadcrumbData.replace(/</g, "\\u003c"), id);
     return () => document.getElementById(id)?.remove();
   }, [data, error, isPending, kind, slug]);
 
@@ -350,7 +409,11 @@ export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
 
         <aside className="pf-page__side" aria-label={`People and places linked to ${entity.name}`}>
           {linksDjs && (
-            <EntityDjLinks kind={kind} slug={entity.slug} djs={data.related.filter((item) => item.kind === "dj")} />
+            <EntityDjLinks
+              kind={kind}
+              slug={entity.slug}
+              djs={data.related.filter((item) => item.kind === "dj")}
+            />
           )}
           {related.length > 0 && (
             <ProfileCard as="section" variant="line" labelledBy="public-entity-related-title">

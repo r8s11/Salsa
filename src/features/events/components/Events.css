@@ -756,8 +756,8 @@
   align-items: center;
 }
 
-/* ── Footer link ── The submit ask lives in HomeCta directly below, so the
-   feed closes on the calendar alone. */
+/* ── Footer link ── The feed closes on the calendar alone; the submit ask
+   sits in the site header. */
 .events-footer {
   display: flex;
   justify-content: center;

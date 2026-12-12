@@ -16,13 +16,13 @@
   },
   "calendar": {
     "path": "/calendar",
-    "title": "Dance Calendar — Salsa, Bachata & Latin Dance Events",
+    "title": "Salsa & Bachata Dance Calendar",
     "description": "Browse upcoming salsa, bachata, and Latin dance events by city. The calendar shows cities with upcoming public listings."
   },
   "danceProfessionals": {
     "path": "/dance-professionals",
     "title": "For Dance Professionals",
-    "description": "Keep your school, venue, artist or DJ listing current, make your dates easy to find, and share one public page. Claims and requests are reviewed by a person."
+    "description": "Keep your school, venue, artist or DJ listing current and share one public page. Claims and requests are reviewed by a person."
   },
   "about": {
     "path": "/about",

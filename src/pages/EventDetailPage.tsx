@@ -13,7 +13,7 @@ import {
   Share2,
   X,
 } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { RelatedEventsStrip } from "../features/events/components/RelatedEventsStrip";
 import {
   fetchApprovedEventById,
@@ -46,6 +46,7 @@ import EventPageStatus from "../features/events/components/EventPageStatus";
 import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
 import { eventPublicPath } from "../shared/seo/publicPaths.mjs";
 import { eventMetaDescription, eventMetaTitle } from "../shared/seo/pageMeta.mjs";
+import { eventRecovery } from "../features/events/model/eventRecovery";
 import { canonicalUrl, generateEventStructuredData, injectStructuredData } from "../utils/seo";
 
 import "./EventDetailPage.css";
@@ -195,7 +196,21 @@ export default function EventDetailPage() {
       </EventPageStatus>
     );
   }
-  if (!event || !scheduleEvent) return <NotFoundPage />;
+  if (!event || !scheduleEvent) {
+    // Expired, archived, cancelled or removed: never shown as current. A real
+    // successor (series, then city) is preferred over the calendar.
+    const recovery = eventRecovery({
+      seriesSlug: event?.public_entities?.series?.slug,
+      citySlug: event?.city,
+    });
+    if (recovery.kind === "redirect") return <Navigate to={recovery.to} replace />;
+    return (
+      <NotFoundPage
+        recovery={{ to: recovery.calendar, label: recovery.label }}
+        message="This event is no longer listed. It may have passed, been cancelled, or been removed."
+      />
+    );
+  }
 
   const coverIsTall = tallCover !== null && tallCover === flyerPager.url;
 

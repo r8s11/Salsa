@@ -457,6 +457,12 @@ describe("EventDetailPage", () => {
     vi.mocked(fetchApprovedEventById).mockResolvedValue(null);
     renderPage();
     expect(await screen.findByRole("heading", { name: "404" })).toBeInTheDocument();
+    // The calendar is one click away, and the page says it is no longer listed.
+    expect(screen.getByText(/no longer listed/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Browse the calendar" })).toHaveAttribute(
+      "href",
+      "/calendar"
+    );
   });
 
   it("renders selected same-city related event links after event detail content", async () => {

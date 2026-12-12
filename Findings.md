@@ -777,3 +777,8 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 
 - Share links now use one documented UTM convention (`utm_medium` = channel, `utm_source` = sender, `utm_campaign`, `utm_content`), applied in the share helpers for WhatsApp and email; canonical URLs, robots.txt and the sitemap stay untagged. `event_viewed` now carries `landing_source` (first-touch UTM source, else referrer host, else `direct`) with no new identifier or storage.
 - Evidence: `npx vitest run src/shared/analytics src/features/events/model/eventSharing.test.ts src/features/events/components/EventShareControls.test.tsx src/features/events/components/event-modal/EventModal.test.tsx src/pages/EventDetailPage.test.tsx` → 127 passed; `npx tsc -b` and eslint → exit 0; `npm run build` → 1,072 routes.
+
+## 2026-12-12 — Session 299 closeout
+
+- An event URL that no longer resolves is never shown as a current listing. One shared rule (`eventRecovery`) prefers the series page, then the city page, and otherwise shows a clear not-found that says the event is no longer listed and links the calendar. Prerendering never emits an expired listing, so both paths agree.
+- Evidence: `npx vitest run src/features/events/model/eventRecovery.test.ts src/pages/EventDetailPage.test.tsx` → 44 passed; `npx tsc -b` and eslint → exit 0; `npm run build` → 1,072 routes.

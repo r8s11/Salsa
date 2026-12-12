@@ -63,6 +63,13 @@
       "description": "Tell a free night from a paid one, check a price before you go, and dance more often for less.",
       "audience": "Dancers watching their spending",
       "lastReviewed": "2026-12-12"
+    },
+    {
+      "slug": "dancing-alone",
+      "title": "Going to a dance alone",
+      "description": "Whether you need a partner, how to read a listing, and etiquette when you come solo.",
+      "audience": "First-time and solo dancers",
+      "lastReviewed": "2026-12-12"
     }
   ]
 }

@@ -20,7 +20,7 @@ it('offers all audience guides publicly', async()=>{
   expect(roles.getAllByRole('link').map(link=>link.getAttribute('href'))).toEqual([
     '/help/dancers', '/help/djs', '/help/venues', '/help/organizers',
     '/help/artists', '/help/schools', '/help/listing-access', '/help/primera-noche',
-    '/help/affordable-dance',
+    '/help/affordable-dance', '/help/dancing-alone',
   ]);
 });
 it('marks the Spanish quickstart content as Spanish', async()=>{

@@ -851,3 +851,8 @@ The prerenderer read env files with `process.loadEnvFile`, which keeps a value t
 - Added the "Dancing on a budget" help guide (`/help/affordable-dance`): free vs paid vs unknown entry with the checked counts and date (107 free, 496 priced, 603 approved on 2026-12-12), how to re-check a price, and cheap ways to dance more often. No price promise.
 - Evidence: 124 help tests passed, `check:docs` passed, and the build prerendered the page with its canonical and a sitemap entry.
 - Limitation: counts are from the dev dataset; the Markdown body loads client-side like every guide.
+
+## 2026-12-12 — Session 316 closeout
+
+- Added the "Going to a dance alone" guide (`/help/dancing-alone`): direct answer (no partner usually needed; classes rotate; some formats require one), how to read a listing, and solo etiquette. Backed by 92 no-partner and 96 rotation mentions among approved listings, 0 partner-required ones on 2026-12-12.
+- Evidence: 126 help tests passed, `check:docs` passed, and the build prerendered the page with its canonical and sitemap entry.

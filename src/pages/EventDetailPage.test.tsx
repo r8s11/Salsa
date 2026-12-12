@@ -23,7 +23,7 @@ vi.mock("../features/events/api/eventsRepo", () => ({
 }));
 
 const event: DatabaseEvent = {
-  id: "event-1",
+  id: "2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c",
   title: "Havana Nights",
   description: "A real event description.",
   event_type: "social",
@@ -82,7 +82,7 @@ function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={["/events/event-1"]}>
+      <MemoryRouter initialEntries={["/events/2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c"]}>
         <Routes>
           <Route path="/events/:id" element={<EventDetailPage />} />
         </Routes>
@@ -100,8 +100,8 @@ describe("EventDetailPage", () => {
   it("R4 artist capture route replaces the external action without changing canonical sharing", async () => {
     vi.mocked(fetchApprovedEventById).mockResolvedValue({ ...event, source_type: "artist", artist_id: "artist", rsvp_enabled: true, rsvp_link: null });
     renderPage();
-    expect(await screen.findByRole("link", { name: "RSVP on Salsa Segura" })).toHaveAttribute("href", "/events/event-1/rsvp");
-    expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute("href", "https://www.salsasegura.com/events/event-1");
+    expect(await screen.findByRole("link", { name: "RSVP on Salsa Segura" })).toHaveAttribute("href", "/events/2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c/rsvp");
+    expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute("href", "https://www.salsasegura.com/events/2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c");
     expect(screen.queryByRole("link", { name: "RSVP" })).not.toBeInTheDocument();
   });
   it.each([
@@ -124,7 +124,7 @@ describe("EventDetailPage", () => {
   });
 
   it("publishes event-specific metadata and structured data on the canonical host", async () => {
-    window.history.replaceState({}, "", "/events/event-1");
+    window.history.replaceState({}, "", "/events/2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c");
     renderPage();
 
     await screen.findByRole("heading", { name: "Havana Nights" });
@@ -135,7 +135,7 @@ describe("EventDetailPage", () => {
     );
     expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
       "href",
-      "https://www.salsasegura.com/events/event-1"
+      "https://www.salsasegura.com/events/2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c"
     );
 
     const schema = document.querySelector("#event-detail-data");
@@ -324,7 +324,7 @@ describe("EventDetailPage", () => {
     renderPage();
     await screen.findByRole("heading", { name: "Havana Nights" });
 
-    const ids = { event_id: "event-1", city: "boston", organizer_id: "org-9" };
+    const ids = { event_id: "2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c", city: "boston", organizer_id: "org-9" };
     expect(posthog.capture).toHaveBeenCalledWith("event_viewed", expect.objectContaining(ids));
     await user.click(screen.getByRole("link", { name: /RSVP/ }));
     expect(posthog.capture).toHaveBeenCalledWith(
@@ -345,7 +345,7 @@ describe("EventDetailPage", () => {
     expect(share).toHaveBeenCalledWith({
       title: "Havana Nights",
       text: "Come dance with me at Havana Nights, Friday, October 23 at 9:00 PM in Boston.",
-      url: "https://www.salsasegura.com/events/event-1",
+      url: "https://www.salsasegura.com/events/2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c",
     });
   });
 
@@ -359,7 +359,7 @@ describe("EventDetailPage", () => {
     await user.click(screen.getByRole("button", { name: "Invite a friend" }));
 
     expect(writeText).toHaveBeenCalledWith(
-      "Come dance with me at Havana Nights, Friday, October 23 at 9:00 PM in Boston.\nhttps://www.salsasegura.com/events/event-1"
+      "Come dance with me at Havana Nights, Friday, October 23 at 9:00 PM in Boston.\nhttps://www.salsasegura.com/events/2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c"
     );
     expect(screen.getByRole("status")).toHaveTextContent("Invite copied. Paste it to a friend.");
     // Copy link stays a separate, link-only action.
@@ -520,15 +520,15 @@ describe("EventDetailPage", () => {
     renderPage();
     await screen.findByRole("heading", { name: "Havana Nights" });
 
-    expect(recordEventTouch).toHaveBeenCalledWith("event-1", "view", event.city);
+    expect(recordEventTouch).toHaveBeenCalledWith("2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c", "view", event.city);
 
     const rsvpLink = screen.getByRole("link", { name: /RSVP/i });
     await user.click(rsvpLink);
     await user.click(rsvpLink);
 
     expect(recordEventTouch).toHaveBeenCalledTimes(3);
-    expect(recordEventTouch).toHaveBeenNthCalledWith(2, "event-1", "ticket_click", event.city);
-    expect(recordEventTouch).toHaveBeenNthCalledWith(3, "event-1", "ticket_click", event.city);
+    expect(recordEventTouch).toHaveBeenNthCalledWith(2, "2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c", "ticket_click", event.city);
+    expect(recordEventTouch).toHaveBeenNthCalledWith(3, "2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c", "ticket_click", event.city);
     expect(rsvpLink).toHaveAttribute("href", "https://example.com/rsvp");
   });
 
@@ -542,7 +542,7 @@ describe("EventDetailPage", () => {
     await user.click(screen.getByRole("button", { name: "Invite a friend" }));
 
     expect(share).toHaveBeenCalledOnce();
-    expect(recordEventTouch).toHaveBeenCalledWith("event-1", "share", event.city);
+    expect(recordEventTouch).toHaveBeenCalledWith("2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c", "share", event.city);
   });
 
   it("tracks copy and destination-share actions without treating poster generation as a share", async () => {
@@ -556,7 +556,7 @@ describe("EventDetailPage", () => {
     await user.click(screen.getByRole("link", { name: "WhatsApp" }));
     await user.click(screen.getByRole("button", { name: /Instagram story/i }));
 
-    expect(recordEventTouch).toHaveBeenCalledWith("event-1", "share", event.city);
+    expect(recordEventTouch).toHaveBeenCalledWith("2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c", "share", event.city);
     expect(vi.mocked(recordEventTouch).mock.calls.filter(([, kind]) => kind === "share")).toHaveLength(2);
   });
 
@@ -570,6 +570,6 @@ describe("EventDetailPage", () => {
     await screen.findByRole("heading", { name: "Havana Nights" });
     await user.click(screen.getByRole("link", { name: /RSVP/i }));
 
-    expect(recordEventTouch).toHaveBeenCalledWith("event-1", "rsvp_click", event.city);
+    expect(recordEventTouch).toHaveBeenCalledWith("2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c", "rsvp_click", event.city);
   });
 });

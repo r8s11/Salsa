@@ -324,9 +324,10 @@
   .hero-heading::after {
     transition: scale 500ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .hero-heading:hover::after { scale: 1.4 1; }
+  .hero-heading:hover::after {
+    scale: 1.4 1;
+  }
 }
-
 
 .hero-heading-line {
   display: block;
@@ -390,10 +391,7 @@
   height: 0.2em;
   background: var(--gold-light);
   /* A four-point glint: two crossed slivers, drawn as geometry. */
-  clip-path: polygon(
-    50% 0, 58% 42%, 100% 50%, 58% 58%,
-    50% 100%, 42% 58%, 0 50%, 42% 42%
-  );
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
   opacity: 0;
   pointer-events: none;
 }
@@ -413,12 +411,24 @@
     animation-delay: calc(var(--hit) * var(--clave-step) - var(--clave-loop) * 0.02);
   }
 
-  .hero-rhythm-char:nth-child(1) { --hit: 2; }
-  .hero-rhythm-char:nth-child(2) { --hit: 4; }
-  .hero-rhythm-char:nth-child(3) { --hit: 8; }
-  .hero-rhythm-char:nth-child(4) { --hit: 11; }
-  .hero-rhythm-char:nth-child(5) { --hit: 14; }
-  .hero-rhythm-char:nth-child(6) { --hit: 14; }
+  .hero-rhythm-char:nth-child(1) {
+    --hit: 2;
+  }
+  .hero-rhythm-char:nth-child(2) {
+    --hit: 4;
+  }
+  .hero-rhythm-char:nth-child(3) {
+    --hit: 8;
+  }
+  .hero-rhythm-char:nth-child(4) {
+    --hit: 11;
+  }
+  .hero-rhythm-char:nth-child(5) {
+    --hit: 14;
+  }
+  .hero-rhythm-char:nth-child(6) {
+    --hit: 14;
+  }
 }
 
 /* A struck note: a short eased rise to full height and full shine, then a soft
@@ -582,41 +592,81 @@
   margin-top: 0.4rem;
 }
 
-/* Static event index */
+/* ── Event ribbon ──
+   The next titles in one loop. The track holds two copies and travels half
+   its own width, so the seam never shows. The pause control stops it, and
+   reduced motion sets the titles still and wrapped (both below). */
 .hero-ticker {
+  position: relative;
   border-block: 1px solid var(--border);
   background: var(--surface);
-  padding: 13px var(--gutter, 24px);
+  overflow: hidden;
+  padding: 13px 0;
+  white-space: nowrap;
+}
+
+/* Titles fade out before they reach the pause control, so no title ever
+   slides underneath it and reads half-covered. */
+.hero-ticker::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 1;
+  width: 7rem;
+  background: linear-gradient(to right, transparent, var(--surface) 55%);
+  pointer-events: none;
 }
 
 .hero-ticker-track {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 24px;
-  max-width: 1300px;
-  margin: 0 auto;
-  padding: 0;
-  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  animation: heroMarquee 34s linear infinite;
+  will-change: transform;
+}
+
+.hero-ticker-track.is-paused {
+  animation-play-state: paused;
+}
+
+.hero-ticker-control {
+  position: absolute;
+  z-index: 2;
+  inset-block: 50%;
+  inset-inline-end: 12px;
+  transform: translateY(-50%);
+  background: var(--surface);
+}
+
+.hero-ticker-control:active:not(:disabled) {
+  transform: translateY(-50%) scale(0.97);
 }
 
 .hero-ticker-item {
-  min-width: 0;
-  overflow-wrap: anywhere;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 0.8125rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted);
+  padding: 0 22px;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 22px;
 }
 
 .hero-ticker-dot {
   flex: none;
   color: var(--red);
+}
+
+@keyframes heroMarquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 /* Subtle ambient glow pulse */
@@ -651,6 +701,7 @@
 
 /* ── Idle park: off-screen, the ambient layers pause ── */
 .hero--idle .hero-glow,
+.hero--idle .hero-ticker-track,
 .hero--idle .hero-vinyl__disc {
   animation-play-state: paused;
 }
@@ -658,6 +709,33 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-vinyl__disc {
     animation: none;
+  }
+
+  /* No ribbon, so nothing to clip and no reason to repeat: the titles set
+     once, wrapped, and the pause control has no job left. */
+  .hero-ticker {
+    white-space: normal;
+  }
+
+  .hero-ticker::after {
+    display: none;
+  }
+
+  .hero-ticker-track {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0 24px;
+    animation: none;
+    will-change: auto;
+  }
+
+  .hero-ticker-item--echo {
+    display: none;
+  }
+
+  .hero-ticker-control {
+    display: none;
   }
 
   .hero-glow {
@@ -679,4 +757,3 @@
     opacity: 0.88;
   }
 }
-

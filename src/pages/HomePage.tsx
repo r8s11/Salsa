@@ -1,6 +1,5 @@
 import Hero from "../components/marketing/Hero";
 import Events from "../features/events/components/Events";
-import HomeCta from "../components/marketing/HomeCta";
 import FirstNight from "../components/marketing/FirstNight";
 import WeekendPicks from "../components/marketing/WeekendPicks";
 import { useCity } from "../contexts/useCity";
@@ -17,7 +16,9 @@ function HomePage({ metro, indexable = true }: { metro?: string; indexable?: boo
 
   useDocumentMeta({
     title: cityName ? routeMeta.metroHome.title.replace("{city}", cityName) : routeMeta.home.title,
-    description: cityName ? routeMeta.metroHome.description.replace("{city}", cityName) : routeMeta.home.description,
+    description: cityName
+      ? routeMeta.metroHome.description.replace("{city}", cityName)
+      : routeMeta.home.description,
     canonical: canonicalUrl(metro ? `/events/${metro}` : routeMeta.home.path),
     robots: indexable ? undefined : "noindex, follow",
   });
@@ -25,11 +26,9 @@ function HomePage({ metro, indexable = true }: { metro?: string; indexable?: boo
   return (
     <>
       <Hero />
-      {visiting && <WeekendPicks visiting />}
       <Events />
-      {!visiting && <WeekendPicks />}
       <FirstNight calendarPath={calendarPath} />
-      <HomeCta />
+      <WeekendPicks visiting={visiting} />
     </>
   );
 }

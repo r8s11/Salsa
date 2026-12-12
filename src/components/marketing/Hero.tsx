@@ -1,8 +1,9 @@
 import "temporal-polyfill/global";
 import { useLocation } from "react-router-dom";
 import ButtonLink from "../ui/ButtonLink";
-import { Diamond } from "lucide-react";
-import { Fragment, useMemo, useEffect, useRef, type CSSProperties } from "react";
+import IconButton from "../ui/IconButton";
+import { Diamond, Pause, Play } from "lucide-react";
+import { Fragment, useMemo, useEffect, useRef, useState, type CSSProperties } from "react";
 import "./Hero.css";
 import "./Hero.responsive.css";
 import { useEvents } from "../../features/events/hooks/useEvent";
@@ -74,7 +75,6 @@ function Hero() {
     };
   }, [events, nowKey, weekKey]);
 
-
   // A failed load has no counts to report; a dash says "unknown" where a 0
   // would claim the floor is empty. It holds through a retry so the stats
   // don't blink out and back.
@@ -83,6 +83,10 @@ function Hero() {
     { num: loadFailed ? null : venueCount, label: venueCount === 1 ? "Venue" : "Venues" },
     { num: cityShort, label: "On The Floor" },
   ];
+
+  // The ribbon loops without end, so the reader keeps a pause control; reduced
+  // motion stops it outright (Hero.css).
+  const [tickerPaused, setTickerPaused] = useState(false);
 
   // The heading's words never break, so its size is capped by the longest
   // one: a long city name or 200% text zoom shrinks the type to fit the
@@ -269,7 +273,11 @@ function Hero() {
                   <span className="hero-heading-line" data-line="2">
                     <span className="hero-split-word hero-heading-accent hero-rhythm-bars">
                       {"Rhythm".split("").map((letter, i) => (
-                        <span className="hero-rhythm-char" style={{ "--i": i } as CSSProperties} key={i}>
+                        <span
+                          className="hero-rhythm-char"
+                          style={{ "--i": i } as CSSProperties}
+                          key={i}
+                        >
                           {letter}
                         </span>
                       ))}
@@ -282,7 +290,9 @@ function Hero() {
           </h1>
 
           <p className="hero-subtitle hero-enter" data-enter="subtitle">
-            <span>Salsa &amp; Bachata Events{cityLabel ? ` ${nearby ? "near" : "in"} ${cityLabel}` : ""}</span>
+            <span>
+              Salsa &amp; Bachata Events{cityLabel ? ` ${nearby ? "near" : "in"} ${cityLabel}` : ""}
+            </span>
             {" — "}explore socials, classes, and workshops.
           </p>
 
@@ -294,7 +304,11 @@ function Hero() {
             <a href="#events" className="ui-button ui-button--primary hero-btn hero-btn--primary">
               See upcoming events
             </a>
-            <ButtonLink to={calendarPath} variant="secondary" className="hero-btn hero-btn--secondary">
+            <ButtonLink
+              to={calendarPath}
+              variant="secondary"
+              className="hero-btn hero-btn--secondary"
+            >
               Full calendar
             </ButtonLink>
           </div>
@@ -328,14 +342,40 @@ function Hero() {
 
       {tickerItems.length > 0 && (
         <div className="hero-ticker">
-          <ul className="hero-ticker-track" aria-label="Upcoming events">
-            {tickerItems.map((title, i) => (
-              <li className="hero-ticker-item" key={i}>
-                <Diamond className="hero-ticker-dot" size={10} fill="currentColor" aria-hidden="true" />
+          {/* Decorative: the same titles are listed in the events section, so
+              the ribbon stays out of the reading order. */}
+          <div
+            className={`hero-ticker-track${tickerPaused ? " is-paused" : ""}`}
+            aria-hidden="true"
+          >
+            {[...tickerItems, ...tickerItems].map((title, i) => (
+              <span
+                className={`hero-ticker-item${i >= tickerItems.length ? " hero-ticker-item--echo" : ""}`}
+                key={i}
+              >
                 {title}
-              </li>
+                <Diamond
+                  className="hero-ticker-dot"
+                  size={10}
+                  fill="currentColor"
+                  aria-hidden="true"
+                />
+              </span>
             ))}
-          </ul>
+          </div>
+          <IconButton
+            className="hero-ticker-control"
+            variant="outline"
+            aria-label={tickerPaused ? "Resume event ticker" : "Pause event ticker"}
+            aria-pressed={tickerPaused}
+            onClick={() => setTickerPaused((paused) => !paused)}
+          >
+            {tickerPaused ? (
+              <Play size={16} aria-hidden="true" />
+            ) : (
+              <Pause size={16} aria-hidden="true" />
+            )}
+          </IconButton>
         </div>
       )}
     </section>

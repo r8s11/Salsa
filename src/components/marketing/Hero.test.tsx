@@ -112,6 +112,26 @@ describe("Hero", () => {
     );
   });
 
+  it("loops the next titles in a ribbon the reader can pause", () => {
+    render(
+      <MemoryRouter>
+        <Hero />
+      </MemoryRouter>
+    );
+
+    expect(document.querySelectorAll(".hero-ticker-item--echo")).toHaveLength(1);
+    const pause = screen.getByRole("button", { name: "Pause event ticker" });
+    expect(pause).toHaveAttribute("aria-pressed", "false");
+
+    fireEvent.click(pause);
+
+    expect(document.querySelector(".hero-ticker-track")).toHaveClass("is-paused");
+    expect(screen.getByRole("button", { name: "Resume event ticker" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+  });
+
   it("renders the decorative record as layered, non-announced background art", () => {
     const { container } = render(
       <MemoryRouter>

@@ -121,17 +121,31 @@
     margin-top: 0.3rem;
   }
 
+  /* Phones: the ribbon holds still, so no title is cut at the edge, and the
+     row scrolls by thumb instead. Nothing moves, so the pause control goes. */
   .hero-ticker-track {
     flex-wrap: nowrap;
     justify-content: flex-start;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    animation: none;
   }
 
   .hero-ticker-item {
     flex: none;
     max-inline-size: 90%;
     scroll-snap-align: start;
+  }
+
+  .hero-ticker-item--echo,
+  .hero-ticker-control {
+    display: none;
+  }
+
+  /* The row scrolls by thumb, so the fade is only a narrow hint that more
+     titles wait to the right, not the wide guard the desktop pause needs. */
+  .hero-ticker::after {
+    width: 3rem;
   }
 }
 
@@ -226,5 +240,57 @@
      Keep that intent, but land on the final state rather than animating. */
   .hero-enter {
     animation: none;
+  }
+}
+
+/* ── Short laptops: keep the event ribbon above the fold ──
+   The stack (heading, copy, metro, CTAs, stats) is taller than a 768px or
+   720px screen, so the ribbon landed under the fold. The type keeps its
+   documented scale; only the space between the blocks gives way. */
+@media (min-width: 1024px) and (max-height: 860px) {
+  .hero {
+    padding-top: 1rem;
+  }
+
+  .hero .container {
+    padding-block: 2rem 1.5rem;
+  }
+
+  .hero-subtitle {
+    margin-top: 1rem;
+  }
+
+  .hero-metro {
+    margin-top: 1rem;
+  }
+
+  .hero-cta {
+    margin-top: 1.25rem;
+  }
+
+  .hero-stats {
+    margin-top: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 740px) {
+  .hero .container {
+    padding-block: 1.25rem 1rem;
+  }
+
+  .hero-subtitle {
+    margin-top: 0.5rem;
+  }
+
+  .hero-metro {
+    margin-top: 0.75rem;
+  }
+
+  .hero-cta {
+    margin-top: 1rem;
+  }
+
+  .hero-stats {
+    margin-top: 1rem;
   }
 }

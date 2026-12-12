@@ -913,3 +913,11 @@ The prerenderer read env files with `process.loadEnvFile`, which keeps a value t
 - Known public source, unknown source and private community-submitter cases have test coverage. Unsafe external URLs are rejected; submitter name, email, ID and posted-by fields are never read or rendered.
 - Evidence: 43 provenance/EventDetailPage tests passed, scoped ESLint and `check:docs` passed, and the production build completed.
 - Limitation: no independent verification date is currently exposed by the approved public projection, so the card records it as not recorded. Live event data and deployed browser layout were not checked.
+
+## 2026-12-12 — Session 324 closeout
+
+- Added a dated NYC and Boston scene snapshot (`/help/metro-scene-snapshot`) using 72 approved upcoming public listings: 36 in each city.
+- Boston format counts are 25 social, 6 class, 3 workshop and 2 live music; shown styles are Afro-Cuban 6 and Salsa 6. New York counts are 28 social, 4 class, 2 live music and 2 workshop; Salsa 7 is shown. Both cities have 26 listings missing a dance-style term.
+- Added `npm run snapshot:scene -- --as-of <timestamp> --markdown` for reproducible public JSON/Markdown exports. Style groups below 5 listings are suppressed and affected counts are disclosed.
+- Evidence: public Parrot API query reconciled 72 rows; 88 snapshot/help tests passed; docs, scoped lint and production build passed. The route was added to the sitemap.
+- Limitation: the figures describe the Parrot public projection at December 12, 2026, not production or attendance. A later run changes with the public data.

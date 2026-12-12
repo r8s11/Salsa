@@ -22,7 +22,7 @@ it('offers all audience guides publicly', async()=>{
     '/help/artists', '/help/schools', '/help/listing-access', '/help/primera-noche',
     '/help/affordable-dance', '/help/dancing-alone', '/help/on1-on2',
     '/help/salsa-social-etiquette', '/help/dance-shoes', '/help/dance-vocabulary',
-    '/help/listing-methodology',
+    '/help/listing-methodology', '/help/metro-scene-snapshot',
   ]);
 });
 it('marks the Spanish quickstart content as Spanish', async()=>{

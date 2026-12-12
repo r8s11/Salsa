@@ -105,6 +105,13 @@
       "description": "How approved events become public, what moderator and member publication mean, and how corrections and takedowns work.",
       "audience": "Dancers, organizers, and venue managers",
       "lastReviewed": "2026-12-12"
+    },
+    {
+      "slug": "metro-scene-snapshot",
+      "title": "NYC and Boston dance scene snapshot",
+      "description": "A dated, reproducible count of approved upcoming salsa and bachata listings in NYC and Boston.",
+      "audience": "Dancers, researchers, and local scene partners",
+      "lastReviewed": "2026-12-12"
     }
   ]
 }

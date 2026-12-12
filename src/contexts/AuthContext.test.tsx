@@ -543,3 +543,31 @@ it("does not repopulate the scene cache when an old-account request finishes aft
   await rejected;
   expect(client.getQueriesData({ queryKey: ["scene"] })).toEqual([]);
 });
+
+it("clears protected query state when a session is revoked externally", async () => {
+  const organizer = makeUser("organizer");
+  const session = makeSession(organizer);
+  let onChange: (event: "SIGNED_IN" | "SIGNED_OUT", session: Session | null) => void =
+    () => {};
+  vi.mocked(supabase.auth.getSession).mockResolvedValue({ data: { session } } as never);
+  vi.mocked(supabase.auth.onAuthStateChange).mockImplementationOnce((callback) => {
+    onChange = callback;
+    return { data: { subscription: { unsubscribe: vi.fn() } } } as never;
+  });
+  const client = new QueryClient();
+  client.setQueryData(["private", organizer.id], { secret: "protected event data" });
+  client.setQueryData(["public", "events"], ["public"]);
+  render(
+    <QueryClientProvider client={client}>
+      <AuthProvider>
+        <SignInTrigger />
+      </AuthProvider>
+    </QueryClientProvider>,
+  );
+  await waitFor(() => expect(screen.getByTestId("user-id")).toHaveTextContent(organizer.id));
+
+  act(() => onChange("SIGNED_OUT", null));
+
+  expect(client.getQueryData(["private", organizer.id])).toBeUndefined();
+  expect(screen.getByTestId("user-id")).toHaveTextContent("none");
+});

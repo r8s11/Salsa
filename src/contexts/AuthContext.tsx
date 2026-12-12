@@ -86,6 +86,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } = supabase.auth.onAuthStateChange((_event, session) => {
       authEventReceived = true;
       applySession(session);
+      // When a session is revoked externally (ban, demotion, sign-out on
+      // another device) drop the React Query cache so previously authorized
+      // protected data is not served from a stale cache after permissions
+      // change. Explicit local sign-out clears the cache in signOut(); this
+      // covers revocation that happens outside this tab.
+      if (!session) queryClient.clear();
     });
 
     return () => {

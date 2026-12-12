@@ -63,10 +63,25 @@ query or build was run.
 
 Session 408. A new public read updates this contract.
 
+## Cache invalidation contract
+
+Client query keys follow the `["<feature>", ...]` convention, defaults set in
+`src/app/providers.tsx` (`staleTime` five minutes, `retry` one). A mutation or
+authorization boundary invalidates the keys it touches:
+
+| Query keys | Invalidated by | Reason |
+| `["scene", userId, ...]` | Scene write or denial (`clearSceneCache`), auth sign-out, scene-user switch | Scene content is member-scoped and private |
+| `["profile", "mine", userId]` | Auth sign-out, account update | Own profile is private |
+| `["events", city, ...]` | Approve/reject/feature via RPC | Public event set changed |
+| All query keys | Auth sign-out / external session revocation (`AuthContext.onAuthStateChange`) | Previously authorized protected data must not survive a permission change |
+
+When a session is revoked externally (ban, demotion, sign-out on another device)
+`AuthContext` clears the whole React Query cache so cached protected data is not
+served after permissions change. Documented limit (authorization-contract A3):
+a demoted moderator keeps reviewer RLS until the JWT refreshes.
+
 ## Known gaps
 
-- There is no single invalidation map. State which query keys a moderation action
-  affects, and add it here.
 - The deployed `public_events` definition must be read from the database. The
   newest migration is not proof of the live shape.
 - HTTP cache headers for the deployed host are not documented here.

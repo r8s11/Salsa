@@ -70,6 +70,13 @@
       "description": "Whether you need a partner, how to read a listing, and etiquette when you come solo.",
       "audience": "First-time and solo dancers",
       "lastReviewed": "2026-12-12"
+    },
+    {
+      "slug": "on1-on2",
+      "title": "Salsa On1 vs On2",
+      "description": "How the two salsa timings differ, which to learn first, and how to find a class that teaches each.",
+      "audience": "Dancers choosing a salsa style",
+      "lastReviewed": "2026-12-12"
     }
   ]
 }

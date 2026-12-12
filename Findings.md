@@ -856,3 +856,9 @@ The prerenderer read env files with `process.loadEnvFile`, which keeps a value t
 
 - Added the "Going to a dance alone" guide (`/help/dancing-alone`): direct answer (no partner usually needed; classes rotate; some formats require one), how to read a listing, and solo etiquette. Backed by 92 no-partner and 96 rotation mentions among approved listings, 0 partner-required ones on 2026-12-12.
 - Evidence: 126 help tests passed, `check:docs` passed, and the build prerendered the page with its canonical and sitemap entry.
+
+## 2026-12-12 — Session 317 closeout
+
+- Added the "Salsa On1 vs On2" guide (`/help/on1-on2`): the count difference (break on 1/5 vs 2/6), which to learn first, and how to find a class. It names no school as teaching a style because no On1/On2 tag exists (0 tagged events, 7 dance styles) as of 2026-12-12.
+- Evidence: 128 help tests passed, `check:docs` passed, and the build prerendered the page with its canonical and sitemap entry; eslint exited 0.
+- Limitation: no Spanish pair yet, so no hreflang.

@@ -145,9 +145,9 @@ describe("prerendered event page", () => {
   );
 
   it("renders crawlable details with the event's own head, image and canonical", () => {
-    // The night keeps its date; this name cannot also fit the start time.
+    // The night keeps its whole name and its date; this name has no room for the start time.
     expect(html).toContain(
-      "<title>Noche &lt;Latina&gt; &amp; Friends · Fri, Oct 30 | Salsa Segura</title>"
+      "<title>Noche &lt;Latina&gt; &amp; Friends · Oct 30, 2026 | Salsa Segura</title>"
     );
     expect(html).toContain(
       '<link rel="canonical" href="https://www.salsasegura.com/events/noche-latina" />'
@@ -313,7 +313,10 @@ describe("prerendered entity page", () => {
   it("uses the entity's name and description for the head and lists its events and routable relations", () => {
     // The listing carries its kind and place, so equal names in two cities differ.
     expect(html).toContain("<title>Havana &amp; Co · Venue in Boston, MA | Salsa Segura</title>");
-    expect(html).toContain('<meta name="description" content="Salsa &lt;room&gt;" />');
+    // A short own line is followed by the listing's own name and place.
+    expect(html).toContain(
+      '<meta name="description" content="Salsa &lt;room&gt;. Havana &amp; Co in Boston, MA. Upcoming salsa and bachata events and profile details on Salsa Segura." />'
+    );
     expect(html).toContain(
       '<link rel="canonical" href="https://www.salsasegura.com/v/havana-co" />'
     );

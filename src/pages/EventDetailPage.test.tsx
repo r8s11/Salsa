@@ -293,10 +293,11 @@ describe("EventDetailPage", () => {
 
     await screen.findByRole("heading", { name: "Havana Nights" });
     // The title keeps the night's own date, as the prerendered page does.
-    expect(document.title).toBe("Havana Nights · Fri, Oct 23, 9:00 PM | Salsa Segura");
+    expect(document.title).toBe("Havana Nights · Oct 23, 2026, 9:00 PM | Salsa Segura");
+    // The record's own line, then the page's facts: the line alone is too short.
     expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
       "content",
-      "A real event description."
+      "A real event description. Havana Nights on Oct 23, 2026 at Grand Ballroom. Salsa, bachata, and Latin dance on Salsa Segura."
     );
     expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
       "href",

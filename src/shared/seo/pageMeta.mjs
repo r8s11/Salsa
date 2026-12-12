@@ -26,12 +26,8 @@ export function placeLabel({ city, state } = {}) {
   return [titled, flat(state)].filter(Boolean).join(", ");
 }
 
-/** A name keeps a short tail (a date) by giving up its own last words. */
-function fitName(name, room) {
-  if (name.length <= room) return name;
-  if (room < 4) return clip(name, Math.max(room, 1));
-  return clip(name, room);
-}
+/** A hard ceiling for a title that carries a full name and a date. */
+const TITLE_CEILING = 100;
 
 /** A qualifier never shrinks the name below a readable length. */
 const MIN_NAME_ROOM = 12;
@@ -40,19 +36,23 @@ function withQualifier(name, qualifier) {
   const base = flat(name) || "Dance event";
   const tail = flat(qualifier) ? ` · ${flat(qualifier)}` : "";
   const room = TITLE_LIMIT - tail.length;
-  if (!tail || room < MIN_NAME_ROOM) return fitName(base, TITLE_LIMIT);
-  return `${fitName(base, room)}${tail}`;
+  if (!tail || room < MIN_NAME_ROOM) return clip(base, TITLE_LIMIT);
+  return `${clip(base, room)}${tail}`;
 }
 
-/** "Sun, Dec 13" in the event's zone, or "" when the date is unusable. */
+/**
+ * "Dec 13, 2026" in the event's zone, or "" when the date is unusable. The year
+ * is part of the title: one series can hold rows in two different years, and a
+ * date without a year would give them one title.
+ */
 export function eventDayLabel(eventDate, timeZone = DEFAULT_ZONE) {
   const time = Date.parse(typeof eventDate === "string" ? eventDate : "");
   if (!Number.isFinite(time)) return "";
   return new Intl.DateTimeFormat("en-US", {
     timeZone,
-    weekday: "short",
     month: "short",
     day: "numeric",
+    year: "numeric",
   }).format(time);
 }
 
@@ -68,32 +68,55 @@ export function eventClockLabel(eventDate, timeZone = DEFAULT_ZONE) {
 }
 
 /**
- * A night's title keeps its date and start time, so two occurrences of one
- * series, two events sharing a name on one day, and the series page itself
- * never share a title. A long name that cannot fit both keeps the date alone.
- * Rows that agree on name, day, minute and place still need deduplication in
- * the data; a title can never tell them apart without inventing a fact.
+ * A night's title keeps its date, so two occurrences of one series and the
+ * series page itself never share a title, and it keeps its start time when the
+ * name leaves room for it, so two events sharing a name on one day differ too.
+ *
+ * The name stays whole. Series names differ in their middle words ("Bachata
+ * Shines Class" against "Cha Cha Shines Class"), so clipping a long name can
+ * give two real pages one title. A long title is cut by a search engine for
+ * display; two equal titles cost both pages their own result.
  */
 export function eventMetaTitle(event, timeZone) {
-  const name = flat(event?.title) || "Dance event";
+  const name = clip(flat(event?.title) || "Dance event", TITLE_CEILING);
   const day = eventDayLabel(event?.event_date, timeZone);
-  if (!day) return withQualifier(name, "");
+  if (!day) return name;
   const clock = eventClockLabel(event?.event_date, timeZone);
-  const dated = `${day}, ${clock}`;
-  const title = withQualifier(name, dated);
-  // A clipped name loses more than the start time gains: keep the whole name.
-  if (title.endsWith(dated) && title.startsWith(name)) return title;
-  return withQualifier(name, day);
+  const dated = `${name} · ${day}`;
+  if (!clock) return dated;
+  const timed = `${dated}, ${clock}`;
+  return timed.length <= TITLE_LIMIT ? timed : dated;
 }
 
-export function eventMetaDescription(event, timeZone) {
-  const own = flat(event?.description);
-  if (own) return clip(own, DESCRIPTION_LIMIT);
-  const name = flat(event?.title) || "Dance event";
+/** A description under this length leaves a search result with nothing to read. */
+const DESCRIPTION_MIN = 70;
+const DESCRIPTION_TAIL = "Salsa, bachata, and Latin dance on Salsa Segura.";
+const ENTITY_TAIL = "Upcoming salsa and bachata events and profile details on Salsa Segura.";
+
+/** The page's own facts: its name, its day and its place. */
+function eventFacts(event, timeZone) {
+  const name = flat(event?.title);
+  const own = flat(event?.description).toLocaleLowerCase("en-US");
+  const named = name && own.includes(name.toLocaleLowerCase("en-US"));
   const day = eventDayLabel(event?.event_date, timeZone);
   const place = flat(event?.location);
-  const lead = [name, day && `, ${day}`, place && ` at ${place}`].filter(Boolean).join("");
-  return clip(`${lead}. Salsa, bachata, and Latin dance on Salsa Segura.`, DESCRIPTION_LIMIT);
+  return [named ? "" : name || "This dance night", day && `on ${day}`, place && `at ${place}`]
+    .filter(Boolean)
+    .join(" ");
+}
+
+/**
+ * A page's own text leads its description. A line too short to describe the
+ * page is followed by the page's own facts, so the description still says what
+ * the page is, when it happens and where. Nothing is invented.
+ */
+export function eventMetaDescription(event, timeZone) {
+  const own = flat(event?.description);
+  if (own.length >= DESCRIPTION_MIN) return clip(own, DESCRIPTION_LIMIT);
+  const lead = [own.replace(/[.\s]+$/, ""), eventFacts(event, timeZone)]
+    .filter(Boolean)
+    .join(". ");
+  return clip(`${lead}. ${DESCRIPTION_TAIL}`, DESCRIPTION_LIMIT);
 }
 
 /** A listed professional carries its kind and place, so equal names differ. */
@@ -106,14 +129,19 @@ export function entityMetaTitle({ name, kind, where } = {}) {
   return withQualifier(base, [kindLabel, place && `in ${place}`].filter(Boolean).join(" "));
 }
 
+/**
+ * A listed professional's own text leads its description. A line too short to
+ * describe the page is followed by the listing's own name and place.
+ */
 export function entityMetaDescription({ name, where, description } = {}) {
   const own = flat(description);
-  if (own) return clip(own, DESCRIPTION_LIMIT);
+  if (own.length >= DESCRIPTION_MIN) return clip(own, DESCRIPTION_LIMIT);
   const base = flat(name);
   const place = flat(where);
-  const lead = base ? `${base}${place ? ` in ${place}` : ""}. ` : "";
-  return clip(
-    `${lead}Upcoming salsa and bachata events and profile details on Salsa Segura.`,
-    DESCRIPTION_LIMIT
-  );
+  const ownText = own.toLocaleLowerCase("en-US");
+  const mentioned = base && ownText.includes(base.toLocaleLowerCase("en-US"));
+  const listing = mentioned ? "" : base;
+  const facts = [listing, place && `in ${place}`].filter(Boolean).join(" ");
+  const lead = [own.replace(/[.\s]+$/, ""), facts].filter(Boolean).join(". ");
+  return clip(`${lead ? `${lead}. ` : ""}${ENTITY_TAIL}`, DESCRIPTION_LIMIT);
 }

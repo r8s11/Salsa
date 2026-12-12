@@ -799,3 +799,7 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 - Directory paging is URL-held (`?from=`) and the pager is real `rel=prev/next` anchors, so deeper results are reachable without scrolling or clicking buttons. First, middle, last and empty pages are tested.
 - Evidence: 10 pagination tests passed; tsc and eslint exit 0. The 8 `src/features/entities` failures pre-date the change (ICU dates and the InstructorTeachingEvents pair, which fail with the change stashed too).
 - Limitation: the local dataset has under one page per directory, so Next on live data was not exercised.
+
+## 2026-12-12 — Session 287 closeout
+
+Public route metadata now has 0 duplicate titles across 1,070 prerendered paths. Two causes were data-shaped, not code-shaped: `eventDayLabel` had no year, and the name clip removed the words that separate one series variant from another. Both are fixed in `src/shared/seo/pageMeta.mjs`. The cost is 376 event titles longer than 60 characters, because the event's own name is long and clipping it back put two pages on one title. Short descriptions (79 routes under 40 characters) now carry the page's own name, day and place.

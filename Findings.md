@@ -641,3 +641,9 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 - Extended external growth `audiences.md` and `jobs-to-be-done.md` with twelve evidence-labeled audience situations and testable job hypotheses; preserved prior work and marked unsupported claims unverified.
 - Evidence: source and segment coverage check passed; `npm run check:docs` and `npm run check:plan` passed. Handoff records sources, measured state, and limitations.
 - No participant responses or interviews were claimed. Draft survey materials are not response evidence; metrics and baselines remain unknown. No outreach or publication was performed.
+
+## 2026-12-12 — Session 387 closeout
+
+- Inventoried existing metadata, canonical, social, structured-data, breadcrumb, language, crawler and sitemap ownership in the external SEO/AEO contracts. No competing implementation or application changes.
+- Evidence: seven focused metadata/build test files passed (66 tests); `npm run check:docs` and `npm run check:plan` passed. Handoff records source paths and tested working-tree state.
+- Gaps: client/prerender event JSON-LD duplicate logic and assume USD for qualifying offers without a public currency field; calendar uses a four-hour display default. Local FAQ/breadcrumb changes belong to another session. Production behavior, listing accuracy and ranking were not verified.

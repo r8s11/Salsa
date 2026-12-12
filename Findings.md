@@ -750,3 +750,8 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 
 - Every published metro page now carries a "48 hours in <city>" suggestion: today and tomorrow in the metro's zone, chronological, built only from approved upcoming events, with the generation date shown and a link to the authoritative live calendar. A changed event disappears at the next build. Price and venue appear only when the record has them; no distance or transit time is invented.
 - Evidence: `npx vitest run src/features/itineraries src/features/calendar src/shared/seo scripts/public-routes` → 293 passed; `npx tsc -b` and eslint → exit 0; `npm run build` → 1,072 prerendered routes, and the New York City metro page shows the plan with real stops.
+
+## 2026-12-12 — Session 292 closeout
+
+- The first-night guide answers what to wear, when to arrive, whether a partner is needed, how to ask someone to dance and how to leave politely, in the canonical Markdown guide, with a link from the calendar for signed-out visitors while it loads. It makes no venue or price claim.
+- Evidence: `npx tsc -b` → exit 0 (after the concurrent calendar work settled); 17 tests passed across `CalendarStatus.test.tsx`, `HelpPages.test.tsx` and `FirstNight.test.tsx`; `npm run check:docs` passed.

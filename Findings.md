@@ -629,3 +629,9 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 - Classification recorded: reuse — metro homes `/events/<slug>`, `/calendar` (URL params type/q/week only), `/itineraries/:city/:weekStart` (exists, not in sitemap/prerender), `/instructors`+`/schools`+`/styles` directories, `/llms.txt`, Spanish `/help/primera-noche`; gaps owned by todo sessions 312-318, 373; Spanish landing gap has no assigned session.
 - Evidence: registry PyYAML load passed (16 intents, all required fields); `npm run check:docs` passed; `npm run check:plan` passed (223 open tasks); `npm run check:evidence -- --session 385` recorded in playbook handoff. No search volume/traffic data exists — confidence rates destination evidence only, capped at medium; no volumes invented.
 - Known: external workspace has no VCS; rollback = remove added fields/intents (original fields preserved). Local-build sitemap (17 URLs) understates production metros (DB-driven at build).
+
+## 2026-12-12 — Session 383 closeout
+
+- Extended the external `docs/growth/public-data-contract.md` with public event and entity field mappings, canonical paths, distinct freshness and availability states, and a measurement hypothesis. Pending and private records remain excluded; unsupported values are unknown.
+- Evidence: `npm run check:docs` and `npm run check:plan` passed; focused public projection, public path, and timezone tests passed (35 tests). Session handoff records sources, the tested state, checks, and limitations.
+- Limitations: repository definitions are not proof of deployed data, real-world event accuracy, or image rights. Growth workspace is external to Git; preserve other edits when rolling back.

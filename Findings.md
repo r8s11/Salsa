@@ -601,3 +601,9 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 - Event cover groups known type, attributes, display-zone date/time, venue, neighborhood, price and host before the description; unknown facts stay absent.
 - Evidence: `npx vitest run src/pages/EventDetailPage.test.tsx` (36 passed), `npx tsc -b --pretty false` (passed), `npm run build` (1,068 routes), and 390×844 fixture screenshot `docs/plans/sessions/284-shots/event-facts-390.png`. Handoff records the tested working tree and viewport measurements.
 - Known: events have no dedicated level field. The screenshot uses the isolated event page rather than shared navigation.
+
+## 2026-12-12 — Session 286 closeout
+
+- Added `npm run check:seo -- <base-origin>` to inspect sitemap route status, title uniqueness, canonical host and JSON-LD without writes.
+- Evidence: six smoke tests, typecheck and docs check passed. A clean build and static preview of 29 stable routes passed the check; see session 286 handoff for commands and results.
+- Known: Vite preview serves the SPA shell for extensionless paths; use a static preview that serves prerendered directory indexes. Live event routes were not tested and some configured-build event titles repeat.

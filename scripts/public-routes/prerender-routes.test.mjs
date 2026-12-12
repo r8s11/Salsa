@@ -330,7 +330,7 @@ describe("prerendered entity page", () => {
 
 describe("entity structured data", () => {
   const profiles = [
-    ["venue", "/v", "Place"],
+    ["venue", "/v", "PerformingArtsTheater"],
     ["school", "/s", "EducationalOrganization"],
     ["instructor", "/i", "Person"],
     ["dj", "/dj", "Person"],

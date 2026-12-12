@@ -54,7 +54,7 @@ beforeEach(() => {
 
 describe("PublicEntityPage", () => {
   it.each([
-    ["venue", "/v", "Place"],
+    ["venue", "/v", "PerformingArtsTheater"],
     ["school", "/s", "EducationalOrganization"],
     ["instructor", "/i", "Person"],
     ["dj", "/dj", "Person"],

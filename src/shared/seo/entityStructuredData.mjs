@@ -1,5 +1,7 @@
+// A venue is a performing-arts space; the subtype is still a Place, so the
+// place-only fields (containedInPlace) stay correct. The playbook allows either.
 const KINDS = {
-  venue: { prefix: "v", type: "Place" },
+  venue: { prefix: "v", type: "PerformingArtsTheater", place: true },
   school: { prefix: "s", type: "EducationalOrganization" },
   instructor: { prefix: "i", type: "Person" },
   dj: { prefix: "dj", type: "Person" },
@@ -71,7 +73,7 @@ export function buildEntityStructuredData(detail, origin) {
     ...(image && { image }),
     ...(sameAs.length && { sameAs }),
     ...(Object.keys(address).length > 1 && { address }),
-    ...(metro && (kind.type === "Person" ? { homeLocation: metro } : kind.type === "Place" ? { containedInPlace: metro } : { location: metro })),
+    ...(metro && (kind.type === "Person" ? { homeLocation: metro } : kind.place ? { containedInPlace: metro } : { location: metro })),
     ...(upcoming.length && (kind.type === "Person" ? { performerIn: upcoming } : { event: upcoming })),
   };
 }

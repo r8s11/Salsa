@@ -862,3 +862,10 @@ The prerenderer read env files with `process.loadEnvFile`, which keeps a value t
 - Added the "Salsa On1 vs On2" guide (`/help/on1-on2`): the count difference (break on 1/5 vs 2/6), which to learn first, and how to find a class. It names no school as teaching a style because no On1/On2 tag exists (0 tagged events, 7 dance styles) as of 2026-12-12.
 - Evidence: 128 help tests passed, `check:docs` passed, and the build prerendered the page with its canonical and sitemap entry; eslint exited 0.
 - Limitation: no Spanish pair yet, so no hreflang.
+
+## 2026-12-12 — Session 408 closeout
+
+- Applied: `AuthContext.applySession` evicts cached workspace and reviewer results on account or observed role changes, preserving unchanged-role refresh. Previously the tests retained both protected payloads.
+- Applied: `WorkspaceFrame` holds its cached payload until an entity-scoped fresh read succeeds. A warm revisit rendered the former school before the correction. Mocked WebKit at 390px and 1280px hid it during browser Back and after denial. Scoped Vitest: 182 passed; TypeScript and scoped ESLint passed.
+- Parrot dev evidence: the anonymous public event view contained zero non-approved rows; the metro view contained zero inactive metros; anonymous submissions returned zero rows and the workspace RPC had no anonymous execute grant. This is not production certification.
+- Remaining verification: exercise full-app multi-tab/whole-document restoration and same-session revocation on Parrot; audit singular event and metro rollup invalidation after takedown and deployed HTTP/CDN behavior. Sessions 229/232 have no approved, verified Scene playback TTL; do not claim one. See `docs/foundations/visibility-and-cache.md`.

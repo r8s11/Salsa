@@ -26,11 +26,16 @@ type WorkspaceFrameProps = {
  * states, the masthead naming the listing and the caller's standing on it, and
  * the links between the listing's pages.
  */
-export default function WorkspaceFrame({ kind, id, section, children, denied }: WorkspaceFrameProps) {
+export default function WorkspaceFrame(props: WorkspaceFrameProps) {
+  return <VerifiedWorkspaceFrame key={`${props.kind}:${props.id}`} {...props} />;
+}
+
+function VerifiedWorkspaceFrame({ kind, id, section, children, denied }: WorkspaceFrameProps) {
   const query = useEntityWorkspace(kind, id);
   const workspace = query.data;
 
-  if (query.isPending) {
+  // A previously successful read does not authorize opening the workspace again.
+  if (!query.isFetchedAfterMount || query.isPending) {
     return (
       <Desk>
         <div className="ws" role="status" aria-label="Loading listing">
@@ -60,7 +65,7 @@ export default function WorkspaceFrame({ kind, id, section, children, denied }: 
     );
   }
 
-  if (!workspace) {
+  if (query.isError || !workspace) {
     return (
       <Desk>
         <div className="ws">

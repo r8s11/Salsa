@@ -1,94 +1,52 @@
 # Visibility and cache
 
-## Purpose
+Session 408. Last verified 2026-12-12. Read this before adding a public projection or a protected query. See the [authorization contract](authorization-contract.md) for exact roles and writes, and [media access](media-access-contract.md) for object policies.
 
-State what is public, what is private, and when a copy of the data may be stale.
-Use it before you add a public read, a projection or a cache.
+## Visibility matrix
 
-## Scope
+“Scoped” means the server checks access to the requested resource. Roles can overlap; login or possession of a direct link does not grant membership.
 
-Covers projection views, client query cache, prerendered HTML and analytics
-storage. It does not cover authorization predicates; see
-[authorization-contract.md](authorization-contract.md).
+| Resource and entry point | Anonymous | Signed-in member | Scoped actor | Moderator / admin | Server boundary |
+| --- | --- | --- | --- | --- | --- |
+| Event calendar and `/events/:id` | Approved public fields | Same | Own drafts via separate desk | Private review via separate desk | `public_events`; raw `events` has no anonymous SELECT. A slug/UUID is not a grant. |
+| Metro and location rollups | Eligible public rows | Same | Same | Separate configuration | `public_active_metros`, `public_active_locations`; locations require future approved events in an active metro. No borough is required for unfiltered city results. |
+| Public entity directory and profiles (`/s/`, `/i/`, `/v/`, `/o/`, `/dj/`) | Eligible public fields | Same | Separate workspace read | Separate review/admin read | Public entity RPC/projections. An active entity can have a public page without a metro. |
+| `/host` school, instructor, venue and organizer workspaces | No workspace | No unrelated workspace | Current membership with permitted role | Admin only where granted; no implicit moderator access | `RequireOrganizer` routes; `entity_workspace_require`, organizer RPC predicates and RLS enforce reads. |
+| `/admin` submissions, founder requests and moderation | No review | Own submissions where RLS permits | No reviewer access by membership alone | Reviewer or admin per action | `RequireReviewer`/`RequireAdmin` route guards; submission RLS and role-checked RPCs. Submissions table SELECT grants do not imply visible rows. |
+| `/account/inquiries/*`, `/host/instructors/:id/inquiries/*` | No account thread | Own sent threads | Current provider or assigned delegate | No blanket private message read | `instructor_inquiry_access_role` / `instructor_inquiry_provider_role`; inquiry tables are RPC-only. See 136. |
+| `/inquiries/open`, `/inquiries/:id` | Valid exchanged token for one inquiry only | Same independent guest capability | No inbox access from token | No implicit access | Guest API validates token and inquiry together. The exchange page strips the token fragment and responses use `Cache-Control: no-store`. See 137. |
+| Scene thread/reply RPCs | No board reads | Confirmed active member in an enabled metro | Requested thread must match metro | No implicit role bypass | `20261211000000_scene_board_security.sql`; private table grants revoked. 214 describes private bookmarks and optional alerts, not verified delivery. |
+| Published object URL; proposed protected Scene media | Public object readable by URL | Same | Private issuance would require current asset access | Only explicitly granted media operations | `storage.objects` policies. Sessions 229/232 do not establish a verified Scene playback implementation or signed URL lifetime. |
 
-## Rules
-
-1. Only an approved event is public. Public reads use a projection view, never the
-   raw table. Anonymous readers cannot select `events`.
-2. A projection keeps its column order and appends new columns at the end. It
-   keeps `security_invoker = false` and its existing `revoke` and `grant`
-   statements.
-3. Location rollup eligibility is separate from directory visibility. An active
-   school can have a public page without a metro assignment.
-4. Missing borough or neighborhood data does not hide a valid unfiltered city
-   listing.
-5. Moderator and owner reads go through their own path, not through a public view
-   with a client-side filter.
-6. Client cache defaults are global: `staleTime` five minutes and `retry` one, set
-   in `src/app/providers.tsx`. Do not add a second client cache.
-7. A public route builds static HTML after the build. If Supabase is configured and
-   a fetch fails, the postbuild step fails the build.
-8. Analytics storage is memory-only for PostHog. A reload is a new anonymous
-   visitor. Do not add a persistent identifier to bridge sessions.
-9. A blocked analytics signal (Do Not Track, Global Privacy Control) stops
-   collection. Do not fetch the signal lazily.
-
-## Existing implementation references
-
-| Topic | Source |
-| --- | --- |
-| Public event view | `public.public_events`; latest rebuilds in `20261028120200_event_neighborhoods.sql` and later |
-| Location rollup | `20261031000000_public_active_locations.sql` |
-| Raw table lockdown | `20260915000000_lock_down_raw_public_tables.sql` |
-| Projection security test | `supabase/migrations/public_projections.test.ts` |
-| Claim ordering rule | `AGENTS.md` → **Database changes** |
-| Read path | `src/features/events/api/eventsRepo.ts`; `src/features/events/hooks/useEvent.ts` |
-| Cache defaults | `src/app/providers.tsx` |
-| Prerender and sitemap | `scripts/public-routes/prerender-routes.mjs`; `scripts/public-routes/generate-sitemap.mjs` |
-| Route list | `src/shared/seo/publicPaths.mjs`; `src/shared/seo/routeMeta.json` |
-| Analytics storage | `docs/operations/analytics.md` → **Analytics baseline** |
-| Prerender failure behaviour | `AGENTS.md` → **Environment** |
-
-## Verification status
-
-The view names, two migrations, the cache defaults and the projection test file
-were read or listed on 2026-12-12. The deployed view definition was not read. No
-query or build was run.
-
-## Related sessions
-
-408 owns this contract. Consumers: 136–142, 208–263, 407, 411, 414.
-
-## Ownership
-
-Session 408. A new public read updates this contract.
+Public view edits preserve column order, append new columns, and retain `security_invoker=false` plus intended grants. Prerender failure against a configured source fails the build. PostHog is memory-only and collection respects Do Not Track and Global Privacy Control.
 
 ## Cache invalidation contract
 
-Client query keys follow the `["<feature>", ...]` convention, defaults set in
-`src/app/providers.tsx` (`staleTime` five minutes, `retry` one). A mutation or
-authorization boundary invalidates the keys it touches:
+**Never cache an authorization decision.** Use server checks at the requested resource boundary. Include the resource scope in keys; a UI guard, cached role, or cached response does not authorize a second operation. Global TanStack defaults remain five minutes `staleTime` and one retry (`src/app/providers.tsx`). Freshness is not a revocation timer.
 
-| Query keys | Invalidated by | Reason |
-| `["scene", userId, ...]` | Scene write or denial (`clearSceneCache`), auth sign-out, scene-user switch | Scene content is member-scoped and private |
-| `["profile", "mine", userId]` | Auth sign-out, account update | Own profile is private |
-| `["events", city, ...]` | Approve/reject/feature via RPC | Public event set changed |
-| All query keys | Auth sign-out / external session revocation (`AuthContext.onAuthStateChange`) | Previously authorized protected data must not survive a permission change |
+| Key or copy | Invalidation owner and trigger | Residual copy / limit |
+| --- | --- | --- |
+| All TanStack queries and mutations (memory) | `AuthContext.applySession` clears on no session, account ID change, or effective platform-role change. Successful local/global sign-out and account deletion share that path. | Unchanged-role refresh and `signOut("others")` keep this tab's cache. Another tab clears only after it observes an auth transition. A demoted reviewer can retain JWT-based access until token refresh (authorization contract A3). |
+| `["entity-workspace", kind, id]`; `["my-entity-memberships", userId]`; `["my-entity-claims", userId]` | `useWorkspaceInvalidation` refreshes affected workspace and membership prefixes on team changes. `useClaimInbox` refreshes claims and memberships. On mount or entity change, `WorkspaceFrame` waits for a fresh read before showing cached data; errors fail closed. | No remote membership purge or guaranteed polling deadline for an already-open, idle screen. A fresh denial hides the workspace; there is no promise that previously copied or rendered bytes disappear remotely. |
+| `["scene", userId, ...]`: `metros`, `label`, `threads/metro`, `thread/metro/id`, `replies/metro/id`, `search/metro/query` | `sceneRepo` rechecks on reads (`staleTime: 0`). `clearSceneCache` evicts the prefix on writes and 401/403/`42501`. | A previous render or copy cannot be recalled. Session 208 recorded server proof, not live browser back/direct-link proof. |
+| `["guest-inquiry", id]`, `["my-instructor-inquiry", id]`, `["assigned-inquiry", id]`, `["instructor-inquiry", id]`, `["instructor-inquiry-inbox", instructorId, ...]` | `useInquiryConversation` invalidates related reads and removes the exact conversation query on terminal access loss. Instructor pages invalidate inboxes on assignment changes. | Remote revocation requires a fresh read; no push purge of an older open screen. |
+| `["submissions", "all"]`, `["submissionAuditLog", id]`, `["admin", "founder-requests"]`, `["admin", "founder-request", id]` | Relevant admin writes invalidate their own prefixes. `AuthContext.applySession` clears on observed role change or sign-out. | A null callback is not guaranteed when demotion, ban or remote sign-out first occurs. Database rules can differ by RPC (authorization contract A3/A4). |
+| `["events", city, sublocation, neighborhood?]`, `["events", "approved", city]`, `["event", "approved", id]`, `["metros", "active"]`, `["metros", "active-locations"]` | `useEventsQuery` scopes by location. `useAdminEvents` and `useAdminSubmissionList` invalidate `["events"]` on relevant writes. | The singular detail and metro rollups are outside that prefix. A takedown changes eligibility on the next server read, not cached copies. Public entity changes invalidate `["public-entity-detail", kind]` for workspace profile saves; other clients still revalidate independently. |
+| Local `sb-<project-ref>-auth-token` and optional `-user`; tab `salsasegura-auth-intent` | The auth client manages its auth key. `clearDeletedAccount` explicitly removes both auth keys. The callback consumes the intent in `authIntent.ts`. | Account auth and guest inquiry credentials have independent lifecycles. |
+| Tab `salsasegura-inquiry-session:<id>` | `guestSession` stores the exchanged token. `GuestInquiryPage` clears it on guest exit; `inquiryApi` clears it on session rejection. | Survives account logout by design of the separate guest flow. Closing the tab removes the local copy, not a token copied elsewhere. Server expiry/revocation governs reuse. |
+| Local `salsa.metro`, `salsa.sublocation`, `salsa.neighborhood`; PostHog memory | `CityContext` updates preferences and public discovery keys. `AuthContext` resets PostHog identity on account change or sign-out. | City preferences survive logout and are not authorization inputs. |
+| HTTP/CDN, history/back-forward cache, prerender and sitemap | `prerender-routes.mjs` and `generate-sitemap.mjs` take build-time public snapshots. No application service worker or persisted TanStack cache was found. | Rebuild and cache/crawler refresh are separate from unpublish. History can retain URLs; back-forward cache may restore an old screen. Deployed HTTP headers were not checked. |
+| Public object URL or private signed URL already issued | Unpublishing a listing does not itself remove public objects. Private issuance must recheck access, document expiry and avoid caching the URL as a permission. | A bearer URL can outlive the app session; do not promise immediate cancellation or a bound without testing the expiry and revocation path. Downloaded bytes cannot be recalled. |
 
-When a session is revoked externally (ban, demotion, sign-out on another device)
-`AuthContext` clears the whole React Query cache so cached protected data is not
-served after permissions change. Documented limit (authorization-contract A3):
-a demoted moderator keeps reviewer RLS until the JWT refreshes.
+## Verification and findings
 
-## Known gaps
+- Regression tests exercise logout, an observed external sign-out, a direct account change, a role-changing refresh, an unchanged-role refresh and an old response arriving after sign-out. The account-change and role-change tests reproduced retained non-Scene cache entries before the correction.
+- Workspace screen tests verify a slow switch to an unrelated school and a return to a previously authorized school after revocation, with mocked RPC transport. The return test reproduced stale rendering before the fix. Route guards and inquiry tests cover the client side of direct-link denials. They do not prove browser restoration or the live server.
+- Read-only Parrot dev catalog checks found all three public views selectable by `anon` and `authenticated`, with `security_invoker=false`. The public event view returned zero non-approved rows; anonymous raw event SELECT was denied by grant. Memberships, private inquiries and guest-session tables had RLS enabled and no direct SELECT for either client role. This is dev evidence, not production proof.
+- Session 208 recorded Parrot SQL/HTTP denial for revoked Scene members on their next request. Scene tables were not present in this dev catalog check. Sessions 136 and 137 define additional SQL and guest tests; their playbooks do not record passing results. Sessions 229 and 232 have no recorded signed-media expiry or revocation proof.
+- Browser acceptance still needed: use two fixture accounts on Parrot. Open A, delay the response while switching to B, then open B's copied URL in a signed-out tab. Revoke A from a second session and request A again; confirm denial and no subsequent private render. Log out during an outstanding read, then navigate back, including a back-forward cache restore. Repeat for a revoked guest link and, once approved and implemented, a private media URL before and after its documented TTL. Check same-route mounted observers on account change as well as remounts.
+- Audit and fix only proven client cache transitions here. Do not treat browser snapshots as server permissions or infer live route parity; see [integrity verification](../operations/integrity-verification.md).
 
-- The deployed `public_events` definition must be read from the database. The
-  newest migration is not proof of the live shape.
-- HTTP cache headers for the deployed host are not documented here.
-- No test proves that a newly added view column did not move an existing one.
-- Whether every public route uses the same filter set is not established. See
-  `docs/operations/integrity-verification.md`.
+## Related sessions
 
-## Last verification date
-
-2026-12-12.
+136, 137, 208, 214, 229 and 232; authorization rules live in the [authorization contract](authorization-contract.md).

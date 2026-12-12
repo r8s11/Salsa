@@ -32,6 +32,7 @@ export function useEntityWorkspace(kind: ManagedKind, id: string) {
   return useQuery({
     queryKey: [ENTITY_WORKSPACE_KEY, kind, id],
     queryFn: () => fetchEntityWorkspace(kind, id),
+    refetchOnMount: "always",
     // A refusal is an answer, not a glitch, and a failed read has its own Retry
     // control: waiting out backoff only delays the message.
     retry: false,

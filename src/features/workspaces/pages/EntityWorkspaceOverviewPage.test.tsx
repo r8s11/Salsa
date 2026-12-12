@@ -1,4 +1,5 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
+import { Link } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import EntityWorkspaceOverviewPage from "./EntityWorkspaceOverviewPage";
 import { member, pricePlan, privateOffer, renderWorkspacePage, schoolClass, schoolWorkspace } from "./workspaceTestKit";
@@ -29,6 +30,56 @@ beforeEach(() => {
 });
 
 describe("EntityWorkspaceOverviewPage", () => {
+  it("never displays the previous school's data while a different direct link is checked", async () => {
+    const denial = { data: null, error: { code: "42501", message: "You do not manage this listing." } };
+    const { promise, resolve } = Promise.withResolvers<typeof denial>();
+    rpc.mockResolvedValueOnce({ data: schoolWorkspace(), error: null });
+    rpc.mockReturnValueOnce(promise);
+    renderWorkspacePage(
+      <>
+        <Link to="/host/schools/other-school">Open another school</Link>
+        <EntityWorkspaceOverviewPage kind="school" />
+      </>,
+      "/host/schools/school-1",
+      "/host/schools/:id",
+    );
+    await screen.findByRole("heading", { name: "Salsa Academy" });
+    fireEvent.click(screen.getByRole("link", { name: "Open another school" }));
+    expect(screen.queryByRole("heading", { name: "Salsa Academy" })).not.toBeInTheDocument();
+    await screen.findByRole("status", { name: "Loading listing" });
+
+    resolve(denial);
+    expect(await screen.findByRole("heading", { name: /can’t open this listing/ })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Salsa Academy" })).not.toBeInTheDocument();
+  });
+ 
+  it("rechecks a previously opened workspace before rendering it after a revisit", async () => {
+    const denial = { data: null, error: { code: "42501", message: "You do not manage this listing." } };
+    const { promise, resolve } = Promise.withResolvers<typeof denial>();
+    rpc.mockResolvedValueOnce({ data: schoolWorkspace(), error: null });
+    rpc.mockResolvedValueOnce(denial);
+    rpc.mockReturnValueOnce(promise);
+    renderWorkspacePage(
+      <>
+        <Link to="/host/schools/other-school">Go to another school</Link>
+        <Link to="/host/schools/school-1">Return to first school</Link>
+        <EntityWorkspaceOverviewPage kind="school" />
+      </>,
+      "/host/schools/school-1",
+      "/host/schools/:id",
+    );
+    await screen.findByRole("heading", { name: "Salsa Academy" });
+    fireEvent.click(screen.getByRole("link", { name: "Go to another school" }));
+    await screen.findByRole("heading", { name: /can’t open this listing/ });
+    fireEvent.click(screen.getByRole("link", { name: "Return to first school" }));
+    expect(screen.queryByRole("heading", { name: "Salsa Academy" })).not.toBeInTheDocument();
+    await screen.findByRole("status", { name: "Loading listing" });
+
+    resolve(denial);
+    expect(await screen.findByRole("heading", { name: /can’t open this listing/ })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Salsa Academy" })).not.toBeInTheDocument();
+  });
+
   it("names the listing, its status, the caller's role and the public page", async () => {
     serve(schoolWorkspace({ role: "manager" }));
     renderWorkspacePage(<EntityWorkspaceOverviewPage kind="school" />, "/host/schools/school-1", "/host/schools/:id");

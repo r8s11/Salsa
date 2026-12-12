@@ -3,7 +3,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { posthog } from "../shared/analytics/posthog";
 import { firstTouchProperties, getFirstTouch, type FirstTouch } from "../shared/analytics/attribution";
 import { recordOwnFirstTouch } from "../features/account/api/accountRepo";
-import { clearSceneCache } from "../features/scene/api/sceneRepo";
 import type { User, Session } from "@supabase/supabase-js";
 import { supabase, supabaseAuthStorageKey } from "../lib/supabase";
 import { setAuthIntent } from "../lib/authIntent";
@@ -18,12 +17,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const role = roleFromUser(user);
   const identifiedUserId = useRef<string | null>(null);
-  const sceneUserId = useRef<string | null | undefined>(undefined);
-  const setSceneUser = useCallback((nextUserId: string | null) => {
-    if (sceneUserId.current !== nextUserId) {
-      clearSceneCache(queryClient);
-      sceneUserId.current = nextUserId;
+  const cacheActor = useRef<{ id: string; role: typeof role } | null>(null);
+  const applySession = useCallback((next: Session | null) => {
+    const previous = cacheActor.current;
+    const nextUser = next?.user ?? null;
+    const nextRole = roleFromUser(nextUser);
+    // Some protected queries are keyed only by resource. Never carry their
+    // data across an identity or effective platform-role change.
+    if (!nextUser || (previous && (previous.id !== nextUser.id || previous.role !== nextRole))) {
+      queryClient.clear();
     }
+    cacheActor.current = nextUser && { id: nextUser.id, role: nextRole };
+    setSession(next);
+    setUser(nextUser);
   }, [queryClient]);
 
   useEffect(() => {
@@ -62,11 +68,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let disposed = false;
     let authEventReceived = false;
-    const applySession = (next: Session | null) => {
+    const finishRestore = (next: Session | null) => {
       if (disposed) return;
-      setSceneUser(next?.user.id ?? null);
-      setSession(next);
-      setUser(next?.user ?? null);
+      applySession(next);
       setLoading(false);
     };
     const restoreSession = async () => {
@@ -77,7 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch {
         // Storage can reject. Stay signed out unless a newer auth event won.
       }
-      if (!authEventReceived) applySession(restored);
+      if (!authEventReceived) finishRestore(restored);
     };
     void restoreSession();
 
@@ -85,35 +89,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       authEventReceived = true;
-      applySession(session);
-      // When a session is revoked externally (ban, demotion, sign-out on
-      // another device) drop the React Query cache so previously authorized
-      // protected data is not served from a stale cache after permissions
-      // change. Explicit local sign-out clears the cache in signOut(); this
-      // covers revocation that happens outside this tab.
-      if (!session) queryClient.clear();
+      finishRestore(session);
     });
 
     return () => {
       disposed = true;
       subscription.unsubscribe();
     };
-  }, [queryClient, setSceneUser]);
+  }, [applySession]);
 
   const signInWithPassword = useCallback(async (email: string, password: string) => {
     setLoading(true);
     try {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (!error) {
-        setSceneUser(data.session?.user.id ?? null);
-        setSession(data.session);
-        setUser(data.user);
-      }
+      if (!error) applySession(data.session);
       return { error: error as Error | null, user: data.user };
     } finally {
       setLoading(false);
     }
-  }, [setSceneUser]);
+  }, [applySession]);
 
   const signUp = useCallback(async (email: string, password: string) => {
     setLoading(true);
@@ -132,16 +126,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         },
       });
       const freshUser = data.session?.user ?? null;
-      if (!error) {
-        setSceneUser(freshUser?.id ?? null);
-        setSession(data.session);
-        setUser(freshUser);
-      }
+      if (!error) applySession(data.session);
       return { error: error as Error | null, session: data.session, user: freshUser };
     } finally {
       setLoading(false);
     }
-  }, [setSceneUser]);
+  }, [applySession]);
 
   const resendConfirmation = useCallback(async (email: string) => {
     setLoading(true);
@@ -202,12 +192,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           return { error };
         }
 
-        if (scope !== "others") {
-          setSceneUser(null);
-          setSession(null);
-          setUser(null);
-          queryClient.clear();
-        }
+        if (scope !== "others") applySession(null);
 
         return { error: null };
       } catch (error) {
@@ -217,17 +202,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         };
       }
     },
-    [queryClient, setSceneUser]
+    [applySession]
   );
 
   const clearDeletedAccount = useCallback(() => {
-    setSceneUser(null);
-    setSession(null);
-    setUser(null);
-    queryClient.clear();
+    applySession(null);
     window.localStorage.removeItem(supabaseAuthStorageKey);
     window.localStorage.removeItem(`${supabaseAuthStorageKey}-user`);
-  }, [queryClient, setSceneUser]);
+  }, [applySession]);
 
   const value: AuthContextValue = {
     user,

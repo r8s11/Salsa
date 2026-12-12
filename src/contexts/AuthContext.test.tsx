@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { StrictMode, useState } from "react";
 import { act, render, screen, waitFor } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import type { Session, User } from "@supabase/supabase-js";
 import { AuthProvider } from "./AuthContext";
 import { useAuth } from "./useAuth";
@@ -493,8 +493,8 @@ it("finishes loading signed out when session restoration rejects", async () => {
   expect(await screen.findByText("Signed out")).toBeInTheDocument();
 });
 
-describe("private scene cache across authentication changes", () => {
-  it("clears cached scene content on account switch and external sign-out", async () => {
+describe("private cache across authentication changes", () => {
+  it("clears actor-independent workspace data on direct account switch and clears scene data on sign-out", async () => {
     const first = makeSession(makeUser("first"));
     const second = makeSession(makeUser("second"));
     let onChange: (event: "SIGNED_IN" | "SIGNED_OUT", session: Session | null) => void = () => {};
@@ -504,20 +504,51 @@ describe("private scene cache across authentication changes", () => {
       return { data: { subscription: { unsubscribe: vi.fn() } } } as never;
     });
     const client = new QueryClient();
-    render(<QueryClientProvider client={client}><AuthProvider><SignInTrigger /></AuthProvider></QueryClientProvider>);
+    const workspaceKey = ["entity-workspace", "school", "one"];
+    function OpenWorkspace() {
+      const { user } = useAuth();
+      const query = useQuery({ queryKey: workspaceKey, queryFn: async () => ({ privateNote: "" }), enabled: false });
+      return <p>{user?.id}: {query.data?.privateNote}</p>;
+    }
+    render(<QueryClientProvider client={client}><AuthProvider><SignInTrigger /><OpenWorkspace /></AuthProvider></QueryClientProvider>);
     await waitFor(() => expect(screen.getByTestId("user-id")).toHaveTextContent(first.user.id));
-
+ 
     client.setQueryData(["scene", first.user.id, "thread", "nyc", "one"], { title: "Private" });
-    client.setQueryData(["public", "events"], ["public"]);
+    client.setQueryData(workspaceKey, { privateNote: "First account" });
+    await screen.findByText(/First account/);
     act(() => onChange("SIGNED_IN", second));
     expect(client.getQueriesData({ queryKey: ["scene"] })).toEqual([]);
-    expect(client.getQueryData(["public", "events"])).toEqual(["public"]);
+    expect(client.getQueryData(workspaceKey)).toBeUndefined();
+    expect(screen.queryByText(/First account/)).not.toBeInTheDocument();
 
     client.setQueryData(["scene", second.user.id, "thread", "nyc", "one"], { title: "Other private" });
     act(() => onChange("SIGNED_OUT", null));
     expect(client.getQueriesData({ queryKey: ["scene"] })).toEqual([]);
     expect(screen.getByTestId("user-id")).toHaveTextContent("none");
   });
+});
+
+it("drops reviewer data on a role change, but not on a same-role token refresh", async () => {
+  const reviewer = makeUser("moderator");
+  const initial = makeSession(reviewer);
+  const demoted = makeSession({ ...reviewer, app_metadata: {} });
+  let onChange: (event: "TOKEN_REFRESHED", session: Session) => void = () => {};
+  vi.mocked(supabase.auth.getSession).mockResolvedValue({ data: { session: initial } } as never);
+  vi.mocked(supabase.auth.onAuthStateChange).mockImplementationOnce((callback) => {
+    onChange = callback;
+    return { data: { subscription: { unsubscribe: vi.fn() } } } as never;
+  });
+  const client = new QueryClient();
+  render(<QueryClientProvider client={client}><AuthProvider><SignInTrigger /></AuthProvider></QueryClientProvider>);
+  await waitFor(() => expect(screen.getByTestId("role")).toHaveTextContent("moderator"));
+  const key = ["submissions", "all"];
+  client.setQueryData(key, ["reviewer-only"]);
+  act(() => onChange("TOKEN_REFRESHED", { ...initial, access_token: "refreshed" }));
+  expect(client.getQueryData(key)).toEqual(["reviewer-only"]);
+
+  act(() => onChange("TOKEN_REFRESHED", demoted));
+  expect(screen.getByTestId("role")).toHaveTextContent("none");
+  expect(client.getQueryData(key)).toBeUndefined();
 });
 
 it("does not repopulate the scene cache when an old-account request finishes after sign-out", async () => {

@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { GUIDES, guidePath, loadGuideSource } from '../guides';
@@ -6,6 +7,7 @@ import { parseGuide } from '../markdown/parseGuide';
 import { useDocumentMeta } from '../../../shared/seo/useDocumentMeta';
 import { canonicalUrl } from '../../../utils/seo';
 import routeMeta from '../../../shared/seo/routeMeta.json';
+import { useFaqStructuredData } from '../useFaqStructuredData';
 import "../../../components/marketing/LegalPage.css";
 import '../help.css';
 
@@ -25,6 +27,8 @@ function splitTasks(source: string): [string, string] {
 export default function HelpIndexPage() {
   useDocumentMeta({...routeMeta.help, canonical:canonicalUrl('/help'), robots:'index, follow'});
   const source = useQuery({queryKey:['help-guide','index'],queryFn:()=>loadGuideSource('index')});
+  const parsed = useMemo(()=>source.data ? parseGuide(source.data) : undefined,[source.data]);
+  useFaqStructuredData(parsed, '/help');
   const [tasks, reference] = source.data ? splitTasks(source.data) : ['', ''];
   const roles = <nav aria-labelledby="help-roles" className="help-guides">
     <h2 id="help-roles" tabIndex={-1}>Guides by role</h2>

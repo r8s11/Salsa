@@ -6,6 +6,7 @@ import { parseGuide } from '../markdown/parseGuide';
 import { MarkdownBlocks } from '../markdown/MarkdownBlocks';
 import { useDocumentMeta } from '../../../shared/seo/useDocumentMeta';
 import { canonicalUrl } from '../../../utils/seo';
+import { useFaqStructuredData } from '../useFaqStructuredData';
 import NotFoundPage from '../../../pages/NotFoundPage';
 import "../../../components/marketing/LegalPage.css";
 import '../help.css';
@@ -14,6 +15,7 @@ function Guide({guide}:{guide:GuideMeta}) {
   const { hash } = useLocation();
   const source = useQuery({queryKey:['help-guide',guide.slug],queryFn:()=>loadGuideSource(guide.slug),select:parseGuide});
   useDocumentMeta({title:guide.title,description:guide.description,canonical:canonicalUrl(guidePath(guide.slug)),robots:'index, follow'});
+  useFaqStructuredData(source.data, guidePath(guide.slug));
   useEffect(()=>{
     if (!source.data || !hash) return;
     let id: string;

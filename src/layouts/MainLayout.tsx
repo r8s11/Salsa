@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Header from "../components/layout/public/Header";
 import Footer from "../components/layout/public/Footer";
@@ -7,6 +8,7 @@ import SkipLink from "../shared/a11y/SkipLink";
 import CartProvider from "../features/shopify/cart/CartProvider";
 import CartDrawer from "../features/shopify/cart/CartDrawer";
 import PublicMetroScope from "./PublicMetroScope";
+import { generateWebSiteStructuredData, injectStructuredData } from "../utils/seo";
 
 /**
  * First focusable element on every public page. The home page's job is the
@@ -26,6 +28,13 @@ function PublicSkipLink() {
 }
 
 function MainLayout() {
+  useEffect(() => {
+    const id = "website-data";
+    const data = generateWebSiteStructuredData();
+    injectStructuredData(data.replace(/</g, "\\u003c"), id);
+    return () => document.getElementById(id)?.remove();
+  }, []);
+
   return (
     <PublicMetroScope>
       <CartProvider>

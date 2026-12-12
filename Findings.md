@@ -834,3 +834,9 @@ The prerenderer read env files with `process.loadEnvFile`, which keeps a value t
 - Added a tested hreflang helper (`src/shared/seo/languageAlternates.ts`) that annotates only complete, reciprocal English/Spanish pairs with self references and an `x-default`. No pair exists yet (8 English help guides, 1 Spanish-only guide), so the inventory is empty and nothing false is published.
 - Evidence: 6 tests passed; tsc and eslint exit 0; the built help HTML contains no `hreflang`.
 - Next: add `{ en, es, complete: true }` when a person verifies a complete Spanish translation.
+
+## 2026-12-12 — Session 310 closeout
+
+- Added a bounded internal link crawl (`scripts/public-routes/link-crawl.mjs`). The production build had no broken internal links (58 pages crawled), so nothing was repaired; every declared public route and 80 sampled sitemap URLs returned 200.
+- Evidence: 8 crawl tests passed; the real crawl printed 0 BROKEN lines and skipped private areas by design.
+- Limitation: bounded to 60 pages and to the served HTML; external links are not checked offline.

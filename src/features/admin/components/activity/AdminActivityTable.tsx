@@ -122,7 +122,7 @@ export default function AdminActivityTable({
                     <span className="admin-activity-table__actor">{activityActorLabel(entry)}</span>
                   </td>
                   <td>
-                    <span className={`admin-chip admin-chip--${CATEGORY_LABEL[category]}`}>
+                    <span className={`admin-chip admin-chip--${category}`}>
                       {CATEGORY_LABEL[category]}
                     </span>
                   </td>
@@ -171,7 +171,7 @@ export default function AdminActivityTable({
                     {activityActionLabel(entry)}
                   </span>
                 </a>
-                <span className={`admin-chip admin-chip--${CATEGORY_LABEL[category]}`}>
+                <span className={`admin-chip admin-chip--${category}`}>
                   {CATEGORY_LABEL[category]}
                 </span>
               </header>

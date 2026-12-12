@@ -154,7 +154,7 @@
 .admin-toolbar__filters-btn--active {
   background: var(--admin-brand-tint);
   color: var(--admin-brand-text);
-  border-color: var(--admin-brand-border);
+  border-color: var(--admin-brand);
 }
 
 .admin-toolbar__filters-text {

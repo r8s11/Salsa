@@ -487,6 +487,51 @@ html:has(.admin-shell),
   color: var(--admin-brand-hover);
 }
 
+/* Activity category chips. The Activity list and detail pages emit
+   `.admin-chip--<category slug>`; one hue per category so the same entry
+   reads the same in the table and on the detail page.
+   `settings` stays deliberately neutral: it is infrastructure, not a
+   content family, and must not borrow a category hue. */
+.admin-shell .admin-chip--events {
+  background: var(--admin-chip-blue-tint);
+  color: var(--admin-chip-blue-ink);
+}
+
+.admin-shell .admin-chip--submissions {
+  background: var(--admin-chip-cyan-tint);
+  color: var(--admin-chip-cyan-ink);
+}
+
+.admin-shell .admin-chip--users {
+  background: var(--admin-chip-green-tint);
+  color: var(--admin-chip-green-ink);
+}
+
+.admin-shell .admin-chip--organizers {
+  background: var(--admin-chip-purple-tint);
+  color: var(--admin-chip-purple-ink);
+}
+
+.admin-shell .admin-chip--venues {
+  background: var(--admin-chip-orange-tint);
+  color: var(--admin-chip-orange-ink);
+}
+
+.admin-shell .admin-chip--taxonomy {
+  background: var(--admin-chip-yellow-tint);
+  color: var(--admin-chip-yellow-ink);
+}
+
+.admin-shell .admin-chip--security {
+  background: var(--admin-chip-rose-tint);
+  color: var(--admin-chip-rose-ink);
+}
+
+.admin-shell .admin-chip--settings {
+  background: var(--admin-surface-secondary);
+  color: var(--admin-nav-text);
+}
+
 .admin-shell .admin-filter-chip {
   display: inline-flex;
   align-items: center;

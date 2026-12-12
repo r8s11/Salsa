@@ -103,7 +103,6 @@
      own data-arriving entrance, so stagger only the galley list. */
   .admin-overview .desk__list--galley > li {
     animation: admin-row-appear 0.35s ease-out both;
-    animation-delay: calc(var(--admin-sibling-index, 1) * 0.05s);
   }
 
   @supports (animation-delay: calc(sibling-index() * 0.05s)) {

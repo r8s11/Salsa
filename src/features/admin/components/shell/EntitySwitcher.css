@@ -43,13 +43,13 @@
 }
 
 .entity-switcher__row:hover {
-  border-color: var(--admin-border-hover, var(--admin-text-secondary));
+  border-color: var(--admin-border-md);
   background: var(--admin-surface-secondary);
   text-decoration: none;
 }
 
 .entity-switcher__row:focus-visible {
-  outline: 2px solid var(--admin-focus-ring, #2563eb);
+  outline: 2px solid var(--admin-brand-ring);
   outline-offset: 2px;
 }
 

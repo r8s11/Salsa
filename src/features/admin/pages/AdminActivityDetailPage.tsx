@@ -11,6 +11,7 @@ import {
 } from "../model/auditActivityQuery";
 import AdminLoadingState from "../components/common/AdminLoadingState";
 import AdminErrorBanner from "../components/common/AdminErrorBanner";
+import "./AdminActivityDetailPage.css";
 
 export default function AdminActivityDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -33,11 +34,13 @@ export default function AdminActivityDetailPage() {
 
   if (!entry) {
     return (
-      <div className="admin-activity-detail-page__empty">
-        <h2>Activity entry not found</h2>
-        <Link to="/admin/activity" className="admin-btn admin-btn--secondary">
-          ← Back to Activity
-        </Link>
+      <div className="admin-activity-detail-page">
+        <div className="admin-activity-detail-page__empty">
+          <h2>Activity entry not found</h2>
+          <Link to="/admin/activity" className="admin-btn admin-btn--secondary">
+            ← Back to Activity
+          </Link>
+        </div>
       </div>
     );
   }
@@ -78,7 +81,10 @@ export default function AdminActivityDetailPage() {
         relatedRecordLink = { label: "View School", href: `/admin/schools/${entry.entity_id}` };
         break;
       case "instructor":
-        relatedRecordLink = { label: "View Instructor", href: `/admin/instructors/${entry.entity_id}` };
+        relatedRecordLink = {
+          label: "View Instructor",
+          href: `/admin/instructors/${entry.entity_id}`,
+        };
         break;
       case "dj":
         relatedRecordLink = { label: "View DJ", href: `/admin/djs/${entry.entity_id}` };
@@ -140,7 +146,7 @@ export default function AdminActivityDetailPage() {
           <div className="admin-activity-detail-page__field">
             <span className="admin-activity-detail-page__label">Category</span>
             <span>
-              <span className={`admin-chip admin-chip--${CATEGORY_LABEL[category]}`}>
+              <span className={`admin-chip admin-chip--${category}`}>
                 {CATEGORY_LABEL[category]}
               </span>
             </span>

@@ -66,6 +66,7 @@ npm run dev
 | `npx vitest run`        | Vitest test suite, single pass       |
 | `npm run lint`          | ESLint                               |
 | `npm run check:docs`    | Offline Markdown and instruction checks |
+| `npm run plan:approvals` | Read-only decisions and verification inbox |
 | `npm run format`        | Prettier                             |
 | `npm run import-events` | Import events from an ICS feed (dry run by default) |
 
@@ -78,6 +79,45 @@ are excluded from Vitest discovery. Application `src/**` discovery is unchanged.
 Shared browser API shims live in `src/test/setup.ts` and run before component
 imports. The `matchMedia` shim defaults to nonmatching queries and supports
 modern and legacy change listeners; media-sensitive tests supply their own matches.
+
+### Review the local plan
+
+Run `npm run plan:review` in a terminal. Use `j`/`k` or arrows to move, `/` to
+search, `?` for help, and `q` to save your position and quit.
+
+| Key | Action |
+| --- | --- |
+| `o` | Place or remove a hold, review completion evidence, or request more work. |
+| `a` / `u` | Assign or clear a model restriction. |
+| `c` / `r` | List active and stale claims, or release a claim you own by ID. |
+| `e` | Read the implementation handoff, acceptance evidence, and completion blockers. |
+
+Mutation prompts default to **No**. An active claim locks owner changes; the claimant
+may complete its own task after verification. A stale claim does not grant release rights.
+See the local audit with `npm run plan:assignments -- --audit --json`.
+
+Approved playbooks authorize routine implementation and technical verification within
+their scope. `npm run plan:next` can select either kind; an implemented task must be
+verified, not rebuilt. Claim the selected task with `npm run plan:claim -- <id>`.
+An unrestricted task needs no manual model assignment. Explicit individual and group
+restrictions, holds, dependencies, capabilities and existing production or outreach
+permissions remain in force.
+
+Run `npm run plan:approvals` for the read-only decisions and verification inbox.
+Missing technical evidence is work for an eligible agent, not an owner approval.
+Genuine policy decisions and missing external information remain open until resolved.
+After all checks pass, the claiming agent may close the task with
+`npm run plan:review -- --complete <id>`; use `--runner <model>` for a restricted
+task. Completion uses the existing evidence, locking and audit paths.
+
+For completion, identify mandatory checks using
+`- **Mandatory checks:** integration, privacy` before the playbook’s handoff
+or in its linked acceptance document. Recognized eval case headings in the
+linked document also count. In the handoff, give each required ID one
+`- Check integration: passed — <observed result>` entry alongside the usual
+commands, tested state, date, and findings. A generic passing command or a
+missing, skipped, failed, or historical result does not qualify. Completion closes
+the tracker row and removes the open backlog entry; it keeps the handoff.
 
 ### Documentation checks and protected instructions
 
@@ -209,6 +249,7 @@ See [Host event access](docs/operations/events-and-geography.md#host-event-acces
 - [PRODUCT.md](PRODUCT.md) — product purpose, audiences, and constraints
 - [DESIGN.md](DESIGN.md) — visual authority and interaction contracts
 - [AGENTS.md](AGENTS.md) — shared coding-agent guidance; tool-specific entry points load this file
+- [Foundations](docs/foundations/README.md) — shared technical contracts and the capability locator
 - [Operations](docs/operations/) — deployment prerequisites, integrations, and verification runbooks
 - [Integrity verification](docs/operations/integrity-verification.md) — Z3 reports, local database parity, and shadow import checks
 - [Product improvement backlog](docs/user-guides/improvements.md) — guide-driven evidence and proposals

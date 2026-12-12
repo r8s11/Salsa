@@ -596,6 +596,25 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 - `src/utils/seo.test.ts`: 1 pre-existing baseline failure (structured data host/performer), unrelated, not fixed.
 - Full handoff: `docs/plans/sessions/280-social-preview-images.md` (`## Handoff` section).
 
+## 2026-12-11 — Session 281 closeout
+
+- BreadcrumbList + WebSite SearchAction shipped: entity pages Home > directory > entity, directory pages Home > directory, site-wide SearchAction to `/calendar?q={search_term_string}`; calendar reads initial `q` param. Empty trails emit nothing.
+- Evidence: session 281 handoff (`## Handoff` section): seo breadcrumb/WebSite tests 3 passed, calendar q test 1 passed, `npx tsc -b` exit 0, ESLint clean on touched files, `npm run build` success (790 routes prerendered).
+- Known: one pre-existing `src/utils/seo.test.ts` assertion mismatch in untouched `generateEventStructuredData` (also noted in session 280 closeout above), not fixed here.
+
+## 2026-12-11 — Session 282 closeout
+
+- Homepage/metro first screen now answers “what is on this week in {city}”: dance-week range + approved-event count + next three upcoming events (weekday, time, venue), or an honest quiet-week sentence linking to the next populated week via calendar `?week=`.
+- Evidence: session 282 handoff (`## Handoff` section): CityWeekAnswer/Calendar/Events/WeekendPicks suites 52 passed, `npx tsc -b` exit 0, ESLint clean, `npm run build` success (790 prerendered).
+- Known: strip renders nothing on feed error or before load; week math reuses the itinerary dance-week model and each event's display zone.
+
+## 2026-12-11 — Session 283 closeout
+
+- Crawler policy published in `public/robots.txt`: named search/AI crawlers + `*` may read public pages; `/admin/`, `/host/`, `/signin`, `/auth/`, `/founders` disallowed for all. Summary URL named in file header.
+- `/llms.txt` generated at postbuild from public projections only (approved upcoming events, active metros, active directory counts); same fallback pattern as sitemap.
+- Evidence: session 283 handoff — public-routes suites 46 passed incl. new llms/robots tests, `npx tsc -b` exit 0, ESLint clean, `npm run build` success (dist/llms.txt 9,145 bytes from live public data, 790 prerendered).
+- Known: summary is build-time snapshot; counts refresh on each deploy. Directory kinds listed as counts only (bare kind prefixes are entity-page routes, not list pages).
+
 ## 2026-12-12 — Session 284 closeout
 
 - Event cover groups known type, attributes, display-zone date/time, venue, neighborhood, price and host before the description; unknown facts stay absent.
@@ -647,12 +666,21 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 - Inventoried existing metadata, canonical, social, structured-data, breadcrumb, language, crawler and sitemap ownership in the external SEO/AEO contracts. No competing implementation or application changes.
 - Evidence: seven focused metadata/build test files passed (66 tests); `npm run check:docs` and `npm run check:plan` passed. Handoff records source paths and tested working-tree state.
 - Gaps: client/prerender event JSON-LD duplicate logic and assume USD for qualifying offers without a public currency field; calendar uses a four-hour display default. Local FAQ/breadcrumb changes belong to another session. Production behavior, listing accuracy and ranking were not verified.
+
+## 2026-12-12 — Session 397 closeout
+
+- Verified and extended the shared capability map instead of rewriting it. Inventory `docs/foundations/capability-inventory.md` grew from 35 to 37 rows; rows 4, 5, 20 and 30 moved from Documented to Verified after reading their SQL objects. Reuse matrix grew from 28 to 29 records with `row-level-security` (owner 398).
+- Corrected the matrix session-ID rule: playbooks below id 100 are zero-padded, so ids 23, 24, 53, 66, 67, 71 and 74 failed validation. All now resolve. 29 records, 0 path or session problems.
+- Status counts from the file: 5 verified, 18 partial, 5 missing, 1 unverified. Missing, with the search named: reviews, recognition and peer thanks, community requests, clip feedback, journey proof.
+- Evidence: `npm run check:docs` and `npm run check:plan` passed (219 open tasks); dated record `docs/audits/2026-12-12-application-capability-inventory.md`. No database queried, no test run, so status is a source read only.
+
 ## 2026-12-12 — Session 398 closeout
 
 - Reconciled the admin predicates: `is_admin()` and `is_platform_admin()` have identical bodies, so the difference was naming. `is_organizer()` is defined and granted with no caller; the organizer claim alone opens only the `/host` landing page.
 - Two open risks recorded, not patched: a live session keeps the old role claim after `admin_set_user_role()`; a suspended moderator keeps the claim, and the founder RPCs check `is_moderator()` without `account_is_active()`. No defect was proven at runtime, so no migration was added.
 - Delivered `docs/foundations/authorization-contract.md` with a 22-row actor–permission matrix, 15 enforcing functions, 10 numbered mismatches, the active-member rule and six SQL cases that close the untested rows. Corrected a `viewer` team role that no constraint allows, in `entity-ownership.md`.
 - Evidence: guard tests passed (53 tests, including two new cases for moderator and organizer refusal); `npx tsc --noEmit`, eslint, `npm run check:docs` and `npm run check:plan` passed; matrix parses with 29 records. No database was queried — parrot was unavailable — so no policy was executed and A3/A4 stay untested.
+
 ## 2026-12-12 — Session 399 closeout
 
 - One ownership and affiliation contract replaces the placeholder: canonical IDs, a nine-row relationship map with grant, non-grant and writer, the role ladder with its enforcing function, eight authority boundaries, an 18-row lifecycle, eight revocation rules, public display per relation, twelve reusable seams and eight findings (O1–O8).
@@ -660,6 +688,19 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 - Conflicts recorded, not patched, because each needs a decision: instructor inquiries require exactly one active owner while the team RPC allows two (O5); a suspended sole owner makes a listing claimable but the approval grants `manager` only (O6); `venues` has no hard-delete guard and the polymorphic IDs have no foreign key (O1).
 - Out of scope and stated: performance teams have no schema (session 173, parked); `public.school_instructors` exists in production only with direct grants, and nothing in this repository reads it.
 - Evidence: new `src/features/workspaces/model.test.ts` pins the client role ladder and mirrored vocabularies (7 cases, 18 with the claim inbox); `npx tsc --noEmit`, eslint, `npm run check:docs` and `npm run check:plan` passed; matrix parses with 29 records. No database was queried — parrot was unavailable — so V1–V9 and the five existing SQL acceptance tests were not run.
+
+## 2026-12-12 — Session 415 closeout
+
+- Public design alignment passed. Home, calendar and source detect returned no findings. Responsive captures and JSON: `artifacts/desk-public/`.
+
+## 2026-12-12 — Session 416 closeout
+
+- Admin composition passed. All 29 pages inventoried; 1,153 admin, guard and layout tests passed. See `docs/operations/admin-feature.md`.
+
+## 2026-12-12 — Session 417 verification
+
+- Partial: 4,492 tests passed; scripts/check-plan.test.mjs:1202 requires openrouter/google/gemini-4-neon, absent from the installed registry. Build, lint, types, docs, plan and tokens passed. See docs/plans/sessions/417-desk-public-verification.md.
+- Closed after the owner chose to trim the registry: `opencode auth list` holds no OpenRouter provider, so the `neon` and `flint` aliases and the five OpenRouter group members left `scripts/plan-model-groups.json`. Full suite now passes: 4,493 tests. Read the same handoff.
 
 ## 2026-12-12 — Session 401 closeout
 

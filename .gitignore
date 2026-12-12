@@ -212,8 +212,16 @@ graphify-out/
 !/docs/operations/integrity-verification.md
 !/docs/operations/instructor-metrics.md
 !/docs/operations/consent-retention.md
+
+# Shared application foundations contracts, indexed for agents.
+!/docs/foundations/
+/docs/foundations/*
+!/docs/foundations/*.md
+!/docs/foundations/*.yaml
+
 !/docs/plans/
-/docs/plans/*
+/docs/plans/sessions
+/docs/plans/back*
 !/docs/plans/documentation-ci/
 
 videos/

@@ -40,6 +40,48 @@ entity directory, and a Shopify-backed shop.
 - Plans, audits, status snapshots, and archived guides are dated evidence, not live
   implementation contracts. Check the current code before following them.
 
+## Shared Application Foundations
+
+`docs/foundations/` is the knowledge base for shared technical contracts.
+[README.md](docs/foundations/README.md) is the capability locator and names the
+verified path for each contract. [capability-inventory.md](docs/foundations/capability-inventory.md)
+lists what exists. [capability-reuse-matrix.yaml](docs/foundations/capability-reuse-matrix.yaml)
+names the one mechanism to reuse, with its status, consumers, foundation session
+and known limits.
+
+Read those three before you change a shared mechanism. Then load only the
+contracts your session names.
+
+1. Consult the capability inventory and reuse matrix before you implement.
+2. Load only the technical contracts relevant to the assigned session.
+3. Inspect the existing services, repositories, components, types, database
+   functions, policies and fixtures.
+4. Reuse an existing capability before you implement a competing solution.
+5. Preserve domain-specific business rules and authorization boundaries.
+6. Avoid speculative abstractions. Add one only for an existing second consumer.
+7. Coordinate ownership of shared files. One writer at a time for a contract, the
+   foundations index, a test kit and `scripts/check-docs.mjs`.
+8. Reuse the established test scenarios and fixtures.
+9. Record a newly discovered reusable capability in the inventory and matrix.
+10. Distinguish a verified capability from a proposed or incomplete one. Use the
+    matrix status values, and never present a proposal as implemented.
+11. Preserve every existing backlog record, dependency and dispatch priority.
+12. Treat a foundation session as an accelerator, not a prerequisite. Never add a
+    dependency for administrative ordering.
+13. Never bypass a security, consent, authorization or data-integrity requirement
+    to reuse a mechanism.
+14. Keep technical documentation in this repository, under `docs/`.
+15. Keep growth documentation in the external workspace at
+    `/Volumes/SANDISK USB/work/marketing/Salsasegura/docs/growth`. The **External
+    Growth Knowledge Base** section below owns its rules.
+16. Do not repeat research or repository exploration when reliable, dated evidence
+    already exists.
+
+If the inventory or a contract is missing, unreadable or stale, inspect the actual
+implementation and continue independently. Record what was unavailable. Do not
+create a competing architecture as a temporary workaround. A contract states a rule
+and a seam; the code decides behavior.
+
 ## Do the next task
 
 Run these steps once per task, in order. `docs/plans/phases-rules.md` → **Next task**
@@ -65,8 +107,11 @@ owns the full rules; this is the command sequence.
    dependencies, model restrictions, holds, evidence checks and the audit trail. Otherwise
    keep the task open with the next verification step or genuine human decision.
 9. **Release:** `npm run plan:release -- <id>`. Release only your own claim.
-10. **Report:** Finished / Waiting / Next, naming the commands, evidence and any missing
-   artifacts.
+10. **Commit:** Commit the task's own changes after the handoff and release, including
+    incomplete work with its limitations recorded. Do not include another session's changes;
+    if there are no task changes to commit, say so.
+11. **Report:** Finished / Waiting / Next, naming the commands, evidence, commit and any
+    missing artifacts.
 
 Never stash, reset, clean or overwrite another session's uncommitted work. Claims and
 release touch only files outside the working tree.
@@ -378,3 +423,70 @@ Auto-Clarity: plain prose for security warnings, irreversible actions, step orde
 Boundaries: code, comments, commits, PRs, docs written normal; existing comments kept unless asked.
 Floor: code, commands, paths, numbers and error strings verbatim; never drop not/never/no/only.
 <!-- caveman-end -->
+
+## External Growth Knowledge Base
+
+**Canonical path:** `/Volumes/SANDISK USB/work/marketing/Salsasegura/docs/growth`
+
+The external workspace is the canonical knowledge base for marketing, SEO, AEO,
+acquisition, retention, audience intelligence, behavioral design, content strategy,
+community growth, and distribution. It is maintained outside the application repository.
+
+### Context routing
+
+Before growth-related work, check workspace availability, read its `README.md`, and
+load only documents relevant to the task:
+
+| Task category | Required context |
+|---|---|
+| Growth strategy | `strategy.md`, `architecture.md` |
+| Audience research | `audiences.md`, `jobs-to-be-done.md` |
+| Brand positioning | `brand-positioning.md`, `messaging-library.md` |
+| SEO | `seo-contract.md`, `search-intent-registry.yaml` |
+| AEO | `aeo-contract.md`, `source-verification.md` |
+| Content creation | `content-inventory.yaml`, `templates/` |
+| Behavioral design | `behavioral-principles.md`, `ethical-guardrails.md` |
+| Analytics | `analytics-taxonomy.yaml` |
+| Experimentation | `experiment-registry.yaml` |
+| Distribution | `distribution-channels.md` |
+| Local market research | `market-intelligence/` |
+| Public data | `public-data-contract.md`, `source-verification.md` |
+| Shared infrastructure | `architecture.md`, relevant contracts |
+
+Apply this routing to existing sessions 272–396 where present and all future
+growth-related sessions, regardless of numeric ID.
+
+### Operating rules
+
+1. Consult existing growth knowledge before conducting duplicate research.
+2. Reuse established audience definitions, terminology, contracts, strategies, and templates.
+3. Store reusable growth research and strategic findings in the external workspace.
+4. Store application code, migrations, implementation tests, task registries, session playbooks, and technical execution evidence in the main repository.
+5. Never create a competing growth knowledge base inside the application repository.
+6. Never introduce a runtime, build, CI/CD, or deployment dependency on the external workspace.
+7. Use existing application infrastructure before proposing competing systems.
+8. Distinguish verified findings, hypotheses, recommendations, and experimental results.
+9. Preserve existing authorization, privacy, moderation, and entity relationships.
+10. Coordinate concurrent document and implementation changes.
+11. Load only relevant context to minimize token consumption.
+12. Record reusable discoveries so subsequent agents do not repeat the same work.
+13. Preserve existing backlog records, task IDs, statuses, approvals, and dependencies.
+14. Do not introduce mandatory human reviews for routine, reversible work unless required by an existing security, authorization, or publication policy.
+
+### Workspace availability
+
+The workspace is on an external USB volume and may be unavailable to remote agents.
+Check availability and quote paths containing spaces. Use an alternate mount only if
+explicitly supplied and verified to represent the same workspace. Report unavailable
+context accurately, continue independently using repository evidence where possible,
+and record assumptions and missing context in execution evidence. Never create a
+substitute knowledge base or invent missing research. Workspace unavailability alone
+must not block an otherwise independently executable task.
+
+### Authority boundaries
+
+The external workspace is authoritative for growth strategy, research, messaging,
+audience intelligence, content planning, and behavioral guidance. The application
+repository is authoritative for implementation, technical architecture, security,
+permissions, tests, migrations, and task execution. External guidance must not override
+application security policies or established technical contracts.

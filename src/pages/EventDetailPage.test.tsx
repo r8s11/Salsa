@@ -266,7 +266,8 @@ describe("EventDetailPage", () => {
     renderPage();
 
     await screen.findByRole("heading", { name: "Havana Nights" });
-    expect(document.title).toBe("Havana Nights | Salsa Segura");
+    // The title keeps the night's own date, as the prerendered page does.
+    expect(document.title).toBe("Havana Nights · Fri, Oct 23 | Salsa Segura");
     expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
       "content",
       "A real event description."

@@ -24,6 +24,13 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildEntityStructuredData } from "../../src/shared/seo/entityStructuredData.mjs";
+import {
+  entityMetaDescription,
+  entityMetaTitle,
+  eventMetaDescription,
+  eventMetaTitle,
+  placeLabel,
+} from "../../src/shared/seo/pageMeta.mjs";
 import { renderDjSleeve, SLEEVE_HEIGHT, SLEEVE_WIDTH } from "../dj-share-sleeve.mjs";
 import {
   CANONICAL_ORIGIN,
@@ -46,22 +53,65 @@ const PAST_LIMIT = 10;
 const DETAIL_CONCURRENCY = 8;
 const DESCRIPTION_LIMIT = 300;
 const EVENT_FIELDS = [
-  "id", "slug", "title", "description", "event_type", "event_types", "event_date", "location", "address", "city", "host",
-  "price_type", "price_amount", "rsvp_link", "image_url", "image_urls", "poster_image_url", "public_entities",
+  "id",
+  "slug",
+  "title",
+  "description",
+  "event_type",
+  "event_types",
+  "event_date",
+  "location",
+  "address",
+  "city",
+  "host",
+  "price_type",
+  "price_amount",
+  "rsvp_link",
+  "image_url",
+  "image_urls",
+  "poster_image_url",
+  "public_entities",
 ].join(",");
-const EVENT_TYPE_LABELS = { social: "Social", class: "Class", workshop: "Workshop", live_music: "Live Music", concert: "Concert" };
+const EVENT_TYPE_LABELS = {
+  social: "Social",
+  class: "Class",
+  workshop: "Workshop",
+  live_music: "Live Music",
+  concert: "Concert",
+};
 
 const shortWhen = new Intl.DateTimeFormat("en-US", {
-  timeZone: TIME_ZONE, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+  timeZone: TIME_ZONE,
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
 });
-const fullWhen = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, dateStyle: "full", timeStyle: "short" });
-const asOfDay = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, month: "long", day: "numeric", year: "numeric" });
+const fullWhen = new Intl.DateTimeFormat("en-US", {
+  timeZone: TIME_ZONE,
+  dateStyle: "full",
+  timeStyle: "short",
+});
+const asOfDay = new Intl.DateTimeFormat("en-US", {
+  timeZone: TIME_ZONE,
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+});
 
 const escapeHtml = (value) =>
-  String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  String(value).replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+  );
 
 /** JSON for an inline <script>: no character in the output can close the tag or start a comment. */
-const jsonLd = (value) => JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+const jsonLd = (value) =>
+  JSON.stringify(value).replace(
+    /[<>&\u2028\u2029]/g,
+    (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`
+  );
 
 const text = (value) => (typeof value === "string" ? value.trim() : "");
 
@@ -85,21 +135,28 @@ const paragraphs = (value) =>
 function metaDescription(value, fallback) {
   const flat = text(value).replace(/\s+/g, " ");
   if (!flat) return fallback;
-  return flat.length <= DESCRIPTION_LIMIT ? flat : `${flat.slice(0, DESCRIPTION_LIMIT).replace(/\s+\S*$/, "")}…`;
+  return flat.length <= DESCRIPTION_LIMIT
+    ? flat
+    : `${flat.slice(0, DESCRIPTION_LIMIT).replace(/\s+\S*$/, "")}…`;
 }
 
 const hasDate = (value) => typeof value === "string" && Number.isFinite(Date.parse(value));
-const usableEvent = (event) => Boolean(eventPath(event) && text(event.title) && hasDate(event.event_date));
+const usableEvent = (event) =>
+  Boolean(eventPath(event) && text(event.title) && hasDate(event.event_date));
 const byName = (a, b) => text(a.name).localeCompare(text(b.name));
 const link = (href, label) => `<a href="${escapeHtml(href)}">${escapeHtml(label)}</a>`;
-const section = (heading, items) => (items.length ? `<h2>${escapeHtml(heading)}</h2><ul>${items.map((item) => `<li>${item}</li>`).join("")}</ul>` : "");
+const section = (heading, items) =>
+  items.length
+    ? `<h2>${escapeHtml(heading)}</h2><ul>${items.map((item) => `<li>${item}</li>`).join("")}</ul>`
+    : "";
 
 function eventItem(event) {
   const place = text(event.location) ? ` · ${escapeHtml(text(event.location))}` : "";
   return `${link(eventPath(event), event.title)} · <time datetime="${escapeHtml(event.event_date)}">${escapeHtml(shortWhen.format(new Date(event.event_date)))}</time>${place}`;
 }
 
-const eventItems = (events, limit = LIST_LIMIT) => events.filter(usableEvent).slice(0, limit).map(eventItem);
+const eventItems = (events, limit = LIST_LIMIT) =>
+  events.filter(usableEvent).slice(0, limit).map(eventItem);
 
 /** A linked name when the reference is routable, plain text otherwise. */
 function refLink(ref) {
@@ -108,30 +165,56 @@ function refLink(ref) {
   return path ? link(path, ref.name) : escapeHtml(ref.name);
 }
 
-const refLinks = (refs) => (Array.isArray(refs) ? refs : []).map(refLink).filter(Boolean).join(", ");
+const refLinks = (refs) =>
+  (Array.isArray(refs) ? refs : []).map(refLink).filter(Boolean).join(", ");
 
 function locationLine(entity) {
-  return [text(entity.address), text(entity.city).replace(/-/g, " "), text(entity.state_region), text(entity.country)].filter(Boolean).join(", ");
+  return [
+    text(entity.address),
+    text(entity.city).replace(/-/g, " "),
+    text(entity.state_region),
+    text(entity.country),
+  ]
+    .filter(Boolean)
+    .join(", ");
 }
 
 const pageMain = (heading, ...parts) =>
   `<main style="max-width: 960px; margin: 0 auto; padding: 32px"><h1>${escapeHtml(heading)}</h1>${parts.join("")}</main>`;
 
-const asOfNote = (data) => (data.loaded ? `<p>Details as of ${escapeHtml(asOfDay.format(data.builtAt))}. Current details load when JavaScript is enabled.</p>` : "");
+const asOfNote = (data) =>
+  data.loaded
+    ? `<p>Details as of ${escapeHtml(asOfDay.format(data.builtAt))}. Current details load when JavaScript is enabled.</p>`
+    : "";
 
 function exploreLinks(data) {
-  const metros = routeMeta.prerenderedMetros.map((metro) => link(`/events/${metro.slug}`, `${metro.name} salsa & bachata events`));
-  return section("Explore", [link("/calendar", "Dance event calendar"), ...metros, link("/discover", "Discover dance communities")]);
+  const metros = routeMeta.prerenderedMetros.map((metro) =>
+    link(`/events/${metro.slug}`, `${metro.name} salsa & bachata events`)
+  );
+  return section("Explore", [
+    link("/calendar", "Dance event calendar"),
+    ...metros,
+    link("/discover", "Discover dance communities"),
+  ]);
 }
 
 function upcomingEvents(data, filter = () => true) {
-  return data.events.filter((event) => usableEvent(event) && Date.parse(event.event_date) >= data.builtAt.getTime() && filter(event));
+  return data.events.filter(
+    (event) =>
+      usableEvent(event) && Date.parse(event.event_date) >= data.builtAt.getTime() && filter(event)
+  );
 }
 
 function eventStructuredData(event, path) {
-  const images = [...new Set((event.image_urls?.length ? event.image_urls : [event.image_url]).map(httpUrl).filter(Boolean))].slice(0, 5);
+  const images = [
+    ...new Set(
+      (event.image_urls?.length ? event.image_urls : [event.image_url]).map(httpUrl).filter(Boolean)
+    ),
+  ].slice(0, 5);
   const rsvp = httpUrl(event.rsvp_link);
-  const knownPrice = event.price_type === "free" || (event.price_type === "paid" && typeof event.price_amount === "number");
+  const knownPrice =
+    event.price_type === "free" ||
+    (event.price_type === "paid" && typeof event.price_amount === "number");
   const venue = text(event.location);
   const organizer = event.public_entities?.organizer;
   const organizerUrl = entityPath(organizer);
@@ -149,31 +232,51 @@ function eventStructuredData(event, path) {
       location: {
         "@type": "Place",
         name: venue,
-        ...(text(event.address) && { address: { "@type": "PostalAddress", streetAddress: text(event.address) } }),
+        ...(text(event.address) && {
+          address: { "@type": "PostalAddress", streetAddress: text(event.address) },
+        }),
       },
     }),
     ...(text(organizer?.name) && {
-      organizer: { "@type": "Organization", name: organizer.name, ...(organizerUrl && { url: `${CANONICAL_ORIGIN}${organizerUrl}` }) },
+      organizer: {
+        "@type": "Organization",
+        name: organizer.name,
+        ...(organizerUrl && { url: `${CANONICAL_ORIGIN}${organizerUrl}` }),
+      },
     }),
-    ...(rsvp && knownPrice && {
-      offers: { "@type": "Offer", url: rsvp, price: event.price_type === "free" ? 0 : event.price_amount, priceCurrency: "USD" },
-    }),
+    ...(rsvp &&
+      knownPrice && {
+        offers: {
+          "@type": "Offer",
+          url: rsvp,
+          price: event.price_type === "free" ? 0 : event.price_amount,
+          priceCurrency: "USD",
+        },
+      }),
   };
 }
 
 function eventPage(event, data) {
-  if (!usableEvent(event)) throw new Error(`Prerender: event ${event.id} has no title or a missing/invalid event_date.`);
+  if (!usableEvent(event))
+    throw new Error(`Prerender: event ${event.id} has no title or a missing/invalid event_date.`);
   const path = eventPath(event);
   const related = event.public_entities ?? {};
   const when = new Date(event.event_date);
-  const venue = text(related.venue?.name) ? refLink(related.venue) : escapeHtml(text(event.location));
-  const host = text(related.organizer?.name) ? refLink(related.organizer) : escapeHtml(text(event.host));
-  const types = [...new Set(event.event_types?.length ? event.event_types : [event.event_type])].filter((type) => Object.hasOwn(EVENT_TYPE_LABELS, type)).map((type) => EVENT_TYPE_LABELS[type]);
+  const venue = text(related.venue?.name)
+    ? refLink(related.venue)
+    : escapeHtml(text(event.location));
+  const host = text(related.organizer?.name)
+    ? refLink(related.organizer)
+    : escapeHtml(text(event.host));
+  const types = [...new Set(event.event_types?.length ? event.event_types : [event.event_type])]
+    .filter((type) => Object.hasOwn(EVENT_TYPE_LABELS, type))
+    .map((type) => EVENT_TYPE_LABELS[type]);
   const price =
-    event.price_type === "free" ? "Free"
-    : event.price_type === "paid" && typeof event.price_amount === "number"
-      ? `$${Number.isInteger(event.price_amount) ? event.price_amount : event.price_amount.toFixed(2)}`
-      : "";
+    event.price_type === "free"
+      ? "Free"
+      : event.price_type === "paid" && typeof event.price_amount === "number"
+        ? `$${Number.isInteger(event.price_amount) ? event.price_amount : event.price_amount.toFixed(2)}`
+        : "";
   const rsvp = httpUrl(event.rsvp_link);
   // Only links that resolve to a published target: the metro landing exists in
   // the index while the city has approved upcoming events, and the next event
@@ -185,15 +288,22 @@ function eventPage(event, data) {
         usableEvent(candidate) &&
         candidate.id !== event.id &&
         candidate.city === event.city &&
-        Date.parse(candidate.event_date) > Math.max(Date.parse(event.event_date), data.builtAt.getTime()),
+        Date.parse(candidate.event_date) >
+          Math.max(Date.parse(event.event_date), data.builtAt.getTime())
     )
     .sort((a, b) => Date.parse(a.event_date) - Date.parse(b.event_date))[0];
   const facts = [
-    ["When", `<time datetime="${escapeHtml(event.event_date)}">${escapeHtml(fullWhen.format(when))}</time>`],
+    [
+      "When",
+      `<time datetime="${escapeHtml(event.event_date)}">${escapeHtml(fullWhen.format(when))}</time>`,
+    ],
     ["Type", escapeHtml(types.join(", "))],
     ["Where", [venue, escapeHtml(text(event.address))].filter(Boolean).join(", ")],
     ["City", refLink(related.city)],
-    ["City calendar", activeMetro ? link(`/events/${event.city}`, `${activeMetro.name} events`) : ""],
+    [
+      "City calendar",
+      activeMetro ? link(`/events/${event.city}`, `${activeMetro.name} events`) : "",
+    ],
     ["Next event", nextEvent ? eventItem(nextEvent) : ""],
     ["Hosted by", host],
     ["Price", escapeHtml(price)],
@@ -206,29 +316,31 @@ function eventPage(event, data) {
   const backLink = `<p>${link("/calendar", "Back to the dance calendar")}</p>`;
   return {
     path,
-    title: event.title,
-    description: metaDescription(
-      event.description,
-      `${event.title}, ${shortWhen.format(when)}${text(event.location) ? ` at ${text(event.location)}` : ""}. Salsa, bachata, and Latin dance on Salsa Segura.`,
-    ),
+    title: eventMetaTitle(event, TIME_ZONE),
+    description: eventMetaDescription(event, TIME_ZONE),
+    imageAlt: event.title,
     image: [event.image_url, event.poster_image_url].map(httpUrl).find(Boolean),
     eventJsonLd: jsonLd(eventStructuredData(event, path)),
     body: pageMain(
       event.title,
       `<ul>${facts.map(([label, value]) => `<li>${label}: ${value}</li>`).join("")}</ul>`,
       paragraphs(event.description),
-      rsvp ? `<p><a href="${escapeHtml(rsvp)}" rel="nofollow noopener noreferrer">RSVP or get tickets</a></p>` : "",
+      rsvp
+        ? `<p><a href="${escapeHtml(rsvp)}" rel="nofollow noopener noreferrer">RSVP or get tickets</a></p>`
+        : "",
       asOfNote(data),
-      backLink,
+      backLink
     ),
   };
 }
 
-
 function residencyItems(profile) {
   return (Array.isArray(profile?.residencies) ? profile.residencies : [])
     .filter((item) => entityPath(item?.venue) && text(item.venue.name))
-    .map((item) => `${refLink(item.venue)} · ${item.status === "ongoing" ? "Ongoing" : "Former"}${text(item.schedule_note) ? ` · ${escapeHtml(text(item.schedule_note))}` : ""} · ${item.verified ? "Verified by Salsa Segura" : "Reported by the DJ"}`);
+    .map(
+      (item) =>
+        `${refLink(item.venue)} · ${item.status === "ongoing" ? "Ongoing" : "Former"}${text(item.schedule_note) ? ` · ${escapeHtml(text(item.schedule_note))}` : ""} · ${item.verified ? "Verified by Salsa Segura" : "Reported by the DJ"}`
+    );
 }
 
 function entityPage(route, detail, data) {
@@ -236,25 +348,32 @@ function entityPage(route, detail, data) {
   const kind = ENTITY_KINDS[entity.kind];
   const website = httpUrl(entity.website);
   const where = locationLine(entity);
-  const dj = entity.kind === "dj" ? detail.dj_profile ?? null : null;
+  const dj = entity.kind === "dj" ? (detail.dj_profile ?? null) : null;
   const name = text(dj?.display_name) || entity.name;
-  const sleeve = entity.kind === "dj" ? {
-    id: entity.id,
-    name,
-    photos: [httpUrl(entity.image_url), httpUrl(dj?.cover_image_url)].filter(Boolean),
-  } : null;
+  const sleeve =
+    entity.kind === "dj"
+      ? {
+          id: entity.id,
+          name,
+          photos: [httpUrl(entity.image_url), httpUrl(dj?.cover_image_url)].filter(Boolean),
+        }
+      : null;
   const directory = routeMeta.directories.find((item) => item.kind === entity.kind);
-  const items = (events, limit) => (Array.isArray(events) ? events : []).filter(usableEvent).slice(0, limit).map(eventItem);
+  const items = (events, limit) =>
+    (Array.isArray(events) ? events : []).filter(usableEvent).slice(0, limit).map(eventItem);
   const structuredData = buildEntityStructuredData(detail, CANONICAL_ORIGIN);
   return {
     path: route.path,
-    title: entity.kind === "dj" ? `${name} · DJ${where ? ` in ${where}` : ""}` : entity.name,
-    description: metaDescription(
-      text(dj?.tagline) || entity.description,
-      entity.kind === "dj"
-        ? `${name} is a salsa and bachata DJ${where ? ` in ${where}` : ""}. Upcoming performances, residencies and music on Salsa Segura.`
-        : `Find ${kind.label.toLowerCase()} information and related dance events on Salsa Segura.`,
-    ),
+    title: entityMetaTitle({
+      name,
+      kind: kind.label,
+      where: placeLabel({ city: entity.city, state: entity.state_region }),
+    }),
+    description: entityMetaDescription({
+      name,
+      where: placeLabel({ city: entity.city, state: entity.state_region }),
+      description: text(dj?.tagline) || entity.description,
+    }),
     image: sleeve ? `${CANONICAL_ORIGIN}${route.path}/share.jpg` : httpUrl(entity.image_url),
     ...(sleeve && { sleeve }),
     ...(structuredData && { profileJsonLd: jsonLd(structuredData) }),
@@ -263,8 +382,13 @@ function entityPage(route, detail, data) {
       `<p>${escapeHtml(kind.label)}${where ? ` · ${escapeHtml(where)}` : ""}</p>`,
       text(dj?.tagline) ? `<p>${escapeHtml(text(dj.tagline))}</p>` : "",
       paragraphs(entity.description),
-      website ? `<p><a href="${escapeHtml(website)}" rel="noopener noreferrer">Website</a></p>` : "",
-      section(entity.kind === "dj" ? "Upcoming performances" : "Upcoming events", items(upcoming, LIST_LIMIT)),
+      website
+        ? `<p><a href="${escapeHtml(website)}" rel="noopener noreferrer">Website</a></p>`
+        : "",
+      section(
+        entity.kind === "dj" ? "Upcoming performances" : "Upcoming events",
+        items(upcoming, LIST_LIMIT)
+      ),
       section(entity.kind === "dj" ? "Past performances" : "Past events", items(past, PAST_LIMIT)),
       section("Residencies", residencyItems(dj)),
       section(
@@ -272,52 +396,99 @@ function entityPage(route, detail, data) {
         (Array.isArray(related) ? related : [])
           .filter((ref) => entityPath(ref) && text(ref.name))
           .slice(0, LIST_LIMIT)
-          .map((ref) => `${refLink(ref)} · ${escapeHtml(ENTITY_KINDS[ref.kind].label)}`),
+          .map((ref) => `${refLink(ref)} · ${escapeHtml(ENTITY_KINDS[ref.kind].label)}`)
       ),
       directory ? `<p>${link(directory.path, directory.title)}</p>` : "",
-      asOfNote(data),
+      asOfNote(data)
     ),
   };
 }
 
 function stablePage(route, data) {
-  const base = { path: route.path, title: route.title, description: route.description, robots: route.robots };
+  const base = {
+    path: route.path,
+    title: route.title,
+    description: route.description,
+    robots: route.robots,
+  };
   switch (route.type) {
     case "home":
     case "calendar":
       return {
         ...base,
-        body: pageMain(route.title, `<p>${escapeHtml(route.description)}</p>`,
-          section("Upcoming events", data.loaded ? eventItems(upcomingEvents(data)) : []), asOfNote(data), exploreLinks(data)),
+        body: pageMain(
+          route.title,
+          `<p>${escapeHtml(route.description)}</p>`,
+          section("Upcoming events", data.loaded ? eventItems(upcomingEvents(data)) : []),
+          asOfNote(data),
+          exploreLinks(data)
+        ),
       };
     case "metro": {
-      const events = data.loaded ? eventItems(upcomingEvents(data, (event) => event.city === route.metro)) : [];
+      const events = data.loaded
+        ? eventItems(upcomingEvents(data, (event) => event.city === route.metro))
+        : [];
       const visit = routeMeta.prerenderedMetros.find(({ slug }) => slug === route.metro);
       return {
         ...base,
-        body: pageMain(route.title, `<p>${escapeHtml(route.description)}</p>`,
-          visit ? `<section><h2>Visiting ${escapeHtml(route.name)}?</h2>${paragraphs(visit.visitArea)}${paragraphs(routeMeta.metroVisitAdvice)}<p>${link(`/calendar?city=${route.metro}`, `Open the ${route.name} calendar`)}</p></section>` : "",
-          data.loaded && !events.length ? `<p>No upcoming ${escapeHtml(route.name)} events are listed right now.</p>` : section("Upcoming events", events),
-          asOfNote(data), exploreLinks(data)),
+        body: pageMain(
+          route.title,
+          `<p>${escapeHtml(route.description)}</p>`,
+          visit
+            ? `<section><h2>Visiting ${escapeHtml(route.name)}?</h2>${paragraphs(visit.visitArea)}${paragraphs(routeMeta.metroVisitAdvice)}<p>${link(`/calendar?city=${route.metro}`, `Open the ${route.name} calendar`)}</p></section>`
+            : "",
+          data.loaded && !events.length
+            ? `<p>No upcoming ${escapeHtml(route.name)} events are listed right now.</p>`
+            : section("Upcoming events", events),
+          asOfNote(data),
+          exploreLinks(data)
+        ),
       };
     }
     case "directory": {
       if (!route.kind) {
-        const counts = (kind) => data.entities.filter((entity) => entity.kind === kind && entityPath(entity)).length;
+        const counts = (kind) =>
+          data.entities.filter((entity) => entity.kind === kind && entityPath(entity)).length;
         const directories = routeMeta.directories
           .filter((directory) => directory.kind)
-          .map((directory) => `${link(directory.path, directory.title)}${data.loaded ? ` · ${counts(directory.kind)} listed` : ""}`);
-        return { ...base, body: pageMain(route.title, `<p>${escapeHtml(route.description)}</p>`, section("Directories", directories), asOfNote(data), exploreLinks(data)) };
+          .map(
+            (directory) =>
+              `${link(directory.path, directory.title)}${data.loaded ? ` · ${counts(directory.kind)} listed` : ""}`
+          );
+        return {
+          ...base,
+          body: pageMain(
+            route.title,
+            `<p>${escapeHtml(route.description)}</p>`,
+            section("Directories", directories),
+            asOfNote(data),
+            exploreLinks(data)
+          ),
+        };
       }
-      const entities = data.entities.filter((entity) => entity.kind === route.kind && entityPath(entity) && text(entity.name)).sort(byName);
-      const items = entities.map((entity) => `${link(entityPath(entity), entity.name)}${locationLine(entity) ? ` · ${escapeHtml(locationLine(entity))}` : ""}`);
+      const entities = data.entities
+        .filter((entity) => entity.kind === route.kind && entityPath(entity) && text(entity.name))
+        .sort(byName);
+      const items = entities.map(
+        (entity) =>
+          `${link(entityPath(entity), entity.name)}${locationLine(entity) ? ` · ${escapeHtml(locationLine(entity))}` : ""}`
+      );
       return {
         ...base,
-        body: pageMain(route.title, `<p>${escapeHtml(route.description)}</p>`, section("Listed", items), asOfNote(data), exploreLinks(data)),
+        body: pageMain(
+          route.title,
+          `<p>${escapeHtml(route.description)}</p>`,
+          section("Listed", items),
+          asOfNote(data),
+          exploreLinks(data)
+        ),
       };
     }
     default:
-      return { ...base, body: pageMain(route.title, `<p>${escapeHtml(route.description)}</p>`, exploreLinks(data)) };
+      return {
+        ...base,
+        body: pageMain(route.title, `<p>${escapeHtml(route.description)}</p>`, exploreLinks(data)),
+      };
   }
 }
 
@@ -334,9 +505,12 @@ export function buildPage(route, data) {
 
 /** Replace exactly one match, or fail the build: a silent miss would ship the homepage's tags. */
 function replaceOnce(html, pattern, replacement, label) {
-  const matches = html.match(new RegExp(pattern.source, `${pattern.flags.replace("g", "")}g`)) ?? [];
+  const matches =
+    html.match(new RegExp(pattern.source, `${pattern.flags.replace("g", "")}g`)) ?? [];
   if (matches.length !== 1) {
-    throw new Error(`Prerender: expected one ${label} in dist/index.html, found ${matches.length}.`);
+    throw new Error(
+      `Prerender: expected one ${label} in dist/index.html, found ${matches.length}.`
+    );
   }
   return html.replace(pattern, () => replacement);
 }
@@ -352,12 +526,30 @@ export function renderPage(template, page, titleSuffix) {
   const url = escapeHtml(new URL(page.path, CANONICAL_ORIGIN).toString());
   let html = template;
   html = replaceOnce(html, /<title>[^<]*<\/title>/, `<title>${title}</title>`, "<title>");
-  html = replaceOnce(html, metaTag("name", "description"), `<meta name="description" content="${description}" />`, "meta description");
-  html = replaceOnce(html, metaTag("name", "robots"), `<meta name="robots" content="${escapeHtml(page.robots ?? "index, follow")}" />`, "meta robots");
-  html = replaceOnce(html, /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/, `<link rel="canonical" href="${url}" />`, "canonical link");
+  html = replaceOnce(
+    html,
+    metaTag("name", "description"),
+    `<meta name="description" content="${description}" />`,
+    "meta description"
+  );
+  html = replaceOnce(
+    html,
+    metaTag("name", "robots"),
+    `<meta name="robots" content="${escapeHtml(page.robots ?? "index, follow")}" />`,
+    "meta robots"
+  );
+  html = replaceOnce(
+    html,
+    /<link\s+rel="canonical"\s+href="[^"]*"\s*\/>/,
+    `<link rel="canonical" href="${url}" />`,
+    "canonical link"
+  );
   const tags = [
-    ["property", "og:title", title], ["property", "og:description", description], ["property", "og:url", url],
-    ["name", "twitter:title", title], ["name", "twitter:description", description],
+    ["property", "og:title", title],
+    ["property", "og:description", description],
+    ["property", "og:url", url],
+    ["name", "twitter:title", title],
+    ["name", "twitter:description", description],
   ];
   if (page.image) {
     // These shell tags describe the default image unless the build supplies a sleeve.
@@ -366,43 +558,75 @@ export function renderPage(template, page, titleSuffix) {
     if (page.sleeve) {
       const alt = escapeHtml(`Vinyl sleeve for ${page.sleeve.name} on Salsa Segura`);
       tags.push(
-        ["property", "og:image:width", SLEEVE_WIDTH], ["property", "og:image:height", SLEEVE_HEIGHT],
-        ["property", "og:image:alt", alt], ["name", "twitter:image:alt", alt],
+        ["property", "og:image:width", SLEEVE_WIDTH],
+        ["property", "og:image:height", SLEEVE_HEIGHT],
+        ["property", "og:image:alt", alt],
+        ["name", "twitter:image:alt", alt]
       );
     } else if (page.eventJsonLd) {
       // Event page with flyer: 1200x630 social preview with descriptive alt text
-      const alt = escapeHtml(`Flyer for ${page.title} on Salsa Segura`);
+      // The image alt names the work, not the head: a dated title reads badly there.
+      const alt = escapeHtml(`Flyer for ${page.imageAlt ?? page.title} on Salsa Segura`);
       tags.push(
-        ["property", "og:image:width", SLEEVE_WIDTH], ["property", "og:image:height", SLEEVE_HEIGHT],
-        ["property", "og:image:alt", alt], ["name", "twitter:image:alt", alt],
+        ["property", "og:image:width", SLEEVE_WIDTH],
+        ["property", "og:image:height", SLEEVE_HEIGHT],
+        ["property", "og:image:alt", alt],
+        ["name", "twitter:image:alt", alt]
       );
     } else {
-      for (const [attribute, key] of [["property", "og:image:width"], ["property", "og:image:height"], ["property", "og:image:alt"], ["name", "twitter:image:alt"]]) {
+      for (const [attribute, key] of [
+        ["property", "og:image:width"],
+        ["property", "og:image:height"],
+        ["property", "og:image:alt"],
+        ["name", "twitter:image:alt"],
+      ]) {
         html = replaceOnce(html, new RegExp(`\\s*${metaTag(attribute, key).source}`), "", key);
       }
     }
   }
   for (const [attribute, key, value] of tags) {
-    html = replaceOnce(html, metaTag(attribute, key), `<meta ${attribute}="${key}" content="${value}" />`, key);
+    html = replaceOnce(
+      html,
+      metaTag(attribute, key),
+      `<meta ${attribute}="${key}" content="${value}" />`,
+      key
+    );
   }
   if (page.eventJsonLd) {
     // Same id the app's event page uses, so a client render replaces this block instead of adding a second one.
-    html = replaceOnce(html, /<\/head>/, `    <script type="application/ld+json" id="event-detail-data">${page.eventJsonLd}</script>\n  </head>`, "</head>");
+    html = replaceOnce(
+      html,
+      /<\/head>/,
+      `    <script type="application/ld+json" id="event-detail-data">${page.eventJsonLd}</script>\n  </head>`,
+      "</head>"
+    );
   }
   if (page.profileJsonLd) {
     // The client replaces this same script when it loads or navigates.
-    html = replaceOnce(html, /<\/head>/, `    <script type="application/ld+json" id="entity-profile-data">${page.profileJsonLd}</script>\n  </head>`, "</head>");
+    html = replaceOnce(
+      html,
+      /<\/head>/,
+      `    <script type="application/ld+json" id="entity-profile-data">${page.profileJsonLd}</script>\n  </head>`,
+      "</head>"
+    );
   }
-  html = replaceOnce(html, /<div id="app"><\/div>/, `<div id="app">${page.body}</div>`, "empty #app mount");
+  html = replaceOnce(
+    html,
+    /<div id="app"><\/div>/,
+    `<div id="app">${page.body}</div>`,
+    "empty #app mount"
+  );
   // Keep the supplied no-JavaScript navigation/store content, but avoid a
   // second page heading and repeated intro after #app gains static content.
   const fallbackIntro = /<h1\b[^>]*\bid="([^"]+)"[^>]*>[\s\S]*?<\/h1>(?:\s*<p>[\s\S]*?<\/p>)*/;
   const fallbackHeadingId = html.match(fallbackIntro)?.[1];
-  if (!fallbackHeadingId) throw new Error("Prerender: the no-JavaScript fallback has no labelled heading.");
+  if (!fallbackHeadingId)
+    throw new Error("Prerender: the no-JavaScript fallback has no labelled heading.");
   return replaceOnce(
-    html, fallbackIntro,
+    html,
+    fallbackIntro,
     `<h2 id="${escapeHtml(fallbackHeadingId)}">More from Salsa Segura</h2>`,
-    "noscript guide intro",
+    "noscript guide intro"
   );
 }
 
@@ -411,21 +635,34 @@ async function mapLimit(items, limit, fn) {
   await Promise.all(
     Array.from({ length: Math.min(limit, items.length) }, async () => {
       while (next < items.length) await fn(items[next++]);
-    }),
+    })
   );
 }
 
 async function fetchEntityDetails(config, routes) {
   const details = new Map();
-  await mapLimit(routes.filter((route) => route.type === "entity"), DETAIL_CONCURRENCY, async ({ path, entity }) => {
-    const detail = await supabaseJson(config, `Entity detail ${path}`, "/rest/v1/rpc/public_entity_detail", {
-      body: { p_kind: entity.kind, p_slug: entity.slug },
-    });
-    if (detail?.entity?.kind !== entity.kind || detail.entity.slug !== entity.slug || !text(detail.entity.name)) {
-      throw new Error(`Entity detail ${path} returned no matching entity.`);
+  await mapLimit(
+    routes.filter((route) => route.type === "entity"),
+    DETAIL_CONCURRENCY,
+    async ({ path, entity }) => {
+      const detail = await supabaseJson(
+        config,
+        `Entity detail ${path}`,
+        "/rest/v1/rpc/public_entity_detail",
+        {
+          body: { p_kind: entity.kind, p_slug: entity.slug },
+        }
+      );
+      if (
+        detail?.entity?.kind !== entity.kind ||
+        detail.entity.slug !== entity.slug ||
+        !text(detail.entity.name)
+      ) {
+        throw new Error(`Entity detail ${path} returned no matching entity.`);
+      }
+      details.set(path, detail);
     }
-    details.set(path, detail);
-  });
+  );
   return details;
 }
 
@@ -458,10 +695,12 @@ async function main() {
   await mapLimit(routes, DETAIL_CONCURRENCY, async (route) => {
     const page = buildPage(route, data);
     const output = resolve(distRoot, `.${route.path}`, "index.html");
-    if (!output.startsWith(distRoot + sep)) throw new Error(`Prerender: ${route.path} resolves outside dist.`);
+    if (!output.startsWith(distRoot + sep))
+      throw new Error(`Prerender: ${route.path} resolves outside dist.`);
     const dir = dirname(output);
     await mkdir(dir, { recursive: true });
-    if (page.sleeve) await writeFile(resolve(dir, "share.jpg"), await renderDjSleeve(page.sleeve, config.url));
+    if (page.sleeve)
+      await writeFile(resolve(dir, "share.jpg"), await renderDjSleeve(page.sleeve, config.url));
     await writeFile(output, renderPage(template, page, routeMeta.titleSuffix), "utf8");
   });
   console.log(`Prerendered ${routes.length} routes.`);

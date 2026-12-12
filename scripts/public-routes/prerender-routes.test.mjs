@@ -9,7 +9,15 @@ const template = await readFile("index.html", "utf8");
 const builtAt = new Date("2026-10-28T16:00:00Z");
 const EVENT_ID = "123e4567-e89b-12d3-a456-426614174000";
 
-const data = (overrides = {}) => ({ loaded: true, builtAt, events: [], entities: [], metros: [], details: new Map(), ...overrides });
+const data = (overrides = {}) => ({
+  loaded: true,
+  builtAt,
+  events: [],
+  entities: [],
+  metros: [],
+  details: new Map(),
+  ...overrides,
+});
 const FUTURE = "2099-01-01T00:00:00Z";
 // Rows shaped like public_active_metros: a metro page exists only with events.
 const METROS = [
@@ -17,7 +25,8 @@ const METROS = [
   { slug: "new-york-city", name: "New York City" },
   { slug: "miami", name: "Miami" },
 ].map((metro) => ({ ...metro, upcoming_event_count: 3, next_event_at: FUTURE }));
-const route = (path) => buildRouteTable(routeMeta, [], [], METROS).find((item) => item.path === path);
+const route = (path) =>
+  buildRouteTable(routeMeta, [], [], METROS).find((item) => item.path === path);
 const render = (page) => renderPage(template, page, routeMeta.titleSuffix);
 const appContent = (html) => html.match(/<div id="app">([\s\S]*?)<\/div>\s*<noscript>/)?.[1] ?? "";
 
@@ -44,28 +53,54 @@ const event = {
   rsvp_link: "https://tickets.example.com/noche",
   image_url: "https://images.example.com/flyer.jpg",
   poster_image_url: null,
-  public_entities: { venue: { kind: "venue", name: "Havana Club", slug: "havana-club" }, djs: [{ kind: "dj", name: "DJ <X>", slug: "../x" }] },
+  public_entities: {
+    venue: { kind: "venue", name: "Havana Club", slug: "havana-club" },
+    djs: [{ kind: "dj", name: "DJ <X>", slug: "../x" }],
+  },
 };
 
 describe("prerendered metro page", () => {
   it("carries the metro's own head tags and lists upcoming events as real content, once", () => {
-    const html = render(buildPage(route("/events/boston"), data({
-      events: [
-        event,
-        { ...event, id: "223e4567-e89b-12d3-a456-426614174000", slug: "old-night", title: "Old night", event_date: "2026-10-01T01:00:00Z" },
-        { ...event, id: "323e4567-e89b-12d3-a456-426614174000", slug: "nyc-night", title: "NYC night", city: "new-york-city" },
-      ],
-    })));
+    const html = render(
+      buildPage(
+        route("/events/boston"),
+        data({
+          events: [
+            event,
+            {
+              ...event,
+              id: "223e4567-e89b-12d3-a456-426614174000",
+              slug: "old-night",
+              title: "Old night",
+              event_date: "2026-10-01T01:00:00Z",
+            },
+            {
+              ...event,
+              id: "323e4567-e89b-12d3-a456-426614174000",
+              slug: "nyc-night",
+              title: "NYC night",
+              city: "new-york-city",
+            },
+          ],
+        })
+      )
+    );
 
     expect(html).toContain("<title>Salsa &amp; Bachata Events in Boston | Salsa Segura</title>");
-    expect(html).toContain('<link rel="canonical" href="https://www.salsasegura.com/events/boston" />');
-    expect(html).toContain('<meta property="og:url" content="https://www.salsasegura.com/events/boston" />');
+    expect(html).toContain(
+      '<link rel="canonical" href="https://www.salsasegura.com/events/boston" />'
+    );
+    expect(html).toContain(
+      '<meta property="og:url" content="https://www.salsasegura.com/events/boston" />'
+    );
     expect(html).not.toContain('content="https://www.salsasegura.com/"');
 
     const app = appContent(html);
     expect(app).toContain("<h1>Salsa &amp; Bachata Events in Boston</h1>");
     expect(app).toContain('<a href="/events/noche-latina">Noche &lt;Latina&gt; &amp; Friends</a>');
-    expect(app).toMatch(/<time datetime="2026-10-31T01:00:00Z">Fri, Oct 30, 9:00\sPM<\/time> · Havana Club/);
+    expect(app).toMatch(
+      /<time datetime="2026-10-31T01:00:00Z">Fri, Oct 30, 9:00\sPM<\/time> · Havana Club/
+    );
     expect(app).not.toContain("Old night");
     expect(app).not.toContain("NYC night");
 
@@ -74,8 +109,12 @@ describe("prerendered metro page", () => {
   });
 
   it("says so when a metro has no upcoming events, and omits listings entirely when data was not loaded", () => {
-    expect(appContent(render(buildPage(route("/events/boston"), data())))).toContain("No upcoming Boston events are listed right now.");
-    const unloaded = appContent(render(buildPage(route("/events/boston"), data({ loaded: false }))));
+    expect(appContent(render(buildPage(route("/events/boston"), data())))).toContain(
+      "No upcoming Boston events are listed right now."
+    );
+    const unloaded = appContent(
+      render(buildPage(route("/events/boston"), data({ loaded: false })))
+    );
     expect(unloaded).not.toContain("No upcoming");
     expect(unloaded).toContain("Salsa &amp; Bachata Events in Boston");
   });
@@ -91,35 +130,59 @@ describe("prerendered metro page", () => {
     expect(app).toContain("confirm admission with the host");
     expect(app).toContain(`<a href="/calendar?city=${slug}">Open the ${name} calendar</a>`);
     expect(app).not.toContain("/itineraries/");
-    expect(html).toContain(`<link rel="canonical" href="https://www.salsasegura.com/events/${slug}" />`);
+    expect(html).toContain(
+      `<link rel="canonical" href="https://www.salsasegura.com/events/${slug}" />`
+    );
   });
 });
 
 describe("prerendered event page", () => {
-  const html = render(buildPage(buildRouteTable(routeMeta, [event]).find((item) => item.type === "event"), data()));
+  const html = render(
+    buildPage(
+      buildRouteTable(routeMeta, [event]).find((item) => item.type === "event"),
+      data()
+    )
+  );
 
   it("renders crawlable details with the event's own head, image and canonical", () => {
-    expect(html).toContain("<title>Noche &lt;Latina&gt; &amp; Friends | Salsa Segura</title>");
-    expect(html).toContain('<link rel="canonical" href="https://www.salsasegura.com/events/noche-latina" />');
-    expect(html).toContain('<meta property="og:image" content="https://images.example.com/flyer.jpg" />');
-    expect(html).toContain('<meta name="twitter:image" content="https://images.example.com/flyer.jpg" />');
+    // The night keeps its date, so two occurrences never share a title.
+    expect(html).toContain(
+      "<title>Noche &lt;Latina&gt; &amp; Friends · Fri, Oct 30 | Salsa Segura</title>"
+    );
+    expect(html).toContain(
+      '<link rel="canonical" href="https://www.salsasegura.com/events/noche-latina" />'
+    );
+    expect(html).toContain(
+      '<meta property="og:image" content="https://images.example.com/flyer.jpg" />'
+    );
+    expect(html).toContain(
+      '<meta name="twitter:image" content="https://images.example.com/flyer.jpg" />'
+    );
     expect(html).not.toContain("og-image.jpg");
     expect(html).toContain('og:image:width" content="1200');
     expect(html).toContain('og:image:height" content="630');
-    expect(html).toContain('og:image:alt" content="Flyer for Noche &lt;Latina&gt; &amp; Friends on Salsa Segura"');
-    expect(html).toContain('twitter:image:alt" content="Flyer for Noche &lt;Latina&gt; &amp; Friends on Salsa Segura"');
+    expect(html).toContain(
+      'og:image:alt" content="Flyer for Noche &lt;Latina&gt; &amp; Friends on Salsa Segura"'
+    );
+    expect(html).toContain(
+      'twitter:image:alt" content="Flyer for Noche &lt;Latina&gt; &amp; Friends on Salsa Segura"'
+    );
     const app = appContent(html);
     expect(app).toContain("<h1>Noche &lt;Latina&gt; &amp; Friends</h1>");
     expect(app).toContain('<a href="/v/havana-club">Havana Club</a>');
     expect(app).toContain("Price: $15");
-    expect(app).toContain('<a href="https://tickets.example.com/noche" rel="nofollow noopener noreferrer">');
+    expect(app).toContain(
+      '<a href="https://tickets.example.com/noche" rel="nofollow noopener noreferrer">'
+    );
     // An unroutable reference (unsafe slug) is shown as text, never as a link.
     expect(app).toContain("DJs: DJ &lt;X&gt;");
     expect(app).not.toContain("../x");
   });
 
   it("emits Event structured data that cannot break out of its script tag", () => {
-    const block = html.match(/<script type="application\/ld\+json" id="event-detail-data">([\s\S]*?)<\/script>/)?.[1];
+    const block = html.match(
+      /<script type="application\/ld\+json" id="event-detail-data">([\s\S]*?)<\/script>/
+    )?.[1];
     expect(block).toBeDefined();
     expect(block).not.toContain("</script>");
     const parsed = JSON.parse(block);
@@ -135,8 +198,22 @@ describe("prerendered event page", () => {
   });
 
   it("does not invent a location, price or link the data does not support", () => {
-    const bare = { ...event, location: null, address: null, price_type: null, price_amount: null, rsvp_link: "javascript:alert(1)", image_url: "data:text/html,x", public_entities: null };
-    const page = render(buildPage(buildRouteTable(routeMeta, [bare]).find((item) => item.type === "event"), data()));
+    const bare = {
+      ...event,
+      location: null,
+      address: null,
+      price_type: null,
+      price_amount: null,
+      rsvp_link: "javascript:alert(1)",
+      image_url: "data:text/html,x",
+      public_entities: null,
+    };
+    const page = render(
+      buildPage(
+        buildRouteTable(routeMeta, [bare]).find((item) => item.type === "event"),
+        data()
+      )
+    );
     const json = JSON.parse(page.match(/id="event-detail-data">([\s\S]*?)<\/script>/)[1]);
     expect(json.location).toBeUndefined();
     expect(json.offers).toBeUndefined();
@@ -146,16 +223,33 @@ describe("prerendered event page", () => {
   });
 
   it("fails the build rather than render an event without a usable date", () => {
-    expect(() => buildPage({ type: "event", path: `/events/${EVENT_ID}`, event: { ...event, event_date: "not a date" } }, data())).toThrow(/invalid event_date/);
+    expect(() =>
+      buildPage(
+        {
+          type: "event",
+          path: `/events/${EVENT_ID}`,
+          event: { ...event, event_date: "not a date" },
+        },
+        data()
+      )
+    ).toThrow(/invalid event_date/);
   });
 
   it("links the city calendar and the next approved event only when they are published", () => {
-    const next = { ...event, id: "223e4567-e89b-12d3-a456-426614174000", slug: "next-night", title: "Next Night", event_date: "2099-01-02T01:00:00Z" };
+    const next = {
+      ...event,
+      id: "223e4567-e89b-12d3-a456-426614174000",
+      slug: "next-night",
+      title: "Next Night",
+      event_date: "2099-01-02T01:00:00Z",
+    };
     const eventRoute = buildRouteTable(routeMeta, [event, next]).find(
       (item) => item.type === "event" && item.path === "/events/noche-latina"
     );
 
-    const linked = appContent(render(buildPage(eventRoute, data({ events: [event, next], metros: METROS }))));
+    const linked = appContent(
+      render(buildPage(eventRoute, data({ events: [event, next], metros: METROS })))
+    );
     expect(linked).toContain('<a href="/events/boston">Boston events</a>');
     expect(linked).toContain('<a href="/events/next-night">Next Night</a>');
 
@@ -164,29 +258,61 @@ describe("prerendered event page", () => {
     expect(withoutMetro).not.toContain("Boston events");
 
     // Nothing later in the city: no anchor pretending there is a next event.
-    const alone = appContent(render(buildPage(eventRoute, data({ events: [event], metros: METROS }))));
+    const alone = appContent(
+      render(buildPage(eventRoute, data({ events: [event], metros: METROS })))
+    );
     expect(alone).not.toContain('<a href="/events/next-night">');
   });
 });
 
 describe("prerendered entity page", () => {
-  const entity = { kind: "venue", id: "v1", name: "Havana & Co", slug: "havana-co", description: "Salsa <room>", image_url: null, city: "boston", state_region: "MA", website: "https://havana.example.com" };
+  const entity = {
+    kind: "venue",
+    id: "v1",
+    name: "Havana & Co",
+    slug: "havana-co",
+    description: "Salsa <room>",
+    image_url: null,
+    city: "boston",
+    state_region: "MA",
+    website: "https://havana.example.com",
+  };
   const detail = {
     entity,
-    upcoming: [{ id: EVENT_ID, slug: "noche-latina", title: "Noche", event_date: "2026-10-31T01:00:00Z", city: "boston", location: "Havana Club" }],
+    upcoming: [
+      {
+        id: EVENT_ID,
+        slug: "noche-latina",
+        title: "Noche",
+        event_date: "2026-10-31T01:00:00Z",
+        city: "boston",
+        location: "Havana Club",
+      },
+    ],
     past: [],
-    related: [{ kind: "organizer", name: "Boston Salsa", slug: "boston-salsa" }, { kind: "organizer", name: "Bad", slug: "Bad Slug" }],
+    related: [
+      { kind: "organizer", name: "Boston Salsa", slug: "boston-salsa" },
+      { kind: "organizer", name: "Bad", slug: "Bad Slug" },
+    ],
   };
-  const page = buildPage({ type: "entity", path: "/v/havana-co", entity }, data({ details: new Map([["/v/havana-co", detail]]) }));
+  const page = buildPage(
+    { type: "entity", path: "/v/havana-co", entity },
+    data({ details: new Map([["/v/havana-co", detail]]) })
+  );
   const html = render(page);
 
   it("uses the entity's name and description for the head and lists its events and routable relations", () => {
-    expect(html).toContain("<title>Havana &amp; Co | Salsa Segura</title>");
+    // The listing carries its kind and place, so equal names in two cities differ.
+    expect(html).toContain("<title>Havana &amp; Co · Venue in Boston, MA | Salsa Segura</title>");
     expect(html).toContain('<meta name="description" content="Salsa &lt;room&gt;" />');
-    expect(html).toContain('<link rel="canonical" href="https://www.salsasegura.com/v/havana-co" />');
+    expect(html).toContain(
+      '<link rel="canonical" href="https://www.salsasegura.com/v/havana-co" />'
+    );
     const app = appContent(html);
     expect(app).toContain("Venue · boston, MA");
-    expect(app).toContain('<a href="https://havana.example.com/" rel="noopener noreferrer">Website</a>');
+    expect(app).toContain(
+      '<a href="https://havana.example.com/" rel="noopener noreferrer">Website</a>'
+    );
     expect(app).toContain('<a href="/events/noche-latina">Noche</a>');
     expect(app).toContain('<a href="/o/boston-salsa">Boston Salsa</a>');
     expect(app).not.toContain("Bad Slug");
@@ -203,24 +329,54 @@ describe("entity structured data", () => {
   ];
 
   it.each(profiles)("renders one public graph for %s", (kind, prefix, type) => {
-    const entity = { kind, id: "e1", slug: "dance", name: "Dance </script> & friends", city: "Boston", metro_slug: "boston", description: null };
+    const entity = {
+      kind,
+      id: "e1",
+      slug: "dance",
+      name: "Dance </script> & friends",
+      city: "Boston",
+      metro_slug: "boston",
+      description: null,
+    };
     const detail = {
       entity,
       upcoming: [
-        { id: EVENT_ID, slug: "next-night", title: "Next night", event_date: FUTURE, location: "Hall" },
+        {
+          id: EVENT_ID,
+          slug: "next-night",
+          title: "Next night",
+          event_date: FUTURE,
+          location: "Hall",
+        },
         { id: EVENT_ID, slug: "old-night", title: "Old night", event_date: "2000-01-01T00:00:00Z" },
-        { id: EVENT_ID, slug: "private-night", title: "Private", event_date: FUTURE, status: "pending" },
+        {
+          id: EVENT_ID,
+          slug: "private-night",
+          title: "Private",
+          event_date: FUTURE,
+          status: "pending",
+        },
       ],
       past: [],
       related: [],
     };
     const path = `${prefix}/dance`;
-    const html = render(buildPage({ type: "entity", path, entity }, data({ details: new Map([[path, detail]]) })));
-    const blocks = [...html.matchAll(/<script type="application\/ld\+json" id="entity-profile-data">([\s\S]*?)<\/script>/g)];
+    const html = render(
+      buildPage({ type: "entity", path, entity }, data({ details: new Map([[path, detail]]) }))
+    );
+    const blocks = [
+      ...html.matchAll(
+        /<script type="application\/ld\+json" id="entity-profile-data">([\s\S]*?)<\/script>/g
+      ),
+    ];
     expect(blocks).toHaveLength(1);
     expect(blocks[0][1]).not.toContain("</script>");
     const graph = JSON.parse(blocks[0][1]);
-    expect(graph).toMatchObject({ "@type": type, name: entity.name, url: `https://www.salsasegura.com${path}` });
+    expect(graph).toMatchObject({
+      "@type": type,
+      name: entity.name,
+      url: `https://www.salsasegura.com${path}`,
+    });
     expect(JSON.stringify(graph)).toContain("Boston");
     expect(JSON.stringify(graph)).toContain("https://www.salsasegura.com/events/boston");
     expect(JSON.stringify(graph)).toContain("next-night");
@@ -234,12 +390,42 @@ describe("entity structured data", () => {
   });
 
   it("keeps public DJ facts while omitting unsafe URLs and unknown location", () => {
-    const entity = { kind: "dj", id: "d1", slug: "dj-name", name: "Original", city: null, website: "javascript:alert(1)", instagram: "https://instagram.com/dj", image_url: "data:text/html,x" };
-    const detail = { entity, upcoming: [], past: [], related: [], dj_profile: { display_name: "DJ Name", tagline: "Music", cover_image_url: "https://example.com/photo.jpg", social_links: { unsafe: "javascript:alert(1)", safe: "https://example.com/music" } } };
+    const entity = {
+      kind: "dj",
+      id: "d1",
+      slug: "dj-name",
+      name: "Original",
+      city: null,
+      website: "javascript:alert(1)",
+      instagram: "https://instagram.com/dj",
+      image_url: "data:text/html,x",
+    };
+    const detail = {
+      entity,
+      upcoming: [],
+      past: [],
+      related: [],
+      dj_profile: {
+        display_name: "DJ Name",
+        tagline: "Music",
+        cover_image_url: "https://example.com/photo.jpg",
+        social_links: { unsafe: "javascript:alert(1)", safe: "https://example.com/music" },
+      },
+    };
     const path = "/dj/dj-name";
-    const html = render(buildPage({ type: "entity", path, entity }, data({ details: new Map([[path, detail]]) })));
+    const html = render(
+      buildPage({ type: "entity", path, entity }, data({ details: new Map([[path, detail]]) }))
+    );
     const graph = JSON.parse(html.match(/id="entity-profile-data">([\s\S]*?)<\/script>/)[1]);
-    expect(graph).toMatchObject({ "@type": "Person", name: "DJ Name", alternateName: "Original", jobTitle: "DJ", image: "https://example.com/photo.jpg", description: "Music", sameAs: ["https://instagram.com/dj", "https://example.com/music"] });
+    expect(graph).toMatchObject({
+      "@type": "Person",
+      name: "DJ Name",
+      alternateName: "Original",
+      jobTitle: "DJ",
+      image: "https://example.com/photo.jpg",
+      description: "Music",
+      sameAs: ["https://instagram.com/dj", "https://example.com/music"],
+    });
     expect(graph.address).toBeUndefined();
     expect(graph.homeLocation).toBeUndefined();
     expect(JSON.stringify(graph)).not.toContain("javascript:");
@@ -247,7 +433,17 @@ describe("entity structured data", () => {
 });
 
 it("drops the graph when the configured canonical origin is malformed", () => {
-  expect(buildEntityStructuredData({ entity: { kind: "school", slug: "school", name: "School" }, upcoming: [], past: [], related: [] }, "not a url")).toBeNull();
+  expect(
+    buildEntityStructuredData(
+      {
+        entity: { kind: "school", slug: "school", name: "School" },
+        upcoming: [],
+        past: [],
+        related: [],
+      },
+      "not a url"
+    )
+  ).toBeNull();
 });
 
 describe("stable routes", () => {
@@ -257,13 +453,18 @@ describe("stable routes", () => {
   });
 
   it("prerenders a directory as a list of links to its entities", () => {
-    const html = render(buildPage(route("/venues"), data({
-      entities: [
-        { kind: "venue", name: "B Hall", slug: "b-hall", city: "new-york-city" },
-        { kind: "venue", name: "A Hall", slug: "a-hall", city: "boston" },
-        { kind: "school", name: "Not a venue", slug: "school" },
-      ],
-    })));
+    const html = render(
+      buildPage(
+        route("/venues"),
+        data({
+          entities: [
+            { kind: "venue", name: "B Hall", slug: "b-hall", city: "new-york-city" },
+            { kind: "venue", name: "A Hall", slug: "a-hall", city: "boston" },
+            { kind: "school", name: "Not a venue", slug: "school" },
+          ],
+        })
+      )
+    );
     const app = appContent(html);
     expect(app.indexOf("A Hall")).toBeGreaterThan(-1);
     expect(app.indexOf("A Hall")).toBeLessThan(app.indexOf("B Hall"));
@@ -282,12 +483,17 @@ describe("route table", () => {
   it("lets a stable route win over an event slug and never routes unsafe slugs", () => {
     const table = buildRouteTable(
       routeMeta,
-      [{ ...event, slug: "boston" }, { ...event, id: "423e4567-e89b-12d3-a456-426614174000", slug: "Bad Slug" }],
+      [
+        { ...event, slug: "boston" },
+        { ...event, id: "423e4567-e89b-12d3-a456-426614174000", slug: "Bad Slug" },
+      ],
       [{ kind: "venue", name: "x", slug: "../etc" }],
-      METROS,
+      METROS
     );
     expect(table.find((item) => item.path === "/events/boston").type).toBe("metro");
     expect(table.some((item) => item.path.includes(".."))).toBe(false);
-    expect(table.some((item) => item.path === "/events/423e4567-e89b-12d3-a456-426614174000")).toBe(true);
+    expect(table.some((item) => item.path === "/events/423e4567-e89b-12d3-a456-426614174000")).toBe(
+      true
+    );
   });
 });

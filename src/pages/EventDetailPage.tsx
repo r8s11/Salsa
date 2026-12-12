@@ -45,6 +45,7 @@ import NotFoundPage from "./NotFoundPage";
 import EventPageStatus from "../features/events/components/EventPageStatus";
 import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
 import { eventPublicPath } from "../shared/seo/publicPaths.mjs";
+import { eventMetaDescription, eventMetaTitle } from "../shared/seo/pageMeta.mjs";
 import { canonicalUrl, generateEventStructuredData, injectStructuredData } from "../utils/seo";
 
 import "./EventDetailPage.css";
@@ -96,10 +97,13 @@ export default function EventDetailPage() {
 
   // The UUID and slug forms of a night both canonicalise to the one sitemap URL.
   const canonicalPath = event ? eventPublicPath(event) : null;
+  // The prerenderer calls the same builders, so the static HTML and the loaded
+  // page never disagree on a title or a description.
   useDocumentMeta({
-    title: event?.title ?? (!isLoading && !error ? "Event not found" : "Dance event"),
-    description:
-      event?.description ?? "Find salsa, bachata, and Latin dance events by city on Salsa Segura.",
+    title: event ? eventMetaTitle(event) : !isLoading && !error ? "Event not found" : "Dance event",
+    description: event
+      ? eventMetaDescription(event)
+      : "Find salsa, bachata, and Latin dance events by city on Salsa Segura.",
     canonical: canonicalPath ? canonicalUrl(canonicalPath) : undefined,
     image: event?.image_url ?? event?.poster_image_url,
     robots: canonicalPath ? "index, follow" : "noindex, follow",
@@ -372,9 +376,9 @@ export default function EventDetailPage() {
                     <span className="event-page__strip-address">{event.address}</span>
                   )}
                   <span className="event-page__strip-meta">
-                    <span>{formatTime(scheduleEvent.start)}</span>
-                    {neighborhood && <span>{neighborhood}</span>}
+                    <time dateTime={event.event_date}>{formatTime(scheduleEvent.start)}</time>
                     {price !== null && <span>{price}</span>}
+                    {neighborhood && <span>{neighborhood}</span>}
                     {event.host && (
                       <span>
                         {event.public_entities?.organizer ? (

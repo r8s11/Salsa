@@ -1,6 +1,7 @@
 import { useEffect } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import NotFoundPage from "./NotFoundPage";
+import { resolveSlugRedirect } from "../features/entities/model/slugRedirects";
 import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
 import { entityMetaDescription, entityMetaTitle, placeLabel } from "../shared/seo/pageMeta.mjs";
 import {
@@ -322,6 +323,13 @@ export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
   }, [data, error, isPending, kind, slug]);
 
   if (!slug) return <NotFoundPage />;
+  // A renamed entity keeps its backlinks: one permanent hop to the current
+  // slug, from an authoritative mapping only (see slugRedirects). A withdrawn
+  // entity still 404s, because the target page checks public visibility.
+  const redirectedSlug = resolveSlugRedirect(kind, slug);
+  if (redirectedSlug) {
+    return <Navigate to={entityHref({ kind, slug: redirectedSlug })} replace />;
+  }
   if (isPending) {
     return (
       <div className="public-entity-page" role="status">

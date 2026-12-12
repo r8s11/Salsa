@@ -807,3 +807,9 @@ Public route metadata now has 0 duplicate titles across 1,070 prerendered paths.
 ## 2026-12-12 — Session 288 verification note
 
 The built route inventory holds no upcoming event: the latest date in `dist/events/*/index.html` is Oct 29, 2026, and today is Dec 12, 2026. Since expired event URLs recover to their city page, the event share kit cannot be reached from the built site until a future event is approved. Check it with a request fixture, not with a prerendered route.
+
+## 2026-12-12 — Session 306 closeout
+
+- Renamed public slugs can be recovered with one-hop permanent redirects from an authoritative registry (`src/features/entities/model/slugRedirects.ts`), wired into `PublicEntityPage`. No destination is guessed and withdrawn entities keep their 404.
+- Registry is empty: the dev database has no slug history to prove a rename. Adding one is a one-line entry.
+- Evidence: 4 redirect tests, 44 entity page tests, tsc and eslint all passed.

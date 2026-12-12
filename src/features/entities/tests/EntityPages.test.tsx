@@ -705,7 +705,8 @@ describe("EntityDirectoryPage", () => {
     renderRoute(<EntityDirectoryPage kind="school" />, "/schools", "*");
 
     expect(await screen.findByRole("link", { name: /Dance school 0/ })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    // The next page is a real link held in the URL, not a button.
+    fireEvent.click(screen.getByRole("link", { name: "Next" }));
 
     expect(await screen.findByRole("link", { name: /Next page school/ })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Dance school 0/ })).not.toBeInTheDocument();

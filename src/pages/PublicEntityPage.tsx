@@ -47,6 +47,7 @@ import ProfileCard from "@/components/profile/ProfileCard";
 import ProfileHero from "@/components/profile/ProfileHero";
 import ProfileSection from "@/components/profile/ProfileSection";
 import UpcomingCard from "@/components/profile/UpcomingCard";
+import { seriesPattern } from "../features/entities/model/seriesPattern";
 import { initials } from "@/shared/utils/initials";
 import { shareLabel, shareStatusText, useShareLink } from "@/components/profile/useShareLink";
 import { ProfileMediaStrip } from "../features/entities/components/profiles/ProfileMediaStrip";
@@ -360,6 +361,8 @@ export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
   if (kind === "venue") return <VenueProfile detail={data} />;
   if (kind === "artist") return <ArtistProfile kind={kind} detail={data} />;
 
+  // Computed once: a series' pattern, only when its own dates support it.
+  const pattern = kind === "series" ? seriesPattern(data.upcoming.concat(data.past)) : null;
   const { website, instagram } = entityExternalLinks(entity);
   const location = entityLocation(entity, metros);
   const linksDjs = kind === "organizer";
@@ -409,6 +412,13 @@ export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
             <p className="public-entity-page__empty">No events listed yet.</p>
           ) : (
             <>
+              {kind === "series" && (
+                <p className="public-entity-page__pattern">
+                  {pattern
+                    ? `Repeats: ${pattern.label}`
+                    : "The repeating schedule is not confirmed; each listed date is its own event."}
+                </p>
+              )}
               <EventList title="Upcoming" events={data.upcoming} showWhen />
               <EventList title="Past" events={data.past} />
             </>

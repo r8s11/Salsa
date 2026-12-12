@@ -813,3 +813,8 @@ The built route inventory holds no upcoming event: the latest date in `dist/even
 - Renamed public slugs can be recovered with one-hop permanent redirects from an authoritative registry (`src/features/entities/model/slugRedirects.ts`), wired into `PublicEntityPage`. No destination is guessed and withdrawn entities keep their 404.
 - Registry is empty: the dev database has no slug history to prove a rename. Adding one is a one-line entry.
 - Evidence: 4 redirect tests, 44 entity page tests, tsc and eslint all passed.
+
+## 2026-12-12 — Session 307 closeout
+
+- A series page now states its repeating pattern only when its own approved dates support it (most common weekday and time, city time zone), and otherwise says the schedule is unconfirmed. Cancelled dates are never counted and each occurrence keeps its unique event URL.
+- Evidence: 8 series tests and 52 total tests passed; on the dev series page the Past list had 5 unique links and the pattern was derived from real dates; tsc and eslint exited 0.

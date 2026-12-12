@@ -184,7 +184,6 @@ export default function EventDetailPage() {
         : null;
   const { weekday, day, month } = chipParts(scheduleEvent.start);
   const shareUrl = buildPublicEventUrl(event.slug || event.id);
-  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(`${event.title} — ${shareUrl}`)}`;
   const eventProperties = {
     event_id: event.id,
     city: event.city,
@@ -198,8 +197,10 @@ export default function EventDetailPage() {
     title: event.title,
     start: scheduleEvent.start,
     city: metroName(event.city),
+    venue: event.public_entities?.venue?.name ?? event.location,
     publicUrl: shareUrl,
   });
+  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(invite.clipboard)}`;
 
   const handleCopyLink = async (
     value = shareUrl,
@@ -501,6 +502,7 @@ export default function EventDetailPage() {
                   flyerUrl={event.image_url}
                   cachedFlyerUrl={event.poster_image_url ?? null}
                   shareUrl={shareUrl}
+                  shareText={invite.clipboard}
                   onShareAction={() => {
                     void recordEventTouch(event.id, "share", event.city);
                     captureShare("story");

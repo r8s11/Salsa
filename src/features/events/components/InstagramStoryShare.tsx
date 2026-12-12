@@ -13,6 +13,7 @@ interface InstagramStoryShareProps {
   /** Platform-normalized flyer cache (`events.poster_image_url`). */
   cachedFlyerUrl: string | null;
   shareUrl: string;
+  shareText: string;
   /** Called only for an explicit share or event-link-copy activation. */
   onShareAction?: () => void;
 }
@@ -33,6 +34,7 @@ export default function InstagramStoryShare({
   flyerUrl,
   cachedFlyerUrl,
   shareUrl,
+  shareText,
   onShareAction,
 }: InstagramStoryShareProps) {
   const { createPoster, posterFilename, downloadPoster } = useShareablePoster();
@@ -122,7 +124,7 @@ export default function InstagramStoryShare({
       await navigator.share({
         files: [file],
         title: event.title,
-        text: `${event.title} — ${shareUrl}`,
+        text: shareText,
       });
       setFeedback({
         kind: "status",
@@ -154,6 +156,17 @@ export default function InstagramStoryShare({
     );
   };
 
+  const handleCopyStoryText = async () => {
+    onShareAction?.();
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(shareText);
+      setFeedback({ kind: "status", message: "Story text copied." });
+    } catch {
+      setFeedback({ kind: "error", message: "Could not copy the Story text." });
+    }
+  };
+
   return (
     <>
       <div
@@ -183,7 +196,7 @@ export default function InstagramStoryShare({
           Creates a 9:16 Story image you can post from your phone's share sheet.
         </p>
       </div>
-      {feedback && (
+      {feedback && !story && (
         <p className="story-share__feedback" role={feedback.kind === "error" ? "alert" : "status"}>
           {feedback.message}
         </p>
@@ -228,7 +241,15 @@ export default function InstagramStoryShare({
               <button type="button" className="story-share__action" onClick={handleCopyLink}>
                 <Link2 size={16} aria-hidden="true" /> Copy link
               </button>
+              <button type="button" className="story-share__action" onClick={() => void handleCopyStoryText()}>
+                Copy story text
+              </button>
             </div>
+            {feedback && (
+              <p className="story-share__feedback" role={feedback.kind === "error" ? "alert" : "status"}>
+                {feedback.message}
+              </p>
+            )}
           </div>
         </div>
       )}

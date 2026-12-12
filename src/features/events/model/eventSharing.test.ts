@@ -99,6 +99,11 @@ describe("eventSharing", () => {
     expect(invite.clipboard).toBe(`${invite.text}\nhttps://www.salsasegura.com/events/late-bachata`);
   });
 
+  it("includes a known venue and omits a missing time", () => {
+    const invite = buildEventInvite({ title: "Social", start: "2026-10-24", venue: "Grand Ballroom", publicUrl: "https://x.test/events/1" });
+    expect(invite.clipboard).toBe("Come dance with me at Social, Saturday, October 24 at Grand Ballroom.\nhttps://x.test/events/1");
+  });
+
   it("omits facts it does not have", () => {
     expect(
       buildEventInvite({ title: "Social", start: "", city: "", publicUrl: "https://x.test/events/1" }).text

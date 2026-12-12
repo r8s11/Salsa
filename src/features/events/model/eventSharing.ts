@@ -86,16 +86,18 @@ export type EventInvite = {
   clipboard: string;
 };
 
-/** A short friend invite: event name, local date, city and the public link. */
+/** A short friend invite with known event facts and the public link. */
 export function buildEventInvite(input: {
   title: string;
   start: string;
   city?: string | null;
+  venue?: string | null;
   publicUrl: string;
 }): EventInvite {
   const date = formatInviteDate(input.start);
   let text = `Come dance with me at ${input.title}`;
   if (date) text += `, ${date}`;
+  if (input.venue?.trim()) text += ` at ${input.venue.trim()}`;
   if (input.city) text += ` in ${input.city}`;
   text += ".";
   return {

@@ -35,6 +35,7 @@ function renderShare(onShareAction = vi.fn()) {
       flyerUrl={FLYER_URL}
       cachedFlyerUrl={CACHED_URL}
       shareUrl={SHARE_URL}
+      shareText={`Stupid Cupido, Monday, August 24 at 7:00 PM.\n${SHARE_URL}`}
       onShareAction={onShareAction}
     />
   );
@@ -111,6 +112,21 @@ describe("InstagramStoryShare", () => {
     ).toHaveAttribute("src", "blob:story-preview");
   });
 
+  it("copies ready-to-use Story text with event facts and the canonical link", async () => {
+    renderShare();
+    await generateStory();
+    await userEvent.click(screen.getByRole("button", { name: "Copy story text" }));
+    expect(clipboardWriteText).toHaveBeenCalledWith(`Stupid Cupido, Monday, August 24 at 7:00 PM.\n${SHARE_URL}`);
+  });
+
+  it("reports when Story text cannot be copied", async () => {
+    clipboardWriteText.mockRejectedValueOnce(new Error("denied"));
+    renderShare();
+    await generateStory();
+    await userEvent.click(screen.getByRole("button", { name: "Copy story text" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not copy the Story text.");
+  });
+
   it("hands the Story file to the native share sheet with the canonical event URL", async () => {
     stubSharing(true, async () => undefined);
     renderShare();
@@ -126,7 +142,7 @@ describe("InstagramStoryShare", () => {
     expect(payload.files[0]).toBeInstanceOf(File);
     expect(payload.files[0].type).toBe("image/png");
     expect(payload.title).toBe("Stupid Cupido");
-    expect(payload.text).toContain(SHARE_URL);
+    expect(payload.text).toBe(`Stupid Cupido, Monday, August 24 at 7:00 PM.\n${SHARE_URL}`);
     expect(await screen.findByRole("status")).toHaveTextContent(
       "Story image shared. Pick Instagram in the share sheet to post it."
     );

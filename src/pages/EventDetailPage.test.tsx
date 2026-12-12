@@ -130,6 +130,16 @@ describe("EventDetailPage", () => {
     vi.mocked(fetchMetros).mockResolvedValue([]);
     vi.mocked(fetchActiveMetros).mockResolvedValue([]);
   });
+  it("builds the WhatsApp message from public event facts and its canonical link", async () => {
+    renderPage();
+    const link = await screen.findByRole("link", { name: /whatsapp/i });
+    const message = new URL(link.getAttribute("href")!).searchParams.get("text")!;
+    expect(message).toContain("Havana Nights");
+    expect(message).toContain("October 23");
+    expect(message).toContain("Grand Ballroom");
+    expect(message).toContain(`https://www.salsasegura.com/events/${event.id}`);
+  });
+
   it("shows known event facts together before the description", async () => {
     vi.mocked(fetchApprovedEventById).mockResolvedValue({ ...event, neighborhood: "back-bay" });
     renderPage();
@@ -436,7 +446,7 @@ describe("EventDetailPage", () => {
 
     expect(share).toHaveBeenCalledWith({
       title: "Havana Nights",
-      text: "Come dance with me at Havana Nights, Friday, October 23 at 9:00 PM in Boston.",
+      text: "Come dance with me at Havana Nights, Friday, October 23 at 9:00 PM at Grand Ballroom in Boston.",
       url: "https://www.salsasegura.com/events/2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c",
     });
   });
@@ -451,7 +461,7 @@ describe("EventDetailPage", () => {
     await user.click(screen.getByRole("button", { name: "Invite a friend" }));
 
     expect(writeText).toHaveBeenCalledWith(
-      "Come dance with me at Havana Nights, Friday, October 23 at 9:00 PM in Boston.\nhttps://www.salsasegura.com/events/2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c"
+      "Come dance with me at Havana Nights, Friday, October 23 at 9:00 PM at Grand Ballroom in Boston.\nhttps://www.salsasegura.com/events/2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c"
     );
     expect(screen.getByRole("status")).toHaveTextContent("Invite copied. Paste it to a friend.");
     // Copy link stays a separate, link-only action.

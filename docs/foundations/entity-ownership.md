@@ -15,9 +15,13 @@ inquiry delegation are separate contracts:
 [workflow-lifecycle.md](workflow-lifecycle.md) and
 [authorization-contract.md](authorization-contract.md).
 
-Performance teams are out of scope. `school_performance_teams`, `artist_members`
-and `entity_media` were designed in session 173 and parked. No migration in this
-repository creates them. Do not build a team affiliation against a planned table.
+Performance teams and entity media are in scope as a documented association
+contract only. `school_performance_teams`, `artist_members` and `entity_media`
+are defined here; no migration, RPC, production write, deployment or UI creates
+them in this session. Session 421 consumes this contract as its canonical media
+data contract input; session 424 consumes the identity portion for member
+profile media integration. Do not build a team affiliation against a planned
+table — this contract is the plan.
 
 ## Canonical identifiers
 
@@ -302,6 +306,44 @@ The client mirror is pinned by `src/features/workspaces/model.test.ts`.
 Session 399. A change to a membership rule, an affiliation table or a role
 ladder updates this document in the same change.
 
+## Performance-team associations
+
+Performance teams and entity media are defined as an association contract only. No migration, RPC, production write, deployment or UI creates them in this session. This contract serves as the canonical association structure consumed by:
+- **Session 421** (canonical media data contract): maps media records to entity identities for public display.
+- **Session 424** (member profile media integration): maps identity (owner/subject/consent) to profile media integration.
+
+**School performance teams** (`school_performance_teams`):
+- Structure: `school_id` → `team_id` → members
+- Members: artists (`artists.id`), DJs (`djs.id`), instructors (`instructors.id`) each with `member_role` (`owner`, `manager`, `editor`) and `membership_period` (start/end)
+- No foreign keys enforce `entity_kind` + `entity_id`; written as the polymorphic pattern used throughout entity-ownership.md
+- Team names are artist/DJ selected; no two teams share a name within a school
+- A school may have zero or more teams
+- Team join/leave: record via entity membership lifecycle (existing `entity_member_add` / `entity_member_update` flow); departure sets `status = 'removed'` on the membership row
+- Confirmation: team membership confirmed through existing claim approval flow; no new RPC needed. Consent follows [consent-and-revocation.md](consent-and-revocation.md): a grant is a stored confirmation with actor and time; silence is not consent; removal is a new row, not a deletion.
+
+**Artist members** (`artist_members`):
+- Structure: links one `artists.id` to one team
+- One artist may belong to zero or one team at a time
+- Membership period recorded with `membership_start` / `membership_end`
+- An artist leaving a team: `membership_end` set; artist reverts to team-less state
+- Contract only: a future `artist_members` link table (not created here) records this; the existing `artists` row remains the identity, no duplicate profile is created
+
+**Entity media** (`entity_media`):
+- Purpose: maps entity identity records (`schools.id`, `venues.id`, `instructors.id`, `djs.id`, `artists.id`) to media artifacts
+- Preserves existing fields: `image_url` and `logo_url` on each entity table are the primary media references
+- No new storage pipeline: Supabase Storage paths follow existing conventions per entity kind
+- Owner selection: the entity owner selects which `image_url` / `logo_url` values appear publicly; selected values are never changed without owner consent
+- Compatibility: existing `image_url` / `logo_url` fields on `schools`, `venues`, `instructors`, `djs`, `artists` tables are the canonical references; nothing new is added
+- Visibility: media the owner has selected appears in public entity profiles; selected media is never auto-removed
+
+**Role independence**: DJ, instructor, musical artist and organizer are additive independent roles. One account may hold memberships across multiple kinds simultaneously through the existing polymorphic `entity_members` pattern. No separate individual dancer identity or profile activation is created — the profile remains one `profiles` row.
+
+**Association contract consumers**:
+- Session 421 (`docs/plans/sessions/421-canonical-media-data-contract.md`): receives this contract as its media data input; uses it to resolve entity → media mappings
+- Session 424 (`docs/plans/sessions/424-member-media-integration-contract.md`): receives the identity portion (owner/subject/consent) for profile media integration
+
+Recorded: 2026-12-13, session 173.
+
 ## Known gaps
 
 - No transfer path moves a listing from one owner to another in one step. Add
@@ -312,11 +354,11 @@ ladder updates this document in the same change.
 - `venues` has no hard-delete guard, unlike the other four listing kinds (O1).
 - O5 and O6 disagree about how many owners a listing may have. Decide the rule
   before you build on either.
-- Performance teams have no schema (session 173, parked).
+- Performance teams and entity media have no schema yet: contract defined in §Performance-team associations (session 173). Session 421 consumes it for its canonical media data contract; session 424 consumes the identity portion. Neither may build against this contract without first recording which owner implements the tables.
 - No SQL test covers the school–instructor transitions, and none covers
   cross-entity denial for schools or instructors.
 - An artist directory row has no team of its own; representation is derived.
 
 ## Last verification date
 
-2026-12-12.
+2026-12-12. Association section (§Performance-team associations): 2026-12-13, session 173.

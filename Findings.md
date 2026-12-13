@@ -1,3 +1,7 @@
+## 2026-12-13 — Session 134 (future revenue design)
+
+Design only: [`docs/plans/instructor-future-revenue-design.md`](docs/plans/instructor-future-revenue-design.md) documents ten options. Heading count 10; integration-pattern check found no matches; `npm run check:docs` passed. Verified on working tree `9e5e7939` at 22:34 UTC. Useful-connection evidence and observed baseline are still missing, so no commercial build is authorized. No runtime or deployment changes.
+
 ## 2026-12-01 — Triage
 
 Every finding recorded before this entry, from 2026-11-27 to 2026-12-01, was checked against the code and moved into sessions in [docs/plans/phases.md](docs/plans/phases.md) (sessions 1–15). The original entries remain in git history. Append new findings below.

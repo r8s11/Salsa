@@ -14,3 +14,5 @@
 - Files/symbols: `WorkspaceFrame.tsx`; `SubmitEventPage.tsx`; `useSubmitEventForm.ts`. Managed venue, school, artist and DJ workspaces now open shared posting with canonical context.
 - Decisions/caveats: Context URL prefill is public-data-only and never grants venue, school or artist permissions. Artist/DJ context adds listing review links without changing workspace access or artist RSVP behavior.
 - Checks/results: Migration replay passed U1-K103; typecheck and ESLint passed; 45 focused SubmitEventPage and workspace tests passed; `/submit` and `/host` route smoke checks passed.
+- Checks: fresh verification passed on the current tree (2026-12-13).
+- Evidence: passed — `npx vitest run src/features/workspaces` passed 200 tests (2026-12-13), covering shared posting in entity workspaces.

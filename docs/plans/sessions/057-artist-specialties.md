@@ -14,3 +14,5 @@
 - Files/symbols: `entity_access_public_ref`; `entity_workspace`; `entity_profile_save`; `InstructorProfile.tsx`; `EntityWorkspaceProfilePage.tsx`. Added linked artist specialties and public profile rendering.
 - Decisions/caveats: Canonical specialties are Instructor, Musician and Dance performer. Saving Instructor always includes the Instructor specialty. Browser automation unavailable; dev routes responded.
 - Checks/results: Typecheck and ESLint passed; workspace 28 tests passed; focused public instructor test passed; migration replay passed through U1-K103.
+- Checks: fresh verification passed on the current tree (2026-12-13).
+- Evidence: passed — `entity_access_public_ref` present in `supabase/migrations/20260930000000_entity_accessibility.sql`; `npx vitest run src/features/workspaces` passed 200 tests (2026-12-13).

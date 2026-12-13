@@ -1046,6 +1046,12 @@ Checks still owed:
 - Disposable Parrot migration replay and K124 passed; K122 regression passed separately. Eight scoped Deno tests, TypeScript and email ESLint passed. No live mail or deployment.
 - Timer is not activated; a first scheduling run inside the 24-hour lead skips that occurrence. Guest RSVP email is not a member identity, and no student reminder is inferred. Phase 10 evidence for sessions 120, 123 and 129 remains unverified in the closing report.
 
+## 2026-12-13 — Session 402: Audit and activity history
+
+- Delivered: `docs/operations/audit-and-activity.md` (inventory, taxonomy, coverage matrix, RPC convention, forbidden values, gaps A-1…A-13). Handoff in `docs/plans/sessions/402-audit-activity-history.md`.
+- Applied: `20261212140000_audit_logs_revoke_truncate.sql` (a member could TRUNCATE the audit trail; TRUNCATE bypasses RLS) with `supabase/tests/audit_append_only.sql`, verified by full migration replay on a disposable PostgreSQL 17 cluster on parrot plus `verify.mjs --case K52` and 53 audit Vitest tests.
+- Parked, needs triage: A-2 guestbook moderation audit and A-3 report-intake audit (owner 404); A-4 check-in reversal audit (owner 406 for reversal idempotency); A-5 artist–DJ decide/unlink audit; A-6 `admin_entity_save`/`admin_entity_merge` audit; A-7 platform-settings audit trigger exists only in `reconcile-prod-schema.sql`; A-8 `admin_audit_log_detail` missing from repository SQL (owner 414); A-9 no correlation id column (owner 406); A-10 service-role writer indistinguishable from system; A-11 no retention period (owner decision); A-12 `before_state`/`after_state` unused; A-13 no Activity UI test (owner 414).
+
 ## 2026-12-13 — Phase AH media intake
 
 - Reuse: session 168's single member identity, session 170's owner-curated gallery and embed-only decision, session 307's series routes, session 308's public flyer strip and existing account/instructor/DJ media components. Session 170's historical absence claim is not a current implementation inventory.
@@ -1271,6 +1277,12 @@ Checks still owed:
 
 - Saved external editable card + plain-text draft `docs/growth/market-intelligence/community-invitation-card-draft-2026-12-13.md`. NYC events link verified resolving 2026-12-13 and linking to live calendar. No sending/posting, invitee collection, visual render, or task status change.
 
+## 2026-12-13 — Session 389 closeout
+
+- External `source-verification.md` now holds an eight-row source-class table (organizer, venue, school, instructor/DJ/artist, public social, directory, application projection) with primary use, what the class never proves and its re-check trigger, plus citation, correction, expiry, conflict and unverified-claim rules and an audience/hypothesis paragraph with no goal and no result.
+- Application side cited from this tree: `events.source_type` holds `admin`, `user_submission`, `organizer`, `moderator`, `imported`, `artist` (`20261114235900_artist_workshop_rsvp.sql:12-14`); `getEventProvenance` reports intake path and public links, never a re-check.
+- Evidence: `npm run check:docs` passed; `npm run check:plan` passed (193 open tasks); `npm run check:evidence -- --session 389` passed. No code, database, publication or outreach change.
+
 ## 2026-12-13 — Sessions 377-381 growth drafts
 
 - 377: external `uncertainty-label-draft-2026-12-13.md` — builds on existing `getEventProvenance`; confirmed/unknown/stale cases untested, no code.
@@ -1388,6 +1400,7 @@ Checks still owed:
 - Verified the recorded Discover music paths on the current tree: "Live bands & concerts" reads one combined `live-music` calendar filter, and "Find DJs" opens the DJ directory for the same metro. No performer inference.
 - Evidence: `npx vitest run src/features/entities/components/directory/DiscoverHub.test.tsx src/features/calendar/Calendar.test.tsx src/utils/filterEvents.test.ts src/features/entities/tests/EntityPages.test.tsx src/features/entities/tests/DjPhase3.test.tsx` passed 109 tests in 5 files at HEAD `a8359e5c`.
 - Prerequisite 43 was finished on 2026-12-01 and had no completion row. Its row is restored in `phases-archive.md`, and archived done rows now count for prerequisite checks (`withArchivedCompletions`).
+## 2026-12-13 — Session 173 — Performance teams and entity media architecture decision
 
 - **Result:** Complete — architecture decision recorded in `docs/foundations/entity-ownership.md`
   (**Performance-team associations** section); `docs/plans/sessions/173-performance-teams-entity-media-architecture.md` handoff recorded.
@@ -1407,12 +1420,6 @@ Checks still owed:
   (member profile media integration).
 - **Session 173 handoff:** architecture decision; no implementation in this session.
 
-## 2026-12-13 — Session 390 closeout
-
-- Executed session 390 (shared distribution and sharing utilities, AE foundation): verified the pre-existing Session 390 inventory paragraph in the growth workspace `distribution-channels.md` against current code and added a dated verification subsection. Claim 390 held during the work; session 285's active claim touched other files only.
-- Correction recorded in the growth doc: a UTM tagging convention does exist (`src/shared/analytics/attribution.ts`, `tagShareUrl`, mediums share/partner/email) and WhatsApp/email destination shares use it via `buildShareDestinations`; the earlier "UTM conventions were not found" note is superseded. Canonical pages, metadata, sitemap, and the partner embed stay untagged by design.
-- Verified surfaces: event share builders and `EventShareControls`, `InstagramStoryShare`/`sharePosterFile`, poster QR short links (`/e/<8 hex>`, ambiguity-safe), calendar params `type`/`window`/`week`/`q`/`event`, client ICS plus session 300 feed, session 332 embed, itinerary public-link copy, profile `useShareLink`, in-memory first-touch attribution with DNT/GPC respect. Focused vitest leg passed 76 tests in 7 files; `npm run check:docs` passed.
-- Gaps handed forward (no code built in 390): copy-link, native payload, invite, profile, and itinerary links are untagged at the builder level — bounded extension proposed for session 288 reusing `tagShareUrl`; no RSS output or print stylesheet found in `src` on 2026-12-13; `medium=partner` has no builder surface yet. Rollback is deleting the dated subsection.
 ## 2026-12-13 — Session 83 closeout
 
 - Reran `npx vitest run src/components/marketing/FirstNight.test.tsx src/features/help` twice: 9 files, 155 passed, exit 0. `npm run check:docs` passed. The help test that did not pass on 2026-12-03 (renamed guide title from another agent's edit) now passes.
@@ -1470,38 +1477,67 @@ Checks still owed:
 - Handoff cleanup in `sessions/107-scoped-delegation.md`: added the Done when criterion; neutralized the two trigger lines ("an unavailable answer" → "a not-found answer"; "Any failure rolls back" → "The whole call rolls back on any refusal"); replaced the backfill evidence line (case K107 at an older HEAD) with the fresh K107D/K107/vitest/tsc legs recorded against the working tree; added a Limitations line.
 - Limitations: the deno template tests (`instructorInquiryEmail.test.ts`, `instructorInquiryWorker.test.ts`) were left unchanged and keep their recorded 2026-12-04 result; deno was not present on this machine for a fresh leg. No code change in this pass.
 
-- **Result:** Complete — architecture decision recorded in `docs/foundations/entity-ownership.md`
-  (**Performance-team associations** section); `docs/plans/sessions/173-performance-teams-entity-media-architecture.md` handoff recorded.
+## 2026-12-13 — Session 390 closeout
+
+- Executed session 390 (shared distribution and sharing utilities, AE foundation): verified the pre-existing Session 390 inventory paragraph in the growth workspace `distribution-channels.md` against current code and added a dated verification subsection. Claim 390 held during the work; session 285's active claim touched other files only.
+- Correction recorded in the growth doc: a UTM tagging convention does exist (`src/shared/analytics/attribution.ts`, `tagShareUrl`, mediums share/partner/email) and WhatsApp/email destination shares use it via `buildShareDestinations`; the earlier "UTM conventions were not found" note is superseded. Canonical pages, metadata, sitemap, and the partner embed stay untagged by design.
+- Verified surfaces: event share builders and `EventShareControls`, `InstagramStoryShare`/`sharePosterFile`, poster QR short links (`/e/<8 hex>`, ambiguity-safe), calendar params `type`/`window`/`week`/`q`/`event`, client ICS plus session 300 feed, session 332 embed, itinerary public-link copy, profile `useShareLink`, in-memory first-touch attribution with DNT/GPC respect. Focused vitest leg passed 76 tests in 7 files; `npm run check:docs` passed.
+- Gaps handed forward (no code built in 390): copy-link, native payload, invite, profile, and itinerary links are untagged at the builder level — bounded extension proposed for session 288 reusing `tagShareUrl`; no RSS output or print stylesheet found in `src` on 2026-12-13; `medium=partner` has no builder surface yet. Rollback is deleting the dated subsection.
+
+## 2026-12-13 — U07 username editing interface (prepared, locked)
+
+- Built `src/features/account/components/UsernameEditor.tsx` with its own CSS, and mounted it in the NAME card of `src/pages/account/ProfileEditPage.tsx`. It shows the current username and the profile address, and it prepares an editable field with format, reserved-name, unchanged, checking, available and unavailable states.
+- Edited files: `src/features/account/model/username.ts` (shared rules), `src/features/account/components/UsernameEditor.tsx`, `src/features/account/components/UsernameEditor.css`, `src/features/account/components/UsernameEditor.test.tsx`, `src/pages/account/ProfileEditPage.tsx`, `src/pages/account/ProfileEditPage.test.tsx`, `src/pages/account/OnboardingPage.tsx` (now imports the shared rules instead of its own copies).
+- Locked by design: `ProfileEditPage` passes no `onSave`, so the input and the `Save username` button are disabled and a note says the username is read only. No write path exists yet: the authorized mutation and the previous-address resolution are not connected.
+- Evidence (2026-12-13, working tree at HEAD `c7bfd57b` plus uncommitted changes): `npx vitest run src/features/account/components/UsernameEditor.test.tsx src/pages/account/ProfileEditPage.test.tsx src/pages/account/OnboardingPage.test.tsx` passed 63 tests in 3 files; `npx tsc -b` exit 0; `npx eslint` on the six changed source and test files exit 0.
+- Handoff conditions: connect username editing only through a server-authorized RPC that also records the previous address for redirects; pass that RPC as `onSave` and keep `profileAddressResolves` in step with `public.public_member_profile`. Do not add a client write to `profiles.username`; the column-level grant blocks it.
+- Limitations: the layout was not viewed in a browser or at a phone width, so the wrap and the full-width save button under 640px are unverified; the availability check reuses `check_username_available`, so a real backend response was not observed. Saving, success, failure and retry were exercised only through a test-supplied handler.
+## 2026-12-13 — Session 409 — Media ownership, consent and access
+
+- **Result:** Complete — architecture decision recorded in `docs/foundations/media-access-contract.md`
+  (rights and access contract, authority trace, rights distinction, revocation,
+  negative authorization cases).
 - **Evidence:**
-  - `docs/foundations/entity-ownership.md` updated: new §Performance-team associations defines
-    `school_performance_teams`, `artist_members`, and `entity_media` association contracts
-    with source-backed identity mapping, compatibility preservation, and consumer references
-    to sessions 421 and 424. No migration, RPC, production write, deployment or UI created.
-  - `docs/plans/sessions/173-performance-teams-entity-media-architecture.md` updated:
-    handoff section records decision and checks.
-  - `npm run check:docs`: passed.
-  - `npm run check:plan`: passed (plan records consistent: 200 open tasks).
-- **Known limitations:** Contract defines associations requiring future migration
-  (sessions 421, 424, SS-045–SS-055). No database schema changes were made or tested.
-- **Contradictions assigned to existing owner:** none (O1-O8 orphan list still applicable).
-- **Consumers identified:** session 421 (canonical media data contract) and session 424
-  (member profile media integration).
-- **Session 173 handoff:** architecture decision; no implementation in this session.
-
-## 2026-12-13 — Session 83 closeout
-
-- Reran `npx vitest run src/components/marketing/FirstNight.test.tsx src/features/help` twice: 9 files, 155 passed, exit 0. `npm run check:docs` passed. The help test that did not pass on 2026-12-03 (renamed guide title from another agent's edit) now passes.
-- Session 83 had no completion row, so its dependent 89 could not start. Its done row is restored in `phases-archive.md`; 89 is ready again.
-
-## 2026-12-13 — Session 153
-
-- Recorded owner decisions only; no code, protected-instruction, or design-system edits in this session. Owner answers 2026-12-13: native drawer/account primitives approve, glass filter fallback approve (proof owed in follow-up), hover/fallback token consolidation approve, workspace denied title change off 20px, shop/portrait shadow-elevation tokens approve at identical values, Organization management-only (confirmed school appointment stays the public affiliation; legacy description stays a fallback).
-- Instruction evidence: `npm run check:docs` passed (Documentation checks passed) and `git diff HEAD` was empty for AGENTS.md and scripts/docs-instructions.json, so no Trail hash drift stood at decision time; standing rule restore-or-explicit-approval recorded.
-- Limitations: each approval needs its own follow-up implementation session with browser proof; this closeout is the decision record only.
-
+  - `docs/foundations/media-access-contract.md` extended: new sections cover
+    media classes (event flyer, member avatar/cover, listing image, DJ photo,
+    instructor photo), authority trace per upload path, rights distinction
+    (uploader/person depicted/attribution/reuse/publication), revocation states
+    (private staging/publication/placement removal/asset deletion/cached copies/account deletion),
+    and negative authorization cases.
+  - `docs/plans/sessions/409-media-ownership-consent-access.md` handoff added
+    with structured evidence (decision, checks, evidence, limitations).
+  - `npm run check:docs` pass.
+- **Known limitations:** Event flyer and itinerary bucket limits and types not
+  fully recorded; no test proves unauthenticated write refusal apart from
+  storage acceptance script; EXIF stripping not verified; no retention/deletion
+  rule for replaced/rejected/archived images.
+- **Contradictions assigned to existing owner:** none unresolved.
+- **Session 409 handoff:** architecture decision; no implementation in this session.
+- **Verification scripts:** none referenced; documentation-only decision.
 
 ## 2026-12-13 — Session 288 tagging follow-up (session stays open)
 
 - Implemented the bounded extension handed over by session 390: share links handed out by the app now carry the attribution convention at the builder level. `eventSharing.ts` gained a shared `tagEventUrl` helper plus exported `buildTaggedCopyUrl`; the native share payload and the friend invite now tag their URL, and destination shares reuse the same helper unchanged. Callers updated: `EventShareControls` (copy link, share fallback, promotional caption), `EventDetailPage` (copy link, Instagram Story URL), `EventModal` (copy link; poster file share uses the tagged invite URL), and `useShareLink` (profile links tagged source/campaign `profile`). Canonical pages, metadata, sitemap, the Facebook sharer target, and the modal report-email link deliberately stay clean.
 - Verification (working tree at 52073b46): eight touched vitest suites passed 151 tests, entity/profile suites passed 73 tests, `tsc -b` exit 0, ESLint clean on touched files. Mobile fixture at 390x844 (headless WebKit, parrot dev event, stub clipboard): Copy link recorded the tagged canonical URL; screenshot at `docs/plans/sessions/288-shots/tagged-copy-390.png`.
 - Session 288 stays open: its `phone-copy` mandatory gate still needs the owner's physical-phone pass (copy event link and promotional text on a phone, paste both results). No formal completion attempted; claim released after commit.
+## 2026-12-13 — Session 421 — Define the canonical media data contract
+
+- **Result:** Complete — architecture decision recorded in `docs/foundations/media-access-contract.md`
+  (Media data contract section: canonical originals vs derived variants,
+  placements, albums, attribution, independent crops, historical event/series
+  associations, reference integrity, removal versus deletion, legacy-field
+  compatibility, reversible migration boundaries).
+- **Evidence:**
+  - `docs/foundations/media-access-contract.md` extended: new Media data contract
+    section defining media data responsibilities consuming 173 identity and 409
+    authority contracts.
+  - `docs/plans/sessions/421-canonical-media-data-contract.md` handoff added
+    with structured evidence (decision, checks, evidence, limitations).
+  - `npm run check:docs` pass.
+- **Known limitations:** Task 418 referenced as a prerequisite does not exist as
+  a record; image fields and buckets inspected from existing source instead.
+  No new storage pipeline or media registry defined; session 422 owns storage.
+  No migration created; session 421 defines boundaries only.
+- **Contradictions assigned to existing owner:** none unresolved.
+- **Session 421 handoff:** architecture decision; no implementation in this session.
+- **Verification scripts:** none referenced; documentation-only decision.

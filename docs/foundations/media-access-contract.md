@@ -65,6 +65,190 @@ was performed.
 
 Session 409. A new bucket adds a row to the table above.
 
+
+
+## Rights and access contract
+
+Each media class names its bucket or field, its validator, who may upload, who may
+publish, and what rights each actor holds. Rights are per purpose, not per account.
+Entity ownership of a listing does not by itself grant publication rights to every
+photograph associated with it.
+
+### Media classes
+
+| Media class | Bucket / field | Validator | Upload authority | Publish authority |
+|---|---|---|---|---|
+| Event flyer | `event-flyers` bucket | `validateEventFlyer` | Event submitter or editor via client Supabase call | Public once stored; no separate approval gate |
+| Member avatar / cover | `profile-media` bucket | `validateProfileImage` | Profile owner via client Supabase call | Public when `public_profile` enabled on the member profile |
+| Listing image | `listing-images` bucket | `validateEventFlyer` | Entity owner, manager or editor via client Supabase call | Public on the listing's public page |
+| DJ photo | `dj-photos` bucket | `cleanJpeg` (Edge function) | DJ owner only, via `dj_photo_authorize` RPC | Public on the DJ page |
+| Instructor photo | `instructor-photos` bucket | `cleanJpeg` (Edge function) | Instructor owner or manager via `instructor_photo_authorize` RPC | Public on the instructor page |
+
+### Authority trace per upload path
+
+**Event flyer** (`src/features/events/api/eventFlyers.ts`, `event-flyers` bucket):
+- Upload is a client-side Supabase Storage call from the submit page.
+- Validation: `validateEventFlyer` checks MIME type (JPEG/PNG/WebP) and 5 MiB limit before upload.
+- Path: `${ownerId}/${eventId}/${uuid}.${ext}` — no entity ownership check in client code; storage RLS is the server boundary.
+- Negative cases: invalid MIME, oversized file, traversal in path, wrong-origin URL all refused before or at storage.
+- Multi-upload is all-or-nothing: a failed upload removes already-stored flyers from that call.
+
+**Member avatar / cover** (`src/features/account/api/profileMedia.ts`, `profile-media` bucket):
+- Upload is a client-side Supabase Storage call from the profile editor.
+- Validation: `validateProfileImage` checks MIME and 5 MiB limit; `normalizeToWebp` re-encodes to WebP at target geometry.
+- Path: stable `${ownerId}/avatar.webp` or `${ownerId}/cover.webp`; replacement overwrites (upsert), no history kept.
+- Cache busting: every fresh upload URL carries `?v=<millis>`; stored URL is plain public URL plus version query.
+- Negative cases: non-image file, traversal, wrong bucket path all refused.
+- Publish gate: media is public by bucket policy; visibility on the member page is controlled by `public_profile`.
+
+**Listing image** (`src/features/admin/entities/api/entitiesRepo.ts`, `listing-images` bucket):
+- Upload is a client-side Supabase Storage call from the admin entity editor.
+- Validation: `validateEventFlyer` (same validator as event flyers) checks MIME and 5 MiB limit.
+- Path: random `${uuid}.${ext}` — no stable path, no entity ID in the path.
+- Authority: relies on storage RLS; client code performs no entity ownership check before upload.
+- Negative cases: invalid MIME, oversized file refused at validation or storage.
+
+**DJ photo** (`supabase/functions/dj-profile-photo/index.ts`, `dj-photos` bucket):
+- Upload is an Edge Function call with `x-dj-id` and `x-photo-slot` headers and a Bearer JWT.
+- Authorization: `dj_photo_authorize` RPC (`SECURITY DEFINER`) calls `entity_workspace_require('dj', p_id, array['owner'])` — only the DJ owner may authorize.
+- JWT is forwarded to Supabase; on success, the function uses the service role key to write to storage.
+- Validation: JPEG only, `cleanJpeg` re-encodes, `photoHash` names the object `${id}/${slot}/${hash}.jpg`.
+- Negative cases: missing auth (401), invalid ID/slot (400), not authorized (403), wrong content type (415), unreadable/oversized (422).
+- Registered in `dj_processed_photos` table with dedup preference.
+
+**Instructor photo** (`supabase/functions/instructor-profile-photo/index.ts`, `instructor-photos` bucket):
+- Upload is an Edge Function call with `x-instructor-id` and `x-photo-slot` headers and a Bearer JWT.
+- Authorization: `instructor_photo_authorize` RPC (`SECURITY DEFINER`) calls `entity_workspace_require('instructor', p_id, array['owner', 'manager'])` — owner or manager may authorize.
+- Same storage write pattern as DJ photo using the service role key.
+- Validation: JPEG only, `cleanJpeg`, hash-based path `${id}/${slot}/${hash}.jpg`.
+- Negative cases: same pattern as DJ photo, with "Only the instructor owner or a manager can upload photos." for 403.
+
+### Rights distinction
+
+| Actor | Right | Basis | Limit |
+|---|---|---|---|
+| Uploader | Upload and replace their own media | Client call or Edge Function authorization | Bucket limits, MIME allow list, server RLS |
+| Person depicted | No upload right; may request removal | Consent per purpose ([consent-and-revocation.md](#)) | No universal consent column; silence is not consent |
+| Attribution | Named where the UI displays credit | Existing entity display rules | Not a separate media rights claim |
+| Reuse authority | Republish within the same listing context | Entity owner or manager for listing media; DJ owner for DJ photos; member for profile media | Cross-entity reuse is not implied by ownership |
+| Publication authority | Make media publicly visible | Bucket is public; page-level visibility switch controls display | Entity ownership alone does not grant publication rights to every photograph |
+
+Unknown rights: if rights evidence does not exist for an image class, mark it "unknown rights" and list the decision needed. Do not assert permission that the repository cannot show.
+
+### Revocation
+
+| Stage | What is removed | What remains | Gate |
+|---|---|---|---|
+| Private staging | Staged object before publication | Nothing published yet | Uploader or authorized role |
+| Publication | Public display on the entity page | Object remains in bucket; cached copies may persist | Entity owner or manager; member for profile media |
+| Placement removal | Media removed from a listing/event placement | Object may remain in bucket; bucket-level deletion is separate | Entity owner or manager |
+| Asset deletion | Object removed from bucket | Cached copies and CDN edge copies cannot be recalled | Owner of the media class; admin for platform-level removal |
+| Account deletion | Account's media objects per retention rules | Objects needed for event history or credit records per retention | Deletion request passes blockers ([consent-and-revocation.md](#)) |
+
+Removal states what is deleted and what remains cached or copied. No new bucket, CDN or media table is introduced.
+
+### Negative authorization cases
+
+- Unauthenticated request to DJ or instructor photo Edge Function: 401 "Sign in to upload."
+- Unrelated user (not DJ owner/instructor owner or manager): 403 from the authorize RPC.
+- Stale JWT claim after role demotion: the JWT claim is not re-checked against `profiles.role`; a demoted moderator retains reviewer RLS until token refresh ([authorization-contract.md](#) A3).
+- Revoked DJ owner: `admin_revoke_dj_owner()` removes the role; the next request is refused ([authorization-contract.md](#) rule 3).
+- Removed or archived membership: takes effect on the next request; never comes back by itself ([authorization-contract.md](#) rule 3).
+- Traversal or wrong-origin URL in `parseEventFlyerPath` / `parseProfileMediaPath`: returns null, no delete issued.
+- Invalid MIME or oversized file: refused at validation before any storage call.
+
+## History and ownership
+
+Session 398: authorization contract. Session 401: consent. Session 409: this rights and access contract. Session 421: data architecture (media asset, variant, placement, album responsibilities).
+
+Consumers: 142, 208, 217, 409, 413, 414. Coordinate shared-file ownership with sessions 421, 422 and 426.
+
+
+
+
+## Media data contract
+
+### Canonical originals and derived variants
+
+Each media class has one canonical original object in its bucket. Derived variants
+(independent crops, thumbnails, re-encodings) are named by their source original
+plus a variant suffix, never by a new independent identity. A variant references
+its original by storage path; an original never references a variant.
+
+### Placements
+
+A placement is a reference from an entity (event, series, school, venue, instructor,
+DJ, organizer, member profile) to a media object, with a slot (e.g. `image_url`,
+`logo_url`, `cover`, `portrait`, `flyer`) and an optional display order. One media
+object may have multiple placements across entities; one placement references one
+media object. Placements do not copy or move the object.
+
+### Albums
+
+An album is a named, ordered collection of media objects owned by one entity.
+Album membership is a placement with `slot = 'album'` plus an album name and order.
+An object may belong to multiple albums; removing an object from an album does not
+delete the object.
+
+### Attribution
+
+Attribution is stored with the placement, not the object: `attributed_to` names the
+person or entity to credit, and `attribution_url` optionally links to a source.
+Attribution does not confer reuse rights; see rights distinction in §Rights and
+access contract.
+
+### Independent crops
+
+Independent crops are variants with their own crop geometry (sx, sy, sw, sh) derived
+from one original. Each crop is stored as a separate object path with the variant
+suffix; the original is never modified or deleted when a crop is added or removed.
+
+### Historical event and series associations
+
+Media placed on an event or series keeps its association even after the event
+passes or the series is archived. Historical placements are not removed when the
+listing changes status; they remain as read-only references. A placement on a
+cancelled or archived event is marked `historical` but the object is retained.
+
+### Reference integrity
+
+A placement references its media object by storage path. If the object is deleted
+from the bucket, all placements referencing it become dangling and must be resolved
+before deletion (placement removal first, then asset deletion). A placement may not
+reference an object in a different bucket.
+
+### Removal versus deletion
+
+| Action | What happens to the object | What happens to placements | Reversible |
+|---|---|---|---|
+| Placement removal | Object remains in bucket | Placement row removed; object unlinked from that entity/slot | Yes — re-place by path |
+| Asset deletion | Object removed from bucket | All referencing placements become dangling; must be removed first | No — object is gone |
+| Replacement | New object at a new path; old path retained | Old placements still reference the old path | No new placement needed for old path |
+
+### Legacy-field compatibility
+
+Existing `image_url` and `logo_url` columns on `schools`, `venues`, `instructors`,
+`djs` and `artists` tables remain the canonical media references for those
+entities. No new column is added. A legacy field value is a storage path in the
+corresponding bucket; it is treated as a placement with `slot = 'image_url'`
+or `slot = 'logo_url'`.
+
+### Reversible migration boundaries
+
+No migration is introduced in this session. Any future migration that adds media
+tables or columns must be reversible: down migration removes the new schema
+without touching existing `image_url`/`logo_url` data, bucket objects, or
+placement rows. Migration boundaries are at the bucket level; no cross-bucket
+migration is assumed.
+
+### Unknown data responsibilities
+
+If a data responsibility (owner, lifecycle, integrity rule, compatibility, rollback
+path) cannot be verified from existing source, mark it "unknown" and list the
+session that owns the decision. Do not assert a contract the repository cannot
+show.
+
+
 ## Known gaps
 
 - No retention or deletion rule is written for replaced, rejected or archived

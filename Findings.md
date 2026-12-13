@@ -980,3 +980,12 @@ Checks still owed:
 - No live browser check: needs an approved event from Supabase, unavailable here.
 - `npm run check:docs` stops on the AGENTS.md protected Trail block changed by another agent.
 - 4 pre-existing `HelpPages.test.tsx` failures were reproduced with HEAD `guides.ts`.
+
+## 2026-12-12 — Session 331: Answer-engine visibility benchmark
+
+Result: done, on one reachable surface. `docs/audits/331/answer-citation-benchmark.md` records 20 fixed questions on 2026-12-12 via `web_search`: Salsa Segura linked 4/20 (brand or named DJ only), mentioned without a link 0/20, absent 16/20. Five fixes proposed.
+
+Checks still owed:
+- No generative AI answer engine (ChatGPT, Perplexity, Gemini, Copilot) was reachable, so AI answers, AI-cited sources and AI mentions were not observed.
+- Search personalisation and location are invisible to this session.
+- `npm run check:docs` stops on the AGENTS.md protected Trail block changed by another agent.

@@ -485,6 +485,37 @@ The 2026-12-12 design alignment brief replaces Georgia with `--font-display` for
 - Reuse [Desk primitives](src/components/desk/) for operator workflows.
 - Check the [component library](design/components/README.md) for examples. Import the live source, not the reference snapshots.
 
+### Inline media rails
+
+Vertical scrolling tells the story; horizontal scrolling explores moments; deeper navigation reveals details. Profiles must let visitors browse photographs inline without opening a fullscreen viewer or leaving the page. Full albums and individual media details are optional destinations.
+
+Use natural touch and trackpad scrolling with accessible keyboard and desktop controls. Keep previews meaningful at each viewport, reserve stable image space, provide responsive delivery, and preserve horizontal and vertical scroll positions on return. Label controls and media, keep focus predictable, and respect reduced motion. Never force autoplay, automatic scrolling, fullscreen navigation, or an endless feed.
+
+Owners choose featured pictures and their display order. Hide empty public sections while keeping owner controls discoverable. Reuse the interaction pattern across entities without erasing their visual character. Preserve existing fallback artwork and the DJ sleeve exceptions.
+
+#### Acceptance conditions
+
+Each condition is observable on desktop (1280, fine pointer) and mobile (390, coarse pointer). These are interaction contracts only: storage, upload and access rules stay with sessions 409/421/422.
+
+| Condition | Desktop acceptance | Mobile acceptance |
+|---|---|---|
+| RAIL-01 Natural scroll | A trackpad horizontal gesture scrolls the rail with native momentum; vertical page scroll never jumps while the rail is under the pointer. | A touch flick scrolls the rail with native momentum and stops where physics stop; a vertical flick still scrolls the page (no scroll-jacking). |
+| RAIL-02 Desktop buttons | Prev/next buttons flank the rail, move it by exactly one preview group per activation, and the button at the reached end is disabled. | The same buttons meet the 44px touch target; where a breakpoint hides them, every item stays reachable by natural scroll. |
+| RAIL-03 Keyboard | Tab reaches the rail once; Left/Right move item by item, Home/End jump to first/last; the focus ring (`--gold-glow`) is visible throughout. | An attached keyboard behaves identically. |
+| RAIL-04 Labels | Every control has an accessible name ("Previous pictures", "Next pictures"); every preview exposes meaningful alt text; the section carries a visible text label. | Same. |
+| RAIL-05 Meaningful previews, responsive delivery | Each preview shows real photographic detail at 1280, with the next preview partially visible as a scroll affordance; the network panel shows a size appropriate to the box, never a full-resolution original on a small surface. | Each preview is legible at 390 (not icon-sized), the next is partially visible, and the smallest adequate asset loads. |
+| RAIL-06 Stable loading | Each tile's final box is reserved before images arrive; placeholders use `--skeleton-base` / `--skeleton-highlight`; measured tile boxes are unchanged from first paint to loaded. | Same, including rotation and slow network. |
+| RAIL-07 Error state | A failed image hides its tile (existing SafeImage and strip behavior) while the rail keeps alignment; if every image fails, the section renders the empty state, never broken frames. | Same. |
+| RAIL-08 Empty state | An owner with no selected pictures has no public rail section at all (hidden, not an empty frame); the owner surface shows the existing empty state with its add/pick control. | Same. |
+| RAIL-09 Focus predictability | Focus moves only through visible controls in DOM order; returning from an optional detail returns focus to the invoking tile; nothing traps focus. | Same with touch and an attached keyboard. |
+| RAIL-10 Reduced motion | With `prefers-reduced-motion: reduce`, navigation is instant: no smooth-scroll behavior, no unbidden animation or transition. | Same, emulated. |
+| RAIL-11 Scroll restoration | Following a tile into an optional album or detail and navigating back restores both the rail's horizontal position and the page's vertical position. | Same via the system back gesture or button. |
+| RAIL-12 Optional deep navigation | Every rail interaction works with no album or detail destination present; inline browsing is complete on its own and no fullscreen viewer is ever a prerequisite. | Same. |
+| RAIL-13 Owner ordering | The public rail shows exactly the owner's saved order and only the pictures the owner selected. | Same. |
+| RAIL-14 No forced playback | Embedded players stay click-to-load: nothing loads from a media provider before activation. | Same. |
+| RAIL-15 No auto-scroll, no endless feed | The rail never scrolls without input and ends at the owner's last item; nothing loads past it. | Same. |
+| RAIL-16 Character preserved | The interaction contract is identical across entity kinds while each keeps its visual character; existing fallback artwork and the four DJ sleeve exceptions are unchanged. | Same; the rail on `/dj/:slug` renders inside the documented sleeve geometry. |
+
 ## Do's and Don'ts
 
 - Keep discovery read-only and submission behind its existing protected flow.

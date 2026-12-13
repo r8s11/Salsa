@@ -1064,3 +1064,7 @@ Checks still owed:
 ## 2026-12-13 — Session 419
 
 - Media component inventory written to `design/components/media/README.md`, linked from `design/components/README.md`. Covers uploaders, picker/crop, auto-derived event-flyer strip vs owner-curated gallery (explicitly distinct), video embeds and the outbound-link fallback split (instructor save rejects unsupported providers; DJ music falls back — Bandcamp), fallback paths, the absent media lightbox, and the consumer-less `handoff-bridge.css` token bridge. `MediaGrid`/`PhotoStrip`/`TurntablePlayer` re-verified as approved-only: no source matches in `src/` or migrations on 2026-12-13. Contradiction routed to 421: the session-170 outbound-link requirement for unsupported video providers is not implemented on the instructor path.
+
+## 2026-12-13 — Session 420
+
+- DESIGN.md `### Inline media rails` gained a `#### Acceptance conditions` table (RAIL-01…RAIL-16): natural touch/trackpad scroll, desktop buttons, keyboard, labels, responsive meaningful previews with responsive delivery, stable loading/error/empty states, focus and reduced motion, horizontal + vertical scroll restoration, optional album/detail navigation, owner ordering, and the no-fullscreen/no-forced-playback/no-auto-scroll/no-endless-feed rules — each with a desktop (1280) and mobile (390) observable. Existing rail paragraphs, DJ sleeve exceptions and fallback artwork unchanged; storage and access stay with 409/421/422. Contract trace recorded in the session 420 handoff. No implementation claim: the rail still has no source.

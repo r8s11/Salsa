@@ -17,6 +17,7 @@ const nodeTests = [
   "scripts/plan-claim.test.mjs",
   "scripts/plan-review.test.mjs",
   "scripts/public-routes/generate-sitemap.test.mjs",
+  "scripts/public-routes/generate-embed.test.mjs",
   "scripts/repeat-dancers.test.mjs",
   "scripts/site-meta.test.mjs",
   "sql/host-phase-2/001_create_organizer_event.test.ts",

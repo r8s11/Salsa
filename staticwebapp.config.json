@@ -4,7 +4,8 @@
     { "route": "/itineraries/*", "rewrite": "/api/itinerary-page" },
     { "route": "/feeds/*", "rewrite": "/api/ics-feed" },
     { "route": "/submit", "headers": { "X-Robots-Tag": "noindex, follow" } },
-    { "route": "/lessons", "headers": { "X-Robots-Tag": "noindex, follow" } }
+    { "route": "/lessons", "headers": { "X-Robots-Tag": "noindex, follow" } },
+    { "route": "/embed/*", "headers": { "X-Robots-Tag": "noindex, follow", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors *" } }
   ],
   "navigationFallback": {
     "rewrite": "/index.html",

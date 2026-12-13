@@ -989,3 +989,12 @@ Checks still owed:
 - No generative AI answer engine (ChatGPT, Perplexity, Gemini, Copilot) was reachable, so AI answers, AI-cited sources and AI mentions were not observed.
 - Search personalisation and location are invisible to this session.
 - `npm run check:docs` stops on the AGENTS.md protected Trail block changed by another agent.
+
+## 2026-12-12 — Session 332: Embeddable city events widget
+
+Result: done. `scripts/public-routes/generate-embed.mjs` writes a script-free `/embed/<metro>.html` widget per active metro plus `index.txt` iframe snippets; `/embed/*` gets `frame-ancestors *` and a strict CSP in `staticwebapp.config.json`. 15 tests pass.
+
+Checks still owed:
+- No browser render inside a foreign host page; host embedding was checked structurally.
+- The widget is a build-time snapshot refreshed on the next build.
+- `npm run check:docs` stops on the AGENTS.md protected Trail block changed by another agent.

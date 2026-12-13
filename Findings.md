@@ -1679,3 +1679,30 @@ Checks still owed:
 
 - Drafted seven Scene Board/Practice Room definition docs as `## Draft — 2026-12-13` sections in their playbooks: 227/SC-26 host comparison (no-host vs approved-link vs protected-upload; unlisted ≠ private; proposed retention/takedown/cost limits), 228/SC-27 proposed decisions (18+ attestation, per-post audience/consent, recording + music-rights rules, anyone-shown removal path; partner clips off), 242/SC-41 milestone catalog v1 (9 milestones across participation/practice/contribution, free/no-video paths, no inference/pay-to-level/streak rules), 246/SC-45 idempotent award ledger + reversal/suspension rules and 7 negative cases, 264/SC-63 prompt-vs-credit comparison (recommend informal-first, 1:1 starting rule), 265/SC-64 eligible-contribution tests with pass/fail examples, 266/SC-65 confirmation definition (recipient acknowledgment, 7-day moderator path, anti-farming guards).
 - All seven are owner-decision drafts, not decisions: each ends with the specific choices owed. Claims were refused by the plan guard (prerequisites 226/239/240/264/265 not done) — recorded per playbook; tasks stay open. No code, media, outreach or pilot activity.
+
+## 2026-12-13 — Session 361 — Remove one unnecessary barrier to anonymous discovery
+
+- **Outcome: audit complete, no code change.** No unnecessary click, forced field or
+  misleading prompt was found on the audited anonymous journey, so no safe fix exists.
+  Deliverable: `docs/audits/2026-12-13-anonymous-discovery-sludge.md`, with five mobile
+  screenshots in `docs/audits/361-sludge-evidence/`.
+- **Method:** live dev server against the configured read API, signed out, real approved
+  events; Chrome 159 headless over the DevTools Protocol with 390×844 mobile emulation
+  (scale 2, mobile UA, coarse pointer). Measurements are CSS pixels from
+  `getBoundingClientRect()`, not screenshot estimates.
+- **Measured:** `/calendar` shows 36 rows, first row at 473 px, three rows inside the
+  first screen, zero horizontal overflow. The fixed bottom nav traps nothing at maximum
+  scroll (footer bottom 726 px, nav top 766 px). All type and window filter chips are
+  reachable in one tap. `/discover` renders artists, schools, venues and city links
+  before any input, and every field is optional. The home **See upcoming events** anchor
+  lands with the group heading at 201 px under a 55 px sticky header.
+- **Click counts:** `/calendar` → canonical page 2 (row sheet → View full details);
+  `/` → canonical page 2; direct `/events/:slug` 0. The event sheet and the event page
+  carry venue, address, time, price, description and share actions, signed out.
+- **Candidate left to the owner:** the calendar row opens a preview sheet, so rows cannot
+  open the canonical page directly. Making rows links on compact screens would remove
+  one tap but changes a documented interaction (`DESIGN.md`) and its tests, so it is an
+  owner decision, not a silent fix.
+- **Limitations:** one city, one day, one engine; no screen-reader or low-bandwidth pass;
+  no aggregate conversion baseline, so no traffic or conversion claim; `/e/:code` was
+  reviewed in code only.

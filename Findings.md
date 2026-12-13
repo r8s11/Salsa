@@ -1307,3 +1307,43 @@ Checks still owed:
 
 - CI run `49142162745` succeeded (quality + Vitest shards + Build and Deploy) after commit `3c4b55ae`. Live check: both `google-site-verification` and `msvalidate.01` tags present on https://www.salsasegura.com/ (2026-12-13).
 - Remaining for 285: owner clicks Verify in Search Console + Bing Webmaster Tools and submits `https://www.salsasegura.com/sitemap.xml`, then records account owner + result. Claim released; task stays open until then per skill.
+
+## 2026-12-13 — Session 108 closeout
+
+- Evidence refreshed at HEAD `7a9f6900`: `node scripts/artist-rsvp-acceptance/verify.mjs --case K108P` returned `K108P PASS` exit 0 on disposable parrot Postgres 17/PostgREST from a `git archive HEAD` checkout; `npx vitest run src/features/workspaces/pages/InstructorProfessionalPage.test.tsx src/features/workspaces/pages/EntityWorkspaceProfilePage.test.tsx src/features/entities/tests/EntityPages.test.tsx` passed 82 tests.
+- Tracker row for 108 completed this date; unblocks 112.
+
+## 2026-12-13 — Session 112 closeout
+
+- Evidence refreshed at HEAD `7a9f6900`: `node scripts/artist-rsvp-acceptance/verify.mjs --case K112` returned `K112 PASS` exit 0 on disposable parrot Postgres 17/PostgREST 16.7 from a `git archive HEAD` checkout. Migration `20261205120100_school_instructor_relationships.sql` unchanged since `cc7ff75`.
+- Tracker row for 112 completed this date; unblocks 113.
+
+## 2026-12-13 — Session 101 closeout
+
+- Evidence refreshed at HEAD `7a9f6900`: `node scripts/artist-rsvp-acceptance/verify.mjs --case K101` returned `K101 PASS` exit 0 on disposable parrot Postgres 17/PostgREST from a `git archive HEAD` checkout.
+- Tracker row for 101 completed this date; unblocks 102 and 104.
+
+## 2026-12-13 — Session 102 closeout
+
+- Evidence refreshed at HEAD `7a9f6900`: `node scripts/artist-rsvp-acceptance/verify.mjs --case K102` returned `K102 PASS` exit 0 on disposable parrot Postgres; `npx vitest run src/features/workspaces/pages/EntityWorkspaceProfilePage.test.tsx` passed 31 tests.
+- Tracker row for 102 completed this date; unblocks 103 and 104.
+
+## 2026-12-13 — Session 103 closeout
+
+- Evidence refreshed at HEAD `7a9f6900`: `node scripts/artist-rsvp-acceptance/verify.mjs --case K103` returned `K103 PASS` exit 0 on disposable parrot Postgres; `npx vitest run src/features/entities/api/entitiesRepo.test.ts` passed 5 tests.
+- Tracker row for 103 completed this date; unblocks 106.
+
+## 2026-12-13 — Session 104 closeout
+
+- Evidence refreshed at HEAD `7a9f6900`: `node scripts/artist-rsvp-acceptance/verify.mjs --case K104` returned `K104 PASS` exit 0 on disposable parrot Postgres; `npx vitest run supabase/migrations/public_projections.test.ts` passed 4 tests.
+- Tracker row for 104 completed this date; unblocks 105.
+
+## 2026-12-13 — Session 105 closeout
+
+- Evidence refreshed at HEAD `7a9f6900`: `node scripts/artist-rsvp-acceptance/verify.mjs --case K105` returned `K105 PASS` exit 0 on disposable parrot Postgres; `npx vitest run src/features/instructor-inquiries/pages/GuestInquiryAccessPage.test.tsx` passed 5 tests.
+- Tracker row for 105 completed this date; unblocks 106.
+
+## 2026-12-13 — Session 106 closeout
+
+- Evidence refreshed at HEAD `7a9f6900`: `node scripts/artist-rsvp-acceptance/verify.mjs --case K106` returned `K106 PASS` exit 0 on disposable parrot Postgres; `npx vitest run src/features/instructor-inquiries` passed 45 tests in 9 files.
+- Tracker row for 106 completed this date; unblocks 108.

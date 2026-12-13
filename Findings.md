@@ -998,3 +998,12 @@ Checks still owed:
 - No browser render inside a foreign host page; host embedding was checked structurally.
 - The widget is a build-time snapshot refreshed on the next build.
 - `npm run check:docs` stops on the AGENTS.md protected Trail block changed by another agent.
+
+## 2026-12-12 — Session 333: School website referral kit
+
+Result: done. `partner-launch/05-school-website-kit/` in the marketing workspace holds `school-module.html` (accessible, script-free, links verified against https://www.salsasegura.com/s/aashka-dance-company on 2026-12-12) and `README.md` (customization, placement table, manual measurement checklist).
+
+Checks still owed:
+- No browser render: headless Chrome cannot start on this machine (host disk full).
+- The manual placement checklist is for the school to run; no result is claimed.
+- `npm run check:docs` stops on the AGENTS.md protected Trail block changed by another agent.

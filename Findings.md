@@ -1377,6 +1377,12 @@ Checks still owed:
 - Owed check discharged: seeded a real SoundCloud link on dev `dj-test-segura` (`music_url` + `music_links`); public page rendered the player control and the `w.soundcloud.com` iframe loaded with HTTP 200 in headless WebKit.
 - Limitation: proves player boot/network load, not audible playback; SoundCloud only; dev data only.
 
+## 2026-12-13 — Session 34 closeout
+
+- Delivered minimal member friends: `member_friendships` table + RPC-only API (request/respond/remove/state/requests, crossed requests auto-accept), `MemberFriendControl` on `/u/:username` with signed-out sign-in link and own-page incoming list. Migration applied to parrot dev.
+- Evidence: REST acceptance on parrot 13 passed (two temp users, cleaned up); `npx vitest run src/pages/PublicMemberProfilePage.test.tsx src/features/account/api/publicMemberProfile.test.ts` passed 14 tests; tsc and eslint exit 0.
+- Limitations: no notifications or public friends list in v1; production migration deployment still owed via normal release path.
+
 ## 2026-12-13 — Session 88 closeout
 
 - Verified the recorded Discover music paths on the current tree: "Live bands & concerts" reads one combined `live-music` calendar filter, and "Find DJs" opens the DJ directory for the same metro. No performer inference.

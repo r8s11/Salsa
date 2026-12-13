@@ -1,0 +1,75 @@
+/* Friend actions on the public member page (session 34). Layout only;
+   button skins come from components/ui/Button.css. */
+
+.member-friend-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.member-friend-control__title {
+  width: 100%;
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+}
+
+.member-friend-control__list {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member-friend-control__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) 0;
+}
+
+.member-friend-control__handle {
+  color: var(--text-muted);
+}
+
+.member-friend-control__actions {
+  display: inline-flex;
+  gap: var(--space-sm);
+}
+
+.member-friend-control__badge {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.member-friend-control__status {
+  width: 100%;
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.member-friend-control__status:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.member-friend-control__error {
+  width: 100%;
+  margin: 0;
+  color: var(--error, var(--text-muted));
+}
+
+.member-friend-control__retry {
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}

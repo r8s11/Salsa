@@ -15,6 +15,7 @@ import { initials } from "../shared/utils/initials";
 import { DANCE_STYLES } from "../features/admin/model/eventsQuery";
 import "./account/ProfilePage.css";
 import "./PublicMemberProfilePage.css";
+import MemberFriendControl from "./MemberFriendControl";
 
 // Same rule the database enforces (profiles_username_format). A segment that
 // cannot be a username is "not found" without a request.
@@ -165,6 +166,8 @@ export default function PublicMemberProfilePage() {
           {tagline && <p className="profile-member-since">{tagline}</p>}
         </div>
       </div>
+
+      <MemberFriendControl username={member.username} name={identity.name} />
 
       {styleLabels.length > 0 && (
         <ul className="profile-style-chips" aria-label="Dance styles">

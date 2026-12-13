@@ -1,13 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import PublicMemberProfilePage from "./PublicMemberProfilePage";
 
-const mocks = vi.hoisted(() => ({ rpc: vi.fn() }));
+const mocks = vi.hoisted(() => ({ rpc: vi.fn(), user: null as null | { id: string } }));
 
 vi.mock("../lib/supabase", () => ({
   supabase: { rpc: mocks.rpc },
+}));
+
+vi.mock("../contexts/useAuth", () => ({
+  useAuth: () => ({ user: mocks.user, loading: false }),
 }));
 
 const payload = {
@@ -40,6 +45,7 @@ function renderAt(path: string) {
 describe("PublicMemberProfilePage", () => {
   beforeEach(() => {
     mocks.rpc.mockReset();
+    mocks.user = null;
   });
 
   it("renders a public member profile as a member, not a listing", async () => {
@@ -96,6 +102,60 @@ describe("PublicMemberProfilePage", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(/couldn't load this profile/i);
     expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
     expect(screen.queryByText("Member not found")).not.toBeInTheDocument();
+  });
+
+  it("offers a sign-in link to signed-out visitors instead of friend actions", async () => {
+    mocks.rpc.mockResolvedValue({ data: payload, error: null });
+    renderAt("/u/mariasalsa");
+
+    const link = await screen.findByRole("link", { name: "Sign in to add Maria Santos as a friend" });
+    expect(link).toHaveAttribute("href", "/signin");
+    expect(mocks.rpc).not.toHaveBeenCalledWith("member_friend_request", expect.anything());
+  });
+
+  it("sends a friend request from the signed-in state", async () => {
+    mocks.user = { id: "me" };
+    const user = userEvent.setup();
+    mocks.rpc.mockImplementation(async (fn: string) => {
+      if (fn === "public_member_profile") return { data: payload, error: null };
+      if (fn === "my_member_friend_state") return { data: { state: "none", can_friend: true, is_self: false }, error: null };
+      return { data: null, error: null };
+    });
+    renderAt("/u/mariasalsa");
+
+    await user.click(await screen.findByRole("button", { name: "Add Maria Santos as a friend" }));
+    expect(mocks.rpc).toHaveBeenCalledWith("member_friend_request", { p_username: "mariasalsa" });
+    expect(await screen.findByText("Friend request sent to Maria Santos.")).toBeInTheDocument();
+  });
+
+  it("accepts an incoming friend request", async () => {
+    mocks.user = { id: "me" };
+    const user = userEvent.setup();
+    mocks.rpc.mockImplementation(async (fn: string) => {
+      if (fn === "public_member_profile") return { data: payload, error: null };
+      if (fn === "my_member_friend_state") return { data: { state: "incoming_pending", can_friend: true, is_self: false }, error: null };
+      return { data: null, error: null };
+    });
+    renderAt("/u/mariasalsa");
+
+    await user.click(await screen.findByRole("button", { name: "Accept friend request from Maria Santos" }));
+    expect(mocks.rpc).toHaveBeenCalledWith("member_friend_respond", { p_username: "mariasalsa", p_accept: true });
+  });
+
+  it("lists incoming requests on the member's own page", async () => {
+    mocks.user = { id: "me" };
+    const user = userEvent.setup();
+    mocks.rpc.mockImplementation(async (fn: string) => {
+      if (fn === "public_member_profile") return { data: payload, error: null };
+      if (fn === "my_member_friend_state") return { data: { state: "none", can_friend: false, is_self: true }, error: null };
+      if (fn === "my_member_friend_requests") return { data: [{ username: "luisdance", display_name: "Luis Ruiz", created_at: "2026-12-13T00:00:00Z" }], error: null };
+      return { data: null, error: null };
+    });
+    renderAt("/u/mariasalsa");
+
+    expect(await screen.findByRole("heading", { name: "Friend requests" })).toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "Accept friend request from Luis Ruiz" }));
+    expect(mocks.rpc).toHaveBeenCalledWith("member_friend_respond", { p_username: "luisdance", p_accept: true });
   });
 
   it("shows a loading state while the lookup is pending", () => {

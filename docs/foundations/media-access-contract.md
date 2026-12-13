@@ -249,6 +249,75 @@ session that owns the decision. Do not assert a contract the repository cannot
 show.
 
 
+
+
+## Storage and delivery contract
+
+### Storage stages and boundaries
+
+| Stage | Boundary | What it does | Safe failure behavior |
+|---|---|---|---|
+| Client validation | Browser, before any storage call | MIME type, file size, dimensions via `validateEventFlyer` / `validateProfileImage` | Invalid input rejected before upload; user-facing error message |
+| Upload | Supabase Storage bucket insert | Object written to bucket path; public URL generated | Failed upload aborts; multi-upload is all-or-nothing (already-stored objects removed) |
+| Re-encoding | Edge Function or client canvas | JPEG/PNG/WebP → WebP; crop geometry applied | Re-encoding failure returns 422 "Unreadable or oversized photo" |
+| Storage persistence | Supabase Storage bucket | Object stored at path; replication per bucket policy | Write failure returns 502; no partial state |
+| Public delivery | Public bucket object URL | Anyone with URL can read; CDN edge caching | URL remains valid; replacement uses new path (rule 5) |
+| Invalidation | Cache-bust query param (`?v=`) | New version forces fetch of replacement | Old cached copies may persist until TTL expiry |
+| Orphan cleanup | Client-side `removeEventFlyerByPath` / `removeProfileMediaByPath` | Object removed from bucket on failed save or explicit remove | Path validated (no traversal, no wrong origin) before delete |
+
+### Type/content validation
+
+- Event flyers: JPEG/PNG/WebP, ≤5 MiB (`validateEventFlyer`)
+- Member avatar/cover: JPEG/PNG/WebP, ≤5 MiB (`validateProfileImage`), re-encoded to WebP
+- DJ photos: JPEG only, ≤4 MiB (`cleanJpeg` in Edge Function)
+- Instructor photos: JPEG only, ≤4 MiB (`cleanJpeg` in Edge Function)
+- Metadata: EXIF not stripped; EXIF handling unverified
+- Orientation: not explicitly handled; `createImageBitmap` applies `imageOrientation: "from-image"` during normalization
+
+### Optimized variants and compression
+
+- Profile media normalized to WebP at 85% quality (`canvas.toBlob(resolve, "image/webp", 0.85)`)
+- Avatar: 512×512 center-crop or custom crop geometry
+- Cover: 1600×600 center-crop
+- DJ/instructor photos: re-encoded JPEG via `cleanJpeg`, hash-based dedupe path `${id}/${slot}/${hash}.jpg`
+- Variants are separate objects; original not modified when variant added or removed
+
+### Caching and protected invalidation
+
+- Profile media URLs carry cache-bust `?v=<millis>` on every fresh upload
+- Stored URL is plain public URL plus version query; version param is not stored in the row
+- Public buckets are readable by anyone with the object URL; treat public image as published
+- No public listing policy on buckets where object names would reveal private IDs (itinerary bucket)
+- Invalidation: new path for replacement (rule 5); old URL remains valid until object is deleted
+- Cached copies and CDN edge copies cannot be recalled after asset deletion
+
+### Upload retry/recovery
+
+- Multi-upload (`uploadEventFlyers`): all-or-nothing; on failure, already-stored flyers removed, first error thrown
+- Single upload: on failure, no object left behind (upsert: false for event flyers and listing images)
+- Stale authorization: JWT not re-checked against `profiles.role`; demoted moderator retains reviewer RLS until token refresh
+- Revoked DJ owner: `admin_revoke_dj_owner()` removes role; next request refused
+
+### Quotas, dedupe, orphans
+
+- Quotas: bucket `file_size_limit` and `allowed_mime_types` enforced at storage layer; no additional application-level quota
+- Dedupe: DJ/instructor photo path uses content hash (`${id}/${slot}/${hash}.jpg`); `Prefer: resolution=ignore-duplicates` on DJ photo registration
+- Orphans: no automated orphan cleanup; client-side `removeEventFlyerByPath` cleans up failed multi-uploads; `removeProfileMediaByPath` removes by stable path
+- No retention rule written for replaced, rejected or archived images (known gap)
+
+### Cost signals
+
+- No paid service, CDN, or self-hosted video; Supabase Storage public buckets only
+- No measurable performance targets established; metrics "not tracked yet"
+- No test proves unauthenticated write to a private bucket is refused apart from storage acceptance script
+
+### Measurable performance
+
+- Metrics: none instrumented; read as "Not tracked yet", never 0
+- Measurement commands: `npm run verify:storage:no-docker` (storage acceptance), `deno test` for Edge Functions
+- Baseline: unknown; no performance targets invented
+
+
 ## Known gaps
 
 - No retention or deletion rule is written for replaced, rejected or archived

@@ -94,7 +94,20 @@ Forgot your password? Select **Forgot password?** on the sign-in page and enter 
 4. Review **Notifications** and **Privacy** before saving.
 5. Select **Save Changes** and check for the saved confirmation.
 
-Your username is read-only after setup in the current editor. Changing your display name does not change your sign-in email or a school, venue, artist, or DJ listing.
+### Change your username
+
+Open **Edit profile**. If **Username** shows an editable field, enter a new username and select **Save username**. The app tells you when the name is available, already taken, or the same as your current name.
+
+- A username uses 3–24 letters, numbers, or underscores. Capital letters are fine; the app treats them as lowercase.
+- A few names are kept for Salsa Segura. You can use one only if it is already yours.
+- A name that another member uses now, or used before, is not available.
+- A verified save shows your new profile address under the field.
+
+Your old profile address keeps working. A link to an old address opens your page and then shows your current address. Your member identity, friends, event editor roles, and other access stay the same, because they follow your account, not your username.
+
+A public profile is reachable only while it is public and the account is in good standing. A private, suspended, or deleted profile is not available at any address, old or new.
+
+If **Username** is not editable, this account or this version of the app cannot change usernames yet. Changing your display name does not change your sign-in email or a school, venue, artist, or DJ listing.
 
 ### Your public member page
 

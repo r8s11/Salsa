@@ -6,7 +6,7 @@ The existing account repository calls `change_member_username` with a normalized
 
 ## Activation gate
 
-`PREVIOUS_ADDRESS_NAVIGATION_READY` remains `false` in `src/pages/account/ProfileEditPage.tsx`. DB01 resolves historical names to the current username, but `PublicMemberProfilePage` still renders the historical URL instead of replacing it with the canonical address. Keep the editor locked until that redirect is implemented and verified, the DB01 migration is deployed, and profile-state synchronization is verified end to end. U08a does not deploy or modify the database. The locked editor is intentional; its mutation path is covered in isolation.
+Superseded by U06, U08b and U10. `PublicMemberProfilePage` now replaces a historical address with the canonical one, and `ProfileEditPage` passes `changeUsername` to the editor. The editor unlocks only when the loaded profile carries a `username_version`, which shows that the DB01 migration reached that database; otherwise it stays read only and states that the account cannot change its username right now. The `PREVIOUS_ADDRESS_NAVIGATION_READY` build flag is gone. U10 ran the database acceptance case (`DB01 PASS`) but no browser pass; see `member-usernames.md` for the remaining gap.
 
 ## Verification
 

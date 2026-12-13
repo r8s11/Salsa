@@ -43,9 +43,9 @@ type FormState = {
 
 type SavedNotice = { kind: "success"; message: string };
 
-// The alias redirect (U06) and profile-state synchronization (U08b) are verified
-// in tests, but the rename RPC is not in every deployed database yet.
-const PREVIOUS_ADDRESS_NAVIGATION_READY = false;
+// The editor unlocks itself only when the loaded profile carries a
+// `username_version`, which proves the DB01 migration reached this database.
+// Without it `usernameVersion` is undefined and UsernameEditor stays locked.
 
 function formStateFromProfile(profile: OwnProfile): FormState {
   return {
@@ -642,13 +642,12 @@ export default function ProfileEditPage() {
                 )}
               </div>
 
-              {/* Stay locked until the DB01 migration is deployed. */}
               <UsernameEditor
                 currentUsername={currentUsername}
                 usernameVersion={profile.username_version}
                 publicProfile={profile.public_profile}
                 profileAddressResolves={profileAddressResolves}
-                onSave={PREVIOUS_ADDRESS_NAVIGATION_READY ? changeUsername : undefined}
+                onSave={changeUsername}
               />
             </div>
           </section>

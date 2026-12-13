@@ -125,7 +125,7 @@ describe("ProfileEditPage", () => {
     );
     expect(display).toHaveValue("Unsaved name");
     expect(screen.getByLabelText(/^username$/i)).toHaveValue("newname");
-    expect(screen.getByLabelText(/^username$/i)).toBeDisabled();
+    expect(screen.getByLabelText(/^username$/i)).toBeEnabled();
   });
 
   it("renders a single h1 and the lede, with no eyebrow label above it", () => {
@@ -156,7 +156,7 @@ describe("ProfileEditPage", () => {
     expect(save).toBeDisabled();
   });
 
-  it("shows the public address and says username changes are not open yet", async () => {
+  it("shows the public address under the username field", async () => {
     mocks.profile.profile = baseProfile();
     renderPage();
 
@@ -166,12 +166,23 @@ describe("ProfileEditPage", () => {
         return (element.textContent ?? "").includes("salsasegura.com/u/mariasalsa");
       })
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/your username is read only for now\. username changes arrive in a later update\./i)
-    ).toBeInTheDocument();
+    expect(screen.queryByText(/later update/i)).not.toBeInTheDocument();
   });
 
-  it("prepares the username field but keeps saving locked", async () => {
+  it("enables the username editor when the profile carries a username version", async () => {
+    mocks.profile.profile = baseProfile({ username_version: 1 });
+    renderPage();
+
+    const username = (await screen.findByLabelText(/^username$/i)) as HTMLInputElement;
+    const save = screen.getByRole("button", { name: "Save username" });
+
+    expect(username).toBeEnabled();
+    expect(username.value).toBe("mariasalsa");
+    expect(save).toBeDisabled();
+    expect(screen.queryByText(/cannot change its username right now/i)).not.toBeInTheDocument();
+  });
+
+  it("keeps the username locked when the profile has no username version", async () => {
     mocks.profile.profile = baseProfile();
     renderPage();
 
@@ -182,7 +193,7 @@ describe("ProfileEditPage", () => {
     expect(username.value).toBe("mariasalsa");
     expect(save).toBeDisabled();
     const note = document.getElementById(save.getAttribute("aria-describedby") ?? "");
-    expect(note?.textContent).toMatch(/username changes arrive in a later update/i);
+    expect(note?.textContent).toMatch(/cannot change its username right now/i);
   });
   it("links the public profile address when the profile is public", async () => {
     mocks.profile.profile = baseProfile();
@@ -536,7 +547,7 @@ describe("ProfileEditPage", () => {
       .split(" ")
       .map((id) => document.getElementById(id)?.textContent ?? "")
       .join(" ");
-    expect(help).toMatch(/username changes arrive in a later update/i);
+    expect(help).toMatch(/cannot change its username right now/i);
   });
 
   it("has no Cover Photo URL text field — cover changes only through upload", async () => {

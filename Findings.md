@@ -1545,3 +1545,127 @@ Checks still owed:
 - **Contradictions assigned to existing owner:** none unresolved.
 - **Session 421 handoff:** architecture decision; no implementation in this session.
 - **Verification scripts:** none referenced; documentation-only decision.
+
+## 2026-12-13 — Session 313 — Boston neighborhood guide draft
+
+- **Result:** Verified the Allston/Cambridge comparison, venue details and Red Line reference in the existing Boston draft. Kept it offline because no matching Boston neighborhood intent or indexable route exists.
+- **Changed:** Added provenance and a publication record to the canonical draft in the external growth workspace. Cleared asset-007's mismatched Boston bachata-classes intent; marked its sources checked while retaining draft status.
+- **Checks:** `npx firecrawl-cli scrape 'https://havanaclubsalsa.com/saturdays' 'https://www.salsaycontrol.com/classes/allston' 'https://www.mbta.com/schedules/Red/line' 'https://www.salsasegura.com/calendar?city=boston' --format markdown --json -o /tmp/fc-313-pages.json` — 4/4 succeeded. `npm run check:docs` passed. `npm run check:plan` passed (188 open tasks).
+- **Limitations:** Event-detail URLs and current schedules/admissions need re-check before publication. Calendar count is a dated snapshot. Baseline not measured; no target approved. Growth workspace is not a git repository, so its changes are outside application commits.
+- **Measurement:** If an approved indexable page and registered intent later exist, compare Search Console impressions/clicks over matched 28-day windows. No baseline or goal claimed.
+
+## 2026-12-13 — U08b — Profile state synchronization after a username change
+
+- **Result:** One account-state source, `['profile', 'mine', memberId]`, now carries a
+  confirmed rename. `useOwnProfile` drops a fetched row with an older `username_version`,
+  so a read that started before the rename cannot restore the previous username.
+  `UsernameEditor` cancels its pending availability check on confirmation. The locked
+  editor and the canonical rewriter are the only username surfaces.
+- **Change:** `PublicMemberProfilePage` replaces an alias route with
+  `/u/${member.username}` (query and hash preserved, `replace: true`) and seeds the
+  canonical cache entry from the same response. No redirect for a null result or a fetch
+  error; no permanent redirect. Account switching and sign-out already clear the cache in
+  `AuthContext.applySession`; no second store was added.
+- **Verification:** `npx vitest run src/features/account/hooks/useOwnProfile.test.tsx
+  src/features/account/hooks/useChangeUsername.test.tsx
+  src/features/account/components/UsernameEditor.test.tsx
+  src/pages/PublicMemberProfilePage.test.tsx src/pages/account/ProfileEditPage.test.tsx`
+  — 5 files, 76 tests passed. `npx tsc -b --pretty false` exit 0. `npx eslint` on the
+  seven touched files, `--max-warnings 0`, exit 0. `npm run check:docs` passed.
+- **Limitations:** `PREVIOUS_ADDRESS_NAVIGATION_READY` stays `false`, so the editor is
+  still read only until the DB01 migration is deployed. The redirect, availability cancel
+  and stale-read guard ran only in jsdom with mocked RPCs; no browser session used a real
+  `change_member_username`.
+
+## 2026-12-13 — U06 — Canonical member profile redirects
+
+- **Result:** `/u/:username` keeps resolving historical addresses through the
+  database response. An address that is not the exact current username now renders
+  `<Navigate replace>` to the canonical one, with the query string and hash kept.
+  This follows the `PublicEntityPage` renamed-slug pattern (session 306): one
+  replace hop, no chain, no loop, no permanent redirect, nothing stored.
+- **Behaviour kept:** case-insensitive lookup (one request per spelling because the
+  query key is lowercased), malformed-segment rejection without a request, the
+  `noindex, follow` meta and the canonical `link` pointing at the current address,
+  and the one not-found state for private, suspended, deleted or missing members.
+- **Verification:** `npx vitest run src/pages/PublicMemberProfilePage.test.tsx
+  src/features/account/api/publicMemberProfile.test.ts src/app/App.test.tsx` — 25
+  tests in 3 files passed (current lookup, historical lookup, several renames in one
+  hop, case-only stabilisation, replacement history via Back, private/suspended,
+  missing, malformed, fetch error, metadata). `npx tsc -b --pretty false` exit 0.
+  `npx eslint` on the page and its test, `--max-warnings 0`, exit 0.
+- **Limitations:** `PREVIOUS_ADDRESS_NAVIGATION_READY` stays `false`, so the editor
+  is still read only until the DB01 migration is deployed. All evidence came from
+  jsdom with a mocked RPC; no real historical address was opened in a browser.
+## 2026-12-13 — Session 422 — Define media storage, processing and delivery
+
+- **Result:** Complete — architecture decision recorded in `docs/foundations/media-access-contract.md`
+  (Storage and delivery section: storage stage boundaries, type/content
+  validation, optimized variants/compression, caching/invalidation, upload
+  retry/recovery, quotas/dedupe/orphans, cost signals, measurable performance).
+- **Evidence:**
+  - `docs/foundations/media-access-contract.md` extended: new Storage and
+    delivery section defining storage boundaries consuming 409 authority and
+    421 data contracts.
+  - `docs/plans/sessions/422-media-storage-delivery-contract.md` handoff added
+    with structured evidence (decision, checks, evidence, limitations).
+  - `npm run check:docs` pass.
+- **Known limitations:** Metrics not instrumented ("Not tracked yet"); no test
+  proves unauthenticated write refusal to a private bucket apart from storage
+  acceptance script; EXIF stripping not verified; no retention rule for
+  replaced/rejected/archived images; no automated orphan cleanup.
+- **Contradictions assigned to existing owner:** none unresolved.
+- **Session 422 handoff:** architecture decision; no implementation in this session.
+- **Verification scripts:** none referenced; documentation-only decision.
+
+## 2026-12-13 — U09 — Verify the integrated username-change experience
+
+- **Database and public-surface checks PASS on a disposable fixture.** Ran the DB01
+  case on parrot against the working tree: 174 migrations replayed, real PostgREST,
+  signed test JWTs. `node scripts/artist-rsvp-acceptance/verify.mjs --case DB01` →
+  `DB01 PASS`. Repo subset copied to `/tmp/u09/Salsa`; the fixture cluster was torn
+  down. `DB01_ADVISORS` was not set, so no catalog advisor ran.
+- **Evidence classes kept apart:** SQL/HTTP for U09-DB-01…14 and U09-PUB-01…06;
+  mocked jsdom for U09-PUB-07 (title, canonical, `noindex, follow`); no browser
+  evidence exists.
+- **Vitest:** nine username targets, eight files, 118 tests passed — `useChangeUsername`,
+  `useOwnProfile`, `UsernameEditor`, `accountRepo`, `publicMemberProfile`,
+  `ProfileEditPage`, `OnboardingPage`, `PublicMemberProfilePage`.
+- **Browser group U09-BR-01…10 BLOCKED.** The repository has no browser verification
+  harness, and the editor is locked, so a running app cannot exercise edit,
+  availability, save, copy, previous-address, refresh or recovery. I did not build a
+  new harness and did not enable the feature to create one.
+- **Decision:** the feature stays disabled. The read-only note and
+  `PREVIOUS_ADDRESS_NAVIGATION_READY = false` stay, because the browser group cannot
+  pass before the editor is enabled and the editor must not be enabled first. The
+  forward-promise message is therefore not outdated yet and was not removed.
+- **Owner decision needed:** run the browser group in a preview environment with the
+  editor enabled, or send a preview build for the mobile and desktop pass.
+
+## 2026-12-13 — U10 — Username management regression and closeout
+
+- **Status: complete, with one recorded gap.** The editor is enabled through a runtime
+  gate instead of a build flag. `ProfileEditPage` always passes `changeUsername`;
+  `UsernameEditor` unlocks only when the loaded profile carries `username_version`,
+  which proves the DB01 migration reached that database. A profile without it locks the
+  field and says the account cannot change its username right now.
+- **Forward promise removed:** "Username changes arrive in a later update" is gone from
+  `UsernameEditor`, and no test asserts it. The new locked note states current behavior
+  only.
+- **Regression evidence (working tree, 18:05 UTC):** ten username and profile Vitest
+  targets passed 165 tests in 10 files; `npx tsc -b` exit 0; scoped ESLint exit 0;
+  `npm run check:docs` passed. Database acceptance re-ran on parrot, disposable fixture,
+  174 migrations: `DB01 PASS`. Migration replay is that same fixture replay.
+- **Documents updated:** `docs/user-guides/dancers.md` (how to change a username, format
+  and availability, previous address, privacy, ownership and reuse, immutable member
+  identity), `docs/user-guides/improvements.md`, `member-usernames.md`,
+  `username-editor-u08a.md`.
+- **Completion checks:** no new identity system (member ID unchanged); no unrestricted
+  username write (RPC only, column update denied); no new approval step; no duplicate
+  infrastructure (one editor, one hook, one cache key); no production migration,
+  deployment or production data touched.
+- **Gap:** browser acceptance (U09-BR-01…10) is still unrun. No browser harness exists in
+  the repository. Nothing here claims it passed.
+- **Migration paths:** `supabase/migrations/20261214000000_member_username_management.sql`
+  (untracked, owner to apply) and the write guard in
+  `20260830000000_profile_owner_update.sql` / `20260911000000_profile_public_fields.sql`.

@@ -27,7 +27,7 @@ describe("UsernameEditor", () => {
     expect(input).toBeDisabled();
     expect(input.value).toBe("mariasalsa");
     expect(screen.getByRole("button", { name: "Save username" })).toBeDisabled();
-    expect(screen.getByText(/read only for now/i)).toBeInTheDocument();
+    expect(screen.getByText(/cannot change its username right now/i)).toBeInTheDocument();
   });
 
   it("shows the current username and its profile address", () => {
@@ -64,7 +64,7 @@ describe("UsernameEditor", () => {
       .map((id) => document.getElementById(id)?.textContent ?? "")
       .join(" ");
     expect(text).toMatch(/salsasegura\.com\/u\/mariasalsa/);
-    expect(text).toMatch(/username changes arrive in a later update/i);
+    expect(text).toMatch(/cannot change its username right now/i);
   });
 
   it("rejects a username that breaks the format rule", async () => {

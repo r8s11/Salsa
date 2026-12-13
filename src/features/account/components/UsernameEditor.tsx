@@ -256,7 +256,7 @@ export default function UsernameEditor({
 
       {locked && (
         <p id={lockedNoteId} className="username-editor__note">
-          Your username is read only for now. Username changes arrive in a later update.
+          This account cannot change its username right now.
         </p>
       )}
 

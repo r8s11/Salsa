@@ -33,7 +33,7 @@ One account-state source: the React Query entry `['profile', 'mine', memberId]`.
 - `PublicMemberProfilePage` renders `<Navigate replace>` to `/u/${member.username}`, preserving query and hash, when the segment is not the exact current username. This is the `PublicEntityPage` renamed-slug pattern: a lister call resolves an old address to the current one and the hop ends there. The comparison is exact, so the canonical address compares equal on arrival and the hop cannot chain or loop. The lowercased query key is shared by both spellings, so a case-only difference settles without another request. A null result (private, suspended, deleted, missing) and a fetch error never redirect, and nothing is remembered for a later visit.
 - Account switching and sign-out clear the cache through `applySession` in `AuthContext` (`queryClient.clear()` on a different user or role), so no profile entry survives a change of account.
 
-The editor stays locked by `PREVIOUS_ADDRESS_NAVIGATION_READY = false` in `ProfileEditPage` until the DB01 migration is deployed. The address replacement above is implemented and tested, but deployment is not.
+`ProfileEditPage` always passes the authorized mutation. `UsernameEditor` unlocks only when the loaded profile carries a `username_version`, which proves the DB01 migration reached that database. Without it the field stays read only and says the account cannot change its username right now. No build flag controls this, so a frontend that reaches a database without the migration cannot offer a broken save.
 
 Verified on the working tree, 2026-12-13: five vitest files passed 76 tests at 17:46 UTC (`useOwnProfile`, `useChangeUsername`, `UsernameEditor`, `PublicMemberProfilePage`, `ProfileEditPage`); `npx tsc -b` and ESLint passed. At 17:53 UTC the canonical redirect was re-verified with the `<Navigate replace>` form: `npx vitest run src/pages/PublicMemberProfilePage.test.tsx src/features/account/api/publicMemberProfile.test.ts src/app/App.test.tsx` passed 25 tests in 3 files, `npx tsc -b` exit 0, ESLint exit 0. The tests use mocked RPCs in jsdom; no browser session ran a real rename and no real historical address was opened.
 
@@ -75,7 +75,7 @@ Checked on 2026-12-13 against the working tree. Evidence classes are stated per 
 
 **Browser (mobile and desktop)**: U09-BR-01 to U09-BR-10 are BLOCKED. The repository has no browser verification harness, and the editor is locked, so an edit, availability, save, copy and recovery run cannot exist in a running app yet. They stay unverified.
 
-Decision: the feature stays disabled. `PREVIOUS_ADDRESS_NAVIGATION_READY` remains `false` and the editor keeps its read-only note, because the browser group cannot pass before the editor is enabled and the editor must not be enabled before that group passes. The owner must choose an order: enable in a preview environment and run the browser group there, or send a preview build to the owner for the mobile and desktop pass.
+Decision (U10 closeout): the feature is enabled through the runtime gate above. The forward-promise message is removed; the only remaining locked note states that the account cannot change its username right now. U09's browser group is still unrun, because the repository has no browser harness. That gap is recorded here and must be closed by an owner browser pass or a preview environment; nothing in this repository claims it as verified.
 
 ## Database contract
 

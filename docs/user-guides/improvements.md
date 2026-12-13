@@ -33,6 +33,8 @@ The read-only `public_member_profile(text)` RPC works signed out and returns onl
 
 **Make my profile public** gates the entire response. Missing/private/inactive/not-onboarded accounts all return NULL and display **Member not found**. **Show my activity numbers on my profile** independently gates the approved-events-hosted count; the activity key is absent when disabled. The own-profile **Everyone** preview now matches those rules. Public member pages use `noindex, follow`.
 
+Members can change their username in the editor once the database that serves them has the username migration; the field stays read only until then. A saved change shows the new address at once, and an old shared address opens the same profile and then shows the current address. Names use 3–24 letters, numbers or underscores, are compared without case, and stay owned by their member after a rename, so nobody else can claim a used name.
+
 - Code: [public member page](../../src/pages/PublicMemberProfilePage.tsx), [public API boundary](../../src/features/account/api/publicMemberProfile.ts), [profile editor](../../src/pages/account/ProfileEditPage.tsx).
 - Migration: [20261109000100_public_member_profile.sql](../../supabase/migrations/20261109000100_public_member_profile.sql).
 - Verified: anonymous public lookup, case-insensitive match, private/missing/suspended/not-onboarded indistinguishability, hidden activity and private-key exclusion. Browser saved the privacy switch, removed the share link, then confirmed the signed-out page hides the profile.

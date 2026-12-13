@@ -136,7 +136,7 @@ Archived: 103 sessions (numbers 1–30, 35–48, 50–62, 63–85, 101–124, 14
 | 130 | Metric definitions · **opus/ Sol/ astra** | [Define what can be counted and who may see it](sessions/130-instructor-metric-dictionary.md) | 106 | done | openrouter/nvidia/nemotron-3.5-super-vl:free | 2026-12-10 |
 | 131 | Discovery counts · **opus/ Sol/ astra** | [Count visits, appearances and booking-button interactions](sessions/131-anonymous-profile-counters.md) | 130, 109 | done | openrouter/nvidia/nemotron-3.5-super-vl:free | 2026-12-10 |
 | 132 | Inquiry outcomes | [Measure replies, outcomes, saves and requested services](sessions/132-inquiry-outcome-aggregates.md) | 130, 120 | done | openrouter/nvidia/nemotron-3.5-super-vl:free | 2026-12-10 |
-| 133 | Analytics desk | [Show privacy-safe instructor and admin aggregates](sessions/133-instructor-and-admin-analytics-desk.md) | 131, 132 | in review | openai-codex/gpt-6.2-sol (OMP) | 2026-12-10 |
+| 133 | Analytics desk | [Show privacy-safe instructor and admin aggregates](sessions/133-instructor-and-admin-analytics-desk.md) | 131, 132 | done | openai-codex/gpt-6.2-sol (OMP) | 2026-12-10 |
 
 ---
 

@@ -216,7 +216,7 @@ describe("ItineraryPage", () => {
     expect(screen.queryByText(/Estimated admission/)).not.toBeInTheDocument();
   });
 
-  it("shares the canonical itinerary URL", async () => {
+  it("copies a tagged week link and keeps the canonical URL clean", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
     renderAt("/itineraries/new-york-city/2026-11-09");
@@ -225,7 +225,14 @@ describe("ItineraryPage", () => {
       fireEvent.click(screen.getByRole("button", { name: "Copy week link" }));
     });
 
-    expect(writeText).toHaveBeenCalledWith("https://www.salsasegura.com/itineraries/new-york-city/2026-11-09");
+    expect(writeText).toHaveBeenCalledWith(
+      "https://www.salsasegura.com/itineraries/new-york-city/2026-11-09" +
+        "?utm_medium=share&utm_source=member&utm_campaign=event&utm_content=2026_11_09"
+    );
+    expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      "https://www.salsasegura.com/itineraries/new-york-city/2026-11-09"
+    );
   });
 
   it("lists a night's alternatives by start time, not editorial rank", () => {

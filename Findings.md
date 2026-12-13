@@ -1388,3 +1388,32 @@ Checks still owed:
 - Verified the recorded Discover music paths on the current tree: "Live bands & concerts" reads one combined `live-music` calendar filter, and "Find DJs" opens the DJ directory for the same metro. No performer inference.
 - Evidence: `npx vitest run src/features/entities/components/directory/DiscoverHub.test.tsx src/features/calendar/Calendar.test.tsx src/utils/filterEvents.test.ts src/features/entities/tests/EntityPages.test.tsx src/features/entities/tests/DjPhase3.test.tsx` passed 109 tests in 5 files at HEAD `a8359e5c`.
 - Prerequisite 43 was finished on 2026-12-01 and had no completion row. Its row is restored in `phases-archive.md`, and archived done rows now count for prerequisite checks (`withArchivedCompletions`).
+
+- **Result:** Complete — architecture decision recorded in `docs/foundations/entity-ownership.md`
+  (**Performance-team associations** section); `docs/plans/sessions/173-performance-teams-entity-media-architecture.md` handoff recorded.
+- **Evidence:**
+  - `docs/foundations/entity-ownership.md` updated: new §Performance-team associations defines
+    `school_performance_teams`, `artist_members`, and `entity_media` association contracts
+    with source-backed identity mapping, compatibility preservation, and consumer references
+    to sessions 421 and 424. No migration, RPC, production write, deployment or UI created.
+  - `docs/plans/sessions/173-performance-teams-entity-media-architecture.md` updated:
+    handoff section records decision and checks.
+  - `npm run check:docs`: passed.
+  - `npm run check:plan`: passed (plan records consistent: 200 open tasks).
+- **Known limitations:** Contract defines associations requiring future migration
+  (sessions 421, 424, SS-045–SS-055). No database schema changes were made or tested.
+- **Contradictions assigned to existing owner:** none (O1-O8 orphan list still applicable).
+- **Consumers identified:** session 421 (canonical media data contract) and session 424
+  (member profile media integration).
+- **Session 173 handoff:** architecture decision; no implementation in this session.
+
+## 2026-12-13 — Session 83 closeout
+
+- Reran `npx vitest run src/components/marketing/FirstNight.test.tsx src/features/help` twice: 9 files, 155 passed, exit 0. `npm run check:docs` passed. The help test that did not pass on 2026-12-03 (renamed guide title from another agent's edit) now passes.
+- Session 83 had no completion row, so its dependent 89 could not start. Its done row is restored in `phases-archive.md`; 89 is ready again.
+
+## 2026-12-13 — Session 153
+
+- Recorded owner decisions only; no code, protected-instruction, or design-system edits in this session. Owner answers 2026-12-13: native drawer/account primitives approve, glass filter fallback approve (proof owed in follow-up), hover/fallback token consolidation approve, workspace denied title change off 20px, shop/portrait shadow-elevation tokens approve at identical values, Organization management-only (confirmed school appointment stays the public affiliation; legacy description stays a fallback).
+- Instruction evidence: `npm run check:docs` passed (Documentation checks passed) and `git diff HEAD` was empty for AGENTS.md and scripts/docs-instructions.json, so no Trail hash drift stood at decision time; standing rule restore-or-explicit-approval recorded.
+- Limitations: each approval needs its own follow-up implementation session with browser proof; this closeout is the decision record only.

@@ -1669,3 +1669,9 @@ Checks still owed:
 - **Migration paths:** `supabase/migrations/20261214000000_member_username_management.sql`
   (untracked, owner to apply) and the write guard in
   `20260830000000_profile_owner_update.sql` / `20260911000000_profile_public_fields.sql`.
+
+
+## 2026-12-13 — Sessions 343, 345, 346, 347 drafts (AA measurement)
+
+- Drafted all four AA measurement docs in the growth workspace (`docs/growth/measurement/`): 343 snippet opportunities (5 pages, dated observations, no fabricated CTR; measured rows wait on 285), 346 branded/nonbranded baseline protocol + empty baseline (unavailable recorded, not zero), 347 AI-referral classification + 20-case fixture (host-only, citations kept distinct from referral sessions), 345 acquired-visitor intent plan over verified `record_event_touch` instrumentation with the directions-click gap named.
+- Grounding verified in code: first-touch `referrer_host` storage (`attribution.ts`), touch kinds view/rsvp_click/ticket_click/share with existing dedupe (`eventsRepo.ts`), live sitemap, routeMeta copy. No code changed; tasks stay open pending 285 verification, a classifier implementation, and the directions touch kind.

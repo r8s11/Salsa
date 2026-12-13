@@ -959,3 +959,13 @@ Evidence: `npx vitest run src/features/help/guideIntegrity.test.tsx src/features
 Checks still owed:
 - `npm run check:docs` stops on the AGENTS.md protected Trail block, changed by another agent in this worktree, not by this session.
 - No audio is embedded, because the session forbids copyrighted recordings.
+
+## 2026-12-12 — Session 329: Create a practical salsa congress and festival planning reference
+
+Result: done. The help guide `/help/congress-planning-guide` (`docs/user-guides/congress-planning-guide.md`) is an evergreen checklist for passes, workshop levels, travel, venue policies and floor conduct, with a five-minute pre-purchase checklist.
+
+Evidence: `npx vitest run src/features/help/guideIntegrity.test.tsx src/features/help/guides.test.ts` passed (77 tests); `npx tsc --noEmit -p tsconfig.json` exit 0; scoped ESLint exit 0. Sources opened 2026-12-12: Udansa congress beginner guide, LA Summer Bachata Festival social etiquette.
+
+Checks still owed:
+- `npm run check:docs` stops on the AGENTS.md protected Trail block, changed by another agent in this worktree, not by this session.
+- No public festival event existed in the snapshot, so none is linked.

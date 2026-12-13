@@ -1361,3 +1361,8 @@ Checks still owed:
 ## 2026-12-13 — Session 113 evidence refresh
 
 - Evidence refreshed at HEAD `db79a9af`: `npx vitest run src/features/workspaces` passed 197 tests in 21 files, exit 0; no `src/features/workspaces` changes since the `61b58abe` refresh. Tracker row for 113 already `done`; acceptance satisfied at current HEAD.
+
+## 2026-12-13 — Session 31 closeout
+
+- Delivered contained in-app leave dialog: `useDjUnsavedWarning.tsx` now returns `AdminConfirmDialog` (Stay refocuses trigger, Leave navigates via `useNavigate`); both workspace callers render it. No router migration (owner decision).
+- Evidence: `npx vitest run src/features/workspaces` passed 200 tests in 22 files; `npx tsc --noEmit -p tsconfig.json` exit 0.

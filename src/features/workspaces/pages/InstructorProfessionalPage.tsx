@@ -53,7 +53,7 @@ function ProfessionalBody({ workspace }: { workspace: Extract<EntityWorkspace, {
   const onDirtyChange = useCallback((group: string, dirty: boolean) => {
     setDirtyGroups((current) => (current[group] === dirty ? current : { ...current, [group]: dirty }));
   }, []);
-  useDjUnsavedWarning(Object.values(dirtyGroups).some(Boolean), "Leave without saving your profile changes?");
+  const leaveDialog = useDjUnsavedWarning(Object.values(dirtyGroups).some(Boolean), "Leave without saving your profile changes?");
   const saveAnnouncement = async () => {
     await saveInstructorAnnouncement(instructorId, announcementDraft || null);
   };
@@ -116,6 +116,7 @@ function ProfessionalBody({ workspace }: { workspace: Extract<EntityWorkspace, {
           }} />
         </>}
       </section>
+      {leaveDialog}
     </div>
     </ProfilePreviewDraft.Provider>
   );

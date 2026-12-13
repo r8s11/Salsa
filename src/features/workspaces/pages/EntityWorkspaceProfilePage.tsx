@@ -249,7 +249,7 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
   const dirty = picks !== undefined || favoriteRecords !== undefined || Boolean(specialty.trim()) ||
     (visitCounter ?? savedVisitCounter) !== savedVisitCounter ||
     fields.some(({ key }) => draft[key].trim() !== saved[key].trim());
-  useDjUnsavedWarning(kind === "dj" && dirty);
+  const leaveDialog = useDjUnsavedWarning(kind === "dj" && dirty);
 
   function clearPhoto(key:string) {
     const image = staged.current.get(key);
@@ -422,6 +422,7 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
 
   return (
     <div className={`ws-body ${kind === "dj" ? "ws-dj-editor" : "ws-body--measure"}`}>
+      {leaveDialog}
       <dl className="ws-identity">
         <dt>Name</dt>
         <dd>{entity.name}</dd>

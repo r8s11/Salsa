@@ -34,8 +34,9 @@ or analytics (see [analytics-privacy.md](analytics-privacy.md)).
 and `created_at`. The index orders by `created_at desc`.
 
 `docs/operations/workflow-lifecycle-contract.md` §4.8 also lists `before_state`,
-`after_state`, `reason`, `target_type` and `target_id` "where available". These
-are not in the base table. Confirm a column exists before you write it.
+`after_state`, `reason`, `target_type` and `target_id` "where available". Phase 12
+added them as nullable columns (`20260818000000_phase12_audit_view_and_rpc.sql`);
+`before_state` and `after_state` have no writer yet.
 
 ## Existing implementation references
 
@@ -51,11 +52,13 @@ are not in the base table. Confirm a column exists before you write it.
 | Credit audit actions | `event.credit_*` rows written by `20261202030000_event_join_requests.sql` |
 | Audit rules | `docs/operations/workflow-lifecycle-contract.md` §4.8 |
 | Verified gaps | same document §4.8 and §8 (WO-2) |
+| Inventory, taxonomy, coverage matrix and gaps | [audit-and-activity.md](../operations/audit-and-activity.md) |
 
 ## Verification status
 
-The base table, its trigger comment and the two group indexes were read on
-2026-12-12. The audit view and RPC were not read. No audit row was written.
+Session 402 read the base table, the trigger comment, the indexes, the audit view
+and `admin_audit_log()`, and measured grants and RLS on the parrot dev database on
+2026-12-12. Details and gaps are in [audit-and-activity.md](../operations/audit-and-activity.md).
 
 ## Related sessions
 
@@ -68,14 +71,17 @@ Session 402. A new audited action updates this table.
 
 ## Known gaps
 
-- Guestbook moderation, roster and check-in changes, and artist–DJ link decisions
-  write no `audit_logs` row. Session 402 closes this before session 404 adds
-  actions.
-- The audit view's filters are not documented here. Read
-  `20260818000000_phase12_audit_view_and_rpc.sql` before you query it.
-- No test asserts that a rejected write leaves no audit row.
-- Whether a service-role writer can be distinguished from an end user in
-  `audit_logs` is unverified.
+The gap list lives in [audit-and-activity.md](../operations/audit-and-activity.md)
+§7. Its open items:
+
+- Guestbook moderation, report intake, check-in reversal and part of the artist–DJ
+  link decisions write no `audit_logs` row (sessions 404 and 406 own the related
+  workflows).
+- A member can `TRUNCATE audit_logs` because TRUNCATE bypasses RLS.
+- No test asserts that a denied or replayed write leaves no audit row.
+- No `request_id` correlation column exists.
+- Service-role writers are not distinguishable from system actions.
+- No retention period is set.
 
 ## Last verification date
 

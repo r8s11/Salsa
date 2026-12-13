@@ -30,6 +30,8 @@ Inventories without snapshots, for areas too broad to copy as one component:
 
 - [Media components](media/README.md) — uploaders, strip, galleries, picker, crop,
   fallback, video players and handoff states (session 419, 2026-12-13).
+- [Inline media rail interface](media/inline-rail-interface.md) — proposed
+  presentation props and acceptance cases (session 425).
 
 ## Adding a component
 

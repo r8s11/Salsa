@@ -1423,3 +1423,29 @@ Checks still owed:
 - Verified recorded work, no rebuild: canonical organizer guide (`docs/user-guides/organizers.md`, commit 549b446, unchanged since) covers poster prep, single vs bulk import, date/venue verification, Save Draft, publish-and-check-public, and recovery for rejected files, mixed batches and uncertain publication. Session 162's seeded Chromium evidence (390/1280 Save Draft HTTP 200, reopen with decoded poster, draft absent from public results) executes that exact path; 162's `draftToOrganizerCreatePayload` omits `series_id` and is present at `src/features/events/components/EventForm/types.ts:253`.
 - Evidence: `npm run check:docs` passed; `npx vitest run src/features/help src/pages/host/HostCreateEventPage.test.tsx` passed 165 tests in 9 files (2026-12-13); guide labels (Creating event for, Event flyers, Save Draft, Publish Event, View public event, Retry save, Choose flyer images, Retry analysis, Confirm details against flyer) found in shipped host/flyer-import UI and tests.
 - Limitations: unfamiliar-reader quality rests on 162's seeded replay plus label/anchor verification, no fresh human reader trial; 079-shots predate the payload fix, 162-shots carry the passing save state.
+
+## 2026-12-13 — Session 87
+
+- Verified the recorded visitor section instead of rebuilding it: `WeekendPicks` (`visiting` branch) renders **Visiting Boston?** / **Visiting New York City?** with the area note, local-time and admission guidance (`routeMeta.json:68-72`), and an `Open the … calendar` link to `/calendar?city=<slug>`; the weekend-plan link stays conditional, so the section still gives next steps when no itinerary is published. `HomePage.tsx:15,31` supplies the flag from `prerenderedMetros`, and `prerender-routes.mjs:477-486` emits the same section with the `/events/<slug>` canonical.
+- Evidence: `npx vitest run src/components/marketing/WeekendPicks.test.tsx src/layouts/PublicMetroScope.test.tsx scripts/public-routes/prerender-routes.test.mjs src/shared/seo/routeMeta.audit.test.mjs` passed 39 tests in 4 files; `npx tsc --noEmit -p tsconfig.json` and scoped ESLint exited 0 (2026-12-13, tree at `3e952c64`).
+- Limitations: the signed-out 390/1280 WebKit walk is the earlier run recorded in the playbook; this pass repeated the automated suite, typecheck and lint only.
+
+## 2026-12-13 — Session 89
+
+- Verified the Spanish quickstart instead of rebuilding it: `docs/user-guides/primera-noche.md` is canonical help, registered in `src/content/help/guides.json` with `lang: "es"`, and `HelpGuidePage.tsx:34,39,42` marks the heading, contents and body as Spanish while page chrome stays English. It is linked from the homepage first-night block (`FirstNight.tsx:29`, `lang="es"`) and from the English checklist in `dancers.md`.
+- Evidence: `npx vitest run src/features/help src/components/marketing/FirstNight.test.tsx` passed 155 tests in 9 files, including the language-marking case (2026-12-13); `npm run check:docs` passed. The guide's links target `/calendar`, `/contact` and `docs/user-guides/dancers.md:23` (`## Your first night`).
+- Bilingual review: the owner confirmed on 2026-12-13 that the English first-night path and the Spanish quickstart carry equivalent meaning. No independent translator review exists beyond that.
+- Limitations: tests prove language marking and link targets, not translation quality; interface labels and the rest of the site stay English; the 390/1280 WebKit walk is the earlier recorded run.
+
+## 2026-12-13 — Session 91
+
+- Verified the scan-to-discover draft kit outside the app repo (`../marketing/Salsasegura/scan-to-discover/`). Both Boston and both NYC PNGs decode with OpenCV to `https://www.salsasegura.com/events/<city>?utm_campaign=<city>_discover_202612`; the print files are 1200×1500 and the screen files 1080×1350.
+- Live read-only check: `salsasegura.com/events/boston` and the NYC QR URL each answer 301 to `www.` and then serve signed-out HTML with the city heading (`Salsa & Bachata Events in Boston` / `… in New York City`) and a canonical link that drops the campaign parameter.
+- Owner confirmed on 2026-12-13 that both a printed card and a screen card were scanned on an iPhone and an Android, and approved the CTA, the campaign value and leaving `utm_source`/`utm_medium` off. I did not run the phone scan myself.
+- Limitations: partner consent is still required before any placement; nothing was printed, sent or offered; scan counts are first-touch visits only, and the typed URL carries no parameters.
+
+## 2026-12-13 — Session 79 follow-up
+
+- Owner-requested fix of the recorded limitation, executed fresh on parrot dev (backed up first, backup removed after cleanup verified): signed in as a pre-existing role=user dev owner of Noche Clave Productions and followed the rendered guide at /help/organizers literally from poster attempt to saved draft. Valid JPEG fixture was rejected by the headless WebKit upload MIME path with the guide's rejected-file alert shown; the guide fallback (save without a flyer) was used. Save Draft returned organizer_create_event HTTP 200; detail page showed "Saved as a draft. It stays private until you publish it."; My Events at 390 listed the draft under Drafts 1 with zero horizontal overflow; public_events count for the title was 0.
+- Fresh screenshots in docs/plans/sessions/079-shots/ (fresh-1280-guide.png, fresh-1280-poster-attempt.png, fresh-1280-saved.png, fresh-390-my-events.png) replace the stale pre-fix fixture shots, which were removed. Cleanup verified: draft row deleted (remaining count 0), pre-existing membership left intact, Vite service and tab closed, temp session files removed on both machines.
+- Narrowed limitation: the reader was an agent following guide steps verbatim, so this is execution evidence rather than a human trial; the flyer-attached save leg still rests on session 162's fixture-storage evidence because parrot dev has no storage service.

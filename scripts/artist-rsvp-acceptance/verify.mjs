@@ -15,7 +15,7 @@ const integrityObservations=process.argv.includes('--integrity-observations');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K108P','K119','K109','K110','K101','K112','K122','K123','K125','K155','K163','K131','K132','K133'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K108P','K119','K109','K110','K101','K112','K122','K123','K124','K125','K155','K163','K131','K132','K133'];
 if (integrityObservations && (serve || caseIndex !== -1)) throw Error('Choose one verification mode');
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
@@ -85,6 +85,91 @@ async function fixtures(){
  sql(`insert into public.organizer_members(organizer_id,user_id,member_role,status) values(${q(organizer)},${q(users.organizer.id)},'owner','active');`);
 }
 const checks={
+ async K124(){
+  const owner=users.owner;
+  const hoursUser={id:randomUUID(),email:'k124hours@fixture.example'};
+  sql(`insert into auth.users(id,email,raw_app_meta_data,raw_user_meta_data)
+    values(${q(hoursUser.id)},${q(hoursUser.email)},'{"role":"user"}','{}');
+    update public.profiles set notification_prefs='{"lesson_reminders":true}'::jsonb where id=${q(hoursUser.id)}`);
+  const hoursInstructor=sql("insert into public.instructors(name,slug,status) values('K124 Hours','k124-hours','active') returning id");
+  sql(`insert into public.entity_members(entity_kind,entity_id,user_id,member_role,status)
+      values('instructor',${q(hoursInstructor)},${q(hoursUser.id)},'owner','active');
+    insert into public.instructor_teaching(instructor_id,intake,time_zone) values(${q(hoursInstructor)},'open','America/New_York');
+    insert into public.instructor_hours(instructor_id,weekday,starts_at,ends_at) values(${q(hoursInstructor)},1,'10:00','11:00');
+    insert into public.instructor_inquiries(instructor_id,requester_user_id,email_key,requester_name,service,participants,preferred_date,preferred_time,time_zone,format,status)
+      values(${q(hoursInstructor)},${q(users.unrelated.id)},${q(hash(users.unrelated.email))},'K124 Student','private_lesson',1,current_date+3,'10:00','America/New_York','virtual','accepted')`);
+  const venue=sql("insert into public.venues(name,slug,status,city,timezone) values('K124 Venue','k124-venue','active','boston','America/New_York') returning id");
+  sql(`update public.profiles set notification_prefs=coalesce(notification_prefs,'{}'::jsonb)||'{"lesson_reminders":true}'::jsonb where id=${q(owner.id)}`);
+  const late=sql(`insert into public.events(title,slug,event_type,event_types,event_date,status,venue_id,created_at)
+    values('K124 Late','k124-late','class',array['class'],now()+interval '2 hours','approved',${q(venue)},now()) returning id`);
+  sql(`insert into public.event_credits(event_id,role,listing_kind,listing_id,accepted_at)
+    values(${q(late)},'instructor','instructor',${q(artist)},now())`);
+  const event=sql(`insert into public.events(title,slug,event_type,event_types,event_date,status,venue_id,created_at)
+    values('K124 Lesson','k124-lesson','class',array['class'],now()+interval '3 days','approved',${q(venue)},now()) returning id`);
+  sql(`insert into public.event_credits(event_id,role,listing_kind,listing_id,accepted_at)
+    values(${q(event)},'instructor','instructor',${q(artist)},now())`);
+  const schedule=()=>rpc('lesson_reminders_schedule',service,{});
+  await schedule(); await schedule();
+  assert.equal(sql(`select count(*) from public.member_engagement_notifications where category='lesson_reminders' and change_id like ${q(late+':%')}`),'0','late-created event is never queued');
+  assert.equal(sql(`select count(*) from public.member_engagement_notifications where category='lesson_reminders' and profile_id=${q(hoursUser.id)}`),'0','usual hours and an accepted inquiry are not confirmed occurrences');
+  assert.equal(sql(`select count(*) from public.member_engagement_notifications where category='lesson_reminders' and change_id like ${q('%:'+hoursInstructor+':%')}`),'0','accepted inquiry cannot create a student reminder');
+  const rows=()=>sql(`select id from public.member_engagement_notifications where category='lesson_reminders' and profile_id=${q(owner.id)} and change_id like ${q(event+':%')}`);
+  const id=rows(); assert.match(id,/^[0-9a-f-]{36}$/);
+  assert.equal(sql(`select count(*) from public.member_engagement_notifications where id=${q(id)}`),'1');
+  const before=sql(`select next_attempt_at from public.member_engagement_notifications where id=${q(id)}`);
+  sql(`update public.events set event_date=event_date+interval '1 day' where id=${q(event)}`);
+  await schedule(); assert.equal(rows(),id,'reschedule keeps the identity');
+  assert.notEqual(sql(`select next_attempt_at from public.member_engagement_notifications where id=${q(id)}`),before);
+  assert.equal(await rpc('member_engagement_claim',service,{p_id:id,p_lease_seconds:120}),null,'live sender cannot claim reminders');
+  assert.equal((await rpc('member_engagement_due',service,{p_now:'2200-01-01T00:00:00Z',p_limit:50})).some(r=>r.id===id),false);
+  for(const actor of [null,users.unrelated]){
+   assert.equal((await http('rpc/lesson_reminders_schedule',actor,{})).ok,false);
+   assert.equal((await http('rpc/lesson_reminder_stub_claim',actor,{p_id:id})).ok,false);
+   assert.equal((await http('member_engagement_notifications',actor)).ok,false);
+  }
+  sql(`update public.profiles set notification_prefs=notification_prefs||'{"lesson_reminders":false}'::jsonb where id=${q(owner.id)}`);
+  assert.equal(await rpc('lesson_reminder_stub_claim',service,{p_id:id}),null);
+  assert.equal(sql(`select status from public.member_engagement_notifications where id=${q(id)}`),'suppressed','opt-out suppresses at claim');
+  sql(`update public.profiles set notification_prefs=notification_prefs||'{"lesson_reminders":true}'::jsonb where id=${q(owner.id)};
+    update public.member_engagement_notifications set status='pending',completed_at=null where id=${q(id)}`);
+  sql(`insert into public.event_credit_removals(event_id,listing_kind,listing_id) values(${q(event)},'instructor',${q(artist)})`);
+  assert.equal(await rpc('lesson_reminder_stub_claim',service,{p_id:id}),null);
+  assert.equal(sql(`select status from public.member_engagement_notifications where id=${q(id)}`),'suppressed','withdrawn credit is suppressed at claim');
+  sql(`delete from public.event_credit_removals where event_id=${q(event)} and listing_kind='instructor' and listing_id=${q(artist)};
+    update public.member_engagement_notifications set status='pending',completed_at=null where id=${q(id)}`);
+  sql(`update public.events set status='cancelled' where id=${q(event)}`);
+  assert.equal(await rpc('lesson_reminder_stub_claim',service,{p_id:id}),null);
+  assert.equal(sql(`select status from public.member_engagement_notifications where id=${q(id)}`),'suppressed');
+  const next=sql(`insert into public.events(title,slug,event_type,event_types,event_date,status,venue_id,created_at)
+    values('K124 Moved','k124-moved','class',array['class'],now()+interval '3 days','approved',${q(venue)},now()) returning id`);
+  sql(`insert into public.event_credits(event_id,role,listing_kind,listing_id,accepted_at)
+    values(${q(next)},'instructor','instructor',${q(artist)},now())`);
+  await schedule();
+  const moved=sql(`select id from public.member_engagement_notifications where category='lesson_reminders' and profile_id=${q(owner.id)} and change_id like ${q(next+':%')}`);
+  sql(`update public.events set event_date=now()+interval '2 hours' where id=${q(next)}`);
+  await schedule();
+  assert.equal(sql(`select status from public.member_engagement_notifications where id=${q(moved)}`),'suppressed','rescheduling inside the lead never sends immediately');
+
+  const retryEvent=sql(`insert into public.events(title,slug,event_type,event_types,event_date,status,venue_id,created_at)
+    values('K124 Retry','k124-retry','class',array['class'],now()+interval '3 days','approved',${q(venue)},now()) returning id`);
+  sql(`insert into public.event_credits(event_id,role,listing_kind,listing_id,accepted_at)
+    values(${q(retryEvent)},'instructor','instructor',${q(artist)},now())`);
+  await schedule();
+  const retry=sql(`select id from public.member_engagement_notifications where category='lesson_reminders' and profile_id=${q(owner.id)} and change_id like ${q(retryEvent+':%')}`);
+  // Simulate the clock reaching the lead without changing the candidate facts.
+  sql(`update public.events set event_date=now()+interval '23 hours',created_at=now()-interval '2 days' where id=${q(retryEvent)};
+    update public.member_engagement_notifications n set facts=c.facts,next_attempt_at=now()-interval '1 minute'
+    from public.lesson_reminder_candidates c where n.id=${q(retry)} and c.change_id=n.change_id and c.profile_id=n.profile_id`);
+  const first=await rpc('lesson_reminder_stub_claim',service,{p_id:retry});
+  assert.ok(first?.token); assert.equal(await rpc('lesson_reminder_stub_claim',service,{p_id:retry}),null);
+  assert.equal(await rpc('lesson_reminder_stub_allowed',service,{p_id:retry,p_token:first.token}),true);
+  assert.equal(await rpc('lesson_reminder_stub_finish',service,{p_id:retry,p_token:first.token,p_delivered:false}),true);
+  const second=await rpc('lesson_reminder_stub_claim',service,{p_id:retry});
+  assert.equal(second.idempotency_key,first.idempotency_key);
+  assert.equal(await rpc('lesson_reminder_stub_finish',service,{p_id:retry,p_token:first.token,p_delivered:true}),false);
+  assert.equal(await rpc('lesson_reminder_stub_finish',service,{p_id:retry,p_token:second.token,p_delivered:true}),true);
+  assert.equal(await rpc('lesson_reminder_stub_claim',service,{p_id:retry}),null,'completed stub cannot be claimed again');
+ },
  async K122(){
   // Session 122: category preferences, one-click opt-out and the engagement outbox.
   const {owner,manager,unrelated,admin}=users;

@@ -32,11 +32,43 @@ export function buildEventPromoCaption(input: EventShareInput): string {
   return `${truthfulShareText(input)}\n\nEvent details:\n${input.publicUrl}`;
 }
 
-export function buildNativeSharePayload(input: EventShareInput): NativeEventSharePayload {
+export type ShareTagOptions = { source?: string; campaign?: string };
+
+function tagEventUrl(
+  publicUrl: string,
+  medium: "share" | "email",
+  tag: ShareTagOptions = {}
+): string {
+  let content: string;
+  try {
+    content = new URL(publicUrl).pathname.split("/").filter(Boolean).pop() ?? "";
+  } catch {
+    content = publicUrl.split("/").filter(Boolean).pop() ?? "";
+  }
+  return tagShareUrl(publicUrl, {
+    medium,
+    source: tag.source ?? "member",
+    campaign: tag.campaign ?? "event",
+    content,
+  });
+}
+
+/**
+ * Tagged copy of a public link for plain copy-link actions. The canonical
+ * URL itself is never modified; only the handed-out copy carries the tags.
+ */
+export function buildTaggedCopyUrl(publicUrl: string, tag: ShareTagOptions = {}): string {
+  return tagEventUrl(publicUrl, "share", tag);
+}
+
+export function buildNativeSharePayload(
+  input: EventShareInput,
+  tag: ShareTagOptions = {}
+): NativeEventSharePayload {
   return {
     title: input.title,
     text: truthfulShareText(input),
-    url: input.publicUrl,
+    url: tagEventUrl(input.publicUrl, "share", tag),
   };
 }
 
@@ -53,11 +85,7 @@ export function buildShareDestinations(
   email: string;
   facebook: string;
 } {
-  const campaign = tag.campaign ?? "event";
-  const source = tag.source ?? "member";
-  const content = input.publicUrl.split("/").filter(Boolean).pop() ?? "";
-  const tagged = (medium: "share" | "email") =>
-    tagShareUrl(input.publicUrl, { medium, source, campaign, content });
+  const tagged = (medium: "share" | "email") => tagEventUrl(input.publicUrl, medium, tag);
   return {
     whatsApp: `https://wa.me/?text=${encodeURIComponent(
       buildEventPromoCaption({ ...input, publicUrl: tagged("share") })
@@ -104,24 +132,28 @@ export type EventInvite = {
   clipboard: string;
 };
 
-/** A short friend invite with known event facts and the public link. */
-export function buildEventInvite(input: {
-  title: string;
-  start: string;
-  city?: string | null;
-  venue?: string | null;
-  publicUrl: string;
-}): EventInvite {
+/** A short friend invite with known event facts and the tagged public link. */
+export function buildEventInvite(
+  input: {
+    title: string;
+    start: string;
+    city?: string | null;
+    venue?: string | null;
+    publicUrl: string;
+  },
+  tag: ShareTagOptions = {}
+): EventInvite {
   const date = formatInviteDate(input.start);
   let text = `Come dance with me at ${input.title}`;
   if (date) text += `, ${date}`;
   if (input.venue?.trim()) text += ` at ${input.venue.trim()}`;
   if (input.city) text += ` in ${input.city}`;
   text += ".";
+  const url = tagEventUrl(input.publicUrl, "share", tag);
   return {
     title: input.title,
     text,
-    url: input.publicUrl,
-    clipboard: `${text}\n${input.publicUrl}`,
+    url,
+    clipboard: `${text}\n${url}`,
   };
 }

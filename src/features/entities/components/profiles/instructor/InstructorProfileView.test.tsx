@@ -117,7 +117,7 @@ it("closes a booking with Escape and restores focus without sending", () => {
   view.unmount();
 });
 
-it("copies the canonical URL and makes clipboard failure visible", async () => {
+it("copies the tagged profile URL and makes clipboard failure visible", async () => {
   const clipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard");
   const writeText = vi.fn<(url: string) => Promise<void>>().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("denied"));
   Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
@@ -125,7 +125,9 @@ it("copies the canonical URL and makes clipboard failure visible", async () => {
     show();
     fireEvent.click(screen.getByRole("button", { name: /Share/ }));
     expect(await screen.findByText("Link copied.")).toBeInTheDocument();
-    expect(writeText).toHaveBeenCalledWith(canonicalUrl("/i/ana-rivera"));
+    expect(writeText).toHaveBeenCalledWith(
+      `${canonicalUrl("/i/ana-rivera")}?utm_medium=share&utm_source=profile&utm_campaign=profile&utm_content=ana_rivera`
+    );
     fireEvent.click(screen.getByRole("button", { name: /Link copied/ }));
     expect(await screen.findByText(/Sharing failed/)).toBeInTheDocument();
   } finally {

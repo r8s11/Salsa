@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { canonicalUrl } from "@/utils/seo";
+import { tagShareUrl } from "@/shared/analytics/attribution";
 
 export type ShareState = "idle" | "shared" | "copied" | "failed";
 
@@ -26,7 +27,13 @@ export function useShareLink(path: string, title?: string) {
   const [state, setState] = useState<ShareState>("idle");
   const timer = useRef<number | undefined>(undefined);
   const copied = state === "copied" || state === "shared";
-  const url = canonicalUrl(path);
+  const content = path.split("/").filter(Boolean).pop() ?? "";
+  const url = tagShareUrl(canonicalUrl(path), {
+    medium: "share",
+    source: "profile",
+    campaign: "profile",
+    content,
+  });
 
   // Leaving the page before the label resets must not set state on a gone component.
   useEffect(() => () => window.clearTimeout(timer.current), []);

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ExternalLink, Link as LinkIcon, Share2 } from "lucide-react";
 import {
   buildEventPromoCaption,
+  buildTaggedCopyUrl,
   buildNativeSharePayload,
   buildShareDestinations,
 } from "../model/eventSharing";
@@ -67,6 +68,7 @@ export default function EventShareControls({
   const [feedback, setFeedback] = useState<Feedback>(null);
   const input = { title, dateLabel, location, publicUrl };
   const destinations = buildShareDestinations(input);
+  const copyUrl = buildTaggedCopyUrl(publicUrl);
   const nativeShareAvailable =
     typeof navigator !== "undefined" && typeof navigator.share === "function";
 
@@ -82,7 +84,7 @@ export default function EventShareControls({
 
   const handleShare = async () => {
     if (!nativeShareAvailable) {
-      await handleCopy(publicUrl, labels.copied, labels.copyFailed);
+      await handleCopy(copyUrl, labels.copied, labels.copyFailed);
       return;
     }
 
@@ -106,7 +108,7 @@ export default function EventShareControls({
         <button
           type="button"
           className="admin-btn admin-btn--secondary"
-          onClick={() => handleCopy(publicUrl, labels.copied, labels.copyFailed)}
+          onClick={() => handleCopy(copyUrl, labels.copied, labels.copyFailed)}
         >
           <LinkIcon size={15} aria-hidden="true" />
           {labels.copy}
@@ -117,7 +119,7 @@ export default function EventShareControls({
             className="admin-btn admin-btn--ghost"
             onClick={() =>
               handleCopy(
-                buildEventPromoCaption(input),
+                buildEventPromoCaption({ ...input, publicUrl: copyUrl }),
                 "Promotional text copied.",
                 "Could not copy promotional text."
               )

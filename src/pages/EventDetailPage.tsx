@@ -32,7 +32,11 @@ import { EventProvenance } from "../features/events/components/EventProvenance";
 import { entityHref } from "../features/entities/model";
 import { useActiveMetros, useMetroName } from "../features/metros/hooks/useMetros";
 import { neighborhoodLabel } from "../features/metros/model/neighborhood";
-import { buildEventInvite, buildPublicEventUrl } from "../features/events/model/eventSharing";
+import {
+  buildEventInvite,
+  buildPublicEventUrl,
+  buildTaggedCopyUrl,
+} from "../features/events/model/eventSharing";
 import { downloadIcs, mapsUrl } from "../utils/ics";
 import {
   resolveEventFlyer,
@@ -248,6 +252,7 @@ export default function EventDetailPage() {
   ].filter((entry): entry is [string, string] => Boolean(entry[1]));
   const { weekday, day, month } = chipParts(scheduleEvent.start);
   const shareUrl = buildPublicEventUrl(event.slug || event.id);
+  const copyShareUrl = buildTaggedCopyUrl(shareUrl);
   const eventProperties = {
     event_id: event.id,
     city: event.city,
@@ -267,7 +272,7 @@ export default function EventDetailPage() {
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(invite.clipboard)}`;
 
   const handleCopyLink = async (
-    value = shareUrl,
+    value = copyShareUrl,
     successMessage = "Event link copied.",
     failureMessage = "Could not copy event link.",
     track = true
@@ -276,7 +281,7 @@ export default function EventDetailPage() {
     try {
       if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
       await navigator.clipboard.writeText(value);
-      if (value === shareUrl) setCopied(true);
+      if (value === copyShareUrl) setCopied(true);
       captureShare("copy_link");
       setShareFeedback({ kind: "status", message: successMessage });
       setTimeout(() => setCopied(false), 2000);
@@ -704,7 +709,7 @@ export default function EventDetailPage() {
                 event={scheduleEvent}
                 flyerUrl={event.image_url}
                 cachedFlyerUrl={event.poster_image_url ?? null}
-                shareUrl={shareUrl}
+                shareUrl={copyShareUrl}
                 shareText={invite.clipboard}
                 onShareAction={() => {
                   void recordEventTouch(event.id, "share", event.city);

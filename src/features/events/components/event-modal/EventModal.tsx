@@ -31,7 +31,11 @@ import EventLineup from "../EventLineup";
 import { downloadIcs, mapsUrl, googleCalendarUrl } from "../../../../utils/ics";
 import { getUpcomingSeriesDates } from "../../../../utils/series";
 import { useShareablePoster } from "../../../calendar/hooks/useShareablePoster";
-import { buildEventInvite, buildPublicEventUrl } from "../../model/eventSharing";
+import {
+  buildEventInvite,
+  buildPublicEventUrl,
+  buildTaggedCopyUrl,
+} from "../../model/eventSharing";
 import { metroLabelFromSlug } from "../../../metros/model/metro";
 import { buildShortEventUrl, shortEventLabel } from "../../model/shortLink";
 import { sharePosterFile } from "../../model/sharePosterFile";
@@ -212,7 +216,7 @@ function EventModalDialog({ event, onClose }: { event: ScheduleXEvent; onClose: 
     posthog.capture("event_shared", { ...analyticsProperties, method: "copy_link" });
     try {
       if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
-      await navigator.clipboard.writeText(canonicalUrl);
+      await navigator.clipboard.writeText(buildTaggedCopyUrl(canonicalUrl));
       setCopied(true);
       setFeedback(null);
       if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
@@ -415,7 +419,7 @@ function EventModalDialog({ event, onClose }: { event: ScheduleXEvent; onClose: 
         blob: poster,
         filename: posterFilename(event, posterFormat),
         title: event.title,
-        url: canonicalUrl,
+        url: invite.url,
         text: invite.text,
       });
 

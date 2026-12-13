@@ -32,7 +32,7 @@ describe("EventShareControls", () => {
     mockShare(undefined);
   });
 
-  it("copies canonical public URL only after clipboard succeeds", async () => {
+  it("copies tagged public URL only after clipboard succeeds", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     mockClipboard(writeText);
     render(<EventShareControls {...input} />);
@@ -41,7 +41,9 @@ describe("EventShareControls", () => {
       fireEvent.click(screen.getByRole("button", { name: "Copy event link" }));
     });
 
-    expect(writeText).toHaveBeenCalledWith("https://www.salsasegura.com/events/event-123");
+    expect(writeText).toHaveBeenCalledWith(
+      "https://www.salsasegura.com/events/event-123?utm_medium=share&utm_source=member&utm_campaign=event&utm_content=event_123"
+    );
     expect(screen.getByRole("status")).toHaveTextContent("Event link copied.");
   });
 
@@ -55,7 +57,7 @@ describe("EventShareControls", () => {
     });
 
     expect(writeText).toHaveBeenCalledWith(
-      "Join us for Havana Nights Social on Friday, October 24 at 9:00 PM at The Grand Ballroom.\n\nEvent details:\nhttps://www.salsasegura.com/events/event-123"
+      "Join us for Havana Nights Social on Friday, October 24 at 9:00 PM at The Grand Ballroom.\n\nEvent details:\nhttps://www.salsasegura.com/events/event-123?utm_medium=share&utm_source=member&utm_campaign=event&utm_content=event_123"
     );
     expect(screen.getByRole("status")).toHaveTextContent("Promotional text copied.");
   });
@@ -81,7 +83,9 @@ describe("EventShareControls", () => {
       fireEvent.click(screen.getByRole("button", { name: "Share event" }));
     });
 
-    expect(writeText).toHaveBeenCalledWith("https://www.salsasegura.com/events/event-123");
+    expect(writeText).toHaveBeenCalledWith(
+      "https://www.salsasegura.com/events/event-123?utm_medium=share&utm_source=member&utm_campaign=event&utm_content=event_123"
+    );
   });
 
   it("uses native share from user action when available", async () => {
@@ -95,7 +99,7 @@ describe("EventShareControls", () => {
     expect(share).toHaveBeenCalledWith({
       title: "Havana Nights Social",
       text: "Join us for Havana Nights Social on Friday, October 24 at 9:00 PM at The Grand Ballroom.",
-      url: "https://www.salsasegura.com/events/event-123",
+      url: "https://www.salsasegura.com/events/event-123?utm_medium=share&utm_source=member&utm_campaign=event&utm_content=event_123",
     });
   });
 

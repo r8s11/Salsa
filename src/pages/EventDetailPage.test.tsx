@@ -575,7 +575,7 @@ describe("EventDetailPage", () => {
     );
   });
 
-  it("shares the selected event through the native share sheet with its canonical event URL", async () => {
+  it("shares the selected event through the native share sheet with its tagged event URL", async () => {
     const user = userEvent.setup();
     const share = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator", { ...navigator, share });
@@ -587,7 +587,7 @@ describe("EventDetailPage", () => {
     expect(share).toHaveBeenCalledWith({
       title: "Havana Nights",
       text: "Come dance with me at Havana Nights, Friday, October 23 at 9:00 PM at Grand Ballroom in Boston.",
-      url: "https://www.salsasegura.com/events/2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c",
+      url: "https://www.salsasegura.com/events/2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c?utm_medium=share&utm_source=member&utm_campaign=event&utm_content=2f1d3c4b_5a69_4e8f_9b0c_1d2e3f4a5b6c",
     });
   });
 
@@ -601,7 +601,7 @@ describe("EventDetailPage", () => {
     await user.click(screen.getByRole("button", { name: "Invite a friend" }));
 
     expect(writeText).toHaveBeenCalledWith(
-      "Come dance with me at Havana Nights, Friday, October 23 at 9:00 PM at Grand Ballroom in Boston.\nhttps://www.salsasegura.com/events/2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c"
+      "Come dance with me at Havana Nights, Friday, October 23 at 9:00 PM at Grand Ballroom in Boston.\nhttps://www.salsasegura.com/events/2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c?utm_medium=share&utm_source=member&utm_campaign=event&utm_content=2f1d3c4b_5a69_4e8f_9b0c_1d2e3f4a5b6c"
     );
     expect(screen.getByRole("status")).toHaveTextContent("Invite copied. Paste it to a friend.");
     // Copy link stays a separate, link-only action.

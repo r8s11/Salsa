@@ -5,6 +5,7 @@ import {
   buildNativeSharePayload,
   buildPublicEventUrl,
   buildShareDestinations,
+  buildTaggedCopyUrl,
 } from "./eventSharing";
 
 describe("eventSharing", () => {
@@ -64,8 +65,18 @@ describe("eventSharing", () => {
     ).toEqual({
       title: "Havana Nights Social",
       text: "Join us for Havana Nights Social on Friday, October 24 at 9:00 PM at The Grand Ballroom.",
-      url: "https://www.salsasegura.com/events/event-123",
+      url: "https://www.salsasegura.com/events/event-123?utm_medium=share&utm_source=member&utm_campaign=event&utm_content=event_123",
     });
+  });
+
+  it("tags a copied link while keeping the canonical URL and other params intact", () => {
+    expect(buildTaggedCopyUrl("https://www.salsasegura.com/events/event-123")).toBe(
+      "https://www.salsasegura.com/events/event-123?utm_medium=share&utm_source=member&utm_campaign=event&utm_content=event_123"
+    );
+    expect(buildTaggedCopyUrl("https://www.salsasegura.com/calendar?week=2026-10-19")).toBe(
+      "https://www.salsasegura.com/calendar?week=2026-10-19&utm_medium=share&utm_source=member&utm_campaign=event&utm_content=calendar"
+    );
+    expect(buildPublicEventUrl("event-123")).toBe("https://www.salsasegura.com/events/event-123");
   });
 
   it("builds encoded WhatsApp, email, and Facebook destinations", () => {
@@ -84,7 +95,7 @@ describe("eventSharing", () => {
     );
   });
 
-  it("invites with the local start date, city and canonical link", () => {
+  it("invites with the local start date, city and tagged link", () => {
     const invite = buildEventInvite({
       title: "Late Bachata",
       start: "2026-10-24 23:30",
@@ -95,13 +106,17 @@ describe("eventSharing", () => {
     expect(invite.text).toBe(
       "Come dance with me at Late Bachata, Saturday, October 24 at 11:30 PM in New York City."
     );
-    expect(invite.url).toBe("https://www.salsasegura.com/events/late-bachata");
-    expect(invite.clipboard).toBe(`${invite.text}\nhttps://www.salsasegura.com/events/late-bachata`);
+    expect(invite.url).toBe(
+      "https://www.salsasegura.com/events/late-bachata?utm_medium=share&utm_source=member&utm_campaign=event&utm_content=late_bachata"
+    );
+    expect(invite.clipboard).toBe(`${invite.text}\n${invite.url}`);
   });
 
   it("includes a known venue and omits a missing time", () => {
     const invite = buildEventInvite({ title: "Social", start: "2026-10-24", venue: "Grand Ballroom", publicUrl: "https://x.test/events/1" });
-    expect(invite.clipboard).toBe("Come dance with me at Social, Saturday, October 24 at Grand Ballroom.\nhttps://x.test/events/1");
+    expect(invite.clipboard).toBe(
+      "Come dance with me at Social, Saturday, October 24 at Grand Ballroom.\nhttps://x.test/events/1?utm_medium=share&utm_source=member&utm_campaign=event&utm_content=1"
+    );
   });
 
   it("omits facts it does not have", () => {

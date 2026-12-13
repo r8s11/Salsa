@@ -403,7 +403,7 @@ describe("share poster", () => {
     expect(screen.getAllByRole("button", { name: "Send to friends" })).toHaveLength(2);
   });
 
-  it("shares a single Story PNG File with a separate canonical event URL", async () => {
+  it("shares a single Story PNG File with a separate tagged event URL", async () => {
     const shareSpy = vi.fn().mockResolvedValue(undefined);
     const canShareSpy = vi.fn(() => true);
     Object.defineProperty(navigator, "canShare", { value: canShareSpy, configurable: true });
@@ -418,11 +418,13 @@ describe("share poster", () => {
     const [{ title, text, url, files }] = shareSpy.mock.calls[0];
     expect(title).toBe(baseEvent.title);
     expect(text).toContain("https://www.salsasegura.com/events/1");
-    expect(url).toBe("https://www.salsasegura.com/events/1");
+    expect(url).toBe(
+      "https://www.salsasegura.com/events/1?utm_medium=share&utm_source=member&utm_campaign=event&utm_content=1"
+    );
     expect(canShareSpy).toHaveBeenCalledWith(
       expect.objectContaining({
         files: [expect.any(File)],
-        url: "https://www.salsasegura.com/events/1",
+        url: "https://www.salsasegura.com/events/1?utm_medium=share&utm_source=member&utm_campaign=event&utm_content=1",
       })
     );
     expect(files).toHaveLength(1);
@@ -694,7 +696,9 @@ describe("copy event link", () => {
     });
 
     expect(writeText).toHaveBeenCalledTimes(1);
-    expect(writeText).toHaveBeenCalledWith("https://www.salsasegura.com/events/1");
+    expect(writeText).toHaveBeenCalledWith(
+      "https://www.salsasegura.com/events/1?utm_medium=share&utm_source=member&utm_campaign=event&utm_content=1"
+    );
     expect(copyButton).toHaveTextContent("Copied");
 
     act(() => {

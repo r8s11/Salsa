@@ -33,6 +33,7 @@ Start at [Salsa Segura](https://www.salsasegura.com). You do not need an account
 | Compare floor types and venue access details | [Dance floors and venue characteristics](venue-floor-guide.md) |
 | Compare socials, classes, workshops and live events | [Dance calendar formats](dance-calendar-formats.md) |
 | Hear clave, tumbao, montuno, mambo and breaks in a song | [Listening to salsa](salsa-music-listening-guide.md) |
+| Plan a congress or festival weekend | [Planning a salsa congress or festival](congress-planning-guide.md) |
 
 The [improvement tracker](improvements.md) records locally implemented fixes, rollout prerequisites, and plans for proposed additions. Planned additions are not available features.
 

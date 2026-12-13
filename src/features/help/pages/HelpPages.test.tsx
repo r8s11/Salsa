@@ -24,6 +24,7 @@ it('offers all audience guides publicly', async()=>{
     '/help/salsa-social-etiquette', '/help/dance-shoes', '/help/dance-vocabulary',
     '/help/listing-methodology', '/help/metro-scene-snapshot', '/help/recurring-nights',
     '/help/venue-floor-guide', '/help/dance-calendar-formats', '/help/salsa-music-listening-guide',
+    '/help/congress-planning-guide',
   ]);
 });
 it('marks the Spanish quickstart content as Spanish', async()=>{

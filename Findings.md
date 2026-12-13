@@ -1347,3 +1347,8 @@ Checks still owed:
 
 - Evidence refreshed at HEAD `7a9f6900`: `node scripts/artist-rsvp-acceptance/verify.mjs --case K106` returned `K106 PASS` exit 0 on disposable parrot Postgres; `npx vitest run src/features/instructor-inquiries` passed 45 tests in 9 files.
 - Tracker row for 106 completed this date; unblocks 108.
+
+## 2026-12-13 — Session 113 closeout
+
+- Evidence refreshed at HEAD `61b58abe`: `npx vitest run src/features/workspaces` passed 197 tests in 21 files, including the SchoolRosterPage cases.
+- Tracker row for 113 completed this date.

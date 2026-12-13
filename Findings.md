@@ -1118,7 +1118,10 @@ Checks still owed:
 
 ## 2026-12-13 — Session 318 bachata draft
 
-- Existing external draft `docs/growth/market-intelligence/dominican-bachata-guide-draft-2026-12-12.md` already documents UNESCO sources and discovery guidance. Publication still requires practitioner or primary-source verification of style terminology and current approved tagged listings; no new claim or publication made.
+- Updated external draft `docs/growth/market-intelligence/dominican-bachata-guide-draft-2026-12-12.md` with UNESCO cultural facts, an attributed dance-school explanation of overlapping style labels, and a checked NYC calendar CTA. Nine Bachata-filtered public December cards were inspected; none explicitly identified Dominican bachata. This does not establish availability in other cities.
+- **Checks:** `npx firecrawl-cli scrape 'https://ich.unesco.org/en/RL/music-and-dance-of-dominican-bachata-01514' --format markdown --json -o /tmp/fc-318-unesco.json` succeeded; live NYC calendar filter and descriptions were inspected. `npm run check:docs` and `npm run check:plan` passed (184 open tasks).
+- **Limitations:** Offline draft only. Dominican practitioner review and current host-verified specific listings remain publication gates. Baseline not measured; no numerical target approved. Growth workspace is external to application git.
+- **Measurement:** After approved release, observe consent-permitted calendar CTA actions from organic guide entry over a defined 30-day window, only if attribution exists.
 
 ## 2026-12-13 — Session 336 editorial pitch draft
 

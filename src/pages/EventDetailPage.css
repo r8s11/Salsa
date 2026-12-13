@@ -717,11 +717,33 @@
 }
 
 .event-page__provenance-note,
+.event-page__provenance-author,
 .event-page__provenance-correction {
   margin: 0;
   color: var(--text-muted);
   font-size: 0.875rem;
   line-height: 1.55;
+}
+
+.event-page__provenance-author {
+  margin-top: 10px;
+  color: var(--text);
+}
+
+.event-page__provenance-author a {
+  color: var(--gold-light);
+  font-weight: 700;
+}
+
+.event-page__provenance-correction,
+.event-page__provenance-facts + .event-page__provenance-note {
+  margin-top: 10px;
+}
+
+.event-page__provenance a:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
 .event-page__provenance-links {

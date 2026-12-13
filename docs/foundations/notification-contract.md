@@ -83,3 +83,7 @@ Session 403. A new sender updates this table.
 ## Last verification date
 
 2026-12-12.
+
+## Session 403 verification — sender inventory (2026-12-13)
+
+Inspected `supabase/functions/` and migration filenames; no sender added or changed. Edge functions: `send-submission-email`, `send-member-digest`, `dj-notification-emails`, `instructor-inquiry-notifications`, `artist-rsvp-notifications`, `send-auth-email`, `send-founder-welcome-email`, `member-email-unsubscribe`. Migrations: `20261201160000_notifications` (in-app + `my_notifications` RPC), `20261201170000_dj_notification_emails`, `20261110000000_member_weekly_digest`, `20261205150000_member_notification_categories`, `20261210030000_instructor_announcement_and_availability_notifications`, `20260904000000_founder_request_admin_notifications`. Acceptance mapping: transactional senders (submission, auth, founder) are separate from category-gated member mail above; all reuse the enqueue-then-claim rules. Remaining gaps unchanged: no executed retry/revocation test, retention unverified, older runbooks dated.

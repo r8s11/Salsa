@@ -76,3 +76,7 @@ Session 413. A new journey adds a row to the list.
 ## Last verification date
 
 2026-12-12.
+
+## Session 413 verification (2026-12-13)
+
+Routes verified in `src/app/App.tsx`: `/onboarding`, `/signin`, `/host`; `RequireOnboarding` referenced across the app shell. No journey was executed in a browser this pass, so no success is claimed beyond route existence. Per-journey checklists remain to be written when each journey is actually run; two-role fixture still missing.

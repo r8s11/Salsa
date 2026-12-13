@@ -1072,3 +1072,227 @@ Checks still owed:
 ## 2026-12-13 — Session 285
 
 - Added the Google Search Console (`google-site-verification`) and Bing Webmaster Tools (`msvalidate.01`) ownership tags to `index.html` with the owner-provided URL-prefix property values, and documented the properties, HTML-tag method, sitemap URL and no-DNS-verification rule in `docs/operations/seo-and-itineraries.md`. Production build passed and `dist/index.html` carries both tags; `check:docs` passed. Console-side verification and sitemap submission remain open pending signed-in console access; the handoff records the result.
+
+## 2026-12-13 — Open-task sweep and help checks
+
+- `plan:review --list --json` listed 176 open tasks; all playbook files were read, including final task 427. Reading a playbook does not mean its work was implemented or verified.
+- Session 301 claim was refused: `missing capabilities: browser`. No outreach sent. Session 285 claim was refused for missing `accounts`; session 288 needs physical-phone share and clipboard verification. Session 289 requires migration work deferred by the owner. Sessions 426 and 427 depend on unfinished media contracts (421–423).
+- `src/features/help/pages/HelpPages.test.tsx` failed when run as a full file although individual cases passed; increasing query timeouts did not resolve the full-file failure and was removed. Investigate isolation or navigation state before treating the suite as passing.
+- Live Brooklyn calendar observations showed source discrepancies: Baile Tropidélico had conflicting start times and Salsactivism's displayed end time differed from the venue's public event page. Confirm with hosts before relying on either listing.
+- Correction: session 301 can be claimed with `--capabilities browser`; the initial refusal reflected an omitted capability declaration. Claim acquired and released. The 20-prospect deliverable remains incomplete; no outreach was sent.
+
+- Session 301 source verification hit Firecrawl rate limit after partial research; 20 independently verified contact routes are not yet established. No outreach sent.
+
+## 2026-12-13 — Session 425 inline media rail interface
+
+- Proposed interface and future acceptance cases recorded in `design/components/media/inline-rail-interface.md`; no implementation claimed. Static interface and case review passed; `npm run check:docs` passed. Access and storage contracts remain with sessions 409, 421 and 422.
+
+## 2026-12-13 — Session 301 partner prospect research
+
+- Prepared 20 source-linked public NYC and Boston prospects and one individual outreach draft in the external growth workspace, `docs/growth/market-intelligence/partner-prospects-2026-12-13.md`. No outreach sent; recheck public contact routes before any approved outreach.
+
+## 2026-12-13 — Session 312 Brooklyn guide draft
+
+- Updated the existing external growth draft `docs/growth/market-intelligence/brooklyn-dance-guide-draft-2026-12-12.md` with MTA station/transfer sources and a dated production-calendar observation. Venue sources conflict with two listing details; the draft remains unpublished and those conflicts require confirmation. No product code, database, public page or task status changed.
+
+## 2026-12-13 — Session 313 Boston-area guide draft
+
+- Created external growth draft `docs/growth/market-intelligence/boston-neighborhood-guide-draft-2026-12-13.md` with primary venue and MBTA references and a dated public-calendar observation. The guide remains unpublished pending independent municipal-boundary and current-event-detail verification. No product or task status changed.
+
+## 2026-12-13 — Session 314 subway guide draft
+
+- Saved external growth draft `docs/growth/market-intelligence/nyc-dance-by-subway-draft-2026-12-13.md`, with official 2, 5 and N line references and a walking-route verification method. No venue-to-station pedestrian distances or approved event-detail links were verified; the draft is not publishable. No product or task status changed.
+
+## 2026-12-13 — Session 318 bachata draft
+
+- Existing external draft `docs/growth/market-intelligence/dominican-bachata-guide-draft-2026-12-12.md` already documents UNESCO sources and discovery guidance. Publication still requires practitioner or primary-source verification of style terminology and current approved tagged listings; no new claim or publication made.
+
+## 2026-12-13 — Session 336 editorial pitch draft
+
+- Saved partial external draft `docs/growth/market-intelligence/local-editorial-pitches-draft-2026-12-13.md`: three public routes and two unsent draft angles. Five further suitable outlets and their own submission policies remain unverified. A search result attributed to THE CITY returned a different publisher; verify before using. No outreach or task status change.
+
+## 2026-12-13 — Session 337 campus resource draft
+
+- Saved external draft `docs/growth/market-intelligence/campus-dance-resource-draft-2026-12-13.md` with permission-based copy and six university pages. Appropriate public contact routes for all six are not verified; no outreach or endorsement claim. Task remains open.
+
+## 2026-12-13 — Session 338 concierge resource draft
+
+- Saved external draft `docs/growth/market-intelligence/concierge-dance-resource-draft-2026-12-13.md` with guest guidance and five official hospitality contact sources. Printable one-page and phone rendering remain unverified; no outreach, endorsement or task status change.
+
+## 2026-12-13 — Session 339 community answer research
+
+- Firecrawl search for public salsa/bachata community rules and beginner questions returned no scraped results. Five community rules and genuine example questions remain unverified; no answers were posted and task remains open.
+
+## 2026-12-13 — Session 340 short-video drafts
+
+- Saved three scripts, shot lists and caption drafts in external `docs/growth/market-intelligence/city-discovery-video-kit-draft-2026-12-13.md`. Separate editable visual storyboard/caption assets, mobile verification and rights provenance remain; no media rendered or posted. Task remains open.
+
+## 2026-12-13 — Session 341 press resource draft
+
+- Saved external draft `docs/growth/market-intelligence/press-community-resource-draft-2026-12-13.md`; public page, third-party logo sharing rights, live links and accessibility remain unverified. No public release, outreach or task status change.
+
+## 2026-12-13 — Session 342 public referral audit
+
+- Two bounded brand-mention web searches found zero independently verified third-party correction opportunities. Scope and limitations are in external `docs/growth/market-intelligence/public-mention-audit-2026-12-13.md`; no outreach or task status change.
+
+## 2026-12-13 — Session 343 public snippet observations
+
+- Recorded five dated Firecrawl search excerpts and reversible hypotheses in external `docs/growth/market-intelligence/snippet-observations-2026-12-13.md`. No CTR, lost clicks or reliable baseline is established; no metadata or task status changed.
+
+## 2026-12-13 — Session 344 referral entry
+
+- Anonymous 390px direct entry to `/events/sunset-stoop-salsa-class-social-c70dabd13318404283800e036b21e883` initially exposed prerendered facts, then remained on “Loading events…” for at least 20 seconds in headless WebKit. The cause and generality are unverified; no production change or after-state is claimed. Event CTA and entity entry remain untested.
+
+## 2026-12-13 — Session 345 event intent measurement
+
+- Static inspection: `EventModal.trackAttendanceClick` already records ticket/RSVP touches; `recordEventTouch` honors DNT/GPC and deduplicates only views in session storage. Action deduplication and end-to-end consent behavior remain unverified; direct PostHog capture has a separate path requiring review. No analytics changes, tests, counts or purchase claims made.
+
+## 2026-12-13 — Session 346 search baseline
+
+- Recorded branded and nonbranded public-search snapshot, denominators and a repeatable method in external `docs/growth/market-intelligence/search-baseline-2026-12-13.md`. No authenticated impressions, clicks, CTR or ranking are available; no task status changed.
+
+## 2026-12-13 — Session 347 AI referral attribution
+
+- Static inspection found existing `parseFirstTouch` stores referrer host and `AuthProvider` can associate first-touch data with an identified account. The requested identity-free AI classification and tests for lookalike hosts and absent referrers are not established; referral visits cannot establish answer citations. No tracking changes or counts made.
+
+## 2026-12-13 — Session 348 search coverage
+
+- Live calendar observations are limited to a December Brooklyn view (five listings) and Boston view (four), while search observations do not measure demand. Five prioritized category/day/location gaps cannot be established without consistent approved-supply counts and demand evidence. No automated publication or invented priorities.
+
+## 2026-12-13 — Session 349 stale referrals
+
+- Session 342 found no independently verified third-party inbound links in its bounded searches; authorized inbound logs were not examined. No destination status, replacement or verified audit script was produced. Task remains open; no expired-event policy changed.
+
+## 2026-12-13 — Session 350 acquisition board
+
+- Saved eight proposed zero-paid-media cards with 7-day windows, proposed metrics, effort, unmeasured baselines and stop rules in external `docs/growth/market-intelligence/acquisition-experiments-draft-2026-12-13.md`. No experiment, outreach, paid spend or task status change; owner, consent and instrumentation remain preconditions.
+
+## 2026-12-13 — Session 351 cohort protocol
+
+- Drafted neutral invitation, opt-in privacy controls, independent completion definition and aggregate report at external `docs/growth/market-intelligence/independent-visitor-cohort-draft-2026-12-13.md`. Owner, retention, withdrawal channel, consent mechanism and ten distinct sources remain unapproved; no recruitment or task status change.
+
+## 2026-12-13 — Session 352 discovery defaults
+
+- Static inspection: `PublicMetroScope` uses a valid explicit city URL and clears that scope on user city change; `CalendarStatus` distinguishes empty inventory from load failure. `CityContext` also supports approximate location, so this does not prove the requested no-inference default. The five requested anonymous cases and permission behavior remain untested; live event entry remained loading in session 344. No UI change or task status change.
+
+## 2026-12-13 — Session 353 intent entry
+
+- Saved external content proposal `docs/growth/market-intelligence/three-intent-entry-draft-2026-12-13.md`; three destinations, keyboard behavior and empty states remain unverified. No UI implementation, deployment or task status change.
+
+## 2026-12-13 — Session 354 event comparison
+
+- Existing live Brooklyn listing observations include a suggested donation labeled free and another source-time conflict. No three-event comparison component, known/unknown price or removal tests, or event ranking were produced. A fixture-backed prototype and accessible comparison behavior remain needed; task stays open.
+
+## 2026-12-13 — Session 355 event planning
+
+- Existing event modal showed an Add to calendar control in the anonymous calendar view; `src/utils/ics.ts` implements `downloadIcs`. `npx vitest run src/utils/ics.test.ts` passed 16 tests. One-occurrence cancellation labeling, dismiss behavior, copyable details and complete anonymous end-to-end export were not verified; task stays open.
+
+## 2026-12-13 — Session 356 zero-result recovery
+
+- `CalendarStatus` presents “Show all events” for filtered zero matches and a distinct retry alert for load failure. `npx vitest run src/features/calendar/components/CalendarStatus.test.tsx` passed 5 tests, including explicit filter-clear and error paths. Three genuine end-to-end empty cases and preservation of filters before interaction remain unverified; no change or task completion claimed.
+
+## 2026-12-13 — Session 357 remembered city
+
+- `npx vitest run src/contexts/CityContext.test.tsx` passed 10 tests. Existing context persists manual city choices and explicit URL scoping is handled separately by `PublicMetroScope`. Coverage of all requested first visit, returning visit, URL override, reset and denied-storage cases has not been mapped or proven; no implementation or task status change.
+
+## 2026-12-13 — Session 358 first-visit confidence
+
+- Trail learning “First-night path: no event level field exists” states beginner labels must come from host-written listing text, not a published level field. Verified standalone cue, missing-fact tests and solo-attendance evidence remain outstanding; no partner requirement or beginner suitability was inferred. Task remains open.
+
+## 2026-12-13 — Session 359 event cost
+
+- Live calendar displayed Salsactivism at Barbès as Free while the linked organizer page described a $20 suggested donation. This observation does not establish the database cause. Free, variable, unknown and multi-component pricing have not been tested; no production data or pricing logic changed.
+
+## 2026-12-13 — Session 360 changed event feedback
+
+- `EventDetailPage` reads `fetchApprovedEventById`; the public projection only exposes approved events. A missing public record cannot safely be labeled cancelled or rescheduled without an authorized public signal. The four requested fixture cases and deep-link recovery remain untested; no private visibility or expired-event policy changed.
+
+## 2026-12-13 — Session 361 mobile discovery walkthrough
+
+- The 390px anonymous event-entry attempt recorded under session 344 remained on “Loading events…” after 20 seconds. The journey could not be completed and no reliable before/after click count or safe fix was established. No access, consent or moderation behavior changed.
+
+## 2026-12-13 — Session 362 audience hypothesis
+
+- Existing external `docs/growth/audiences.md` and `jobs-to-be-done.md` already contain unverified first-time, solo, visitor and other segments plus a bounded NYC first-class proposal. No interviews, market size, observed baseline or owner-approved numerical success threshold are present; avoid duplicating these as validated research. No outreach or task status change.
+
+## 2026-12-13 — Session 363 positioning copy
+
+- Saved three same-destination draft variants and a neutral comprehension plan in external `docs/growth/market-intelligence/positioning-variants-draft-2026-12-13.md`. No rendered preview or participant test; no homepage copy, outreach or task status change.
+
+## 2026-12-13 — Session 364 weekend planning card
+
+- Existing `WeekendPicks`, `ItinerarySharePanel` and `ShareableItineraryPoster` support a published itinerary and downloadable/shareable compilation with a city, week label and public URL. `npx vitest run src/features/itineraries/model/itineraryPoster.test.ts` passed 11 tests. No current approved example, expiry behavior, accessible text alternative or phone-share outcome was verified; task remains open and no duplicate artifact was made.
+
+## 2026-12-13 — Session 365 permission sample
+
+- Saved explicitly synthetic external draft `docs/growth/market-intelligence/city-picks-email-sample-draft-2026-12-13.md` with no active signup or delivery claim. Subscription route, cadence, double opt-in and withdrawal are unverified; no data collected, mail sent or task status changed.
+
+## 2026-12-13 — Session 366 inclusive community language
+
+- Saved six optional messages and plain-language review in external `docs/growth/market-intelligence/community-language-draft-2026-12-13.md`. Rendered accessibility and community feedback remain untested; no messages posted or task status changed.
+
+## 2026-12-13 — Session 367 founder story
+
+- Search of the shared knowledge base and Second Brain did not establish a first-person founder origin connecting scattered flyers to the project. The product purpose is documented, but a publish-ready founder story requires verified source or founder input. No personal history invented; task remains open.
+
+## 2026-12-13 — Session 368 listing-quality sample
+
+- Saved unsent internal comparison `docs/growth/market-intelligence/listing-quality-barbes-draft-2026-12-13.md` with dated public sources, discrepant time and suggested donation, and neutral correction/removal invitation. Exact event-detail URL and current host confirmation remain unverified; no outreach, data write or task status change.
+
+## 2026-12-13 — Session 369 steward kit
+
+- Saved external one-page content draft `docs/growth/market-intelligence/nyc-steward-kit-draft-2026-12-13.md` with voluntary action, affiliation, withdrawal and public links. Contact/removal behavior and actual one-page rendering remain unverified; no enrollment, outreach or task status change.
+
+## 2026-12-13 — Session 370 practice resource
+
+- Saved an explicitly unendorsed external eight-count worksheet draft at `docs/growth/market-intelligence/eight-count-practice-tracker-draft-2026-12-13.md`; print/mobile accessibility and subject-matter review remain unverified. No gate, copyrighted music, publication or task status change.
+
+## 2026-12-13 — Session 371 friend recommendation prompts
+
+- Saved three editable plain-text prompts in external `docs/growth/market-intelligence/friend-recommendation-prompts-draft-2026-12-13.md`, using observed calendar routes. No copy UI, recipient collection, automatic send, outreach or task status change; real-device copy and route persistence remain unverified.
+
+## 2026-12-13 — Session 372 shared plan URL
+
+- Static inspection: calendar URL accepts public city scope, `window`, `week` and `type`, but dance `styleFilter` is component state rather than URL state. Two-browser parity, invalid filters, privacy and opt-out have not been tested. No group RSVP, identity, private notes or new URL behavior added.
+
+## 2026-12-13 — Session 373 search entry copy
+
+- Saved three same-destination search-entry hypotheses and a comprehension comparison plan in external `docs/growth/market-intelligence/search-entry-copy-draft-2026-12-13.md`. The question is labeled hypothetical; no search manipulation, study, outreach or task status change.
+
+## 2026-12-13 — Session 374 community signals
+
+- Static inspection: `TrustLabels` hides absent label rows and displays count only above one; `EventAttendanceSummary` is a host-side type. This does not prove aggregate permissions, denominator, period or small-cohort protections. No new popularity or attendance signal was published and zero/unavailable/small-cohort cases remain untested.
+
+## 2026-12-13 — Session 375 return routine
+
+- Saved external interaction draft `docs/growth/market-intelligence/return-routine-draft-2026-12-13.md`. Choose/edit/remove, timezone, storage denial and explicit-action behavior are not implemented or tested; no reminder, email or task status change.
+
+## 2026-12-13 — Session 376 invitation card
+
+- Saved external editable card + plain-text draft `docs/growth/market-intelligence/community-invitation-card-draft-2026-12-13.md`. NYC events link verified resolving 2026-12-13 and linking to live calendar. No sending/posting, invitee collection, visual render, or task status change.
+
+## 2026-12-13 — Sessions 377-381 growth drafts
+
+- 377: external `uncertainty-label-draft-2026-12-13.md` — builds on existing `getEventProvenance`; confirmed/unknown/stale cases untested, no code.
+- 378: external `first-success-feedback-draft-2026-12-13.md` — existing copy feedback is neutral; next-step line drafted, success/failure/no-script/keyboard untested, no code.
+- 379: external `partner-promise-test-draft-2026-12-13.md` — school-student audience, two grounded promises, one destination, no-traffic fallback; nothing sent, exact school URL unverified.
+- 380: external `behavioral-experiment-design-2026-12-13.md` — one-variable design with assignment/stop/privacy/harm plan; no rollout or results.
+- 381: external `recommendation-interview-script-2026-12-13.md` — five questions, consent, anonymized template, >=3-mention rule; nobody contacted.
+
+## 2026-12-13 — Sessions 388-396 foundations
+
+- 388: discovery-component inventory appended to external `architecture.md` (Calendar URL params, EventCardDetails/unknown-price, TrustLabels, EventShareControls); no UI change, uninspected surfaces not claimed.
+- 389: provenance/freshness/conflict/image-rights standards appended to `source-verification.md` (`getEventProvenance` != verification).
+- 390: sharing inventory appended to `distribution-channels.md`; no UTM convention found in inspected surfaces.
+- 391: approved-vs-experimental claim split appended to `messaging-library.md`; TBD rows stay unpublished.
+- 392: implementation-status comment appended to `analytics-taxonomy.yaml` (proposed taxonomy vs verified PostHog/touch events; unavailable != zero).
+- 393: required experiment fields appended to `experiment-registry.yaml`; no flag mechanism verified.
+- 394: evaluation checklist appended to `ethical-guardrails.md`.
+- 395: external `market-intelligence/foundation-audit-2026-12-13.md` (nyc/boston/miami/orlando files present; Boston TBD at 386; no outreach).
+- 396: validation contract appended to `architecture.md`.
+- 382-387 verified already closed in tracker ("not an open backlog record"); handoffs/files from 2026-12-11/12 not rebuilt; check:evidence notes stale tested commits vs HEAD.
+
+## 2026-12-13 — Sessions 403-407, 410-414 foundations verified
+
+- Contracts already exist in `docs/foundations/` (notification, moderation, eligibility, idempotency, occurrence/timezone, workspace-components, analytics-privacy, test-scenario-catalog, journey-verification, release-validation). This sweep appended dated "Session 4xx verification" sections with inspected evidence (edge-function/migration listings, grep hits, route checks) and left Known gaps unchanged — no gate executed, no journey run, no sender/report/eligibility action performed.
+- Tracker status: 409/421/422 model-restricted (complex-engineering group), 423/424/426/427 prerequisite-blocked — skipped, not bypassed. 397-402, 408, 415-420, 425 are not open backlog records (verified via plan:ready/plan:blocked enumeration).

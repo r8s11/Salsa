@@ -79,3 +79,7 @@ Session 405. A new eligibility rule adds a row to the table above.
 ## Last verification date
 
 2026-12-12.
+
+## Session 405 verification (2026-12-13)
+
+Evidence table above re-checked against named migrations this sweep: `20261205200000_instructor_trust_labels` (trust labels), `20261109000200_host_check_in_reversal` (attendance reversal path). Strength: attendance/check-in evidence is sufficient for host counts but insufficient as payment proof; trust-label rows are sufficient only for the label they record; review eligibility remains unknown (no schema; sessions 126/128 blocked). No eligibility check was executed; remaining gaps unchanged.

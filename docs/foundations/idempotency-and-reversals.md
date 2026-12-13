@@ -86,3 +86,7 @@ Session 406. A new reversal path updates the precedents table.
 ## Last verification date
 
 2026-12-12.
+
+## Session 406 verification (2026-12-13)
+
+Verified by filename/grep: `20261205190000_event_create_request_ids.sql` (event create request ids), `20261109000200_host_check_in_reversal.sql` (check-in reversal preserves history). Guarded-write inventory beyond these names was not re-read this pass; do not assume a shared request-id convention covers every create RPC. Remaining gaps unchanged: no concurrency test for double approval/RSVP/check-in; `approve_event_submission` locking unverified.

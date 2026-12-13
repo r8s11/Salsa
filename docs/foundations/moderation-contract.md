@@ -81,3 +81,7 @@ Session 404. A new target kind adds a row to the target list and a check value.
 ## Last verification date
 
 2026-12-12.
+
+## Session 404 verification (2026-12-13)
+
+Intake exists only where the contract states: `submit_content_report` found in `supabase/migrations/20261201150000_content_reports.sql`; reports cover DJ pages and guestbook comments. No new report target, hide/restore RPC, or audit row was executed in this pass. Remaining gaps unchanged: events/venues/schools/artists/instructors/Scene have no intake path; guestbook moderation writes no audit row; duplicate-report branch and self-moderation test unverified.

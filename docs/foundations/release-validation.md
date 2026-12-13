@@ -92,3 +92,7 @@ Session 414. A new gate or a changed deployment step updates this table.
 ## Last verification date
 
 2026-12-12.
+
+## Session 414 verification (2026-12-13)
+
+Commands are those in repository `AGENTS.md`/`package.json` (run from repo root): `npm run check:docs`, `npm run check:plan`, `npm run check:evidence -- --session <id>`, focused `npx vitest run <file>`, `npm run lint`, `npm run build`. Database checks run on parrot disposable instances only, never production (repo rule). Order: docs/plan checks → focused tests → lint/build → evidence → complete/release → commit/push. Remaining gaps unchanged: no staging environment, no automated browser regression, migration rollback steps unwritten, no column-order gate.

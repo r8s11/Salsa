@@ -80,3 +80,7 @@ Session 410. A new shared component adds a row to the map.
 ## Last verification date
 
 2026-12-12.
+
+## Session 410 verification (2026-12-13)
+
+Call-site-bearing components verified present: `WorkspaceFrame`, `WorkspaceField`, `WorkspaceQueryState`, `WorkspaceMutationStatus` under `src/features/workspaces/components/`; profile kit under `src/components/profile/` (e.g. `ActionGrid`, `Breadcrumbs`, `CardLabel`, `ChipList`); desk under `src/components/desk/` (`Desk`, `OperatorDesk`, `Galley`). No component was rendered this pass and prop contracts were not re-read; duplicates/drift risk and the missing desk-usage rule remain as listed in Known gaps.

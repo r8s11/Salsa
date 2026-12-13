@@ -73,3 +73,7 @@ then this contract if a rule changes.
 ## Last verification date
 
 2026-12-12.
+
+## Session 411 verification (2026-12-13)
+
+Stores verified by migration grep: `instructor_metric_daily` appears in `20261210050000_instructor_anonymous_counters` / `20261210080000_instructor_analytics_reads`; `dj_metric_daily` in `20261201200000_dj_metrics` / `20261201210000_dj_stats`. Rule restated: every shown count needs denominator, counting start, and reader; unavailable is not zero. Remaining gaps unchanged: no small-count suppression rule set yet, retention unstated, Umami rotation unverified, admin surfaces unmapped.

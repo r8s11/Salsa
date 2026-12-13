@@ -71,3 +71,7 @@ Session 407. A change to the zone order or the converter updates this contract.
 ## Last verification date
 
 2026-12-12.
+
+## Session 407 verification (2026-12-13)
+
+Conversion boundaries verified present: `src/features/events/model/convert.ts` (only event conversion point per AGENTS.md), `src/shared/utils/timezone.ts` (`timeZoneForDisplay`, fallback `America/New_York`), `src/utils/series.ts` (recurrence). Precedence stated once in the contract above; metro fallback is a display fallback, not evidence of venue zone. Remaining gaps unchanged: no stored general end time (4-hour display default is not verified duration), no DST-crossing series test, class-change display not re-read.

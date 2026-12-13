@@ -82,3 +82,7 @@ Session 412. A new scenario or fixture updates the operation catalog first.
 ## Last verification date
 
 2026-12-12.
+
+## Session 412 verification (2026-12-13)
+
+Fixture surfaces verified present: `src/test/setup.ts`, `src/test/mockMetros.ts`, `src/features/workspaces/pages/workspaceTestKit.tsx`, `src/features/listingRequests/listingRequestTestKit.ts`. Shared fixtures must keep deterministic ids/dates (no `Date.now()`). Remaining gaps unchanged: no shared SQL actor/event/consent factory, no concurrency helper, no account-deletion DB fixture.

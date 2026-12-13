@@ -1296,3 +1296,9 @@ Checks still owed:
 
 - Contracts already exist in `docs/foundations/` (notification, moderation, eligibility, idempotency, occurrence/timezone, workspace-components, analytics-privacy, test-scenario-catalog, journey-verification, release-validation). This sweep appended dated "Session 4xx verification" sections with inspected evidence (edge-function/migration listings, grep hits, route checks) and left Known gaps unchanged — no gate executed, no journey run, no sender/report/eligibility action performed.
 - Tracker status: 409/421/422 model-restricted (complex-engineering group), 423/424/426/427 prerequisite-blocked — skipped, not bypassed. 397-402, 408, 415-420, 425 are not open backlog records (verified via plan:ready/plan:blocked enumeration).
+
+## 2026-12-13 — Session 285 deploy blocker fixed in AuthContext
+
+- Root cause of the four CI HelpPages failures (the only failures in run 49137917273): `AuthProvider.applySession(null)` called `queryClient.clear()` on signed-out restore, stranding mounted public queries (guide) in pending. Narrowed clear to identity/role changes and sign-out after sign-in (`previous` non-null); initial signed-out restore no longer clears.
+- Evidence: `HelpPages.test.tsx` 10/10 and `AuthContext.test.tsx` 19/19 pass; eslint clean; `tsc -b` exit 0. Full local suite: 15 remaining failures are local-environment baseline only (format.test.ts ICU, InstructorTeachingEvents "M03 13", AdminFounderRequestsTable viewer-zone, ShopPages/StorefrontUX price text) — CI run 49137917273 shows none of these failing; not touched here.
+- Tags already in `index.html` from commit `02de42e5` (owner-supplied tokens, URL-prefix property). Next: push fix, confirm green deploy (tags live), owner clicks Verify + submits sitemap in both consoles (owner chose owner_verifies; account owner name still to record from console).

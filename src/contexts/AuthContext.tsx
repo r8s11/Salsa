@@ -23,8 +23,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const nextUser = next?.user ?? null;
     const nextRole = roleFromUser(nextUser);
     // Some protected queries are keyed only by resource. Never carry their
-    // data across an identity or effective platform-role change.
-    if (!nextUser || (previous && (previous.id !== nextUser.id || previous.role !== nextRole))) {
+    // data across an identity or effective platform-role change. The first
+    // signed-out restore (previous === null) must not clear: public queries
+    // that mounted before restore resolved would lose their in-flight fetch
+    // and strand their observers in pending.
+    if (previous && (!nextUser || previous.id !== nextUser.id || previous.role !== nextRole)) {
       queryClient.clear();
     }
     cacheActor.current = nextUser && { id: nextUser.id, role: nextRole };

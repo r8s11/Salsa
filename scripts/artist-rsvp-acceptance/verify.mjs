@@ -8,6 +8,7 @@ import { createHmac, randomUUID, createHash } from 'node:crypto';
 import { createServer as createHttpServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { createAdvancedChecks } from './checks-advanced.mjs';
+import { seedLegacyUsername, verifyUsername } from './checks-username.mjs';
 let gateway;
 
 const root=resolve(import.meta.dirname,'../..');
@@ -16,6 +17,7 @@ const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
 const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K108P','K119','K109','K110','K101','K112','K122','K123','K124','K125','K155','K163','K131','K132','K133'];
+cases.push('DB01');
 if (integrityObservations && (serve || caseIndex !== -1)) throw Error('Choose one verification mode');
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
 const temp=await mkdtemp(join(tmpdir(),'artist-rsvp-'));
@@ -1086,6 +1088,7 @@ try{
  run('pg_ctl',['-D',join(temp,'data'),'-l',join(temp,'postgres.log'),'-o',`-p ${pgPort} ${listen} -k ${temp}`,'-w','start'],{stdio:'ignore'});started=true;
  sql(bootstrap);
  for(const name of (await readdir(join(root,'supabase/migrations'))).filter(x=>x.endsWith('.sql')).sort()){
+  if(!integrityObservations && ['all','DB01'].includes(caseId) && name === '20261214000000_member_username_management.sql') seedLegacyUsername(sql);
   try{sql(await readFile(join(root,'supabase/migrations',name),'utf8'));}catch(e){throw Error(`Migration failed: ${name}`,{cause:e});}
  }
  if(integrityObservations){
@@ -1099,6 +1102,14 @@ try{
     sql, q, hash, rpc, http, service, base, create, submit, roster, update, remove,
     denied, users, artist, otherArtist, organizer, ack, jwt, bin, pgEnv,
   }));
+  checks.DB01 = async () => {
+    await verifyUsername({ sql, q, http, jwt, service });
+    if (process.env.DB01_ADVISORS === '1') {
+      execFileSync('supabase', ['db', 'advisors', '--db-url',
+        `postgresql://postgres@127.0.0.1:${pgPort}/postgres?sslmode=disable`, '--type', 'security', '--level', 'info',
+      ], { stdio: 'inherit' });
+    }
+  };
   if(serve)await browserStack();
   for(const id of caseId==='all'?cases:[caseId]){await checks[id]();console.log(`${id} PASS`);}
  }

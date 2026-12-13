@@ -1407,6 +1407,12 @@ Checks still owed:
   (member profile media integration).
 - **Session 173 handoff:** architecture decision; no implementation in this session.
 
+## 2026-12-13 — Session 390 closeout
+
+- Executed session 390 (shared distribution and sharing utilities, AE foundation): verified the pre-existing Session 390 inventory paragraph in the growth workspace `distribution-channels.md` against current code and added a dated verification subsection. Claim 390 held during the work; session 285's active claim touched other files only.
+- Correction recorded in the growth doc: a UTM tagging convention does exist (`src/shared/analytics/attribution.ts`, `tagShareUrl`, mediums share/partner/email) and WhatsApp/email destination shares use it via `buildShareDestinations`; the earlier "UTM conventions were not found" note is superseded. Canonical pages, metadata, sitemap, and the partner embed stay untagged by design.
+- Verified surfaces: event share builders and `EventShareControls`, `InstagramStoryShare`/`sharePosterFile`, poster QR short links (`/e/<8 hex>`, ambiguity-safe), calendar params `type`/`window`/`week`/`q`/`event`, client ICS plus session 300 feed, session 332 embed, itinerary public-link copy, profile `useShareLink`, in-memory first-touch attribution with DNT/GPC respect. Focused vitest leg passed 76 tests in 7 files; `npm run check:docs` passed.
+- Gaps handed forward (no code built in 390): copy-link, native payload, invite, profile, and itinerary links are untagged at the builder level — bounded extension proposed for session 288 reusing `tagShareUrl`; no RSS output or print stylesheet found in `src` on 2026-12-13; `medium=partner` has no builder surface yet. Rollback is deleting the dated subsection.
 ## 2026-12-13 — Session 83 closeout
 
 - Reran `npx vitest run src/components/marketing/FirstNight.test.tsx src/features/help` twice: 9 files, 155 passed, exit 0. `npm run check:docs` passed. The help test that did not pass on 2026-12-03 (renamed guide title from another agent's edit) now passes.

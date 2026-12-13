@@ -31,6 +31,7 @@ Start at [Salsa Segura](https://www.salsasegura.com). You do not need an account
 | See a dated NYC and Boston scene snapshot | [Metro scene snapshot](metro-scene-snapshot.md) |
 | Check whether a dance night is recurring | [Recurring dance nights](recurring-nights.md) |
 | Compare floor types and venue access details | [Dance floors and venue characteristics](venue-floor-guide.md) |
+| Compare socials, classes, workshops and live events | [Dance calendar formats](dance-calendar-formats.md) |
 
 The [improvement tracker](improvements.md) records locally implemented fixes, rollout prerequisites, and plans for proposed additions. Planned additions are not available features.
 

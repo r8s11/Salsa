@@ -126,6 +126,13 @@
       "description": "How to distinguish floor types and published venue access facts without inventing amenities.",
       "audience": "Dancers checking a venue",
       "lastReviewed": "2026-12-12"
+    },
+    {
+      "slug": "dance-calendar-formats",
+      "title": "Socials, classes, workshops, festivals and live nights",
+      "description": "A direct comparison of social, class, workshop, live-music, concert and festival formats.",
+      "audience": "Dancers choosing an event format",
+      "lastReviewed": "2026-12-12"
     }
   ]
 }

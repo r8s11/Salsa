@@ -1017,3 +1017,12 @@ Checks still owed:
 - `preview.html` not opened in a browser: host disk full, Chrome cannot start.
 - Nothing posted or sent; that needs separate authorization.
 - `npm run check:docs` stops on the AGENTS.md protected Trail block changed by another agent.
+
+## 2026-12-12 — Session 335: Venue table-card kit
+
+Result: done. `partner-launch/07-venue-table-card-kit/` in the marketing workspace holds `build_venue_cards.py`, `verify_venue_cards.py`, a README with print and consent steps, and three 300 dpi cards (generic 4x6, Shore Leave Boston 4x6, Havana Club A6). `verify_venue_cards.py` printed "All 15 checks passed": each QR decodes to its exact URL down to 15% scale. Venue pages verified at https://www.salsasegura.com/venues on 2026-12-12.
+
+Checks still owed:
+- No vision review of the card PNGs: no vision model key on this machine.
+- No venue was contacted; printing and placement need written consent.
+- `npm run check:docs` stops on the AGENTS.md protected Trail block changed by another agent.

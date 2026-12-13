@@ -1026,3 +1026,41 @@ Checks still owed:
 - No vision review of the card PNGs: no vision model key on this machine.
 - No venue was contacted; printing and placement need written consent.
 - `npm run check:docs` stops on the AGENTS.md protected Trail block changed by another agent.
+
+## 2026-12-12 — Session 115 closeout
+
+- Restored the completion handoff for commit `57531e86` and preserved its original SQL evidence separately. Current scoped client run: 67 tests passed. The historical database evidence covers anonymous and member reads; it does not establish the additional actor cases in the playbook.
+
+## 2026-12-12 — Session 122 closeout
+
+- Verified the existing notification preferences on disposable Parrot (K122), 8 Deno tests, 31 Vitest tests, scoped ESLint and TypeScript. A WebKit fixture confirmed 44 × 44 notification controls and save/reopen at 390px and 1280px. No live mail or product change.
+- The session was already absent from the open backlog; no claim was issued. This verification does not authorize production delivery.
+
+## 2026-12-12 — Session 124 partial investigation
+
+- Dated educational event occurrences exist, so the session's missing-time-source stop condition does not apply. Artist RSVP records have guest email but no profile ID; email matching does not establish member consent. Instructor inquiries record preferred rather than mutually confirmed times.
+- Reminder scheduling, rescheduling, cancellation and suppression remain unimplemented and unverified. Required SQL, migration replay, typecheck and lint were not run. The Phase 10 report in the session handoff is explicitly in progress and records missing acceptance for 120, 123 and 129.
+
+## 2026-12-12 — Session 124 reminder implementation
+
+- Disposable Parrot migration replay and K124 passed; K122 regression passed separately. Eight scoped Deno tests, TypeScript and email ESLint passed. No live mail or deployment.
+- Timer is not activated; a first scheduling run inside the 24-hour lead skips that occurrence. Guest RSVP email is not a member identity, and no student reminder is inferred. Phase 10 evidence for sessions 120, 123 and 129 remains unverified in the closing report.
+
+## 2026-12-13 — Phase AH media intake
+
+- Reuse: session 168's single member identity, session 170's owner-curated gallery and embed-only decision, session 307's series routes, session 308's public flyer strip and existing account/instructor/DJ media components. Session 170's historical absence claim is not a current implementation inventory.
+- Registered 418–427 and activated existing 173; extended 409. Only 173, 409, 421 and 422 use the existing `complex-engineering` restriction. Direct dependencies are in the canonical backlog; 418, 419 and 420 have none. No global phase gate or new human approval step was added.
+- Risks: rights, private staging and photo consent are not established by entity ownership; existing instructor gallery and approved-flyer strip are partial reuse, not a complete registry. Existing accepted video behavior needs reconciliation with 170's provider/fallback decision. Backlog had 168 open tasks before intake; no open tasks were archived or removed.
+
+## 2026-12-13 — Session 418
+
+- Extended `docs/foundations/capability-inventory.md` and `capability-reuse-matrix.yaml` with source-backed media coverage: member avatar/cover, event flyers, instructor gallery/video, approved-event photo strip, processors and deletion/replacement gaps. `MediaGrid`, `PhotoStrip` and `TurntablePlayer` are approved design names without application source; owner-curated cross-entity galleries, albums, performance media, reuse and variants remain missing.
+- Matrix parse reported 31 capabilities; `check:docs` and `check:plan` passed. `scripts/check-docs.test.mjs` separately reports the pre-existing missing `docs/operations/audit-and-activity.md` fixture from session 402. No upload, database policy or production behavior was claimed verified.
+
+## 2026-12-13 — Session 418 correction
+
+- A late display audit found `events.gallery` (`20260714000000_add_event_module_fields.sql`) with a Photo album tab in `src/pages/EventDetailPage.tsx`. Inventory row 44 corrected from Missing to Partial: an event-level URL gallery exists; member/entity albums and historical collections remain missing. The media-display matrix entry now records this and the DJ Music Bandcamp outbound-link fallback. Matrix parses at 31 capabilities; `check:docs` and `check:plan` pass.
+
+## 2026-12-13 — Session 419
+
+- Media component inventory written to `design/components/media/README.md`, linked from `design/components/README.md`. Covers uploaders, picker/crop, auto-derived event-flyer strip vs owner-curated gallery (explicitly distinct), video embeds and the outbound-link fallback split (instructor save rejects unsupported providers; DJ music falls back — Bandcamp), fallback paths, the absent media lightbox, and the consumer-less `handoff-bridge.css` token bridge. `MediaGrid`/`PhotoStrip`/`TurntablePlayer` re-verified as approved-only: no source matches in `src/` or migrations on 2026-12-13. Contradiction routed to 421: the session-170 outbound-link requirement for unsupported video providers is not implemented on the instructor path.

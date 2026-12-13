@@ -24,6 +24,13 @@ Run `npm run storybook` and open **Salsa Segura → VenueMapCard** to preview th
 [live component](../../src/stories/VenueMapCard.stories.tsx) in its event detail and
 school profile configurations. Storybook does not load the reference snapshot.
 
+## Reference documents
+
+Inventories without snapshots, for areas too broad to copy as one component:
+
+- [Media components](media/README.md) — uploaders, strip, galleries, picker, crop,
+  fallback, video players and handoff states (session 419, 2026-12-13).
+
 ## Adding a component
 
 1. Create `design/components/<Name>/` and copy the component, its CSS, and its test

@@ -54,7 +54,7 @@ evidence level found on 2026-12-13.
 | 41 | Listing and profile photo processors | `supabase/functions/instructor-profile-photo/index.ts`; `supabase/functions/dj-profile-photo/index.ts` | Verified |
 | 42 | Media deletion and replacement cleanup | `src/features/account/api/profileMedia.ts`; `src/features/events/api/eventFlyers.ts`; `scripts/storage-acceptance/verify.mjs` | Partial |
 | 43 | Cross-entity owner-curated gallery | Not found for schools, venues, DJs or general member profiles; session 170 is a decision record | Missing |
-| 44 | Photo albums and historical collections | Not found in application source on 2026-12-13 | Missing |
+| 44 | Photo albums and historical collections | `events.gallery` (`20260714000000_add_event_module_fields.sql`) is an event-level URL list with a Photo album tab in `src/pages/EventDetailPage.tsx`; no member or entity albums and no historical collections found | Partial |
 | 45 | Performance media and member dance history | Not found in application source; proposed relations remain owned by session 173 | Missing |
 | 46 | Authorized cross-entity media reuse | Not found in application source on 2026-12-13 | Missing |
 | 47 | Media variants, focal points and safe deletion registry | No canonical asset/variant registry found; crop and cache-bust helpers are path-specific | Missing |

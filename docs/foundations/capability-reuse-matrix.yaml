@@ -927,8 +927,9 @@ capabilities:
       - read: GallerySection and VideosSection on 2026-12-13; gallery requires alt text and video embeds use a parsed allowlisted provider
       - searched on 2026-12-13: MediaGrid, PhotoStrip and TurntablePlayer have no application source implementation
     known_limitations:
-      - The event-flyer strip is not an owner-curated gallery and has no albums or placements.
-      - Instructor video support differs from session 170's one-featured-video policy; unsupported providers are not observed as outbound-link fallbacks here.
+      - The event-flyer strip is not an owner-curated gallery and has no placements.
+      - "events.gallery is an event-level URL list with a Photo album tab in EventDetailPage; it is not an owner-curated entity gallery or historical collection."
+      - "Instructor video support differs from session 170's one-featured-video policy - unsupported providers are rejected at save time. DJ music shows an outbound link where embedding is unsupported (Bandcamp)."
       - SafeImage and ProfileMediaStrip have separate broken-image paths; SS-033 remains advisory.
     security_considerations:
       - Public display must not invent approval or expose unapproved media.

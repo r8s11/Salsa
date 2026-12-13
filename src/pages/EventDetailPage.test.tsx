@@ -389,9 +389,9 @@ describe("EventDetailPage", () => {
     expect(screen.getAllByText("Carlos").length).toBeGreaterThan(0);
     expect(screen.getByText("Listing source")).toBeInTheDocument();
     expect(screen.getByText("Independent verification date")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "How listings are checked and updated" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "How corrections work" })).toHaveAttribute(
       "href",
-      "/help/listing-methodology"
+      "/help/listing-methodology#corrections-and-updates"
     );
     expect(screen.getByRole("link", { name: "Report a correction" })).toHaveAttribute(
       "href",

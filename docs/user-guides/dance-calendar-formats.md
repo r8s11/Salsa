@@ -1,4 +1,4 @@
-# Socials, classes, workshops, festivals and live nights
+# Event formats: socials, classes, festivals
 
 Dance listings may use more than one event type. Read the listing for the exact schedule, level and entry details.
 

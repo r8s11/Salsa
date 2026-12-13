@@ -1,4 +1,4 @@
-# Listening to salsa: clave, tumbao, montuno, mambo and breaks
+# Listening to salsa: clave, tumbao, montuno
 
 This guide is for a beginner who wants to hear the parts of a salsa song, not to play them. It defines each term, says what to listen for and links a few discovery routes. No recording, lyric or transcription is reproduced here.
 

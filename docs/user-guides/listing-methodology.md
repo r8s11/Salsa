@@ -1,4 +1,4 @@
-# How Salsa Segura verifies and updates listings
+# How Salsa Segura checks and updates listings
 
 Salsa Segura is a public event and entity directory. This page explains what "approved" means here and what it does not mean.
 

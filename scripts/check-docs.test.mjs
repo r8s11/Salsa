@@ -30,6 +30,7 @@ const adapters = ["CLAUDE.md", ".github/copilot-instructions.md", ".opencode/AGE
 const runbooks = [
   "events-and-geography.md", "seo-and-itineraries.md", "analytics.md",
   "shopify-storefront.md", "agent-measurement.md", "desk-sweep.md",
+  "audit-and-activity.md",
 ].map((name) => `docs/operations/${name}`);
 const maintainedFiles = [
   "README.md", "AGENTS.md", ...adapters, "PRODUCT.md", "GLOSSARY.md",

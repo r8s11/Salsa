@@ -1371,3 +1371,14 @@ Checks still owed:
 
 - Owed check discharged on parrot: deno container ran `dj-profile-photo` unit tests (3 passed) and a real `handlePhoto` upload against dev (`dj_photo_authorize`, clean JPEG, `dj_processed_photos` row, public GET 200 JPEG). Temp admin user and row cleaned up.
 - Limitation: parrot has no storage container, so the storage leg used an in-memory stub proxy; real Supabase Storage remains unexercised.
+
+## 2026-12-13 — Session 33 closeout
+
+- Owed check discharged: seeded a real SoundCloud link on dev `dj-test-segura` (`music_url` + `music_links`); public page rendered the player control and the `w.soundcloud.com` iframe loaded with HTTP 200 in headless WebKit.
+- Limitation: proves player boot/network load, not audible playback; SoundCloud only; dev data only.
+
+## 2026-12-13 — Session 88 closeout
+
+- Verified the recorded Discover music paths on the current tree: "Live bands & concerts" reads one combined `live-music` calendar filter, and "Find DJs" opens the DJ directory for the same metro. No performer inference.
+- Evidence: `npx vitest run src/features/entities/components/directory/DiscoverHub.test.tsx src/features/calendar/Calendar.test.tsx src/utils/filterEvents.test.ts src/features/entities/tests/EntityPages.test.tsx src/features/entities/tests/DjPhase3.test.tsx` passed 109 tests in 5 files at HEAD `a8359e5c`.
+- Prerequisite 43 was finished on 2026-12-01 and had no completion row. Its row is restored in `phases-archive.md`, and archived done rows now count for prerequisite checks (`withArchivedCompletions`).

@@ -1007,3 +1007,13 @@ Checks still owed:
 - No browser render: headless Chrome cannot start on this machine (host disk full).
 - The manual placement checklist is for the school to run; no result is claimed.
 - `npm run check:docs` stops on the AGENTS.md protected Trail block changed by another agent.
+
+## 2026-12-12 — Session 334: DJ and artist link-in-bio kit
+
+Result: done. `partner-launch/06-dj-link-in-bio-kit/` in the marketing workspace holds editable bio copy, three 1080x1350 SVG concepts with rendered previews, a 360px phone mock, bundled OFL fonts, and `verify-kit.mjs` ("All 16 checks passed"). Destinations were verified against https://www.salsasegura.com/djs and https://www.salsasegura.com/artists on 2026-12-12.
+
+Checks still owed:
+- No vision review of the rendered PNGs: the configured vision model has no API key here.
+- `preview.html` not opened in a browser: host disk full, Chrome cannot start.
+- Nothing posted or sent; that needs separate authorization.
+- `npm run check:docs` stops on the AGENTS.md protected Trail block changed by another agent.

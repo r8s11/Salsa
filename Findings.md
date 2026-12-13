@@ -1302,3 +1302,8 @@ Checks still owed:
 - Root cause of the four CI HelpPages failures (the only failures in run 49137917273): `AuthProvider.applySession(null)` called `queryClient.clear()` on signed-out restore, stranding mounted public queries (guide) in pending. Narrowed clear to identity/role changes and sign-out after sign-in (`previous` non-null); initial signed-out restore no longer clears.
 - Evidence: `HelpPages.test.tsx` 10/10 and `AuthContext.test.tsx` 19/19 pass; eslint clean; `tsc -b` exit 0. Full local suite: 15 remaining failures are local-environment baseline only (format.test.ts ICU, InstructorTeachingEvents "M03 13", AdminFounderRequestsTable viewer-zone, ShopPages/StorefrontUX price text) — CI run 49137917273 shows none of these failing; not touched here.
 - Tags already in `index.html` from commit `02de42e5` (owner-supplied tokens, URL-prefix property). Next: push fix, confirm green deploy (tags live), owner clicks Verify + submits sitemap in both consoles (owner chose owner_verifies; account owner name still to record from console).
+
+## 2026-12-13 — Session 285 tags live, deploy green
+
+- CI run `49142162745` succeeded (quality + Vitest shards + Build and Deploy) after commit `3c4b55ae`. Live check: both `google-site-verification` and `msvalidate.01` tags present on https://www.salsasegura.com/ (2026-12-13).
+- Remaining for 285: owner clicks Verify in Search Console + Bing Webmaster Tools and submits `https://www.salsasegura.com/sitemap.xml`, then records account owner + result. Claim released; task stays open until then per skill.

@@ -1068,3 +1068,7 @@ Checks still owed:
 ## 2026-12-13 — Session 420
 
 - DESIGN.md `### Inline media rails` gained a `#### Acceptance conditions` table (RAIL-01…RAIL-16): natural touch/trackpad scroll, desktop buttons, keyboard, labels, responsive meaningful previews with responsive delivery, stable loading/error/empty states, focus and reduced motion, horizontal + vertical scroll restoration, optional album/detail navigation, owner ordering, and the no-fullscreen/no-forced-playback/no-auto-scroll/no-endless-feed rules — each with a desktop (1280) and mobile (390) observable. Existing rail paragraphs, DJ sleeve exceptions and fallback artwork unchanged; storage and access stay with 409/421/422. Contract trace recorded in the session 420 handoff. No implementation claim: the rail still has no source.
+
+## 2026-12-13 — Session 285
+
+- Added the Google Search Console (`google-site-verification`) and Bing Webmaster Tools (`msvalidate.01`) ownership tags to `index.html` with the owner-provided URL-prefix property values, and documented the properties, HTML-tag method, sitemap URL and no-DNS-verification rule in `docs/operations/seo-and-itineraries.md`. Production build passed and `dist/index.html` carries both tags; `check:docs` passed. Console-side verification and sitemap submission remain open pending signed-in console access; the handoff records the result.

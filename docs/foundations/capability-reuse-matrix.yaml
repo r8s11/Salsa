@@ -901,6 +901,103 @@ capabilities:
         - a bucket without a policy
         - a second URL convention
 
+  - capability: media-display
+    name: Media gallery, video and image presentation
+    purpose: Present approved media inline without creating a second profile or media model.
+    status: partial
+    implementation_paths:
+      - src/features/entities/model/profileMedia.mjs
+      - src/features/entities/components/profiles/ProfileMediaStrip.tsx
+      - src/components/profile/sections/ProfileSections.tsx
+      - src/features/workspaces/components/professional/videoLinks.ts
+      - src/features/entities/components/profiles/dj/DjMusicPlayer.tsx
+    documentation_references:
+      - DESIGN.md
+      - docs/foundations/media-access-contract.md
+      - docs/plans/sessions/170-entity-profile-gallery-decision.md
+    consumers: [308]
+    potential_consuming_sessions: [419, 420, 425]
+    ownership:
+      foundation_session: 419
+    test_coverage:
+      - src/features/workspaces/components/professional/ProfileMediaEditor.test.tsx
+      - src/features/entities/components/profiles/dj/DjMusicPlayer.test.tsx
+    verification_evidence:
+      - read: profileMedia.mjs on 2026-12-13; strips approved-event flyers and excludes the entity hero
+      - read: GallerySection and VideosSection on 2026-12-13; gallery requires alt text and video embeds use a parsed allowlisted provider
+      - searched on 2026-12-13: MediaGrid, PhotoStrip and TurntablePlayer have no application source implementation
+    known_limitations:
+      - The event-flyer strip is not an owner-curated gallery and has no albums or placements.
+      - Instructor video support differs from session 170's one-featured-video policy; unsupported providers are not observed as outbound-link fallbacks here.
+      - SafeImage and ProfileMediaStrip have separate broken-image paths; SS-033 remains advisory.
+    security_considerations:
+      - Public display must not invent approval or expose unapproved media.
+      - Embed markup must come from a validated provider and identifier, never user markup.
+    expected_write_locations:
+      - src/features/entities/components/profiles/
+      - src/components/profile/sections/
+      - design/components/ for a reference contract
+    potential_concurrent_write_conflicts:
+      - A second strip, gallery or player with different interaction and failure behavior.
+      - A component name copied from an approved handoff without implementing its source contract.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: profileMedia.mjs plus ProfileMediaStrip for approved-event flyers; ProfileSections for instructor gallery/video
+      recommended_action: Inventory and reuse these paths before extending a gallery. Session 170 approves owner curation but does not create MediaGrid, PhotoStrip or TurntablePlayer source.
+      do_not_duplicate:
+        - a second broken-image component
+        - a second provider-link parser
+        - an unapproved generic media feed
+
+  - capability: media-lifecycle
+    name: Media replacement, deletion and orphan recovery
+    purpose: Keep a replacement readable and remove only known owned objects.
+    status: partial
+    implementation_paths:
+      - src/features/account/api/profileMedia.ts
+      - src/features/events/api/eventFlyers.ts
+      - scripts/storage-acceptance/verify.mjs
+    documentation_references:
+      - docs/foundations/media-access-contract.md
+      - docs/plans/sessions/409-media-ownership-consent-access.md
+    consumers: [69, 161]
+    potential_consuming_sessions: [409, 421, 422, 426]
+    ownership:
+      foundation_session: 409
+    test_coverage:
+      - src/features/account/api/profileMedia.test.ts
+      - src/features/events/api/eventFlyers.test.ts
+    verification_evidence:
+      - read: stable member paths with cache-busted replacement URLs and path-validated deletion on 2026-12-13
+      - read: flyer multi-upload rollback and path-validated deletion on 2026-12-13
+    known_limitations:
+      - Album, placement and permanent-asset deletion semantics do not exist.
+      - Replaced object retention, EXIF and general orphan cleanup are not defined.
+      - Instructor/DJ hash-path replacement and listing-image replacement leave old objects; gallery saves remove references only.
+      - "The listing-images migration shows an INSERT policy only; update/delete behavior is unknown."
+      - Existing tests cover client helpers, not every storage policy or the photo Edge handlers.
+    security_considerations:
+      - Delete only a verified same-bucket path.
+      - A replacement must not silently invalidate a URL another surface retained.
+    expected_write_locations:
+      - docs/foundations/media-access-contract.md
+      - existing upload modules
+    potential_concurrent_write_conflicts:
+      - Two deletion rules for one object class.
+      - A cleanup job deleting an object a placement still references.
+    reuse_policy:
+      inspect_existing_first: true
+      avoid_parallel_implementations: true
+      preserve_existing_contracts: true
+      canonical_seam: parse a known public object path, then remove that object through its owning upload module
+      recommended_action: Extend the existing upload module's recovery behavior. Session 409 decides rights and deletion semantics before a general registry.
+      do_not_duplicate:
+        - an arbitrary URL delete
+        - a second orphan collector
+        - a soft-delete column outside the data contract
+
   - capability: workspace-ui
     name: Workspace and desk components
     purpose: Give editors one consistent shell, state and field set.

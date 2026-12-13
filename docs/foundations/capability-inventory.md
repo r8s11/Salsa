@@ -14,7 +14,7 @@ describe every screen.
 ## Inventory
 
 "Entry point" is the first file or function to read. "State" is the highest
-evidence level found on 2026-12-12.
+evidence level found on 2026-12-13.
 
 | # | Capability | Entry point | State |
 | --- | --- | --- | --- |
@@ -47,6 +47,19 @@ evidence level found on 2026-12-12.
 | 27 | Calendar feed (.ics) and itineraries | `src/utils/ics.ts`; `docs/operations/seo-and-itineraries.md` | Documented |
 | 28 | Public projections and prerendering | `public_events`, `public_active_locations`; `scripts/public-routes/` | Verified |
 | 29 | Media upload and display | `supabase/migrations/20261205160000_listing_images.sql`; other bucket migrations | Verified |
+| 37 | Member avatar and cover media | `src/features/account/api/profileMedia.ts`; `useProfileMedia.ts` | Verified |
+| 38 | Event flyer uploads | `src/features/events/api/eventFlyers.ts`; `supabase/migrations/20260919201305_public_event_flyer_uploads.sql` | Verified |
+| 39 | Instructor gallery and embedded videos | `src/features/workspaces/components/professional/ProfileMediaEditor.tsx`; `supabase/migrations/20261205120000_instructor_profile_media.sql` | Verified |
+| 40 | Public approved-event photo strip | `src/features/entities/model/profileMedia.mjs`; `src/features/entities/components/profiles/ProfileMediaStrip.tsx` | Verified |
+| 41 | Listing and profile photo processors | `supabase/functions/instructor-profile-photo/index.ts`; `supabase/functions/dj-profile-photo/index.ts` | Verified |
+| 42 | Media deletion and replacement cleanup | `src/features/account/api/profileMedia.ts`; `src/features/events/api/eventFlyers.ts`; `scripts/storage-acceptance/verify.mjs` | Partial |
+| 43 | Cross-entity owner-curated gallery | Not found for schools, venues, DJs or general member profiles; session 170 is a decision record | Missing |
+| 44 | Photo albums and historical collections | Not found in application source on 2026-12-13 | Missing |
+| 45 | Performance media and member dance history | Not found in application source; proposed relations remain owned by session 173 | Missing |
+| 46 | Authorized cross-entity media reuse | Not found in application source on 2026-12-13 | Missing |
+| 47 | Media variants, focal points and safe deletion registry | No canonical asset/variant registry found; crop and cache-bust helpers are path-specific | Missing |
+| 48 | Validated external video embeds | `src/features/workspaces/components/professional/videoLinks.ts`; `src/components/profile/sections/ProfileSections.tsx` | Verified |
+| 49 | DJ music player | `src/features/entities/components/profiles/dj/DjMusicPlayer.tsx` | Verified |
 | 30 | Operational analytics | `admin_coverage_score()` (`20261028000000` line 15); `docs/operations/analytics.md` | Verified |
 | 31 | Instructor metrics | `docs/operations/instructor-metrics.md` | Documented |
 | 32 | Scene board | `20261211000000_scene_board_security.sql` | Verified |
@@ -83,6 +96,10 @@ sessions named in each contract are the consumers.
 Session 397. The owner of a capability adds or corrects its row.
 
 ## Known gaps
+- Media rows distinguish source inspection from runtime proof. No storage upload or database policy was executed during session 418.
+- The instructor gallery is not the event-flyer strip and neither is the owner-curated cross-entity gallery approved in session 170.
+- Existing instructor video parsing accepts YouTube/Vimeo; the approved unsupported-provider outbound-link behavior is not demonstrated by this inventory.
+- Instructor/DJ photo and listing-image replacement leave old objects and stale registrations; the server photo functions have no direct test. `listing-images` shows an INSERT policy only, so deletion/update policy behavior is unknown.
 
 - No capability lists its known limits in one place. Each contract carries them.
 - Reported capabilities (reviews, recognition, community requests, clip feedback)

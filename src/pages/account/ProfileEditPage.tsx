@@ -5,6 +5,7 @@ import { ArrowLeft, Camera } from "lucide-react";
 import { useAuth } from "../../contexts/useAuth";
 import { useOwnProfile } from "../../features/account/hooks/useOwnProfile";
 import { useUpdateOwnProfile } from "../../features/account/hooks/useUpdateOwnProfile";
+import { useChangeUsername } from "../../features/account/hooks/useChangeUsername";
 import { useProfileMedia } from "../../features/account/hooks/useProfileMedia";
 import {
   BIO_MAX_LENGTH,
@@ -24,6 +25,7 @@ import type { City } from "../../features/events/model/types";
 import type { CropGeometry } from "../../features/account/api/profileMedia";
 import "./ProfileEditPage.css";
 import PageSkeleton from "../../components/account/PageSkeleton";
+import UsernameEditor from "../../features/account/components/UsernameEditor";
 
 type FormState = {
   display_name: string;
@@ -40,6 +42,9 @@ type FormState = {
 };
 
 type SavedNotice = { kind: "success"; message: string };
+
+// PublicMemberProfilePage does not yet replace historical URLs with the canonical URL.
+const PREVIOUS_ADDRESS_NAVIGATION_READY = false;
 
 function formStateFromProfile(profile: OwnProfile): FormState {
   return {
@@ -95,14 +100,13 @@ export default function ProfileEditPage() {
   const navigate = useNavigate();
   const { profile, isLoading, error, refetch } = useOwnProfile(user?.id);
   const { update, isSaving, error: saveError } = useUpdateOwnProfile(user?.id);
+  const changeUsername = useChangeUsername(user?.id);
   const media = useProfileMedia(user?.id);
   const avatarFileRef = useRef<HTMLInputElement | null>(null);
   const coverFileRef = useRef<HTMLInputElement | null>(null);
 
   const displayNameId = useId();
   const displayNameErrorId = useId();
-  const usernameId = useId();
-  const usernameHelpId = useId();
   const avatarMediaErrorId = useId();
   const avatarMediaStatusId = useId();
   const coverMediaErrorId = useId();
@@ -118,6 +122,7 @@ export default function ProfileEditPage() {
   const notificationsHelpId = useId();
 
   const [form, setForm] = useState<FormState | null>(null);
+  const formSourceRef = useRef("");
   const [saved, setSaved] = useState<SavedNotice | null>(null);
   // The exact URL whose <img> raised onError. Comparing against the current
   // value means replacing the URL automatically re-attempts the load.
@@ -153,8 +158,11 @@ export default function ProfileEditPage() {
 
   useEffect(() => {
     if (profile) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate form from fetched profile; intended external sync
-      setForm(formStateFromProfile(profile));
+      const nextForm = formStateFromProfile(profile);
+      const source = JSON.stringify([profile.id, nextForm]);
+      if (formSourceRef.current === source) return;
+      formSourceRef.current = source;
+      setForm(nextForm);
     }
   }, [profile]);
 
@@ -633,37 +641,14 @@ export default function ProfileEditPage() {
                 )}
               </div>
 
-              <div className="profile-edit-page__field">
-                <label htmlFor={usernameId} className="profile-edit-page__label">
-                  Username
-                </label>
-                <input
-                  id={usernameId}
-                  className="profile-edit-page__input profile-edit-page__input--readonly"
-                  type="text"
-                  readOnly
-                  disabled
-                  aria-readonly="true"
-                  aria-describedby={usernameHelpId}
-                  value={currentUsername ?? ""}
-                  placeholder="Not set"
-                />
-                <p id={usernameHelpId} className="profile-edit-page__hint">
-                  {!currentUsername ? (
-                    "No username set yet, so there is no profile address."
-                  ) : !profile?.public_profile ? (
-                    "Your profile is private, so your profile address is not shown to others."
-                  ) : !profileAddressResolves ? (
-                    "Your profile page is not available for this account right now."
-                  ) : (
-                    <>
-                      Your public profile:{" "}
-                      <Link to={`/u/${currentUsername}`}>salsasegura.com/u/{currentUsername}</Link>.
-                    </>
-                  )}{" "}
-                  Username changes arrive in a later update.
-                </p>
-              </div>
+              {/* Keep locked until previous-address routing is integrated and verified. */}
+              <UsernameEditor
+                currentUsername={currentUsername}
+                usernameVersion={profile.username_version}
+                publicProfile={profile.public_profile}
+                profileAddressResolves={profileAddressResolves}
+                onSave={PREVIOUS_ADDRESS_NAVIGATION_READY ? changeUsername : undefined}
+              />
             </div>
           </section>
 

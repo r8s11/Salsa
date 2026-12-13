@@ -16,12 +16,16 @@ import {
   profileMediaErrorMessage,
 } from "../../features/account/api/profileMedia";
 import { BIO_MAX_LENGTH, SAFE_NAME_FALLBACK } from "../../features/account/model/account";
+import {
+  isReservedUsername,
+  sanitizeUsername,
+  USERNAME_RE,
+  usernameFormatError,
+} from "../../features/account/model/username";
 import { useMetros } from "../../features/metros/hooks/useMetros";
 import type { City } from "../../features/events/model/types";
 import { isSafeInternalPath } from "../../lib/authDestination";
 import "./OnboardingPage.css";
-
-const USERNAME_RE = /^[A-Za-z0-9_]{3,24}$/;
 
 type FormState = {
   display_name: string;
@@ -116,7 +120,7 @@ export default function OnboardingPage() {
   // ── Username validation & availability ───────────────────────────
 
   const handleUsernameChange = (value: string) => {
-    const cleaned = value.replace(/[^A-Za-z0-9_]/g, "");
+    const cleaned = sanitizeUsername(value);
     patchForm({ username: cleaned });
     setFailedAvatarPreviewUrl(null);
 
@@ -127,33 +131,12 @@ export default function OnboardingPage() {
       setUsernameStatus({ state: "idle" });
       return;
     }
-    if (!USERNAME_RE.test(trimmed)) {
-      setUsernameStatus({
-        state: "invalid",
-        message: "3-24 letters, numbers, or underscores.",
-      });
+    const formatError = usernameFormatError(trimmed);
+    if (formatError) {
+      setUsernameStatus({ state: "invalid", message: formatError });
       return;
     }
-
-    const RESERVED = new Set([
-      "admin",
-      "moderator",
-      "organizer",
-      "salsa",
-      "bachata",
-      "salsasegura",
-      "submit",
-      "calendar",
-      "profile",
-      "account",
-      "signin",
-      "auth",
-      "api",
-      "about",
-      "contact",
-      "events",
-    ]);
-    if (RESERVED.has(trimmed.toLowerCase())) {
+    if (isReservedUsername(trimmed)) {
       setUsernameStatus({ state: "taken" });
       return;
     }

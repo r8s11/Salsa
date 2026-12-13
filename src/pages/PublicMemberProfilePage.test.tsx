@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import PublicMemberProfilePage from "./PublicMemberProfilePage";
 
 const mocks = vi.hoisted(() => ({ rpc: vi.fn(), user: null as null | { id: string } }));
@@ -29,13 +29,26 @@ const payload = {
   member_since: "2026-01",
 };
 
+function LocationProbe() {
+  const location = useLocation();
+  return <p data-testid="location">{location.pathname + location.search + location.hash}</p>;
+}
+
 function renderAt(path: string) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[path]}>
         <Routes>
-          <Route path="/u/:username" element={<PublicMemberProfilePage />} />
+          <Route
+            path="/u/:username"
+            element={
+              <>
+                <PublicMemberProfilePage />
+                <LocationProbe />
+              </>
+            }
+          />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>
@@ -156,6 +169,41 @@ describe("PublicMemberProfilePage", () => {
     expect(await screen.findByRole("heading", { name: "Friend requests" })).toBeInTheDocument();
     await user.click(await screen.findByRole("button", { name: "Accept friend request from Luis Ruiz" }));
     expect(mocks.rpc).toHaveBeenCalledWith("member_friend_respond", { p_username: "luisdance", p_accept: true });
+  });
+
+  it("replaces an alias with the member's current address", async () => {
+    mocks.rpc.mockResolvedValue({ data: payload, error: null });
+    renderAt("/u/MariaSalsa");
+
+    await screen.findByRole("heading", { level: 1, name: "Maria Santos" });
+    await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/u/mariasalsa"));
+    expect(screen.getByText("@mariasalsa")).toBeInTheDocument();
+    expect(screen.queryByText(/loading profile/i)).not.toBeInTheDocument();
+  });
+
+  it("keeps the query string and hash when it replaces an alias", async () => {
+    mocks.rpc.mockResolvedValue({ data: payload, error: null });
+    renderAt("/u/MariaSalsa?from=share#top");
+
+    await waitFor(() =>
+      expect(screen.getByTestId("location")).toHaveTextContent("/u/mariasalsa?from=share#top")
+    );
+  });
+
+  it("does not replace the address for a missing member", async () => {
+    mocks.rpc.mockResolvedValue({ data: null, error: null });
+    renderAt("/u/privateperson");
+
+    await screen.findByRole("heading", { level: 1, name: "Member not found" });
+    expect(screen.getByTestId("location")).toHaveTextContent("/u/privateperson");
+  });
+
+  it("does not replace the address when the lookup fails", async () => {
+    mocks.rpc.mockResolvedValue({ data: null, error: { message: "boom" } });
+    renderAt("/u/MariaSalsa");
+
+    await screen.findByRole("alert");
+    expect(screen.getByTestId("location")).toHaveTextContent("/u/MariaSalsa");
   });
 
   it("shows a loading state while the lookup is pending", () => {

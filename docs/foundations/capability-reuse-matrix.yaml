@@ -42,6 +42,24 @@ reuse_policy_defaults:
   preserve_existing_contracts: true
 
 capabilities:
+  - capability: member-username-ownership
+    name: Member username ownership and public aliases
+    purpose: Change a public username without changing the member identity or transferring existing claims.
+    status: verified
+    implementation_paths:
+      - supabase/migrations/20261214000000_member_username_management.sql
+    documentation_references:
+      - docs/foundations/member-usernames.md
+    test_coverage:
+      - scripts/artist-rsvp-acceptance/checks-username.mjs
+    verification_evidence:
+      - Parrot DB01 migration replay and PostgREST acceptance passed.
+    known_limitations:
+      - Hard account deletion releases names; permanent alias redirects are unsafe.
+      - Frontend rename and canonical navigation are not part of DB01.
+    security_considerations:
+      - Resolve aliases only for public display, not authorization or permission grants.
+      - Keep direct registry access revoked and direct username updates denied.
   - capability: row-level-security
     name: Row-level security predicates
     purpose: Enforce access in the database, not only in the client.

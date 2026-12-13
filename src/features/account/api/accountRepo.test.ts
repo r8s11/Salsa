@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ensureOwnProfileRow, fetchOwnProfile, updateOwnProfile } from "./accountRepo";
+import {
+  AccountRpcError,
+  changeOwnUsername,
+  ensureOwnProfileRow,
+  fetchOwnProfile,
+  updateOwnProfile,
+} from "./accountRepo";
 
 const {
   maybeSingle,
@@ -9,6 +15,7 @@ const {
   select,
   from,
   insert,
+  rpc,
 } = vi.hoisted(() => ({
   maybeSingle: vi.fn(),
   single: vi.fn(),
@@ -17,10 +24,11 @@ const {
   select: vi.fn(),
   from: vi.fn(),
   insert: vi.fn(),
+  rpc: vi.fn(),
 }));
 
 vi.mock("../../../lib/supabase", () => ({
-  supabase: { from },
+  supabase: { from, rpc },
 }));
 
 beforeEach(() => {
@@ -50,6 +58,18 @@ describe("fetchOwnProfile", () => {
     expect(from).toHaveBeenCalledWith("profiles");
     expect(eq).toHaveBeenCalledWith("id", "user-1");
     expect(result?.display_name).toBe("Maria");
+  });
+
+  it("keeps profile reads working before the username revision migration", async () => {
+    from.mockReturnValue({ select });
+    select.mockReturnValue({ eq });
+    eq.mockReturnValue({ maybeSingle });
+    maybeSingle.mockResolvedValueOnce({ data: null, error: { code: "42703", message: "missing column" } });
+    maybeSingle.mockResolvedValueOnce({ data: { id: "user-1", username: "oldname" }, error: null });
+    await expect(fetchOwnProfile("user-1")).resolves.toMatchObject({ username: "oldname" });
+    expect(select).toHaveBeenCalledTimes(2);
+    expect(select.mock.calls[0][0]).toContain("username_version");
+    expect(select.mock.calls[1][0]).not.toContain("username_version");
   });
 
   it("returns null when no profile row exists", async () => {
@@ -191,6 +211,36 @@ describe("updateOwnProfile", () => {
 
     await expect(updateOwnProfile("user-6", { bio: "hi" })).rejects.toThrow("RLS denied");
     expect(insert).not.toHaveBeenCalled();
+  });
+});
+
+describe("changeOwnUsername", () => {
+  it("normalizes input and returns the confirmed server identity", async () => {
+    rpc.mockResolvedValue({
+      data: { username: "mariarivera", username_version: 2 },
+      error: null,
+    });
+
+    await expect(changeOwnUsername(" MariaRivera ", 1)).resolves.toEqual({
+      username: "mariarivera",
+      username_version: 2,
+    });
+    expect(rpc).toHaveBeenCalledWith("change_member_username", {
+      p_username: "mariarivera",
+      p_expected_version: 1,
+    });
+  });
+
+  it("rejects malformed server confirmations", async () => {
+    rpc.mockResolvedValue({ data: { username: "bad/name", username_version: 2 }, error: null });
+    await expect(changeOwnUsername("newname", 1)).rejects.toThrow("Unexpected username change response");
+  });
+
+  it("preserves server error codes for conflict handling", async () => {
+    rpc.mockResolvedValue({ data: null, error: { code: "PT409", message: "Username changed" } });
+
+    await expect(changeOwnUsername("mariarivera", 1)).rejects.toBeInstanceOf(AccountRpcError);
+    await expect(changeOwnUsername("mariarivera", 1)).rejects.toMatchObject({ code: "PT409" });
   });
 });
 

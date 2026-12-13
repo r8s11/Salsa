@@ -19,6 +19,8 @@ export interface OwnProfile {
   id: string;
   display_name: string | null;
   username: string | null;
+  /** Missing until the DB01 migration has reached the connected database. */
+  username_version?: number;
   avatar_url: string | null;
   status: AccountStatus;
   status_reason: string | null;

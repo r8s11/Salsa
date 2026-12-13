@@ -108,6 +108,26 @@ describe("ProfileEditPage", () => {
     mocks.update.error = null;
   });
 
+  it("preserves unsaved profile fields when only username identity changes", async () => {
+    const user = userEvent.setup();
+    mocks.profile.profile = baseProfile({ username_version: 1 });
+    const view = renderPage();
+    const display = screen.getByLabelText(/display name/i);
+    await user.clear(display);
+    await user.type(display, "Unsaved name");
+    mocks.profile.profile = baseProfile({ username: "newname", username_version: 2 });
+    view.rerender(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={["/profile/edit"]}>
+          <Routes><Route path="/profile/edit" element={<ProfileEditPage />} /></Routes>
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+    expect(display).toHaveValue("Unsaved name");
+    expect(screen.getByLabelText(/^username$/i)).toHaveValue("newname");
+    expect(screen.getByLabelText(/^username$/i)).toBeDisabled();
+  });
+
   it("renders a single h1 and the lede, with no eyebrow label above it", () => {
     mocks.profile.profile = baseProfile();
     renderPage();
@@ -136,22 +156,33 @@ describe("ProfileEditPage", () => {
     expect(save).toBeDisabled();
   });
 
-  it("shows the public URL hint with the current username and the Phase 7 deferral", async () => {
+  it("shows the public address and says username changes are not open yet", async () => {
     mocks.profile.profile = baseProfile();
     renderPage();
 
-    // The hint is a single <p> whose text is concatenated across two
-    // children. Find it via the parent element's textContent.
-    const hint = await screen.findByText((_, element) => {
-      if (!element) return false;
-      if (element.tagName !== "P") return false;
-      const text = element.textContent ?? "";
-      return (
-        text.includes("salsasegura.com/u/mariasalsa") &&
-        text.includes("Username changes arrive in a later update")
-      );
-    });
-    expect(hint).toBeInTheDocument();
+    expect(
+      await screen.findByText((_, element) => {
+        if (!element || element.tagName !== "P") return false;
+        return (element.textContent ?? "").includes("salsasegura.com/u/mariasalsa");
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/your username is read only for now\. username changes arrive in a later update\./i)
+    ).toBeInTheDocument();
+  });
+
+  it("prepares the username field but keeps saving locked", async () => {
+    mocks.profile.profile = baseProfile();
+    renderPage();
+
+    const username = (await screen.findByLabelText(/^username$/i)) as HTMLInputElement;
+    const save = screen.getByRole("button", { name: "Save username" });
+
+    expect(username).toBeDisabled();
+    expect(username.value).toBe("mariasalsa");
+    expect(save).toBeDisabled();
+    const note = document.getElementById(save.getAttribute("aria-describedby") ?? "");
+    expect(note?.textContent).toMatch(/username changes arrive in a later update/i);
   });
   it("links the public profile address when the profile is public", async () => {
     mocks.profile.profile = baseProfile();
@@ -165,10 +196,13 @@ describe("ProfileEditPage", () => {
     mocks.profile.profile = baseProfile({ public_profile: false });
     renderPage();
 
-    const help = (await screen.findByLabelText(/username/i)).getAttribute("aria-describedby");
-    const hint = document.getElementById(help ?? "") as HTMLElement;
-    expect(hint.textContent).toMatch(/your profile is private/i);
-    expect(hint.textContent).not.toMatch(/salsasegura\.com\/u\//);
+    const help = (await screen.findByLabelText(/^username$/i)).getAttribute("aria-describedby") ?? "";
+    const hint = help
+      .split(" ")
+      .map((id) => document.getElementById(id)?.textContent ?? "")
+      .join(" ");
+    expect(hint).toMatch(/your profile is private/i);
+    expect(hint).not.toMatch(/salsasegura\.com\/u\//);
     expect(screen.queryByRole("link", { name: /salsasegura\.com\/u\// })).not.toBeInTheDocument();
   });
 
@@ -176,10 +210,13 @@ describe("ProfileEditPage", () => {
     mocks.profile.profile = baseProfile({ username: null });
     renderPage();
 
-    const help = (await screen.findByLabelText(/username/i)).getAttribute("aria-describedby");
-    const hint = document.getElementById(help ?? "") as HTMLElement;
-    expect(hint.textContent).toMatch(/no username set yet/i);
-    expect(hint.textContent).not.toMatch(/salsasegura\.com\/u\//);
+    const help = (await screen.findByLabelText(/^username$/i)).getAttribute("aria-describedby") ?? "";
+    const hint = help
+      .split(" ")
+      .map((id) => document.getElementById(id)?.textContent ?? "")
+      .join(" ");
+    expect(hint).toMatch(/no username set yet/i);
+    expect(hint).not.toMatch(/salsasegura\.com\/u\//);
   });
 
   it("shows no address for an account that is not in good standing", async () => {
@@ -492,11 +529,14 @@ describe("ProfileEditPage", () => {
     mocks.profile.profile = baseProfile();
     renderPage();
 
-    const username = (await screen.findByLabelText(/username/i)) as HTMLInputElement;
-    const describedBy = username.getAttribute("aria-describedby");
+    const username = (await screen.findByLabelText(/^username$/i)) as HTMLInputElement;
+    const describedBy = username.getAttribute("aria-describedby") ?? "";
     expect(describedBy).toBeTruthy();
-    const help = document.getElementById(describedBy as string);
-    expect(help?.textContent).toMatch(/username changes arrive in a later update/i);
+    const help = describedBy
+      .split(" ")
+      .map((id) => document.getElementById(id)?.textContent ?? "")
+      .join(" ");
+    expect(help).toMatch(/username changes arrive in a later update/i);
   });
 
   it("has no Cover Photo URL text field — cover changes only through upload", async () => {

@@ -67,6 +67,7 @@ evidence level found on 2026-12-13.
 | 34 | Auth, session and account security | `src/features/auth/`; `docs/operations/account-security-sessions-verification.md` | Documented |
 | 35 | Moderation of reports | `content_reports`; `event_submissions` review | Verified |
 | 36 | Row-level security predicates | `is_admin()`, `is_moderator()` (`20260817000000` line 25), `is_platform_admin()`, `entity_workspace_require()`; 61 migration files enable RLS, 105 policies | Verified |
+| DB01 | Member username ownership and public aliases | [Member usernames](member-usernames.md); `change_member_username()`, `public_member_profile()` | Verified on Parrot |
 
 "Verified" means the named file or SQL object was read in this repository.
 "Documented" means an existing maintained runbook states the behaviour and this

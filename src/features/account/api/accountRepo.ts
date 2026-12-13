@@ -7,6 +7,7 @@ import type { FirstTouch } from "../../../shared/analytics/attribution";
 // the update round-trip cannot drift apart.
 const OWN_PROFILE_COLUMNS =
   "id, display_name, username, avatar_url, status, status_reason, created_at, bio, city, dance_styles, instagram, website, cover_url, public_profile, stats_public, notification_prefs, onboarding_completed_at" as const;
+const OWN_PROFILE_COLUMNS_WITH_USERNAME_VERSION = `${OWN_PROFILE_COLUMNS}, username_version` as const;
 
 /**
  * The signed-in user's own `profiles` row, enforced by the "Users read own
@@ -16,13 +17,15 @@ const OWN_PROFILE_COLUMNS =
  * pre-migration or partially provisioned accounts).
  */
 export async function fetchOwnProfile(userId: string): Promise<OwnProfile | null> {
-  const { data, error } = await supabase
-    .from("profiles")
-    .select(OWN_PROFILE_COLUMNS)
-    .eq("id", userId)
-    .maybeSingle();
-  if (error) throw new Error(error.message);
-  return data as OwnProfile | null;
+  const fetch = (columns: string) => supabase.from("profiles").select(columns).eq("id", userId).maybeSingle();
+  const result = await fetch(OWN_PROFILE_COLUMNS_WITH_USERNAME_VERSION);
+  if (result.error?.code === "42703" || result.error?.code === "PGRST204") {
+    const fallback = await fetch(OWN_PROFILE_COLUMNS);
+    if (fallback.error) throw new Error(fallback.error.message);
+    return fallback.data as OwnProfile | null;
+  }
+  if (result.error) throw new Error(result.error.message);
+  return result.data as OwnProfile | null;
 }
 
 /**
@@ -128,6 +131,34 @@ export async function setOnboardingProfile(params: {
 export async function markOnboardingComplete(): Promise<void> {
   const { error } = await supabase.rpc("mark_onboarding_complete");
   if (error) throw new Error(error.message);
+}
+
+export interface UsernameChange {
+  username: string;
+  username_version: number;
+}
+
+export class AccountRpcError extends Error {
+  constructor(public readonly code: string, message: string) {
+    super(message);
+    this.name = "AccountRpcError";
+  }
+}
+
+export async function changeOwnUsername(username: string, expectedVersion: number): Promise<UsernameChange> {
+  const { data, error } = await supabase.rpc("change_member_username", {
+    p_username: username.trim().toLowerCase(),
+    p_expected_version: expectedVersion,
+  });
+  if (error) throw new AccountRpcError(error.code ?? "", error.message);
+  if (
+    !data || typeof data !== "object" || Array.isArray(data) ||
+    typeof data.username !== "string" || !/^[A-Za-z0-9_]{3,24}$/.test(data.username) ||
+    !Number.isSafeInteger(data.username_version) || data.username_version < 0
+  ) {
+    throw new Error("Unexpected username change response.");
+  }
+  return { username: data.username, username_version: data.username_version };
 }
 
 export async function checkUsernameAvailable(username: string): Promise<boolean> {

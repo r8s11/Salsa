@@ -949,3 +949,13 @@ Checks still owed:
 - No public concert or festival record existed to link.
 - Class and workshop examples are past-dated records; none was upcoming on that date.
 - Four `HelpPages.test.tsx` cases fail identically on clean HEAD `c6c52406`; unrelated.
+
+## 2026-12-12 — Session 328: Publish an original salsa musicality listening guide
+
+Result: done. The help guide `/help/salsa-music-listening-guide` (`docs/user-guides/salsa-music-listening-guide.md`) defines clave, tumbao, montuno, mambo and breaks, gives a listening method and a mix-up table, and links discovery routes.
+
+Evidence: `npx vitest run src/features/help/guideIntegrity.test.tsx src/features/help/guides.test.ts` passed (76 tests); `npx tsc --noEmit -p tsconfig.json` exit 0; scoped ESLint exit 0. Sources opened 2026-12-12: Berklee PULSE, Puget Sound music theory, Baila'Cubano, Wikipedia salsa structure.
+
+Checks still owed:
+- `npm run check:docs` stops on the AGENTS.md protected Trail block, changed by another agent in this worktree, not by this session.
+- No audio is embedded, because the session forbids copyrighted recordings.

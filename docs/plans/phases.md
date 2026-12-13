@@ -1,0 +1,1 @@
+| 327 | Y | [Explain differences between socials, classes, workshops, festivals and live nights](sessions/327-dance-calendar-explainer.md) | — | done |  |  |

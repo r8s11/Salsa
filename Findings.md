@@ -937,3 +937,15 @@ The prerenderer read env files with `process.loadEnvFile`, which keeps a value t
 - Added `npm run venue-floor-guide -- --as-of <timestamp> --markdown` and unit coverage for supplied facts and zero-evidence cases.
 - Evidence: 92 targeted/help tests passed; docs, scoped lint and production build passed; the route was added to the sitemap.
 - Limitation: no production inventory or floor-type field was verified. The guide makes no live floor or accessibility guarantee.
+
+## 2026-12-12 — Session 327: Explain differences between socials, classes, workshops, festivals and live nights
+
+Result: done. The help guide `/help/dance-calendar-formats` (`docs/user-guides/dance-calendar-formats.md`) defines social, class, workshop, live-music night, concert and festival formats, compares them in one table and helps a reader choose one. It links only public production records verified on 2026-12-12.
+
+Evidence: `npx vitest run src/features/help/guideIntegrity.test.tsx` passed (67 tests); `npx vitest run src/features/help/guides.test.ts` passed; `npx tsc --noEmit -p tsconfig.json` exit 0; scoped ESLint exit 0. Production examples read read-only via `supabase db query --remote --read-only`.
+
+Checks still owed:
+- `npm run check:docs` stops on the AGENTS.md protected Trail block, changed by another agent in this worktree, not by this session.
+- No public concert or festival record existed to link.
+- Class and workshop examples are past-dated records; none was upcoming on that date.
+- Four `HelpPages.test.tsx` cases fail identically on clean HEAD `c6c52406`; unrelated.

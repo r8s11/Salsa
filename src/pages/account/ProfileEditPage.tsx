@@ -43,7 +43,8 @@ type FormState = {
 
 type SavedNotice = { kind: "success"; message: string };
 
-// PublicMemberProfilePage does not yet replace historical URLs with the canonical URL.
+// The alias redirect (U06) and profile-state synchronization (U08b) are verified
+// in tests, but the rename RPC is not in every deployed database yet.
 const PREVIOUS_ADDRESS_NAVIGATION_READY = false;
 
 function formStateFromProfile(profile: OwnProfile): FormState {
@@ -641,7 +642,7 @@ export default function ProfileEditPage() {
                 )}
               </div>
 
-              {/* Keep locked until previous-address routing is integrated and verified. */}
+              {/* Stay locked until the DB01 migration is deployed. */}
               <UsernameEditor
                 currentUsername={currentUsername}
                 usernameVersion={profile.username_version}

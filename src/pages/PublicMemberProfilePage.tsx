@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { Link, Navigate, useLocation, useParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { Home } from "lucide-react";
 import ButtonLink from "../components/ui/ButtonLink";
 import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
@@ -51,9 +51,7 @@ function NotFound() {
 
 export default function PublicMemberProfilePage() {
   const { username = "" } = useParams<{ username: string }>();
-  const navigate = useNavigate();
   const { search, hash } = useLocation();
-  const queryClient = useQueryClient();
   const validUsername = USERNAME_FORMAT.test(username);
   const query = useQuery({
     queryKey: ["public-member-profile", username.toLowerCase()],
@@ -65,17 +63,6 @@ export default function PublicMemberProfilePage() {
   const [failedCoverUrl, setFailedCoverUrl] = useState<string | null>(null);
 
   const member = query.data ?? null;
-  // An alias resolves to the member's current address. Replace the route with
-  // the canonical one (never push, never a permanent redirect: privacy can
-  // change and a name can be reclaimed) and seed that cache entry, so the
-  // current address renders without a second loading flash.
-  const addressDiffers =
-    member !== null && member.username !== username;
-  useEffect(() => {
-    if (!member || !addressDiffers) return;
-    queryClient.setQueryData(["public-member-profile", member.username.toLowerCase()], member);
-    navigate(`/u/${encodeURIComponent(member.username)}${search}${hash}`, { replace: true });
-  }, [addressDiffers, hash, member, navigate, queryClient, search]);
   const identity = member
     ? resolveIdentity({ display_name: member.displayName, username: member.username })
     : null;
@@ -91,6 +78,20 @@ export default function PublicMemberProfilePage() {
     canonical: member ? canonicalUrl(`/u/${member.username}`) : undefined,
     robots: "noindex, follow",
   });
+
+  // One replace hop to the address the database just confirmed, the same way
+  // PublicEntityPage resolves a renamed slug. The comparison is exact, so the
+  // canonical address compares equal on arrival and the hop cannot repeat: no
+  // chain, no loop. Nothing is remembered for later visits (privacy can
+  // change and a name can be reclaimed), and a null result never redirects.
+  if (member && member.username !== username) {
+    return (
+      <Navigate
+        to={{ pathname: `/u/${encodeURIComponent(member.username)}`, search, hash }}
+        replace
+      />
+    );
+  }
 
   if (notFound) return <NotFound />;
 

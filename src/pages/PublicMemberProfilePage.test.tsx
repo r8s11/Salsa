@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import PublicMemberProfilePage from "./PublicMemberProfilePage";
 
 const mocks = vi.hoisted(() => ({ rpc: vi.fn(), user: null as null | { id: string } }));
@@ -34,18 +34,29 @@ function LocationProbe() {
   return <p data-testid="location">{location.pathname + location.search + location.hash}</p>;
 }
 
-function renderAt(path: string) {
+function BackButton() {
+  const navigate = useNavigate();
+  return (
+    <button type="button" onClick={() => navigate(-1)}>
+      Back
+    </button>
+  );
+}
+
+function renderAt(path: string | string[]) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[path]}>
+      <MemoryRouter initialEntries={Array.isArray(path) ? path : [path]}>
         <Routes>
+          <Route path="/" element={<p>Home page</p>} />
           <Route
             path="/u/:username"
             element={
               <>
                 <PublicMemberProfilePage />
                 <LocationProbe />
+                <BackButton />
               </>
             }
           />
@@ -188,6 +199,68 @@ describe("PublicMemberProfilePage", () => {
     await waitFor(() =>
       expect(screen.getByTestId("location")).toHaveTextContent("/u/mariasalsa?from=share#top")
     );
+  });
+
+  it("does not redirect when the address is already current", async () => {
+    mocks.rpc.mockResolvedValue({ data: payload, error: null });
+    renderAt("/u/mariasalsa");
+
+    await screen.findByRole("heading", { level: 1, name: "Maria Santos" });
+    expect(screen.getByTestId("location")).toHaveTextContent("/u/mariasalsa");
+    expect(mocks.rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it("resolves several renames in one hop from a historical address", async () => {
+    mocks.rpc.mockResolvedValue({ data: { ...payload, username: "thirdname" }, error: null });
+    renderAt("/u/firstname");
+
+    await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/u/thirdname"));
+    await screen.findByRole("heading", { level: 1, name: "Maria Santos" });
+    const requested = mocks.rpc.mock.calls.map(([, args]) => args.p_username);
+    expect(requested).toEqual(["firstname", "thirdname"]);
+  });
+
+  it("stops when the stored spelling differs only by case", async () => {
+    mocks.rpc.mockResolvedValue({ data: { ...payload, username: "MariaSalsa" }, error: null });
+    renderAt("/u/mariasalsa");
+
+    await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/u/MariaSalsa"));
+    await screen.findByRole("heading", { level: 1, name: "Maria Santos" });
+    // The lowercased cache key is reused, so the hop settles without a request loop.
+    expect(mocks.rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it("replaces the historical address in history instead of adding an entry", async () => {
+    const user = userEvent.setup();
+    mocks.rpc.mockResolvedValue({ data: { ...payload, username: "thirdname" }, error: null });
+    renderAt(["/", "/u/firstname"]);
+
+    await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/u/thirdname"));
+    await user.click(screen.getByRole("button", { name: "Back" }));
+
+    expect(screen.getByText("Home page")).toBeInTheDocument();
+    expect(screen.queryByTestId("location")).not.toBeInTheDocument();
+  });
+
+  it("keeps the unavailable state for an alias without redirecting", async () => {
+    mocks.rpc.mockResolvedValue({ data: null, error: null });
+    renderAt("/u/oldname");
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Member not found" })).toBeInTheDocument();
+    expect(screen.getByTestId("location")).toHaveTextContent("/u/oldname");
+  });
+
+  it("publishes noindex, follow and the canonical current address", async () => {
+    mocks.rpc.mockResolvedValue({ data: payload, error: null });
+    renderAt("/u/MariaSalsa");
+
+    await screen.findByRole("heading", { level: 1, name: "Maria Santos" });
+    expect(document.querySelector('meta[name="robots"]')).toHaveAttribute("content", "noindex, follow");
+    expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      "https://www.salsasegura.com/u/mariasalsa"
+    );
+    expect(document.title).toContain("Maria Santos");
   });
 
   it("does not replace the address for a missing member", async () => {

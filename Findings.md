@@ -1357,3 +1357,7 @@ Checks still owed:
 
 - Evidence refreshed at HEAD `bc9bb5aa`: DJ Phase 1-3 migrations recorded on parrot dev (`supabase_db_Salsa`, max recorded `20261210100000`, 166 versions); `public_dj_directory` REST HTTP 200 total 18; `/djs` lists 18 DJs locally in headless WebKit. No database writes in this pass — the 2026-12-01 application recorded in the session 49 handoff was re-verified intact; six post-DJ migrations remain for their owning sessions.
 - Tracker row for 49 completed this date.
+
+## 2026-12-13 — Session 113 evidence refresh
+
+- Evidence refreshed at HEAD `db79a9af`: `npx vitest run src/features/workspaces` passed 197 tests in 21 files, exit 0; no `src/features/workspaces` changes since the `61b58abe` refresh. Tracker row for 113 already `done`; acceptance satisfied at current HEAD.

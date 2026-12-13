@@ -1111,7 +1111,10 @@ Checks still owed:
 
 ## 2026-12-13 — Session 314 subway guide draft
 
-- Saved external growth draft `docs/growth/market-intelligence/nyc-dance-by-subway-draft-2026-12-13.md`, with official 2, 5 and N line references and a walking-route verification method. No venue-to-station pedestrian distances or approved event-detail links were verified; the draft is not publishable. No product or task status changed.
+- Updated the existing external growth draft `docs/growth/market-intelligence/nyc-dance-by-subway-draft-2026-12-13.md`. MTA maps confirmed 2, 5 and N station associations; venue sites confirmed two public venue addresses, and two approved December 19 event-detail pages were checked. The Gonzalez listing records a performer conflict. A Google Maps pedestrian estimate for Penn Station to Empire Dance Studio did not specify its starting entrance and is not an approved match. No invented route, private record, product code, or public page added.
+- **Checks:** `npx firecrawl-cli scrape 'https://www.salsasegura.com/calendar?city=new-york-city' 'https://www.mta.info/maps/subway-line-maps/2-line' 'https://www.mta.info/maps/subway-line-maps/5-line' 'https://www.mta.info/maps/subway-line-maps/n-line' --format markdown --json -o /tmp/fc-314-sources.json` succeeded 4/4. Firecrawl saved multi-page results under `.firecrawl/` rather than the requested combined file. `npm run check:docs` passed; `npm run check:plan` passed (185 open tasks).
+- **Limitations:** Draft remains offline until host event confirmation, conflict resolution and named-entrance walking routes exist. Timetables may change; no accessibility claim. Baseline not measured; no approved target. Growth workspace is external to the application git repository.
+- **Measurement:** After a public URL is approved, compare Search Console impressions and clicks for intent-012 across like-for-like 28-day windows; do not infer attendance.
 
 ## 2026-12-13 — Session 318 bachata draft
 

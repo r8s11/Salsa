@@ -37,6 +37,46 @@ The editor stays locked by `PREVIOUS_ADDRESS_NAVIGATION_READY = false` in `Profi
 
 Verified on the working tree, 2026-12-13: five vitest files passed 76 tests at 17:46 UTC (`useOwnProfile`, `useChangeUsername`, `UsernameEditor`, `PublicMemberProfilePage`, `ProfileEditPage`); `npx tsc -b` and ESLint passed. At 17:53 UTC the canonical redirect was re-verified with the `<Navigate replace>` form: `npx vitest run src/pages/PublicMemberProfilePage.test.tsx src/features/account/api/publicMemberProfile.test.ts src/app/App.test.tsx` passed 25 tests in 3 files, `npx tsc -b` exit 0, ESLint exit 0. The tests use mocked RPCs in jsdom; no browser session ran a real rename and no real historical address was opened.
 
+## Integrated acceptance (U09)
+
+Checked on 2026-12-13 against the working tree. Evidence classes are stated per group; a `PASS` below means only the named evidence class ran.
+
+**SQL/HTTP on Parrot** (`DB01 PASS`, disposable PostgreSQL 17 fixture, 174 migrations replayed, signed test JWTs, real PostgREST). Command: `node scripts/artist-rsvp-acceptance/verify.mjs --case DB01` with the fixture `PATH`. The repo subset was copied to `/tmp/u09/Salsa`; the fixture cluster is disposable and was torn down.
+
+| Check | Result | Assertion |
+| --- | --- | --- |
+| U09-DB-01 Authorized rename | PASS | Confirmed `{username, username_version}` matches the sent name |
+| U09-DB-02 Anonymous mutation denied | PASS | No JWT → `42501` |
+| U09-DB-03 Service role and guest mutation denied | PASS | `service_role` and anonymous auth user → `42501` |
+| U09-DB-04 Suspended account denied | PASS | Rename and onboarding → `42501` while suspended |
+| U09-DB-05 Invalid and reserved names | PASS | `22023` for `events`, `a!`, `AdMiN`, `OrganiZer`, `Key` |
+| U09-DB-06 Duplicate and concurrent claims | PASS | One winner, one `23505` |
+| U09-DB-07 Concurrent renames | PASS | One winner, one `PT409` |
+| U09-DB-08 Historical username ownership | PASS | Loser cannot claim the previous name; owner can |
+| U09-DB-09 Reclaiming an owned previous username | PASS | Owner rename back to its own history succeeds |
+| U09-DB-10 Onboarding bypass prevention | PASS | `set_onboarding_profile` cannot change an assigned name (`22023`) |
+| U09-DB-11 Atomic rollback | PASS | Forced constraint failure → `23514`, claim released, identity unchanged |
+| U09-DB-12 Immutable member IDs and profile fields | PASS | Profile row identical without `username`, `username_version`, `updated_at`; claims keyed by member ID |
+| U09-DB-13 Existing relationships preserved | PASS | Friend request and state survive each rename |
+| U09-DB-14 Direct username column update denied | PASS | `PATCH profiles` on `username` / `username_version` → `42501` |
+
+**SQL/HTTP, public surface** (same fixture).
+
+| Check | Result | Assertion |
+| --- | --- | --- |
+| U09-PUB-01 Previous address resolves | PASS | `public_member_profile(previous)` returns the current username |
+| U09-PUB-02 Several renames, no chain | PASS | Multihop history resolves in one lookup; the page hops once |
+| U09-PUB-03 Private profile stays private | PASS | `null` while `public_profile = false` |
+| U09-PUB-04 Suspended and deleted unavailable | PASS | `null` while suspended or soft-deleted |
+| U09-PUB-05 Alias exposes no extra fields | PASS | Key allowlist identical for old and current names |
+| U09-PUB-06 Alias grants no permission | PASS | Friend request by a historical name → `P0002`; no table or function privilege |
+
+**Mocked rendering (jsdom, Vitest)**: U09-PUB-07 public metadata — PASS for title, canonical and `noindex, follow` in the component. Not checked in a browser or in a prerendered page.
+
+**Browser (mobile and desktop)**: U09-BR-01 to U09-BR-10 are BLOCKED. The repository has no browser verification harness, and the editor is locked, so an edit, availability, save, copy and recovery run cannot exist in a running app yet. They stay unverified.
+
+Decision: the feature stays disabled. `PREVIOUS_ADDRESS_NAVIGATION_READY` remains `false` and the editor keeps its read-only note, because the browser group cannot pass before the editor is enabled and the editor must not be enabled before that group passes. The owner must choose an order: enable in a preview environment and run the browser group there, or send a preview build to the owner for the mobile and desktop pass.
+
 ## Database contract
 
 See [`20261214000000_member_username_management.sql`](../../supabase/migrations/20261214000000_member_username_management.sql). The migration backfills claims without rewriting usernames or relationships. A profile trigger enforces claims for every writer; row locks serialize onboarding and rename for one member, and the ownership primary key arbitrates across members. Historical names point to member IDs, never other names. No clients or service-role jobs have direct registry access. The app's hard-delete path deletes the Auth user and cascades through the profile to every claim. No username tombstone is retained; non-reserved names become available. Soft-deleted accounts do not resolve publicly, and their claims remain until hard deletion.

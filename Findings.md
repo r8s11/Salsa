@@ -969,3 +969,14 @@ Evidence: `npx vitest run src/features/help/guideIntegrity.test.tsx src/features
 Checks still owed:
 - `npm run check:docs` stops on the AGENTS.md protected Trail block, changed by another agent in this worktree, not by this session.
 - No public festival event existed in the snapshot, so none is linked.
+
+## 2026-12-12 — Session 330: Corrections and editorial ownership on public event pages
+
+Result: done. The event page provenance card now names a public organizer or artist as the author when the record carries one, keeps the factual record date, and links an accessible correction path (`/help/listing-methodology#corrections-and-updates`, `/contact`).
+
+Evidence: `npx vitest run src/features/events/components/EventProvenance.test.tsx src/features/events/model` passed 96 tests; `npx tsc -b` exit 0; scoped ESLint exit 0.
+
+Checks still owed:
+- No live browser check: needs an approved event from Supabase, unavailable here.
+- `npm run check:docs` stops on the AGENTS.md protected Trail block changed by another agent.
+- 4 pre-existing `HelpPages.test.tsx` failures were reproduced with HEAD `guides.ts`.

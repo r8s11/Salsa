@@ -1366,3 +1366,8 @@ Checks still owed:
 
 - Delivered contained in-app leave dialog: `useDjUnsavedWarning.tsx` now returns `AdminConfirmDialog` (Stay refocuses trigger, Leave navigates via `useNavigate`); both workspace callers render it. No router migration (owner decision).
 - Evidence: `npx vitest run src/features/workspaces` passed 200 tests in 22 files; `npx tsc --noEmit -p tsconfig.json` exit 0.
+
+## 2026-12-13 — Session 32 closeout
+
+- Owed check discharged on parrot: deno container ran `dj-profile-photo` unit tests (3 passed) and a real `handlePhoto` upload against dev (`dj_photo_authorize`, clean JPEG, `dj_processed_photos` row, public GET 200 JPEG). Temp admin user and row cleaned up.
+- Limitation: parrot has no storage container, so the storage leg used an in-memory stub proxy; real Supabase Storage remains unexercised.

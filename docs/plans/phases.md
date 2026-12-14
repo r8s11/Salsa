@@ -709,7 +709,7 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 | 342 | AA | [Find and reclaim existing SalsaSegura mentions with broken or missing links](sessions/342-existing-links-referral-audit.md) | — | todo |  |  |
 | 343 | AA | [Find pages losing relevant organic clicks to weak search snippets](sessions/343-organic-snippet-opportunity.md) | — | todo |  |  |
 | 344 | AA | [Remove friction for visitors arriving from external links](sessions/344-referral-landing-path-test.md) | — | todo |  |  |
-| 345 | AA | [Measure whether acquired visitors act on listings](sessions/345-event-intent-click-metrics.md) | — | todo |  |  |
+| 345 | AA | [Measure whether acquired visitors act on listings](sessions/345-event-intent-click-metrics.md) | — | done |  |  |
 | 346 | AA | [Establish a branded and nonbranded search baseline](sessions/346-brand-search-baseline.md) | — | todo |  |  |
 | 347 | AA | [Measure AI-origin referral visits separately from citations](sessions/347-ai-referral-measurement.md) | — | todo |  |  |
 | 348 | AA | [Identify high-demand content gaps without creating thin pages](sessions/348-search-coverage-gap-monitor.md) | — | todo |  |  |

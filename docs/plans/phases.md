@@ -713,7 +713,7 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 | 346 | AA | [Establish a branded and nonbranded search baseline](sessions/346-brand-search-baseline.md) | — | todo |  |  |
 | 347 | AA | [Measure AI-origin referral visits separately from citations](sessions/347-ai-referral-measurement.md) | — | done |  |  |
 | 348 | AA | [Identify high-demand content gaps without creating thin pages](sessions/348-search-coverage-gap-monitor.md) | — | done |  |  |
-| 349 | AA | [Find external referral destinations leading to stale or withdrawn events](sessions/349-event-discovery-stale-link-check.md) | — | todo |  |  |
+| 349 | AA | [Find external referral destinations leading to stale or withdrawn events](sessions/349-event-discovery-stale-link-check.md) | — | done |  |  |
 | 350 | AA | [Create a measurable zero-paid-spend acquisition experiment board](sessions/350-free-acquisition-experiment-board.md) | — | todo |  |  |
 | 351 | AA | [Design a ten-person real-user acquisition measurement cohort](sessions/351-first-ten-acquisition-cohort.md) | — | todo |  |  |
 

@@ -22,6 +22,7 @@ describe.each([
   ["/data-deletion", "Delete your data"],
   ["/community-voice", "Community Voice · Voz de la Comunidad"],
   ["/press", "Press & Community Resources"],
+  ["/community-language", "Community Language"],
 ])("public %s route", (path, heading) => {
   it("renders for an anonymous visitor without redirecting", async () => {
     window.history.replaceState({}, "", path);

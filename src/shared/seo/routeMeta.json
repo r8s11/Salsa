@@ -58,6 +58,11 @@
     "title": "Press & Community Resources",
     "description": "Approved facts, logo asset, citation and linking guidance, and contact details for writing about Salsa Segura."
   },
+  "communityLanguage": {
+    "path": "/community-language",
+    "title": "Community Language",
+    "description": "Six optional, inclusive messages for welcoming newcomers and celebrating helpful dancers, with a link for each."
+  },
   "submit": {
     "path": "/submit",
     "title": "Submit a Dance Event",

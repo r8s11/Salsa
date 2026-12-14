@@ -13,6 +13,7 @@ const ContactPage = lazy(() => import("../pages/ContactPage"));
 const PrivacyPage = lazy(() => import("../pages/PrivacyPage"));
 const DataDeletionPage = lazy(() => import("../pages/DataDeletionPage"));
 const CommunityVoicePage = lazy(() => import("../pages/CommunityVoicePage"));
+const CommunityLanguagePage = lazy(() => import("../pages/CommunityLanguagePage"));
 const PressPage = lazy(() => import("../pages/PressPage"));
 const HelpIndexPage = lazy(() => import("../features/help/pages/HelpIndexPage"));
 const HelpGuidePage = lazy(() => import("../features/help/pages/HelpGuidePage"));
@@ -369,6 +370,7 @@ function App() {
               <Route path="privacy" element={<PrivacyPage />} />
               <Route path="data-deletion" element={<DataDeletionPage />} />
               <Route path="community-voice" element={<CommunityVoicePage />} />
+              <Route path="community-language" element={<CommunityLanguagePage />} />
               <Route path="press" element={<PressPage />} />
               <Route path="help" element={<HelpIndexPage />} />
               <Route path="help/:slug" element={<HelpGuidePage />} />

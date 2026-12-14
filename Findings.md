@@ -1799,3 +1799,8 @@ Checks still owed:
 
 - Extended `docs/foundations/occurrence-and-timezone.md` with a surface matrix (event detail, calendar, ICS, series, itinerary week, school classes, admin desk, projections), a test matrix for DST, zone fallback, series exceptions and week edges, and a defect list. No code changed; the shared zone order and converter were re-verified. `npm run check:docs` passed and the temporal suites pass.
 - Limitation: no stored general end time, so four-hour duration is display-only; class-change display verified in tests, not browser.
+
+## 2026-12-13 — Session 412 closeout
+
+- Wrote `docs/operations/test-fixture-catalogue.md`: the metro kit (30 consumers), DOM setup, the drifting event fixtures (three DatabaseEvent copies, four ScheduleXEvent copies), entity fixtures, the RSVP harness and username acceptance kit; plus the fixed clock/zone/id and date-base rule and the missing roles/states list. No test stack replaced. `npm run check:docs` passed.
+- Limitation: a shared makeEvent builder is proposed, not built.

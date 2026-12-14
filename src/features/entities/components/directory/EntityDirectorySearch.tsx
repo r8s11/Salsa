@@ -1,7 +1,7 @@
-import { LayoutGrid } from "lucide-react";
+import { LayoutGrid, MapPin } from "lucide-react";
 import { GlassSearch, type GlassSearchLayer } from "../../../../components/liquid-glass/glass-search";
 import { ENTITY_GLYPHS } from "../../model/entityGlyphs";
-import { useId, useState, type FormEvent } from "react";
+import { useId, useMemo, useState, type FormEvent } from "react";
 import { useMetros } from "../../../metros/hooks/useMetros";
 import { NYC_SUBLOCATIONS } from "../../../metros/model/sublocation";
 import type { DirectorySearch } from "../../hooks/useEntityDirectory";
@@ -33,21 +33,31 @@ const PRIMARY_KINDS: (PublicEntityKind | "")[] = ["", "school", "venue", "instru
 const MORE_KINDS = PUBLIC_ENTITY_KINDS.filter((entityKind) => !PRIMARY_KINDS.includes(entityKind));
 const kindLabel = (value: PublicEntityKind | "") => (value ? ENTITY_LABELS[value] : "All kinds");
 const kindGlyph = (value: PublicEntityKind | "") => (value ? ENTITY_GLYPHS[value] : LayoutGrid);
-/** One search layer per entity type: choosing a result narrows the search to that type. */
-const searchLayers = (metros: { slug: string; name: string }[]): GlassSearchLayer[] => [
-  {
-    value: "kind",
-    label: "Type",
-    icon: <LayoutGrid size={16} aria-hidden="true" />,
-    items: PUBLIC_ENTITY_KINDS.map((entityKind) => ({ value: entityKind, label: ENTITY_LABELS[entityKind] })),
-  },
-  {
-    value: "city",
-    label: "City",
-    icon: <LayoutGrid size={16} aria-hidden="true" />,
-    items: metros.map((metro) => ({ value: metro.slug, label: metro.name })),
-  },
-];
+/**
+ * The field's layers: entity type and metro. `kinds` is what this page can show,
+ * so a typed directory offers only its own kind.
+ */
+function searchLayers(metros: { slug: string; name: string }[], kinds: readonly PublicEntityKind[]): GlassSearchLayer[] {
+  return [
+    {
+      value: "kind",
+      label: "Type",
+      icon: <LayoutGrid size={16} aria-hidden="true" />,
+      // Each result carries the glyph the chips use for its kind.
+      items: kinds.map((entityKind) => {
+        const Glyph = ENTITY_GLYPHS[entityKind];
+        return { value: entityKind, label: ENTITY_LABELS[entityKind], icon: <Glyph size={16} aria-hidden="true" /> };
+      }),
+    },
+    {
+      value: "city",
+      label: "City",
+      icon: <MapPin size={16} aria-hidden="true" />,
+      // Many metros share a name (Portland, Washington…): the slug tells them apart.
+      items: metros.map((metro) => ({ value: metro.slug, label: metro.name, description: metro.slug, keywords: [metro.slug] })),
+    },
+  ];
+}
 
 type Props = {
   kind?: PublicEntityKind;
@@ -74,7 +84,8 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
   const cityOptions = metros;
   const city = draftCity;
   const timeHintId = useId();
-  const layers = searchLayers(metros);
+  // Rebuilt only when its inputs change: the field re-ranks its layers on a new array.
+  const layers = useMemo(() => searchLayers(metros, kind ? [kind] : PUBLIC_ENTITY_KINDS), [metros, kind]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

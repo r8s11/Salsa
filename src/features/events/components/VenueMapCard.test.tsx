@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import type { ComponentProps } from "react";
 import VenueMapCard from "./VenueMapCard";
@@ -36,6 +36,14 @@ describe("VenueMapCard", () => {
     expect(directions).toHaveAttribute("href", "https://maps.google.com/maps?q=Ailey+Extension");
     expect(directions).toHaveAttribute("target", "_blank");
     expect(directions).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("fires the directions click callback when the link is activated", () => {
+    const onDirectionsClick = vi.fn();
+    renderCard({ onDirectionsClick });
+
+    fireEvent.click(screen.getByRole("link", { name: /get directions/i }));
+    expect(onDirectionsClick).toHaveBeenCalledTimes(1);
   });
 
   it("omits the directions action when the event has no maps destination", () => {

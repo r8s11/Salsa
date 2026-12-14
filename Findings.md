@@ -1744,3 +1744,8 @@ Checks still owed:
 
 - Verification only, no code changed. Deno tests for the four shared instructor-inquiry modules ran on parrot (denoland/deno:2.1.4): 26 passed, covering validation, safe refusal responses, no token/address/message text in headers, bodies or logs, one-inquiry guest scoping, byte-identical worker retry with consent rechecked before sending, and suppression when the recipient lost the owner role. Vitest guestSession + GuestInquiryAccessPage passed 7. Parrot K133 replay PASS at current HEAD. Client sweep found no service-role or provider-secret references under src/ outside tests.
 - Limitation: no live mail ran by design; the sender-domain tracking/rewrite setting has no provider evidence, so live email stays marked blocked pending that evidence.
+
+## 2026-12-13 — Session 345 closeout
+
+- Implemented the `directions_click` event touch kind end to end: client activations in EventModal and on the detail page VenueMapCard record via `recordEventTouch` (Umami `directions-click:<metro>` mirror, privacy signals suppress both sinks), migration `20261214000100_event_directions_touch.sql` extends the kind allowlist and gates directions touches to approved events with a location or address, and acceptance case `K134` added to the RSVP harness. Vitest 134 passed over the four touched suites; tsc and ESLint clean; parrot replays printed `K134 PASS` and `K133 PASS`. First K134 replay caught a `pg_catalog.nullif` qualification error in the new migration; reworded and re-ran green.
+- Limitations: migration landed in repo only, production application is a separate rollout step; intent-rate reading needs a full month of counts; admin engagement view does not surface the new kind yet.

@@ -498,7 +498,7 @@ export async function duplicateEvent(
   }
 }
 
-export type EventTouchKind = "view" | "rsvp_click" | "ticket_click" | "share";
+export type EventTouchKind = "view" | "rsvp_click" | "ticket_click" | "share" | "directions_click";
 
 /**
  * Umami event names. The metro is part of the name (`event-view:boston`)
@@ -510,6 +510,7 @@ const UMAMI_EVENT_NAMES: Record<EventTouchKind, string> = {
   rsvp_click: "rsvp-click",
   ticket_click: "ticket-click",
   share: "event-share",
+  directions_click: "directions-click",
 };
 
 type UmamiWindow = Window & { umami?: { track: (name: string, data?: Record<string, string>) => Promise<unknown> | void } };

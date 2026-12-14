@@ -16,7 +16,7 @@ const integrityObservations=process.argv.includes('--integrity-observations');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K108P','K119','K109','K110','K101','K112','K122','K123','K124','K125','K155','K163','K131','K132','K133'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K108P','K119','K109','K110','K101','K112','K122','K123','K124','K125','K155','K163','K131','K132','K133','K134'];
 cases.push('DB01');
 if (integrityObservations && (serve || caseIndex !== -1)) throw Error('Choose one verification mode');
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
@@ -976,6 +976,24 @@ const checks={
   sql(`update public.entity_members set status='removed' where entity_kind='instructor'
     and entity_id=${q(target)} and user_id=${q(users.owner.id)};`);
   assert.equal((await denied('instructor_owner_stats',users.owner,args)).code,'P0002','revoked controller');
+ },
+ async K134(){
+  // Session 345: directions_click counts only for approved events with a
+  // mappable location; unknown kinds refuse; no identity is stored.
+  const k134venue=sql("insert into public.venues(name,slug,status,city,timezone) values('K134 Venue','k134-venue','active','boston','America/New_York') returning id");
+  const withPlace=sql(`insert into public.events(title,slug,event_type,event_types,event_date,status,venue_id,location,address,created_at)
+    values('K134 Directions','k134-directions','social',array['social'],now()+interval '1 day','approved',${q(k134venue)},'K134 Hall','1 Test Way',now()) returning id`);
+  const noPlace=sql(`insert into public.events(title,slug,event_type,event_types,event_date,status,venue_id,created_at)
+    values('K134 NoPlace','k134-no-place','social',array['social'],now()+interval '1 day','approved',${q(k134venue)},now()) returning id`);
+  const count=(id)=>sql(`select count(*) from public.event_touches where event_id=${q(id)} and kind='directions_click'`);
+  await rpc('record_event_touch',null,{p_event_id:withPlace,p_kind:'directions_click'});
+  assert.equal(count(withPlace),'1','directions touch recorded for a located approved event');
+  await rpc('record_event_touch',null,{p_event_id:withPlace,p_kind:'directions_click'});
+  assert.equal(count(withPlace),'2','each activation counts, like share');
+  await rpc('record_event_touch',null,{p_event_id:noPlace,p_kind:'directions_click'});
+  assert.equal(count(noPlace),'0','no directions touch without a location');
+  await denied('record_event_touch',null,{p_event_id:withPlace,p_kind:'bogus'});
+  assert.equal(count(withPlace),'2','unknown kinds refused');
  },
 };
 async function browserStack(){

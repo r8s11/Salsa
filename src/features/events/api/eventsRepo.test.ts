@@ -561,7 +561,9 @@ describe("recordEventTouch", () => {
     await recordEventTouch("evt-touch-2", "ticket_click");
     await recordEventTouch("evt-touch-2", "share");
     await recordEventTouch("evt-touch-2", "share");
-    expect(mocks.rpc).toHaveBeenCalledTimes(7);
+    await recordEventTouch("evt-touch-2", "directions_click");
+    await recordEventTouch("evt-touch-2", "directions_click");
+    expect(mocks.rpc).toHaveBeenCalledTimes(9);
   });
 
   it.each([{ doNotTrack: "1" }, { globalPrivacyControl: true }])("honors browser privacy signals across both telemetry sinks", async (privacy) => {

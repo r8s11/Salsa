@@ -669,6 +669,7 @@ export default function EventDetailPage() {
                 streetAddress={event.address}
                 cityLabel={metroName(event.city)}
                 directionsHref={mapHref}
+                onDirectionsClick={() => void recordEventTouch(event.id, "directions_click", event.city)}
                 venuePageHref={
                   event.public_entities?.venue ? entityHref(event.public_entities.venue) : undefined
                 }

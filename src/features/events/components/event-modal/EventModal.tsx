@@ -631,6 +631,7 @@ function EventModalDialog({ event, onClose }: { event: ScheduleXEvent; onClose: 
                         rel="noopener noreferrer"
                         className="address-link"
                         aria-label={`Open ${locationLabel} in Maps`}
+                        onClick={() => void recordEventTouch(String(event.id), "directions_click", event.city)}
                       >
                         {event.location}
                       </a>

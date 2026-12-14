@@ -739,7 +739,7 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 | 362 | AC | [Define one smallest viable dancer audience](sessions/362-smallest-audience.md) | — | done |  |  |
 | 363 | AC | [Test one memorable SalsaSegura promise](sessions/363-positioning-promise.md) | — | todo |  |  |
 | 364 | AC | [Create a genuinely useful weekend planning card worth forwarding](sessions/364-remarkable-weekend-card.md) | — | todo |  |  |
-| 365 | AC | [Earn email permission by showing the value first](sessions/365-permission-sample.md) | — | todo |  |  |
+| 365 | AC | [Earn email permission by showing the value first](sessions/365-permission-sample.md) | — | done |  |  |
 | 366 | AC | [Express shared dancer identity without exclusion](sessions/366-community-language.md) | — | done |  |  |
 | 367 | AC | [Tell SalsaSegura's credible founder and community story](sessions/367-trust-story.md) | — | done |  |  |
 | 368 | AC | [Make a host's contribution valuable before asking for promotion](sessions/368-dance-host-benefit.md) | — | todo |  |  |

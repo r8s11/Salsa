@@ -1907,3 +1907,8 @@ Checks still owed:
 
 - Documented a school-student partner test in `docs/operations/partner-promise-test.md`: two promises grounded in what `/s/<slug>` shows, tagged links via `tagShareUrl` with `utm_medium=partner` (existing convention), and a no-traffic fallback that reports the rate as not tracked. `npm run check:docs` passed; no outreach sent.
 - Limitation: no partner traffic exists, so the referral rate is not measured.
+
+## 2026-12-14 — Session 365 weekly picks sample
+
+- Drafted `docs/operations/weekly-picks-sample.md`: a sample of the future weekly city picks email using one real approved Boston listing read from the live public page, plus a truthful opt-in invitation stating weekly cadence, one-click unsubscribe, no account and double opt-in. Draft-only fallback since no public signup route exists; no email service built (289 owns it). `npm run check:docs` passed.
+- Limitation: no list exists, so engagement is not tracked or estimated.

@@ -403,6 +403,22 @@ export default function Calendar() {
     priceFilter === "free" && "Free",
     styleFilter !== "all" && styleFilter,
   ].filter(Boolean).join(" · ");
+  // The empty state names exactly what is narrowing the feed, and each entry
+  // can be undone alone (session 356). Nothing is removed without a click.
+  const activeFilters = [
+    windowFilter !== null && windowFilter,
+    typeFilter !== "all" && (selectedType?.label ?? typeFilter),
+    priceFilter === "free" && "Free",
+    styleFilter !== "all" && styleFilter,
+    searchQuery.trim() && `“${searchQuery.trim()}”`,
+  ].filter((label): label is string => Boolean(label));
+  const removeFilters = [
+    windowFilter !== null && { label: String(windowFilter), remove: () => setWindowFilter(null) },
+    typeFilter !== "all" && { label: selectedType?.label ?? typeFilter, remove: () => setTypeFilter("all") },
+    priceFilter === "free" && { label: "Free", remove: () => setPriceFilter("all") },
+    styleFilter !== "all" && { label: styleFilter, remove: () => setStyleFilter("all") },
+    searchQuery.trim() && { label: `“${searchQuery.trim()}”`, remove: () => setSearchQuery("") },
+  ].filter((action): action is { label: string; remove: () => void } => Boolean(action));
 
   return (
     <div className="calendar-page" ref={pageRef}>
@@ -565,6 +581,10 @@ export default function Calendar() {
                 setPriceFilter("all");
                 setSearchQuery("");
               }}
+              activeFilters={activeFilters}
+              onRemoveFilters={removeFilters}
+              otherCities={activeMetros.map((metro) => ({ slug: metro.slug, name: metro.name }))}
+              onChooseCity={(slug) => setCity(slug)}
             />
 
             {windowEmpty && (

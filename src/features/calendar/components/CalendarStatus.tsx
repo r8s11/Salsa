@@ -13,6 +13,13 @@ interface Props {
   cityLabel: string | null;
   onRetry: () => void;
   onClearFilter: () => void;
+  /** What is narrowing the feed, e.g. "tonight · Free · salsa"; empty when nothing is. */
+  activeFilters?: string[];
+  /** One reversible action per active filter, each labeled with exactly what it undoes. */
+  onRemoveFilters?: { label: string; remove: () => void }[];
+  /** Cities with upcoming events, offered when the chosen city has none. */
+  otherCities?: { slug: string; name: string }[];
+  onChooseCity?: (slug: string) => void;
 }
 
 export default function CalendarStatus({
@@ -24,6 +31,10 @@ export default function CalendarStatus({
   cityLabel,
   onRetry,
   onClearFilter,
+  activeFilters = [],
+  onRemoveFilters = [],
+  otherCities = [],
+  onChooseCity,
 }: Props) {
   // Retry disables its button while the request runs, which drops keyboard
   // focus to <body>. When the retry settles and the failure is still showing,
@@ -73,6 +84,8 @@ export default function CalendarStatus({
   }
 
   if (isEmpty) {
+    // "No events" and "events not loaded" must look different: a chosen city
+    // with no inventory offers other cities instead of an empty page.
     return (
       <div className="calendar-status" role="status">
         <p>
@@ -80,15 +93,35 @@ export default function CalendarStatus({
             ? `No upcoming events in ${cityLabel} yet.`
             : "Choose a city to see its dance calendar."}
         </p>
+        {cityLabel && otherCities.length > 0 && onChooseCity && (
+          <div className="calendar-status__actions">
+            <span>Try another city:</span>
+            {otherCities.map((city) => (
+              <button key={city.slug} onClick={() => onChooseCity(city.slug)}>
+                {city.name}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     );
   }
 
   if (hasNoMatches) {
+    // Each change is named and reversible: one button per active filter, plus
+    // the all-at-once reset. The query itself is never silently rewritten.
     return (
       <div className="calendar-status" role="status">
         <p>No events match this filter.</p>
-        <button onClick={onClearFilter}>Show all events</button>
+        {activeFilters.length > 0 && <p>Narrowing: {activeFilters.join(" · ")}.</p>}
+        <div className="calendar-status__actions">
+          {onRemoveFilters.map((action) => (
+            <button key={action.label} onClick={action.remove}>
+              Remove {action.label}
+            </button>
+          ))}
+          <button onClick={onClearFilter}>Show all events</button>
+        </div>
       </div>
     );
   }

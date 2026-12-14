@@ -1779,3 +1779,8 @@ Checks still owed:
 
 - Old event deep links now name a verified cancellation: after the approved lookup settles empty, `EventDetailPage` calls the new narrow `public_event_gone_status(text)` RPC (migration 20261214000200, SECURITY DEFINER, anon/authenticated execute) and shows "cancelled by its host" with the calendar link; unknown/pending/rejected/archived keep the neutral not-listed wording, and an approved event renders unchanged. The raw-table read was rejected by evidence first: anon holds no select on `events`, so the RPC is the only path that reaches signed-out visitors. Acceptance case K135 added. EventDetailPage suite passed 41; K135 PASS on parrot; tsc and ESLint clean.
 - Limitations: no notification and no reschedule update is sent; takedowns stay undisclosed by design; recovered-visitor measurement needs live traffic.
+
+## 2026-12-13 — Session 356 closeout
+
+- Zero-result recovery on the calendar: the no-match state now says which filters are narrowing ("Narrowing: tonight · Free") and offers one "Remove <filter>" button per active filter beside "Show all events"; the empty-city state offers other active metros instead of a dead end. Filters change only on click; the pinned base sentence is unchanged. CalendarStatus + Calendar suites passed 35, tsc and ESLint clean.
+- Limitation: recovery-to-valid-event rate needs live traffic and is not claimed.

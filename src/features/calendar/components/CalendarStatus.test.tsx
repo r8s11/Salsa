@@ -63,4 +63,37 @@ describe("CalendarStatus", () => {
     fireEvent.click(screen.getByRole("button", { name: "Show all events" }));
     expect(onClearFilter).toHaveBeenCalledOnce();
   });
+
+  it("names each active filter and removes exactly one at a time", () => {
+    const removeFree = vi.fn();
+    const removeTonight = vi.fn();
+    renderStatus({
+      hasNoMatches: true,
+      activeFilters: ["tonight", "Free"],
+      onRemoveFilters: [
+        { label: "tonight", remove: removeTonight },
+        { label: "Free", remove: removeFree },
+      ],
+    });
+
+    expect(screen.getByRole("status")).toHaveTextContent("No events match this filter.");
+    expect(screen.getByRole("status")).toHaveTextContent("Narrowing: tonight · Free.");
+    fireEvent.click(screen.getByRole("button", { name: "Remove Free" }));
+    expect(removeFree).toHaveBeenCalledOnce();
+    expect(removeTonight).not.toHaveBeenCalled();
+  });
+
+  it("offers other cities when the chosen city has no events, instead of an empty page", () => {
+    const onChooseCity = vi.fn();
+    renderStatus({
+      isEmpty: true,
+      cityLabel: "Boston",
+      otherCities: [{ slug: "new-york-city", name: "New York City" }],
+      onChooseCity,
+    });
+
+    expect(screen.getByRole("status")).toHaveTextContent("No upcoming events in Boston yet.");
+    fireEvent.click(screen.getByRole("button", { name: "New York City" }));
+    expect(onChooseCity).toHaveBeenCalledWith("new-york-city");
+  });
 });

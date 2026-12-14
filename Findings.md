@@ -1794,3 +1794,8 @@ Checks still owed:
 
 - Wrote `docs/operations/metric-dictionary-extension.md`: store-and-reader table (instructor counters, DJ metrics, event touches, engagement/digest delivery, first-touch source), public/owner/admin/hidden visibility table, the measured-zero / unknown-start / suppressed / no-denominator rule, and metrics collected but never shown. It separates product analytics, first-party counters and admin aggregates without summing them. `npm run check:docs` passed; no tracker, vendor or field added.
 - Limitation: the suppression threshold stays an owner decision, so the extension states the rule, not a number.
+
+## 2026-12-13 — Session 407 closeout
+
+- Extended `docs/foundations/occurrence-and-timezone.md` with a surface matrix (event detail, calendar, ICS, series, itinerary week, school classes, admin desk, projections), a test matrix for DST, zone fallback, series exceptions and week edges, and a defect list. No code changed; the shared zone order and converter were re-verified. `npm run check:docs` passed and the temporal suites pass.
+- Limitation: no stored general end time, so four-hour duration is display-only; class-change display verified in tests, not browser.

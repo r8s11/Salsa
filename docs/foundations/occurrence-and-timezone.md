@@ -75,3 +75,35 @@ Session 407. A change to the zone order or the converter updates this contract.
 ## Session 407 verification (2026-12-13)
 
 Conversion boundaries verified present: `src/features/events/model/convert.ts` (only event conversion point per AGENTS.md), `src/shared/utils/timezone.ts` (`timeZoneForDisplay`, fallback `America/New_York`), `src/utils/series.ts` (recurrence). Precedence stated once in the contract above; metro fallback is a display fallback, not evidence of venue zone. Remaining gaps unchanged: no stored general end time (4-hour display default is not verified duration), no DST-crossing series test, class-change display not re-read.
+
+## Surface matrix (session 407, 2026-12-13)
+
+| Surface | Function that decides the zone | Notes |
+| --- | --- | --- |
+| Event detail and modal | `databaseEventToScheduleX` (`convert.ts`) using `timeZoneForDisplay` | event > series > venue > metro, else platform default |
+| Calendar feed and lists | same `convert.ts` output | Schedule-X strings only |
+| ICS export and Google Calendar link | `generateIcs`, `googleCalendarUrl` (`src/utils/ics.ts`) | TZID from the resolved zone; UTC dates for Google |
+| Series occurrence list | `generateSeriesOccurrences` (`src/utils/series.ts`) | wall time anchored to the resolved zone, `disambiguation: "compatible"` |
+| Itinerary week | `weekBounds`, `danceNightOf`, `itineraryTimeZone` (`src/features/itineraries/model/week.ts`) | Monday 05:00 → Monday 05:00, 5 a.m. night cutoff |
+| School class timetable | `expandSchoolClass` (`src/features/calendar/model/schoolClasses.ts`) | wall time in `timeZoneForDisplay({ metro })`, changes applied per local date |
+| Admin desk and analytics | `analyticsQuery.ts`, `AdminEventsToolbar.tsx`, `platform_settings.default_timezone` | fixed `America/New_York` for operator day boundaries |
+| Public projections and RPCs | `event_date timestamptz` columns | stored instant only, never a wall-clock string |
+
+## Test matrix (session 407, 2026-12-13)
+
+| Case | Covered by | Result |
+| --- | --- | --- |
+| DST fall-back keeps local hour | `src/utils/series.test.ts` (New York Nov 1 2026), `schoolClasses.test.ts` (Nov 1 2026) | covered |
+| DST spring-forward keeps local hour | `series.test.ts` (Los Angeles Mar 8 2026, London), `schoolClasses.test.ts` (March change key stability) | covered |
+| Skipped wall time moves to next valid instant | `series.test.ts` | covered |
+| Zone fallback order and default | `timezone.test.ts` (event > series > venue > metro, invalid named, never UTC) | covered |
+| Invalid zone stops strict resolution, display falls back | `timezone.test.ts` | covered |
+| Week boundaries across DST | `src/features/itineraries/model/week.test.ts` (Monday 05:00 across Nov 1) | covered |
+| Night cutoff across DST | `week.test.ts` (wall-clock cutoff) | covered |
+| Series exceptions (single date vs future) | `schoolClasses.test.ts` (cancel, time change, exception through future change, later change wins) | covered |
+| Class-change display in the timetable | `schoolClasses.test.ts` (cancelled kept with `includeCancelled`) | covered |
+
+## Defects (session 407, 2026-12-13)
+
+- `expandSchoolClass` falls back to `America/New_York` for a school city that is not a known metro (through `timeZoneForDisplay`), while the rest of the product uses the same fallback. Repro: `npx vitest run src/features/calendar/model/schoolClasses.test.ts` with a class whose `city` is `"unknown"`. Not fixed here: the fallback rule is shared and may not be changed without a reproduced user-visible defect.
+- Known ICU failures (`2026 M10 9` in `EntityPages.test.tsx` and `format.test.ts`) are excluded from this list per the session baseline.

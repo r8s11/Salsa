@@ -15,8 +15,15 @@ import "../help.css";
 const GUIDE_BY_SLUG = new Map(GUIDES.map((guide) => [guide.slug, guide]));
 
 const NARROW_RAIL = "(width < 60rem)";
-/** hidden="until-found" needs beforematch: React drops the value without it. */
+/**
+ * hidden="until-found" needs beforematch. React's typings accept neither the
+ * value nor the event, so both are set through a spread instead.
+ */
 const untilFound = typeof window !== "undefined" && "onbeforematch" in HTMLElement.prototype;
+const untilFoundAttributes = {
+  hidden: "until-found",
+  onBeforeMatch: () => {},
+} as unknown as { hidden: boolean; onBeforeMatch?: () => void };
 
 /**
  * The rail is a map for a long page, so it earns its height on a desktop. On a
@@ -175,8 +182,10 @@ function Guide({ guide }: { guide: GuideMeta }) {
               <ul
                 id="help-contents-list"
                 lang={guide.lang}
-                hidden={narrow && !railOpen && untilFound ? "until-found" : narrow && !railOpen}
-                onBeforeMatch={() => setRailChoice(true)}
+                hidden={narrow && !railOpen}
+                {...(narrow && !railOpen && untilFound
+                  ? { ...untilFoundAttributes, onBeforeMatch: () => setRailChoice(true) }
+                  : null)}
               >
                 {headings.map((heading) => (
                   <li key={heading.slug}>

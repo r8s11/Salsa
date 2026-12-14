@@ -26,6 +26,7 @@
     "notify:indexnow": "node scripts/public-routes/notify-indexnow.mjs",
     "check:evidence": "node scripts/check-acceptance-evidence.mjs",
     "check:plan": "node scripts/check-plan.mjs",
+    "check:primitives": "node scripts/primitive-pass.mjs src",
     "plan:view": "node scripts/check-plan.mjs --format",
     "plan:next": "node scripts/check-plan.mjs --next",
     "plan:ready": "node scripts/check-plan.mjs --ready",

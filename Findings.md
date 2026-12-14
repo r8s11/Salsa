@@ -1882,3 +1882,8 @@ Checks still owed:
 
 - Added a stale-case test for the event Listing source card: an old record date is shown with the "not a fresh check of every detail" note and no invented verification date. Confirmed, absent and private cases already pass; EventProvenance suite passed 9; ESLint clean.
 - Limitation: freshness is a record date, not a re-check; useful-source clicks need live traffic.
+
+## 2026-12-14 — Session 378 post-action feedback
+
+- Pinned the existing truthful feedback after explicit event actions with a no-script/keyboard directions test: copy shows a status line (success or error), calendar export shows "Added to your calendar.", and directions is a native anchor with optional telemetry. VenueMapCard 8 passed. A first test that asserted a throwing callback was replaced after the run surfaced it as a real uncaught error. No product code changed.
+- Limitation: no new follow-up prompt was added (would violate the no-interruption scope); second-action lift needs live traffic.

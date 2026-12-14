@@ -46,6 +46,17 @@ describe("VenueMapCard", () => {
     expect(onDirectionsClick).toHaveBeenCalledTimes(1);
   });
 
+  it("keeps directions as a plain link when no touch callback is supplied", () => {
+    // A native anchor with an href works with no script and from the keyboard;
+    // the callback is optional telemetry, never the navigation itself.
+    renderCard();
+    const directions = screen.getByRole("link", { name: /get directions/i });
+    expect(directions.tagName).toBe("A");
+    expect(directions).toHaveAttribute("href", "https://maps.google.com/maps?q=Ailey+Extension");
+    directions.focus();
+    expect(directions).toHaveFocus();
+  });
+
   it("omits the directions action when the event has no maps destination", () => {
     renderCard({ directionsHref: null });
 

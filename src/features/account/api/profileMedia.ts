@@ -1,4 +1,5 @@
 import { supabase, supabaseURL } from "../../../lib/supabase";
+import { validateImageFileError } from "../../../shared/utils/mediaValidation";
 
 export const PROFILE_MEDIA_BUCKET = "profile-media";
 export const MAX_PROFILE_MEDIA_BYTES = 5 * 1024 * 1024;
@@ -6,12 +7,6 @@ export const MAX_PROFILE_MEDIA_BYTES = 5 * 1024 * 1024;
 export const AVATAR_SIZE = 512;
 export const COVER_WIDTH = 1600;
 export const COVER_HEIGHT = 600;
-
-const ALLOWED_MIME_TYPES: Record<string, true> = {
-  "image/jpeg": true,
-  "image/png": true,
-  "image/webp": true,
-};
 
 const PUBLIC_OBJECT_PATH = `/storage/v1/object/public/${PROFILE_MEDIA_BUCKET}/`;
 
@@ -36,15 +31,7 @@ export function mediaPathFor(ownerId: string, kind: ProfileMediaKind): string {
  * second enforcement layer. Decodability is checked during normalization.
  */
 export function validateProfileImage(file: File): string | null {
-  if (!ALLOWED_MIME_TYPES[file.type]) {
-    return "Choose a JPEG, PNG, or WebP image.";
-  }
-
-  if (file.size > MAX_PROFILE_MEDIA_BYTES) {
-    return "Image must be 5 MB or smaller.";
-  }
-
-  return null;
+  return validateImageFileError(file);
 }
 
 export interface CropGeometry {

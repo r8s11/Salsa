@@ -1,4 +1,5 @@
 import { supabase, supabaseURL } from "../../../lib/supabase";
+import { validateImageFileError } from "../../../shared/utils/mediaValidation";
 
 export const EVENT_FLYERS_BUCKET = "event-flyers";
 export const MAX_EVENT_FLYER_BYTES = 5 * 1024 * 1024;
@@ -21,15 +22,7 @@ type UploadEventFlyerInput = {
 };
 
 export function validateEventFlyer(file: File): string | null {
-  if (!Object.prototype.hasOwnProperty.call(FLYER_FORMATS, file.type)) {
-    return `Choose a ${formatNames} image.`;
-  }
-
-  if (file.size > MAX_EVENT_FLYER_BYTES) {
-    return `Image must be ${maxSize} or smaller.`;
-  }
-
-  return null;
+  return validateImageFileError(file);
 }
 
 export async function uploadEventFlyer({

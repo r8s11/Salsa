@@ -2050,3 +2050,8 @@ Checks still owed:
 
 - Wrote `docs/operations/hotel-concierge-dance-kit.md`: a one-page hotel/hostel desk resource with a pre-going checklist, and five verified hospitality destinations (Shelburne Sonesta concierge, Kimpton Eventi, The Muse, HI Boston, Royal Sonesta Boston) with contacts only where the pages publish them. Manual sharing only; nothing distributed. `npm run check:docs` passed.
 - Limitation: no desk has agreed to anything.
+
+## 2026-12-14 — Session 339 community answers
+
+- Wrote `docs/operations/community-answers-drafts.md`: five communities' promotion rules with sources (Salsa Forums, r/Salsa, r/Bachata, r/dance, Reddit site-wide) and six substantive, link-optional answers to common dance questions, disclosing affiliation on the one calendar mention, plus a no-link variant and a follow-up plan. Nothing posted. `npm run check:docs` passed.
+- Limitation: drafts only; moderators may still decline.

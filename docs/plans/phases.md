@@ -698,7 +698,7 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 | 336 | Z | [Prepare a story pitch for NYC and Boston local publications](sessions/336-local-editorial-pitch.md) | — | done |  |  |
 | 337 | Z | [Prepare a university dance-club resource pack](sessions/337-university-dance-club-kit.md) | — | done |  |  |
 | 338 | Z | [Prepare a concierge-ready dance discovery resource](sessions/338-hotel-concierge-dance-kit.md) | — | done |  |  |
-| 339 | Z | [Prepare useful local community answers with optional relevant links](sessions/339-community-post-answers.md) | — | todo |  |  |
+| 339 | Z | [Prepare useful local community answers with optional relevant links](sessions/339-community-post-answers.md) | — | done |  |  |
 | 340 | Z | [Produce a short-form city dance discovery campaign kit](sessions/340-short-video-discovery-kit.md) | — | todo |  |  |
 | 341 | Z | [Create a public press and community resource page](sessions/341-public-media-resource-kit.md) | — | done |  |  |
 

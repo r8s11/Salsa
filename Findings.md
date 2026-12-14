@@ -1836,3 +1836,8 @@ Checks still owed:
 - Added a bounded event comparison: a pure `eventComparison` model (facts for date/cost/style/venue, "Not listed" for unknown, no ranking, three-event cap ordered by start time), an `EventCompare` panel with remove/details/clear, and a Compare toggle on homepage event cards. 24 tests passed across the three suites; ESLint clean on six files.
 - Unrelated: tree-wide tsc still held by another session's uncommitted `UsernameEditor.test.tsx`.
 - Limitation: comparison-to-detail lift needs live traffic; calendar card view has no compare toggle yet.
+
+## 2026-12-14 — Session 312 Brooklyn guide draft
+
+- Extended the external draft `brooklyn-dance-guide-draft-2026-12-12.md` with dated, sourced Brooklyn facts: population 2,736,074 in 2020 (NYC Open Data, ~31% of NYC; 2030 projection 2,754,009), coextensive with Kings County, ~69 sq mi land area (Wikipedia citing U.S. Census). Location boundaries were checked. Dev data read-only showed 36 upcoming NYC events but none tagged Brooklyn, so the guide stays an unpublished draft with its gate. No product code changed.
+- Limitation: approved Brooklyn events and conflicting host times remain unverified; no indexable page until supply and verification exist.

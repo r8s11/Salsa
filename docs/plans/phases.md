@@ -661,7 +661,7 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 
 | # | Phase / stage | Session | Needs | Status | Model | Date |
 |---|---|---|---|---|---|---|
-| 312 | X | [Publish a useful Brooklyn salsa and bachata discovery guide](sessions/312-borough-dance-discovery.md) | — | todo |  |  |
+| 312 | X | [Publish a useful Brooklyn salsa and bachata discovery guide](sessions/312-borough-dance-discovery.md) | — | done |  |  |
 | 313 | X | [Publish a Boston-area dance neighborhood guide](sessions/313-boston-neighborhood-discovery.md) | — | done |  |  |
 | 314 | X | [Create a NYC dance-by-subway guide for the 2, 5 and N lines](sessions/314-dance-by-transit-nyc.md) | — | done |  |  |
 | 315 | X | [Answer where to dance salsa on a budget](sessions/315-affordable-dance-guide.md) | — | done |  |  |

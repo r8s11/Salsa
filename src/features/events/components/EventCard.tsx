@@ -9,9 +9,14 @@ import "./Events.css";
 export default function EventCard({
   event,
   onSelect,
+  comparing = false,
+  onToggleCompare,
 }: {
   event: ScheduleXEvent;
   onSelect: (event: ScheduleXEvent) => void;
+  /** True when this event is in the comparison set; the toggle stays visible. */
+  comparing?: boolean;
+  onToggleCompare?: (event: ScheduleXEvent) => void;
 }) {
   const { month, day, weekday, time } = formatEventCardStart(event.start);
 
@@ -62,6 +67,16 @@ export default function EventCard({
           </button>
         </h3>
         <EventCardDetails event={event} time={time} />
+        {onToggleCompare && (
+          <button
+            type="button"
+            className="event-card-compare"
+            aria-pressed={comparing}
+            onClick={() => onToggleCompare(event)}
+          >
+            {comparing ? "Remove from compare" : "Compare"}
+          </button>
+        )}
       </div>
     </article>
   );

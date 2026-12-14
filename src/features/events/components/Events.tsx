@@ -14,6 +14,8 @@ import MetroSuggestions from "../../metros/components/MetroSuggestions";
 import EventCard from "./EventCard";
 import FeaturedEventCard from "./FeaturedEventCard";
 import EventModal from "./event-modal/EventModal";
+import EventCompare from "./EventCompare";
+import { addToComparison, removeFromComparison } from "../model/eventComparison";
 import { filterEventsByType, TypeFilter } from "../../../utils/filterEvents";
 import { EVENT_TYPES, EVENT_TYPE_LABELS, type ScheduleXEvent } from "../model/types";
 import "./Events.css";
@@ -37,6 +39,14 @@ function Events() {
   const { events: allEvents, loading, fetching, error, loadFailed, refetch } = useEvents();
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [selectedEvent, setSelectedEvent] = useState<ScheduleXEvent | null>(null);
+  // Up to three events compared side by side (session 354); the list stays.
+  const [compareEvents, setCompareEvents] = useState<ScheduleXEvent[]>([]);
+  const toggleCompare = (event: ScheduleXEvent) =>
+    setCompareEvents((current) =>
+      current.some((entry) => String(entry.id) === String(event.id))
+        ? removeFromComparison(current, event.id)
+        : addToComparison(current, event)
+    );
   const metroName = useMetroName();
   const cityLabel = city ? metroName(city) : "";
   const today = useNewYorkToday();
@@ -271,6 +281,13 @@ function Events() {
             </div>
           </div>
 
+          <EventCompare
+            events={compareEvents}
+            onRemove={(id) => setCompareEvents((current) => removeFromComparison(current, id))}
+            onOpen={setSelectedEvent}
+            onClear={() => setCompareEvents([])}
+          />
+
           {upcomingEvents.length === 0 ? (
             <div className="no-events no-events--all no-events--area" role="status">
               <div>
@@ -291,7 +308,13 @@ function Events() {
           ) : feedEvents.length > 0 ? (
             <div className={`events-grid${feedEvents.length < 3 ? " events-grid--thin" : ""}`}>
               {feedEvents.map((event) => (
-                <EventCard key={event.id} event={event} onSelect={setSelectedEvent} />
+                <EventCard
+                  key={event.id}
+                  event={event}
+                  onSelect={setSelectedEvent}
+                  comparing={compareEvents.some((entry) => String(entry.id) === String(event.id))}
+                  onToggleCompare={toggleCompare}
+                />
               ))}
             </div>
           ) : (

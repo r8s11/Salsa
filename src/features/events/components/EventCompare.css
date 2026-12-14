@@ -1,0 +1,65 @@
+/* Compare up to three events: facts side by side, never a ranking. */
+.event-compare {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.event-compare__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.event-compare__head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+}
+.event-compare__clear,
+.event-compare__actions button {
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.event-compare__grid {
+  display: grid;
+  gap: 0.25rem;
+  overflow-x: auto;
+}
+.event-compare__row {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, auto) repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+}
+.event-compare__row--titles .event-compare__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.event-compare__label {
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.event-compare__value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+.event-compare__value--unknown { color: var(--text-muted); font-style: italic; }
+.event-compare__actions { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.event-compare__hint { margin: 0; color: var(--text-muted); font-size: 0.8125rem; }

@@ -396,6 +396,25 @@
   }
 }
 
+.event-card-compare {
+  position: relative;
+  z-index: 2;
+  min-height: 44px;
+  margin-top: 0.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.event-card-compare[aria-pressed="true"] {
+  border-color: var(--red-dim);
+  color: var(--red-bright);
+}
+
 .event-card-entity {
   position: relative;
   z-index: 2;

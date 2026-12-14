@@ -1830,3 +1830,9 @@ Checks still owed:
 - Added the intent entry row to the Discover hub: Going out (/calendar), Learning (/instructors), Finding a community (current city page, or /discover with no city) and Browse everything (/discover). 44px targets, stacking under 480px; DiscoverHub suite passed 8 including focus order. ESLint clean on both files.
 - Unrelated tree-wide tsc error: another session's uncommitted `UsernameEditor.test.tsx` edit has a syntax error; not touched.
 - Limitation: engagement lift needs live traffic and is not claimed.
+
+## 2026-12-13 — Session 354 closeout
+
+- Added a bounded event comparison: a pure `eventComparison` model (facts for date/cost/style/venue, "Not listed" for unknown, no ranking, three-event cap ordered by start time), an `EventCompare` panel with remove/details/clear, and a Compare toggle on homepage event cards. 24 tests passed across the three suites; ESLint clean on six files.
+- Unrelated: tree-wide tsc still held by another session's uncommitted `UsernameEditor.test.tsx`.
+- Limitation: comparison-to-detail lift needs live traffic; calendar card view has no compare toggle yet.

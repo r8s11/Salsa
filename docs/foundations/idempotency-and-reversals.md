@@ -90,3 +90,37 @@ Session 406. A new reversal path updates the precedents table.
 ## Session 406 verification (2026-12-13)
 
 Verified by filename/grep: `20261205190000_event_create_request_ids.sql` (event create request ids), `20261109000200_host_check_in_reversal.sql` (check-in reversal preserves history). Guarded-write inventory beyond these names was not re-read this pass; do not assume a shared request-id convention covers every create RPC. Remaining gaps unchanged: no concurrency test for double approval/RSVP/check-in; `approve_event_submission` locking unverified.
+
+## Write table (session 406, 2026-12-13)
+
+| Operation | Natural key | Guard | Stored outcome | Replay behaviour |
+| --- | --- | --- | --- | --- |
+| Create event (organizer) | `event_create_requests (actor_id, request_id)` | advisory lock on actor + request id, then lookup | created `event_id`, `rpc` name | same request id returns the same event id |
+| Create event (desk) | `event_create_requests (actor_id, request_id)` | same lock and lookup | created `event_id` | returns the same event id |
+| Publish event (member) | `events (posted_by, post_request_id)` partial unique | advisory lock, then lookup by request id | the event row | returns the same event id |
+| Inquiry message | `instructor_inquiry_messages (inquiry_id, client_key)` unique | lookup by client key before insert | the message row | a repeated key returns the stored message |
+| Office-hour window counter | `(scope, key, window_start)` | `on conflict ... do update` with a least() cap | attempts count | increments once per conflict, capped |
+| RSVP notification | `artist_rsvp_notifications.idempotency_key` unique | `on conflict (idempotency_key) do nothing` | one notification | no second notice |
+| RSVP submit | `artist_event_rsvps (event_id, email)` unique plus abuse counters | upsert and counter window | the RSVP row with version fields | a repeat keeps one row and bumps the version |
+| Affiliation edit | `school_instructor_relationships.revision` | version in the `where` clause | the new revision | a stale version writes nothing and returns `40001` |
+| Credit request | partial unique `(event_id, role, listing_id)` / `(event_id, role, requested_by)` where pending | `on conflict ... do update` or `do nothing` | the request row | a repeat decision by the same actor returns the stored outcome; a different actor gets "already decided" |
+| Credit award | `event_credits (event_id, role, personal_requester_id)` partial unique | `on conflict ... do nothing` | the credit row | a second award inserts nothing |
+| Credit reversal | `event_credit_removals` row keyed by the credit | delete of the derived removal on restore | the removal row plus the original credit | the original request and decision stay |
+| Check-in | `event_check_ins (attendee_id, event_id)` | reversal columns | the check-in with `reversed_at`/`reversed_by` | a reversal keeps the first time |
+| Founder/inquiry email delivery | outbox idempotency key | see [notification-delivery-contract.md](../operations/notification-delivery-contract.md) | provider id or error | no duplicate send |
+
+## One rule per class
+
+- **Create:** a client request id is the natural key; a retry with the same id returns the stored id, never a second row.
+- **Award:** the award's identity is `(event, role, identity)`; a second award is a no-op, never a duplicate.
+- **Reversal:** keep the original fact and add a reversal row or columns with their own time; never delete or overwrite.
+
+## Writes with no idempotency guard
+
+- `instructor_offer_save` with `p_offer_id` null: a retried double submit creates two offers (no client key). The 30-offer cap is the only limit.
+- `save_instructor` / unsave: already idempotent by the composite primary key, but the client has no retry token beyond that.
+- Profile field updates (`update_own_profile`): last-write-wins, no version check.
+
+## Smallest shared helper
+
+The create paths repeat the same three steps: advisory lock on `(actor, request id)`, lookup the request store, insert when absent. The smallest shared interface is a request-store lookup and insert used by `organizer_create_event`, `save_event_with_entities` and `member_publish_event` (three existing consumers). It is proposed, not built, because no reproduced defect exists yet.

@@ -801,7 +801,7 @@ references, not gates.
 | 403 | AF | [Notifications and reminders](sessions/403-notifications-and-reminders.md) | — | done |  |  |
 | 404 | AF | [Reporting, moderation and abuse controls](sessions/404-reporting-moderation-abuse-controls.md) | — | todo |  |  |
 | 405 | AF | [Eligibility and evidence verification](sessions/405-eligibility-evidence-verification.md) | — | done |  |  |
-| 406 | AF | [Idempotency, credits and reversals](sessions/406-idempotency-credits-reversals.md) | — | todo |  |  |
+| 406 | AF | [Idempotency, credits and reversals](sessions/406-idempotency-credits-reversals.md) | — | done |  |  |
 | 407 | AF | [Dates, timezones and recurring occurrences](sessions/407-dates-timezones-occurrences.md) | — | done |  |  |
 | 408 | AF | [Visibility, caching and access invalidation](sessions/408-visibility-caching-invalidation.md) | — | done |  |  |
 | 409 | AF | [Media ownership, consent and access](sessions/409-media-ownership-consent-access.md) | — | done |  |  |

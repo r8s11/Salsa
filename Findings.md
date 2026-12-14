@@ -1804,3 +1804,8 @@ Checks still owed:
 
 - Wrote `docs/operations/test-fixture-catalogue.md`: the metro kit (30 consumers), DOM setup, the drifting event fixtures (three DatabaseEvent copies, four ScheduleXEvent copies), entity fixtures, the RSVP harness and username acceptance kit; plus the fixed clock/zone/id and date-base rule and the missing roles/states list. No test stack replaced. `npm run check:docs` passed.
 - Limitation: a shared makeEvent builder is proposed, not built.
+
+## 2026-12-13 — Session 406 closeout
+
+- Extended `docs/foundations/idempotency-and-reversals.md` with the session 406 write table (create, publish, message, counter, RSVP, affiliation, credit award/decision/reversal, check-in, email delivery), the create/award/reversal rules, the unguarded-write list (`instructor_offer_save` new offer has no client key; profile updates are last-write-wins) and the smallest shared request-store helper proposed for three existing consumers. No code changed; migrations re-read. `npm run check:docs` passed.
+- Limitation: no retry executed against a database this session; a duplicate-award test on disposable Postgres is the next step.

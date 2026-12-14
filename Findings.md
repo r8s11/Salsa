@@ -1713,16 +1713,32 @@ Checks still owed:
   no aggregate conversion baseline, so no traffic or conversion claim; `/e/:code` was
   reviewed in code only.
 
-
 ## 2026-12-13 — Session 133 verification closeout
 
 - Verification only, no code changed. Fresh legs on the working tree: parrot `salsa-verify` replay printed `K133 PASS` and `K103 PASS`; vitest over InstructorStatsPage, AdminAnalyticsPage, DjStatsPage, workspaceSections passed 39 tests; `tsc -b` exit 0; scoped ESLint clean; `npm run check:docs` passed; wording sweep shows only the pre-existing featured-music module and the absence-assertion test.
 - Signed-in browser leg (the previously owed proof) ran on parrot dev with a temporary fixture: dev backup taken first (`dev-pre133-20261213-182742.dump`), fixture instructor armed with view/book_click counters, owner session saw measured values with “Counting since Dec 1, 2026” beside “Not tracked yet” states at 1280 and 390 (no overflow, smallest target 49px), screenshots saved under `eval-evidence/`. A throwaway manager user saw “Only the verified owner can view these stats.” with no Stats link and no values. Fixture rows, controller change and the throwaway user were removed afterward; dev counts restored (0 armed, 0 daily, 0 profiles for the fixture instructor).
 - Limitations stand from the playbook deployment note: production migrations from 20261210010000 onward remain unapplied; delegate denial rests on the K133 role matrix plus the manager browser leg. Session 133 completes on this evidence.
+## 2026-12-13 — Session 423 — Implement shared media interfaces and validators
 
-## 2026-12-13 — Session 133 completion addendum
-
-- Formal completion ran after the DB01 slice landed (a8197daf, pushed): migration 20261214000000 plus checks-username and the verify.mjs DB01 case, verified on parrot (DB01 PASS, K133 PASS with the modified verifier). `plan:review --complete 133` printed Task 133 completed; claim released. Production migrations from 20261210010000 onward remain unapplied per the deployment note.
+- **Result:** Complete — shared media validation primitive recorded in
+  `src/shared/utils/mediaValidation.ts`; `validateEventFlyer` and
+  `validateProfileImage` refactored to delegate to shared `validateImageFileError`.
+- **Evidence:**
+  - `src/shared/utils/mediaValidation.ts` (new): `validateImageFile` and
+    `validateImageFileError` — shared MIME type + size validation.
+  - `src/shared/utils/mediaValidation.test.ts` (new): 6 test cases.
+  - `src/features/events/api/eventFlyers.ts` (refactored): delegates to shared validator.
+  - `src/features/account/api/profileMedia.ts` (refactored): delegates to shared validator;
+    unused `ALLOWED_MIME_TYPES` removed.
+  - `npx tsc -b --pretty false` exit 0.
+  - `npx eslint ... --max-warnings 0` exit 0.
+  - `npx vitest run src/shared/utils/mediaValidation.test.ts src/features/account/api/profileMedia.test.ts src/features/events/api/eventFlyers.test.ts src/features/admin/entities/api/entitiesRepo.test.ts` — 20 passed, 0 failed.
+- **Known limitations:** Shared validator uses same defaults as both previous
+  validators (JPEG/PNG/WebP, 5 MiB). Custom options available via
+  `validateImageFile` for future paths with different requirements.
+- **Session 423 handoff:** architecture decision; shared validator only, no
+  storage, schema, UI, routes, or provider introduced.
+- **Verification scripts:** tsc, eslint, vitest.
 
 ## 2026-12-13 — Session 137 closeout
 

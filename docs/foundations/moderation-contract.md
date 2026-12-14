@@ -85,3 +85,31 @@ Session 404. A new target kind adds a row to the target list and a check value.
 ## Session 404 verification (2026-12-13)
 
 Intake exists only where the contract states: `submit_content_report` found in `supabase/migrations/20261201150000_content_reports.sql`; reports cover DJ pages and guestbook comments. No new report target, hide/restore RPC, or audit row was executed in this pass. Remaining gaps unchanged: events/venues/schools/artists/instructors/Scene have no intake path; guestbook moderation writes no audit row; duplicate-report branch and self-moderation test unverified.
+
+## Controls table (session 404, 2026-12-13)
+
+| Control | Target kind | Who may act | Audit entry |
+| --- | --- | --- | --- |
+| Report intake | `dj`, `comment` | any active signed-in member (`submit_content_report`) | none at intake; the report row is the record |
+| Triage queue | open reports | platform admin (`admin_content_reports`) | none (read only) |
+| Decision hide | comment | platform admin (`admin_resolve_content_report(..., 'hide')`) | `content_report.hide` with target kind and id |
+| Decision dismiss | any open report | platform admin | `content_report.dismiss` |
+| Author reply | guestbook comment owner | the comment owner (own-comments RPC) | none |
+| Hide by owner | comment | the comment owner or a moderator | none (a known gap: the guestbook writes no audit row) |
+| Restore | hidden comment | moderator desk | none |
+| Block | DJ page from a member | DJ owner (`dj_block`, `dj_unblock`) | none (the block row is the record) |
+| Mute | DJ page for a member | the member (`member_mute_dj`, `member_unmute_dj`) | none |
+| Appeal | none | none | no appeal table or RPC exists |
+
+## Abuse cases per surface
+
+- **DJ page:** spam guestbook comments, harassment in a comment, impersonation; blocking is the owner's tool, and a block is never disclosed to the blocked member.
+- **Guestbook comment:** a hidden comment stays in the table (status change), and the reporter's identity is never shown to the DJ.
+- **Event submission:** rejected or pending rows are hidden from the public view; approval is a moderator decision.
+- **Member profile and username:** reserved names are refused; username changes are versioned (see `member-usernames.md`).
+- **Scene (planned):** a membership gate exists but no request or moderation state; 224 owns it.
+- **Duplicate reports:** one open report per reporter and target; the second attempt raises `23505`.
+
+## Rules not added
+
+No automated classification and no second report table were added. Report targets beyond DJ and comment stay a gap for 216/232.

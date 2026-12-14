@@ -799,7 +799,7 @@ references, not gates.
 | 401 | AF | [Consent, privacy, retention and revocation](sessions/401-consent-privacy-retention-revocation.md) | — | done |  |  |
 | 402 | AF | [Audit and activity history](sessions/402-audit-activity-history.md) | — | done |  |  |
 | 403 | AF | [Notifications and reminders](sessions/403-notifications-and-reminders.md) | — | done |  |  |
-| 404 | AF | [Reporting, moderation and abuse controls](sessions/404-reporting-moderation-abuse-controls.md) | — | todo |  |  |
+| 404 | AF | [Reporting, moderation and abuse controls](sessions/404-reporting-moderation-abuse-controls.md) | — | done |  |  |
 | 405 | AF | [Eligibility and evidence verification](sessions/405-eligibility-evidence-verification.md) | — | done |  |  |
 | 406 | AF | [Idempotency, credits and reversals](sessions/406-idempotency-credits-reversals.md) | — | done |  |  |
 | 407 | AF | [Dates, timezones and recurring occurrences](sessions/407-dates-timezones-occurrences.md) | — | done |  |  |

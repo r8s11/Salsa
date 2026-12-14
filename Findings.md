@@ -1902,3 +1902,8 @@ Checks still owed:
 
 - Prepared a five-question voluntary interview script, consent wording, an anonymized per-participant analysis template and a small-sample decision rule (adopt only at 3+/5 with no guardrail harm) for people who used a public route. Nobody was contacted and no response is recorded. `npm run check:docs` passed.
 - Limitation: no interviews ran.
+
+## 2026-12-14 — Session 379 partner promise test
+
+- Documented a school-student partner test in `docs/operations/partner-promise-test.md`: two promises grounded in what `/s/<slug>` shows, tagged links via `tagShareUrl` with `utm_medium=partner` (existing convention), and a no-traffic fallback that reports the rate as not tracked. `npm run check:docs` passed; no outreach sent.
+- Limitation: no partner traffic exists, so the referral rate is not measured.

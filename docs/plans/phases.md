@@ -227,7 +227,7 @@ Use Ritmo Vivo for welcoming public surfaces and the quieter Listings Desk for w
 | 154 | Unparked | [Verify rollout prerequisites before any writes](sessions/154-dj-and-instructor-rollout-gates.md) | — | todo |  |  |
 | 169 | Unparked | [Collect consented instructor pilot evidence](sessions/169-real-instructor-pilot-evidence.md) | 118 | todo |  |  |
 | 171 | Unparked | [PublicEntityPage open product decisions](sessions/171-public-entity-page-open-decisions.md) | — | todo |  |  |
-| 174 | Unparked | [Calendar reference capture comparison](sessions/174-calendar-reference-capture-comparison.md) | — | todo |  |  |
+| 174 | Unparked | [Calendar reference capture comparison](sessions/174-calendar-reference-capture-comparison.md) | — | done |  |  |
 | 175 | Parked · P | [Find or start your professional listing](sessions/175-find-your-role-and-listing.md) | 164 | todo |  |  |
 | 176 | Parked · M | [Switch between your profile and workspaces](sessions/176-switch-between-me-and-workspaces.md) | 175 | todo |  |  |
 | 177 | Parked · M | [Make the artist desk’s first jobs obvious](sessions/177-make-first-workspace-jobs-obvious.md) | 176 | todo |  |  |

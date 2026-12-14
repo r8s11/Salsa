@@ -1819,3 +1819,8 @@ Checks still owed:
 
 - Added the workflow section to `docs/foundations/media-access-contract.md`: ten workflows (select/preview, upload/progress/retry, multi-upload rollback, recoverable draft, crop, feature/order, albums, cross-entity reuse, remove vs delete, owner preview) each with actor, source, state, failure and recovery; traced interrupted upload, revocation, reuse and independent crops; and a six-task implementation split (owner, upstream artifact, write scope, observable acceptance) that is proposed only, not registered. `npm run check:docs` passed.
 - Limitation: no workflow built or browser-tested; ownership of the media tables is undecided upstream (421/424).
+
+## 2026-12-13 — Session 174 closeout
+
+- Compared the 2026-12-06 calendar reference capture against current code. City pills with upcoming-event counts, the geolocation consent line and Week/List/Cards toggles already exist in MetroExplorer and Calendar; the only adoptable gap is a compact date strip above the grid (presentation only), plus a minor NEW EVENT placement difference. `npm run check:docs` passed; no code changed, no implementation authorized.
+- Limitation: compared against the described capture, not a re-measured screenshot.

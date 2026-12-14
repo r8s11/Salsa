@@ -1789,3 +1789,8 @@ Checks still owed:
 
 - Wrote `docs/operations/notification-delivery-contract.md`: one delivery contract for in-app notices and email. It maps the seven member outboxes to their edge-function workers and entry-point RPCs (artist RSVP, DJ emails, instructor inquiry, member engagement, weekly digest, admin analytics alerts, founder attempts), splits transactional mail (submission, auth, founder) from category-gated mail, states the single preference gate, and gives the suppression, lease-token and lease-recovery rules plus the smallest shared due-claim-allowed-finish interface. `npm run check:docs` passed; no sender, migration or function changed.
 - Limitations: no executed retry/lease/revocation test exists yet (rules from source); retention unverified; push, SMS and toasts not implemented.
+
+## 2026-12-13 — Session 411 closeout
+
+- Wrote `docs/operations/metric-dictionary-extension.md`: store-and-reader table (instructor counters, DJ metrics, event touches, engagement/digest delivery, first-touch source), public/owner/admin/hidden visibility table, the measured-zero / unknown-start / suppressed / no-denominator rule, and metrics collected but never shown. It separates product analytics, first-party counters and admin aggregates without summing them. `npm run check:docs` passed; no tracker, vendor or field added.
+- Limitation: the suppression threshold stays an owner decision, so the extension states the rule, not a number.

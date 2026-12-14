@@ -628,7 +628,7 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 | 286 | V | [Add a weekly SEO smoke check for titles, canonicals, JSON-LD and status codes](sessions/286-seo-smoke-check.md) | — | done |  |  |
 | 287 | V | [Audit route metadata for thin, duplicated or missing titles and descriptions](sessions/287-metadata-quality-audit.md) | — | done |  |  |
 | 288 | V | [Ship a per-event share kit with link, message text and story text](sessions/288-event-share-kit.md) | — | todo |  |  |
-| 289 | V | [Add a double opt-in weekly city picks email with a working unsubscribe](sessions/289-weekly-city-picks-email.md) | — | done |  |  |
+| 289 | V | [Add a double opt-in weekly city picks email with a working unsubscribe](sessions/289-weekly-city-picks-email.md) | — | todo |  |  |
 | 290 | V | [Build an organizer landing page that starts a listing in one screen](sessions/290-organizer-landing-page.md) | — | done |  |  |
 | 291 | V | [Publish salsa classes near me pages only for metros with real classes](sessions/291-classes-near-me-pages.md) | — | done |  |  |
 | 292 | V | [Write a first-social guide that answers beginner questions before the event](sessions/292-first-social-guide.md) | — | done |  |  |

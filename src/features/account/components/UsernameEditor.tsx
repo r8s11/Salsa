@@ -24,7 +24,7 @@ export interface UsernameEditorProps {
    * address. Until the page supplies it, editing stays locked: this component
    * never writes the profile row itself.
    */
-  onSave?: (username: string, expectedVersion: number) => Promise<UsernameChange>;
+  onSave?: (username: string, expectedVersion: number | undefined) => Promise<UsernameChange>;
   usernameVersion?: number;
   checkAvailability?: (username: string) => Promise<boolean>;
   checkDelayMs?: number;
@@ -61,18 +61,20 @@ export default function UsernameEditor({
   const feedbackId = useId();
   const lockedNoteId = useId();
   const saveErrorId = useId();
+  const helperId = useId();
 
-  const locked = !onSave || usernameVersion === undefined;
+  const locked = !onSave;
 
   const [username, setUsername] = useState(currentUsername ?? "");
   const [savedUsername, setSavedUsername] = useState<string | null>(currentUsername);
   const [availability, setAvailability] = useState<Availability>(
-    currentUsername ? "unchanged" : "idle"
+    currentUsername === null || currentUsername === "" ? "idle" : "unchanged"
   );
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [saveError, setSaveError] = useState("");
   const [canRetry, setCanRetry] = useState(false);
   const [draftVersion, setDraftVersion] = useState(usernameVersion);
+  const [touched, setTouched] = useState(false);
   const savingRef = useRef(false);
 
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -89,7 +91,7 @@ export default function UsernameEditor({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setUsername(currentUsername ?? "");
     setSavedUsername(currentUsername);
-    setAvailability(currentUsername ? "unchanged" : "idle");
+    setAvailability(currentUsername === null || currentUsername === "" ? "idle" : "unchanged");
     setSaveState("idle");
     setDraftVersion(usernameVersion);
   }, [currentUsername, savedUsername, usernameVersion]);
@@ -117,6 +119,7 @@ export default function UsernameEditor({
   };
 
   const handleChange = (raw: string) => {
+    setTouched(true);
     const cleaned = sanitizeUsername(raw);
     setUsername(cleaned);
     setSaveState("idle");
@@ -142,14 +145,17 @@ export default function UsernameEditor({
   };
 
   const handleSave = async () => {
-    if (!onSave || draftVersion === undefined || savingRef.current || (availability !== "available" && !canRetry)) return;
+    if (!onSave || savingRef.current) return;
     const next = username.trim().toLowerCase();
+    if (next.length === 0) return;
+    if (usernameFormatError(next)) {
+      setAvailability("invalid");
+      return;
+    }
     savingRef.current = true;
     setSaveState("saving");
     try {
-      const confirmed = await onSave(next, draftVersion);
-      // An availability answer still in flight describes the draft, not the
-      // confirmed address, so it must not overwrite the saved state.
+      const confirmed = await onSave(next, currentUsername === null || currentUsername === "" ? undefined : draftVersion);
       if (timerRef.current) clearTimeout(timerRef.current);
       requestRef.current += 1;
       setUsername(confirmed.username);
@@ -183,18 +189,23 @@ export default function UsernameEditor({
   };
 
   const statusText = locked ? null : feedbackText(availability, username.trim());
-  const invalid = availability === "invalid" || availability === "unavailable";
-  const canSave = !locked && saveState !== "saving" && (availability === "available" || canRetry);
+  const invalid = touched && (availability === "invalid" || availability === "unavailable");
+  const canSave =
+    !locked &&
+    saveState !== "saving" &&
+    touched &&
+    username.trim().length > 0 &&
+    (availability === "available" || canRetry);
 
   const describedBy = (
-    locked ? [addressId, lockedNoteId] : [addressId, statusText ? feedbackId : null, saveState === "failed" ? saveErrorId : null]
+    locked ? [addressId, lockedNoteId] : [addressId, helperId, statusText ? feedbackId : null, saveState === "failed" ? saveErrorId : null]
   )
     .filter(Boolean)
     .join(" ");
 
   let addressText: ReactNode;
   if (!savedUsername) {
-    addressText = "No username set yet, so there is no profile address.";
+    addressText = "Choose a username to create your public profile address.";
   } else if (!publicProfile) {
     addressText = "Your profile is private, so your profile address is not shown to others.";
   } else if (!profileAddressResolves) {
@@ -220,7 +231,7 @@ export default function UsernameEditor({
           type="text"
           value={locked ? (savedUsername ?? "") : username}
           onChange={(event) => handleChange(event.target.value)}
-          placeholder="Not set"
+          placeholder={currentUsername === null || currentUsername === "" ? "Choose a username" : "Not set"}
           maxLength={USERNAME_MAX_LENGTH}
           autoComplete="username"
           readOnly={locked}
@@ -240,9 +251,15 @@ export default function UsernameEditor({
             ? "Saving…"
             : saveState === "failed" && canRetry
               ? "Try again"
-              : "Save username"}
+              : currentUsername === null || currentUsername === ""
+                ? "Create username"
+                : "Save username"}
         </button>
       </div>
+
+      <p id={helperId} className="username-editor__hint">
+        3–24 letters, numbers, or underscores.
+      </p>
 
       <p id={addressId} className="username-editor__address">
         {addressText}

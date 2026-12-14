@@ -4,7 +4,6 @@ import arrowRightUp from "@iconify-icons/solar/arrow-right-up-bold-duotone";
 import cupHot from "@iconify-icons/solar/cup-hot-bold-duotone";
 import { Link } from "react-router-dom";
 import SalsaSeguraLogo from "../../ui/SalsaSeguraLogo";
-import CityPicksSignup from "./CityPicksSignup";
 import "./Footer.css";
 
 function Footer() {
@@ -120,8 +119,6 @@ function Footer() {
             </a>
           </div>
         </div>
-
-        <CityPicksSignup />
 
         <div className="footer-bottom">
           <p>&copy; {currentYear} Salsa Segura. All rights reserved.</p>

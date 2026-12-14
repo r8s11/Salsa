@@ -145,7 +145,7 @@ export class AccountRpcError extends Error {
   }
 }
 
-export async function changeOwnUsername(username: string, expectedVersion: number): Promise<UsernameChange> {
+export async function changeOwnUsername(username: string, expectedVersion: number | undefined): Promise<UsernameChange> {
   const { data, error } = await supabase.rpc("change_member_username", {
     p_username: username.trim().toLowerCase(),
     p_expected_version: expectedVersion,

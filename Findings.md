@@ -1755,25 +1755,75 @@ Checks still owed:
 - Implemented `classifyReferrerHost` / `classifyFirstTouch` in `src/shared/analytics/attribution.ts` per the 20-case fixture: exact or dot-boundary AI allowlist (chatgpt.com, claude.ai, perplexity.ai, gemini.google.com, copilot.microsoft.com, meta.ai, you.com, kagi.com, poe.com), hybrid bucket for duckduckgo.com / search.brave.com, lookalikes classify `other`, missing referrer classifies `direct_unknown`, same-site hosts `other_internal`. Tests table-drive every fixture case; vitest attribution+posthog passed 35, tsc and ESLint clean.
 - Limitations: referrer-based counts understate AI traffic and are a floor; AI citations stay a separate manual metric, never merged with referral sessions.
 
+## 2026-12-13 — Session 348 closeout
+
+- Gap report at `docs/growth/measurement/348-search-coverage-gaps.md`: production approved upcoming supply (read-only) is NYC 9 social + 8 live music, Boston 1 social, zero classes/workshops/concerts; registered intents with thin supply are beginner/class, tonight-weekend, live music, social crossover and style. Five sourcing opportunities ranked; no page created or published.
+- Limitations: intent demand is unmeasured (no search volume data); supply is point-in-time. `npm run check:docs` still reports the pre-existing AGENTS.md protected-block baseline mismatch from an uncommitted Trail-block removal in the shared worktree.
+
 ## 2026-12-13 — Session 357 closeout
 
 - City memory already existed (`salsa.metro` hand-pick persistence, stored beating location, visible "Events near me" reset clearing storage); the missing acceptance leg was denied storage. `CityContext` storage access now goes through guarded helpers: throwing reads return empty, throwing writes degrade to in-memory only. Added tests for explicit-over-stored precedence and denied reads+writes; CityContext suite passed 12, tsc and ESLint clean.
 - Limitation: repeat-visit impact measurement needs live traffic over a window and is not claimed.
+
+## 2026-12-13 — Session 349 closeout
+
+- New `scripts/public-routes/referral-audit.mjs` + 8 tests: classifies shared public event URLs as live, expired-with-recovery, dead-end or redirect from status, page text and recovery links. Live sample 2026-12-13: 30/30 sampled sitemap event URLs return 200 and still show past events as current (expired-with-recovery); report at `docs/audits/349-stale-referral-destinations.md`.
+- Limitations: no inbound referral logs in this workspace, so the sample is the public sitemap; expired-event policy unchanged (owned by another session).
+
+## 2026-12-13 — Session 366 closeout
+
+- New `/community-language` page with six optional inclusive messages (each linking an existing route), a tone/accessibility review and a Spanish intro line. Routed, metadata added, footer-adjacent public route table updated; tsc, scoped eslint and 17 tests passed.
+- Limitations: no message published or tested with an audience; no Spanish translations of the messages; no contrast measurement for the page.
 
 ## 2026-12-13 — Session 352 closeout
 
 - Verification only, no code changed. The default discovery behavior shipped earlier satisfies the scope: `/events/:metro` renders that metro's upcoming-events homepage with alias canonicalization, `chooseMetro` resolves explicit > profile > stored > nearby > inventory, and the no-city / empty-inventory states in `Events` show the chooser with suggested cities and submit next steps, never a blank or login-walled page. Fresh legs: Events + metro model suites passed 44; EventsParamRoute + CityContext suites passed 18.
 - Limitation: landing-to-event-detail lift needs live traffic over a window and is not claimed; the denied-location case keeps the shipped inventory fallback with the chooser one action away.
 
+## 2026-12-13 — Session 367 closeout
+
+- Founder/community story draft written to the growth workspace with a sourced claim checklist; every CTA route (`/calendar`, `/submit`, `/founders`, `/contact`) returned 200 live on 2026-12-13. Unsupported claims (size, coverage, partners, media, testimonials) are listed as removed; no founder name is published without approval.
+- Limitations: draft only, not published or owner-reviewed; measurement baseline unmeasured.
+
+## 2026-12-13 — Session 369 closeout
+
+- NYC steward kit draft completed in the growth workspace: one weekly public action, public links, consent/withdrawal, affiliation boundaries, no private access and no dependence on Scene. Links /calendar?city=new-york-city, /discover and /contact returned 200 on 2026-12-13; the listing report control is in EventModal.
+- Limitations: no steward enrolled; delivery-surface accessibility untested; baseline unmeasured.
+
 ## 2026-12-13 — Session 359 closeout
 
 - Fixed the event modal price mapping: `isFree` previously treated any event without a recorded amount as free, so unknown-price events showed "Free" / "RSVP · Free" / "free entry". Now only a recorded `priceType === "free"` reads as free; recorded amounts render as-is; unknown prices render "Price not listed" with neutral RSVP and host-page copy. Detail page already behaved this way. EventModal suite passed 54 (new unknown-price case), tsc and ESLint clean.
 - Limitation: one price amount in the data model, so cover-plus-lesson components render as the single recorded amount with no calculated total.
 
+## 2026-12-13 — Session 370 closeout
+
+- New ungated `/practice-tracker` printable eight-count worksheet with original instructions, semantic table (caption, scoped headers, sr-only text) and links to /discover and /calendar. Printed CSS hides chrome; tsc, scoped eslint and 18 tests passed.
+- Limitations: print output not inspected on paper; no screen-reader session; traffic baseline unmeasured.
+
+## 2026-12-13 — Session 376 closeout
+
+- Editable group invitation card (copy + plain text) completed in the growth workspace for the existing NYC public city view, with "[group] via Salsa Segura" attribution, no invitee collection and no tracking. Links /events/new-york-city, /calendar?city=new-york-city and /events/boston returned 200 on 2026-12-13.
+- Limitations: not sent or posted; no Spanish version; referral baseline unmeasured.
+
+## 2026-12-13 — Session 391 closeout
+
+- Rewrote the growth workspace messaging library with sourced audience sections (homepage, organizer, school, partner, invitation, email/social, CTA, Spanish), approved-vs-experimental labels, a do-not-say list and a testable hypothesis; split brand-positioning.md into an approved repository-verified statement and the experimental draft. Unsupported rows ("No partner required", "Beginner-friendly classes", "Clear pricing") moved to experimental.
+- Limitations: no Spanish destination or fluent review; no audience test or measured baseline.
+
+## 2026-12-13 — Session 392 closeout
+
+- Rewrote the growth workspace analytics taxonomy from a source sweep: 19 events (17 implemented with cited files, `filter_changed` and `exposure` proposed), 15 properties, 6 rules, explicit PostHog vs first-party touch mapping, and privacy facts (cookieless memory persistence, DNT/GPC opt-out). YAML validated with PyYAML.
+- Limitations: source sweep only, not a live capture check; no exposure denominator instrumented yet.
+
 ## 2026-12-13 — Session 355 closeout
 
 - Verification only, no code changed. Single-occurrence calendar export already ships on both surfaces: detail-page ICS download with saved state, modal ICS plus Google Calendar link, all timezone-correct via the Temporal conversion path, export only on click, signed-out use intact, cancelled/removed events show the no-longer-listed state with no export. Copyable date/time/location details ride the session-288 invite text. Fresh legs: ics + eventSharing + EventModal + EventDetailPage suites passed 121.
 - Limitation: an exported file reflects the listing at export time; a later cancellation sends no calendar update. Export rates need live traffic and are not claimed.
+
+## 2026-12-13 — Session 393 closeout
+
+- Rewrote the growth workspace experiment registry with 8 fully specified, reversible experiments (headline, CTA, calendar default, metro snippet, group invitation, venue page, footer referral, listing card) and the reusable experiment template. Each has audience, hypothesis, control/variant, primary + guardrail metric from the analytics taxonomy, exposure, assignment, period, stop rule, rollback and interpretation; YAML validated with PyYAML.
+- Limitations: designs only, none running; no flag mechanism exists in the app; no power analysis (baselines unknown).
 
 ## 2026-12-13 — Session 360 closeout
 
@@ -1795,6 +1845,11 @@ Checks still owed:
 - Wrote `docs/operations/metric-dictionary-extension.md`: store-and-reader table (instructor counters, DJ metrics, event touches, engagement/digest delivery, first-touch source), public/owner/admin/hidden visibility table, the measured-zero / unknown-start / suppressed / no-denominator rule, and metrics collected but never shown. It separates product analytics, first-party counters and admin aggregates without summing them. `npm run check:docs` passed; no tracker, vendor or field added.
 - Limitation: the suppression threshold stays an owner decision, so the extension states the rule, not a number.
 
+## 2026-12-13 — Session 344 closeout
+
+- Verification only, no code changed. Public event and entity URLs are unguarded in `App.tsx`, and a 390-wide signed-out WebKit run on the dev server reached the NYC metro page, the calendar event sheet (ADD TO CALENDAR, COPY LINK), a full event detail URL and a venue page with no signup gate. Entry suites passed 91.
+- Limitation: dev server plus emulated viewport, not a deployed build on a phone; no obstacle was reproduced, so no fix is claimed.
+
 ## 2026-12-13 — Session 407 closeout
 
 - Extended `docs/foundations/occurrence-and-timezone.md` with a surface matrix (event detail, calendar, ICS, series, itinerary week, school classes, admin desk, projections), a test matrix for DST, zone fallback, series exceptions and week edges, and a defect list. No code changed; the shared zone order and converter were re-verified. `npm run check:docs` passed and the temporal suites pass.
@@ -1805,10 +1860,35 @@ Checks still owed:
 - Wrote `docs/operations/test-fixture-catalogue.md`: the metro kit (30 consumers), DOM setup, the drifting event fixtures (three DatabaseEvent copies, four ScheduleXEvent copies), entity fixtures, the RSVP harness and username acceptance kit; plus the fixed clock/zone/id and date-base rule and the missing roles/states list. No test stack replaced. `npm run check:docs` passed.
 - Limitation: a shared makeEvent builder is proposed, not built.
 
+## 2026-12-13 — Session 414 closeout
+
+- Wrote `docs/operations/release-validation-checklist.md` from the real CI workflow: per-step command, expected result, owner and stop condition; migration order and preconditions; rollback table for code, migration, storage and configuration; gap list for manual or missing checks. No deploy, CI change or migration push. `npm run check:docs` passed.
+- Limitation: production deploy, migration application and smoke test stay manual owner steps.
+
+## 2026-12-13 — Session 405 closeout
+
+- Extended `docs/foundations/eligibility-and-evidence.md` with the session 405 evidence table (eight evidence types, each with source row, issuer, revocation and strength), predicates for 126/249/250 over existing data, the evidence the database cannot produce today, and the self-evidence/duplicate rule. No table or eligibility rule implemented; migrations re-read. `npm run check:docs` passed.
+- Limitation: review eligibility stays unknown (no schema), and no eligibility check was executed on a database this session.
+
 ## 2026-12-13 — Session 406 closeout
 
 - Extended `docs/foundations/idempotency-and-reversals.md` with the session 406 write table (create, publish, message, counter, RSVP, affiliation, credit award/decision/reversal, check-in, email delivery), the create/award/reversal rules, the unguarded-write list (`instructor_offer_save` new offer has no client key; profile updates are last-write-wins) and the smallest shared request-store helper proposed for three existing consumers. No code changed; migrations re-read. `npm run check:docs` passed.
 - Limitation: no retry executed against a database this session; a duplicate-award test on disposable Postgres is the next step.
+
+## 2026-12-13 — Session 404 closeout
+
+- Extended `docs/foundations/moderation-contract.md` with the session 404 controls table (intake, triage, hide, dismiss, author reply, owner hide, restore, block, mute, appeal), abuse cases per surface, and the confirmed gap that no appeal table or RPC exists. No new target kind, table or rule added; report intake still covers DJ pages and guestbook comments only. `npm run check:docs` passed.
+- Limitation: no moderation action executed on a database this pass; self-moderation has no test yet.
+
+## 2026-12-13 — Session 410 closeout
+
+- Wrote `docs/operations/workspace-component-inventory.md`: profile shell/sections, desk shell and metric list, buttons, and dialog surfaces with purpose, call sites and design reference; a reuse rule; the duplicated focus-trap logic with the smallest `useModalFocus` consolidation; and an accessibility contract for focus, status text and touch targets (44px rule, 36px compact exception used 23 times). No component changed. `npm run check:docs` passed.
+- Limitation: consolidation proposed, not built; compact-button touch padding not fixed.
+
+## 2026-12-13 — Session 413 closeout
+
+- Wrote `docs/audits/onboarding-journey-verification.md`: seven journeys with route, account state, first useful moment and failure state. Onboarding and RequireOnboarding suites passed 24; signed-out `/onboarding` redirects to sign-in at 390 with no overflow and `/signin` renders at 1280. No obstacle reproduced, so no fix (decision recorded); no help link contradicted a journey. No new field, modal or gate.
+- Limitation: role journeys (claimant, host, artist, moderator) rest on the parrot role harness and guard tests, not a fresh account.
 
 ## 2026-12-13 — Session 424 closeout
 
@@ -1943,3 +2023,15 @@ Checks still owed:
 - Added double opt-in weekly city picks: migration `20261214210000_weekly_city_picks_signup.sql` (subscriber table + signup/confirm/unsubscribe RPCs, service-only send guard), footer `CityPicksSignup` UI with tests, and `_shared/cityPicks.ts` confirmation mail. Sending reuses the existing member digest worker. Unconfirmed gets nothing, one per week, unsubscribe deletes the row, signup answers neutrally.
 - Verified: tsc and eslint clean; 3 UI tests and 4 Deno tests passed; 390/1280 harness screenshots; role-scoped SQL acceptance on a disposable Postgres replay ended ACCEPTANCE PASS.
 - Limitations: DB acceptance ran locally (parrot had no psql); no production build (metadata unchanged); real-device clipboard pass outstanding.
+
+
+## 2026-12-14 — Fix username creation and validation states
+
+- Fixed first-time username creation from the profile editor (NULL → username) without requiring onboarding.
+- Migration `supabase/migrations/20261214000300_member_username_initial_assignment.sql`: patched `change_member_username` RPC to allow initial assignment when `username IS NULL` (skips expected-version check, starts version at 1); no historical username record created for NULL previous username.
+- `src/features/account/api/accountRepo.ts`: `changeOwnUsername` accepts `expectedVersion: number | undefined` for first-time creation.
+- `src/features/account/hooks/useChangeUsername.ts`: passes `expectedVersion` as `undefined` for first-time creation.
+- `src/features/account/components/UsernameEditor.tsx`: unlocked editor when `onSave` provided regardless of `usernameVersion`; shows "Choose a username to create your public profile address." when no username exists; "Create username" / "Save username" button text; hint text "3–24 letters, numbers, or underscores."; validation errors only for touched non-empty inputs; shows profile address immediately after successful creation.
+- `src/pages/account/ProfileEditPage.test.tsx`: updated tests for new behavior.
+- `src/features/account/components/UsernameEditor.test.tsx`: added tests for first-time creation, empty untouched input, invalid format, checking state.
+- Verification: tsc clean, eslint clean, 60 tests pass across UsernameEditor, useChangeUsername, ProfileEditPage test suites; all 105 account feature tests pass.

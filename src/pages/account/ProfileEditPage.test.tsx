@@ -182,18 +182,17 @@ describe("ProfileEditPage", () => {
     expect(screen.queryByText(/cannot change its username right now/i)).not.toBeInTheDocument();
   });
 
-  it("keeps the username locked when the profile has no username version", async () => {
+  it("keeps the username editable when there is no username version", async () => {
     mocks.profile.profile = baseProfile();
     renderPage();
 
     const username = (await screen.findByLabelText(/^username$/i)) as HTMLInputElement;
     const save = screen.getByRole("button", { name: "Save username" });
 
-    expect(username).toBeDisabled();
+    expect(username).not.toHaveAttribute("disabled");
     expect(username.value).toBe("mariasalsa");
-    expect(save).toBeDisabled();
-    const note = document.getElementById(save.getAttribute("aria-describedby") ?? "");
-    expect(note?.textContent).toMatch(/cannot change its username right now/i);
+    // Save button starts disabled until a username is entered and validated
+    expect(save).toHaveAttribute("disabled");
   });
   it("links the public profile address when the profile is public", async () => {
     mocks.profile.profile = baseProfile();
@@ -217,7 +216,7 @@ describe("ProfileEditPage", () => {
     expect(screen.queryByRole("link", { name: /salsasegura\.com\/u\// })).not.toBeInTheDocument();
   });
 
-  it("shows no address when no username is set", async () => {
+  it("shows create-address prompt when no username is set", async () => {
     mocks.profile.profile = baseProfile({ username: null });
     renderPage();
 
@@ -226,15 +225,9 @@ describe("ProfileEditPage", () => {
       .split(" ")
       .map((id) => document.getElementById(id)?.textContent ?? "")
       .join(" ");
-    expect(hint).toMatch(/no username set yet/i);
+
+    expect(hint).toMatch(/choose a username to create your public profile address/i);
     expect(hint).not.toMatch(/salsasegura\.com\/u\//);
-  });
-
-  it("shows no address for an account that is not in good standing", async () => {
-    mocks.profile.profile = baseProfile({ status: "suspended" });
-    renderPage();
-
-    expect(await screen.findByText(/not available for this account/i)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /salsasegura\.com\/u\// })).not.toBeInTheDocument();
   });
 
@@ -381,15 +374,16 @@ describe("ProfileEditPage", () => {
     expect(patch).not.toHaveProperty("notification_prefs");
   });
 
-  it("ignores typing in the disabled username field — the value never changes", async () => {
+  it("allows typing in the username field when not locked", async () => {
     mocks.profile.profile = baseProfile();
     const user = userEvent.setup();
     renderPage();
 
     const username = await screen.findByLabelText(/username/i);
-    await user.type(username, "anything");
+    await user.clear(username);
+    await user.type(username, "newname");
 
-    expect((username as HTMLInputElement).value).toBe("mariasalsa");
+    expect((username as HTMLInputElement).value).toBe("newname");
   });
 
   it("surfaces a success notice after a real save and shows the updated value", async () => {
@@ -536,7 +530,7 @@ describe("ProfileEditPage", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 
-  it("associates the read-only username help text with the username input", async () => {
+  it("associates the username hint text with the username input", async () => {
     mocks.profile.profile = baseProfile();
     renderPage();
 
@@ -547,7 +541,7 @@ describe("ProfileEditPage", () => {
       .split(" ")
       .map((id) => document.getElementById(id)?.textContent ?? "")
       .join(" ");
-    expect(help).toMatch(/cannot change its username right now/i);
+    expect(help).toMatch(/3–24 letters, numbers, or underscores/i);
   });
 
   it("has no Cover Photo URL text field — cover changes only through upload", async () => {

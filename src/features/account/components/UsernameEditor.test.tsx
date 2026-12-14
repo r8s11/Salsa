@@ -47,10 +47,11 @@ describe("UsernameEditor", () => {
     expect(screen.queryByRole("link", { name: /salsasegura\.com\/u\// })).not.toBeInTheDocument();
   });
 
-  it("shows no address when no username is set", () => {
-    renderEditor({ currentUsername: null });
+  it("shows create-address prompt when no username is set", () => {
+    renderEditor({ currentUsername: null, onSave: vi.fn() });
 
-    expect(screen.getByText(/no username set yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/choose a username to create your public profile address/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Create username" })).toBeDisabled();
   });
 
   it("labels the input and describes it with the address and the locked note", () => {
@@ -265,6 +266,65 @@ describe("UsernameEditor", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/account can no longer change usernames/i);
     expect(screen.queryByText(/username saved/i)).not.toBeInTheDocument();
+  });
+
+
+  it("creates a first-time username and shows the profile address", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn().mockResolvedValue({ username: "mariasalsa", username_version: 1 });
+    renderEditor({ currentUsername: null, onSave, checkAvailability: vi.fn().mockResolvedValue(true), checkDelayMs: 0 });
+
+    const input = screen.getByLabelText("Username");
+    expect(input).not.toBeDisabled();
+    await user.type(input, "mariasalsa");
+
+    expect(await screen.findByText("mariasalsa is available.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Create username" })).toBeEnabled();
+    await user.click(await screen.findByRole("button", { name: "Create username" }));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledWith("mariasalsa", undefined));
+    expect(await screen.findByText(/username saved/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "salsasegura.com/u/mariasalsa" })).toHaveAttribute(
+      "href",
+      "/u/mariasalsa"
+    );
+  });
+
+  it("does not show validation errors for empty untouched input", () => {
+    renderEditor({ currentUsername: null, onSave: vi.fn() });
+
+    const input = screen.getByLabelText("Username");
+    expect(input).not.toHaveAttribute("aria-invalid");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Create username" })).toBeDisabled();
+  });
+
+  it("rejects invalid format for first-time creation", async () => {
+    const user = userEvent.setup();
+    renderEditor({ currentUsername: null, onSave: vi.fn(), checkDelayMs: 0 });
+
+    const input = screen.getByLabelText("Username");
+    await user.type(input, "ab");
+
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByRole("status")).toHaveTextContent(/3-24 letters, numbers, or underscores/i);
+    expect(screen.getByRole("button", { name: "Create username" })).toBeDisabled();
+  });
+
+  it("shows checking state during availability lookup", async () => {
+    const user = userEvent.setup();
+    let availabilityResolver!: (value: boolean) => void;
+    const checkAvailability = vi.fn().mockImplementation(
+      () => new Promise<boolean>((res) => { availabilityResolver = res; })
+    );
+    renderEditor({ currentUsername: null, onSave: vi.fn(), checkAvailability, checkDelayMs: 0 });
+
+    const input = screen.getByLabelText("Username");
+    await user.type(input, "newname");
+
+    expect(await screen.findByText(/checking/i)).toBeInTheDocument();
+    availabilityResolver(true);
+    expect(await screen.findByText("newname is available.")).toBeInTheDocument();
   });
 
   it("shows a retry after a failed save and keeps the typed value", async () => {

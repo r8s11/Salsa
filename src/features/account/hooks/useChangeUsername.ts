@@ -6,7 +6,7 @@ import type { OwnProfile } from "../model/account";
 export function useChangeUsername(userId: string | undefined) {
   const queryClient = useQueryClient();
 
-  return useCallback(async (username: string, expectedVersion: number) => {
+  return useCallback(async (username: string, expectedVersion: number | undefined) => {
     if (!userId) throw new Error("Sign in to change your username.");
     const confirmed = await changeOwnUsername(username, expectedVersion);
     queryClient.setQueryData<OwnProfile>(["profile", "mine", userId], (profile) => {

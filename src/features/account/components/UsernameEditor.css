@@ -89,6 +89,13 @@
   margin: 2px 0 0;
 }
 
+.username-editor__hint {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  margin: 2px 0 0;
+}
+
 .username-editor__address a {
   color: var(--gold-light);
 }

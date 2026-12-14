@@ -1851,3 +1851,8 @@ Checks still owed:
 
 - Documented the reusable validation contract: one row per growth concern (docs, plan, evidence, public routes/SEO, metadata, JSON-LD, links, accessibility/mobile, provenance, analytics/privacy, sharing, regression, ownership, database behavior), each with its existing command. No competing framework added. `npm run check:docs` passed.
 - Limitation: external growth contracts not re-read this pass; `check:seo` needs a build and was not executed.
+
+## 2026-12-14 — Session 392 analytics taxonomy
+
+- Inventoried the growth analytics events (`$pageview`, event_viewed, event_rsvp_clicked, event_shared, event_calendar_downloaded, submission lifecycle, publish, host create, check-in, onboarding, shop, Umami/first-party touch mirrors, AI-referrer class) with trigger, properties, privacy/dedupe, metric and status, plus consent and exposure. Every send passes the shared privacy-signal gate; no analytics code changed. `npm run check:docs` passed.
+- Limitation: external taxonomy file not re-read this pass; AI-referral class has no dashboard consumer yet.

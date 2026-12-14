@@ -2080,3 +2080,8 @@ Checks still owed:
 
 - Extended `scripts/storage-acceptance/verify.mjs` with seven deterministic media-contract cases (public read, missing-path 404, shared path denied with bytes unchanged, repeat upload vs upsert, reverse deletes, unrelated removal denied, traversal rejected): 14/14 passed. Recorded in `docs/operations/test-scenario-contract` catalog what runs and what stays a specification (independent crops, cache invalidation). No production code changed. `npm run check:docs` passed.
 - Limitation: the no-Docker server is a local fake, not Supabase Storage.
+
+## 2026-12-14 — Session 129 workshop and affiliation notices
+
+- Verified the uncommitted migration `20261213190000_workshop_and_affiliation_notifications.sql` (workshop notices on publish/reschedule/cancel, affiliation request/decision notices with claim-time suppression, price state never `free` when unknown): full migration replay clean on a disposable Postgres 17, and a rolled-back role-scoped acceptance where all 17 assertions returned true. Handoff recorded in the playbook.
+- Limitation: acceptance is a hand-written script, not yet added to verify.mjs; the migration is committed with this session.

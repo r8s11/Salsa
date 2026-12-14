@@ -117,7 +117,7 @@ Archived: 103 sessions (numbers 1–30, 35–48, 50–62, 63–85, 101–124, 14
 | 122 | Preferences | [Respect preferences and unsubscribe for inquiry and engagement alerts](sessions/122-preferences-and-inquiry-alerts.md) | 106 | done | subq/subq-savant-1.4 | 2026-12-10 |
 | 123 | Instructor updates · **opus/ Sol/ astra** | [Notify about announcements and availability](sessions/123-announcement-and-availability-alerts.md) | 121, 122 | done | openrouter/nvidia/nemotron-3.5-super-vl:free | 2026-12-10 |
 | 124 | Reminders · **opus/ Sol/ astra** | [Remind eligible participants only about confirmed lessons](sessions/124-lesson-reminders.md) | 122, 115 | done |  |  |
-| 129 | Activity notices | [Notify about workshops and affiliation requests](sessions/129-workshop-and-affiliation-notifications.md) | 121, 122, 113 | todo |  |  |
+| 129 | Activity notices | [Notify about workshops and affiliation requests](sessions/129-workshop-and-affiliation-notifications.md) | 121, 122, 113 | done |  |  |
 
 ---
 

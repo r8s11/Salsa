@@ -1927,3 +1927,8 @@ Checks still owed:
 
 - Created a standalone three-variant positioning experiment (`docs/operations/positioning-copy-experiment.md` + static `positioning-copy-preview.html`) for the "find a night this week" use case: honest listings, everything in one place with recorded prices only, city remembered. Same destination, no superiority claims, with a comprehension test plan; homepage copy untouched. `npm run check:docs` passed.
 - Limitation: no participant test ran; preview is not deployed.
+
+## 2026-12-14 — Session 364 weekend planning card
+
+- Wrote `docs/operations/weekend-planning-card-sample.md`: a forwardable NYC weekend card (Dec 18–20) with one approved Friday social (Candela Fridays, Salsamania NYC) and one later December social labeled as planning ahead (Cocktails & Dance, Ritmos 60), each read from its public page on 2026-12-14. States validity and expiry, is plain accessible text with no media, gives the canonical untagged city link, and is distinct from 288's single-event share. `npm run check:docs` passed.
+- Limitation: dated snapshot; only two nights had readable public pages; prices/end times absent as unrecorded.

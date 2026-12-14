@@ -111,6 +111,79 @@ try {
     assert.equal(anonRemove.error, null);
   });
 
+  // Session 427: media-contract cases the existing harness can run. Each is
+  // deterministic (fixed ids, no clock), states a negative assertion, and uses
+  // the same fake storage server as the cases above.
+  const publicObjectUrl = (owner, path) =>
+    owner.storage.from("profile-media").getPublicUrl(path).data.publicUrl;
+
+  await check("public read needs no actor, missing path is not listed", async () => {
+    const upload = await owner.storage
+      .from("profile-media")
+      .upload(`${ownerId}/private.webp`, png, { contentType: png.type });
+    assert.equal(upload.error, null);
+    assert.equal((await fetch(publicObjectUrl(owner, `${ownerId}/private.webp`))).status, 200);
+    // A path that was never written is a plain 404, not a redirect to a listing.
+    const response = await fetch(publicObjectUrl(owner, `${ownerId}/missing.webp`));
+    assert.equal(response.status, 404);
+    assert.equal(response.headers.get("location"), null);
+  });
+
+  await check("shared placement: other owner cannot overwrite the same path", async () => {
+    // Same key, different actor: the second upload is denied, so the first stays.
+    const upload = await other.storage
+      .from("profile-media")
+      .upload(`${ownerId}/private.webp`, png, { contentType: png.type, upsert: true });
+    assert.equal(Number(upload.error?.statusCode), 403);
+    const bytes = new Uint8Array(await readFile(join(root, "profile-media", ownerId, "private.webp")));
+    assert.deepEqual(bytes, new Uint8Array([137, 80, 78, 71]));
+  });
+
+  await check("repeated upload without upsert is rejected, with upsert succeeds", async () => {
+    const again = await owner.storage
+      .from("profile-media")
+      .upload(`${ownerId}/private.webp`, png, { contentType: png.type });
+    assert.equal(Number(again.error?.statusCode), 400);
+    const upsert = await owner.storage
+      .from("profile-media")
+      .upload(`${ownerId}/private.webp`, png, { contentType: png.type, upsert: true });
+    assert.equal(upsert.error, null);
+  });
+
+  await check("order: reverse deletes leave no object behind", async () => {
+    const first = await owner.storage
+      .from("profile-media")
+      .upload(`${ownerId}/order-a.webp`, png, { contentType: png.type });
+    const second = await owner.storage
+      .from("profile-media")
+      .upload(`${ownerId}/order-b.webp`, png, { contentType: png.type });
+    assert.equal(first.error, null);
+    assert.equal(second.error, null);
+    await owner.storage.from("profile-media").remove([`${ownerId}/order-b.webp`]);
+    await owner.storage.from("profile-media").remove([`${ownerId}/order-a.webp`]);
+    for (const name of ["order-a.webp", "order-b.webp"]) {
+      assert.equal((await fetch(publicObjectUrl(owner, `${ownerId}/${name}`))).status, 404);
+    }
+  });
+
+  await check("removal by an unrelated actor is denied and the object stays", async () => {
+    const remove = await other.storage.from("profile-media").remove([`${ownerId}/private.webp`]);
+    assert.equal(Number(remove.error?.statusCode), 403);
+    assert.equal((await fetch(publicObjectUrl(owner, `${ownerId}/private.webp`))).status, 200);
+  });
+
+  await check("path traversal is rejected", async () => {
+    const { error } = await owner.storage
+      .from("profile-media")
+      .upload(`${ownerId}/../../event-flyers/evil.png`, png, { contentType: png.type });
+    assert.ok(error, "a traversal path must fail");
+  });
+
+  await check("final cleanup", async () => {
+    const remove = await owner.storage.from("profile-media").remove([`${ownerId}/private.webp`]);
+    assert.equal(remove.error, null);
+  });
+
   console.log(`${passed.length}/${passed.length} no-Docker Storage checks passed`);
 } finally {
   server?.close();

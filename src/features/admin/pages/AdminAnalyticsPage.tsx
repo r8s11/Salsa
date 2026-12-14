@@ -11,6 +11,7 @@ import OperationalInsights from "../components/analytics/OperationalInsights";
 import AnalyticsReporting from "../components/analytics/AnalyticsReporting";
 import AnalyticsMonitoring from "../components/analytics/AnalyticsMonitoring";
 import CoverageSection from "../components/analytics/CoverageSection";
+import AdminErrorBanner from "../components/common/AdminErrorBanner";
 import InstructorMetricList from "../../../components/desk/InstructorMetricList";
 import { fetchAdminInstructorStats } from "../api/analyticsRepo";
 import { INITIAL_OFFSETS, type OperationOffsets } from "../model/operationalAnalytics";
@@ -129,12 +130,11 @@ export default function AdminAnalyticsPage() {
         {instructorStats.isPending ? (
           <p className="admin-analytics-page__state" role="status">Loading instructor analytics…</p>
         ) : instructorStats.isError ? (
-          <div className="admin-banner admin-banner--error" role="alert">
-            <p>We couldn’t load instructor analytics.</p>
-            <button type="button" className="admin-btn admin-btn--secondary" onClick={() => void instructorStats.refetch()}>
-              Try again
-            </button>
-          </div>
+          <AdminErrorBanner
+            message="We couldn’t load instructor analytics."
+            onRetry={() => void instructorStats.refetch()}
+            retryLabel="Try again"
+          />
         ) : (
           <InstructorMetricList
             keys={["inquiries", "replied", "accepted", "completed"]}
@@ -144,16 +144,7 @@ export default function AdminAnalyticsPage() {
       </section>
 
       {error && (
-        <div className="admin-banner admin-banner--error" role="alert">
-          <p>{error}</p>
-          <button
-            type="button"
-            className="admin-btn admin-btn--secondary"
-            onClick={() => refetch()}
-          >
-            Retry analytics
-          </button>
-        </div>
+        <AdminErrorBanner message={error} onRetry={() => refetch()} retryLabel="Retry analytics" />
       )}
 
       <section aria-labelledby="admin-analytics-activity-title">

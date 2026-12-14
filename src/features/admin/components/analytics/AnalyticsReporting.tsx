@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { fetchAnalyticsReport } from "../../api/analyticsRepo";
 import { dateRangeFor, type EngagementSort, type EntityPerformanceOptions, type TimeRange } from "../../model/analyticsQuery";
 import { REPORTS, reportCsv, reportFilename, type ReportKind } from "../../model/operationalAnalytics";
+import AdminErrorBanner from "../common/AdminErrorBanner";
 import "./OperationalInsights.css";
 
 export default function AnalyticsReporting({ period, engagementSort, entityOptions }: { period: TimeRange; engagementSort: EngagementSort; entityOptions: EntityPerformanceOptions }) {
@@ -35,6 +36,6 @@ export default function AnalyticsReporting({ period, engagementSort, entityOptio
     <button className="admin-btn admin-btn--secondary" type="button" disabled={busy} onClick={() => void exportReport()}>{busy ? "Exporting report…" : error ? "Retry export" : "Export Report"}</button>
     <details className="analytics-reporting__help"><summary>Report scope and export limits</summary><p className="operational-insights__note">Exports use the selected reporting period and ranking order, not the visible page. Current-state reports stay independent of period. Up to 10,000 authorized rows; larger exports are explicitly marked partial. Dates use Eastern time; no submitter or private account information.</p></details>
     {message && <p role="status" className="operational-insights__note">{message}</p>}
-    {error && <div className="admin-banner admin-banner--error" role="alert">{error}</div>}
+    {error && <AdminErrorBanner message={error} />}
   </section>;
 }

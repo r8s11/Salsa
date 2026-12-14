@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog";
+import AdminErrorBanner from "../common/AdminErrorBanner";
 import "./AdminRejectSubmissionDialog.css";
 
 interface AdminRejectSubmissionDialogProps {
@@ -72,9 +73,7 @@ export default function AdminRejectSubmissionDialog({
         </p>
 
         {error && (
-          <div id={`${titleId}-error`} className="admin-banner admin-banner--error" role="alert">
-            {error}
-          </div>
+          <AdminErrorBanner id={`${titleId}-error`} message={error} />
         )}
 
         <div className="admin-field">

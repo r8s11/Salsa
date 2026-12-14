@@ -12,6 +12,7 @@ import {
   venueDisplayAddress,
 } from "../../model/venuesQuery";
 import { searchVenues } from "../../api/venuesRepo";
+import AdminErrorBanner from "../common/AdminErrorBanner";
 import "./AdminVenueForm.css";
 
 interface AdminVenueFormProps {
@@ -97,15 +98,11 @@ export default function AdminVenueForm({
       </div>
 
       {error && (
-        <div className="admin-banner admin-banner--error" role="alert">
-          <p>{error}</p>
-        </div>
+        <AdminErrorBanner message={error} />
       )}
 
       {validationError && (
-        <div id={validationErrorId} className="admin-banner admin-banner--error" role="alert">
-          <p>{validationError}</p>
-        </div>
+        <AdminErrorBanner id={validationErrorId} message={validationError} />
       )}
 
       {/* Duplicate detection — shown above the form when matches exist */}

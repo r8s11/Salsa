@@ -103,6 +103,19 @@ export const FOUNDER_REJECTION_REASON_LABEL: Record<FounderRejectionReasonCode, 
 };
 
 /**
+ * Result copy after an approval, shared by the queue and the request page:
+ * the invitation email may still be sending when the request resolves.
+ */
+export function founderInvitationOutcome(
+  email: string | null | undefined,
+  deliveryStatus: string | null | undefined
+): string {
+  return deliveryStatus === "attempting"
+    ? "Request approved. Invitation email is being sent."
+    : `Request approved. Invitation email sent to ${email}.`;
+}
+
+/**
  * View options for the filter UI.
  */
 export const FOUNDER_REQUEST_VIEWS: { view: FounderRequestView; label: string }[] = [

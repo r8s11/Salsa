@@ -17,6 +17,7 @@ import {
   applyFounderRequestFilters,
   applyFounderRequestSort,
   founderRequestViewCounts,
+  founderInvitationOutcome,
   type FounderRequestView,
   type FounderRequestFilters,
   type FounderRequestSort,
@@ -143,9 +144,10 @@ export default function AdminFounderRequestsPage() {
 
           {approveAndSendInvitationResult && (
             <p role="status">
-              {approveAndSendInvitationResult.invitationResult?.deliveryStatus === "attempting"
-                ? "Request approved. Invitation email is being sent."
-                : `Request approved. Invitation email sent to ${approveAndSendInvitationResult.invitationResult?.email}.`}
+              {founderInvitationOutcome(
+                approveAndSendInvitationResult.invitationResult?.email,
+                approveAndSendInvitationResult.invitationResult?.deliveryStatus
+              )}
             </p>
           )}
 

@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from "react-router-dom";
 import AdminEntitySelect from "../components/AdminEntitySelect";
 import { useAdminEntityDirectory } from "../hooks/useAdminEntities";
-import { ENTITY_LABELS, qualityIssueLabel, type EntityKind, type EntityStatus } from "../model";
+import { ENTITY_LABELS, entityAdminPath, qualityIssueLabel, statusText, type EntityKind, type EntityStatus } from "../model";
 import AdminPageHeader from "../../components/shell/AdminPageHeader";
 import AdminEmptyState from "../../components/common/AdminEmptyState";
 import AdminErrorBanner from "../../components/common/AdminErrorBanner";
@@ -30,7 +30,7 @@ export default function AdminEntityDirectoryPage({ kind }: { kind: EntityKind })
   const labels = ENTITY_LABELS[kind];
   const plural = labels.plural.toLowerCase();
   const singular = labels.singular.toLowerCase();
-  const basePath = `/admin/${kind === "series" ? "series" : kind === "organizer" ? "organizers" : `${kind}s`}`;
+  const basePath = entityAdminPath(kind);
   const change = (key: "q" | "status", value: string) => {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
@@ -115,7 +115,7 @@ export default function AdminEntityDirectoryPage({ kind }: { kind: EntityKind })
                       : <span className="admin-entity-page__none">Complete</span>}
                   </td>
                   <td className="admin-entity-page__cell-status">
-                    <span className={`admin-entity-page__status admin-entity-page__status--${row.status}`}>{row.status.replace(/_/g, " ")}</span>
+                    <span className={`admin-entity-page__status admin-entity-page__status--${row.status}`}>{statusText(row.status)}</span>
                   </td>
                 </tr>
               ))}

@@ -11,6 +11,7 @@ import AdminActionMenu from "../common/AdminActionMenu";
 import AdminSortableHeader from "../common/AdminSortableHeader";
 import AdminTableLoading from "../common/AdminTableLoading";
 import AdminTableEmpty from "../common/AdminTableEmpty";
+import AdminErrorBanner from "../common/AdminErrorBanner";
 import "./AdminSubmissionsTable.css";
 
 import "../common/AdminTables.css";
@@ -113,7 +114,7 @@ export default function AdminSubmissionsTable({
       aria-label="Submissions table"
       tabIndex={0}
     >
-      {error && <div className="admin-banner admin-banner--error">{error}</div>}
+      {error && <AdminErrorBanner message={error} />}
       <table className="admin-submissions-table">
         <caption className="admin-visually-hidden">Event submissions</caption>
         <thead>

@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { buildEntityForm, entityPayload, type AdminEntityRow } from "./model";
+import { buildEntityForm, entityAdminPath, entityPayload, type AdminEntityRow } from "./model";
+
+describe("entityAdminPath", () => {
+  it("uses the singular series route and the organizers route", () => {
+    expect(entityAdminPath("series")).toBe("/admin/series");
+    expect(entityAdminPath("organizer")).toBe("/admin/organizers");
+    expect(entityAdminPath("school")).toBe("/admin/schools");
+  });
+});
 
 const baseRow = (kind: AdminEntityRow["kind"]): AdminEntityRow => ({
   id: `${kind}-id`,

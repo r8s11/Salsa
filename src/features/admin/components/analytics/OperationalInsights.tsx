@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { METRO_ACTIVITY, METRO_HEALTH, OPERATIONAL_ISSUES, ORGANIZER_ACTIVITY, operationalDate, type Operations, type OperationOffsets, type Page, type Severity } from "../../model/operationalAnalytics";
+import AdminErrorBanner from "../common/AdminErrorBanner";
 import "./OperationalInsights.css";
 
 interface Props { data: Operations | null; loading: boolean; error: string | null; offsets: OperationOffsets; onOffsetsChange: (value: OperationOffsets) => void; retry: () => void }
@@ -45,7 +46,7 @@ export default function OperationalInsights({ data, loading, error, offsets, onO
     <section className="admin-card" aria-labelledby="platform-action-center-title" aria-busy={loading}>
       <h2 id="platform-action-center-title">Platform Action Center</h2>
       <p className="operational-insights__note">Current platform issues. Review and decide in existing management pages; no records are changed here.</p>
-      {error && <div role="alert" className="admin-banner admin-banner--error"><p>{error}</p><button type="button" className="admin-btn admin-btn--secondary" onClick={retry}>Retry operational insights</button></div>}
+      {error && <AdminErrorBanner message={error} onRetry={retry} retryLabel="Retry operational insights" />}
       {loading ? <State loading available={false} retry={retry}>{null}</State> : <>
         {actions.length === 0 && allAvailable && <p>No urgent platform issues found.</p>}
         {!allAvailable && <p role="status" className="operational-insights__note">Some operational sources are unavailable. Available issues remain visible; missing sources are not counted as zero.</p>}

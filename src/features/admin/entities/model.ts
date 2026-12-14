@@ -64,6 +64,13 @@ export type EntityForm = {
   organizer_id: string;
 };
 
+/** The admin route segment for a kind: `series` and `organizers` are irregular. */
+export function entityAdminPath(kind: EntityKind): string {
+  if (kind === "series") return "/admin/series";
+  if (kind === "organizer") return "/admin/organizers";
+  return `/admin/${kind}s`;
+}
+
 export const ENTITY_LABELS: Record<EntityKind, { singular: string; plural: string }> = {
   series: { singular: "Series", plural: "Series" },
   organizer: { singular: "Organizer", plural: "Organizers" },
@@ -86,6 +93,11 @@ export const QUALITY_ISSUE_LABELS: Record<string, string> = {
 
 export function qualityIssueLabel(issue: string): string {
   return QUALITY_ISSUE_LABELS[issue] ?? issue.replace(/_/g, " ").replace(/^./, (letter) => letter.toUpperCase());
+}
+
+/** Database enum text (`needs_review`) as the sentence case a reader expects (`needs review`). */
+export function statusText(status: string): string {
+  return status.replace(/_/g, " ");
 }
 
 export function buildEntityForm(row?: AdminEntityRow | null): EntityForm {

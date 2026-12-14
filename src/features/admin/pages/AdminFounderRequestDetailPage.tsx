@@ -14,6 +14,7 @@ import {
   type FounderRejectionReasonCode,
   FOUNDER_REJECTION_REASON_LABEL,
   FOUNDER_REQUEST_STATUS_LABEL,
+  founderInvitationOutcome,
 } from "../model/founderRequestsQuery";
 import "./AdminFounderRequestDetailPage.css";
 
@@ -226,9 +227,10 @@ export default function AdminFounderRequestDetailPage() {
 
         {approveAndSendInvitationResult && (
           <p className="admin-request-detail-page__outcome" role="status">
-            {approveAndSendInvitationResult.invitationResult?.deliveryStatus === "attempting"
-              ? "Request approved. Invitation email is being sent."
-              : `Request approved. Invitation email sent to ${approveAndSendInvitationResult.invitationResult?.email}.`}
+            {founderInvitationOutcome(
+              approveAndSendInvitationResult.invitationResult?.email,
+              approveAndSendInvitationResult.invitationResult?.deliveryStatus
+            )}
           </p>
         )}
       </div>

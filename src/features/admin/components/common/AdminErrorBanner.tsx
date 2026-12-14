@@ -1,10 +1,15 @@
+import type { ReactNode } from "react";
+
 interface AdminErrorBannerProps {
-  message: string;
+  /** Plain text is wrapped in a paragraph; pass nodes when the message needs its own structure. */
+  message: ReactNode;
   onRetry?: () => void;
   retryLabel?: string;
   retryDisabled?: boolean;
   /** Extra button classes, e.g. "admin-btn--sm" inside a dense card. */
   retryClassName?: string;
+  /** Anchors the banner for an error message id referenced by aria-describedby. */
+  id?: string;
 }
 
 /** Failed-load banner: one sentence naming what failed, plus a retry action. */
@@ -14,10 +19,11 @@ export default function AdminErrorBanner({
   retryLabel = "Try Again",
   retryDisabled,
   retryClassName,
+  id,
 }: AdminErrorBannerProps) {
   return (
-    <div className="admin-banner admin-banner--error" role="alert">
-      <p>{message}</p>
+    <div id={id} className="admin-banner admin-banner--error" role="alert">
+      {typeof message === "string" ? <p>{message}</p> : message}
       {onRetry && (
         <button
           type="button"

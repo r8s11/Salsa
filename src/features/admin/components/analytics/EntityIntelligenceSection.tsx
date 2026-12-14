@@ -3,6 +3,7 @@ import {
   QUALITY_LABELS, type EntityIntelligence, type EntityPerformance, type EntityPerformanceOptions,
   type EntityPerformanceRow, type OrganizerPerformanceSort, type VenuePerformanceSort,
 } from "../../model/analyticsQuery";
+import AdminErrorBanner from "../common/AdminErrorBanner";
 import "./EntityIntelligenceSection.css";
 
 type Props = {
@@ -121,7 +122,7 @@ function Leaderboard({ organizer, source, loading, available, options, onOptions
 export default function EntityIntelligenceSection({ data, loading, error, options, onOptionsChange, retry }: Props) {
   const coverage = data?.coverage, quality = data?.quality;
   return <div className="entity-intelligence" aria-label="Entity and operational intelligence">
-    {error && <div className="admin-banner admin-banner--error" role="alert"><p>{error}</p><button type="button" className="admin-btn admin-btn--secondary" onClick={retry}>Retry entity intelligence</button></div>}
+    {error && <AdminErrorBanner message={error} onRetry={retry} retryLabel="Retry entity intelligence" />}
     <Leaderboard organizer source={data?.organizers ?? null} loading={loading} available={Boolean(data?.engagementAvailable)} options={options} onOptionsChange={onOptionsChange} retry={retry} />
     <Leaderboard organizer={false} source={data?.venues ?? null} loading={loading} available={Boolean(data?.engagementAvailable)} options={options} onOptionsChange={onOptionsChange} retry={retry} />
     {data?.engagementAvailable && <p className="admin-analytics-page__insights-note">Engagement counts recorded actions during the selected period, not confirmed registrations, purchases or unique visitors. Earliest retained interaction: {dateLabel(data.firstRecordedAt)}; earlier history is unavailable. Current canonical associations determine attribution.</p>}

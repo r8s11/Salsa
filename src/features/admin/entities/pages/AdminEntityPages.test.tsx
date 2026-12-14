@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import AdminEntityDirectoryPage from "./AdminEntityDirectoryPage";
 import AdminEntityDetailPage from "./AdminEntityDetailPage";
-import type { AdminEntityRow, EntityKind } from "../model";
+import { entityAdminPath, type AdminEntityRow, type EntityKind } from "../model";
 import type { WorkspaceMember } from "../../../workspaces/model";
 
 const mocks = vi.hoisted(() => ({
@@ -68,7 +68,7 @@ function renderDirectory(kind: EntityKind) {
 }
 
 function renderDetail(kind: EntityKind, id: string) {
-  const directory = kind === "organizer" ? "organizers" : kind === "series" ? "series" : `${kind}s`;
+  const directory = entityAdminPath(kind).replace("/admin/", "");
   return render(
     <MemoryRouter initialEntries={[`/admin/${directory}/${id}`]}>
       <Routes>
@@ -78,7 +78,7 @@ function renderDetail(kind: EntityKind, id: string) {
   );
 }
 function renderCreate(kind: EntityKind) {
-  const directory = kind === "organizer" ? "organizers" : kind === "series" ? "series" : `${kind}s`;
+  const directory = entityAdminPath(kind).replace("/admin/", "");
   return render(
     <MemoryRouter initialEntries={[`/admin/${directory}/new`]}>
       <Routes>

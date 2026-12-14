@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useDebouncedSearch } from "../../../../shared/hooks/useDebouncedSearch";
 import { useAdminDjEventCandidates, useAdminDjSetEvent } from "../hooks/useAdminEntities";
-import type { AdminLinkedEvent } from "../model";
+import { statusText, type AdminLinkedEvent } from "../model";
 import { formatAdminMediumDate } from "../../model/dateFormat";
 import AdminErrorBanner from "../../components/common/AdminErrorBanner";
 import AdminSectionCard from "../../components/common/AdminSectionCard";
@@ -57,7 +57,7 @@ export default function AdminDjGigsSection({ djId, linkedEvents }: AdminDjGigsSe
                 </Link>
                 <span className="admin-dj-gigs__meta">
                   <time dateTime={event.event_date}>{formatAdminMediumDate(event.event_date)}</time>
-                  <span className="admin-dj-gigs__status">{event.status.replace(/_/g, " ")}</span>
+                  <span className="admin-dj-gigs__status">{statusText(event.status)}</span>
                 </span>
               </span>
               <button

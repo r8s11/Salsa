@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { coveragePercent, usualNight, type Coverage } from "../../model/coverage";
 import { operationalDate } from "../../model/operationalAnalytics";
+import AdminErrorBanner from "../common/AdminErrorBanner";
 import "./OperationalInsights.css";
 
 interface Props { data: Coverage | null; loading: boolean; error: string | null; retry: () => void }
@@ -29,10 +30,7 @@ export default function CoverageSection({ data, loading, error, retry }: Props) 
           This is current state, so the reporting period does not apply. It shows whether known nights stay listed, not how much of a city&rsquo;s scene is known.
         </p>
         {error && (
-          <div role="alert" className="admin-banner admin-banner--error">
-            <p>{error}</p>
-            <button type="button" className="admin-btn admin-btn--secondary" onClick={retry}>Retry coverage</button>
-          </div>
+          <AdminErrorBanner message={error} onRetry={retry} retryLabel="Retry coverage" />
         )}
         {loading ? (
           <div role="status" className="operational-insights__loading">

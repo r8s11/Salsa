@@ -30,9 +30,13 @@ export function formatAdminShortDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-US", SHORT_DATE);
 }
 
-/** Reader's language and time zone, with explicit short-month fields. */
+/**
+ * Reader's time zone and convention, in English. The locale is pinned because
+ * the browser language is not always a usable one: under `C`/`und` the default
+ * renders "2026 M09 1" instead of a readable date.
+ */
 export function formatAdminLocalDate(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, SHORT_DATE);
+  return new Date(iso).toLocaleDateString("en-US", SHORT_DATE);
 }
 
 const MEDIUM_DATE = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });

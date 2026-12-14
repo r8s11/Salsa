@@ -22,12 +22,15 @@ const SHAPES = [
     what: "MemoryRouter + QueryClientProvider test wrapper",
     pattern: /new QueryClient\(\{[\s\S]*?retry: false/,
     primitive: "renderRoutes / testQueryClient in src/test/renderRoutes.tsx",
+    // The shared helper's own definition is not a repeat of it.
+    ignore: (file) => file.endsWith("src/test/renderRoutes.tsx"),
   },
   {
     id: "inline-error-banner",
     what: "admin error banner markup written by hand",
     pattern: /className="admin-banner admin-banner--error"/,
     primitive: "AdminErrorBanner",
+    ignore: (file) => file.endsWith("AdminErrorBanner.tsx"),
   },
   {
     id: "dead-admin-primitive",
@@ -55,7 +58,8 @@ const SHAPES = [
     id: "field-wrapper",
     what: "label + control + helper field wrapper",
     pattern: /<div className="admin-field">/,
-    primitive: "AdminEntityField or the feature's field primitive",
+    primitive: "AdminField in src/features/admin/components/common/AdminField.tsx",
+    ignore: (file) => file.endsWith("AdminField.tsx"),
   },
   {
     id: "irregular-route-segment",

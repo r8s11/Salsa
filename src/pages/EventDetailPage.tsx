@@ -26,6 +26,7 @@ import VenueMapCard from "../features/events/components/VenueMapCard";
 import { useEventViewTouch } from "../features/events/hooks/useEventViewTouch";
 import { databaseEventToScheduleX } from "../features/events/model/convert";
 import { selectRelatedEvents } from "../features/events/model/relatedEvents";
+import { soloConfidence } from "../features/events/model/soloConfidence";
 import EventEntityLinks from "../features/events/components/EventEntityLinks";
 import EventLineup from "../features/events/components/EventLineup";
 import PersonalCreditRequest from "../features/events/components/PersonalCreditRequest";
@@ -511,6 +512,26 @@ export default function EventDetailPage() {
                 <Link to={metroLandingHref}>All {metroName(event.city)} events</Link>
               </p>
             )}
+
+            {(() => {
+              const cues = soloConfidence(scheduleEvent);
+              const known = cues.filter((cue) => cue.state !== "not_listed");
+              if (known.length === 0) return null;
+              return (
+                <section className="event-page__solo" aria-labelledby="solo-heading">
+                  <h2 id="solo-heading" className="event-page__solo-title">Coming alone?</h2>
+                  <ul className="event-page__solo-list">
+                    {cues.map((cue) => (
+                      <li key={cue.id} data-state={cue.state}>
+                        <span>{cue.label}</span>{" "}
+                        <strong>{cue.value}</strong>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link to="/help/dancing-alone">Read the guide to dancing alone</Link>
+                </section>
+              );
+            })()}
 
             {practicalFacts.length > 0 && (
               <dl className="event-page__practical" aria-label="Practical details">

@@ -1866,3 +1866,8 @@ Checks still owed:
 
 - Filled the Boston market-intelligence overview from the official Boston 2025 neighborhood estimates (data.boston.gov, U.S. Census ACS inputs): about 716,000 residents across 24 neighborhoods, largest Dorchester 123,056, Roxbury 56,800, Brighton 55,869, East Boston 46,892, Jamaica Plain 42,949. Explicitly labelled as resident estimates, not dancer counts; venues/transit/search demand stay TBD. No product code changed.
 - Limitation: market file only; other city sections remain unsourced.
+
+## 2026-12-14 — Session 358 solo confidence cue
+
+- Added "Coming alone?" cues to the event detail page from recorded facts only: class/workshop type, beginner-friendly taxonomy tag, and a partner rule only when an explicit note states it; absent facts read "Not listed", with a link to the dancing-alone guide. `soloConfidence` model tested (3), EventDetailPage suite passed 41, tsc and ESLint clean.
+- Limitation: facts only; no partner claim without an explicit note; click lift needs live traffic.

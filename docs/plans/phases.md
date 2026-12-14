@@ -727,7 +727,7 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 | 355 | AB | [Turn an event decision into a personal plan](sessions/355-calendar-plan-intention.md) | — | done |  |  |
 | 356 | AB | [Rescue a dancer from a zero-result search](sessions/356-no-result-recovery.md) | — | done |  |  |
 | 357 | AB | [Remember a visitor's explicitly chosen city](sessions/357-return-to-last-city.md) | — | done |  |  |
-| 358 | AB | [Reduce uncertainty for people arriving alone](sessions/358-first-visit-confidence.md) | — | todo |  |  |
+| 358 | AB | [Reduce uncertainty for people arriving alone](sessions/358-first-visit-confidence.md) | — | done |  |  |
 | 359 | AB | [Explain event cost in a decision-ready format](sessions/359-price-mapping.md) | — | done |  |  |
 | 360 | AB | [Provide clear feedback when an event changes](sessions/360-event-change-feedback.md) | — | done |  |  |
 | 361 | AB | [Remove one unnecessary barrier to anonymous discovery](sessions/361-sludge-walkthrough.md) | — | done |  |  |

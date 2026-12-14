@@ -73,8 +73,11 @@ export function EntityDirectoryIntro({ id, title, children }: { id: string; titl
   );
 }
 
-/** A labelled select for the directory filter forms, with an "All/Any" first option. */
-export function DirectorySelect({ label, name, value, all, onChange, children, ariaDescription, disabled }: {
+/**
+ * A labelled select for the directory filter forms, with an "All/Any" first
+ * option. `hint` is helper text tied to the control with `aria-describedby`.
+ */
+export function DirectorySelect({ label, name, value, all, onChange, children, ariaDescription, hint, hintId, disabled }: {
   label: string;
   name?: string;
   value: string;
@@ -82,15 +85,18 @@ export function DirectorySelect({ label, name, value, all, onChange, children, a
   onChange: (value: string) => void;
   children: ReactNode;
   ariaDescription?: string;
+  hint?: ReactNode;
+  hintId?: string;
   disabled?: boolean;
 }) {
   return (
     <label>
       <span>{label}</span>
-      <select name={name} aria-label={label} aria-description={ariaDescription} value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)}>
+      <select name={name} aria-label={label} aria-description={ariaDescription} aria-describedby={hint ? hintId : undefined} value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)}>
         <option value="">{all}</option>
         {children}
       </select>
+      {hint && <small id={hintId}>{hint}</small>}
     </label>
   );
 }

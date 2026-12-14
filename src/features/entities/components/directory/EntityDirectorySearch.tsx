@@ -1,6 +1,6 @@
 import { LayoutGrid } from "lucide-react";
 import { ENTITY_GLYPHS } from "../../model/entityGlyphs";
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { useMetros } from "../../../metros/hooks/useMetros";
 import { NYC_SUBLOCATIONS } from "../../../metros/model/sublocation";
 import type { DirectorySearch } from "../../hooks/useEntityDirectory";
@@ -55,6 +55,7 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
   // reports an honest empty state instead of silently changing the city.
   const cityOptions = metros;
   const city = draftCity;
+  const timeHintId = useId();
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -83,7 +84,7 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
   }
 
   return (
-    <form className={kind ? "entity-directory__search" : "entity-directory__search entity-directory__search--typed"} role="search" onSubmit={submit}>
+    <form className={kind ? "entity-directory__search" : "entity-directory__search entity-directory__search--typed"} aria-label={kind ? "Search this directory" : "Search the directory"} onSubmit={submit}>
       <label className="entity-directory__query">
         <span>Search</span>
         <input
@@ -137,13 +138,15 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
             <span>Date</span>
             <input type="date" name="date" value={teaching.date ?? ""} onChange={(event) => setCriterion("date", event.target.value)} />
           </label>
-          <label>
-            <span>Time</span>
-            <input type="time" name="time" value={teaching.time ?? ""} disabled={!teaching.date} aria-describedby="lesson-time-hint"
-              onChange={(event) => setCriterion("time", event.target.value)} />
-            <small id="lesson-time-hint">Pick a date first. Matched against usual hours, not booked slots.</small>
-            <span className="entity-directory__zone">Searched in {searchZone(city)}</span>
-          </label>
+          <DirectorySelect label="Time" name="time" value={teaching.time ?? ""} all="Any time" disabled={!teaching.date}
+            onChange={(value) => setCriterion("time", value)}
+            hintId={timeHintId}
+            hint={<>Pick a date first. Matched against usual hours, not booked slots. Searched in {searchZone(city)}.</>}>
+            {Array.from({ length: 48 }, (_, index) => {
+              const time = `${String(Math.floor(index / 2)).padStart(2, "0")}:${index % 2 ? "30" : "00"}`;
+              return <option key={time} value={time}>{time}</option>;
+            })}
+          </DirectorySelect>
           <DirectoryChoice type="checkbox" name="accepting" className="entity-directory__check" checked={teaching.accepting ?? false} onChange={(checked) => setCriterion("accepting", checked)}>
             <span>Accepting new inquiries</span>
           </DirectoryChoice>

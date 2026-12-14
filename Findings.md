@@ -1897,3 +1897,8 @@ Checks still owed:
 
 - Designed a one-variable experiment on the homepage event feed: labeled compare toggle vs no toggle, with useful-action, refusal, privacy, accessibility and harm measures, before/after assignment, sample limits, stop rule and existing-taxonomy instrumentation. No code changed, no visitor assigned, no result claimed; the compare toggle has no analytics event yet (stated, not filled). `npm run check:docs` passed.
 - Limitation: no flag mechanism or baseline exists.
+
+## 2026-12-14 — Session 381 interview script
+
+- Prepared a five-question voluntary interview script, consent wording, an anonymized per-participant analysis template and a small-sample decision rule (adopt only at 3+/5 with no guardrail harm) for people who used a public route. Nobody was contacted and no response is recorded. `npm run check:docs` passed.
+- Limitation: no interviews ran.

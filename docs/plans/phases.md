@@ -700,7 +700,7 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 | 338 | Z | [Prepare a concierge-ready dance discovery resource](sessions/338-hotel-concierge-dance-kit.md) | — | todo |  |  |
 | 339 | Z | [Prepare useful local community answers with optional relevant links](sessions/339-community-post-answers.md) | — | todo |  |  |
 | 340 | Z | [Produce a short-form city dance discovery campaign kit](sessions/340-short-video-discovery-kit.md) | — | todo |  |  |
-| 341 | Z | [Create a public press and community resource page](sessions/341-public-media-resource-kit.md) | — | todo |  |  |
+| 341 | Z | [Create a public press and community resource page](sessions/341-public-media-resource-kit.md) | — | done |  |  |
 
 ## Phase AA — Acquisition measurement and recovery
 
@@ -712,7 +712,7 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 | 345 | AA | [Measure whether acquired visitors act on listings](sessions/345-event-intent-click-metrics.md) | — | done |  |  |
 | 346 | AA | [Establish a branded and nonbranded search baseline](sessions/346-brand-search-baseline.md) | — | todo |  |  |
 | 347 | AA | [Measure AI-origin referral visits separately from citations](sessions/347-ai-referral-measurement.md) | — | done |  |  |
-| 348 | AA | [Identify high-demand content gaps without creating thin pages](sessions/348-search-coverage-gap-monitor.md) | — | todo |  |  |
+| 348 | AA | [Identify high-demand content gaps without creating thin pages](sessions/348-search-coverage-gap-monitor.md) | — | done |  |  |
 | 349 | AA | [Find external referral destinations leading to stale or withdrawn events](sessions/349-event-discovery-stale-link-check.md) | — | todo |  |  |
 | 350 | AA | [Create a measurable zero-paid-spend acquisition experiment board](sessions/350-free-acquisition-experiment-board.md) | — | todo |  |  |
 | 351 | AA | [Design a ten-person real-user acquisition measurement cohort](sessions/351-first-ten-acquisition-cohort.md) | — | todo |  |  |

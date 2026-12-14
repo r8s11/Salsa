@@ -1841,3 +1841,8 @@ Checks still owed:
 
 - Extended the external draft `brooklyn-dance-guide-draft-2026-12-12.md` with dated, sourced Brooklyn facts: population 2,736,074 in 2020 (NYC Open Data, ~31% of NYC; 2030 projection 2,754,009), coextensive with Kings County, ~69 sq mi land area (Wikipedia citing U.S. Census). Location boundaries were checked. Dev data read-only showed 36 upcoming NYC events but none tagged Brooklyn, so the guide stays an unpublished draft with its gate. No product code changed.
 - Limitation: approved Brooklyn events and conflicting host times remain unverified; no indexable page until supply and verification exist.
+
+## 2026-12-14 — Session 388 discovery component inventory
+
+- Inventoried the reusable discovery components (event card, comparison, facts/upcoming lists, venue summary, prices, beginner guidance, empty states, filters, calendar actions, recommendations) with reuse and accessibility state, and wrote a bounded interface contract (approved records only, recorded facts only, distinct loading/empty/error states, 44px keyboard-reachable controls, no ranking, full list kept). No component changed; the shared primitives already meet the need. `npm run check:docs` passed.
+- Limitation: external growth workspace docs not re-read this pass; no dependency added.

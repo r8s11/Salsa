@@ -774,7 +774,7 @@ Optional waves and cross-session reuse are documented in the external growth wor
 | 385 | AE | [Shared search-intent intelligence](sessions/385-shared-search-intent-intelligence.md) | — | done |  |  |
 | 386 | AE | [Audience intelligence and Jobs to Be Done](sessions/386-audience-intelligence-jobs-to-be-done.md) | — | done |  |  |
 | 387 | AE | [Shared SEO and AEO implementation utilities](sessions/387-shared-seo-aeo-implementation-utilities.md) | — | done |  |  |
-| 388 | AE | [Reusable discovery component foundation](sessions/388-reusable-discovery-component-foundation.md) | — | todo |  |  |
+| 388 | AE | [Reusable discovery component foundation](sessions/388-reusable-discovery-component-foundation.md) | — | done |  |  |
 | 389 | AE | [Shared source verification and provenance](sessions/389-shared-source-verification-provenance.md) | — | done |  |  |
 | 390 | AE | [Shared distribution and sharing utilities](sessions/390-shared-distribution-sharing-utilities.md) | — | done |  |  |
 | 391 | AE | [Marketing messaging and brand knowledge](sessions/391-marketing-messaging-brand-knowledge.md) | — | done |  |  |

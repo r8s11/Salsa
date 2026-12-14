@@ -809,7 +809,7 @@ references, not gates.
 | 411 | AF | [Privacy-safe aggregation and metrics](sessions/411-privacy-safe-aggregation-metrics.md) | — | done |  |  |
 | 412 | AF | [Test fixtures and scenario builders](sessions/412-test-fixtures-scenario-builders.md) | — | done |  |  |
 | 413 | AF | [Onboarding and user-journey verification](sessions/413-onboarding-user-journey-verification.md) | — | todo |  |  |
-| 414 | AF | [Regression, migration and release validation](sessions/414-regression-migration-release-validation.md) | — | todo |  |  |
+| 414 | AF | [Regression, migration and release validation](sessions/414-regression-migration-release-validation.md) | — | done |  |  |
 | 415 | AG | [Public design alignment](sessions/415-public-design-alignment.md) | — | done |  |  |
 | 416 | AG | [Admin composition](sessions/416-admin-composition.md) | — | done |  |  |
 | 417 | AG | [Desk and public verification](sessions/417-desk-public-verification.md) | 415, 416 | done |  |  |

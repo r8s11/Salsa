@@ -2040,3 +2040,8 @@ Checks still owed:
 
 - Wrote `docs/operations/local-editorial-pitch.md`: eight NYC/Boston outlets with real submission routes verified on 2026-12-14, a nonpromotional dance-access angle, two tailored drafts (Brooklyn Rail Dance; City & State NY opinion), and a follow-up plan that sends nothing without the owner. No pitch was sent. `npm run check:docs` passed.
 - Limitation: drafts only; no editor relationship or reply; samples are the owner's to add.
+
+## 2026-12-14 — Session 337 university dance-club pack
+
+- Wrote `docs/operations/university-dance-club-pack.md`: six verified campus dance clubs/resource pages (Columbia, CUIMC, Brown, MIT, Northeastern Kaliente, Harvard OFA) with real channels, a permission-first one-page welcome note with city links, and a consent-based measurement note. No outreach sent. `npm run check:docs` passed.
+- Limitation: club pages can be stale; some clubs are campus-only.

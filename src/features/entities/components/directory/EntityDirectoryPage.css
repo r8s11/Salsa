@@ -136,6 +136,7 @@
 .entity-directory__search .ss-chip:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 3px; }
 /* "More types": a chip that opens onto a row of the remaining types. */
 .entity-directory__search .ss-more { display: flex; flex-wrap: wrap; gap: inherit; min-width: 0; }
+.entity-directory__search .ss-more > summary { display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; }
 .entity-directory__search .ss-more[open] { flex-basis: 100%; }
 .entity-directory__search .ss-more > summary { list-style: none; font-size: 0.875rem; font-weight: 600; }
 .entity-directory__search .ss-more > summary::-webkit-details-marker { display: none; }
@@ -156,6 +157,13 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .entity-directory__search .ss-chip:has(input:checked) svg { animation: ss-glyph-pop 380ms cubic-bezier(0.16, 1, 0.3, 1); }
+  /* The extra chips unfold downward from the summary that opened them. */
+  .entity-directory__search .ss-more[open] > :not(summary) {
+    animation: ss-more-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes ss-more-in {
+  from { opacity: 0; transform: translateY(-4px); }
 }
 
 .entity-directory__grid {

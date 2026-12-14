@@ -30,6 +30,8 @@ function searchZone(city: string | null | undefined): string {
 /** The most-searched types; the rest sit behind "More types" so they don't fill a phone screen. */
 const PRIMARY_KINDS: (PublicEntityKind | "")[] = ["", "school", "venue", "instructor", "artist", "dj"];
 const MORE_KINDS = PUBLIC_ENTITY_KINDS.filter((entityKind) => !PRIMARY_KINDS.includes(entityKind));
+const kindLabel = (value: PublicEntityKind | "") => (value ? ENTITY_LABELS[value] : "All kinds");
+const kindGlyph = (value: PublicEntityKind | "") => (value ? ENTITY_GLYPHS[value] : LayoutGrid);
 
 type Props = {
   kind?: PublicEntityKind;
@@ -66,8 +68,8 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
   }
 
   function chip(value: PublicEntityKind | "") {
-    const label = value ? ENTITY_LABELS[value] : "All kinds";
-    const Glyph = value ? ENTITY_GLYPHS[value] : LayoutGrid;
+    const label = kindLabel(value);
+    const Glyph = kindGlyph(value);
     return (
       <label key={value} className="ss-chip" title={label}>
         <input
@@ -90,6 +92,7 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
         <input
           type="search"
           aria-label="Search"
+          enterKeyHint="search"
           value={draftQuery}
           onChange={(event) => setDraftQuery(event.target.value)}
           placeholder={kind ? "Name, school or specialty" : "Search schools, venues, and artists…"}
@@ -157,9 +160,12 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
         <fieldset className="ss-kinds">
           <legend className="ss-sr">Type</legend>
           {PRIMARY_KINDS.map(chip)}
-          {/* The selected type stays visible inside the disclosure. */}
+          {/* The summary names the chosen type, so a closed disclosure still says what is filtered. */}
           <details className="ss-more" open={MORE_KINDS.includes(draftKind as PublicEntityKind) || undefined}>
-            <summary className="ss-chip">More types</summary>
+            <summary className="ss-chip">
+              <LayoutGrid size={16} aria-hidden="true" />
+              <span>{MORE_KINDS.includes(draftKind as PublicEntityKind) ? kindLabel(draftKind as PublicEntityKind) : "More types"}</span>
+            </summary>
             {MORE_KINDS.map(chip)}
           </details>
         </fieldset>

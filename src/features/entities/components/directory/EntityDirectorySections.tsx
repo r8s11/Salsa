@@ -1,8 +1,9 @@
 import { useQueries } from "@tanstack/react-query";
 import { fetchEntityDirectory } from "../../api/entitiesRepo";
 import type { DirectorySearch } from "../../hooks/useEntityDirectory";
-import { ENTITY_COLLECTIONS, type PublicEntityKind } from "../../model";
+import { ENTITY_COLLECTIONS, collectionLabel, type PublicEntityKind } from "../../model";
 import { EntityCard, InstructorCard } from "./EntityDirectoryResults";
+import { EntityDirectoryResultsRegion, EntityDirectorySkeleton, EntityDirectoryState } from "./EntityDirectoryState";
 
 // "All kinds" results read as sections in this order: places and people
 // first, then the nights themselves, then the broad taxonomy. Each kind is
@@ -32,36 +33,26 @@ export function EntityDirectorySections({ label, search, onSeeAll }: Props) {
   const retry = () => results.forEach((result) => { if (result.error) void result.refetch(); });
 
   return (
-    <section className="entity-directory__results" aria-label={label} tabIndex={-1} aria-busy={isPending}>
+    <EntityDirectoryResultsRegion label={label} busy={isPending} focusable>
       {isPending ? (
         <>
           <p className="entity-directory__loading" role="status">Loading results…</p>
-          <ul className="entity-directory__grid" aria-hidden="true">
-            {Array.from({ length: 6 }, (_, index) => <li key={index} className="entity-directory__skeleton" />)}
-          </ul>
+          <EntityDirectorySkeleton />
         </>
       ) : failed && sections.length === 0 ? (
-        <div className="entity-directory__state" role="alert">
-          <p>We couldn’t load these results.</p>
-          <button type="button" className="ui-button ui-button--secondary" onClick={retry}>Try again</button>
-        </div>
+        <EntityDirectoryState message="We couldn’t load these results." onRetry={retry} />
       ) : sections.length === 0 ? (
         <p className="entity-directory__state">No results found. Try another name or city.</p>
       ) : (
         <div className="entity-directory__borough-groups entity-directory__kind-groups">
-          {failed && (
-            <div className="entity-directory__state" role="alert">
-              <p>Some categories didn’t load.</p>
-              <button type="button" className="ui-button ui-button--secondary" onClick={retry}>Try again</button>
-            </div>
-          )}
+          {failed && <EntityDirectoryState message="Some categories didn’t load." onRetry={retry} />}
           {sections.map(({ kind, rows }) => {
             const teachers = kind === "instructor";
             const more = rows.length > PREVIEW;
             return (
               <section key={kind} aria-labelledby={`directory-section-${kind}`}>
                 <div className="entity-directory__section-head">
-                  <h2 id={`directory-section-${kind}`}>{ENTITY_COLLECTIONS[kind][0].toUpperCase() + ENTITY_COLLECTIONS[kind].slice(1)}</h2>
+                  <h2 id={`directory-section-${kind}`}>{collectionLabel(kind)}</h2>
                   {more && (
                     <button type="button" className="ui-button ui-button--ghost" onClick={() => onSeeAll(kind)}>
                       See all {ENTITY_COLLECTIONS[kind]}
@@ -80,6 +71,6 @@ export function EntityDirectorySections({ label, search, onSeeAll }: Props) {
           })}
         </div>
       )}
-    </section>
+    </EntityDirectoryResultsRegion>
   );
 }

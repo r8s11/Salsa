@@ -11,6 +11,7 @@ import { useDanceStyleOptions } from "../../../workspaces/hooks/useDanceStyleOpt
 import { fetchDjDirectory, type DjDirectoryParams } from "../../api/entitiesRepo";
 import { formatPerformanceWhen, performancePlace, performanceWhen } from "../../model/dj/djPerformances";
 import { entityHref, type DjDirectoryItem } from "../../model";
+import { DirectoryChoice, DirectorySelect, EntityDirectoryFooterLinks, EntityDirectoryIntro, EntityDirectoryPagination, EntityDirectoryResultsRegion, EntityDirectoryState } from "./EntityDirectoryState";
 import "./EntityDirectoryPage.css";
 import "./DjDirectoryPage.css";
 
@@ -104,10 +105,9 @@ export default function DjDirectoryPage() {
 
   return (
     <section className="entity-directory dj-directory" aria-labelledby="dj-directory-title">
-      <header className="entity-directory__intro">
-        <h1 id="dj-directory-title">{metroName ? `DJs in ${metroName}` : "DJ directory"}</h1>
-        <p>The DJs behind salsa and bachata nights. See where they play next, where they hold residencies, and how to book them.</p>
-      </header>
+      <EntityDirectoryIntro id="dj-directory-title" title={metroName ? `DJs in ${metroName}` : "DJ directory"}>
+        The DJs behind salsa and bachata nights. See where they play next, where they hold residencies, and how to book them.
+      </EntityDirectoryIntro>
 
       <search>
         <form className="dj-directory__filters" aria-label="Filter DJs" onSubmit={submit}>
@@ -115,54 +115,38 @@ export default function DjDirectoryPage() {
             <span>Search</span>
             <input type="search" name="q" value={draft.query} maxLength={100} autoComplete="off" onChange={(event) => field("query", event.target.value)} placeholder="Name or specialty" />
           </label>
-          <label>
-            <span>Metropolitan area</span>
-            <select name="metro" value={draft.metro} onChange={(event) => setDraft((current) => ({ ...current, metro: event.target.value, borough: "" }))}>
-              <option value="">All cities</option>
-              {metros.map((metro) => <option key={metro.slug} value={metro.slug}>{metro.name}</option>)}
-            </select>
-          </label>
+          <DirectorySelect label="Metropolitan area" name="metro" value={draft.metro} all="All cities"
+            onChange={(value) => setDraft((current) => ({ ...current, metro: value, borough: "" }))}>
+            {metros.map((metro) => <option key={metro.slug} value={metro.slug}>{metro.name}</option>)}
+          </DirectorySelect>
           {draft.metro === NYC && (
-            <label>
-              <span>NYC borough</span>
-              <select name="borough" value={draft.borough} onChange={(event) => field("borough", event.target.value)}>
-                <option value="">All boroughs</option>
-                {NYC_SUBLOCATIONS.map((borough) => <option key={borough.slug} value={borough.slug}>{borough.name}</option>)}
-              </select>
-            </label>
+            <DirectorySelect label="NYC borough" name="borough" value={draft.borough} all="All boroughs" onChange={(value) => field("borough", value)}>
+              {NYC_SUBLOCATIONS.map((borough) => <option key={borough.slug} value={borough.slug}>{borough.name}</option>)}
+            </DirectorySelect>
           )}
-          <label>
-            <span>Genre</span>
-            <select name="genre" value={draft.genre} onChange={(event) => field("genre", event.target.value)}>
-              <option value="">All genres</option>
-              {(styles.data ?? []).map((style) => <option key={style.slug} value={style.slug}>{style.name}</option>)}
-            </select>
-          </label>
+          <DirectorySelect label="Genre" name="genre" value={draft.genre} all="All genres" onChange={(value) => field("genre", value)}>
+            {(styles.data ?? []).map((style) => <option key={style.slug} value={style.slug}>{style.name}</option>)}
+          </DirectorySelect>
           <fieldset className="dj-directory__claimed">
             <legend>Profile</legend>
             {([["", "Any"], ["claimed", "Managed by the DJ"], ["unclaimed", "Not yet claimed"]] as const).map(([value, label]) => (
-              <label key={value || "any"}>
-                <input type="radio" name="claimed" value={value} checked={draft.claimed === value} onChange={() => field("claimed", value)} />
+              <DirectoryChoice key={value || "any"} name="claimed" value={value} checked={draft.claimed === value} onChange={() => field("claimed", value as DjDirectoryParams["claimed"])}>
                 {label}
-              </label>
+              </DirectoryChoice>
             ))}
           </fieldset>
-          <label className="dj-directory__upcoming">
-            <input type="checkbox" name="upcoming" value="1" checked={draft.upcoming} onChange={(event) => field("upcoming", event.target.checked)} />
+          <DirectoryChoice type="checkbox" name="upcoming" value="1" className="dj-directory__upcoming" checked={draft.upcoming} onChange={(checked) => field("upcoming", checked)}>
             Only DJs with upcoming performances
-          </label>
+          </DirectoryChoice>
           <button type="submit" className="ui-button ui-button--primary">Show DJs</button>
         </form>
       </search>
 
-      <section className="entity-directory__results" aria-label="DJs" aria-live="polite" aria-busy={results.isPending || results.isPlaceholderData}>
+      <EntityDirectoryResultsRegion label="DJs" live busy={results.isPending || results.isPlaceholderData}>
         {results.isPending ? (
           <p className="entity-directory__loading" role="status">Loading DJs…</p>
         ) : results.isError ? (
-          <div className="entity-directory__state" role="alert">
-            <p>We couldn’t load DJs.</p>
-            <button type="button" className="ui-button ui-button--secondary" onClick={() => void results.refetch()}>Try again</button>
-          </div>
+          <EntityDirectoryState message="We couldn’t load DJs." onRetry={() => void results.refetch()} />
         ) : items.length === 0 ? (
           <p className="entity-directory__state">No DJs match these filters. Try another city or genre, or clear “Only DJs with upcoming performances”.</p>
         ) : (
@@ -172,17 +156,12 @@ export default function DjDirectoryPage() {
               {items.map((dj) => <li key={dj.id}><DjCard dj={dj} metroName={dj.metro_slug ? metroNames.get(dj.metro_slug) ?? null : null} /></li>)}
             </ul>
             {total > PAGE_SIZE && (
-              <nav className="entity-directory__pagination" aria-label="DJ directory pages">
-                <button type="button" className="ui-button ui-button--secondary" disabled={offset === 0} onClick={() => apply(search, Math.max(0, offset - PAGE_SIZE))}>Previous</button>
-                <span>Showing {offset + 1}–{offset + items.length} of {total}</span>
-                <button type="button" className="ui-button ui-button--secondary" disabled={offset + PAGE_SIZE >= total} onClick={() => apply(search, offset + PAGE_SIZE)}>Next</button>
-              </nav>
+              <EntityDirectoryPagination offset={offset} pageSize={PAGE_SIZE} count={items.length} total={total} label="DJ directory pages" onPage={(from) => apply(search, from)} />
             )}
           </>
         )}
-      </section>
-      <p className="entity-directory__all"><Link to="/discover">Search every category</Link></p>
-      <p className="entity-directory__all"><Link to="/request-listing?kind=dj">Not listed? Request a listing</Link></p>
+      </EntityDirectoryResultsRegion>
+      <EntityDirectoryFooterLinks kind="dj" />
     </section>
   );
 }

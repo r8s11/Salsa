@@ -1,17 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import routeMeta from "../../../../shared/seo/routeMeta.json";
 import { useDocumentMeta } from "../../../../shared/seo/useDocumentMeta";
 import { filterCombinationRobots } from "../../../../shared/seo/filterCombinationRobots";
 import { canonicalUrl, generateBreadcrumbStructuredData, injectStructuredData } from "../../../../utils/seo";
-import { ENTITY_COLLECTIONS, ENTITY_DIRECTORY_PATHS, ENTITY_LABELS, type PublicEntityKind } from "../../model";
+import { ENTITY_COLLECTIONS, ENTITY_DIRECTORY_PATHS, ENTITY_LABELS, collectionLabel, type PublicEntityKind } from "../../model";
+import { EntityDirectoryFooterLinks, EntityDirectoryIntro } from "./EntityDirectoryState";
 import { hasTeachingCriteria } from "../../model/teaching";
 import { useEntityDirectory } from "../../hooks/useEntityDirectory";
 import { DiscoverHub } from "./DiscoverHub";
 import { EntityDirectoryResults } from "./EntityDirectoryResults";
 import { EntityDirectorySearch } from "./EntityDirectorySearch";
 import { EntityDirectorySections } from "./EntityDirectorySections";
-import { MANAGED_KINDS } from "../../../workspaces/model";
 import "./EntityDirectoryPage.css";
 
 export default function EntityDirectoryPage({ kind }: { kind?: PublicEntityKind }) {
@@ -48,9 +47,7 @@ export default function EntityDirectoryPage({ kind }: { kind?: PublicEntityKind 
   useEffect(() => {
     const id = "directory-breadcrumb-data";
     document.getElementById(id)?.remove();
-    const directoryLabel = kind
-      ? ENTITY_COLLECTIONS[kind].charAt(0).toUpperCase() + ENTITY_COLLECTIONS[kind].slice(1)
-      : "Discover";
+    const directoryLabel = kind ? collectionLabel(kind) : "Discover";
     const breadcrumbItems = [
       { name: "Home", url: "/" },
       { name: directoryLabel, url: path },
@@ -96,23 +93,17 @@ export default function EntityDirectoryPage({ kind }: { kind?: PublicEntityKind 
 
   return (
     <section ref={sectionRef} className={kind ? "entity-directory" : "entity-directory entity-directory--main"} aria-labelledby="entity-directory-title">
-      <header className="entity-directory__intro">
-        {kind ? (
-          <>
-            <h1 id="entity-directory-title">{label}</h1>
-            <p>
-              {kind === "instructor"
-                ? "The teachers behind the classes, workshops, and socials."
-                : "Find the people and places shaping salsa, bachata, and Latin dance near you."}
-            </p>
-          </>
-        ) : (
-          <>
-            <h1 id="entity-directory-title">Discover the scene<span className="entity-directory__dot" aria-hidden="true">.</span></h1>
-            <p>Meet local artists and find schools and venues for salsa and bachata.</p>
-          </>
-        )}
-      </header>
+      {kind ? (
+        <EntityDirectoryIntro id="entity-directory-title" title={label}>
+          {kind === "instructor"
+            ? "The teachers behind the classes, workshops, and socials."
+            : "Find the people and places shaping salsa, bachata, and Latin dance near you."}
+        </EntityDirectoryIntro>
+      ) : (
+        <EntityDirectoryIntro id="entity-directory-title" title={<>Discover the scene<span className="entity-directory__dot" aria-hidden="true">.</span></>}>
+          Meet local artists and find schools and venues for salsa and bachata.
+        </EntityDirectoryIntro>
+      )}
       <EntityDirectorySearch
         key={directory.searchKey}
         kind={kind}
@@ -135,12 +126,7 @@ export default function EntityDirectoryPage({ kind }: { kind?: PublicEntityKind 
       ) : (
         <DiscoverHub focus={browseKind} />
       )}
-      {kind && <p className="entity-directory__all"><Link to="/discover">Search every category</Link></p>}
-      {(!kind || MANAGED_KINDS.some((managed) => managed === kind)) && (
-        <p className="entity-directory__all">
-          <Link to={kind ? `/request-listing?kind=${kind}` : "/request-listing"}>Not listed? Request a listing</Link>
-        </p>
-      )}
+      <EntityDirectoryFooterLinks kind={kind} />
     </section>
   );
 }

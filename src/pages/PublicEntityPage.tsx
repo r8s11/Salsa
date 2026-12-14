@@ -30,7 +30,7 @@ import {
 } from "../features/entities/model/format";
 import { useMetros } from "../features/metros/hooks/useMetros";
 import {
-  ENTITY_COLLECTIONS,
+  collectionLabel,
   ENTITY_DIRECTORY_PATHS,
   ENTITY_LABELS,
   canonicalEntityHref,
@@ -308,11 +308,10 @@ export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
     if (!entityHref) return;
 
     const directoryPath = ENTITY_DIRECTORY_PATHS[kind];
-    const directoryLabel = ENTITY_COLLECTIONS[kind];
     const breadcrumbItems = [
       { name: "Home", url: "/" },
       {
-        name: directoryLabel.charAt(0).toUpperCase() + directoryLabel.slice(1),
+        name: collectionLabel(kind),
         url: directoryPath,
       },
       { name: entityName, url: entityHref },

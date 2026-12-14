@@ -297,3 +297,14 @@ export const ENTITY_COLLECTIONS: Record<PublicEntityKind, string> = {
   city: "cities",
   style: "dance styles",
 };
+
+/** A collection name as a heading or breadcrumb: "schools" becomes "Schools". */
+export function collectionLabel(kind: PublicEntityKind): string {
+  const name = ENTITY_COLLECTIONS[kind];
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+/** A city slug as a readable label, for when no metro name is at hand. */
+export function cityLabel(slug: string | null | undefined): string | null {
+  return slug ? slug.replace(/-/g, " ") : null;
+}

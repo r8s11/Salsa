@@ -6,12 +6,13 @@ import { useDanceStyleOptions } from "../../../workspaces/hooks/useDanceStyleOpt
 import { useMetros } from "../../../metros/hooks/useMetros";
 import { NYC_SUBLOCATIONS, subLocationLabel } from "../../../metros/model/sublocation";
 import { AUDIENCE_LABELS, LEVEL_LABELS, SERVICE_LABELS, SPECIALTY_LABELS, LANGUAGE_OPTIONS, hasTeachingCriteria, type TeachingCriteria } from "../../model/teaching";
-import { ENTITY_LABELS, entityHref, type PublicEntityRef } from "../../model";
+import { ENTITY_LABELS, cityLabel, entityHref, type PublicEntityRef } from "../../model";
 import type { InstructorTrustLabels } from "../../model/trustLabels";
 import { useInstructorTrustLabels } from "../../hooks/useInstructorTrustLabels";
 import TrustLabels from "@/components/profile/TrustLabels";
 import { eventSummaryTimeZone } from "../../model/format";
 import { InstructorPortrait } from "../profiles/instructor/InstructorPortrait";
+import { EntityDirectoryPagination, EntityDirectoryResultsRegion, EntityDirectorySkeleton, EntityDirectoryState, VisuallyHidden } from "./EntityDirectoryState";
 import { SaveInstructor } from "../../../instructor-saves/components/SaveInstructor";
 import { rememberPathname, trackInstructorBatch } from "../../api/trackInstructor";
 
@@ -37,7 +38,7 @@ export function InstructorCard({ entity, heading: Heading = "h2", teaching, trus
       <Link className="entity-directory__teacher" to={entityHref(entity)} state={teaching ? { teaching } : undefined}>
         <InstructorPortrait name={entity.name} imageUrl={entity.image_url} />
         <Heading className="entity-directory__teacher-name">{entity.name}</Heading>
-        {entity.city && <span className="entity-directory__teacher-city">{entity.city.replace(/-/g, " ")}</span>}
+        {entity.city && <span className="entity-directory__teacher-city">{cityLabel(entity.city)}</span>}
       </Link>
       <TrustLabels labels={trust} className="pf-trust--compact" />
       <SaveInstructor instructorId={entity.id} label="Save instructor" />
@@ -55,7 +56,7 @@ export function EntityCard({ entity, heading: Heading = "h2", showKind = true }:
         <Heading className="entity-directory__result-name">{entity.name}</Heading>
         {entity.kind === "event" && entity.event_date && <span className="entity-directory__result-date">{eventDay(entity.event_date, entity.city)}</span>}
         {entity.kind === "school" && entity.borough && <span className="entity-directory__result-city">NYC · {subLocationLabel(entity.borough)}</span>}
-        {entity.city && <span className="entity-directory__result-city">{entity.city.replace(/-/g, " ")}</span>}
+        {entity.city && <span className="entity-directory__result-city">{cityLabel(entity.city)}</span>}
         {entity.description && <span className="entity-directory__result-description">{entity.description}</span>}
       </span>
     </Link>
@@ -157,20 +158,15 @@ export function EntityDirectoryResults({ label, resultLabel, directory }: Props)
 
   return (
     <>
-    <p className="entity-directory__sr-status" role="status">{settledStatus}</p>
-    <section className="entity-directory__results" aria-label={label} aria-busy={isPending} tabIndex={-1}>
+    <VisuallyHidden role="status">{settledStatus}</VisuallyHidden>
+    <EntityDirectoryResultsRegion label={label} busy={isPending} focusable>
       {isPending ? (
         <>
           <p className="entity-directory__loading" role="status">Loading {resultLabel}…</p>
-          <ul className="entity-directory__grid" aria-hidden="true">
-            {Array.from({ length: 6 }, (_, index) => <li key={index} className="entity-directory__skeleton" />)}
-          </ul>
+          <EntityDirectorySkeleton />
         </>
       ) : error ? (
-        <div className="entity-directory__state" role="alert">
-          <p>We couldn’t load these {resultLabel}.</p>
-          <button type="button" className="ui-button ui-button--secondary" onClick={retry}>Try again</button>
-        </div>
+        <EntityDirectoryState message={`We couldn’t load these ${resultLabel}.`} onRetry={retry} />
       ) : data.length === 0 ? (
         directory.search.kind === "instructor" && hasTeachingCriteria(directory.search.teaching) ? (
           <ActiveCriteria directory={directory} />
@@ -200,24 +196,11 @@ export function EntityDirectoryResults({ label, resultLabel, directory }: Props)
             </ul>
           )}
           {/* Real links, not buttons: a crawler with no JavaScript can follow
-              them, and the page lives in the URL (`?from=`). `rel` marks the
-              direction; the disabled state is an absent link. */}
-          <nav className="entity-directory__pagination" aria-label="Directory pages">
-            {offset > 0 ? (
-              <Link className="ui-button ui-button--secondary" rel="prev" to={pageHref(Math.max(0, offset - pageSize))}>Previous</Link>
-            ) : (
-              <span className="ui-button ui-button--secondary" aria-disabled="true">Previous</span>
-            )}
-            <span>Showing {offset + 1}–{offset + data.length}</span>
-            {data.length >= pageSize ? (
-              <Link className="ui-button ui-button--secondary" rel="next" to={pageHref(offset + pageSize)}>Next</Link>
-            ) : (
-              <span className="ui-button ui-button--secondary" aria-disabled="true">Next</span>
-            )}
-          </nav>
+              them, and the page lives in the URL (`?from=`). */}
+          <EntityDirectoryPagination offset={offset} pageSize={pageSize} count={data.length} to={pageHref} />
         </>
       )}
-    </section>
+    </EntityDirectoryResultsRegion>
     </>
   );
 }

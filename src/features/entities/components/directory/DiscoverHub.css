@@ -10,15 +10,6 @@
 }
 .discover-hub__empty a { text-underline-offset: 0.2em; }
 
-.discover-visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
 /* ── Scene header: the city is the headline ─────────────────────────── */
 
 .discover-scene { display: grid; gap: var(--space-sm); min-width: 0; }

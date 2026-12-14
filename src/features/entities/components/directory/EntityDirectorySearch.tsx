@@ -21,6 +21,7 @@ import {
 } from "../../model/teaching";
 
 import { metroTimeZone } from "../../../../shared/utils/timezone";
+import { DirectoryChoice, DirectorySelect } from "./EntityDirectoryState";
 
 /** The IANA zone the chosen city is searched in (device zone when no city is set). */
 function searchZone(city: string | null | undefined): string {
@@ -93,80 +94,45 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
           placeholder={kind ? "Name, school or specialty" : "Search schools, venues, and artists…"}
         />
       </label>
-      <label>
-        <span>Metropolitan area</span>
-        <select aria-label="Metropolitan area" aria-description={kind ? undefined : "Applies when you press Search."} value={city} onChange={(event) => { setDraftCity(event.target.value); setDraftBorough(""); }}>
-          <option value="">All cities</option>
-          {cityOptions.map((metro) => <option key={metro.slug} value={metro.slug}>{metro.name}</option>)}
-        </select>
-      </label>
+      <DirectorySelect label="Metropolitan area" value={city} all="All cities" ariaDescription={kind ? undefined : "Applies when you press Search."}
+        onChange={(value) => { setDraftCity(value); setDraftBorough(""); }}>
+        {cityOptions.map((metro) => <option key={metro.slug} value={metro.slug}>{metro.name}</option>)}
+      </DirectorySelect>
       {(kind === "school" || (!kind && draftKind === "school")) && city === "new-york-city" && (
-        <label>
-          <span>NYC borough</span>
-          <select aria-label="NYC borough" value={draftBorough} onChange={(event) => setDraftBorough(event.target.value)}>
-            <option value="">All NYC boroughs</option>
-            {NYC_SUBLOCATIONS.map((borough) => <option key={borough.slug} value={borough.slug}>{borough.name}</option>)}
-          </select>
-        </label>
+        <DirectorySelect label="NYC borough" value={draftBorough} all="All NYC boroughs" onChange={setDraftBorough}>
+          {NYC_SUBLOCATIONS.map((borough) => <option key={borough.slug} value={borough.slug}>{borough.name}</option>)}
+        </DirectorySelect>
       )}
       {kind === "instructor" && (
         <fieldset className="entity-directory__lesson">
           <legend>Lesson fit</legend>
-          <label>
-            <span>Lesson</span>
-            <select name="service" value={teaching.service ?? ""} onChange={(event) => setCriterion("service", event.target.value as TeachingService)}>
-              <option value="">Any lesson</option>
-              {TEACHING_SERVICES.map((service) => <option key={service} value={service}>{SERVICE_LABELS[service]}</option>)}
-            </select>
-          </label>
-          <label>
-            <span>Style</span>
-            <select name="style" value={teaching.style ?? ""} onChange={(event) => setCriterion("style", event.target.value)}>
-              <option value="">Any style</option>
-              {(styles.data ?? []).map((style) => <option key={style.id} value={style.slug}>{style.name}</option>)}
-            </select>
-          </label>
-          <label>
-            <span>Level</span>
-            <select name="level" value={teaching.level ?? ""} onChange={(event) => setCriterion("level", event.target.value as TeachingLevel)}>
-              <option value="">Any level</option>
-              {TEACHING_LEVELS.map((level) => <option key={level} value={level}>{LEVEL_LABELS[level]}</option>)}
-            </select>
-          </label>
-          <label>
-            <span>Specialty</span>
-            <select name="specialty" value={teaching.specialty ?? ""} onChange={(event) => setCriterion("specialty", event.target.value)}>
-              <option value="">Any specialty</option>
-              {Object.entries(SPECIALTY_LABELS).map(([key, label]) => (
-                <option key={key} value={key}>{label}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <span>Language</span>
-            <select name="language" value={teaching.language ?? ""} onChange={(event) => setCriterion("language", event.target.value)}>
-              <option value="">Any language</option>
-              {LANGUAGE_OPTIONS.map((language) => (
-                <option key={language.code} value={language.code}>{language.name}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <span>Private or group</span>
-            <select name="lesson" value={teaching.audience ?? ""} onChange={(event) => setCriterion("audience", event.target.value as TeachingAudience)}>
-              <option value="">Either</option>
-              <option value="private">{AUDIENCE_LABELS.private}</option>
-              <option value="group">{AUDIENCE_LABELS.group}</option>
-            </select>
-          </label>
-          <label>
-            <span>Format</span>
-            <select name="format" value={teaching.delivery ?? ""} onChange={(event) => setCriterion("delivery", event.target.value as TeachingCriteria["delivery"])}>
-              <option value="">Any format</option>
-              <option value="in_person">In person</option>
-              <option value="virtual">Virtual</option>
-            </select>
-          </label>
+          <DirectorySelect label="Lesson" name="service" value={teaching.service ?? ""} all="Any lesson" onChange={(value) => setCriterion("service", (value || undefined) as TeachingService | undefined)}>
+            {TEACHING_SERVICES.map((service) => <option key={service} value={service}>{SERVICE_LABELS[service]}</option>)}
+          </DirectorySelect>
+          <DirectorySelect label="Style" name="style" value={teaching.style ?? ""} all="Any style" onChange={(value) => setCriterion("style", value)}>
+            {(styles.data ?? []).map((style) => <option key={style.id} value={style.slug}>{style.name}</option>)}
+          </DirectorySelect>
+          <DirectorySelect label="Level" name="level" value={teaching.level ?? ""} all="Any level" onChange={(value) => setCriterion("level", value as TeachingLevel || undefined)}>
+            {TEACHING_LEVELS.map((level) => <option key={level} value={level}>{LEVEL_LABELS[level]}</option>)}
+          </DirectorySelect>
+          <DirectorySelect label="Specialty" name="specialty" value={teaching.specialty ?? ""} all="Any specialty" onChange={(value) => setCriterion("specialty", value)}>
+            {Object.entries(SPECIALTY_LABELS).map(([key, label]) => (
+              <option key={key} value={key}>{label}</option>
+            ))}
+          </DirectorySelect>
+          <DirectorySelect label="Language" name="language" value={teaching.language ?? ""} all="Any language" onChange={(value) => setCriterion("language", value)}>
+            {LANGUAGE_OPTIONS.map((language) => (
+              <option key={language.code} value={language.code}>{language.name}</option>
+            ))}
+          </DirectorySelect>
+          <DirectorySelect label="Private or group" name="lesson" value={teaching.audience ?? ""} all="Either" onChange={(value) => setCriterion("audience", value as TeachingAudience || undefined)}>
+            <option value="private">{AUDIENCE_LABELS.private}</option>
+            <option value="group">{AUDIENCE_LABELS.group}</option>
+          </DirectorySelect>
+          <DirectorySelect label="Format" name="format" value={teaching.delivery ?? ""} all="Any format" onChange={(value) => setCriterion("delivery", value as TeachingCriteria["delivery"] || undefined)}>
+            <option value="in_person">In person</option>
+            <option value="virtual">Virtual</option>
+          </DirectorySelect>
           <label>
             <span>Date</span>
             <input type="date" name="date" value={teaching.date ?? ""} onChange={(event) => setCriterion("date", event.target.value)} />
@@ -178,10 +144,9 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
             <small id="lesson-time-hint">Pick a date first. Matched against usual hours, not booked slots.</small>
             <span className="entity-directory__zone">Searched in {searchZone(city)}</span>
           </label>
-          <label className="entity-directory__check">
-            <input type="checkbox" name="accepting" checked={teaching.accepting ?? false} onChange={(event) => setCriterion("accepting", event.target.checked)} />
+          <DirectoryChoice type="checkbox" name="accepting" className="entity-directory__check" checked={teaching.accepting ?? false} onChange={(checked) => setCriterion("accepting", checked)}>
             <span>Accepting new inquiries</span>
-          </label>
+          </DirectoryChoice>
         </fieldset>
       )}
       <button type="submit" className="ui-button ui-button--primary">Search</button>

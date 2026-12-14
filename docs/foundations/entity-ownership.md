@@ -362,3 +362,23 @@ Recorded: 2026-12-13, session 173.
 ## Last verification date
 
 2026-12-12. Association section (§Performance-team associations): 2026-12-13, session 173.
+
+## Member integration (session 424, 2026-12-13)
+
+One individual keeps one member identity: a `profiles` row, reached at `/u/:username` through `public_member_profile`. Optional media, dance history, performances and team relationships map onto it as follows. Every row is a mapping or an explicit gap; no schema, UI or permission changed here.
+
+| Capability | Owner control | Public boundary | Verified? | Source or gap |
+| --- | --- | --- | --- | --- |
+| Avatar and cover media | the member uploads and changes them in the profile editor | shown only when `public_profile` is true; a null value hides the slot | self-provided, not verified | `profiles.avatar_url`, `cover_url`; `public_member_profile` allowlist |
+| Dance styles | the member selects them | listed publicly | self-reported | `profiles.dance_styles` |
+| Social links (Instagram, website) | the member edits them | listed publicly | self-reported | `profiles.instagram`, `website` |
+| Dance history | none stored | none | not established | gap: no history table; the profile has no years/levels |
+| Performances | team membership (performance team) | not public on the member page | confirmed through claim approval | §Performance-team associations; no schema yet |
+| Team relationship | school performance team membership | hidden on the member page; a lineup credit is public on the event | confirmed | `event_credits`; teams have no schema |
+| Activity stat (events hosted) | the member's `stats_public` switch | present only when `stats_public` is true | computed from approved events | `public_member_profile` |
+| Visibility switches | `public_profile` (address resolves only when true) and `stats_public` | a private profile returns null, and the page gets the same 404 as an absent one | n/a | `ProfileEditPage.tsx`, `public_member_profile` |
+
+- **Empty sections are hidden:** the page renders only fields the RPC returns, so a null avatar, bio or link is absent rather than an empty box.
+- **Self-reported vs confirmed:** style, bio, links, avatar and history are the member's own statement; team and performance links come from an approved claim or credit and are never shown as the member's own claim.
+- **Canonical member/team association:** a team link is an `entity_members` row on the school team plus an `event_credits` row when the person performs; the member page shows neither count as a verified fact.
+- **Owner-routed contradiction:** the performance-team and `entity_media` tables have no owner implementation yet (§Performance-team associations), so media beyond avatar/cover has no storage path; sessions 421 and 426 own it.

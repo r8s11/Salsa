@@ -825,7 +825,7 @@ references, not gates.
 | 421 | AH | [Define the canonical media data contract](sessions/421-canonical-media-data-contract.md) | 173, 409, 418 | done |  |  |
 | 422 | AH | [Define media storage, processing and delivery](sessions/422-media-storage-delivery-contract.md) | 421 | done |  |  |
 | 423 | AH | [Implement shared media interfaces and validators](sessions/423-shared-media-primitives.md) | 419, 421, 422 | todo |  |  |
-| 424 | AH | [Define member profile media integration](sessions/424-member-media-integration-contract.md) | 173, 420, 421 | todo |  |  |
+| 424 | AH | [Define member profile media integration](sessions/424-member-media-integration-contract.md) | 173, 420, 421 | done |  |  |
 | 425 | AH | [Define the shared inline media rail interface](sessions/425-inline-media-rail-interface.md) | 419, 420 | done |  |  |
 | 426 | AH | [Define upload, crop, curation and album workflows](sessions/426-media-curation-workflows.md) | 420, 421, 422 | todo |  |  |
 | 427 | AH | [Prepare media fixtures and verification](sessions/427-media-fixtures-verification.md) | 421, 422, 423 | todo |  |  |

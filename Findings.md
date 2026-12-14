@@ -1809,3 +1809,8 @@ Checks still owed:
 
 - Extended `docs/foundations/idempotency-and-reversals.md` with the session 406 write table (create, publish, message, counter, RSVP, affiliation, credit award/decision/reversal, check-in, email delivery), the create/award/reversal rules, the unguarded-write list (`instructor_offer_save` new offer has no client key; profile updates are last-write-wins) and the smallest shared request-store helper proposed for three existing consumers. No code changed; migrations re-read. `npm run check:docs` passed.
 - Limitation: no retry executed against a database this session; a duplicate-award test on disposable Postgres is the next step.
+
+## 2026-12-13 — Session 424 closeout
+
+- Added the member-integration section to `docs/foundations/entity-ownership.md`: one member identity at `/u/:username`, with avatar/cover, dance styles, links, activity stat and the two visibility switches mapped to owner controls and public boundaries; dance history and team/performance media recorded as gaps or self-reported vs confirmed. No schema, UI or permission change; `public_member_profile` allowlist read. `npm run check:docs` passed.
+- Limitation: no media storage beyond avatar/cover; team and entity_media tables have no owner implementation yet.

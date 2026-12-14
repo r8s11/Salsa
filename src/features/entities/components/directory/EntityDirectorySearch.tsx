@@ -98,6 +98,7 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
   const [searchKind, setSearchKind] = useState<PublicEntityKind | "">(kind ?? initial?.kind ?? "");
   const draftKind = browseKind ?? searchKind;
   const [teaching, setTeaching] = useState<TeachingCriteria>(initial?.teaching ?? {});
+  const [extraOpen, setExtraOpen] = useState(false);
   // Bumped by "Clear filters": the glass field owns its text, so it is remounted to empty it.
   const [resetKey, setResetKey] = useState(0);
   const setCriterion = <K extends keyof TeachingCriteria>(key: K, value: TeachingCriteria[K]) =>
@@ -240,29 +241,31 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
           <DirectorySelect label="Time" name="time" value={teaching.time ?? ""} all="Any time" disabled={!teaching.date}
             onChange={(value) => setCriterion("time", value)}
             hintId={timeHintId}
-            hint={<>Pick a date first. Matched against usual hours, not booked slots. Searched in {zoneLabel(searchZone(city))}.</>}>
-            {Array.from({ length: 48 }, (_, index) => {
-              const time = `${String(Math.floor(index / 2)).padStart(2, "0")}:${index % 2 ? "30" : "00"}`;
-              return <option key={time} value={time}>{time}</option>;
-            })}
+            hint={teaching.date
+              ? <>Matched against usual hours, not booked slots. Searched in {zoneLabel(searchZone(city))}.</>
+              : <>Pick a date first.</>}>
+            {/* Whole hours first, then the half hours: the common choice is one short scan away. */}
+            {Array.from({ length: 24 }, (_, hour) => `${String(hour).padStart(2, "0")}:00`).map((time) => (
+              <option key={time} value={time}>{time}</option>
+            ))}
+            <optgroup label="Half hour">
+              {Array.from({ length: 24 }, (_, hour) => `${String(hour).padStart(2, "0")}:30`).map((time) => (
+                <option key={time} value={time}>{time}</option>
+              ))}
+            </optgroup>
           </DirectorySelect>
           <DirectoryChoice type="checkbox" name="accepting" className="entity-directory__check" checked={teaching.accepting ?? false} onChange={(checked) => setCriterion("accepting", checked)}>
             <span>Accepting new inquiries</span>
           </DirectoryChoice>
         </fieldset>
       )}
-      <button type="submit" className="entity-directory__submit ui-button ui-button--primary">Search</button>
-      {draftTotal > 0 && (
-        <button type="button" className="entity-directory__clear ui-button ui-button--ghost" onClick={clearDraft}>
-          Clear filters{draftTotal > 0 ? ` (${draftTotal})` : ""}
-        </button>
-      )}
       {!kind && (
         <fieldset className="ss-kinds">
           <legend className="ss-sr">Type</legend>
           {PRIMARY_KINDS.map(chip)}
           {/* The summary names the chosen type, so a closed disclosure still says what is filtered. */}
-          <details className="ss-more" open={MORE_KINDS.includes(draftKind as PublicEntityKind) || undefined}>
+          {/* Open state is managed so a selection opens the list and the user's click can still close it. */}
+          <details className="ss-more" open={extraOpen || MORE_KINDS.includes(draftKind as PublicEntityKind)} onToggle={(event) => setExtraOpen(event.currentTarget.open)}>
             <summary className="ss-chip">
               <LayoutGrid size={16} aria-hidden="true" />
               <span>{MORE_KINDS.includes(draftKind as PublicEntityKind) ? kindLabel(draftKind as PublicEntityKind) : "More types"}</span>
@@ -270,6 +273,13 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
             {MORE_KINDS.map(chip)}
           </details>
         </fieldset>
+      )}
+      {/* Last in DOM order so keyboard and screen-reader users reach Search after every filter. */}
+      <button type="submit" className="entity-directory__submit ui-button ui-button--primary">Search</button>
+      {draftTotal > 0 && (
+        <button type="button" className="entity-directory__clear ui-button ui-button--ghost" onClick={clearDraft}>
+          Clear filters{draftTotal > 0 ? ` (${draftTotal})` : ""}
+        </button>
       )}
     </form>
   );

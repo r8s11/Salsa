@@ -131,9 +131,11 @@
 }
 .entity-directory__search .ss-chip svg { flex: none; color: var(--text-muted); }
 .entity-directory__search .ss-chip:hover { background: var(--card-hover); }
-.entity-directory__search .ss-chip input {
+/* Sized against the border box and out of the generic field rule that gives every input a 46px floor. */
+.entity-directory__search .ss-chip input[type="radio"] {
   position: absolute;
   inset: 0;
+  box-sizing: border-box;
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -300,6 +302,10 @@
 .entity-directory--main .ss-chip {
   min-height: 44px;
   padding: 0.2rem 0.6rem;
+}
+/* Touch keeps the full target even where the compact chip is only 36px tall. */
+@media (pointer: coarse) {
+  .entity-directory--main .ss-chip { min-height: 44px; }
 }
 .entity-directory--main .ss-chip > span { font-size: 0.75rem; }
 .entity-directory--main .ss-more > summary { font-size: 0.75rem; }

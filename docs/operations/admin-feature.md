@@ -13,7 +13,7 @@ Start with the [29-page inventory](admin-page-inventory.md). Paths below are rel
 | Entity claims and listing requests | `pages/AdminEntityClaimsPage.tsx` and `hooks/useAdminEntityClaims.ts`; `pages/AdminListingRequestsPage.tsx` and `hooks/useAdminListingRequests.ts`. Directory edits belong in `entities/`. |
 | Table behavior | `components/common/AdminSortableHeader.tsx`, `AdminPagination.tsx`, `AdminTableLoading.tsx`, `AdminTableEmpty.tsx` and domain tables such as `components/events/AdminEventsTable.tsx` |
 | Form validation | `model/adminEventForm.ts` (`validateAdminEventForm`), domain models and `entities/model.ts`. Leave server validation authoritative. |
-| Status and feedback | `components/common/AdminStatusBadge.tsx`, `AdminBadge.tsx`, `AdminErrorBanner.tsx`, `AdminToast.tsx`, `AdminConfirmDialog.tsx`, `AdminReviewPanel.tsx` |
+| Status and feedback | `components/common/AdminStatusBadge.tsx`, `AdminQualityBadge.tsx`, `AdminErrorBanner.tsx`, `AdminToast.tsx`, `AdminConfirmDialog.tsx`, `AdminReviewPanel.tsx` |
 | Styles | `src/styles/admin.css`, `src/styles/admin-base.css`, `src/components/desk/desk.css`, then component-local CSS. Use Desk tokens, not public gradients. |
 
 ## Ownership and boundaries

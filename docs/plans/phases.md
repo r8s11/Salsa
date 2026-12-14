@@ -782,7 +782,7 @@ Optional waves and cross-session reuse are documented in the external growth wor
 | 393 | AE | [Lightweight experimentation foundation](sessions/393-lightweight-experimentation-foundation.md) | — | todo |  |  |
 | 394 | AE | [Ethical behavioral design contract](sessions/394-ethical-behavioral-design-contract.md) | — | todo |  |  |
 | 395 | AE | [Local market intelligence foundation](sessions/395-local-market-intelligence-foundation.md) | — | todo |  |  |
-| 396 | AE | [Shared validation and agent execution contract](sessions/396-shared-validation-agent-execution-contract.md) | — | todo |  |  |
+| 396 | AE | [Shared validation and agent execution contract](sessions/396-shared-validation-agent-execution-contract.md) | — | done |  |  |
 
 ## Phase AF — Core Application Foundations
 

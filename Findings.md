@@ -1846,3 +1846,8 @@ Checks still owed:
 
 - Inventoried the reusable discovery components (event card, comparison, facts/upcoming lists, venue summary, prices, beginner guidance, empty states, filters, calendar actions, recommendations) with reuse and accessibility state, and wrote a bounded interface contract (approved records only, recorded facts only, distinct loading/empty/error states, 44px keyboard-reachable controls, no ranking, full list kept). No component changed; the shared primitives already meet the need. `npm run check:docs` passed.
 - Limitation: external growth workspace docs not re-read this pass; no dependency added.
+
+## 2026-12-14 — Session 396 validation contract
+
+- Documented the reusable validation contract: one row per growth concern (docs, plan, evidence, public routes/SEO, metadata, JSON-LD, links, accessibility/mobile, provenance, analytics/privacy, sharing, regression, ownership, database behavior), each with its existing command. No competing framework added. `npm run check:docs` passed.
+- Limitation: external growth contracts not re-read this pass; `check:seo` needs a build and was not executed.

@@ -2060,3 +2060,8 @@ Checks still owed:
 
 - Wrote `docs/operations/short-video-discovery-kit.md`: three distinct 20-30s scripted videos with storyboards, editable captions, token-based end cards, a licensed-music rule and per-script UTM measurement, each pointing at public NYC, Boston or calendar URLs. Nothing filmed or posted. `npm run check:docs` passed.
 - Limitation: scripts only; on-screen listings need re-capturing before filming.
+
+## 2026-12-14 — Session 343 organic snippet experiments
+
+- Wrote `docs/operations/organic-snippet-experiments.md`: five pages (classes, lessons, help, djs, instructors) with their live served title/description read on 2026-12-14 as baseline, a reason each, exact proposed replacement strings, and a one-page-at-a-time reversible test plan via routeMeta.json. No metadata changed. `npm run check:docs` passed.
+- Limitation: no Search Console access, so no CTR baseline; observations are text-based.

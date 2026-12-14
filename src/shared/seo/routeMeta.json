@@ -63,6 +63,11 @@
     "title": "Community Language",
     "description": "Six optional, inclusive messages for welcoming newcomers and celebrating helpful dancers, with a link for each."
   },
+  "practiceTracker": {
+    "path": "/practice-tracker",
+    "title": "Eight-Count Practice Tracker",
+    "description": "A free printable worksheet to notice your own salsa or bachata practice, one eight-count at a time. No account, email or music required."
+  },
   "submit": {
     "path": "/submit",
     "title": "Submit a Dance Event",

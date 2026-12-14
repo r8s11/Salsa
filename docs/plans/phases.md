@@ -740,10 +740,10 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 | 363 | AC | [Test one memorable SalsaSegura promise](sessions/363-positioning-promise.md) | — | todo |  |  |
 | 364 | AC | [Create a genuinely useful weekend planning card worth forwarding](sessions/364-remarkable-weekend-card.md) | — | todo |  |  |
 | 365 | AC | [Earn email permission by showing the value first](sessions/365-permission-sample.md) | — | todo |  |  |
-| 366 | AC | [Express shared dancer identity without exclusion](sessions/366-community-language.md) | — | todo |  |  |
-| 367 | AC | [Tell SalsaSegura's credible founder and community story](sessions/367-trust-story.md) | — | todo |  |  |
+| 366 | AC | [Express shared dancer identity without exclusion](sessions/366-community-language.md) | — | done |  |  |
+| 367 | AC | [Tell SalsaSegura's credible founder and community story](sessions/367-trust-story.md) | — | done |  |  |
 | 368 | AC | [Make a host's contribution valuable before asking for promotion](sessions/368-dance-host-benefit.md) | — | todo |  |  |
-| 369 | AC | [Equip a willing local community steward to help others](sessions/369-community-steward-kit.md) | — | todo |  |  |
+| 369 | AC | [Equip a willing local community steward to help others](sessions/369-community-steward-kit.md) | — | done |  |  |
 | 370 | AC | [Give dancers a reusable practice resource without a gate](sessions/370-gift-before-ask.md) | — | todo |  |  |
 | 371 | AC | [Design a personal recommendation that helps one friend](sessions/371-one-person-forward.md) | — | todo |  |  |
 

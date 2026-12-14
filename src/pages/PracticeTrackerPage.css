@@ -1,0 +1,70 @@
+/* Eight-count practice tracker: the reading shell plus a printable worksheet. */
+.practice-tracker__field {
+  margin: 0 0 1rem;
+}
+
+.practice-tracker__blank {
+  display: inline-block;
+  min-width: 6rem;
+  border-bottom: 1px solid currentColor;
+}
+
+.practice-tracker__blank--wide {
+  min-width: 14rem;
+}
+
+.practice-tracker__table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 2rem;
+  font: 400 0.95rem var(--font-body);
+}
+
+.practice-tracker__table th,
+.practice-tracker__table td {
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.3rem;
+  text-align: center;
+}
+
+.practice-tracker__table thead th {
+  font-weight: 700;
+}
+
+.practice-tracker__table th[scope="row"] {
+  font-variant-numeric: tabular-nums;
+}
+
+.practice-tracker__box {
+  display: inline-block;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border: 1px solid currentColor;
+  vertical-align: middle;
+}
+
+.practice-tracker__notes {
+  min-width: 8rem;
+}
+
+.practice-tracker__print-note {
+  color: var(--text-muted);
+}
+
+@media print {
+  .legal-page {
+    min-height: 0;
+    padding: 0;
+    background: transparent;
+  }
+
+  .practice-tracker__print-note,
+  .site-header,
+  .site-footer {
+    display: none;
+  }
+
+  .practice-tracker__table {
+    break-inside: avoid;
+  }
+}

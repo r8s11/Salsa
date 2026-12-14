@@ -1892,3 +1892,8 @@ Checks still owed:
 
 - Added a second question set to the growth draft grounded in our published dancing-alone guide (“Do you need a partner to go salsa dancing alone?”), with three in-page entry variants for the city calendar, a comparison protocol and a stop rule; kept distinct from 287's metadata audit and claimed no ranking or volume. No product code changed. `npm run check:docs` passed.
 - Limitation: no participant study ran; the question is documented, not volume-measured.
+
+## 2026-12-14 — Session 380 experiment design
+
+- Designed a one-variable experiment on the homepage event feed: labeled compare toggle vs no toggle, with useful-action, refusal, privacy, accessibility and harm measures, before/after assignment, sample limits, stop rule and existing-taxonomy instrumentation. No code changed, no visitor assigned, no result claimed; the compare toggle has no analytics event yet (stated, not filled). `npm run check:docs` passed.
+- Limitation: no flag mechanism or baseline exists.

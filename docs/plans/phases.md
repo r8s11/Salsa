@@ -759,7 +759,7 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 | 377 | AD | [Make uncertainty a reason to trust and return](sessions/377-transparent-uncertainty.md) | — | done |  |  |
 | 378 | AD | [Give a visitor useful feedback after finding an event](sessions/378-first-success-moment.md) | — | done |  |  |
 | 379 | AD | [Match a partner's audience promise to the landing destination](sessions/379-partner-promise-test.md) | — | todo |  |  |
-| 380 | AD | [Measure helpful behavior without manipulating visitors](sessions/380-behavioral-experiment-guardrails.md) | — | todo |  |  |
+| 380 | AD | [Measure helpful behavior without manipulating visitors](sessions/380-behavioral-experiment-guardrails.md) | — | done |  |  |
 | 381 | AD | [Discover what makes SalsaSegura worth recommending](sessions/381-recommendation-interview.md) | — | todo |  |  |
 
 ## Phase AE — Shared Growth Foundations

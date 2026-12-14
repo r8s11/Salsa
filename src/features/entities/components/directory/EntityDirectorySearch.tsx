@@ -85,6 +85,8 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
     );
   }
 
+  // Column roles are explicit: the CSS places the query, city, borough,
+  // button and type chips by class instead of by child position.
   return (
     <form className={kind ? "entity-directory__search" : "entity-directory__search entity-directory__search--typed"} aria-label={kind ? "Search this directory" : "Search the directory"} onSubmit={submit}>
       <label className="entity-directory__query">
@@ -98,12 +100,12 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
           placeholder={kind ? "Name, school or specialty" : "Search schools, venues, and artists…"}
         />
       </label>
-      <DirectorySelect label="Metropolitan area" value={city} all="All cities" ariaDescription={kind ? undefined : "Applies when you press Search."}
+      <DirectorySelect className="entity-directory__city" label="Metropolitan area" value={city} all="All cities" ariaDescription={kind ? undefined : "Applies when you press Search."}
         onChange={(value) => { setDraftCity(value); setDraftBorough(""); }}>
         {cityOptions.map((metro) => <option key={metro.slug} value={metro.slug}>{metro.name}</option>)}
       </DirectorySelect>
       {(kind === "school" || (!kind && draftKind === "school")) && city === "new-york-city" && (
-        <DirectorySelect label="NYC borough" value={draftBorough} all="All NYC boroughs" onChange={setDraftBorough}>
+        <DirectorySelect className="entity-directory__borough" label="NYC borough" value={draftBorough} all="All NYC boroughs" onChange={setDraftBorough}>
           {NYC_SUBLOCATIONS.map((borough) => <option key={borough.slug} value={borough.slug}>{borough.name}</option>)}
         </DirectorySelect>
       )}
@@ -155,7 +157,7 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
           </DirectoryChoice>
         </fieldset>
       )}
-      <button type="submit" className="ui-button ui-button--primary">Search</button>
+      <button type="submit" className="entity-directory__submit ui-button ui-button--primary">Search</button>
       {!kind && (
         <fieldset className="ss-kinds">
           <legend className="ss-sr">Type</legend>

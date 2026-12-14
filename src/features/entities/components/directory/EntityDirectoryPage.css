@@ -19,6 +19,9 @@
 }
 .entity-directory__intro p { max-width: 65ch; margin: 0; color: var(--text-muted); text-wrap: pretty; }
 
+/* The form's columns are roles, not child positions: the query leads, the
+   city (and the NYC borough when shown) share a filter column, the action
+   closes the row, and the type chips run full width underneath. */
 .entity-directory__search {
   display: grid;
   grid-template-columns: minmax(14rem, 1fr) minmax(11rem, 0.55fr) auto;
@@ -30,6 +33,14 @@
   background: var(--surface);
 }
 .entity-directory__search--typed { grid-template-columns: minmax(14rem, 1.4fr) repeat(2, minmax(10rem, 0.6fr)) auto; }
+/* Above the phone breakpoint the borough and the lesson fields get their own
+   column; below it the shared two-column phone layout wins. */
+@media (min-width: 681px) {
+  .entity-directory__search:has(> .entity-directory__borough) { grid-template-columns: minmax(14rem, 1.4fr) repeat(2, minmax(10rem, 0.6fr)) auto; }
+  /* Lesson fit belongs to instructors only, so it never shares a form with the borough. */
+  .entity-directory__search:has(> .entity-directory__lesson) { grid-template-columns: minmax(14rem, 1.4fr) minmax(11rem, 0.55fr) auto; }
+}
+.entity-directory__search > .entity-directory__submit { grid-column: -2 / -1; }
 .entity-directory__search label { display: grid; gap: 0.4rem; min-width: 0; }
 .entity-directory__search label span { font-size: 0.875rem; font-weight: 700; color: var(--text); }
 .entity-directory__search input,
@@ -173,7 +184,7 @@
   .entity-directory__search .ss-more[open] > :nth-child(6) { animation-delay: 96ms; }
   .entity-directory__search .ss-more[open] > :nth-child(7) { animation-delay: 120ms; }
   /* A field that appears mid-interaction (the NYC borough) arrives where it will sit. */
-  .entity-directory__search > label:nth-of-type(3) { animation: ss-field-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .entity-directory__search > .entity-directory__borough { animation: ss-field-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 }
 @keyframes ss-more-in {
   from { opacity: 0; transform: translateY(-4px); }
@@ -251,8 +262,8 @@
 @media (max-width: 680px) {
   .entity-directory__search,
   .entity-directory__search--typed { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .entity-directory__search > label:first-of-type,
-  .entity-directory__search button { grid-column: 1 / -1; }
+  .entity-directory__search > .entity-directory__query,
+  .entity-directory__search > .entity-directory__submit { grid-column: 1 / -1; }
   .entity-directory__grid { grid-template-columns: minmax(0, 1fr); }
   .entity-directory__roster { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 0.9rem; }
 }
@@ -278,7 +289,7 @@
   padding: 0;
   background: none;
 }
-.entity-directory--main .entity-directory__search:has(> label:nth-of-type(3)) {
+.entity-directory--main .entity-directory__search:has(> .entity-directory__borough) {
   grid-template-columns: minmax(0, 1fr) repeat(2, minmax(10rem, 0.4fr)) auto;
 }
 .entity-directory--main .ss-kinds { padding-top: var(--space-xs); }
@@ -300,13 +311,13 @@
     clip-path: inset(50%);
   }
   .entity-directory--main .entity-directory__search,
-  .entity-directory--main .entity-directory__search:has(> label:nth-of-type(3)) {
+  .entity-directory--main .entity-directory__search:has(> .entity-directory__borough) {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--space-sm);
   }
   .entity-directory--main .entity-directory__search > .entity-directory__query { grid-column: 1 / -1; }
-  .entity-directory--main .entity-directory__search > button { grid-column: auto; }
-  .entity-directory--main .entity-directory__search:has(> label:nth-of-type(3)) > button { grid-column: 1 / -1; }
+  .entity-directory--main .entity-directory__search > .entity-directory__submit { grid-column: auto; }
+  .entity-directory--main .entity-directory__search:has(> .entity-directory__borough) > .entity-directory__submit { grid-column: 1 / -1; }
   .entity-directory--main .entity-directory__search .ss-chip { padding-inline: 0.65rem; }
   .entity-directory--main .entity-directory__search .ss-chip svg { display: none; }
 }

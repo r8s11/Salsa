@@ -1769,3 +1769,8 @@ Checks still owed:
 
 - Fixed the event modal price mapping: `isFree` previously treated any event without a recorded amount as free, so unknown-price events showed "Free" / "RSVP · Free" / "free entry". Now only a recorded `priceType === "free"` reads as free; recorded amounts render as-is; unknown prices render "Price not listed" with neutral RSVP and host-page copy. Detail page already behaved this way. EventModal suite passed 54 (new unknown-price case), tsc and ESLint clean.
 - Limitation: one price amount in the data model, so cover-plus-lesson components render as the single recorded amount with no calculated total.
+
+## 2026-12-13 — Session 355 closeout
+
+- Verification only, no code changed. Single-occurrence calendar export already ships on both surfaces: detail-page ICS download with saved state, modal ICS plus Google Calendar link, all timezone-correct via the Temporal conversion path, export only on click, signed-out use intact, cancelled/removed events show the no-longer-listed state with no export. Copyable date/time/location details ride the session-288 invite text. Fresh legs: ics + eventSharing + EventModal + EventDetailPage suites passed 121.
+- Limitation: an exported file reflects the listing at export time; a later cancellation sends no calendar update. Export rates need live traffic and are not claimed.

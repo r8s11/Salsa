@@ -1,4 +1,10 @@
 import { useQueries, type UseQueryResult } from "@tanstack/react-query";
+import { Icon } from "@iconify/react";
+import calendarDateIcon from "@iconify-icons/solar/calendar-date-bold-duotone";
+import bookIcon from "@iconify-icons/solar/book-bold-duotone";
+import mapPointIcon from "@iconify-icons/solar/map-point-bold-duotone";
+import compassIcon from "@iconify-icons/solar/compass-big-bold-duotone";
+import globalIcon from "@iconify-icons/solar/global-bold-duotone";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -329,30 +335,37 @@ export function DiscoverHub({ focus }: { focus?: PublicEntityKind }) {
           <nav className="discover-intent" aria-label="Start by what you want to do">
             <span className="discover-intent__lead">Start with:</span>
             <Link className="discover-intent__choice" to="/calendar">
+              <Icon icon={calendarDateIcon} aria-hidden="true" className="discover-intent__icon" />
               <strong>Going out</strong>
               <span>Tonight&apos;s socials and live music</span>
             </Link>
             <Link className="discover-intent__choice" to="/instructors">
+              <Icon icon={bookIcon} aria-hidden="true" className="discover-intent__icon" />
               <strong>Learning</strong>
               <span>Classes, private lessons and schools</span>
             </Link>
             <Link className="discover-intent__choice" to={metro ? entityHref({ kind: "city", slug: metro }) : "/discover"}>
+              <Icon icon={mapPointIcon} aria-hidden="true" className="discover-intent__icon" />
               <strong>Finding a community</strong>
               <span>{metroName ? `People and places in ${metroName}` : "People and places near you"}</span>
             </Link>
             <Link className="discover-intent__browse" to="/discover">
+              <Icon icon={compassIcon} aria-hidden="true" className="discover-intent__icon" />
               Browse everything
+              <ArrowRight aria-hidden="true" size={16} />
             </Link>
           </nav>
         )}
         <div className="discover-scene__picker" role="group" aria-label="Show the scene for a city">
-          <span>Browse now:</span>
+          <span className="discover-scene__picker-lead">Browse now:</span>
           {activeCities.activeMetros.map((entry) => (
             <button key={entry.slug} type="button" className="discover-chip" aria-pressed={entry.slug === metro} onClick={() => chooseMetro(entry.slug)}>
+              {entry.slug === metro && <Icon icon={mapPointIcon} aria-hidden="true" className="discover-chip__icon" />}
               {entry.name}
             </button>
           ))}
           <button type="button" className="discover-chip" aria-pressed={!metro && !choosing} onClick={showEverywhere}>
+            {!metro && !choosing && <Icon icon={globalIcon} aria-hidden="true" className="discover-chip__icon" />}
             All cities
           </button>
         </div>

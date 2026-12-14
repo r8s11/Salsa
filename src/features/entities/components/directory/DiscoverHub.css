@@ -35,9 +35,12 @@
 }
 .discover-intent__choice {
   display: grid;
-  gap: 0.125rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.6rem;
+  row-gap: 0.125rem;
   min-height: 44px;
-  padding: 0.5rem 0.75rem;
+  padding: 0.55rem 0.85rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--text);
@@ -45,24 +48,45 @@
   font-size: 0.875rem;
   line-height: 1.35;
   text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms var(--ease-out);
+}
+/* Icon drinks the rose tint at rest and fills solid once the card is chosen. */
+.discover-intent__icon {
+  grid-row: 1 / span 2;
+  color: var(--tertiary);
+  font-size: 1.5rem;
+  transition: color 160ms ease;
 }
 .discover-intent__choice strong { font-size: 0.875rem; }
-.discover-intent__choice span { color: var(--text-muted); }
+.discover-intent__choice span { grid-column: 2; color: var(--text-muted); }
 .discover-intent__browse {
   align-self: center;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  padding: 0 0.5rem;
+  gap: 0.4rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-full);
   color: var(--gold);
   font-family: var(--font-ui);
   font-size: 0.875rem;
   font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 160ms ease, color 160ms ease;
 }
+.discover-intent__browse .discover-intent__icon { grid-row: auto; color: inherit; font-size: 1.125rem; }
+.discover-intent__browse svg { transition: transform 180ms var(--ease-out-soft); }
 @media (hover: hover) and (pointer: fine) {
-  .discover-intent__choice:hover { border-color: var(--gold); }
-  .discover-intent__browse:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+  .discover-intent__choice:hover {
+    border-color: var(--tertiary);
+    background: var(--tertiary-dim);
+  }
+  .discover-intent__choice:hover .discover-intent__icon { color: var(--tertiary); filter: brightness(1.15); }
+  .discover-intent__browse:hover { background: var(--gold); color: var(--on-gold); }
+  .discover-intent__browse:hover svg { transform: translateX(3px); }
 }
+.discover-intent__choice:active { transform: scale(0.985); }
 @container (max-width: 480px) {
   .discover-intent__choice { flex: 1 1 100%; }
 }
@@ -102,6 +126,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .discover-scene__nights:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+.discover-scene__nights svg { transition: transform 180ms var(--ease-out-soft); }
 }
 .discover-scene__music {
   display: flex;
@@ -114,9 +139,21 @@
 .discover-scene__picker {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
 }
+.discover-scene__picker-lead {
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
 .discover-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
   min-height: 44px;
   padding: 0.5rem 1.05rem;
   border: 1px solid var(--border-md);
@@ -129,13 +166,16 @@
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease, transform 120ms var(--ease-out);
 }
+.discover-chip__icon { flex-shrink: 0; font-size: 1.125rem; }
+.discover-chip:active { transform: scale(0.96); }
 .discover-chip:hover { border-color: var(--border-lg); color: var(--text); }
 .discover-chip[aria-pressed="true"] {
   border-color: var(--gold);
   background: var(--gold);
   color: var(--on-gold);
+  box-shadow: 0 4px 14px -6px var(--gold-glow);
 }
 
 .discover-scene__chapters {
@@ -239,7 +279,12 @@
   text-decoration: none;
 }
 .discover-place:hover { border-color: var(--border-md); background: var(--surface-high); }
-.discover-place img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.discover-place img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  transition: transform 600ms var(--ease-out-soft);
+}
 .discover-artist__photo img {
   display: block;
   width: 100%;
@@ -382,9 +427,10 @@
   letter-spacing: -0.01em;
   line-height: 1.2;
   text-decoration: none;
-  transition: border-color 160ms ease, background-color 160ms ease;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 120ms var(--ease-out);
 }
 .discover-pill:hover { border-color: var(--tertiary); background: var(--tertiary-hover); }
+.discover-pill:active { transform: scale(0.97); }
 
 /* ── Focus ──────────────────────────────────────────────────────────── */
 
@@ -426,11 +472,25 @@
     animation-delay: calc(min(var(--i, 0), 8) * 50ms);
   }
   .discover-artist:hover .discover-artist__photo img { transform: scale(1.04); }
+  .discover-place:hover img { transform: scale(1.035); }
+  .discover-scene__nights:hover svg { transform: translate(2px, -2px); }
   .discover-chapter__all:hover svg { transform: translate(3px, -1px); }
   .discover-skeleton { animation: entity-directory-pulse 1.4s ease-in-out infinite; }
 }
 
 /* ── Small screens ──────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .discover-intent__choice,
+  .discover-intent__browse,
+  .discover-intent__browse svg,
+  .discover-chip,
+  .discover-pill,
+  .discover-place img,
+  .discover-scene__nights svg { transition: none; }
+  .discover-intent__choice:active,
+  .discover-chip:active { transform: none; }
+}
 
 @media (max-width: 900px) {
   .discover-places,

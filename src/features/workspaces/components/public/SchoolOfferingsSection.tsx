@@ -11,6 +11,7 @@ import {
   formatCents,
   formatClock,
 } from "../../model";
+import { joinParts } from "../../../../shared/utils/joinParts";
 import "./SchoolOfferingsSection.css";
 
 const WEEKDAYS: readonly Weekday[] = [1, 2, 3, 4, 5, 6, 7];
@@ -36,7 +37,7 @@ function formatPlanTerms(classCount: number | null, validDays: number | null): s
   if (validDays != null) {
     parts.push(`valid ${validDays} days`);
   }
-  return parts.length > 0 ? parts.join(" · ") : null;
+  return parts.length > 0 ? joinParts(parts) : null;
 }
 
 export function SchoolOfferingsSection({ slug, schoolName }: { slug: string; schoolName: string }) {

@@ -1,6 +1,9 @@
+import WorkspaceStatus from "./WorkspaceStatus";
+
+/** One line of a workspace mutation's result, kept as a status even when it is an error. */
 export default function WorkspaceMutationStatus({ message, error }: {
   message: string;
   error: boolean;
 }) {
-  return <p className={error ? "ws-status ws-status--error" : "ws-status"} role="status">{message}</p>;
+  return <WorkspaceStatus error={error} role="status">{message}</WorkspaceStatus>;
 }

@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { useParams } from "react-router-dom";
 import AdminConfirmDialog from "../../admin/components/common/AdminConfirmDialog";
+import FormAlert from "../components/FormAlert";
 import WorkspaceField from "../components/WorkspaceField";
 import WorkspaceFrame from "../components/WorkspaceFrame";
+import WorkspaceStatus from "../components/WorkspaceStatus";
 import {
   errorMessage,
   useAddMember,
@@ -96,11 +98,7 @@ function TeamBody({ workspace }: { workspace: EntityWorkspace }) {
         <p className="ws-note">Only owners can add people, change roles or remove them.</p>
       )}
 
-      {changeRole.isError && (
-        <p className="ws-status ws-status--error" role="alert">
-          {errorMessage(changeRole.error)}
-        </p>
-      )}
+      {changeRole.isError && <WorkspaceStatus error>{errorMessage(changeRole.error)}</WorkspaceStatus>}
 
       {members.length === 0 ? (
         <p className="ws-note">Nobody is on this team yet.</p>
@@ -194,11 +192,7 @@ function TeamBody({ workspace }: { workspace: EntityWorkspace }) {
                 )}
               </WorkspaceField>
             </div>
-            {addMember.isError && (
-              <p className="ws-form__alert" role="alert">
-                {errorMessage(addMember.error)}
-              </p>
-            )}
+            {addMember.isError && <FormAlert>{errorMessage(addMember.error)}</FormAlert>}
             <div className="ws-form__actions">
               <button
                 type="submit"
@@ -207,9 +201,7 @@ function TeamBody({ workspace }: { workspace: EntityWorkspace }) {
               >
                 {addMember.isPending ? "Adding…" : "Add to team"}
               </button>
-              <p className="ws-status" role="status">
-                {added}
-              </p>
+              <WorkspaceStatus>{added}</WorkspaceStatus>
             </div>
           </form>
         </section>

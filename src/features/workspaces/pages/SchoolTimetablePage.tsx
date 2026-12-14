@@ -7,8 +7,11 @@ import ClassDates from "../components/ClassDates";
 import InstructorField from "../components/InstructorField";
 import OfferingActions from "../components/OfferingActions";
 import OfferingFormShell from "../components/OfferingFormShell";
+import PausedFlag from "../components/PausedFlag";
+import RowMeta from "../components/RowMeta";
 import { OfferingDurationField, OfferingStatusNotes } from "../components/SchoolOfferingFields";
 import WorkspaceField from "../components/WorkspaceField";
+import WorkspaceStatus from "../components/WorkspaceStatus";
 import WorkspaceFrame from "../components/WorkspaceFrame";
 import { useDanceStyleOptions } from "../hooks/useDanceStyleOptions";
 import { errorMessage, useDeleteOffering, useSaveOffering, type OfferingSaver } from "../hooks/useEntityWorkspace";
@@ -136,11 +139,7 @@ function TimetableBody({ workspace }: { workspace: Extract<EntityWorkspace, { ki
         </div>
       </section>
 
-      {rowError && (
-        <p className="ws-status ws-status--error" role="alert">
-          {rowError}
-        </p>
-      )}
+      {rowError && <WorkspaceStatus error>{rowError}</WorkspaceStatus>}
       {WEEKDAYS.map((day) => {
         const dayClasses = classes.filter((entry) => entry.weekday === day);
         const adding = editing?.mode === "new" && editing.weekday === day;
@@ -271,19 +270,8 @@ function ClassRow({
       <div className="ws-row__body">
         <p className="ws-row__time">{formatTimeRange(entry.start_time, entry.duration_minutes)}</p>
         <h3 className="ws-row__title">{entry.title}</h3>
-        <p className="ws-row__meta">
-          {details.map((detail, index) => (
-            <span key={detail}>
-              {index > 0 && (
-                <span className="ws-row__sep" aria-hidden>
-                  ·
-                </span>
-              )}
-              {detail}
-            </span>
-          ))}
-        </p>
-        {paused && <p className="ws-row__flag">Paused — hidden from the public page</p>}
+        <RowMeta parts={details} />
+        {paused && <PausedFlag />}
         {!paused && <ClassDates entry={entry} school={school} />}
       </div>
       <OfferingActions

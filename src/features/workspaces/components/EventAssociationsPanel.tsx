@@ -10,6 +10,7 @@ import {
   type CreditListingKind,
 } from "../../events/api/eventCreditsRepo";
 import { errorMessage } from "../hooks/useEntityWorkspace";
+import ListingRequestStatus from "../../listingRequests/components/ListingRequestStatus";
 import { useState } from "react";
 import "../../listingRequests/components/ListingRequestStatusList.css";
 
@@ -70,23 +71,19 @@ export default function EventAssociationsPanel({ kind, listingId }: { kind: Cred
       <h2 id="event-associations-heading" className="lrq-status__heading">
         Event associations
       </h2>
-      <p className="lrq-status__note">
+      <ListingRequestStatus>
         Nights this listing is credited on, invitations waiting for your consent, and requests still open.
-      </p>
+      </ListingRequestStatus>
 
       {failed ? (
-        <p className="lrq-status__alert" role="alert">
-          {errorMessage(invites.error ?? requests.error)}
-        </p>
+        <ListingRequestStatus error>{errorMessage(invites.error ?? requests.error)}</ListingRequestStatus>
       ) : invites.isPending || requests.isPending ? (
-        <p className="lrq-status__note" role="status">
-          Loading event associations…
-        </p>
+        <ListingRequestStatus role="status">Loading event associations…</ListingRequestStatus>
       ) : (
         <>
           <h3 className="lrq-status__heading">Current credits</h3>
           {approved.length === 0 ? (
-            <p className="lrq-status__note">No approved credits yet.</p>
+            <ListingRequestStatus>No approved credits yet.</ListingRequestStatus>
           ) : (
             <ul className="lrq-status__list">
               {approved.map((credit) => (
@@ -119,7 +116,7 @@ export default function EventAssociationsPanel({ kind, listingId }: { kind: Cred
 
           <h3 className="lrq-status__heading">Invitations</h3>
           {mineInvites.length === 0 ? (
-            <p className="lrq-status__note">No pending invitations.</p>
+            <ListingRequestStatus>No pending invitations.</ListingRequestStatus>
           ) : (
             <ul className="lrq-status__list">
               {mineInvites.map((invite) => (
@@ -157,7 +154,7 @@ export default function EventAssociationsPanel({ kind, listingId }: { kind: Cred
 
           <h3 className="lrq-status__heading">Pending requests</h3>
           {pending.length === 0 ? (
-            <p className="lrq-status__note">No requests waiting for a decision.</p>
+            <ListingRequestStatus>No requests waiting for a decision.</ListingRequestStatus>
           ) : (
             <ul className="lrq-status__list">
               {pending.map((request) => (
@@ -180,16 +177,8 @@ export default function EventAssociationsPanel({ kind, listingId }: { kind: Cred
         </>
       )}
 
-      {error && (
-        <p className="lrq-status__alert" role="alert">
-          {error}
-        </p>
-      )}
-      {status && (
-        <p className="lrq-status__note" role="status">
-          {status}
-        </p>
-      )}
+      {error && <ListingRequestStatus error>{error}</ListingRequestStatus>}
+      {status && <ListingRequestStatus role="status">{status}</ListingRequestStatus>}
     </section>
   );
 }

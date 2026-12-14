@@ -13,6 +13,7 @@ import ProfileStylesLevelsEditor from "../components/professional/ProfileStylesL
 import ProfileTrainingEditor from "../components/professional/ProfileTrainingEditor";
 import ProfileMediaEditor from "../components/professional/ProfileMediaEditor";
 import ProfileLinksEditor from "../components/professional/ProfileLinksEditor";
+import TeachingPart from "../components/TeachingPart";
 import WorkspaceFrame from "../components/WorkspaceFrame";
 import "../components/professional/ProfessionalProfile.css";
 import "../components/InstructorTeachingEditor.css";
@@ -79,9 +80,7 @@ function ProfessionalBody({ workspace }: { workspace: Extract<EntityWorkspace, {
       <ProfileTrainingEditor {...props} />
       <ProfileMediaEditor instructorId={instructorId} media={media} profile={profile} onDirtyChange={onDirtyChange} />
       <ProfileLinksEditor instructorId={instructorId} media={media} onDirtyChange={onDirtyChange} />
-      <section className="ws-teaching__part" aria-labelledby="instructor-announcement">
-        <h2 id="instructor-announcement">Announcement</h2>
-        <p className="ws-note">A short public announcement saved followers see once. 500 characters max.</p>
+      <TeachingPart id="instructor-announcement" title="Announcement" note="A short public announcement saved followers see once. 500 characters max.">
         <textarea
           value={announcementDraft}
           onChange={(event) => setAnnouncementDraft(event.target.value)}
@@ -96,9 +95,8 @@ function ProfessionalBody({ workspace }: { workspace: Extract<EntityWorkspace, {
         >
           Save announcement
         </button>
-      </section>
-      <section className="ws-teaching__part" aria-labelledby="instructor-preview">
-        <h2 id="instructor-preview">Preview</h2>
+      </TeachingPart>
+      <TeachingPart id="instructor-preview" title="Preview">
         <button type="button" className="desk__action" aria-expanded={preview !== null} onClick={() => setPreview(preview ? null : Object.assign({
           listed_by_instructor: true,
           specialties: workspace.entity.specialties ?? [],
@@ -115,7 +113,7 @@ function ProfessionalBody({ workspace }: { workspace: Extract<EntityWorkspace, {
             past: [], related: [],
           }} />
         </>}
-      </section>
+      </TeachingPart>
       {leaveDialog}
     </div>
     </ProfilePreviewDraft.Provider>

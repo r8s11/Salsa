@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type FormEvent, type ReactNode } from "react";
+import FormAlert from "./FormAlert";
 
 type OfferingFormShellProps = {
   /** Names the form for assistive technology, e.g. "New class". */
@@ -59,11 +60,7 @@ export default function OfferingFormShell({
         </p>
       )}
       <div className="ws-form__grid">{children}</div>
-      {error && (
-        <p className="ws-form__alert" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <FormAlert>{error}</FormAlert>}
       <div className="ws-form__actions">
         <button type="submit" className="desk__action desk__action--primary" disabled={pending}>
           {pending ? "Saving…" : submitLabel}

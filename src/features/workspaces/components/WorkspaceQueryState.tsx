@@ -1,4 +1,5 @@
 import { errorMessage } from "../hooks/useEntityWorkspace";
+import WorkspaceStatus from "./WorkspaceStatus";
 
 export interface WorkspaceQueryStateProps {
   pending: boolean;
@@ -13,6 +14,6 @@ export default function WorkspaceQueryState({
   pendingLabel,
 }: WorkspaceQueryStateProps) {
   if (pending) return <p className="ws-note" role="status">{pendingLabel}</p>;
-  if (error) return <p className="ws-status ws-status--error" role="alert">{errorMessage(error)}</p>;
+  if (error) return <WorkspaceStatus error>{errorMessage(error)}</WorkspaceStatus>;
   return null;
 }

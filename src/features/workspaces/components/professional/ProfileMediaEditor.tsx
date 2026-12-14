@@ -4,7 +4,9 @@ import { uploadInstructorPhoto } from "../../api/instructorMedia";
 import { useSaveInstructorGallery, useSaveInstructorVideos } from "../../hooks/useInstructorMedia";
 import { errorMessage } from "../../hooks/useEntityWorkspace";
 import type { InstructorMediaManage, ManagedInstructorProfile, ProfileGalleryPhoto, ProfileVideo } from "../../model";
+import TeachingPart from "../TeachingPart";
 import WorkspaceField from "../WorkspaceField";
+import WorkspaceStatus from "../WorkspaceStatus";
 import ProfileGroupForm from "./ProfileGroupForm";
 import { parseVideoLink, videoKey } from "./videoLinks";
 
@@ -55,9 +57,7 @@ function PhotoCover({ instructorId, media }: { instructorId: string; media: Inst
   }
 
   return (
-    <section className="ws-teaching__part" aria-labelledby="profile-photo-title">
-      <h2 id="profile-photo-title">Photo and cover</h2>
-      <p className="ws-note">A clear portrait and a wide cover. JPEG only, up to 4 MiB.</p>
+    <TeachingPart id="profile-photo-title" title="Photo and cover" note="A clear portrait and a wide cover. JPEG only, up to 4 MiB.">
       <div className="ws-media__slots">
         {(["portrait", "cover"] as const).map((slot) => {
           const url = slot === "portrait" ? media.photo_url : media.cover_url;
@@ -79,9 +79,9 @@ function PhotoCover({ instructorId, media }: { instructorId: string; media: Inst
           );
         })}
       </div>
-      <p className="ws-status" role="status">{busy ? "" : done ? "Photo uploaded." : ""}</p>
-      {error && <p className="ws-status ws-status--error" role="alert">{error}</p>}
-    </section>
+      <WorkspaceStatus>{busy ? "" : done ? "Photo uploaded." : ""}</WorkspaceStatus>
+      {error && <WorkspaceStatus error>{error}</WorkspaceStatus>}
+    </TeachingPart>
   );
 }
 

@@ -19,6 +19,7 @@ import "./DjEditor.css";
 import WorkspaceField from "../components/WorkspaceField";
 import { ImagePositionPicker } from "../components/ImagePositionPicker";
 import WorkspaceFrame from "../components/WorkspaceFrame";
+import WorkspaceStatus from "../components/WorkspaceStatus";
 import InstructorTeachingEditor from "../components/InstructorTeachingEditor";
 import { errorMessage, useSaveProfile } from "../hooks/useEntityWorkspace";
 import {
@@ -597,11 +598,9 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
             </button>
             {kind === "dj" && <button type="button" className="desk__action" disabled={!dirty || busy} onClick={cancel}>Cancel changes</button>}
             {save.isError || uploadError ? (
-              <p className="ws-status ws-status--error" role="alert">
-                {uploadError || errorMessage(save.error)}
-              </p>
+              <WorkspaceStatus error>{uploadError || errorMessage(save.error)}</WorkspaceStatus>
             ) : (
-              <p className="ws-status" role="status">
+              <WorkspaceStatus>
                 {outcome === "saved" ? (
                   live ? (
                     <>
@@ -615,7 +614,7 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
                 ) : (
                   ""
                 )}
-              </p>
+              </WorkspaceStatus>
             )}
           </div>
         </fieldset>

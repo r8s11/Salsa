@@ -11,6 +11,9 @@ import type { OfferingStatus } from "../model";
 import type { FieldErrors } from "../offeringForm";
 import OfferingActions from "./OfferingActions";
 import OfferingFormShell from "./OfferingFormShell";
+import PausedFlag from "./PausedFlag";
+import RowMeta from "./RowMeta";
+import WorkspaceStatus from "./WorkspaceStatus";
 
 type OrderedItem = { id: string; position: number; status: OfferingStatus };
 
@@ -132,11 +135,7 @@ export default function OrderedOfferings<
         </button>
       </div>
 
-      {rowError && (
-        <p className="ws-status ws-status--error" role="alert">
-          {rowError}
-        </p>
-      )}
+      {rowError && <WorkspaceStatus error>{rowError}</WorkspaceStatus>}
 
       <ol className="ws-list" aria-label={`${noun[0].toUpperCase()}${noun.slice(1)}s`}>
         {adding && (
@@ -177,21 +176,8 @@ export default function OrderedOfferings<
               </span>
               <div className="ws-row__body">
                 <h3 className="ws-row__title">{titleOf(item)}</h3>
-                <p className="ws-row__meta">
-                  {summaryOf(item).map((part, partIndex) => (
-                    <span key={`${partIndex}-${part}`}>
-                      {partIndex > 0 && (
-                        <span className="ws-row__sep" aria-hidden>
-                          ·
-                        </span>
-                      )}
-                      {part}
-                    </span>
-                  ))}
-                </p>
-                {item.status === "paused" && (
-                  <p className="ws-row__flag">Paused — hidden from the public page</p>
-                )}
+                <RowMeta parts={summaryOf(item)} />
+                {item.status === "paused" && <PausedFlag />}
               </div>
               <OfferingActions
                 name={titleOf(item)}

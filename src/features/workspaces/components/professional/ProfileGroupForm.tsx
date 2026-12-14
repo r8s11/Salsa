@@ -1,5 +1,7 @@
 import { useEffect, type FormEvent, type ReactNode } from "react";
 import { errorMessage } from "../../hooks/useEntityWorkspace";
+import TeachingPart from "../TeachingPart";
+import WorkspaceStatus from "../WorkspaceStatus";
 
 type ProfileGroupFormProps = {
   id: string;
@@ -28,21 +30,17 @@ export default function ProfileGroupForm({ id, title, description, dirty, saving
   }
 
   return (
-    <section className="ws-teaching__part" aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`}>{title}</h2>
-      {description && <p className="ws-note">{description}</p>}
+    <TeachingPart id={`${id}-title`} title={title} note={description}>
       <form className="ws-form" aria-labelledby={`${id}-title`} noValidate onSubmit={submit}>
         <div className="ws-form__grid">{children}</div>
         <div className="ws-form__actions">
           <button type="submit" className="desk__action desk__action--primary" disabled={saving || !dirty}>
             {saving ? "Saving…" : `Save ${title.toLowerCase()}`}
           </button>
-          <p className="ws-status" role="status">
-            {saving ? "" : dirty ? "Unsaved changes." : saved ? "Saved." : ""}
-          </p>
-          {error != null && !saving && <p className="ws-status ws-status--error" role="alert">{errorMessage(error)}</p>}
+          <WorkspaceStatus>{saving ? "" : dirty ? "Unsaved changes." : saved ? "Saved." : ""}</WorkspaceStatus>
+          {error != null && !saving && <WorkspaceStatus error>{errorMessage(error)}</WorkspaceStatus>}
         </div>
       </form>
-    </section>
+    </TeachingPart>
   );
 }

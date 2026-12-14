@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import type { PublicEntityRef } from "../../entities/model";
 import { ARTIST_SEARCH_MIN_LENGTH, useArtistSearch } from "../hooks/useArtistSearch";
 import WorkspaceField from "./WorkspaceField";
+import { joinParts } from "../../../shared/utils/joinParts";
 import "./InstructorField.css";
 
 /** What the form stores: a linked artist (`id` set) or a plain display name (`id` empty). */
@@ -19,7 +20,7 @@ function artistMeta(artist: PublicEntityRef): string {
   const place = [artist.city, artist.state_region].filter(Boolean).join(", ");
   const about = artist.description?.trim();
   const snippet = about ? (about.length > 80 ? `${about.slice(0, 79)}…` : about) : "";
-  return [place || "No city listed", snippet].filter(Boolean).join(" · ");
+  return joinParts([place || "No city listed", snippet]);
 }
 
 /**

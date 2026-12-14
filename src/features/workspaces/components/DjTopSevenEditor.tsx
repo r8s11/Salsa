@@ -4,6 +4,7 @@ import { TOP_FRIEND_LABELS, topFriendHref, type TopFriend } from "../../entities
 import { errorMessage, useTopFriendSearch } from "../hooks/useEntityWorkspace";
 import type { DjProfile, WorkspaceTopFriend } from "../model";
 import WorkspaceField from "./WorkspaceField";
+import WorkspaceStatus from "./WorkspaceStatus";
 
 const POSITIONS = [1, 2, 3, 4, 5, 6, 7] as const;
 
@@ -133,7 +134,7 @@ export default function DjTopSevenEditor({ dj, picks, onChange }: { dj: DjProfil
           {search.isPending ? (
             <p className="ws-note">Searching…</p>
           ) : search.isError ? (
-            <p className="ws-status ws-status--error" role="alert">{errorMessage(search.error)}</p>
+            <WorkspaceStatus error>{errorMessage(search.error)}</WorkspaceStatus>
           ) : results.length === 0 ? (
             <p className="ws-note">
               {submitted ? `No DJs, venues or followers match “${submitted}”.` : "No members with a public profile follow you yet."}
@@ -159,7 +160,7 @@ export default function DjTopSevenEditor({ dj, picks, onChange }: { dj: DjProfil
         </div>
       )}
 
-      <p className="ws-status" role="status">{announcement}</p>
+      <WorkspaceStatus>{announcement}</WorkspaceStatus>
     </section>
   );
 }

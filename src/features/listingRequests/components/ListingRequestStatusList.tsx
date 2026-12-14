@@ -4,6 +4,7 @@ import { errorMessage } from "../../workspaces/hooks/useEntityWorkspace";
 import { PUBLIC_PATH_PREFIX } from "../../workspaces/offeringForm";
 import { useMyListingRequests, useWithdrawListingRequest } from "../hooks/useListingRequests";
 import { requestHeadline, requestStatusWord, type ListingRequest } from "../model";
+import ListingRequestStatus from "./ListingRequestStatus";
 import "./ListingRequestStatusList.css";
 
 type ListingRequestStatusListProps = {
@@ -37,22 +38,14 @@ export default function ListingRequestStatusList({
         {heading}
       </h2>
 
-      {withdraw.isError && (
-        <p className="lrq-status__alert" role="alert">
-          {errorMessage(withdraw.error)}
-        </p>
-      )}
+      {withdraw.isError && <ListingRequestStatus error>{errorMessage(withdraw.error)}</ListingRequestStatus>}
 
       {query.isPending ? (
-        <p className="lrq-status__note" role="status">
-          Loading your requests…
-        </p>
+        <ListingRequestStatus role="status">Loading your requests…</ListingRequestStatus>
       ) : query.isError ? (
-        <p className="lrq-status__alert" role="alert">
-          {errorMessage(query.error)}
-        </p>
+        <ListingRequestStatus error>{errorMessage(query.error)}</ListingRequestStatus>
       ) : requests.length === 0 ? (
-        <p className="lrq-status__note">{emptyText}</p>
+        <ListingRequestStatus>{emptyText}</ListingRequestStatus>
       ) : (
         <ul className="lrq-status__list">
           {requests.map((request) => {

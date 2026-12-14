@@ -283,8 +283,9 @@
 
 .ws-form__alert {
   margin: 0;
-  padding: 8px 0 8px 12px;
-  border-left: 3px solid var(--admin-danger);
+  padding: 8px 12px;
+  border: 1px solid var(--admin-danger);
+  border-radius: var(--admin-radius);
   font-size: var(--desk-agate);
   font-weight: 600;
   color: var(--admin-danger-strong);

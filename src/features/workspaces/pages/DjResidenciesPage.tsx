@@ -6,6 +6,8 @@ import WorkspaceField from "../components/WorkspaceField";
 import WorkspaceFrame from "../components/WorkspaceFrame";
 import WorkspaceMutationStatus from "../components/WorkspaceMutationStatus";
 import WorkspaceQueryState from "../components/WorkspaceQueryState";
+import WorkspaceStatus from "../components/WorkspaceStatus";
+import { joinParts } from "../../../shared/utils/joinParts";
 import { errorMessage } from "../hooks/useEntityWorkspace";
 import { fetchDjResidencies, reviewDjResidency, saveDjResidencies } from "../api/workspacesRepo";
 import { publicEntityPath, type EntityWorkspace, type ResidencyInput, type WorkspaceResidency } from "../model";
@@ -109,7 +111,7 @@ function ResidenciesBody({ workspace }: { workspace: EntityWorkspace }) {
                   <a href={publicEntityPath("venue", draft.venue_slug)} target="_blank" rel="noopener noreferrer">{draft.venue_name}</a>
                 </p>
                 <p className="ws-row__meta">
-                  {[draft.venue_city?.replace(/-/g, " "), draft.verified ? "Verified by Salsa Segura" : "Reported by you"].filter(Boolean).join(" · ")}
+                  {joinParts([draft.venue_city?.replace(/-/g, " "), draft.verified ? "Verified by Salsa Segura" : "Reported by you"])}
                 </p>
                 <div className="ws-residency__fields">
                   <WorkspaceField label="Status">
@@ -169,7 +171,7 @@ function ResidenciesBody({ workspace }: { workspace: EntityWorkspace }) {
           {venues.isPending ? (
             <p className="ws-note">Searching…</p>
           ) : venues.isError ? (
-            <p className="ws-status ws-status--error" role="alert">{errorMessage(venues.error)}</p>
+            <WorkspaceStatus error>{errorMessage(venues.error)}</WorkspaceStatus>
           ) : (venues.data ?? []).length === 0 ? (
             <p className="ws-note">No listed venues match “{submitted}”.</p>
           ) : (

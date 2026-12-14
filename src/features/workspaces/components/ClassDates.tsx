@@ -5,6 +5,7 @@ import { timeZoneForDisplay } from "../../../shared/utils/timezone";
 import { errorMessage, useClearClassChange, useSaveClassChange } from "../hooks/useEntityWorkspace";
 import type { ClassChangeFields, SchoolClass, SchoolClassChange, SchoolProfile } from "../model";
 import { formatTimeRange } from "../offeringForm";
+import FormAlert from "./FormAlert";
 
 const DATES_SHOWN = 6;
 
@@ -166,11 +167,7 @@ export default function ClassDates({ entry, school }: { entry: SchoolClass; scho
           })}
         </ul>
       )}
-      {error && !editing && (
-        <p className="ws-form__alert" role="alert">
-          {error}
-        </p>
-      )}
+      {error && !editing && <FormAlert>{error}</FormAlert>}
     </div>
   );
 }
@@ -264,11 +261,7 @@ function DateScopeForm({
           </div>
         </div>
       )}
-      {(problem || error) && (
-        <p className="ws-form__alert" role="alert">
-          {problem ?? error}
-        </p>
-      )}
+      {(problem || error) && <FormAlert>{problem ?? error}</FormAlert>}
       <div className="ws-form__actions">
         <button type="submit" className="desk__action desk__action--primary" disabled={pending}>
           {pending ? "Saving…" : action === "cancel" ? "Cancel class" : "Save change"}

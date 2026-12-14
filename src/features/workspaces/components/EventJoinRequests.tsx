@@ -17,6 +17,7 @@ import {
 import { fetchApprovedEventById } from "../../events/api/eventsRepo";
 import { errorMessage } from "../hooks/useEntityWorkspace";
 import "../../listingRequests/components/ListingRequestStatusList.css";
+import ListingRequestStatus from "../../listingRequests/components/ListingRequestStatus";
 
 const STATUS_WORDS: Record<string, string> = {
   pending: "Waiting for the poster",
@@ -125,10 +126,10 @@ export default function EventJoinRequests({ kind, listingId }: { kind: "dj" | "i
       <h2 id={headingId} className="lrq-status__heading">
         Join an existing night
       </h2>
-      <p className="lrq-status__note">
+      <ListingRequestStatus>
         Ask to be on another event's lineup with this listing. The poster or an editor decides; nothing
         shows publicly until they approve.
-      </p>
+      </ListingRequestStatus>
       <form className="submit-form" onSubmit={handleAsk}>
         <div className="form-group">
           <label htmlFor={eventFieldId}>Event link</label>
@@ -173,28 +174,20 @@ export default function EventJoinRequests({ kind, listingId }: { kind: "dj" | "i
           {ask.isPending ? "Sending…" : "Request a role"}
         </button>
       </form>
-      {error && (
-        <p className="lrq-status__alert" role="alert">
-          {error}
-        </p>
-      )}
-      {status && (
-        <p className="lrq-status__note" role="status">
-          {status}
-        </p>
-      )}
+      {error && <ListingRequestStatus error>{error}</ListingRequestStatus>}
+      {status && <ListingRequestStatus role="status">{status}</ListingRequestStatus>}
 
       <h2 className="lrq-status__heading">Private invitations</h2>
       {invites.isPending ? (
-        <p className="lrq-status__note" role="status">Loading invitations…</p>
+        <ListingRequestStatus role="status">Loading invitations…</ListingRequestStatus>
       ) : invites.isError ? (
-        <p className="lrq-status__alert" role="alert">{errorMessage(invites.error)}</p>
+        <ListingRequestStatus error>{errorMessage(invites.error)}</ListingRequestStatus>
       ) : (
         (() => {
           const mineInvites = (invites.data ?? []).filter(
             (invite) => invite.listing_kind === listingKind && invite.listing_id === listingId
           );
-          if (mineInvites.length === 0) return <p className="lrq-status__note">No pending invitations.</p>;
+          if (mineInvites.length === 0) return <ListingRequestStatus>No pending invitations.</ListingRequestStatus>;
           return (
             <ul className="lrq-status__list">
               {mineInvites.map((invite) => (
@@ -249,15 +242,11 @@ export default function EventJoinRequests({ kind, listingId }: { kind: "dj" | "i
       )}
 
       {mine.isPending ? (
-        <p className="lrq-status__note" role="status">
-          Loading your requests…
-        </p>
+        <ListingRequestStatus role="status">Loading your requests…</ListingRequestStatus>
       ) : mine.isError ? (
-        <p className="lrq-status__alert" role="alert">
-          {errorMessage(mine.error)}
-        </p>
+        <ListingRequestStatus error>{errorMessage(mine.error)}</ListingRequestStatus>
       ) : requests.length === 0 ? (
-        <p className="lrq-status__note">No lineup requests for this listing yet.</p>
+        <ListingRequestStatus>No lineup requests for this listing yet.</ListingRequestStatus>
       ) : (
         <ul className="lrq-status__list">
           {requests.map((request) => (

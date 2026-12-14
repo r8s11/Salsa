@@ -9,7 +9,7 @@ export const ENTITY_DIRECTORY_PAGE_SIZE = 24;
 
 export type DirectorySearch = { query: string; city: string; borough?: string; kind?: PublicEntityKind; teaching?: TeachingCriteria };
 
-export type TeachingCriterion = keyof TeachingCriteria | "query" | "city";
+export type TeachingCriterion = keyof TeachingCriteria | "query" | "city" | "kind" | "borough";
 
 /** URL names for instructor criteria, so a search survives opening a profile and coming back. */
 const PARAM: Record<keyof TeachingCriteria, string> = {
@@ -130,6 +130,8 @@ export function useEntityDirectory(kind?: PublicEntityKind) {
     removeCriterion(criterion: TeachingCriterion) {
       if (criterion === "query") submitSearch({ ...search, query: "" });
       else if (criterion === "city") submitSearch({ ...search, city: "" });
+      else if (criterion === "borough") submitSearch({ ...search, borough: "" });
+      else if (criterion === "kind") submitSearch({ ...search, kind: undefined });
       else {
         const teaching: TeachingCriteria = { ...search.teaching, [criterion]: undefined };
         if (criterion === "date") teaching.time = undefined;

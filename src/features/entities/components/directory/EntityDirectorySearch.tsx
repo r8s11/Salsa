@@ -44,7 +44,7 @@ const kindGlyph = (value: PublicEntityKind | "") => (value ? ENTITY_GLYPHS[value
  * The field's layers: entity type and metro. `kinds` is what this page can show,
  * so a typed directory offers only its own kind.
  */
-function searchLayers(metros: { slug: string; name: string }[], kinds: readonly PublicEntityKind[]): GlassSearchLayer[] {
+function searchLayers(metros: { slug: string; name: string; stateRegion?: string | null; countryCode?: string | null }[], kinds: readonly PublicEntityKind[]): GlassSearchLayer[] {
   return [
     {
       value: "kind",
@@ -60,10 +60,26 @@ function searchLayers(metros: { slug: string; name: string }[], kinds: readonly 
       value: "city",
       label: "City",
       icon: <MapPin size={16} aria-hidden="true" />,
-      // Many metros share a name (Portland, Washington…): the slug tells them apart.
-      items: metros.map((metro) => ({ value: metro.slug, label: metro.name, description: metro.slug, keywords: [metro.slug] })),
+      // Many metros share a name (Portland, Washington…): the region tells them apart, the slug is a last resort.
+      items: metros.map((metro) => ({
+        value: metro.slug,
+        label: metro.name,
+        description: [metro.stateRegion, metro.countryCode].filter(Boolean).join(", ") || metro.slug,
+        keywords: [metro.slug],
+      })),
     },
   ];
+}
+
+/**
+ * How far the draft has moved from the search it was seeded with: what "Clear filters"
+ * would change. A field only counts once it differs, so the remembered city alone
+ * does not advertise a filter on a fresh page.
+ */
+function draftCount(initial: DirectorySearch | undefined, draft: { query: string; city: string; borough: string; kind: string; teaching: TeachingCriteria }): number {
+  const changed = (value: string, before: string | undefined) => (value !== (before ?? "") ? 1 : 0);
+  const teaching = Object.entries(draft.teaching).filter(([key, value]) => Boolean(value) && value !== initial?.teaching?.[key as keyof TeachingCriteria]).length;
+  return changed(draft.query, initial?.query) + changed(draft.city, initial?.city) + changed(draft.borough, initial?.borough) + changed(draft.kind, initial?.kind) + teaching;
 }
 
 type Props = {
@@ -82,6 +98,8 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
   const [searchKind, setSearchKind] = useState<PublicEntityKind | "">(kind ?? initial?.kind ?? "");
   const draftKind = browseKind ?? searchKind;
   const [teaching, setTeaching] = useState<TeachingCriteria>(initial?.teaching ?? {});
+  // Bumped by "Clear filters": the glass field owns its text, so it is remounted to empty it.
+  const [resetKey, setResetKey] = useState(0);
   const setCriterion = <K extends keyof TeachingCriteria>(key: K, value: TeachingCriteria[K]) =>
     setTeaching((current) => ({ ...current, [key]: value || undefined }));
   const styles = useDanceStyleOptions();
@@ -96,6 +114,7 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
     (teaching.audience === "private" && teaching.delivery === "virtual");
   const timeHintId = useId();
   const conflictHintId = useId();
+  const draftTotal = draftCount(initial, { query: draftQuery, city: draftCity, borough: draftBorough, kind: draftKind, teaching });
   // Rebuilt only when its inputs change: the field re-ranks its layers on a new array.
   const layers = useMemo(() => searchLayers(metros, kind ? [kind] : PUBLIC_ENTITY_KINDS), [metros, kind]);
 
@@ -107,6 +126,22 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
     });
   }
 
+  function chooseKind(value: PublicEntityKind | "") {
+    if (onKindChange) onKindChange(value === "" ? undefined : value);
+    else setSearchKind(value);
+  }
+
+  function clearDraft() {
+    setDraftQuery("");
+    setDraftCity("");
+    setDraftBorough("");
+    setTeaching({});
+    setResetKey((key) => key + 1);
+    chooseKind("");
+  }
+
+  // The same state, drawn twice: the chips below and the field's Type layer.
+  // One selection is visible in both, whichever sets it.
   function chip(value: PublicEntityKind | "") {
     const label = kindLabel(value);
     const Glyph = kindGlyph(value);
@@ -117,7 +152,7 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
           name="entity-kind"
           value={value}
           checked={draftKind === value}
-          onChange={() => (onKindChange ? onKindChange(value === "" ? undefined : value) : setSearchKind(value))}
+          onChange={() => chooseKind(value)}
         />
         <Glyph size={16} aria-hidden="true" />
         <span>{label}</span>
@@ -132,6 +167,7 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
       {/* GlassSearch is the query field and the quick filter in one: text goes to the
           form's query, and choosing a Type or City result sets that filter. */}
       <GlassSearch
+        key={resetKey}
         className="entity-directory__query w-full"
         label="Search"
         // Typed pages cover people and places, not only schools: the field searches names.
@@ -140,16 +176,14 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
         onQueryChange={setDraftQuery}
         onAction={(item, layer) => {
           if (layer.value === "kind") {
-            const next = item.value as PublicEntityKind;
-            if (onKindChange) onKindChange(next);
-            else setSearchKind(next);
+            chooseKind(item.value as PublicEntityKind);
           } else {
             setDraftCity(item.value);
             setDraftBorough("");
           }
         }}
       />
-      <DirectorySelect className="entity-directory__city" label="Metropolitan area" value={city} all="All cities" ariaDescription="Applies when you press Search."
+      <DirectorySelect className="entity-directory__city" label="City" value={city} all="All cities" ariaDescription="Applies when you press Search."
         onChange={(value) => { setDraftCity(value); setDraftBorough(""); }}>
         {cityOptions.map((metro) => <option key={metro.slug} value={metro.slug}>{metro.name}</option>)}
       </DirectorySelect>
@@ -162,7 +196,7 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
         <fieldset className="entity-directory__lesson">
           {/* Every set field narrows the list (AND), which readers otherwise take for OR. */}
           <legend>Lesson fit</legend>
-          <p className="entity-directory__lesson-note">Each choice narrows the list.</p>
+          <p className="entity-directory__lesson-note">Each choice narrows the list. Pick only what matters.</p>
           <DirectorySelect label="Lesson" name="service" value={teaching.service ?? ""} all="Any lesson" onChange={(value) => setCriterion("service", (value || undefined) as TeachingService | undefined)}>
             {TEACHING_SERVICES.map((service) => <option key={service} value={service}>{SERVICE_LABELS[service]}</option>)}
           </DirectorySelect>
@@ -175,7 +209,8 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
             {TEACHING_LEVELS.map((level) => <option key={level} value={level}>{LEVEL_LABELS[level]}</option>)}
           </DirectorySelect>
           <DirectorySelect label="Specialty" name="specialty" value={teaching.specialty ?? ""} all="Any specialty" onChange={(value) => setCriterion("specialty", value)}>
-            {Object.entries(SPECIALTY_LABELS).map(([key, label]) => (
+            {/* An instructor is always an instructor: that specialty would only contradict the directory. */}
+            {Object.entries(SPECIALTY_LABELS).filter(([key]) => key !== "instructor").map(([key, label]) => (
               <option key={key} value={key}>{label}</option>
             ))}
           </DirectorySelect>
@@ -189,7 +224,8 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
             <option value="group">{AUDIENCE_LABELS.group}</option>
           </DirectorySelect>
           <DirectorySelect label="Format" name="format" value={teaching.delivery ?? ""} all="Any format" onChange={(value) => setCriterion("delivery", value as TeachingCriteria["delivery"] || undefined)}>
-            <option value="in_person">In person</option>
+            {/* A virtual lesson cannot be attended in person, and a private one is not virtual-only: the impossible option is disabled, not silently searched. */}
+            <option value="in_person" disabled={teaching.service === "virtual_lesson" || teaching.audience === "private"}>In person</option>
             <option value="virtual">Virtual</option>
           </DirectorySelect>
           {criteriaConflict && (
@@ -216,6 +252,11 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
         </fieldset>
       )}
       <button type="submit" className="entity-directory__submit ui-button ui-button--primary">Search</button>
+      {draftTotal > 0 && (
+        <button type="button" className="entity-directory__clear ui-button ui-button--ghost" onClick={clearDraft}>
+          Clear filters{draftTotal > 0 ? ` (${draftTotal})` : ""}
+        </button>
+      )}
       {!kind && (
         <fieldset className="ss-kinds">
           <legend className="ss-sr">Type</legend>

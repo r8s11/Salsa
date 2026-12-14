@@ -126,7 +126,7 @@ describe("instructor lesson-fit results", () => {
     expect(screen.getByRole("status")).toHaveTextContent("No instructors found.");
     const choices = screen.getByRole("list", { name: "Your choices" });
     expect(within(choices).getAllByRole("listitem").map((item) => item.firstChild?.textContent))
-      .toEqual(["City: Boston", "Style: Salsa", "Level: Beginner", "Private"]);
+      .toEqual(["City: Boston", "Type: Instructor", "Style: Salsa", "Level: Beginner", "Private"]);
     within(choices).getByRole("button", { name: "Remove City: Boston" }).click();
     expect(directory.removeCriterion).toHaveBeenCalledTimes(1);
     expect(directory.removeCriterion).toHaveBeenCalledWith("city");

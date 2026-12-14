@@ -69,12 +69,14 @@ type Props = {
   directory: EntityDirectory;
 };
 
-/** Each active instructor criterion, in words, for the no-match state. */
+/** Each active criterion, in words, for the no-match state. */
 function criteriaLabels(search: DirectorySearch, styleName: (slug: string) => string, metroName: (slug: string) => string) {
   const teaching = search.teaching ?? {};
   const rows: { key: TeachingCriterion; label: string }[] = [];
   if (search.query) rows.push({ key: "query", label: `Name: ${search.query}` });
   if (search.city) rows.push({ key: "city", label: `City: ${metroName(search.city)}` });
+  if (search.kind) rows.push({ key: "kind", label: `Type: ${ENTITY_LABELS[search.kind]}` });
+  if (search.borough) rows.push({ key: "borough", label: `Borough: ${subLocationLabel(search.borough) ?? search.borough}` });
   if (teaching.school) rows.push({ key: "school", label: `School: ${teaching.school}` });
   if (teaching.service) rows.push({ key: "service", label: `Lesson: ${SERVICE_LABELS[teaching.service]}` });
   if (teaching.style) rows.push({ key: "style", label: `Style: ${styleName(teaching.style)}` });
@@ -88,8 +90,8 @@ function criteriaLabels(search: DirectorySearch, styleName: (slug: string) => st
   return rows;
 }
 
-/** No instructor fits every criterion: say which ones are set and let each be removed on its own. */
-function ActiveCriteria({ directory }: { directory: EntityDirectory }) {
+/** Nothing fits every criterion: say which ones are set and let each be removed on its own. */
+function ActiveCriteria({ directory, resultLabel }: { directory: EntityDirectory; resultLabel: string }) {
   const styles = useDanceStyleOptions();
   const { metros } = useMetros();
   const rows = criteriaLabels(
@@ -99,7 +101,7 @@ function ActiveCriteria({ directory }: { directory: EntityDirectory }) {
   );
   return (
     <div className="entity-directory__state entity-directory__nomatch">
-      <p>No instructors match every choice. Remove one to see more; the others stay.</p>
+      <p>No {resultLabel} match every choice. Remove one to see more; the others stay.</p>
       <ul className="entity-directory__criteria" aria-label="Your choices">
         {rows.map(({ key, label }) => (
           <li key={key}>
@@ -168,10 +170,11 @@ export function EntityDirectoryResults({ label, resultLabel, directory }: Props)
       ) : error ? (
         <EntityDirectoryState message={`We couldn’t load these ${resultLabel}.`} onRetry={retry} />
       ) : data.length === 0 ? (
-        directory.search.kind === "instructor" && hasTeachingCriteria(directory.search.teaching) ? (
-          <ActiveCriteria directory={directory} />
+        // Every active filter is listed, so the copy never blames a name or city that was not the cause.
+        criteriaLabels(directory.search, (slug) => slug, (slug) => slug).length > 0 ? (
+          <ActiveCriteria directory={directory} resultLabel={resultLabel} />
         ) : (
-          <p className="entity-directory__state">No {resultLabel} found. Try another name or city.</p>
+          <p className="entity-directory__state">No {resultLabel} found yet.</p>
         )
       ) : (
         <>

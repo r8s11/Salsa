@@ -589,13 +589,13 @@ describe("EntityDirectoryPage", () => {
     rpc.mockResolvedValue({ data: [], error: null });
     renderRoute(<EntityDirectoryPage kind="venue" />, path, "*");
 
-    const metro = screen.getByRole("combobox", { name: "Metropolitan area" });
+    const metro = screen.getByRole("combobox", { name: "City" });
     expect(metro).toHaveValue(expectedCity);
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("public_entity_directory", expect.objectContaining({ p_city: expectedCity || null })));
 
     fireEvent.change(metro, { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "Search" }));
-    expect(screen.getByRole("combobox", { name: "Metropolitan area" })).toHaveValue("");
+    expect(screen.getByRole("combobox", { name: "City" })).toHaveValue("");
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("public_entity_directory", expect.objectContaining({ p_city: null })));
   });
 
@@ -657,7 +657,7 @@ describe("EntityDirectoryPage", () => {
 
     expect(await screen.findByText(/nothing is listed in the directory yet/i)).toBeInTheDocument();
     fireEvent.change(screen.getByRole("combobox", { name: /^search$/i }), { target: { value: "Ritmo" } });
-    fireEvent.change(screen.getByRole("combobox", { name: /metropolitan area/i }), { target: { value: "boston" } });
+    fireEvent.change(screen.getByRole("combobox", { name: /^city$/i }), { target: { value: "boston" } });
     fireEvent.click(screen.getByRole("button", { name: /^search$/i }));
 
     expect(await screen.findByRole("link", { name: /Ritmo Vivo/i })).toHaveAttribute("href", "/s/ritmo-vivo");
@@ -668,7 +668,7 @@ describe("EntityDirectoryPage", () => {
   it("keeps a committed city when a kind is chosen instead of silently resetting it", async () => {
     renderRoute(<EntityDirectoryPage />, "/discover?city=miami", "*");
 
-    const cities = screen.getByRole("combobox", { name: /metropolitan area/i });
+    const cities = screen.getByRole("combobox", { name: /^city$/i });
     expect(cities).toHaveValue("miami");
     expect(within(cities).getByRole("option", { name: "Miami" })).toBeInTheDocument();
 
@@ -717,8 +717,9 @@ describe("EntityDirectoryPage", () => {
 
     renderRoute(<EntityDirectoryPage kind="instructor" />, "/instructors", "*");
 
-    // The full visible sentence: a screen-reader-only status echoes the short form.
-    expect(await screen.findByText(/no instructors found\. try another/i)).toBeInTheDocument();
+    // Every active criterion is listed, the remembered city included, so the state is never a bare "nothing".
+    expect(await screen.findByText(/no instructors match every choice/i)).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Your choices" })).toBeInTheDocument();
   });
 
   it("points a missing listing to the request form, preselecting the kind where one can be requested", () => {

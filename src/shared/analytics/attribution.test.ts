@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { captureFirstTouch, firstTouchProperties, getFirstTouch, landingSource, parseFirstTouch, tagShareUrl } from "./attribution";
+import { captureFirstTouch, classifyFirstTouch, classifyReferrerHost, firstTouchProperties, getFirstTouch, landingSource, parseFirstTouch, tagShareUrl } from "./attribution";
 
 const NOW = new Date("2026-05-01T12:00:00.000Z");
 const SITE = "www.salsasegura.com";
@@ -117,5 +117,43 @@ describe("share tagging convention", () => {
     expect(landingSource({ utm_source: "instagram", landing_path: "/", captured_at: NOW.toISOString() })).toBe("instagram");
     expect(landingSource({ referrer_host: "www.google.com", landing_path: "/", captured_at: NOW.toISOString() })).toBe("www.google.com");
     expect(landingSource(null)).toBe("direct");
+  });
+});
+
+describe("classifyReferrerHost (session 347 fixture)", () => {
+  it.each([
+    ["chatgpt.com", "ai_referral"],
+    ["www.chatgpt.com", "ai_referral"],
+    ["sub.chatgpt.com", "ai_referral"],
+    ["claude.ai", "ai_referral"],
+    ["perplexity.ai", "ai_referral"],
+    ["gemini.google.com", "ai_referral"],
+    ["meta.ai", "ai_referral"],
+    ["copilot.microsoft.com", "ai_referral"],
+    ["poe.com", "ai_referral"],
+    ["you.com", "ai_referral"],
+    ["kagi.com", "ai_referral"],
+    ["google.com", "other_search"],
+    ["duckduckgo.com", "ai_search_hybrid"],
+    ["search.brave.com", "ai_search_hybrid"],
+    ["chatgpt.com.evil.example", "other"],
+    ["fakechatgpt.com", "other"],
+    ["notchatgpt.com", "other"],
+    ["www.salsasegura.com", "other_internal"],
+    ["l.instagram.com", "other_social"],
+  ] as const)("classifies %s as %s", (host, expected) => {
+    expect(classifyReferrerHost(host)).toBe(expected);
+  });
+
+  it("keeps missing referrers direct and unknown, never AI", () => {
+    expect(classifyReferrerHost("")).toBe("direct_unknown");
+    expect(classifyReferrerHost(null)).toBe("direct_unknown");
+    expect(classifyReferrerHost(undefined)).toBe("direct_unknown");
+    expect(classifyFirstTouch(null)).toBe("direct_unknown");
+    expect(classifyFirstTouch({ landing_path: "/", captured_at: NOW.toISOString() })).toBe("direct_unknown");
+  });
+
+  it("normalizes case and whitespace before matching", () => {
+    expect(classifyReferrerHost("  WWW.ChatGPT.com ")).toBe("ai_referral");
   });
 });

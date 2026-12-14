@@ -1749,3 +1749,8 @@ Checks still owed:
 
 - Implemented the `directions_click` event touch kind end to end: client activations in EventModal and on the detail page VenueMapCard record via `recordEventTouch` (Umami `directions-click:<metro>` mirror, privacy signals suppress both sinks), migration `20261214000100_event_directions_touch.sql` extends the kind allowlist and gates directions touches to approved events with a location or address, and acceptance case `K134` added to the RSVP harness. Vitest 134 passed over the four touched suites; tsc and ESLint clean; parrot replays printed `K134 PASS` and `K133 PASS`. First K134 replay caught a `pg_catalog.nullif` qualification error in the new migration; reworded and re-ran green.
 - Limitations: migration landed in repo only, production application is a separate rollout step; intent-rate reading needs a full month of counts; admin engagement view does not surface the new kind yet.
+
+## 2026-12-13 — Session 347 closeout
+
+- Implemented `classifyReferrerHost` / `classifyFirstTouch` in `src/shared/analytics/attribution.ts` per the 20-case fixture: exact or dot-boundary AI allowlist (chatgpt.com, claude.ai, perplexity.ai, gemini.google.com, copilot.microsoft.com, meta.ai, you.com, kagi.com, poe.com), hybrid bucket for duckduckgo.com / search.brave.com, lookalikes classify `other`, missing referrer classifies `direct_unknown`, same-site hosts `other_internal`. Tests table-drive every fixture case; vitest attribution+posthog passed 35, tsc and ESLint clean.
+- Limitations: referrer-based counts understate AI traffic and are a floor; AI citations stay a separate manual metric, never merged with referral sessions.

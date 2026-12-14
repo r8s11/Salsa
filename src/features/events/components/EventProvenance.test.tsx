@@ -93,6 +93,14 @@ describe("EventProvenance", () => {
     expect(screen.getByText("Sep 14, 2026")).toBeInTheDocument();
   });
 
+  it("labels an old record date as possibly out of date without claiming a fresh check", () => {
+    renderProvenance({ source_type: "admin", updated_at: "2024-01-02T00:00:00Z" });
+    expect(screen.getByText("Jan 2, 2024")).toBeInTheDocument();
+    expect(screen.getByText(/not a fresh check of every detail/i)).toBeInTheDocument();
+    // It never invents a verification date it has no record of.
+    expect(screen.getByText("Not recorded")).toBeInTheDocument();
+  });
+
   it("uses an unknown case when source provenance is absent", () => {
     const provenance = getEventProvenance({
       ...base,

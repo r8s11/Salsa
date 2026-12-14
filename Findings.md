@@ -1877,3 +1877,8 @@ Checks still owed:
 - Style and price calendar filters now live in the URL beside type/window, so a shared link opens the same discovery view; only public filter choices travel, invalid style values are ignored, and "Show all events" clears every filter in one URL write. Calendar + CalendarStatus suites passed 37; ESLint clean.
 - Unrelated: tree-wide tsc errors come only from another session's uncommitted ProfileEditPage.test.tsx.
 - Limitation: no group RSVP/coordination by design; engagement lift needs live traffic.
+
+## 2026-12-14 — Session 377 uncertainty label
+
+- Added a stale-case test for the event Listing source card: an old record date is shown with the "not a fresh check of every detail" note and no invented verification date. Confirmed, absent and private cases already pass; EventProvenance suite passed 9; ESLint clean.
+- Limitation: freshness is a record date, not a re-check; useful-source clicks need live traffic.

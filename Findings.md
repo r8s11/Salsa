@@ -1759,3 +1759,8 @@ Checks still owed:
 
 - City memory already existed (`salsa.metro` hand-pick persistence, stored beating location, visible "Events near me" reset clearing storage); the missing acceptance leg was denied storage. `CityContext` storage access now goes through guarded helpers: throwing reads return empty, throwing writes degrade to in-memory only. Added tests for explicit-over-stored precedence and denied reads+writes; CityContext suite passed 12, tsc and ESLint clean.
 - Limitation: repeat-visit impact measurement needs live traffic over a window and is not claimed.
+
+## 2026-12-13 — Session 352 closeout
+
+- Verification only, no code changed. The default discovery behavior shipped earlier satisfies the scope: `/events/:metro` renders that metro's upcoming-events homepage with alias canonicalization, `chooseMetro` resolves explicit > profile > stored > nearby > inventory, and the no-city / empty-inventory states in `Events` show the chooser with suggested cities and submit next steps, never a blank or login-walled page. Fresh legs: Events + metro model suites passed 44; EventsParamRoute + CityContext suites passed 18.
+- Limitation: landing-to-event-detail lift needs live traffic over a window and is not claimed; the denied-location case keeps the shipped inventory fallback with the chooser one action away.

@@ -726,7 +726,7 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 | 354 | AB | [Make three dance-night choices easy to compare](sessions/354-compare-three-events.md) | — | todo |  |  |
 | 355 | AB | [Turn an event decision into a personal plan](sessions/355-calendar-plan-intention.md) | — | todo |  |  |
 | 356 | AB | [Rescue a dancer from a zero-result search](sessions/356-no-result-recovery.md) | — | todo |  |  |
-| 357 | AB | [Remember a visitor's explicitly chosen city](sessions/357-return-to-last-city.md) | — | todo |  |  |
+| 357 | AB | [Remember a visitor's explicitly chosen city](sessions/357-return-to-last-city.md) | — | done |  |  |
 | 358 | AB | [Reduce uncertainty for people arriving alone](sessions/358-first-visit-confidence.md) | — | todo |  |  |
 | 359 | AB | [Explain event cost in a decision-ready format](sessions/359-price-mapping.md) | — | todo |  |  |
 | 360 | AB | [Provide clear feedback when an event changes](sessions/360-event-change-feedback.md) | — | todo |  |  |

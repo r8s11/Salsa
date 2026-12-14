@@ -1764,3 +1764,8 @@ Checks still owed:
 
 - Verification only, no code changed. The default discovery behavior shipped earlier satisfies the scope: `/events/:metro` renders that metro's upcoming-events homepage with alias canonicalization, `chooseMetro` resolves explicit > profile > stored > nearby > inventory, and the no-city / empty-inventory states in `Events` show the chooser with suggested cities and submit next steps, never a blank or login-walled page. Fresh legs: Events + metro model suites passed 44; EventsParamRoute + CityContext suites passed 18.
 - Limitation: landing-to-event-detail lift needs live traffic over a window and is not claimed; the denied-location case keeps the shipped inventory fallback with the chooser one action away.
+
+## 2026-12-13 — Session 359 closeout
+
+- Fixed the event modal price mapping: `isFree` previously treated any event without a recorded amount as free, so unknown-price events showed "Free" / "RSVP · Free" / "free entry". Now only a recorded `priceType === "free"` reads as free; recorded amounts render as-is; unknown prices render "Price not listed" with neutral RSVP and host-page copy. Detail page already behaved this way. EventModal suite passed 54 (new unknown-price case), tsc and ESLint clean.
+- Limitation: one price amount in the data model, so cover-plus-lesson components render as the single recorded amount with no calculated total.

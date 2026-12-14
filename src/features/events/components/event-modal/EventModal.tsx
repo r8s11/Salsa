@@ -306,11 +306,15 @@ function EventModalDialog({ event, onClose }: { event: ScheduleXEvent; onClose: 
   };
 
   // ── Shared facts and actions ──
-  const isFree = event.priceType === "free" || event.priceAmount == null;
-  const priceLabel = isFree ? "Free" : `$${event.priceAmount}`;
+  // Only a recorded free price reads as free; an unrecorded price is unknown,
+  // never relabeled free (session 359). Amounts render as recorded; no total
+  // is ever calculated from partial components.
+  const isFree = event.priceType === "free";
+  const hasPriceAmount = event.priceAmount != null;
+  const priceLabel = isFree ? "Free" : hasPriceAmount ? `$${event.priceAmount}` : "Price not listed";
   const artistCapture = !!event.artistId && !!event.rsvpEnabled;
   const rsvpTarget = artistCapture ? `/events/${event.id}/rsvp` : event.rsvpLink;
-  const rsvpLabel = artistCapture ? "RSVP on Salsa Segura" : isFree ? "RSVP · Free" : "Get Tickets";
+  const rsvpLabel = artistCapture ? "RSVP on Salsa Segura" : isFree ? "RSVP · Free" : hasPriceAmount ? "Get Tickets" : "RSVP";
   const seriesDates = event.recurrence === "weekly" ? getUpcomingSeriesDates(event.start) : [];
   const galleryThumbs = event.gallery?.slice(0, 4) ?? [];
   const galleryExtra = (event.gallery?.length ?? 0) - galleryThumbs.length;
@@ -533,7 +537,7 @@ function EventModalDialog({ event, onClose }: { event: ScheduleXEvent; onClose: 
     if (event.rsvpLink) {
       return (
         <p className="reassurance">
-          {isFree ? "RSVP on the host's page · free entry" : "Tickets on the host's page"}
+          {isFree ? "RSVP on the host's page · free entry" : hasPriceAmount ? "Tickets on the host's page" : "Details on the host's page"}
         </p>
       );
     }

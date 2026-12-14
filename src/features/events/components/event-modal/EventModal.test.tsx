@@ -169,6 +169,21 @@ describe("EventModal", () => {
     expect(links.length).toBeGreaterThanOrEqual(1);
   });
 
+  it("says 'Price not listed' and never 'Free' when the price is unknown", () => {
+    const { container } = render(
+      <EventModal
+        event={{ ...baseEvent, priceType: undefined, priceAmount: undefined }}
+        onClose={() => {}}
+      />
+    );
+    const priceEl = container.querySelector(".night-card__price-amount");
+    expect(priceEl).toHaveTextContent("Price not listed");
+    expect(priceEl).not.toHaveTextContent("Free");
+    expect(screen.getAllByRole("link", { name: /^RSVP$/ }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByRole("link", { name: /get tickets|rsvp · free/i })).not.toBeInTheDocument();
+    expect(screen.getByText("Details on the host's page")).toBeInTheDocument();
+  });
+
   it("hides the RSVP link when rsvpLink is missing", () => {
     render(<EventModal event={{ ...baseEvent, rsvpLink: undefined }} onClose={() => {}} />);
     expect(screen.queryByRole("link", { name: /get tickets/i })).not.toBeInTheDocument();

@@ -2045,3 +2045,8 @@ Checks still owed:
 
 - Wrote `docs/operations/university-dance-club-pack.md`: six verified campus dance clubs/resource pages (Columbia, CUIMC, Brown, MIT, Northeastern Kaliente, Harvard OFA) with real channels, a permission-first one-page welcome note with city links, and a consent-based measurement note. No outreach sent. `npm run check:docs` passed.
 - Limitation: club pages can be stale; some clubs are campus-only.
+
+## 2026-12-14 — Session 338 concierge dance-discovery kit
+
+- Wrote `docs/operations/hotel-concierge-dance-kit.md`: a one-page hotel/hostel desk resource with a pre-going checklist, and five verified hospitality destinations (Shelburne Sonesta concierge, Kimpton Eventi, The Muse, HI Boston, Royal Sonesta Boston) with contacts only where the pages publish them. Manual sharing only; nothing distributed. `npm run check:docs` passed.
+- Limitation: no desk has agreed to anything.

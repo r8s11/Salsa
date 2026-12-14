@@ -1912,3 +1912,8 @@ Checks still owed:
 
 - Drafted `docs/operations/weekly-picks-sample.md`: a sample of the future weekly city picks email using one real approved Boston listing read from the live public page, plus a truthful opt-in invitation stating weekly cadence, one-click unsubscribe, no account and double opt-in. Draft-only fallback since no public signup route exists; no email service built (289 owns it). `npm run check:docs` passed.
 - Limitation: no list exists, so engagement is not tracked or estimated.
+
+## 2026-12-14 — Session 368 host listing-quality sample
+
+- Wrote `docs/operations/host-listing-quality-sample.md`: a private, optional listing-quality report for the public event La Parranda Navideña con Rumbaland (Rest El Barco, Boston), from the live event and Boston pages read 2026-12-14. It names what the listing says well and what is missing (price, end time, partner note, contact link, image), gives the correction/opt-out route, a neutral unsent invitation and the untagged public link. No outreach, no ranking change. `npm run check:docs` passed.
+- Limitation: one-event sample; facts change with the listing; no host contacted.

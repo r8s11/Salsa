@@ -155,6 +155,30 @@ describe("Calendar", () => {
     expect(screen.getByLabelText("Current calendar URL")).toHaveTextContent("/calendar?city=boston");
   });
 
+  it("carries style and price filters in the URL so a shared plan link opens the same view", async () => {
+    useEvents.mockReturnValue({
+      events: [{ ...event, danceStyles: ["salsa"] }],
+      loading: false, fetching: false, loadFailed: false,
+    });
+    renderCalendar("/calendar?city=boston&style=salsa&price=free");
+    expect(screen.getByLabelText("Current calendar URL")).toHaveTextContent("style=salsa");
+    expect(screen.getByLabelText("Current calendar URL")).toHaveTextContent("price=free");
+
+    fireEvent.click(screen.getByRole("button", { name: /^Free$/ }));
+    await waitFor(() =>
+      expect(screen.getByLabelText("Current calendar URL")).not.toHaveTextContent("price=free")
+    );
+    // Opting out removes only that filter; the shared style stays.
+    expect(screen.getByLabelText("Current calendar URL")).toHaveTextContent("style=salsa");
+  });
+
+  it("ignores an invalid shared filter instead of breaking the view", async () => {
+    useEvents.mockReturnValue({ events: [event], loading: false, fetching: false, loadFailed: false });
+    renderCalendar("/calendar?city=boston&style=not-a-style&price=weird");
+    await waitFor(() => expect(screen.getByLabelText("Current calendar URL")).toBeInTheDocument());
+    expect(screen.getByRole("heading", { name: /dance calendar/i })).toBeInTheDocument();
+  });
+
   it("keeps an expanded event reachable and restores its focus after closing details", async () => {
     const client = new QueryClient({
       defaultOptions: { queries: { staleTime: Infinity, retry: false } },

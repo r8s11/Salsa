@@ -1871,3 +1871,9 @@ Checks still owed:
 
 - Added "Coming alone?" cues to the event detail page from recorded facts only: class/workshop type, beginner-friendly taxonomy tag, and a partner rule only when an explicit note states it; absent facts read "Not listed", with a link to the dancing-alone guide. `soloConfidence` model tested (3), EventDetailPage suite passed 41, tsc and ESLint clean.
 - Limitation: facts only; no partner claim without an explicit note; click lift needs live traffic.
+
+## 2026-12-14 — Session 372 shared plan link
+
+- Style and price calendar filters now live in the URL beside type/window, so a shared link opens the same discovery view; only public filter choices travel, invalid style values are ignored, and "Show all events" clears every filter in one URL write. Calendar + CalendarStatus suites passed 37; ESLint clean.
+- Unrelated: tree-wide tsc errors come only from another session's uncommitted ProfileEditPage.test.tsx.
+- Limitation: no group RSVP/coordination by design; engagement lift needs live traffic.

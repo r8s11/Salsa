@@ -109,8 +109,20 @@ export default function Calendar() {
       else updated.delete("window");
       return updated;
     });
-  const [styleFilter, setStyleFilter] = useState<string>("all");
-  const [priceFilter, setPriceFilter] = useState<PriceFilter>("all");
+  // Style and price live in the URL beside type/window, so a shared link opens
+  // the same discovery view (session 372). Only public filter choices travel;
+  // no identity, notes or coordination state is ever written.
+  const styleFilter = searchParams.get("style") ?? "all";
+  const priceFilter: PriceFilter = searchParams.get("price") === "free" ? "free" : "all";
+  const setFilterParam = (key: "style" | "price", next: string | null) =>
+    setSearchParams((params) => {
+      const updated = new URLSearchParams(params);
+      if (next && next !== "all") updated.set(key, next);
+      else updated.delete(key);
+      return updated;
+    });
+  const setStyleFilter = (next: string) => setFilterParam("style", next);
+  const setPriceFilter = (next: PriceFilter) => setFilterParam("price", next);
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get("q") ?? "");
   const [submissionOpen, setSubmissionOpen] = useState(false);
   const [isCompact, setIsCompact] = useState(initialCompact);
@@ -395,6 +407,11 @@ export default function Calendar() {
     })
   );
   const sidebarStyleOptions = availableDanceStyles(eventList);
+  // A style in the URL that matches no available option is ignored, so an
+  // invalid shared link behaves like no filter (session 372).
+  const effectiveStyleFilter = sidebarStyleOptions.includes(styleFilter) ? styleFilter : "all";
+  // A style in the URL that matches no available option is ignored, so an
+  // invalid shared link behaves like no filter (session 372).
   const weekEventCount = countEventsInRange(expandedEvents, today, today.add({ days: 6 }));
   const sidebarEventCountLabel = formatEventCountLabel(weekEventCount);
   const FilterPanel = isCompact ? "details" : "div";
@@ -465,7 +482,7 @@ export default function Calendar() {
             typeFilter={typeFilter}
             onTypeFilterChange={setTypeFilter}
             styleOptions={sidebarStyleOptions}
-            styleFilter={styleFilter}
+            styleFilter={effectiveStyleFilter}
             onStyleFilterChange={setStyleFilter}
             priceFilter={priceFilter}
             onPriceFilterChange={setPriceFilter}
@@ -573,12 +590,13 @@ export default function Calendar() {
               cityLabel={cityLabel}
               onRetry={() => void refetch()}
               onClearFilter={() => {
-                // The window first: its empty state hides the calendar, and a
-                // later update would re-hide it after the feed is restored.
-                setWindowFilter(null);
-                setTypeFilter("all");
-                setStyleFilter("all");
-                setPriceFilter("all");
+                // One URL write: separate writes leave the in-between state
+                // (calendar hidden) on screen for a frame.
+                setSearchParams((params) => {
+                  const updated = new URLSearchParams(params);
+                  for (const key of ["window", "type", "style", "price", "q"]) updated.delete(key);
+                  return updated;
+                });
                 setSearchQuery("");
               }}
               activeFilters={activeFilters}

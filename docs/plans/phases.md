@@ -751,7 +751,7 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 
 | # | Phase / stage | Session | Needs | Status | Model | Date |
 |---|---|---|---|---|---|---|
-| 372 | AD | [Make a shared plan link useful to both people](sessions/372-friend-plan-link.md) | — | todo |  |  |
+| 372 | AD | [Make a shared plan link useful to both people](sessions/372-friend-plan-link.md) | — | done |  |  |
 | 373 | AD | [Test search-entry language based on a real dancer's question](sessions/373-visitor-choice-copy.md) | — | todo |  |  |
 | 374 | AD | [Use only credible community signals](sessions/374-social-proof-audit.md) | — | todo |  |  |
 | 375 | AD | [Invite a return visit around a user-chosen routine](sessions/375-return-prompt-choice.md) | — | todo |  |  |

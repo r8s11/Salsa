@@ -123,77 +123,38 @@ export function buildEntityForm(row?: AdminEntityRow | null): EntityForm {
   };
 }
 
+const trimmed = (value: string | null | undefined) => value?.trim() || null;
+
+/**
+ * The RPC payload for one kind. Every kind sends the shared identity fields; each
+ * branch adds only the fields that kind owns, so an absent field is never sent.
+ */
 export function entityPayload(kind: EntityKind, form: EntityForm): Record<string, string | null> {
   const common = {
     name: form.name.trim(),
-    slug: form.slug.trim() || null,
+    slug: trimmed(form.slug),
     status: form.status,
-    description: form.description.trim() || null,
-    image_url: form.image_url.trim() || null,
-    city: form.city.trim() || null,
-    website: form.website.trim() || null,
-    instagram: form.instagram.trim() || null,
+    description: trimmed(form.description),
+    image_url: trimmed(form.image_url),
+    city: trimmed(form.city),
+    website: trimmed(form.website),
+    instagram: trimmed(form.instagram),
   };
-  if (kind === "series") {
-    return {
-      name: common.name,
-      slug: common.slug,
-      status: common.status,
-      description: common.description,
-      image_url: common.image_url,
-      city: common.city,
-      venue_id: form.venue_id || null,
-      organizer_id: form.organizer_id || null,
-    };
-  }
-  if (kind === "organizer") {
-    return { ...common, state_region: form.state_region.trim() || null, country: form.country.trim() || null, category: form.category.trim() || null };
-  }
+  const located = { state_region: trimmed(form.state_region), country: trimmed(form.country) };
+  if (kind === "series") return { ...common, venue_id: form.venue_id || null, organizer_id: form.organizer_id || null };
+  if (kind === "organizer") return { ...common, ...located, category: trimmed(form.category) };
   if (kind === "school") {
     return {
-      name: common.name,
-      slug: common.slug,
-      status: common.status,
-      description: common.description,
-      image_url: common.image_url,
-      city: common.city,
-      metro_slug: form.metro_slug?.trim() || null,
-      borough: form.metro_slug === "new-york-city" ? form.borough?.trim() || null : null,
-      state_region: form.state_region.trim() || null,
-      country: form.country.trim() || null,
-      address: form.address.trim() || null,
-      website: common.website,
-      instagram: common.instagram,
-      phone: form.phone.trim() || null,
+      ...common,
+      ...located,
+      metro_slug: trimmed(form.metro_slug),
+      borough: form.metro_slug === "new-york-city" ? trimmed(form.borough) : null,
+      address: trimmed(form.address),
+      phone: trimmed(form.phone),
     };
   }
-  if (kind === "dj") {
-    return {
-      name: common.name,
-      slug: common.slug,
-      status: common.status,
-      description: common.description,
-      image_url: common.image_url,
-      city: common.city,
-      state_region: form.state_region.trim() || null,
-      country: form.country.trim() || null,
-      website: common.website,
-      instagram: common.instagram,
-    };
-  }
-  return {
-    name: common.name,
-    slug: common.slug,
-    status: common.status,
-    description: common.description,
-    image_url: common.image_url,
-    city: common.city,
-    state_region: form.state_region.trim() || null,
-    country: form.country.trim() || null,
-    organization: form.organization.trim() || null,
-    website: common.website,
-    instagram: common.instagram,
-  };
+  if (kind === "dj") return { ...common, ...located };
+  return { ...common, ...located, organization: trimmed(form.organization) };
 }
 
 export function validateEntityForm(form: EntityForm) {

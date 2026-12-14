@@ -87,9 +87,11 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
   useLayoutEffect(() => {
     if (validationError) formRef.current?.querySelector<HTMLElement>(`#entity-${validationError.field}`)?.focus();
   }, [validationError]);
+  // One error id per field: the message renders inside that field's AdminEntityField.
   const validationProps = (field: string) => validationError?.field === field
-    ? { "aria-invalid": true, "aria-describedby": "entity-validation-error" } as const
+    ? { "aria-invalid": true, "aria-describedby": `entity-${field}-error` } as const
     : undefined;
+  const fieldError = (field: string) => validationError?.field === field ? validationError.message : undefined;
   const mergeDialogRef = useRef<HTMLDivElement>(null);
   const mergeCancelRef = useRef<HTMLButtonElement>(null);
   const mergeDialog = useAccessibleDialog({
@@ -236,12 +238,12 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
               if (validationError && (event.target as HTMLElement).id === `entity-${validationError.field}`) setValidationError(null);
             }}>
         <fieldset className="admin-form__fieldset"><legend>{labels.singular} details</legend>
-          <AdminEntityField htmlFor="entity-name" label="Name"><input ref={nameInput} id="entity-name" className="admin-input" value={form.name} onChange={(event) => update("name", event.target.value)} required {...validationProps("name")} /></AdminEntityField>
-          <AdminEntityField htmlFor="entity-slug" label="Public URL slug" helper={!creating && current?.slug ? "This existing public URL is stable and cannot be changed." : "Leave blank to generate a URL slug from the name."}><input id="entity-slug" className="admin-input" value={form.slug ?? ""} onChange={(event) => update("slug", event.target.value)} readOnly={!creating && Boolean(current?.slug)} /></AdminEntityField>
+          <AdminEntityField htmlFor="entity-name" label="Name" error={fieldError("name")}><input ref={nameInput} id="entity-name" className="admin-input" value={form.name} onChange={(event) => update("name", event.target.value)} required {...validationProps("name")} /></AdminEntityField>
+          <AdminEntityField htmlFor="entity-slug" label="Public URL slug" error={fieldError("slug")} helper={!creating && current?.slug ? "This existing public URL is stable and cannot be changed." : "Leave blank to generate a URL slug from the name."}><input id="entity-slug" className="admin-input" value={form.slug ?? ""} onChange={(event) => update("slug", event.target.value)} readOnly={!creating && Boolean(current?.slug)} /></AdminEntityField>
           <AdminEntityField htmlFor="entity-status" label="Status"><AdminEntitySelect id="entity-status" value={form.status} onChange={(event) => update("status", event.target.value as EntityStatus)}><option value="active">Active</option><option value="needs_review">Needs review</option>{kind === "organizer" && <option value="suspended">Suspended</option>}<option value="archived">Archived</option></AdminEntitySelect></AdminEntityField>
           {kind === "school" ? (
             <>
-              <AdminEntityField htmlFor="entity-metro" label="Metropolitan area" helper="Used for discovery and filtering. It is separate from the physical address.">
+              <AdminEntityField htmlFor="entity-metro" label="Metropolitan area" error={fieldError("metro")} helper="Used for discovery and filtering. It is separate from the physical address.">
                 <AdminEntitySelect id="entity-metro" value={form.metro_slug ?? ""} {...validationProps("metro")} onChange={(event) => setForm((current) => ({ ...current, metro_slug: event.target.value, borough: event.target.value === "new-york-city" ? current.borough ?? "" : "" }))}>
                   <option value="">Unassigned metropolitan area</option>
                   {unregisteredCity && <option value={form.metro_slug}>{form.metro_slug} (not registered)</option>}
@@ -259,7 +261,7 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
               )}
             </>
           ) : (
-            <AdminEntityField htmlFor="entity-city" label="City"><AdminEntitySelect id="entity-city" value={form.city} {...validationProps("city")} onChange={(event) => update("city", event.target.value)}><option value="">No metro</option>{unregisteredCity && <option value={form.city}>{form.city} (not registered)</option>}{cityOptions.map((metro) => <option key={metro.slug} value={metro.slug}>{metro.name}</option>)}</AdminEntitySelect></AdminEntityField>
+            <AdminEntityField htmlFor="entity-city" label="City" error={fieldError("city")}><AdminEntitySelect id="entity-city" value={form.city} {...validationProps("city")} onChange={(event) => update("city", event.target.value)}><option value="">No metro</option>{unregisteredCity && <option value={form.city}>{form.city} (not registered)</option>}{cityOptions.map((metro) => <option key={metro.slug} value={metro.slug}>{metro.name}</option>)}</AdminEntitySelect></AdminEntityField>
           )}
           <AdminEntityField htmlFor="entity-description" label="Description"><textarea id="entity-description" className="admin-textarea" rows={4} value={form.description ?? ""} onChange={(event) => update("description", event.target.value)} /></AdminEntityField>
           {located && <div className="admin-entity-page__form-row">
@@ -274,14 +276,13 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
           {kind === "instructor" && <AdminEntityField htmlFor="entity-organization" label="Organization"><input id="entity-organization" className="admin-input" value={form.organization} onChange={(event) => update("organization", event.target.value)} /></AdminEntityField>}
           {kind === "organizer" && <AdminEntityField htmlFor="entity-category" label="Category"><input id="entity-category" className="admin-input" value={form.category} onChange={(event) => update("category", event.target.value)} /></AdminEntityField>}
           {kind === "school" && <AdminEntityField htmlFor="entity-phone" label="Phone"><input id="entity-phone" type="tel" className="admin-input" value={form.phone} onChange={(event) => update("phone", event.target.value)} /></AdminEntityField>}
-          {kind !== "series" && <AdminEntityField htmlFor="entity-website" label="Website"><input id="entity-website" type="url" className="admin-input" value={form.website ?? ""} onChange={(event) => update("website", event.target.value)} {...validationProps("website")} /></AdminEntityField>}
+          {kind !== "series" && <AdminEntityField htmlFor="entity-website" label="Website" error={fieldError("website")}><input id="entity-website" type="url" className="admin-input" value={form.website ?? ""} onChange={(event) => update("website", event.target.value)} {...validationProps("website")} /></AdminEntityField>}
           {kind !== "series" && <AdminEntityField htmlFor="entity-instagram" label="Instagram"><input id="entity-instagram" className="admin-input" value={form.instagram ?? ""} onChange={(event) => update("instagram", event.target.value)} /></AdminEntityField>}
           <AdminEntityImageField id="entity-image" label={kind === "organizer" ? "Logo" : "Image"}
             imageUrl={form.image_url} file={image.file} disabled={savingEntity}
             onFile={(file) => { image.choose(file); setImageError(null); }} onClear={image.clear}
             onRemoveImage={() => { update("image_url", ""); setImageError(null); }} />
         </fieldset>
-        {validationError && <p id="entity-validation-error" className="admin-field__error" role="alert">{validationError.message}</p>}
         {!pendingAction && (imageError || actions.error) && <p className="admin-field__error" role="alert">{imageError || actions.error}</p>}
         <div className="admin-form__actions"><button type="submit" className="admin-btn admin-btn--primary" disabled={savingEntity}>{creating ? "Continue to create" : "Save changes"}</button>{!creating && <button type="button" className="admin-btn admin-btn--secondary" onClick={cancelEdit} disabled={savingEntity}>Cancel</button>}</div>
       </form> : current && <>

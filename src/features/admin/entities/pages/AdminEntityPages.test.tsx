@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -67,25 +68,18 @@ function renderDirectory(kind: EntityKind) {
   return render(<MemoryRouter><AdminEntityDirectoryPage kind={kind} /></MemoryRouter>);
 }
 
-function renderDetail(kind: EntityKind, id: string) {
-  const directory = entityAdminPath(kind).replace("/admin/", "");
-  return render(
-    <MemoryRouter initialEntries={[`/admin/${directory}/${id}`]}>
-      <Routes>
-        <Route path={`/admin/${directory}/:id`} element={<AdminEntityDetailPage kind={kind} />} />
-      </Routes>
-    </MemoryRouter>
-  );
+/** The detail page is a route entry: render it at the URL its own path helper builds. */
+function renderDetailRoute(kind: EntityKind, entry: string, pattern: string, element: ReactNode) {
+  const path = `${entityAdminPath(kind)}/${entry}`;
+  return render(<MemoryRouter initialEntries={[path]}><Routes><Route path={`${entityAdminPath(kind)}/${pattern}`} element={element} /></Routes></MemoryRouter>);
 }
+
+function renderDetail(kind: EntityKind, id: string) {
+  return renderDetailRoute(kind, id, ":id", <AdminEntityDetailPage kind={kind} />);
+}
+
 function renderCreate(kind: EntityKind) {
-  const directory = entityAdminPath(kind).replace("/admin/", "");
-  return render(
-    <MemoryRouter initialEntries={[`/admin/${directory}/new`]}>
-      <Routes>
-        <Route path={`/admin/${directory}/new`} element={<AdminEntityDetailPage kind={kind} mode="create" />} />
-      </Routes>
-    </MemoryRouter>
-  );
+  return renderDetailRoute(kind, "new", "new", <AdminEntityDetailPage kind={kind} mode="create" />);
 }
 
 afterEach(() => {

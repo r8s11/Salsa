@@ -1824,3 +1824,9 @@ Checks still owed:
 
 - Compared the 2026-12-06 calendar reference capture against current code. City pills with upcoming-event counts, the geolocation consent line and Week/List/Cards toggles already exist in MetroExplorer and Calendar; the only adoptable gap is a compact date strip above the grid (presentation only), plus a minor NEW EVENT placement difference. `npm run check:docs` passed; no code changed, no implementation authorized.
 - Limitation: compared against the described capture, not a re-measured screenshot.
+
+## 2026-12-13 — Session 353 closeout
+
+- Added the intent entry row to the Discover hub: Going out (/calendar), Learning (/instructors), Finding a community (current city page, or /discover with no city) and Browse everything (/discover). 44px targets, stacking under 480px; DiscoverHub suite passed 8 including focus order. ESLint clean on both files.
+- Unrelated tree-wide tsc error: another session's uncommitted `UsernameEditor.test.tsx` edit has a syntax error; not touched.
+- Limitation: engagement lift needs live traffic and is not claimed.

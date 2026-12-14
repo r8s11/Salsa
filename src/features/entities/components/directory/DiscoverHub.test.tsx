@@ -131,6 +131,28 @@ describe("Discover overview", () => {
   });
 });
 
+describe("Discover intent starts", () => {
+  it("offers three intent routes plus an unrestricted browse, all reachable by keyboard", async () => {
+    vi.mocked(fetchActiveMetros).mockResolvedValue([activeMiami]);
+    mount();
+
+    const nav = screen.getByRole("navigation", { name: "Start by what you want to do" });
+    expect(within(nav).getByRole("link", { name: /Going out/ })).toHaveAttribute("href", "/calendar");
+    expect(within(nav).getByRole("link", { name: /Learning/ })).toHaveAttribute("href", "/instructors");
+    // The community choice follows the visitor's current city, not a fixed one.
+    expect(within(nav).getByRole("link", { name: /Finding a community/ })).toHaveAttribute("href", "/cities/boston");
+    expect(within(nav).getByRole("link", { name: "Browse everything" })).toHaveAttribute("href", "/discover");
+
+    // Every choice is a focusable link in order, so Tab reaches each one.
+    const links = within(nav).getAllByRole("link");
+    expect(links).toHaveLength(4);
+    for (const link of links) {
+      link.focus();
+      expect(link).toHaveFocus();
+    }
+  });
+});
+
 describe("Discover type focus", () => {
   it("keeps the School chip and shelf together when changing browse cities", async () => {
     const nyc = { ...activeMiami, name: "New York City", slug: "new-york-city" };

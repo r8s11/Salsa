@@ -663,11 +663,11 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 |---|---|---|---|---|---|---|
 | 312 | X | [Publish a useful Brooklyn salsa and bachata discovery guide](sessions/312-borough-dance-discovery.md) | — | todo |  |  |
 | 313 | X | [Publish a Boston-area dance neighborhood guide](sessions/313-boston-neighborhood-discovery.md) | — | done |  |  |
-| 314 | X | [Create a NYC dance-by-subway guide for the 2, 5 and N lines](sessions/314-dance-by-transit-nyc.md) | — | todo |  |  |
+| 314 | X | [Create a NYC dance-by-subway guide for the 2, 5 and N lines](sessions/314-dance-by-transit-nyc.md) | — | done |  |  |
 | 315 | X | [Answer where to dance salsa on a budget](sessions/315-affordable-dance-guide.md) | — | done |  |  |
 | 316 | X | [Answer whether you need a partner to go salsa dancing](sessions/316-no-partner-dance-guide.md) | — | done |  |  |
 | 317 | X | [Explain salsa On1 versus On2 and where to learn each](sessions/317-salsa-on1-on2-guide.md) | — | done |  |  |
-| 318 | X | [Explain Dominican bachata and how to find it locally](sessions/318-dominican-bachata-guide.md) | — | todo |  |  |
+| 318 | X | [Explain Dominican bachata and how to find it locally](sessions/318-dominican-bachata-guide.md) | — | done |  |  |
 | 319 | X | [Publish a practical salsa social etiquette reference](sessions/319-salsa-social-etiquette.md) | — | done |  |  |
 | 320 | X | [Help social dancers choose shoes for different floors](sessions/320-dance-shoes-guide.md) | — | done |  |  |
 | 321 | X | [Create a useful salsa and bachata vocabulary reference](sessions/321-dance-vocabulary.md) | — | done |  |  |
@@ -706,7 +706,7 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 
 | # | Phase / stage | Session | Needs | Status | Model | Date |
 |---|---|---|---|---|---|---|
-| 342 | AA | [Find and reclaim existing SalsaSegura mentions with broken or missing links](sessions/342-existing-links-referral-audit.md) | — | todo |  |  |
+| 342 | AA | [Find and reclaim existing SalsaSegura mentions with broken or missing links](sessions/342-existing-links-referral-audit.md) | — | done |  |  |
 | 343 | AA | [Find pages losing relevant organic clicks to weak search snippets](sessions/343-organic-snippet-opportunity.md) | — | todo |  |  |
 | 344 | AA | [Remove friction for visitors arriving from external links](sessions/344-referral-landing-path-test.md) | — | done |  |  |
 | 345 | AA | [Measure whether acquired visitors act on listings](sessions/345-event-intent-click-metrics.md) | — | done |  |  |
@@ -714,15 +714,15 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 | 347 | AA | [Measure AI-origin referral visits separately from citations](sessions/347-ai-referral-measurement.md) | — | done |  |  |
 | 348 | AA | [Identify high-demand content gaps without creating thin pages](sessions/348-search-coverage-gap-monitor.md) | — | done |  |  |
 | 349 | AA | [Find external referral destinations leading to stale or withdrawn events](sessions/349-event-discovery-stale-link-check.md) | — | done |  |  |
-| 350 | AA | [Create a measurable zero-paid-spend acquisition experiment board](sessions/350-free-acquisition-experiment-board.md) | — | todo |  |  |
-| 351 | AA | [Design a ten-person real-user acquisition measurement cohort](sessions/351-first-ten-acquisition-cohort.md) | — | todo |  |  |
+| 350 | AA | [Create a measurable zero-paid-spend acquisition experiment board](sessions/350-free-acquisition-experiment-board.md) | — | done |  |  |
+| 351 | AA | [Design a ten-person real-user acquisition measurement cohort](sessions/351-first-ten-acquisition-cohort.md) | — | done |  |  |
 
 ## Phase AB — Choice architecture and easier decisions
 
 | # | Phase / stage | Session | Needs | Status | Model | Date |
 |---|---|---|---|---|---|---|
 | 352 | AB | [Default to a useful public discovery view](sessions/352-default-local-discovery.md) | — | done |  |  |
-| 353 | AB | [Offer three intent-based starting choices](sessions/353-three-intent-entry.md) | — | todo |  |  |
+| 353 | AB | [Offer three intent-based starting choices](sessions/353-three-intent-entry.md) | — | done |  |  |
 | 354 | AB | [Make three dance-night choices easy to compare](sessions/354-compare-three-events.md) | — | todo |  |  |
 | 355 | AB | [Turn an event decision into a personal plan](sessions/355-calendar-plan-intention.md) | — | done |  |  |
 | 356 | AB | [Rescue a dancer from a zero-result search](sessions/356-no-result-recovery.md) | — | done |  |  |
@@ -736,7 +736,7 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 
 | # | Phase / stage | Session | Needs | Status | Model | Date |
 |---|---|---|---|---|---|---|
-| 362 | AC | [Define one smallest viable dancer audience](sessions/362-smallest-audience.md) | — | todo |  |  |
+| 362 | AC | [Define one smallest viable dancer audience](sessions/362-smallest-audience.md) | — | done |  |  |
 | 363 | AC | [Test one memorable SalsaSegura promise](sessions/363-positioning-promise.md) | — | todo |  |  |
 | 364 | AC | [Create a genuinely useful weekend planning card worth forwarding](sessions/364-remarkable-weekend-card.md) | — | todo |  |  |
 | 365 | AC | [Earn email permission by showing the value first](sessions/365-permission-sample.md) | — | todo |  |  |
@@ -744,7 +744,7 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 | 367 | AC | [Tell SalsaSegura's credible founder and community story](sessions/367-trust-story.md) | — | done |  |  |
 | 368 | AC | [Make a host's contribution valuable before asking for promotion](sessions/368-dance-host-benefit.md) | — | todo |  |  |
 | 369 | AC | [Equip a willing local community steward to help others](sessions/369-community-steward-kit.md) | — | done |  |  |
-| 370 | AC | [Give dancers a reusable practice resource without a gate](sessions/370-gift-before-ask.md) | — | todo |  |  |
+| 370 | AC | [Give dancers a reusable practice resource without a gate](sessions/370-gift-before-ask.md) | — | done |  |  |
 | 371 | AC | [Design a personal recommendation that helps one friend](sessions/371-one-person-forward.md) | — | todo |  |  |
 
 ## Phase AD — Referrals, trust and experiments
@@ -755,7 +755,7 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 | 373 | AD | [Test search-entry language based on a real dancer's question](sessions/373-visitor-choice-copy.md) | — | todo |  |  |
 | 374 | AD | [Use only credible community signals](sessions/374-social-proof-audit.md) | — | todo |  |  |
 | 375 | AD | [Invite a return visit around a user-chosen routine](sessions/375-return-prompt-choice.md) | — | todo |  |  |
-| 376 | AD | [Create a welcoming invitation for a small group](sessions/376-community-invitation-card.md) | — | todo |  |  |
+| 376 | AD | [Create a welcoming invitation for a small group](sessions/376-community-invitation-card.md) | — | done |  |  |
 | 377 | AD | [Make uncertainty a reason to trust and return](sessions/377-transparent-uncertainty.md) | — | todo |  |  |
 | 378 | AD | [Give a visitor useful feedback after finding an event](sessions/378-first-success-moment.md) | — | todo |  |  |
 | 379 | AD | [Match a partner's audience promise to the landing destination](sessions/379-partner-promise-test.md) | — | todo |  |  |
@@ -777,8 +777,8 @@ Optional waves and cross-session reuse are documented in the external growth wor
 | 388 | AE | [Reusable discovery component foundation](sessions/388-reusable-discovery-component-foundation.md) | — | todo |  |  |
 | 389 | AE | [Shared source verification and provenance](sessions/389-shared-source-verification-provenance.md) | — | done |  |  |
 | 390 | AE | [Shared distribution and sharing utilities](sessions/390-shared-distribution-sharing-utilities.md) | — | done |  |  |
-| 391 | AE | [Marketing messaging and brand knowledge](sessions/391-marketing-messaging-brand-knowledge.md) | — | todo |  |  |
-| 392 | AE | [Unified growth analytics taxonomy](sessions/392-unified-growth-analytics-taxonomy.md) | — | todo |  |  |
+| 391 | AE | [Marketing messaging and brand knowledge](sessions/391-marketing-messaging-brand-knowledge.md) | — | done |  |  |
+| 392 | AE | [Unified growth analytics taxonomy](sessions/392-unified-growth-analytics-taxonomy.md) | — | done |  |  |
 | 393 | AE | [Lightweight experimentation foundation](sessions/393-lightweight-experimentation-foundation.md) | — | todo |  |  |
 | 394 | AE | [Ethical behavioral design contract](sessions/394-ethical-behavioral-design-contract.md) | — | todo |  |  |
 | 395 | AE | [Local market intelligence foundation](sessions/395-local-market-intelligence-foundation.md) | — | todo |  |  |
@@ -824,7 +824,7 @@ references, not gates.
 | 420 | AH | [Define the signature inline media experience](sessions/420-signature-media-ux-contract.md) | — | done |  |  |
 | 421 | AH | [Define the canonical media data contract](sessions/421-canonical-media-data-contract.md) | 173, 409, 418 | done |  |  |
 | 422 | AH | [Define media storage, processing and delivery](sessions/422-media-storage-delivery-contract.md) | 421 | done |  |  |
-| 423 | AH | [Implement shared media interfaces and validators](sessions/423-shared-media-primitives.md) | 419, 421, 422 | todo |  |  |
+| 423 | AH | [Implement shared media interfaces and validators](sessions/423-shared-media-primitives.md) | 419, 421, 422 | done |  |  |
 | 424 | AH | [Define member profile media integration](sessions/424-member-media-integration-contract.md) | 173, 420, 421 | done |  |  |
 | 425 | AH | [Define the shared inline media rail interface](sessions/425-inline-media-rail-interface.md) | 419, 420 | done |  |  |
 | 426 | AH | [Define upload, crop, curation and album workflows](sessions/426-media-curation-workflows.md) | 420, 421, 422 | done |  |  |

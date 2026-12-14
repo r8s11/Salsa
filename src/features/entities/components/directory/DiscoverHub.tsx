@@ -297,6 +297,28 @@ export function DiscoverHub({ focus }: { focus?: PublicEntityKind }) {
           </Link>
         </header>
         {!focus && musicNav}
+        {!focus && (
+          // Three intent-based starts (session 353). Each links an existing
+          // public destination; Browse everything is the unrestricted way out.
+          <nav className="discover-intent" aria-label="Start by what you want to do">
+            <span className="discover-intent__lead">Start with:</span>
+            <Link className="discover-intent__choice" to="/calendar">
+              <strong>Going out</strong>
+              <span>Tonight&apos;s socials and live music</span>
+            </Link>
+            <Link className="discover-intent__choice" to="/instructors">
+              <strong>Learning</strong>
+              <span>Classes, private lessons and schools</span>
+            </Link>
+            <Link className="discover-intent__choice" to={metro ? entityHref({ kind: "city", slug: metro }) : "/discover"}>
+              <strong>Finding a community</strong>
+              <span>{metroName ? `People and places in ${metroName}` : "People and places near you"}</span>
+            </Link>
+            <Link className="discover-intent__browse" to="/discover">
+              Browse everything
+            </Link>
+          </nav>
+        )}
         <div className="discover-scene__picker" role="group" aria-label="Show the scene for a city">
           <span>Browse now:</span>
           {activeCities.activeMetros.map((entry) => (

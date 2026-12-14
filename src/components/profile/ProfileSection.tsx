@@ -4,7 +4,7 @@ import "./ProfileSection.css";
 type Props = {
   id: string;
   title: ReactNode;
-  /** lg: page section (34px). md: section inside a side column (24px). */
+  /** lg: page section (32px, headline-lg). md: section inside a side column (24px, headline-md). */
   size?: "lg" | "md";
   /** Right side of the heading row: a muted note or a "See all" link. */
   aside?: ReactNode;

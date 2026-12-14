@@ -26,6 +26,7 @@ import { EntityEditButton } from "../EntityEditButton";
 import { EntityClaimControl } from "../../../../workspaces/components/public/EntityClaimControl";
 import { DjBookingForm } from "./DjBookingForm";
 import { DjGuestbook } from "./DjGuestbook";
+import { DjLoadError } from "./DjLoadError";
 import { ReportContent } from "./ReportContent";
 import { DjMusicPlayer } from "./DjMusicPlayer";
 import { DjPastShows, DjUpcoming } from "./DjPerformances";
@@ -38,6 +39,7 @@ import DjIdentity from "@/components/profile/DjIdentity";
 import DjMoodCard from "@/components/profile/DjMoodCard";
 import EmptyBlock from "@/components/profile/EmptyBlock";
 import EmptyNote from "@/components/profile/EmptyNote";
+import LabelledCard from "@/components/profile/LabelledCard";
 import ProfileCard from "@/components/profile/ProfileCard";
 import ProfileLinkCard from "@/components/profile/ProfileLinkCard";
 import ProfileSection from "@/components/profile/ProfileSection";
@@ -199,10 +201,7 @@ function DjFollowersPanel({ slug, name }: { slug: string; name: string }) {
     <ProfileCard as="section" labelledBy="dj-followers">
       <CardLabel id="dj-followers">Followers{!isError && ` · ${total}`}</CardLabel>
       {isError ? (
-        <div className="dj-retro__empty" role="alert">
-          <p>We couldn&rsquo;t load {name}&rsquo;s followers.</p>
-          <button type="button" className="dj-retro__button" onClick={() => void refetch()}>Try again</button>
-        </div>
+        <DjLoadError message={<>We couldn&rsquo;t load {name}&rsquo;s followers.</>} onRetry={() => void refetch()} />
       ) : items.length === 0 ? (
         <p className="dj-retro__empty">{total > 0 ? "No public followers to show yet." : "No followers yet."}</p>
       ) : (
@@ -366,8 +365,7 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
 
             <DjMoodCard mood={extras?.personal_status} playing={extras?.currently_listening} />
 
-            <ProfileCard as="section" variant="line" labelledBy="dj-contact">
-              <CardLabel id="dj-contact">Contacting {entity.name}</CardLabel>
+            <LabelledCard id="dj-contact" variant="line" title={<>Contacting {entity.name}</>}>
               <ul className="pf-actions">
                 {bookingOpen && (
                   <li className="pf-actions__item pf-actions__book"><a href="#dj-book">Book This DJ</a></li>
@@ -383,7 +381,7 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
                 ))}
                 {community && <DjContactActions djId={listing.id} name={entity.name} url={profileUrl} onShare={share} />}
               </ul>
-            </ProfileCard>
+            </LabelledCard>
 
             <ProfileCard as="section" labelledBy="dj-about">
               <h2 id="dj-about" className="djp__card-title">About me</h2>
@@ -397,8 +395,7 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
               )}
             </ProfileCard>
 
-            <ProfileCard as="section" variant="line" labelledBy="dj-details">
-              <CardLabel id="dj-details">Details</CardLabel>
+            <LabelledCard id="dj-details" variant="line" title="Details">
               {(currentResidencies.length > 0 || milestone) && (
                 <ul className="dj-retro__specialties" aria-label="DJ badges">
                   {currentResidencies.map(({ id, venue }) => <li key={id}>Resident at {venue.name}</li>)}
@@ -407,7 +404,7 @@ export function DjProfileSurface({ detail, preview = false }: { detail: EntityDe
               )}
               {details.length > 0 && <DjDetails items={details} />}
               {details.length === 0 && currentResidencies.length === 0 && !milestone && <p className="pf-muted djp__none">No details added.</p>}
-            </ProfileCard>
+            </LabelledCard>
 
             <ProfileLinkCard url={profileUrl}>
               <ProfileUrl url={profileUrl} onShare={preview ? undefined : share} />

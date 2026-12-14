@@ -1,6 +1,7 @@
 import { ENTITY_LABELS, entityHref, type PublicEntityRef } from "../../model";
 import ChipList from "@/components/profile/ChipList";
 import RowList from "@/components/profile/RowList";
+import { refRowItem } from "./profileRowItems";
 
 export const PAST_LIMIT = 6;
 
@@ -20,17 +21,7 @@ export function RelatedGroups({ related }: { related: PublicEntityRef[] }) {
                 label={ENTITY_LABELS[kind]}
               />
             ) : (
-              <RowList
-                dense
-                items={items.map((item) => ({
-                  id: `${item.kind}:${item.id}`,
-                  href: entityHref(item),
-                  title: item.name,
-                  meta: ENTITY_LABELS[item.kind],
-                  when: "",
-                  dot: "muted",
-                }))}
-              />
+              <RowList dense items={items.map((item) => refRowItem(item))} />
             )}
           </div>
         );

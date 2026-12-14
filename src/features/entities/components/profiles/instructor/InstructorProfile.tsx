@@ -29,7 +29,8 @@ import ProfileSection from "@/components/profile/ProfileSection";
 import RowList from "@/components/profile/RowList";
 import UpcomingCard from "@/components/profile/UpcomingCard";
 import { initials } from "@/shared/utils/initials";
-import { shareLabel, shareStatusText, useShareLink } from "@/components/profile/useShareLink";
+import ShareStatus from "@/components/profile/ShareStatus";
+import { shareLabel, useShareLink } from "@/components/profile/useShareLink";
 import TrustLabels from "@/components/profile/TrustLabels";
 import { ProfileMediaStrip } from "../ProfileMediaStrip";
 import { PAST_LIMIT } from "../ProfileParts";
@@ -127,9 +128,7 @@ export function InstructorProfileView({ detail, data, preview = false }: Instruc
         <SaveInstructor instructorId={entity.id} label="Save instructor" />
       </ProfileHero>
 
-      <p className="pf-page__status" role="status" aria-live="polite">
-        {shareStatusText(shareState)}
-      </p>
+      <ShareStatus state={shareState} />
 
       {profile?.cover_url && <div className="inp__cover"><SafeImage src={profile.cover_url} alt={`${entity.name}'s cover`} /></div>}
 

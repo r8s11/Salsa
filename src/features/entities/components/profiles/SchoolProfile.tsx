@@ -12,10 +12,9 @@ import { EntityClaimControl } from "../../../workspaces/components/public/Entity
 import { SchoolOfferingsSection } from "../../../workspaces/components/public/SchoolOfferingsSection";
 import { EntityEditButton } from "./EntityEditButton";
 import VenueMapCard from "../../../events/components/VenueMapCard";
-import CardLabel from "@/components/profile/CardLabel";
 import ChipList from "@/components/profile/ChipList";
 import EmptyNote from "@/components/profile/EmptyNote";
-import ProfileCard from "@/components/profile/ProfileCard";
+import LabelledCard from "@/components/profile/LabelledCard";
 import ProfileHero from "@/components/profile/ProfileHero";
 import ProfileSection from "@/components/profile/ProfileSection";
 import ProfileTile from "@/components/profile/ProfileTile";
@@ -23,10 +22,11 @@ import RowList from "@/components/profile/RowList";
 import TileGrid from "@/components/profile/TileGrid";
 import UpcomingCard from "@/components/profile/UpcomingCard";
 import { initials } from "@/shared/utils/initials";
-import { shareLabel, shareStatusText, useShareLink } from "@/components/profile/useShareLink";
+import ShareStatus from "@/components/profile/ShareStatus";
+import { shareLabel, useShareLink } from "@/components/profile/useShareLink";
 import { ProfileMediaStrip } from "./ProfileMediaStrip";
 import { PAST_LIMIT } from "./ProfileParts";
-import { eventRowItem, upcomingRowItem } from "./profileRowItems";
+import { eventRowItem, refRowItem, upcomingRowItem } from "./profileRowItems";
 import { mapsHref } from "@/utils/ics";
 
 const UPCOMING_LIMIT = 3;
@@ -35,20 +35,9 @@ const UPCOMING_LIMIT = 3;
 function RefCard({ id, title, refs }: { id: string; title: string; refs: PublicEntityRef[] }) {
   if (refs.length === 0) return null;
   return (
-    <ProfileCard as="section" variant="line" labelledBy={id}>
-      <CardLabel id={id}>{title}</CardLabel>
-      <RowList
-        dense
-        items={refs.map((ref) => ({
-          id: `${ref.kind}:${ref.id}`,
-          href: entityHref(ref),
-          title: ref.name,
-          meta: ENTITY_LABELS[ref.kind],
-          when: "",
-          dot: "muted",
-        }))}
-      />
-    </ProfileCard>
+    <LabelledCard id={id} variant="line" title={title}>
+      <RowList dense items={refs.map((ref) => refRowItem(ref))} />
+    </LabelledCard>
   );
 }
 
@@ -108,9 +97,7 @@ export function SchoolProfile({ detail }: { detail: EntityDetail }) {
         )}
       </ProfileHero>
 
-      <p className="pf-page__status" role="status" aria-live="polite">
-        {shareStatusText(shareState)}
-      </p>
+      <ShareStatus state={shareState} />
 
       <ProfileMediaStrip items={profileMedia(detail)} label={`Photos from ${school.name}'s nights`} />
 

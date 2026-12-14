@@ -1,5 +1,5 @@
 import { eventDateParts, eventNightLabel, eventSummaryTimeZone } from "../../model/format";
-import { entityHref, type EventSummary } from "../../model";
+import { ENTITY_LABELS, entityHref, type EventSummary, type PublicEntityRef } from "../../model";
 import type { RowItem } from "@/components/profile/RowList";
 import type { UpcomingItem } from "@/components/profile/UpcomingCard";
 
@@ -26,5 +26,17 @@ export function upcomingRowItem(event: EventSummary): UpcomingItem {
     day: parts?.day ?? "",
     title: event.title,
     meta: [eventNightLabel(event) ?? parts?.weekday, parts?.time, event.location].filter(Boolean).join(" · "),
+  };
+}
+
+/** A linked place or person as a desk row: its kind is the meta line, no date note. */
+export function refRowItem(ref: PublicEntityRef, dot: RowItem["dot"] = "muted"): RowItem {
+  return {
+    id: `${ref.kind}:${ref.id}`,
+    href: entityHref(ref),
+    title: ref.name,
+    meta: ENTITY_LABELS[ref.kind],
+    when: "",
+    dot,
   };
 }

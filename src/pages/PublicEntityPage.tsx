@@ -49,7 +49,8 @@ import ProfileSection from "@/components/profile/ProfileSection";
 import UpcomingCard from "@/components/profile/UpcomingCard";
 import { seriesPattern } from "../features/entities/model/seriesPattern";
 import { initials } from "@/shared/utils/initials";
-import { shareLabel, shareStatusText, useShareLink } from "@/components/profile/useShareLink";
+import ShareStatus from "@/components/profile/ShareStatus";
+import { shareLabel, useShareLink } from "@/components/profile/useShareLink";
 import { ProfileMediaStrip } from "../features/entities/components/profiles/ProfileMediaStrip";
 import { Icon } from "@iconify/react";
 import arrowRightUp from "@iconify-icons/solar/arrow-right-up-bold-duotone";
@@ -201,9 +202,7 @@ function ArtistProfile({ kind, detail }: { kind: PublicEntityKind; detail: Entit
         {location && <p className="pf-page__where">{location}</p>}
       </ProfileHero>
 
-      <p className="pf-page__status" role="status" aria-live="polite">
-        {shareStatusText(state)}
-      </p>
+      <ShareStatus state={state} />
 
       <ProfileMediaStrip items={profileMedia(detail)} label={`${entity.name} photos`} />
 
@@ -399,9 +398,7 @@ export default function PublicEntityPage({ kind }: { kind: PublicEntityKind }) {
         {location && <p className="pf-page__where">{location}</p>}
       </ProfileHero>
 
-      <p className="pf-page__status" role="status" aria-live="polite">
-        {shareStatusText(shareState)}
-      </p>
+      <ShareStatus state={shareState} />
 
       <ProfileMediaStrip items={profileMedia(data)} label={`Photos from ${entity.name}'s nights`} />
 

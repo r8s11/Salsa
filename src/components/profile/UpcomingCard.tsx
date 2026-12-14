@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
-import CardLabel from "./CardLabel";
+import CardHead from "./CardHead";
 import MoreLink from "./MoreLink";
 import ProfileCard from "./ProfileCard";
+import UpcomingEventRow from "./UpcomingEventRow";
 import "./UpcomingCard.css";
 
 export type UpcomingItem = {
@@ -37,25 +37,11 @@ export default function UpcomingCard({
 }: Props) {
   return (
     <ProfileCard as="section" labelledBy={id} className="pf-upcoming">
-      <div className="pf-upcoming__head">
-        <CardLabel id={id}>{title}</CardLabel>
-        {note && <span className="pf-muted pf-upcoming__note">{note}</span>}
-      </div>
+      <CardHead id={id} title={title} note={note} />
       {items.length > 0 ? (
         <ul className="pf-upcoming__list">
           {items.map((u) => (
-            <li key={u.id}>
-              <Link to={u.href} className="pf-upcoming__event">
-                <span className="pf-upcoming__badge pf-upcoming__badge--tint">
-                  <small>{u.top}</small>
-                  <b>{u.day}</b>
-                </span>
-                <span className="pf-row-body">
-                  <strong>{u.title}</strong>
-                  <span className="pf-muted">{u.meta}</span>
-                </span>
-              </Link>
-            </li>
+            <UpcomingEventRow key={u.id} item={u} />
           ))}
         </ul>
       ) : (

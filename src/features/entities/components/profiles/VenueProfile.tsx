@@ -9,14 +9,14 @@ import { EntityDjLinks } from "./EntityDjLinks";
 import { EntityEditButton } from "./EntityEditButton";
 import { PAST_LIMIT, RelatedGroups } from "./ProfileParts";
 import { eventRowItem } from "./profileRowItems";
-import CardLabel from "@/components/profile/CardLabel";
 import EmptyNote from "@/components/profile/EmptyNote";
-import ProfileCard from "@/components/profile/ProfileCard";
+import LabelledCard from "@/components/profile/LabelledCard";
 import ProfileHero from "@/components/profile/ProfileHero";
 import ProfileSection from "@/components/profile/ProfileSection";
 import RowList from "@/components/profile/RowList";
 import { initials } from "@/shared/utils/initials";
-import { shareLabel, shareStatusText, useShareLink } from "@/components/profile/useShareLink";
+import ShareStatus from "@/components/profile/ShareStatus";
+import { shareLabel, useShareLink } from "@/components/profile/useShareLink";
 import { ProfileMediaStrip } from "./ProfileMediaStrip";
 
 /** Venue pages share the other profiles' frame: hero, night rows, side cards, past. */
@@ -64,9 +64,7 @@ export function VenueProfile({ detail }: { detail: EntityDetail }) {
         {location && <p className="pf-page__where">{location}</p>}
       </ProfileHero>
 
-      <p className="pf-page__status" role="status" aria-live="polite">
-        {shareStatusText(shareState)}
-      </p>
+      <ShareStatus state={shareState} />
 
       <ProfileMediaStrip items={profileMedia(detail)} label={`Photos from ${entity.name}'s nights`} />
 
@@ -82,8 +80,7 @@ export function VenueProfile({ detail }: { detail: EntityDetail }) {
         </div>
 
         <aside className="pf-page__side" aria-label={`Visiting ${entity.name}`}>
-          <ProfileCard as="section" variant="line" labelledBy="venue-access">
-            <CardLabel id="venue-access">Visit and access</CardLabel>
+          <LabelledCard id="venue-access" variant="line" title="Visit and access">
             {accessNote ? (
               <>
                 <p className="pf-prose">{accessNote}</p>
@@ -92,13 +89,12 @@ export function VenueProfile({ detail }: { detail: EntityDetail }) {
             ) : (
               <p className="pf-muted">Ask the venue</p>
             )}
-          </ProfileCard>
+          </LabelledCard>
           <EntityDjLinks kind="venue" slug={entity.slug} djs={djs} />
           {related.length > 0 && (
-            <ProfileCard as="section" variant="line" labelledBy="venue-related">
-              <CardLabel id="venue-related">Listed alongside</CardLabel>
+            <LabelledCard id="venue-related" variant="line" title="Listed alongside">
               <RelatedGroups related={related} />
-            </ProfileCard>
+            </LabelledCard>
           )}
         </aside>
 

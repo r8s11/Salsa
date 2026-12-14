@@ -4,13 +4,14 @@ import { History } from "lucide-react";
 import { entityHref, type DjPerformance, type DjResidency } from "../../../model";
 import { formatPerformanceWhen, performancePlace, performanceTypes, performanceWhen } from "../../../model/dj/djPerformances";
 import { DJ_PERFORMANCE_PAGE_SIZE, useDjPerformances } from "../../../hooks/useDjPerformances";
-import CardLabel from "@/components/profile/CardLabel";
+import CardHead from "@/components/profile/CardHead";
 import EmptyBlock from "@/components/profile/EmptyBlock";
 import EmptyNote from "@/components/profile/EmptyNote";
 import ProfileCard from "@/components/profile/ProfileCard";
 import ProfileSection from "@/components/profile/ProfileSection";
 import RowList, { type RowItem } from "@/components/profile/RowList";
 import { CalendarMoreLink } from "@/components/profile/MoreLink";
+import { DjLoadError } from "./DjLoadError";
 
 type Scope = "upcoming" | "past";
 
@@ -46,17 +47,11 @@ export function DjUpcoming({ slug, name, onEventClick }: { slug: string; name: s
   const items = data?.items ?? [];
   return (
     <ProfileCard as="section" labelledBy="dj-upcoming" className="pf-upcoming">
-      <div className="pf-upcoming__head">
-        <CardLabel id="dj-upcoming">Catch me next</CardLabel>
-        <span className="pf-muted pf-upcoming__note">{data?.total ? `${data.total} listed` : "From linked events"}</span>
-      </div>
+      <CardHead id="dj-upcoming" title="Catch me next" note={data?.total ? `${data.total} listed` : "From linked events"} />
       {isPending ? (
         <p className="dj-retro__empty" role="status">Loading {name}&rsquo;s upcoming performances…</p>
       ) : isError ? (
-        <div className="dj-retro__empty" role="alert">
-          <p>We couldn&rsquo;t load these performances.</p>
-          <button type="button" className="dj-retro__button" onClick={() => void refetch()}>Try again</button>
-        </div>
+        <DjLoadError message={<>We couldn&rsquo;t load these performances.</>} onRetry={() => void refetch()} />
       ) : items.length === 0 ? (
         <EmptyNote title="No upcoming shows" text="When an organizer lists this DJ on an event, it shows up here." />
       ) : (
@@ -131,10 +126,7 @@ export function DjPastShows({
         {isPending ? (
           <p className="dj-retro__empty" role="status">Loading {name}&rsquo;s past performances…</p>
         ) : isError ? (
-          <div className="dj-retro__empty" role="alert">
-            <p>We couldn&rsquo;t load these performances.</p>
-            <button type="button" className="dj-retro__button" onClick={() => void refetch()}>Try again</button>
-          </div>
+          <DjLoadError message={<>We couldn&rsquo;t load these performances.</>} onRetry={() => void refetch()} />
         ) : !data || data.items.length === 0 ? (
           <p className="dj-retro__empty">No past performances on Salsa Segura yet. Only approved events that list this DJ appear here.</p>
         ) : (

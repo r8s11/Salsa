@@ -145,7 +145,7 @@ Archived: 103 sessions (numbers 1–30, 35–48, 50–62, 63–85, 101–124, 14
 | # | Phase / stage | Session | Needs | Status | Model | Date |
 |---|---|---|---|---|---|---|
 | 136 | Authorization · **opus/ Sol/ astra** | [Verify access and isolation across roles and entities](sessions/136-private-access-matrix.md) | 107, 114, 128, 133 | todo |  |  |
-| 137 | Guest privacy · **opus/ Sol/ astra** | [Verify guest boundaries and confidential email delivery](sessions/137-guest-and-email-privacy.md) | 107, 122 | todo |  |  |
+| 137 | Guest privacy · **opus/ Sol/ astra** | [Verify guest boundaries and confidential email delivery](sessions/137-guest-and-email-privacy.md) | 107, 122 | done |  |  |
 | 138 | Retention · **opus/ Sol/ astra** | [Reconcile account deletion and approved retention rules](sessions/138-deletion-retention.md) | 128, 129, 133, 124 | todo |  |  |
 | 139 | Audit evidence | [Close the moderation and privacy audit](sessions/139-moderation-audit.md) | 136, 137, 138 | todo |  |  |
 

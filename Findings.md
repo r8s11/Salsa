@@ -1723,3 +1723,8 @@ Checks still owed:
 ## 2026-12-13 — Session 133 completion addendum
 
 - Formal completion ran after the DB01 slice landed (a8197daf, pushed): migration 20261214000000 plus checks-username and the verify.mjs DB01 case, verified on parrot (DB01 PASS, K133 PASS with the modified verifier). `plan:review --complete 133` printed Task 133 completed; claim released. Production migrations from 20261210010000 onward remain unapplied per the deployment note.
+
+## 2026-12-13 — Session 137 closeout
+
+- Verification only, no code changed. Deno tests for the four shared instructor-inquiry modules ran on parrot (denoland/deno:2.1.4): 26 passed, covering validation, safe refusal responses, no token/address/message text in headers, bodies or logs, one-inquiry guest scoping, byte-identical worker retry with consent rechecked before sending, and suppression when the recipient lost the owner role. Vitest guestSession + GuestInquiryAccessPage passed 7. Parrot K133 replay PASS at current HEAD. Client sweep found no service-role or provider-secret references under src/ outside tests.
+- Limitation: no live mail ran by design; the sender-domain tracking/rewrite setting has no provider evidence, so live email stays marked blocked pending that evidence.

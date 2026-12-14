@@ -30,6 +30,8 @@ import {
 import { useMetros, useMetroName } from "../../metros/hooks/useMetros";
 import type { DatabaseEvent } from "../../../types/events";
 import AdminConfirmDialog from "../components/common/AdminConfirmDialog";
+import AdminErrorBanner from "../components/common/AdminErrorBanner";
+import AdminField from "../components/common/AdminField";
 import AdminToast from "../components/common/AdminToast";
 import AdminPageHeader from "../components/shell/AdminPageHeader";
 import { itineraryEditorReducer, newDraft, type NightOf } from "../model/itineraryEditor";
@@ -51,9 +53,11 @@ export default function AdminItineraryEditorPage() {
   if (id && loading) return <p className="itinerary-editor__empty" role="status">Loading itinerary…</p>;
   if (id && (error || !draft)) {
     return (
-      <p className="admin-banner admin-banner--error" role="alert">
-        {error ?? "This itinerary doesn't exist."} <Link to="/admin/itineraries">Back to itineraries</Link>
-      </p>
+      <AdminErrorBanner
+        message={<>
+          {error ?? "This itinerary doesn't exist."} <Link to="/admin/itineraries">Back to itineraries</Link>
+        </>}
+      />
     );
   }
   return <ItineraryEditor key={id ?? "new"} initial={draft ?? newDraft(city ?? "")} itinerary={itinerary} />;
@@ -275,8 +279,8 @@ function ItineraryEditor({ initial, itinerary }: { initial: ItineraryDraft; itin
       />
 
       {status === "archived" && <p className="admin-banner">Archived itineraries can&apos;t be edited. Preview it instead.</p>}
-      {saveError && <p className="admin-banner admin-banner--error" role="alert">{saveError}</p>}
-      {picked.error && <p className="admin-banner admin-banner--error" role="alert">{picked.error.message}</p>}
+      {saveError && <AdminErrorBanner message={saveError} />}
+      {picked.error && <AdminErrorBanner message={picked.error.message} />}
       {cardOutdated && (
         <p className="admin-banner itinerary-editor__stale" role="status">
           <span>
@@ -320,8 +324,7 @@ function ItineraryEditor({ initial, itinerary }: { initial: ItineraryDraft; itin
           <section className="admin-card itinerary-editor__section" aria-labelledby={`${formId}-words`}>
             <h2 id={`${formId}-words`}>Week &amp; words</h2>
             <div className="itinerary-editor__when">
-              <div className="admin-field">
-                <label htmlFor={`${formId}-city`}>City</label>
+              <AdminField htmlFor={`${formId}-city`} label="City">
                 <div className="admin-select-wrap">
                   <select
                     id={`${formId}-city`}
@@ -339,9 +342,8 @@ function ItineraryEditor({ initial, itinerary }: { initial: ItineraryDraft; itin
                   </select>
                   <ChevronDown size={16} aria-hidden="true" />
                 </div>
-              </div>
-              <div className="admin-field">
-                <label htmlFor={`${formId}-week`}>Week of</label>
+              </AdminField>
+              <AdminField htmlFor={`${formId}-week`} label="Week of">
                 <input
                   id={`${formId}-week`}
                   type="date"
@@ -350,12 +352,11 @@ function ItineraryEditor({ initial, itinerary }: { initial: ItineraryDraft; itin
                   disabled={published}
                   onChange={(event) => dispatch({ type: "week", date: event.target.value })}
                 />
-              </div>
+              </AdminField>
             </div>
             <p className="itinerary-editor__range">{rangeLabel(draft.weekStart, draft.timeZone)}</p>
             {published && <p className="itinerary-editor__muted">Unpublish to change the city or week.</p>}
-            <div className="admin-field">
-              <label htmlFor={`${formId}-title`}>Title</label>
+            <AdminField htmlFor={`${formId}-title`} label="Title">
               <input
                 id={`${formId}-title`}
                 className="admin-input"
@@ -364,25 +365,23 @@ function ItineraryEditor({ initial, itinerary }: { initial: ItineraryDraft; itin
                 required
                 onChange={(event) => dispatch({ type: "words", field: "title", value: event.target.value })}
               />
-            </div>
-            <div className="admin-field">
-              <label htmlFor={`${formId}-intro`}>Introduction</label>
+            </AdminField>
+            <AdminField htmlFor={`${formId}-intro`} label="Introduction">
               <textarea
                 id={`${formId}-intro`}
                 className="admin-textarea"
                 value={draft.description ?? ""}
                 onChange={(event) => dispatch({ type: "words", field: "description", value: event.target.value })}
               />
-            </div>
-            <div className="admin-field">
-              <label htmlFor={`${formId}-recommendations`}>Recommendations</label>
+            </AdminField>
+            <AdminField htmlFor={`${formId}-recommendations`} label="Recommendations">
               <textarea
                 id={`${formId}-recommendations`}
                 className="admin-textarea"
                 value={draft.recommendations ?? ""}
                 onChange={(event) => dispatch({ type: "words", field: "recommendations", value: event.target.value })}
               />
-            </div>
+            </AdminField>
           </section>
 
           <ItineraryEventFinder

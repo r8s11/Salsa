@@ -1,5 +1,6 @@
 import "temporal-polyfill/global";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { testQueryClient } from "../../../test/renderRoutes";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -136,7 +137,7 @@ function LocationProbe() {
   return <p data-testid="location">{useLocation().pathname}</p>;
 }
 
-function renderAt(path: string, client = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
+function renderAt(path: string, client = testQueryClient()) {
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[path]}>
@@ -182,7 +183,8 @@ beforeEach(() => {
 describe("AdminItineraryEditorPage", () => {
   it("waits for fresh detail when reopening a cached draft, then saves its current title and picks", async () => {
     await enableRealDraftQuery();
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+    const client = testQueryClient();
+    client.setDefaultOptions({ queries: { retry: false, staleTime: Infinity } });
     client.setQueryData(adminItineraryKey("it-1"), {
       itinerary: savedItinerary(),
       draft: savedDraft([{ eventId: "ev-fri", role: "featured", position: 0, note: null }]),
@@ -216,7 +218,7 @@ describe("AdminItineraryEditorPage", () => {
 
   it("hydrates a later clean refresh without turning it into unsaved changes", async () => {
     await enableRealDraftQuery();
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const client = testQueryClient();
     repo.fetchItineraryDraft.mockResolvedValue({
       itinerary: savedItinerary(),
       draft: savedDraft([{ eventId: "ev-fri", role: "featured", position: 0, note: null }]),
@@ -243,7 +245,7 @@ describe("AdminItineraryEditorPage", () => {
   it("preserves dirty words and picks during refresh while published exports use the refreshed saved snapshot", async () => {
     await enableRealDraftQuery();
     const user = userEvent.setup();
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const client = testQueryClient();
     repo.fetchItineraryDraft.mockResolvedValue({
       itinerary: savedItinerary({ status: "published" }),
       draft: savedDraft([{ eventId: "ev-fri", role: "featured", position: 0, note: null }]),

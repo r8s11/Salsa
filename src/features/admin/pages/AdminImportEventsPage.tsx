@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import AdminPageHeader from "../components/shell/AdminPageHeader";
+import AdminErrorBanner from "../components/common/AdminErrorBanner";
 import AdminImportDropzone from "../components/import/AdminImportDropzone";
 import { useCsvEventImport } from "../hooks/useCsvEventImport";
 import type { CsvRowWithDuplicates } from "../hooks/useCsvEventImport";
@@ -124,33 +125,26 @@ export default function AdminImportEventsPage() {
             disabled={taxonomyLoading || taxonomyError !== null}
           />
           {taxonomyError !== null && (
-            <div className="admin-banner admin-banner--error" role="alert">
-              <p>
-                Unable to load event taxonomy. Import is unavailable until this data loads
-                successfully.
-              </p>
-              <button
-                type="button"
-                className="admin-btn admin-btn--secondary"
-                onClick={retryTaxonomy}
-              >
-                Try Again
-              </button>
-            </div>
+            <AdminErrorBanner
+              message="Unable to load event taxonomy. Import is unavailable until this data loads successfully."
+              onRetry={retryTaxonomy}
+            />
           )}
           {fileErrors.length > 0 && (
-            <div className="admin-banner admin-banner--error" role="alert">
-              {fileName && (
-                <p>
-                  <strong>{fileName}</strong>
-                </p>
-              )}
-              <ul>
-                {fileErrors.map((error) => (
-                  <li key={error}>{error}</li>
-                ))}
-              </ul>
-            </div>
+            <AdminErrorBanner
+              message={<>
+                {fileName && (
+                  <p>
+                    <strong>{fileName}</strong>
+                  </p>
+                )}
+                <ul>
+                  {fileErrors.map((error) => (
+                    <li key={error}>{error}</li>
+                  ))}
+                </ul>
+              </>}
+            />
           )}
         </article>
       )}
@@ -212,16 +206,8 @@ export default function AdminImportEventsPage() {
                 {importBlockedReason}
               </p>
             )}
-            {duplicateCheckError && (
-              <div className="admin-banner admin-banner--error" role="alert">
-                <p>{duplicateCheckError} Upload a different file to retry.</p>
-              </div>
-            )}
-            {importError && (
-              <div className="admin-banner admin-banner--error" role="alert">
-                <p>{importError}</p>
-              </div>
-            )}
+            {duplicateCheckError && <AdminErrorBanner message={`${duplicateCheckError} Upload a different file to retry.`} />}
+            {importError && <AdminErrorBanner message={importError} />}
           </article>
 
           <article className="admin-card admin-import-page__table-card">
@@ -295,18 +281,20 @@ export default function AdminImportEventsPage() {
             <li>{importResult.failedCount} failed</li>
           </ul>
           {importResult.failedCount > 0 && (
-            <div className="admin-banner admin-banner--error" role="alert">
-              <p>The following rows failed to import:</p>
-              <ul>
-                {importResult.rows
-                  .filter((row) => row.outcome === "failed")
-                  .map((row) => (
-                    <li key={row.rowNumber}>
-                      Row {row.rowNumber} — {row.title || "(no title)"}: {row.error}
-                    </li>
-                  ))}
-              </ul>
-            </div>
+            <AdminErrorBanner
+              message={<>
+                <p>The following rows failed to import:</p>
+                <ul>
+                  {importResult.rows
+                    .filter((row) => row.outcome === "failed")
+                    .map((row) => (
+                      <li key={row.rowNumber}>
+                        Row {row.rowNumber} — {row.title || "(no title)"}: {row.error}
+                      </li>
+                    ))}
+                </ul>
+              </>}
+            />
           )}
           <footer className="admin-import-page__actions">
             <Link to="/admin/events" className="admin-btn admin-btn--primary">

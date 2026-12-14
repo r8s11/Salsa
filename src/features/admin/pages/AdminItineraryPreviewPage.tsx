@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
+import AdminErrorBanner from "../components/common/AdminErrorBanner";
 import { fetchApprovedEventsByIds } from "../../events/api/eventsRepo";
 import ItineraryView from "../../itineraries/components/ItineraryView";
 import { adminItineraryKey, useItineraryDraft } from "../../itineraries/hooks/useItineraryQueries";
@@ -33,10 +34,12 @@ export default function AdminItineraryPreviewPage() {
   }
   if (error || events.error || !itinerary || !schedule) {
     return (
-      <p className="admin-banner admin-banner--error" role="alert">
-        {error ?? events.error?.message ?? "This itinerary doesn't exist."}{" "}
-        <Link to="/admin/itineraries">Back to itineraries</Link>
-      </p>
+      <AdminErrorBanner
+        message={<>
+          {error ?? events.error?.message ?? "This itinerary doesn't exist."}{" "}
+          <Link to="/admin/itineraries">Back to itineraries</Link>
+        </>}
+      />
     );
   }
 

@@ -1,4 +1,5 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { testQueryClient } from "../../../test/renderRoutes";
 import type { ReactNode } from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -121,7 +122,7 @@ function renderPage(initialEntries: string[] = ["/admin/analytics?range=30d&tab=
     initialEntries,
     initialIndex: initialEntries.length - 1,
   });
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = testQueryClient();
   const result = render(<QueryClientProvider client={client}><RouterProvider router={router} /></QueryClientProvider>);
   return {
     ...result,

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { FormEvent } from "react";
 import AdminConfirmDialog from "../components/common/AdminConfirmDialog";
+import AdminField from "../components/common/AdminField";
 import AdminPageHeader from "../components/shell/AdminPageHeader";
 import { usePlatformSettings } from "../hooks/usePlatformSettings";
 import {
@@ -390,8 +391,7 @@ export default function AdminSettingsPage() {
             <p>Defaults reduce repetitive entry; existing events remain unchanged.</p>
           </div>
         </div>
-        <div className="admin-field">
-          <label htmlFor="default-city">Default city</label>
+        <AdminField htmlFor="default-city" label="Default city" error={defaultsErrors.default_city}>
           <select
             id="default-city"
             value={defaults.default_city}
@@ -409,18 +409,16 @@ export default function AdminSettingsPage() {
               </option>
             ))}
           </select>
-          {defaultsErrors.default_city && (
-            <p id="default-city-error" className="admin-field__error" role="alert">
-              {defaultsErrors.default_city}
-            </p>
-          )}
-        </div>
+        </AdminField>
         <ReadonlySetting label="Default country" value="United States (US)" />
         <ReadonlySetting label="Default time zone" value="America/New_York" />
         <ReadonlySetting label="Default locale" value="English (United States)" />
         <ReadonlySetting label="Default currency" value="USD" />
-        <div className="admin-field">
-          <label htmlFor="default-event-duration">Default event duration (minutes)</label>
+        <AdminField
+          htmlFor="default-event-duration"
+          label="Default event duration (minutes)"
+          error={defaultsErrors.default_event_duration_minutes}
+        >
           <input
             id="default-event-duration"
             type="number"
@@ -440,12 +438,7 @@ export default function AdminSettingsPage() {
                 : undefined
             }
           />
-          {defaultsErrors.default_event_duration_minutes && (
-            <p id="default-event-duration-error" className="admin-field__error" role="alert">
-              {defaultsErrors.default_event_duration_minutes}
-            </p>
-          )}
-        </div>
+        </AdminField>
         {defaultsSaveError && (
           <p className="admin-field__error" role="alert">
             {defaultsSaveError}
@@ -586,8 +579,7 @@ function SettingsTextField({
 }) {
   const id = label.toLowerCase().replace(/ /g, "-");
   return (
-    <div className="admin-field">
-      <label htmlFor={id}>{label}</label>
+    <AdminField htmlFor={id} label={label} error={error}>
       <input
         id={id}
         type={type}
@@ -595,12 +587,7 @@ function SettingsTextField({
         onChange={(event) => onChange(event.target.value)}
         aria-describedby={error ? `${id}-error` : undefined}
       />
-      {error && (
-        <p id={`${id}-error`} className="admin-field__error" role="alert">
-          {error}
-        </p>
-      )}
-    </div>
+    </AdminField>
   );
 }
 

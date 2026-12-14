@@ -218,11 +218,11 @@ export default function AdminFounderRequestDetailPage() {
         )}
 
         {approveAndSendInvitationError && (
-          <div className="admin-banner admin-banner--error" role="alert">
-            {approveAndSendInvitationError instanceof Error
+          <AdminErrorBanner
+            message={approveAndSendInvitationError instanceof Error
               ? approveAndSendInvitationError.message
               : "An error occurred during approval."}
-          </div>
+          />
         )}
 
         {approveAndSendInvitationResult && (

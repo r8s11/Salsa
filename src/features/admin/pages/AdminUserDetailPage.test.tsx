@@ -70,12 +70,16 @@ const organizer: AdminUserRow = {
   approved_count: 0,
 };
 
+// The page lists only events from the last ten days, so the date is relative:
+// a fixed date quietly ages out of the window and the test fails later.
+const recentEventDate = () => new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
+
 const publishedEvent: DatabaseEvent = {
   id: "event-1",
   title: "Havana Nights",
   description: null,
   event_type: "social",
-  event_date: "2026-12-05T00:00:00.000Z",
+  event_date: recentEventDate(),
   event_time: "8:00 PM",
   location: "Studio Azul",
   address: null,

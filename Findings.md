@@ -2035,3 +2035,8 @@ Checks still owed:
 - `src/pages/account/ProfileEditPage.test.tsx`: updated tests for new behavior.
 - `src/features/account/components/UsernameEditor.test.tsx`: added tests for first-time creation, empty untouched input, invalid format, checking state.
 - Verification: tsc clean, eslint clean, 60 tests pass across UsernameEditor, useChangeUsername, ProfileEditPage test suites; all 105 account feature tests pass.
+
+## 2026-12-14 — Session 336 local editorial pitch kit
+
+- Wrote `docs/operations/local-editorial-pitch.md`: eight NYC/Boston outlets with real submission routes verified on 2026-12-14, a nonpromotional dance-access angle, two tailored drafts (Brooklyn Rail Dance; City & State NY opinion), and a follow-up plan that sends nothing without the owner. No pitch was sent. `npm run check:docs` passed.
+- Limitation: drafts only; no editor relationship or reply; samples are the owner's to add.

@@ -2075,3 +2075,8 @@ Checks still owed:
 
 - Wrote `docs/operations/social-proof-audit.md`: every public number is classified (approved-upcoming city counts from `public_active_metros`/`public_events`, DJ follower aggregate, flyer pager), attendance/going/views/ratings confirmed absent, and the failed-refresh state is a message, not zero. Added an `eventCountLabel` test (0/1/4) in `metro.test.ts`; 31 tests passed. `npm run check:docs` passed.
 - Limitation: follower counts are a small sample, shown plainly.
+
+## 2026-12-14 — Session 427 media fixtures and verification
+
+- Extended `scripts/storage-acceptance/verify.mjs` with seven deterministic media-contract cases (public read, missing-path 404, shared path denied with bytes unchanged, repeat upload vs upsert, reverse deletes, unrelated removal denied, traversal rejected): 14/14 passed. Recorded in `docs/operations/test-scenario-contract` catalog what runs and what stays a specification (independent crops, cache invalidation). No production code changed. `npm run check:docs` passed.
+- Limitation: the no-Docker server is a local fake, not Supabase Storage.

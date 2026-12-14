@@ -1937,3 +1937,9 @@ Checks still owed:
 
 - Implemented and tested the local-only return routine model (`src/features/calendar/model/returnRoutine.ts`): explicit save only, edit/remove, malformed values ignored, denied storage degrades to a still-working `/calendar?city=&week=` bookmark, and a zone label per city (day is a plain date so DST does not shift it). No email/push path. 4 tests passed, ESLint clean.
 - Limitation: no UI control added (tested model only); repeat-visit lift needs live traffic.
+
+## 2026-12-14 — Session 289 weekly city picks signup
+
+- Added double opt-in weekly city picks: migration `20261214210000_weekly_city_picks_signup.sql` (subscriber table + signup/confirm/unsubscribe RPCs, service-only send guard), footer `CityPicksSignup` UI with tests, and `_shared/cityPicks.ts` confirmation mail. Sending reuses the existing member digest worker. Unconfirmed gets nothing, one per week, unsubscribe deletes the row, signup answers neutrally.
+- Verified: tsc and eslint clean; 3 UI tests and 4 Deno tests passed; 390/1280 harness screenshots; role-scoped SQL acceptance on a disposable Postgres replay ended ACCEPTANCE PASS.
+- Limitations: DB acceptance ran locally (parrot had no psql); no production build (metadata unchanged); real-device clipboard pass outstanding.

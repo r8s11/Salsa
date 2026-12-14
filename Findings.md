@@ -1784,3 +1784,8 @@ Checks still owed:
 
 - Zero-result recovery on the calendar: the no-match state now says which filters are narrowing ("Narrowing: tonight · Free") and offers one "Remove <filter>" button per active filter beside "Show all events"; the empty-city state offers other active metros instead of a dead end. Filters change only on click; the pinned base sentence is unchanged. CalendarStatus + Calendar suites passed 35, tsc and ESLint clean.
 - Limitation: recovery-to-valid-event rate needs live traffic and is not claimed.
+
+## 2026-12-13 — Session 403 closeout
+
+- Wrote `docs/operations/notification-delivery-contract.md`: one delivery contract for in-app notices and email. It maps the seven member outboxes to their edge-function workers and entry-point RPCs (artist RSVP, DJ emails, instructor inquiry, member engagement, weekly digest, admin analytics alerts, founder attempts), splits transactional mail (submission, auth, founder) from category-gated mail, states the single preference gate, and gives the suppression, lease-token and lease-recovery rules plus the smallest shared due-claim-allowed-finish interface. `npm run check:docs` passed; no sender, migration or function changed.
+- Limitations: no executed retry/lease/revocation test exists yet (rules from source); retention unverified; push, SMS and toasts not implemented.

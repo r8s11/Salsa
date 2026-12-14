@@ -798,7 +798,7 @@ references, not gates.
 | 400 | AF | [Workflow lifecycle](sessions/400-workflow-lifecycle.md) | — | done |  |  |
 | 401 | AF | [Consent, privacy, retention and revocation](sessions/401-consent-privacy-retention-revocation.md) | — | done |  |  |
 | 402 | AF | [Audit and activity history](sessions/402-audit-activity-history.md) | — | done |  |  |
-| 403 | AF | [Notifications and reminders](sessions/403-notifications-and-reminders.md) | — | todo |  |  |
+| 403 | AF | [Notifications and reminders](sessions/403-notifications-and-reminders.md) | — | done |  |  |
 | 404 | AF | [Reporting, moderation and abuse controls](sessions/404-reporting-moderation-abuse-controls.md) | — | todo |  |  |
 | 405 | AF | [Eligibility and evidence verification](sessions/405-eligibility-evidence-verification.md) | — | todo |  |  |
 | 406 | AF | [Idempotency, credits and reversals](sessions/406-idempotency-credits-reversals.md) | — | todo |  |  |

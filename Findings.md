@@ -1887,3 +1887,8 @@ Checks still owed:
 
 - Pinned the existing truthful feedback after explicit event actions with a no-script/keyboard directions test: copy shows a status line (success or error), calendar export shows "Added to your calendar.", and directions is a native anchor with optional telemetry. VenueMapCard 8 passed. A first test that asserted a throwing callback was replaced after the run surfaced it as a real uncaught error. No product code changed.
 - Limitation: no new follow-up prompt was added (would violate the no-interruption scope); second-action lift needs live traffic.
+
+## 2026-12-14 — Session 373 search-entry copy
+
+- Added a second question set to the growth draft grounded in our published dancing-alone guide (“Do you need a partner to go salsa dancing alone?”), with three in-page entry variants for the city calendar, a comparison protocol and a stop rule; kept distinct from 287's metadata audit and claimed no ranking or volume. No product code changed. `npm run check:docs` passed.
+- Limitation: no participant study ran; the question is documented, not volume-measured.

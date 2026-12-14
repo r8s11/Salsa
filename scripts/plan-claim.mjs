@@ -11,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   capabilityOption, claimAssignmentBlocker, evaluateTask, getPrerequisiteBlocker,
   hasImplementationRecord, loadModelGroups, modelResolutionError, parseBacklog, parseTracker,
+  withArchivedCompletions,
 } from './check-plan.mjs';
 import { withFileLock } from './plan-lock.mjs';
 
@@ -376,6 +377,11 @@ export function claimEligibilityGuard(id, runner, {
     const tracker = existsSync(trackerPath)
       ? parseTracker(readFileSync(trackerPath, 'utf8'))
       : parseTracker('');
+    const archiveTrackerPath = path.join(path.dirname(trackerPath), 'phases-archive.md');
+    const completionTracker = withArchivedCompletions(
+      tracker,
+      existsSync(archiveTrackerPath) ? parseTracker(readFileSync(archiveTrackerPath, 'utf8')) : null,
+    );
     if (existsSync(trackerPath)) {
       const row = tracker.rows.get(id);
       if (!row) return `task ${id} has no tracker row`;
@@ -387,7 +393,7 @@ export function claimEligibilityGuard(id, runner, {
       }
     }
     const readPlaybook = playbookReader(guardPlanFile);
-    const getBlocker = (needId) => getPrerequisiteBlocker(needId, tracker, readPlaybook);
+    const getBlocker = (needId) => getPrerequisiteBlocker(needId, completionTracker, readPlaybook);
     const isImplemented = (candidate) => hasImplementationRecord(readPlaybook(candidate.playbook));
     const evaluation = evaluateTask(task, getBlocker, {
       runner,

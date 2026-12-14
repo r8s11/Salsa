@@ -8,25 +8,21 @@ import { useDocumentMeta } from '../../../shared/seo/useDocumentMeta';
 import { canonicalUrl } from '../../../utils/seo';
 import { useFaqStructuredData } from '../useFaqStructuredData';
 import NotFoundPage from '../../../pages/NotFoundPage';
+import { Link, useLocation, useParams } from "react-router-dom";
 import "../../../components/marketing/LegalPage.css";
 import '../help.css';
 
 function Guide({guide}:{guide:GuideMeta}) {
-  const { hash } = useLocation();
+/** hidden="until-found" needs beforematch: React drops the value without it. */
+const untilFound = typeof window !== "undefined" && "onbeforematch" in HTMLElement.prototype;
+      { rootMargin: "-84px 0px -62% 0px" }
   const source = useQuery({queryKey:['help-guide',guide.slug],queryFn:()=>loadGuideSource(guide.slug),select:parseGuide});
   useDocumentMeta({title:guide.title,description:guide.description,canonical:canonicalUrl(guidePath(guide.slug)),robots:'index, follow'});
   useFaqStructuredData(source.data, guidePath(guide.slug));
   useEffect(()=>{
-    if (!source.data || !hash) return;
-    let id: string;
     try { id = decodeURIComponent(hash.slice(1)); } catch { return; }
-    const target = document.getElementById(id);
-    if (!target) return;
-    // Move the keyboard start point to the section, not just the viewport, so
-    // Tab continues from the heading a help link pointed at.
     if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex','-1');
     target.focus({preventScroll:true});
-    target.scrollIntoView();
   },[source.data,hash]);
   const headings = source.data?.headings.filter(h=>h.depth===2) ?? [];
   return <div className="legal-page help-page"><article className="legal-page__inner">
@@ -42,6 +38,32 @@ function Guide({guide}:{guide:GuideMeta}) {
         {source.isPending ? <p role="status">Loading guide…</p> : source.isError ? <p role="alert">We could not load this guide. <Link to="/contact">Contact Salsa Segura</Link>.</p> : <div lang={guide.lang}><MarkdownBlocks parsed={source.data} /></div>}
         <nav aria-label="Other guides" className="help-related"><h2>Other guides</h2><ul>{GUIDES.filter(other=>other.slug!==guide.slug).map(other=><li key={other.slug}><Link to={guidePath(other.slug)} lang={other.lang}>{other.title}</Link></li>)}</ul></nav>
       </div>
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!source.data || !hash) return;
+    let id: string;
+    try {
+      id = decodeURIComponent(hash.slice(1));
+    } catch {
+      return;
+    }
+    const target = document.getElementById(id);
+    if (!target) return;
+    // Move the keyboard start point to the section, not just the viewport, so
+    // Tab continues from the heading a help link pointed at.
+    if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+    target.focus({ preventScroll: true });
+    target.scrollIntoView();
+  }, [source.data, hash]);
+              {/* until-found keeps a closed rail searchable and lets a #section
+                  deep link open it, but React drops the value where no
+                  beforematch exists (Safari), leaving a dead hidden rail. */}
+              <ul
+                id="help-contents-list"
+                lang={guide.lang}
+                hidden={narrow && !railOpen && untilFound ? "until-found" : narrow && !railOpen}
+                onBeforeMatch={() => setRailChoice(true)}
+              >
     </div>
   </article></div>;
 }

@@ -17,6 +17,7 @@ import {
   parseBacklog,
   filterViewTasks,
   getPrerequisiteBlocker,
+  withArchivedCompletions,
   modelIdentities,
   modelOwnershipLabel,
   parseTracker,
@@ -350,7 +351,12 @@ async function main() {
     const text = readFileSync(file, 'utf8');
     const trackerPath = trackerFile(file);
     const trackerText = existsSync(trackerPath) ? readFileSync(trackerPath, 'utf8') : null;
-    const tracker = trackerText === null ? null : parseTracker(trackerText);
+    const archivePath = path.join(planDirectory, 'phases-archive.md');
+    const archiveText = existsSync(archivePath) ? readFileSync(archivePath, 'utf8') : null;
+    const tracker = trackerText === null ? null : withArchivedCompletions(
+      parseTracker(trackerText),
+      archiveText === null ? null : parseTracker(archiveText),
+    );
     const readPlaybook = (name) => {
       const target = path.resolve(planDirectory, name);
       if (!target.startsWith(`${planDirectory}${path.sep}`) || !existsSync(target)) return null;

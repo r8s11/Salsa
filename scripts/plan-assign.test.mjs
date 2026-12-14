@@ -465,12 +465,18 @@ describe("assignment CLI", () => {
     });
     expect(models.models["openai/gpt-6.2-sol"]).toEqual({
       id: "openai/gpt-6.2-sol",
-      groups: ["complex-engineering", "general-development", "verification"],
+      groups: ["complex-engineering", "general-development"],
       aliases: ["sol"],
+    });
+    expect(models.models["openai/gpt-6-luna"]).toEqual({
+      id: "openai/gpt-6-luna",
+      groups: ["economy"],
+      aliases: ["luna"],
     });
     expect(models.aliases).toEqual({
       astra: "openai/gpt-6.2-astra",
       flash: "opencode-go/deepseek-v4.1-flash",
+      luna: "openai/gpt-6-luna",
       opus: "anthropic/claude-opus-5-5",
       sol: "openai/gpt-6.2-sol",
       sonnet: "anthropic/claude-sonnet-5-5",

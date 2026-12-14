@@ -1,6 +1,5 @@
 import manifest from '../../content/help/guides.json';
 
-export type GuideSlug = 'dancers' | 'djs' | 'venues' | 'organizers' | 'artists' | 'schools' | 'listing-access' | 'primera-noche' | 'affordable-dance' | 'dancing-alone' | 'on1-on2' | 'salsa-social-etiquette' | 'dance-shoes' | 'dance-vocabulary' | 'listing-methodology' | 'metro-scene-snapshot' | 'recurring-nights' | 'venue-floor-guide' | 'dance-calendar-formats' | 'salsa-music-listening-guide' | 'congress-planning-guide';
 export interface GuideMeta {
   slug: GuideSlug;
   title: string;
@@ -17,7 +16,6 @@ export function guideBySlug(slug: string | undefined): GuideMeta | undefined {
 export function guidePath(slug?: GuideSlug, anchor?: string): string {
   return `/help${slug ? `/${slug}` : ''}${anchor ? `#${anchor}` : ''}`;
 }
-const sources = import.meta.glob<string>('/docs/user-guides/{README,dancers,djs,venues,organizers,artists,schools,listing-access,primera-noche,affordable-dance,dancing-alone,on1-on2,salsa-social-etiquette,dance-shoes,dance-vocabulary,listing-methodology,metro-scene-snapshot,recurring-nights,venue-floor-guide,dance-calendar-formats,salsa-music-listening-guide,congress-planning-guide}.md', { query: '?raw', import: 'default' });
 
 export async function loadGuideSource(slug: GuideSlug | 'index'): Promise<string> {
   if (slug !== 'index' && !guideBySlug(slug)) throw new Error('Unknown help guide');

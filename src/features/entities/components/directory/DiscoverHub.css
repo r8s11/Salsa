@@ -22,6 +22,7 @@
   align-items: stretch;
   gap: 0.5rem;
   min-width: 0;
+  container-type: inline-size;
 }
 .discover-intent__lead {
   align-self: center;
@@ -41,8 +42,8 @@
   border-radius: var(--radius-sm);
   color: var(--text);
   font-family: var(--font-ui);
-  font-size: 0.8125rem;
-  line-height: 1.3;
+  font-size: 0.875rem;
+  line-height: 1.35;
   text-decoration: none;
 }
 .discover-intent__choice strong { font-size: 0.875rem; }
@@ -83,6 +84,7 @@
   letter-spacing: -0.025em;
   line-height: 1.15;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 /* A chosen search type shrinks the city headline so the filtered shelf leads. */
 .discover-scene__title--compact { font-size: 1.5rem; }
@@ -166,14 +168,17 @@
   font-family: var(--font-display);
   font-size: clamp(1.5rem, 3vw, 2rem);
   font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  text-wrap: balance;
 }
 .discover-chapter__note {
   grid-column: 1;
+  max-width: 60ch;
   margin: 0.2rem 0 0;
   color: var(--text-muted);
   font-size: 0.9375rem;
+  line-height: 1.45;
   text-wrap: pretty;
 }
 .discover-chapter__all {
@@ -251,7 +256,7 @@
   overflow-wrap: anywhere;
 }
 .discover-place__kind,
-.discover-artist__kind { color: var(--tertiary); font-size: 0.875rem; }
+.discover-artist__kind { color: var(--tertiary); font-size: 0.75rem; letter-spacing: 0.02em; }
 .discover-place__name,
 .discover-artist__name {
   font-family: var(--font-display);
@@ -312,7 +317,7 @@
   font-size: 1.5rem;
   font-weight: 800;
 }
-.discover-artist__name { font-size: 1rem; }
+.discover-artist__name { font-size: 1rem; line-height: 1.3; }
 
 /* ── Hosts: organizers and series side by side ──────────────────────── */
 
@@ -358,6 +363,8 @@
   font-size: clamp(1.5rem, 3vw, 2rem);
   font-weight: 800;
   letter-spacing: -0.025em;
+  line-height: 1.1;
+  text-wrap: balance;
 }
 .discover-pills { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .discover-pill {
@@ -373,6 +380,7 @@
   font-size: clamp(1rem, 1.5vw, 1.25rem);
   font-weight: 800;
   letter-spacing: -0.01em;
+  line-height: 1.2;
   text-decoration: none;
   transition: border-color 160ms ease, background-color 160ms ease;
 }
@@ -382,6 +390,8 @@
 
 .discover-chip:focus-visible,
 .discover-pill:focus-visible,
+.discover-intent__choice:focus-visible,
+.discover-intent__browse:focus-visible,
 .discover-scene__nights:focus-visible,
 .discover-chapter__all:focus-visible,
 .discover-chapter__state button:focus-visible,

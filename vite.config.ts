@@ -16,6 +16,8 @@ const nodeTests = [
   "scripts/dj-share-preview.test.mjs",
   "scripts/plan-claim.test.mjs",
   "scripts/plan-review.test.mjs",
+  "scripts/plan-tui.test.mjs",
+  "scripts/plan-unpark.test.mjs",
   "scripts/public-routes/generate-sitemap.test.mjs",
   "scripts/public-routes/generate-embed.test.mjs",
   "scripts/repeat-dancers.test.mjs",

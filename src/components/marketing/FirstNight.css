@@ -43,9 +43,13 @@
   color: var(--gold);
   font: 600 0.9375rem / 1.3 var(--font-body);
   text-decoration: none;
+  text-underline-offset: 0.25em;
   /* No double-tap wait on the way in. */
   touch-action: manipulation;
 }
+/* Touch has no hover: underline the text links while pressed instead. */
+.first-night__link:active { text-decoration: underline; }
+.first-night__link--primary:active { text-decoration: none; }
 
 .first-night__link--primary {
   color: var(--on-rose, #fff);

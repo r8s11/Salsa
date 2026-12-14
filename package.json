@@ -44,9 +44,11 @@
     "plan:assignments": "node scripts/plan-assign.mjs assignments",
     "plan:approvals": "node scripts/plan-approvals.mjs",
     "plan:review": "node scripts/plan-review.mjs",
+    "plan:tui": "node scripts/plan-tui.mjs",
     "check:admin-tokens": "bash scripts/check-admin-tokens.sh",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "plan:unpark": "node scripts/plan-unpark.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.0",

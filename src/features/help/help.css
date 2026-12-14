@@ -1,6 +1,10 @@
 .help-page.legal-page {
   padding-block-start: var(--space-xl);
   --help-measure: 70ch;
+  /* 74ch looked right but ch is the "0" width in Be Vietnam Pro (10.83px), so
+     the line ran ~104 average characters. 36em is ~75 characters at 16px:
+     the top of the reading band. */
+  --help-measure: min(100%, 36em);
 }
 
 .help-page .legal-page__inner { max-inline-size: 66rem; }
@@ -71,7 +75,131 @@
   column-gap: var(--space-md);
 }
 
-.help-page nav a, .help-back { touch-action: manipulation; }
+/* ── Prose measure and heading steps ──────────────────────────────────── */
+
+.help-page .help-prose {
+  max-inline-size: var(--help-measure);
+  min-inline-size: 0;
+  overflow-wrap: break-word;
+}
+
+/* Light text on the navy ground needs a touch more air and tracking. The
+   article wraps its markdown in a `lang` div, so these are descendants, not
+   children; a child selector here silently did nothing. */
+.help-page .help-prose p,
+.help-page .help-prose li {
+  letter-spacing: 0.01em;
+  text-wrap: pretty;
+}
+
+.help-page .legal-page__updated {
+  color: var(--text-dim);
+  font: 400 0.875rem / 1.5 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+  margin-block: var(--space-lg) var(--space-sm);
+}
+  font: 700 1.125rem / 1.4 var(--font-display);
+}
+  font: 700 1rem / 1.5 var(--font-body);
+}
+
+.help-page :is(h1, h2, h3, h4) {
+  text-wrap: balance;
+}
+.help-page :is(h2, h3, h4) {
+  scroll-margin-block-start: 92px;
+}
+.help-page :is(h2, h3, h4)[tabindex="-1"]:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* ── Tables inside a guide ────────────────────────────────────────────── */
+
+.help-table {
+  overflow-x: auto;
+  margin-block: 1.5rem;
+}
+.help-table:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.help-table table {
+  border-collapse: collapse;
+  inline-size: 100%;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.help-table table:has(thead th:nth-child(3)) {
+  min-inline-size: 36rem;
+}
+.help-table th,
+.help-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+}
+.help-table th {
+}
+/* Plain wrapping: `anywhere` dropped every column's min-content to one
+   character, so a three-column table collapsed its middle column into a
+   vertical stack of letters instead of scrolling or wrapping normally. */
+.help-table :is(th, td) {
+  overflow-wrap: break-word;
+}
+.help-table td {
+  min-inline-size: 5rem;
+}
+
+@media (width < 40rem) {
+  .help-table :is(th, td) {
+    padding: var(--space-sm);
+  }
+}
+
+/* ── Context help beside operator screens (unchanged contract) ─────────── */
+
+.context-help {
+  margin-block: 1rem;
+  padding: 1rem;
+  border-left: 2px solid var(--gold);
+  font-size: 0.9rem;
+}
+.context-help ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.context-help li + li {
+  margin-top: 0.5rem;
+}
+.context-help a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.context-help a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.admin-shell .context-help {
+  border-left-color: var(--admin-border-md);
+  color: var(--admin-text-secondary);
+}
+.admin-shell .context-help a {
+  color: var(--admin-brand-text);
+}
+.admin-shell .context-help a:focus-visible {
+  outline-color: var(--admin-brand-text);
+}
+
 @media (width < 40rem), (any-pointer: coarse) {
   .help-page .help-back,
   .help-page :is(.help-contents, .help-guides, .help-related) a { min-block-size: 44px; }
@@ -116,7 +244,6 @@
 .context-help li + li { margin-top: 0.5rem; }
 .context-help a { display: inline-flex; align-items: center; min-height: 24px; color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
 .context-help a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-
 .admin-shell .context-help {
   border-left-color: var(--admin-border-md);
   color: var(--admin-text-secondary);

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { artifactExistsAt, inspectSessionEvidence } from './check-acceptance-evidence.mjs';
-import { claimAssignmentBlocker, getPrerequisiteBlocker, hasHandoffEvidence, loadModelGroups, matchesReservation, modelOwnershipLabel, parseBacklog, parseTracker, validateTracker } from './check-plan.mjs';
+import { claimAssignmentBlocker, getPrerequisiteBlocker, hasHandoffEvidence, loadModelGroups, matchesReservation, modelOwnershipLabel, parseBacklog, parseTracker, validateTracker, withArchivedCompletions } from './check-plan.mjs';
 import {
   appendAudit, applyTrackerAssignment, assignmentClaimBlocker, auditOwner, editTaskFields,
   trackerFile, withBacklogLock, writePlanPair,
@@ -136,6 +136,11 @@ export function planOwnerAction({
       if (problem) return refusal(problem);
     }
     const parsed = parseTracker(trackerText);
+    const archiveText = read(path.join(path.dirname(tracker), 'phases-archive.md'));
+    const completionTracker = withArchivedCompletions(
+      parsed,
+      archiveText === null ? null : parseTracker(archiveText),
+    );
     const row = parsed.rows.get(id);
     if (!row || parsed.duplicates.some((duplicate) => duplicate.id === id)) {
       return refusal(`phases.md needs one tracker row for session ${id}`);
@@ -173,7 +178,7 @@ export function planOwnerAction({
         if (!expectedEvidence || evidence.snapshot !== expectedEvidence) return refusal('review the current evidence before approving');
         if (evidence.blockers.length) return refusal(evidence.blockers.join('; '));
         for (const need of task.needs ?? []) {
-          const problem = getPrerequisiteBlocker(need, parsed, (name) => planDocument(file, name));
+          const problem = getPrerequisiteBlocker(need, completionTracker, (name) => planDocument(file, name));
           if (problem) return refusal(`prerequisite ${need} ${problem}`);
         }
         changes = null;

@@ -1,18 +1,21 @@
 {
   "version": 1,
-  "note": "Reusable plan model groups. Identifiers verified with `opencode models` on 2026-12-12; a model may appear in several groups. A `model_groups:` entry in docs/plans/backlog.yaml replaces the group of the same name in this file. Aliases are case-insensitive shortcuts; each one must point to a provider-qualified model that a group already registers, and an alias that reads as a bare basename fitting several providers is rejected as ambiguous. `npm run plan:aliases` lists, adds and removes them through the same resolver. OpenRouter entries were removed on 2026-12-12 because no OpenRouter provider is authenticated, so `opencode models` cannot list them; add them back only after that provider appears in `opencode models`.",
+  "note": "Reusable plan model groups. Identifiers verified with `opencode models` on 2026-12-12; a model may appear in several groups. A `model_groups:` entry in docs/plans/backlog.yaml replaces the group of the same name in this file. Aliases are case-insensitive shortcuts; each one must point to a provider-qualified model that a group already registers, and an alias that reads as a bare basename fitting several providers is rejected as ambiguous. `npm run plan:aliases` lists, adds and removes them through the same resolver. OpenRouter entries were removed on 2026-12-12 because no OpenRouter provider is authenticated, so `opencode models` cannot list them; add them back only after that provider appears in `opencode models`. The `verification` group no longer holds a GPT model, so independent review stays on non-GPT runners. `default_subagent` names the subagent default, `luna` (openai/gpt-6-luna); the plan tooling does not read that key yet, so use the alias when a runner must be named.",
+  "default_subagent": "openai/gpt-6-luna",
   "aliases": {
     "sol": "openai/gpt-6.2-sol",
     "astra": "openai/gpt-6.2-astra",
     "opus": "anthropic/claude-opus-5-5",
     "sonnet": "anthropic/claude-sonnet-5-5",
-    "flash": "opencode-go/deepseek-v4.1-flash"
+    "flash": "opencode-go/deepseek-v4.1-flash",
+    "luna": "openai/gpt-6-luna"
   },
   "groups": {
     "complex-engineering": [
       "openai/gpt-6.2-sol",
       "openai/gpt-6.2-astra",
-      "anthropic/claude-opus-5-5"
+      "anthropic/claude-opus-5-5",
+      "cline-free/nemotron-3.5-super-vl"
     ],
     "general-development": [
       "openai/gpt-6.2-sol",
@@ -20,6 +23,7 @@
       "opencode-go/deepseek-v4-pro"
     ],
     "economy": [
+      "openai/gpt-6-luna",
       "opencode-go/deepseek-v4.1-flash",
       "opencode/deepseek-v4.1-flash-free",
       "opencode-go/qwen3.8-max"
@@ -31,7 +35,6 @@
     ],
     "verification": [
       "anthropic/claude-sonnet-5-5",
-      "openai/gpt-6.2-sol",
       "opencode-go/gemini-4-argon",
       "opencode-go/qwen3.8-max"
     ]

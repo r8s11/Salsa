@@ -441,6 +441,7 @@ The [full design reference](.impeccable/design-full.md) preserves detailed rules
 - **White text:** `--text-bright` for the brightest text on dark grounds (section headings, date tiles, hovered rows) and `--on-rose` for text on `--red` or `--red-deep` (AA, 4.70:1 and 5.92:1). Both resolve to white; choose by the ground, not by taste.
 - **Hover tints:** step up from `--tertiary-dim` with `--tertiary-hover-soft` (0.22, artist tile), `--tertiary-hover` (0.24, pill) and `--tertiary-hover-strong` (0.28, dance-style chip). List rows use `--row-hover` (0.05) or `--row-hover-subtle` (0.04); a white layer over an accent card uses `--glass-on-accent` (0.16). The three tertiary strengths are preserved as designed — collapsing them is a visible change and needs an owner decision.
 - **Rose hairline:** `--red-border` (primary red at 35%) for a date tile on `--red-dim`. `--red-line` is the deep-red variant; do not substitute one for the other.
+- **Help pages:** `--surface-action` (the rose-plum action surface) marks what a reader does — the task block on `/help` and a guide's numbered procedures. Every other block on those pages stays on `--bg`, so the colour keeps one meaning. Gold stays for wayfinding: rules, links, the rail mark.
 
 ## Typography
 

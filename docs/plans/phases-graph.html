@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
+<title>Instructor plan — session dependency graph</title>
+<style>
+  :root{
+    --bg:#0a0f19; --bg-elev:#0e1624; --panel:#0d1522;
+    --line:rgba(148,163,184,.18); --line-soft:rgba(148,163,184,.09);
+    --text:#e6edf9; --muted:#93a1ba; --faint:#66748c; --accent:#8ab4ff;
+    --done:#57d38c; --todo:#f5a25c; --review:#ffd166; --blocked:#ff7b7b; --parked:#9aa7bd;
+    --radius:10px;
+    --font:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    height:100vh; height:100dvh;
+    display:grid; grid-template-rows:auto auto minmax(0,1fr) auto;
+    background:var(--bg); color:var(--text); font-family:var(--font); font-size:13px;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent)}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px}
+  .vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .skip{position:absolute;left:12px;top:-40px;z-index:50;padding:8px 12px;background:#16223a;color:var(--text);border-radius:8px;text-decoration:none;transition:top .15s}
+  .skip:focus{top:10px}
+
+  /* Masthead */
+  .masthead{display:flex;gap:18px;align-items:flex-end;justify-content:space-between;padding:14px 20px 12px;border-bottom:1px solid var(--line-soft);background:linear-gradient(180deg,#0d1522,#0a0f19)}
+  .masthead h1{margin:0;font-size:15px;font-weight:650;letter-spacing:.01em}
+  .masthead h1 span{color:var(--faint);font-weight:480}
+  .sub{margin:5px 0 0;font-size:12px;line-height:1.5;color:var(--muted);max-width:76ch}
+  .sub a{color:var(--accent);text-decoration:none}
+  .sub a:hover{text-decoration:underline}
+  .counts{font-size:12px;line-height:1.6;color:var(--muted);text-align:right;white-space:nowrap}
+  .counts b{color:var(--text);font-weight:600}
+
+  /* Toolbar */
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--line-soft);background:var(--bg-elev)}
+  .search{position:relative;display:flex;align-items:center}
+  .search input{
+    width:250px;height:30px;padding:0 30px 0 11px;border-radius:8px;
+    border:1px solid var(--line);background:#0b1320;color:var(--text);
+    font:inherit;font-size:12.5px;
+  }
+  .search input::placeholder{color:var(--faint)}
+  .search input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px rgba(138,180,255,.13)}
+  .search kbd{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:10px;color:var(--faint);border:1px solid var(--line);border-radius:4px;padding:1px 4px;background:#0e1624}
+  .filters{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{
+    --c:var(--parked);
+    display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;
+    border-radius:999px;border:1px solid var(--line);background:transparent;
+    color:var(--muted);font:inherit;font-size:11.5px;cursor:pointer;white-space:nowrap;
+  }
+  .chip .dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+  .chip .n{font-variant-numeric:tabular-nums;color:var(--faint);font-size:11px}
+  .chip[aria-pressed="true"]{color:var(--text);border-color:var(--c);background:rgba(255,255,255,.03)}
+  .chip[aria-pressed="true"] .n{color:var(--muted)}
+  .chip[aria-pressed="false"]{opacity:.42}
+  .chip.blocked{--c:var(--blocked)} .chip.review{--c:var(--review)}
+  .chip.todo{--c:var(--todo)} .chip.done{--c:var(--done)} .chip.parked{--c:var(--parked)}
+  .spacer{flex:1 1 auto}
+  .actions{display:flex;gap:6px;align-items:center}
+  .btn{
+    height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--line);
+    background:#121b2b;color:var(--text);font:inherit;font-size:12px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  }
+  .btn:hover{background:#172236;border-color:rgba(148,163,184,.34)}
+  .btn--icon{width:28px;padding:0;justify-content:center;font-size:15px;line-height:1}
+  .btn[aria-pressed="true"]{border-color:var(--blocked);color:#ffd9d9;background:rgba(255,123,123,.1)}
+  .btn--primary{background:#1b2b4a;border-color:#2f4a77;color:#dce8ff}
+  .btn--primary:hover{background:#213458;border-color:#3b5b8d}
+  .focus{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+  .seg{
+    height:28px;padding:0 10px;border:0;border-right:1px solid var(--line);
+    background:transparent;color:var(--muted);font:inherit;font-size:11.5px;cursor:pointer;white-space:nowrap;
+  }
+  .seg:last-child{border-right:0}
+  .seg:hover{background:#172236;color:var(--text)}
+  .seg[aria-pressed="true"]{background:#1b2b4a;color:#dce8ff}
+
+  /* Stage */
+  .stage{position:relative;min-height:0;overflow:hidden}
+  #cy{
+    position:absolute;inset:0;
+    background:
+      radial-gradient(1100px 520px at 18% -12%, rgba(86,126,205,.12), transparent 62%),
+      radial-gradient(900px 480px at 82% 112%, rgba(120,90,200,.08), transparent 60%),
+      var(--bg);
+    cursor:grab;
+  }
+  #cy:active{cursor:grabbing}
+  #empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;pointer-events:none}
+  #empty[hidden]{display:none}
+  #hint{
+    position:absolute;left:14px;bottom:14px;z-index:4;pointer-events:none;
+    padding:5px 10px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(14,22,36,.92);color:var(--muted);font-size:11px;
+  }
+  #hint[hidden]{display:none}
+
+  /* Detail panel */
+  #panel{
+    position:absolute;top:12px;right:12px;bottom:12px;width:min(392px,calc(100% - 24px));
+    overflow:auto;z-index:5;padding:18px 18px 22px;
+    background:rgba(13,21,34,.97);border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 26px 64px rgba(0,0,0,.48);
+    backdrop-filter:blur(8px);
+  }
+  #panel[hidden]{display:none}
+  .panel__close{position:absolute;top:10px;right:10px;width:28px;height:28px;padding:0;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:17px;line-height:1;cursor:pointer}
+  .panel__close:hover{background:#16223a;color:var(--text);border-color:var(--line)}
+  .eyebrow{margin:0 0 6px;font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.02em}
+  #panel h2{margin:10px 0 12px;font-size:16px;line-height:1.35;font-weight:620;padding-right:24px}
+  .status{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:550;border:1px solid var(--c);color:var(--text);background:rgba(255,255,255,.03)}
+  .status .dot{width:7px;height:7px;border-radius:50%;background:var(--c)}
+  .status.done{--c:var(--done)} .status.todo{--c:var(--todo)} .status.review{--c:var(--review)}
+  .status.blocked{--c:var(--blocked)} .status.parked{--c:var(--parked)}
+  .panel__link{margin:14px 0 4px;display:flex}
+  .psec{margin-top:18px;padding-top:14px;border-top:1px solid var(--line-soft)}
+  .psec h3{margin:0 0 8px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:600}
+  .refs{display:flex;flex-wrap:wrap;gap:6px}
+  .ref{
+    display:inline-flex;align-items:center;gap:5px;min-height:24px;padding:2px 8px;
+    border-radius:7px;border:1px solid var(--line);background:#111a2a;color:var(--text);
+    font-family:var(--mono);font-size:11.5px;cursor:pointer;text-align:left;
+  }
+  .ref:hover{border-color:var(--accent);background:#152138}
+  .ref--external{color:var(--faint);background:transparent;border-style:dashed;cursor:default}
+  .ref--external:hover{border-color:var(--line);background:transparent}
+  .ref__st{width:6px;height:6px;border-radius:50%;flex:none}
+  .ref__st.done{background:var(--done)} .ref__st.todo{background:var(--todo)} .ref__st.review{background:var(--review)}
+  .ref__st.blocked{background:var(--blocked)} .ref__st.parked{background:var(--parked)}
+  .muted{color:var(--muted);font-size:12.5px;line-height:1.5}
+  .note{margin-top:16px;padding:10px 12px;border-radius:9px;border:1px solid var(--line-soft);background:#0b1320;color:var(--muted);font-size:12px;line-height:1.5}
+  .statline{display:flex;gap:16px;margin-top:16px}
+  .statline div{flex:1}
+  .statline b{display:block;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+  .statline span{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+  .trace{display:flex;align-items:center;gap:6px;margin-top:14px;flex-wrap:wrap}
+  .trace__label{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:600;margin-right:2px}
+  .trace .seg{border:1px solid var(--line);border-radius:7px;height:26px}
+  .trace .seg[aria-pressed="true"]{border-color:var(--accent)}
+
+  /* Table */
+  #table-panel{position:absolute;inset:0;padding:18px 20px 44px;overflow:auto;background:var(--bg)}
+  #table-panel[hidden]{display:none}
+  body.table-open #cy,
+  body.table-open #empty,
+  body.table-open #panel{display:none}
+  .table-scroll{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:12.5px}
+  caption{text-align:left;padding:0 0 12px;color:var(--muted);font-size:12px}
+  th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+  td{padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top;line-height:1.45}
+  tbody tr:hover{background:rgba(255,255,255,.025)}
+  td.num{font-family:var(--mono);white-space:nowrap;color:var(--text)}
+  td.phase{color:var(--muted);white-space:nowrap;font-size:12px}
+  td.needs{font-family:var(--mono);color:var(--muted);font-size:11.5px;white-space:nowrap}
+  td.impact{font-family:var(--mono);font-size:11.5px;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+  td.impact b{color:var(--text);font-weight:600}
+  td.link{white-space:nowrap;display:flex;gap:8px;align-items:center}
+  td.link a{text-decoration:none}
+  td.link a:hover{text-decoration:underline}
+  .linkbtn{
+    height:22px;padding:0 7px;border-radius:6px;border:1px solid var(--line);
+    background:#111a2a;color:var(--muted);font:inherit;font-size:11px;cursor:pointer;white-space:nowrap;
+  }
+  .linkbtn:hover{border-color:var(--accent);color:var(--text)}
+  .pill{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:11.5px}
+  .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--c)}
+  .pill.done{--c:var(--done)} .pill.todo{--c:var(--todo)} .pill.review{--c:var(--review)}
+  .pill.blocked{--c:var(--blocked)} .pill.parked{--c:var(--parked)}
+
+  /* Footer */
+  .foot{display:flex;gap:8px 18px;flex-wrap:wrap;justify-content:space-between;padding:9px 20px;border-top:1px solid var(--line-soft);font-size:11.5px;color:var(--faint);background:var(--bg-elev)}
+  .foot a{color:var(--muted);text-decoration:none}
+  .foot a:hover{color:var(--text);text-decoration:underline}
+
+  @media (max-width:820px){
+    body{height:auto;min-height:100dvh;display:block}
+    .masthead{flex-direction:column;align-items:flex-start;gap:8px}
+    .counts{text-align:left}
+    .toolbar{padding:10px 14px}
+    .search{flex:1 1 100%}
+    .search input{width:100%}
+    .spacer{display:none}
+    .stage{height:66dvh;min-height:430px}
+    #panel{top:8px;right:8px;bottom:8px;width:calc(100% - 16px)}
+    .masthead,.foot{padding-left:14px;padding-right:14px}
+    #table-panel{padding:14px 14px 40px}
+    /* On phones the table scrolls with the page instead of inside a short box. */
+    body.table-open .stage{height:auto;min-height:0;overflow:visible}
+    body.table-open #table-panel{position:static}
+    .toolbar .actions{margin-left:auto}
+    .btn{padding:0 9px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+<a class="skip" id="skip-table" href="#table-panel">Skip to the accessible table</a>
+
+<header class="masthead">
+  <div>
+    <h1>Instructor plan <span>— session dependency graph</span></h1>
+    <p class="sub">
+      One column per phase, left to right. Arrows run from a prerequisite to the session that needs it.
+      Select a node for its detail panel; <b>Open playbook</b> goes to <code>docs/plans/sessions/</code>.
+      Status follows <a href="backlog.yaml">backlog.yaml</a>; edges follow each session's <code>Needs</code>.
+      <b>Upstream</b> and <b>Downstream</b> trace the whole prerequisite or dependent chain, not just direct links.
+      Drag to pan, scroll or pinch to zoom.
+    </p>
+  </div>
+  <div class="counts" id="counts" aria-live="polite"></div>
+</header>
+
+<div class="toolbar" role="toolbar" aria-label="Graph controls">
+  <div class="search">
+    <label class="vh" for="q">Search sessions by id, title, phase or playbook</label>
+    <input id="q" type="search" placeholder="Search id, title, phase…" autocomplete="off" spellcheck="false" />
+    <kbd>/</kbd>
+  </div>
+  <div class="filters" id="filters" role="group" aria-label="Filter by status"></div>
+  <div class="focus" id="focus-mode" role="group" aria-label="Focus view">
+    <button class="seg" type="button" data-focus="all" aria-pressed="true" title="Direct links only (a)">All</button>
+    <button class="seg" type="button" data-focus="up" aria-pressed="false" title="Every prerequisite, transitively (u)">Upstream</button>
+    <button class="seg" type="button" data-focus="down" aria-pressed="false" title="Every dependent, transitively (d)">Downstream</button>
+  </div>
+  <span class="spacer"></span>
+  <div class="actions">
+    <button class="btn" id="blocked-only" type="button" aria-pressed="false" title="Show only blocked sessions">Blocked</button>
+    <button class="btn btn--icon" id="zoom-out" type="button" aria-label="Zoom out">−</button>
+    <button class="btn btn--icon" id="zoom-in" type="button" aria-label="Zoom in">+</button>
+    <button class="btn" id="fit" type="button">Fit</button>
+    <button class="btn" id="toggle-table" type="button" aria-expanded="false" aria-controls="table-panel">Table</button>
+  </div>
+</div>
+
+<main class="stage">
+  <div id="cy" role="img" aria-label="Session dependency graph. For keyboard navigation, open the table view."></div>
+  <div id="empty" hidden>No sessions match this filter.</div>
+  <div id="hint" hidden>Zoom in for session titles</div>
+  <aside id="panel" hidden aria-label="Session details" tabindex="-1"></aside>
+
+  <section id="table-panel" tabindex="-1" hidden aria-label="All sessions as a table">
+    <div class="table-scroll">
+      <table>
+        <caption>All sessions in the instructor plan. <b>Impact</b> counts unfinished sessions in this graph that depend on it, directly or indirectly. <b>Details</b> opens the session in the graph; <b>Open</b> opens its playbook in <code>docs/plans/sessions/</code>.</caption>
+        <thead>
+          <tr>
+            <th scope="col">ID</th>
+            <th scope="col">Session</th>
+            <th scope="col">Phase</th>
+            <th scope="col">Status</th>
+            <th scope="col" title="Unfinished sessions in this graph that depend on it, directly or indirectly">Impact</th>
+            <th scope="col">Needs</th>
+            <th scope="col">Playbook</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Source: <a href="phases.md">phases.md</a> · <a href="backlog.yaml">backlog.yaml</a> · session headers. Synced 2026-12-13. Arrow = prerequisite → dependent.</span>
+  <span>Keyboard: <b>/</b> search, <b>u</b> upstream, <b>d</b> downstream, <b>a</b> all, <b>Esc</b> closes. Open <b>Table</b> for every session with its impact.</span>
+</footer>
+
+<div id="announcer" class="vh" aria-live="polite"></div>
+<noscript><p style="padding:20px;color:#93a1ba">This page needs JavaScript for the graph and table. Read <a href="phases.md">phases.md</a> instead.</p></noscript>
+
+<script src="https://cdn.jsdelivr.net/npm/cytoscape@3.26.0/dist/cytoscape.min.js"
+        integrity="sha384-+4PsOx8pfCvP2QccNj+4PHhCkQFmbi69UlEi43BHbHopL1unxFMpqiPXNscfoiM5"
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------------------------------------------------------------------------
+  // Data. Status is authoritative from backlog.yaml, then phases.md. Needs come
+  // from backlog.yaml, then the session header, then the tracker row. Only the
+  // instructor plan and its directly linked sessions, plus other open work in the
+  // cross-cutting column, are listed.
+  // Update this array when a session is added, completed or re-scoped.
+  // ---------------------------------------------------------------------------
+  var TASKS = [
+    { id:'106', phase:'ctx', status:'done', title:"Complete the first two-way exchange", needs:['103','105'], playbook:'sessions/106-pilot-exchange.md' },
+    { id:'169', phase:'ctx', status:'todo', title:"Collect consented instructor pilot evidence", needs:['118'], playbook:'sessions/169-real-instructor-pilot-evidence.md' },
+    { id:'112', phase:'p7', status:'done', title:"Record school and instructor relationships with counterpart approval", needs:['108'], playbook:'sessions/112-school-instructor-relationships.md' },
+    { id:'113', phase:'p7', status:'review', title:"Manage requests and appointments from both desks", needs:['112'], playbook:'sessions/113-school-roster-desk.md' },
+    { id:'114', phase:'p7', status:'done', title:"Show current appointments and school-owned offers", needs:['111','113'], playbook:'sessions/114-public-roster-and-school-offers.md' },
+    { id:'115', phase:'p8', status:'done', title:"Define educational formats, recurrence and price states for teaching events", needs:['106'], playbook:'sessions/115-educational-formats-and-recurrence.md' },
+    { id:'116', phase:'p8', status:'done', title:"Show upcoming and past teaching events", needs:['111','115'], playbook:'sessions/116-teaching-credits-profile-and-desk.md' },
+    { id:'125', phase:'p9', status:'done', title:"Distinguish ownership, affiliation and qualifications", needs:['114','111'], playbook:'sessions/125-trust-labels.md' },
+    { id:'126', phase:'p9', status:'blocked', title:"Require evidence and prevent self-reviews and duplicates", needs:['118','125','169'], playbook:'sessions/126-review-eligibility-and-proof.md' },
+    { id:'127', phase:'p9', status:'todo', title:"Report, moderate and dispute reviews before publication", needs:['126'], playbook:'sessions/127-reporting-moderation-disputes.md' },
+    { id:'128', phase:'p9', status:'todo', title:"Publish eligible reviews and instructor responses", needs:['127'], playbook:'sessions/128-publish-reviews-and-responses.md' },
+    { id:'120', phase:'p10', status:'done', title:"Save and unsave instructors privately", needs:['106','111'], playbook:'sessions/120-account-private-saves.md' },
+    { id:'121', phase:'p10', status:'done', title:"Find opportunities from saved instructors", needs:['120','116'], playbook:'sessions/121-saved-opportunities-feed.md' },
+    { id:'122', phase:'p10', status:'done', title:"Respect preferences and unsubscribe for inquiry and engagement alerts", needs:['106'], playbook:'sessions/122-preferences-and-inquiry-alerts.md' },
+    { id:'123', phase:'p10', status:'done', title:"Notify about announcements and availability", needs:['121','122'], playbook:'sessions/123-announcement-and-availability-alerts.md' },
+    { id:'124', phase:'p10', status:'done', title:"Remind eligible participants only about confirmed lessons", needs:['122','115'], playbook:'sessions/124-lesson-reminders.md' },
+    { id:'129', phase:'p10', status:'todo', title:"Notify about workshops and affiliation requests", needs:['121','122','113'], playbook:'sessions/129-workshop-and-affiliation-notifications.md' },
+    { id:'134', phase:'p11', status:'todo', title:"Map ten optional revenue streams without implementing payments", needs:['118'], playbook:'sessions/134-future-revenue-architecture.md' },
+    { id:'130', phase:'p12', status:'done', title:"Define what can be counted and who may see it", needs:['106'], playbook:'sessions/130-instructor-metric-dictionary.md' },
+    { id:'131', phase:'p12', status:'done', title:"Count visits, appearances and booking-button interactions", needs:['130','109'], playbook:'sessions/131-anonymous-profile-counters.md' },
+    { id:'132', phase:'p12', status:'done', title:"Measure replies, outcomes, saves and requested services", needs:['130','120'], playbook:'sessions/132-inquiry-outcome-aggregates.md' },
+    { id:'133', phase:'p12', status:'review', title:"Show privacy-safe instructor and admin aggregates", needs:['131','132'], playbook:'sessions/133-instructor-and-admin-analytics-desk.md' },
+    { id:'136', phase:'p13', status:'todo', title:"Verify access and isolation across roles and entities", needs:['107','114','128','133'], playbook:'sessions/136-private-access-matrix.md' },
+    { id:'137', phase:'p13', status:'todo', title:"Verify guest boundaries and confidential email delivery", needs:['107','122'], playbook:'sessions/137-guest-and-email-privacy.md' },
+    { id:'138', phase:'p13', status:'todo', title:"Reconcile account deletion and approved retention rules", needs:['128','129','133','124'], playbook:'sessions/138-deletion-retention.md' },
+    { id:'139', phase:'p13', status:'todo', title:"Close the moderation and privacy audit", needs:['136','137','138'], playbook:'sessions/139-moderation-audit.md' },
+    { id:'111', phase:'p14', status:'done', title:"Render, preview and share the profile", needs:['108','119'], playbook:'sessions/111-public-instructor-profile.md' },
+    { id:'135', phase:'p14', status:'done', title:"Rehearse Roosevelt's in-place profile migration", needs:['111','114'], playbook:'sessions/135-pilot-profile-migration.md' },
+    { id:'110', phase:'p15', status:'todo', title:"Decide release readiness from observed evidence", needs:['118','139','140','141','142'], playbook:'sessions/110-outcomes-and-release.md' },
+    { id:'117', phase:'p15', status:'done', title:"Match teaching fit, confirmed schools and availability", needs:['103','108','114'], playbook:'sessions/117-teaching-fit-directory-rpc.md' },
+    { id:'140', phase:'p15', status:'todo', title:"Prove anonymous, guest and signed-in student journeys", needs:['109','116','120','135'], playbook:'sessions/140-student-journey-qa.md' },
+    { id:'141', phase:'p15', status:'todo', title:"Prove school, instructor, moderator and multi-role journeys", needs:['139','140','121','123','124'], playbook:'sessions/141-staff-journey-qa.md' },
+    { id:'142', phase:'p15', status:'todo', title:"Rehearse migration, deployment order and rollback locally", needs:['141'], playbook:'sessions/142-deployment-rehearsal.md' },
+    { id:'031', phase:'cross', status:'todo', title:"In-app leave dialog (parked)", needs:[], playbook:'sessions/031-in-app-leave-dialog.md' },
+    { id:'032', phase:'cross', status:'todo', title:"End-to-end DJ photo upload (owed check)", needs:[], playbook:'sessions/032-end-to-end-dj-photo-upload.md' },
+    { id:'033', phase:'cross', status:'todo', title:"First DJ music link (owed check)", needs:[], playbook:'sessions/033-first-dj-music-link.md' },
+    { id:'034', phase:'cross', status:'todo', title:"Member-to-member friends (parked)", needs:[], playbook:'sessions/034-member-to-member-friends.md' },
+    { id:'079', phase:'cross', status:'review', title:"Write a poster-to-listing quickstart", needs:['78','162'], playbook:'sessions/079-organizer-poster-quickstart.md' },
+    { id:'080', phase:'cross', status:'review', title:"Write first-job guides for artists and listing managers", needs:[], playbook:'sessions/080-managed-listings-quickstarts.md' },
+    { id:'094', phase:'cross', status:'blocked', title:"Capture friction where it happens", needs:[], playbook:'sessions/094-capture-friction-while-working.md' },
+    { id:'107', phase:'cross', status:'done', title:"Assign, transfer and revoke selected inquiries", needs:['106'], playbook:'sessions/107-scoped-delegation.md' },
+    { id:'108', phase:'cross', status:'done', title:"Store and edit the structured professional profile", needs:['106'], playbook:'sessions/108-professional-profile.md' },
+    { id:'118', phase:'cross', status:'done', title:"Verify that connections are useful before reviews or commerce", needs:['106','107'], playbook:'sessions/118-verified-usefulness-gate.md' },
+    { id:'119', phase:'cross', status:'done', title:"Upload and edit validated profile media", needs:['108'], playbook:'sessions/119-profile-media-upload-and-editor.md' },
+    { id:'143', phase:'cross', status:'done', title:"Put the DJ player and booking first where needed", needs:['11','13'], playbook:'sessions/143-dj-profile-action-order.md' },
+    { id:'164', phase:'cross', status:'todo', title:"Walk from a new account to a shareable Artist or DJ page", needs:['57','58','59','66','76','80','150'], playbook:'sessions/164-artist-dj-first-profile-walkthrough.md' },
+    { id:'165', phase:'cross', status:'todo', title:"Save the DJ first-profile video brief", needs:['164'], playbook:'sessions/165-dj-walkthrough-video-brief.md' },
+    { id:'195', phase:'cross', status:'todo', title:"Scope the Scene Board and Practice Room", needs:[], playbook:'sessions/195-scene-board-and-practice-room.md' }
+  ];
+
+  var PHASES = [
+    { key:'ctx',   short:'Context',      full:'Context prerequisites' },
+    { key:'p7',    short:'P7 · Roster',  full:'P7 · Public roster & School desks' },
+    { key:'p8',    short:'P8 · Credits', full:'P8 · Teaching credits & Event formats' },
+    { key:'p9',    short:'P9 · Reviews', full:'P9 · Trust labels, Moderation, Reviews' },
+    { key:'p10',   short:'P10 · Saves',  full:'P10 · Private saves, Preferences, Notifications' },
+    { key:'p11',   short:'P11 · Revenue',full:'P11 · Revenue architecture (design only)' },
+    { key:'p12',   short:'P12 · Metrics',full:'P12 · Metrics & Analytics' },
+    { key:'p13',   short:'P13 · Privacy',full:'P13 · Authorization, Privacy, Retention, Audit' },
+    { key:'p14',   short:'P14 · Profile',full:'P14 · Migration & Profile' },
+    { key:'p15',   short:'P15 · Release',full:'P15 · Discovery, QA, Release' },
+    { key:'cross', short:'Cross-cutting',full:'Cross-cutting / other open work' }
+  ];
+
+  var STATUS = {
+    blocked:{ label:'Blocked',    color:'#ff7b7b' },
+    review: { label:'In review',  color:'#ffd166' },
+    todo:   { label:'Todo',       color:'#f5a25c' },
+    done:   { label:'Done',       color:'#57d38c' },
+    parked: { label:'Parked',     color:'#9aa7bd' }
+  };
+  var STATUS_ORDER = ['blocked','review','todo','done','parked'];
+  var COL_W = 174, ROW_H = 72, NODE_W = 152, NODE_H = 60;
+  var TITLE_ZOOM = 0.85;
+
+  // ---------------------------------------------------------------------------
+  // Normalise and index
+  // ---------------------------------------------------------------------------
+  var canon = function (id) { return String(Number(id)); };
+  var byCanon = new Map();
+  var phaseByKey = new Map();
+  PHASES.forEach(function (p) { phaseByKey.set(p.key, p); });
+  TASKS.forEach(function (t) {
+    t.canon = canon(t.id);
+    t.needs = (t.needs || []).filter(function (n) { return /^\d+$/.test(n); });
+    byCanon.set(t.canon, t);
+  });
+
+  var needsOf = new Map();
+  var unlocks = new Map();
+  TASKS.forEach(function (t) { needsOf.set(t.canon, []); unlocks.set(t.canon, []); });
+
+  var EDGES = [];
+  TASKS.forEach(function (t) {
+    t.needs.forEach(function (raw) {
+      var p = byCanon.get(canon(raw));
+      if (!p || p.canon === t.canon) return;
+      needsOf.get(t.canon).push(p);
+      unlocks.get(p.canon).push(t);
+      EDGES.push({ source: p.id, target: t.id, soft: p.status === 'parked' });
+    });
+  });
+
+  function closure(startCanon, direction) {
+    var seen = new Set();
+    var stack = [startCanon];
+    while (stack.length) {
+      var current = stack.pop();
+      var list = direction === 'up' ? needsOf.get(current) : unlocks.get(current);
+      (list || []).forEach(function (t) {
+        if (!seen.has(t.canon)) { seen.add(t.canon); stack.push(t.canon); }
+      });
+    }
+    return Array.from(seen).map(function (c) { return byCanon.get(c); });
+  }
+
+  // A session counts as open until it is done or deliberately parked.
+  var OPEN_STATUSES = ['todo', 'review', 'blocked'];
+  function isOpenTask(t) { return OPEN_STATUSES.indexOf(t.status) !== -1; }
+  function upstreamOf(t) { return closure(t.canon, 'up'); }
+  function downstreamOf(t) { return closure(t.canon, 'down'); }
+  function openDownstream(t) {
+    return downstreamOf(t).filter(isOpenTask).length;
+  }
+
+  var counts = STATUS_ORDER.reduce(function (acc, s) { acc[s] = 0; return acc; }, {});
+  TASKS.forEach(function (t) { counts[t.status] = (counts[t.status] || 0) + 1; });
+
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === 'class') node.className = attrs[k];
+      else if (k === 'text') node.textContent = attrs[k];
+      else if (k === 'html') node.innerHTML = attrs[k];
+      else node.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { if (c) node.appendChild(c); });
+    return node;
+  }
+  function shortTitle(s) { return s.length > 66 ? s.slice(0, 63).replace(/\s+$/, '') + '…' : s; }
+
+  // ---------------------------------------------------------------------------
+  // DOM refs
+  // ---------------------------------------------------------------------------
+  var cyEl = document.getElementById('cy');
+  var emptyEl = document.getElementById('empty');
+  var panelEl = document.getElementById('panel');
+  var announcer = document.getElementById('announcer');
+  var countsEl = document.getElementById('counts');
+  var qEl = document.getElementById('q');
+  var filtersEl = document.getElementById('filters');
+  var blockedBtn = document.getElementById('blocked-only');
+  var toggleTableBtn = document.getElementById('toggle-table');
+  var tablePanel = document.getElementById('table-panel');
+  var tableBody = document.getElementById('table-body');
+  var hintEl = document.getElementById('hint');
+  var fitBtn = document.getElementById('fit');
+  var zoomInBtn = document.getElementById('zoom-in');
+  var zoomOutBtn = document.getElementById('zoom-out');
+  var focusBtns = Array.prototype.slice.call(
+    document.querySelectorAll('#focus-mode [data-focus]')
+  );
+
+  countsEl.textContent = TASKS.length + ' sessions · ' + STATUS_ORDER.map(function (s) {
+    return counts[s] + ' ' + STATUS[s].label.toLowerCase();
+  }).join(' · ');
+
+  // ---------------------------------------------------------------------------
+  // Table (built first so it works even if the graph library fails to load)
+  // ---------------------------------------------------------------------------
+  function buildTable() {
+    var frag = document.createDocumentFragment();
+    PHASES.forEach(function (phase) {
+      TASKS.filter(function (t) { return t.phase === phase.key; }).forEach(function (t) {
+        var tr = el('tr');
+        tr.appendChild(el('td', { class: 'num', text: t.id }));
+        tr.appendChild(el('td', { text: t.title }));
+        tr.appendChild(el('td', { class: 'phase', text: phase.short }));
+        var statusCell = el('td');
+        var pill = el('span', { class: 'pill ' + t.status });
+        pill.appendChild(el('span', { class: 'dot' }));
+        pill.appendChild(el('span', { text: STATUS[t.status].label }));
+        statusCell.appendChild(pill);
+        tr.appendChild(statusCell);
+        var n = openDownstream(t);
+        var impact = el('td', { class: 'impact', title: n ? n + ' unfinished session' + (n === 1 ? '' : 's') + ' depend on this one' : 'No unfinished session depends on this one' });
+        if (n) impact.appendChild(el('b', { text: String(n) }));
+        else impact.appendChild(el('span', { text: '—' }));
+        if (n) impact.appendChild(el('span', { text: ' open' }));
+        tr.appendChild(impact);
+        tr.appendChild(el('td', { class: 'needs', text: t.needs.length ? t.needs.join(', ') : '—' }));
+        var linkCell = el('td', { class: 'link' });
+        var details = el('button', { class: 'linkbtn', type: 'button', text: 'Details' });
+        details.addEventListener('click', function () { openTaskFromTable(t.id); });
+        linkCell.appendChild(details);
+        linkCell.appendChild(el('a', { href: t.playbook, target: '_blank', rel: 'noopener', text: 'Open ↗' }));
+        tr.appendChild(linkCell);
+        frag.appendChild(tr);
+      });
+    });
+    tableBody.replaceChildren(frag);
+  }
+  buildTable();
+
+  // ---------------------------------------------------------------------------
+  // Filter chips
+  // ---------------------------------------------------------------------------
+  var state = { status: new Set(STATUS_ORDER), q: '', focus: 'all' };
+  var chipByStatus = {};
+  STATUS_ORDER.forEach(function (s) {
+    var chip = el('button', { class: 'chip ' + s, type: 'button', 'aria-pressed': 'true', title: 'Show or hide ' + STATUS[s].label.toLowerCase() + ' sessions' });
+    chip.dataset.status = s;
+    chip.appendChild(el('span', { class: 'dot' }));
+    chip.appendChild(el('span', { text: STATUS[s].label }));
+    chip.appendChild(el('span', { class: 'n', text: String(counts[s]) }));
+    chip.addEventListener('click', function () {
+      if (state.status.has(s)) state.status.delete(s); else state.status.add(s);
+      syncChips();
+      applyFilter();
+    });
+    chipByStatus[s] = chip;
+    filtersEl.appendChild(chip);
+  });
+  function syncChips() {
+    STATUS_ORDER.forEach(function (s) {
+      var on = state.status.has(s);
+      chipByStatus[s].setAttribute('aria-pressed', String(on));
+    });
+    blockedBtn.setAttribute('aria-pressed', String(state.status.size === 1 && state.status.has('blocked')));
+  }
+
+  function matches(t) {
+    if (!state.q) return true;
+    var phase = phaseByKey.get(t.phase);
+    var haystack = [t.id, t.title, phase ? phase.full : '', t.playbook].join(' ').toLowerCase();
+    return haystack.indexOf(state.q) !== -1;
+  }
+  function isVisible(t) { return state.status.has(t.status) && matches(t); }
+
+  // ---------------------------------------------------------------------------
+  // Graph
+  // ---------------------------------------------------------------------------
+  var cy = null;
+
+  function graphElements() {
+    var elements = [];
+    PHASES.forEach(function (phase) {
+      elements.push({
+        group: 'nodes',
+        data: { id: 'lane:' + phase.key, label: phase.short, kind: 'lane' },
+        classes: 'lane', selectable: false, grabbable: false
+      });
+    });
+    TASKS.forEach(function (t) {
+      elements.push({
+        group: 'nodes',
+        data: {
+          id: t.id,
+          label: t.id,
+          full: t.id + '\n' + shortTitle(t.title),
+          compact: t.id,
+          status: t.status,
+          kind: 'task'
+        },
+        classes: t.status + ' compact',
+        grabbable: false
+      });
+    });
+    EDGES.forEach(function (e) {
+      elements.push({
+        group: 'edges',
+        data: { id: 'e:' + e.source + '>' + e.target, source: e.source, target: e.target },
+        classes: e.soft ? 'soft' : ''
+      });
+    });
+    return elements;
+  }
+
+  function taskPositions(visibleOnly) {
+    var positions = {};
+    var visibleByPhase = new Map();
+    PHASES.forEach(function (p) { visibleByPhase.set(p.key, []); });
+    TASKS.forEach(function (t) {
+      if (!visibleOnly || isVisible(t)) visibleByPhase.get(t.phase).push(t);
+    });
+    PHASES.forEach(function (phase, laneIndex) {
+      var list = visibleByPhase.get(phase.key);
+      list.forEach(function (t, j) {
+        positions[t.id] = { x: laneIndex * COL_W, y: j * ROW_H };
+      });
+      positions['lane:' + phase.key] = {
+        x: laneIndex * COL_W,
+        y: -(NODE_H / 2) - 38,
+        hidden: list.length === 0
+      };
+    });
+    return positions;
+  }
+
+  function applyPositions(visibleOnly) {
+    if (!cy) return;
+    var positions = taskPositions(visibleOnly);
+    Object.keys(positions).forEach(function (id) {
+      var node = cy.getElementById(id);
+      if (!node || node.empty()) return;
+      var p = positions[id];
+      node.position({ x: p.x, y: p.y });
+      if (p.hidden !== undefined) node.style('display', p.hidden ? 'none' : 'element');
+    });
+  }
+
+  function fitView() {
+    if (!cy || cy.nodes(':visible').length === 0) return;
+    cy.fit(48);
+    if (cy.zoom() > 1.25) {
+      cy.zoom({ level: 1.25, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
+      cy.center();
+    }
+    applyLabelMode();
+  }
+
+  // Below TITLE_ZOOM the nodes show only their id, so the whole graph stays
+  // legible at overview scale. Titles return as soon as the view is zoomed in.
+  var labelsExpanded = null;
+  function applyLabelMode() {
+    if (!cy) return;
+    var expanded = cy.zoom() >= TITLE_ZOOM;
+    if (expanded === labelsExpanded) { updateHint(expanded); return; }
+    labelsExpanded = expanded;
+    cy.nodes('[kind = "task"]').forEach(function (node) {
+      node.data('label', expanded ? node.data('full') : node.data('compact'));
+      if (expanded) node.removeClass('compact');
+      else node.addClass('compact');
+    });
+    updateHint(expanded);
+  }
+
+  function updateHint(expanded) {
+    if (!hintEl || !cy) return;
+    hintEl.hidden = expanded;
+    if (!expanded) {
+      hintEl.textContent = cy.width() < 700
+        ? 'Pinch to zoom · Table lists every session'
+        : 'Zoom in for session titles';
+    }
+  }
+
+  function applyFilter() {
+    if (!cy) return;
+    var shown = 0;
+    TASKS.forEach(function (t) {
+      var visible = isVisible(t);
+      if (visible) shown += 1;
+      cy.getElementById(t.id).style('display', visible ? 'element' : 'none');
+    });
+    PHASES.forEach(function (phase) {
+      var any = TASKS.some(function (t) { return t.phase === phase.key && isVisible(t); });
+      cy.getElementById('lane:' + phase.key).style('display', any ? 'element' : 'none');
+    });
+    applyPositions(true);
+    fitView();
+    emptyEl.hidden = shown !== 0;
+    var selected = cy.$('node:selected').first();
+    if (!selected.empty()) {
+      var t = byCanon.get(canon(selected.id()));
+      if (t && !isVisible(t)) clearSelection();
+    }
+    announcer.textContent = 'Showing ' + shown + ' of ' + TASKS.length + ' sessions.';
+  }
+
+  function initGraph() {
+    cy = cytoscape({
+      container: cyEl,
+      elements: graphElements(),
+      minZoom: 0.12,
+      maxZoom: 2.5,
+      wheelSensitivity: 0.18,
+      boxSelectionEnabled: false,
+      selectionType: 'single',
+      style: [
+        {
+          selector: 'node',
+          style: {
+            'width': NODE_W, 'height': NODE_H,
+            'shape': 'round-rectangle',
+            'background-color': '#131d2e',
+            'background-opacity': 1,
+            'border-width': 1,
+            'border-color': 'rgba(148,163,184,0.22)',
+            'border-opacity': 1,
+            'label': 'data(label)',
+            'color': '#dce5f5',
+            'font-family': 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',
+            'font-size': 12,
+            'line-height': 1.28,
+            'text-wrap': 'wrap',
+            'text-max-width': 134,
+            'text-valign': 'center',
+            'text-halign': 'center',
+            'overlay-opacity': 0,
+            'transition-property': 'opacity,border-color,background-color',
+            'transition-duration': '120ms'
+          }
+        },
+        { selector: 'node.compact', style: { 'font-size': 13, 'font-weight': 600, 'text-wrap': 'none' } },
+        { selector: 'node.done',    style: { 'border-color': '#57d38c', 'background-color': 'rgba(87,211,140,0.10)',  'color': '#dcf7e8' } },
+        { selector: 'node.todo',    style: { 'border-color': '#f5a25c', 'background-color': 'rgba(245,162,92,0.11)',  'color': '#ffe6d2' } },
+        { selector: 'node.review',  style: { 'border-color': '#ffd166', 'background-color': 'rgba(255,209,102,0.11)', 'color': '#fff2cf' } },
+        { selector: 'node.blocked', style: { 'border-color': '#ff7b7b', 'background-color': 'rgba(255,123,123,0.13)', 'color': '#ffdede' } },
+        { selector: 'node.parked',  style: { 'border-color': '#9aa7bd', 'background-color': 'rgba(154,167,189,0.09)', 'color': '#e3e9f4' } },
+        {
+          selector: 'node.lane',
+          style: {
+            'width': 'label', 'height': 18, 'shape': 'round-rectangle',
+            'background-opacity': 0, 'border-width': 0,
+            'color': '#8ea0bd', 'font-size': 10, 'font-weight': 600,
+            'text-transform': 'uppercase', 'text-valign': 'center', 'text-halign': 'center',
+            'events': 'no', 'transition-property': 'none'
+          }
+        },
+        { selector: 'node.hover', style: { 'border-width': 2, 'border-color': '#a9c4ff' } },
+        { selector: 'node:selected', style: { 'border-width': 2.5, 'border-color': '#8ab4ff', 'background-color': '#1a2942' } },
+        {
+          selector: 'edge',
+          style: {
+            'width': 1.15,
+            'line-color': 'rgba(148,163,184,0.30)',
+            'target-arrow-color': 'rgba(148,163,184,0.30)',
+            'target-arrow-shape': 'triangle',
+            'arrow-scale': 0.72,
+            'curve-style': 'bezier',
+            'control-point-step-size': 40,
+            'transition-property': 'opacity,line-color',
+            'transition-duration': '120ms'
+          }
+        },
+        { selector: 'edge.soft', style: { 'line-style': 'dashed' } },
+        { selector: 'edge.hl', style: { 'width': 1.9, 'line-color': '#8ab4ff', 'target-arrow-color': '#8ab4ff' } },
+        { selector: '.faded', style: { 'opacity': 0.13 } },
+        { selector: '.faded.hover', style: { 'opacity': 1 } }
+      ],
+      layout: { name: 'preset', positions: taskPositions(false), fit: false, padding: 48 }
+    });
+
+    cy.ready(function () {
+      fitView();
+      cy.on('zoom', applyLabelMode);
+      cy.on('tap', 'node', function (event) {
+        var data = event.target.data();
+        if (data.kind === 'lane') return;
+        selectTask(data.id);
+      });
+      cy.on('tap', function (event) {
+        if (event.target === cy) clearSelection();
+      });
+      cy.on('mouseover', 'node', function (event) {
+        if (event.target.data('kind') === 'lane') return;
+        event.target.addClass('hover');
+        cyEl.style.cursor = 'pointer';
+      });
+      cy.on('mouseout', 'node', function (event) {
+        event.target.removeClass('hover');
+        cyEl.style.cursor = 'grab';
+      });
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Selection and detail panel
+  // ---------------------------------------------------------------------------
+  function statusDot(status) { return el('span', { class: 'ref__st ' + status }); }
+
+  function refButton(task) {
+    var btn = el('button', { class: 'ref', type: 'button', title: task.title });
+    btn.appendChild(statusDot(task.status));
+    btn.appendChild(el('span', { text: task.id }));
+    btn.addEventListener('click', function () {
+      selectTask(task.id);
+      if (cy) { cy.center(cy.getElementById(task.id)); }
+    });
+    return btn;
+  }
+
+  function externalRef(id) {
+    return el('span', { class: 'ref ref--external', title: 'Not shown in this graph', text: id });
+  }
+
+  function refsFor(tasks, external) {
+    var wrap = el('div', { class: 'refs' });
+    if (!tasks.length && !external.length) {
+      wrap.appendChild(el('span', { class: 'muted', text: 'None' }));
+      return wrap;
+    }
+    tasks.forEach(function (t) { wrap.appendChild(refButton(t)); });
+    external.forEach(function (id) { wrap.appendChild(externalRef(id)); });
+    return wrap;
+  }
+
+  function section(title, content) {
+    var sec = el('section', { class: 'psec' });
+    sec.appendChild(el('h3', { text: title }));
+    sec.appendChild(content);
+    return sec;
+  }
+
+  function renderPanel(t) {
+    var phase = phaseByKey.get(t.phase);
+    var needs = needsOf.get(t.canon) || [];
+    var outs = unlocks.get(t.canon) || [];
+    var internalIds = new Set(needs.map(function (n) { return n.id; }));
+    var externalNeeds = t.needs.filter(function (n) { return !byCanon.has(canon(n)); });
+
+    var close = el('button', { class: 'panel__close', type: 'button', 'aria-label': 'Close details', text: '×' });
+    close.addEventListener('click', clearSelection);
+
+    var status = el('span', { class: 'status ' + t.status });
+    status.appendChild(el('span', { class: 'dot' }));
+    status.appendChild(el('span', { text: STATUS[t.status].label }));
+
+    var link = el('a', {
+      class: 'btn btn--primary panel__link',
+      href: t.playbook,
+      target: '_blank',
+      rel: 'noopener'
+    });
+    link.appendChild(el('span', { text: 'Open playbook' }));
+    link.appendChild(el('span', { text: '↗', 'aria-hidden': 'true' }));
+
+    var blockers = upstreamOf(t).filter(function (b) { return b.status !== 'done'; });
+    var upstream = upstreamOf(t);
+    var downstream = downstreamOf(t);
+    var openDown = downstream.filter(isOpenTask);
+
+    var frag = document.createDocumentFragment();
+    frag.appendChild(close);
+    frag.appendChild(el('p', { class: 'eyebrow', text: 'Session ' + t.id + ' · ' + phase.full }));
+    frag.appendChild(status);
+    frag.appendChild(el('h2', { text: t.title }));
+    frag.appendChild(link);
+
+    var trace = el('div', { class: 'trace' });
+    trace.appendChild(el('span', { class: 'trace__label', text: 'Trace' }));
+    [['all', 'Direct'], ['up', 'Upstream'], ['down', 'Downstream']].forEach(function (pair) {
+      var b = el('button', {
+        class: 'seg',
+        type: 'button',
+        'data-focus': pair[0],
+        'aria-pressed': String(state.focus === pair[0]),
+        text: pair[1]
+      });
+      b.addEventListener('click', function () { setFocus(pair[0]); });
+      trace.appendChild(b);
+    });
+    frag.appendChild(trace);
+
+    frag.appendChild(section('Needs', refsFor(needs, externalNeeds)));
+    frag.appendChild(section('Unlocks', refsFor(outs, [])));
+
+    if (blockers.length) {
+      var blockedWrap = el('div', { class: 'refs' });
+      blockers.sort(function (a, b) { return Number(a.id) - Number(b.id); }).forEach(function (b) {
+        blockedWrap.appendChild(refButton(b));
+      });
+      frag.appendChild(section('Blocked by · ' + blockers.length + ' unfinished', blockedWrap));
+    }
+
+    if (openDown.length) {
+      var depWrap = el('div', { class: 'refs' });
+      openDown.slice().sort(function (a, b) { return Number(a.id) - Number(b.id); }).forEach(function (d) {
+        depWrap.appendChild(refButton(d));
+      });
+      frag.appendChild(section('Depends on it · ' + openDown.length + ' unfinished', depWrap));
+    }
+
+    var stats = el('div', { class: 'statline' });
+    var s1 = el('div');
+    s1.appendChild(el('b', { text: String(t.needs.length) }));
+    s1.appendChild(el('span', { text: 'Needs' }));
+    var s2 = el('div');
+    s2.appendChild(el('b', { text: String(outs.length) }));
+    s2.appendChild(el('span', { text: 'Unlocks' }));
+    var s3 = el('div');
+    s3.appendChild(el('b', { text: String(upstream.length) }));
+    s3.appendChild(el('span', { text: 'Prerequisites' }));
+    var s4 = el('div');
+    s4.appendChild(el('b', { text: String(downstream.length) }));
+    s4.appendChild(el('span', { text: 'Downstream' }));
+    stats.appendChild(s1); stats.appendChild(s2); stats.appendChild(s3); stats.appendChild(s4);
+    frag.appendChild(stats);
+
+    if (openDown.length >= 3) {
+      frag.appendChild(el('p', {
+        class: 'note',
+        text: 'Leverage: finishing this session moves ' + openDown.length +
+          ' unfinished sessions closer to executable.'
+      }));
+    }
+
+    if (t.note) frag.appendChild(el('p', { class: 'note', text: t.note }));
+
+    panelEl.replaceChildren(frag);
+    panelEl.hidden = false;
+    announcer.textContent = 'Session ' + t.id + ', ' + STATUS[t.status].label + '. ' +
+      t.needs.length + ' needs, ' + outs.length + ' direct unlocks, ' +
+      upstream.length + ' prerequisites and ' + openDown.length + ' unfinished dependents in total.';
+  }
+
+  function selectedTask() {
+    if (!cy) return null;
+    var sel = cy.$('node:selected').first();
+    if (!sel || sel.empty()) return null;
+    return byCanon.get(canon(sel.id())) || null;
+  }
+
+  // 'all' keeps the direct neighbourhood; 'up' and 'down' keep the whole
+  // transitive chain plus every edge that runs inside it.
+  function focusCollection(t) {
+    var node = cy.getElementById(t.id);
+    if (state.focus === 'all') return node.closedNeighborhood();
+    var set = node;
+    closure(t.canon, state.focus).forEach(function (x) {
+      var n = cy.getElementById(x.id);
+      if (n && !n.empty()) set = set.union(n);
+    });
+    return set.union(set.edgesWith(set));
+  }
+
+  function syncFocus() {
+    focusBtns.forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.focus === state.focus));
+    });
+  }
+
+  function setFocus(mode) {
+    if (mode !== 'all' && mode !== 'up' && mode !== 'down') return;
+    state.focus = mode;
+    syncFocus();
+    var t = selectedTask();
+    if (!t) {
+      announcer.textContent = mode === 'all'
+        ? 'Direct links only.'
+        : 'Select a session to trace its ' + (mode === 'up' ? 'prerequisites.' : 'dependents.');
+      return;
+    }
+    selectTask(t.id, { recenter: false });
+    if (mode === 'up') {
+      var up = upstreamOf(t);
+      announcer.textContent = 'Upstream of ' + t.id + ': ' + up.length + ' sessions, ' +
+        up.filter(function (x) { return x.status !== 'done'; }).length + ' unfinished.';
+    } else if (mode === 'down') {
+      var down = downstreamOf(t);
+      announcer.textContent = 'Downstream of ' + t.id + ': ' + down.length + ' sessions, ' +
+        down.filter(isOpenTask).length + ' unfinished.';
+    } else {
+      announcer.textContent = 'Session ' + t.id + ', direct links only.';
+    }
+  }
+
+  function selectTask(id, options) {
+    if (!cy) return;
+    var t = byCanon.get(canon(id));
+    if (!t) return;
+    var node = cy.getElementById(t.id);
+    if (!node || node.empty()) return;
+    cy.elements().removeClass('faded hl').removeClass('hover');
+    cy.elements().addClass('faded');
+    cy.nodes('.lane').removeClass('faded');
+    var focus = focusCollection(t);
+    focus.removeClass('faded');
+    focus.filter('edge').addClass('hl');
+    node.select();
+    renderPanel(t);
+    if (!(options && options.recenter === false)) {
+      if (cy.zoom() < TITLE_ZOOM) {
+        cy.zoom({ level: TITLE_ZOOM, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
+      }
+      cy.center(node);
+      applyLabelMode();
+    }
+    if (options && options.focusPanel) panelEl.focus();
+  }
+
+  function clearSelection() {
+    if (!cy) return;
+    cy.$('node:selected').unselect();
+    cy.elements().removeClass('faded hl hover');
+    state.focus = 'all';
+    syncFocus();
+    panelEl.hidden = true;
+    panelEl.replaceChildren();
+    announcer.textContent = 'Selection cleared.';
+  }
+
+  // ---------------------------------------------------------------------------
+  // Controls
+  // ---------------------------------------------------------------------------
+  qEl.addEventListener('input', function () {
+    state.q = qEl.value.trim().toLowerCase();
+    applyFilter();
+  });
+  qEl.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') {
+      var first = TASKS.filter(isVisible)[0];
+      if (first) { selectTask(first.id); qEl.blur(); }
+    }
+  });
+
+  blockedBtn.addEventListener('click', function () {
+    var onlyBlocked = state.status.size === 1 && state.status.has('blocked');
+    state.status = onlyBlocked ? new Set(STATUS_ORDER) : new Set(['blocked']);
+    syncChips();
+    applyFilter();
+  });
+
+  focusBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () { setFocus(btn.dataset.focus); });
+  });
+
+  fitBtn.addEventListener('click', fitView);
+  zoomInBtn.addEventListener('click', function () {
+    if (cy) cy.zoom({ level: Math.min(cy.zoom() * 1.25, cy.maxZoom()), renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
+  });
+  zoomOutBtn.addEventListener('click', function () {
+    if (cy) cy.zoom({ level: Math.max(cy.zoom() / 1.25, cy.minZoom()), renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
+  });
+
+  function setTableOpen(open) {
+    tablePanel.hidden = !open;
+    document.body.classList.toggle('table-open', open);
+    toggleTableBtn.setAttribute('aria-expanded', String(open));
+    toggleTableBtn.textContent = open ? 'Graph' : 'Table';
+    if (open) {
+      if (tablePanel.focus) tablePanel.focus();
+      announcer.textContent = 'Table view opened.';
+    } else {
+      announcer.textContent = 'Graph view restored.';
+    }
+  }
+
+  function openTaskFromTable(id) {
+    setTableOpen(false);
+    selectTask(id, { focusPanel: true });
+  }
+
+  toggleTableBtn.addEventListener('click', function () { setTableOpen(tablePanel.hidden); });
+
+  var skipLink = document.getElementById('skip-table');
+  if (skipLink) skipLink.addEventListener('click', function (event) {
+    event.preventDefault();
+    setTableOpen(true);
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+      if (!panelEl.hidden) { clearSelection(); return; }
+      if (!tablePanel.hidden) { toggleTableBtn.click(); return; }
+      if (qEl.value) { qEl.value = ''; state.q = ''; applyFilter(); }
+      return;
+    }
+    if (event.key === '/' && document.activeElement !== qEl && document.activeElement.tagName !== 'INPUT') {
+      event.preventDefault();
+      qEl.focus();
+    }
+    var tag = document.activeElement && document.activeElement.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    var key = (event.key || '').toLowerCase();
+    if ((key === 'u' || key === 'd' || key === 'a') && selectedTask()) {
+      event.preventDefault();
+      setFocus(key === 'u' ? 'up' : key === 'd' ? 'down' : 'all');
+    }
+  });
+
+  // ---------------------------------------------------------------------------
+  // Boot
+  // ---------------------------------------------------------------------------
+  syncChips();
+  if (typeof window.cytoscape === 'function') {
+    initGraph();
+  } else {
+    cyEl.replaceChildren(el('p', {
+      class: 'muted',
+      style: 'padding:24px;max-width:60ch',
+      text: 'The graph library did not load (offline or blocked CDN). Open the Table view, or read docs/plans/phases.md.'
+    }));
+    emptyEl.hidden = true;
+  }
+})();
+</script>
+</body>
+</html>

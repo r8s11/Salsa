@@ -36,6 +36,7 @@ import {
   parseBacklog,
   parseModelGroupRegistry,
   parseModelGroups,
+  parseTracker,
   parseViewFilters,
   readModelGroupRegistry,
   searchModels,
@@ -43,6 +44,7 @@ import {
   validateDependencies,
   validateTracker,
   validateModelMetadata,
+  withArchivedCompletions,
   workModeOf,
 } from "./check-plan.mjs";
 
@@ -512,6 +514,35 @@ describe("plan task lifecycle", () => {
     expect(getPrerequisiteBlocker(66, tracker, readPlaybook)).toBeNull();
     expect(lifecycleOf(task(66), { accepted: true })).toBe("accepted");
     expect(lifecycleOf(task(66), { hasImplementation: true })).toBe("awaiting verification");
+  });
+
+  it("accepts a completion row kept in phases-archive.md", () => {
+    const archive = parseTracker([
+      "| # | Stage | Session | Needs | Status | Model | Date |",
+      "|---|---|---|---|---|---|---|",
+      "| 43 | J | [Fewer type choices](sessions/043-example.md) | 39 | done | c-sonnet-5.5 | 2026-12-01 |",
+    ].join("\n"));
+    const tracker = { rows: new Map(), duplicates: [] };
+    const readPlaybook = () => "## Handoff\n\n- **Checks:** 51 passed.\n";
+
+    expect(getPrerequisiteBlocker(43, tracker, readPlaybook))
+      .toBe("has no tracker completion row");
+    expect(getPrerequisiteBlocker(43, withArchivedCompletions(tracker, archive), readPlaybook))
+      .toBeNull();
+  });
+
+  it("lets the phases.md row win over an archived row for the same id", () => {
+    const archive = parseTracker([
+      "| 43 | J | [Fewer type choices](sessions/043-example.md) | 39 | done | c-sonnet-5.5 | 2026-12-01 |",
+    ].join("\n"));
+    const tracker = {
+      rows: new Map([[43, { status: "in review", playbook: "sessions/043-example.md" }]]),
+      duplicates: [],
+    };
+    const readPlaybook = () => "## Handoff\n\n- **Checks:** 51 passed.\n";
+
+    expect(getPrerequisiteBlocker(43, withArchivedCompletions(tracker, archive), readPlaybook))
+      .toBe('tracker status is "in review", not "done"');
   });
 });
 
@@ -1095,11 +1126,12 @@ describe("model identity resolution", () => {
     expect(Object.fromEntries([...shipped.aliases].sort())).toEqual({
       astra: "openai/gpt-6.2-astra",
       flash: "opencode-go/deepseek-v4.1-flash",
+      luna: "openai/gpt-6-luna",
       opus: "anthropic/claude-opus-5-5",
       sol: "openai/gpt-6.2-sol",
       sonnet: "anthropic/claude-sonnet-5-5",
     });
-    for (const alias of ["sol", "astra", "opus", "sonnet", "flash"]) {
+    for (const alias of ["sol", "astra", "opus", "sonnet", "flash", "luna"]) {
       expect(canonicalModelId(alias, shipped)).toBe(shipped.aliases.get(alias));
     }
     expect(canonicalModelId("OPUS", shipped)).toBe("anthropic/claude-opus-5-5");

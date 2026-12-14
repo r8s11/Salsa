@@ -2085,3 +2085,19 @@ Checks still owed:
 
 - Verified the uncommitted migration `20261213190000_workshop_and_affiliation_notifications.sql` (workshop notices on publish/reschedule/cancel, affiliation request/decision notices with claim-time suppression, price state never `free` when unknown): full migration replay clean on a disposable Postgres 17, and a rolled-back role-scoped acceptance where all 17 assertions returned true. Handoff recorded in the playbook.
 - Limitation: acceptance is a hand-written script, not yet added to verify.mjs; the migration is committed with this session.
+
+## 2026-12-13 · impeccable polish `src/components/layout/public/CityPicksSignup.tsx`
+
+Fixed in this run:
+1. Undeclared tokens made the focus ring silently disappear (`var(--accent)` → computed `outline-style: none`) and error text fall back to bright text (`var(--danger)`). Both rules now use real tokens: `--gold-light` focus ring, `--red-bright` invalid border, `--red-error` message.
+2. Button was a twin of the input (same surface fill, same 1px border, both 4px radius), so the row read as two fields. Input now takes `--field-glass` + `--border-md`, the button is an outline control in `--text-bright`, both on `--radius` (8px).
+3. Input stretched to 1088px at 1280 while its button was 136px. Row capped at 32rem; input is now 365px.
+4. Signup block touched `.footer-details` (0px gap) while the copyright sat 16px below it. Added `margin-top: 1rem` so the spacing matches the footer's own rhythm.
+5. Title competed with the footer's headings (14px, 600, `--text`). Now 13px/500/`--text-muted`, matching `.footer-support-title`.
+6. Success note now takes `--success`; added `aria-invalid`, `aria-describedby` (note vs error), `aria-busy` on the form, hover and disabled states, and a 120ms motion-gated transition.
+7. Copy: idle fallback said "your city" in the heading but "one city" in the note; both read "your city" now.
+
+Recommended Actions:
+1. `src/components/layout/public/CityPicksSignup.tsx:1,30` use `React.FormEvent` replacement (`React.SubmitEvent` / inline `FormEventHandler`) before TS drops `FormEvent` (deprecated hint, no error yet).
+2. `src/features/events/components/event-modal/ShareableEventPoster.css:324,366,451` still read `var(--accent)`, which is not declared anywhere; same silent-fallback class of bug, outside this run's scope.
+3. `src/features/help/pages/HelpGuidePage.tsx:178` `hide` prop passes `"until-found"` where the type allows only `boolean`; pre-existing tsc failure, unrelated to this run.

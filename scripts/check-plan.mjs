@@ -434,6 +434,16 @@ function archiveSessionIds() {
   return [...parseTracker(readFileSync(archive, 'utf8')).rows.keys()];
 }
 
+// Archived done rows still prove completion. A finished earlier-work session moves
+// to phases-archive.md, so its dependents must stay selectable without a second row
+// in phases.md. When both files list an id, phases.md wins.
+export function withArchivedCompletions(tracker, archiveTracker) {
+  if (!archiveTracker) return tracker;
+  const rows = new Map(archiveTracker.rows);
+  for (const [id, row] of tracker.rows) rows.set(id, row);
+  return { ...tracker, rows };
+}
+
 function playbookSessionIds() {
   const directory = path.join(planDirectory, 'sessions');
   if (!existsSync(directory)) return [];
@@ -1746,6 +1756,11 @@ async function main() {
 
   const tracker = parseTracker(readFileSync(trackerPath, 'utf8'));
   validateTracker(tasks, tracker, errors);
+  const archiveTrackerPath = path.join(planDirectory, 'phases-archive.md');
+  const completionTracker = withArchivedCompletions(
+    tracker,
+    existsSync(archiveTrackerPath) ? parseTracker(readFileSync(archiveTrackerPath, 'utf8')) : null,
+  );
 
   for (const [id, row] of tracker.rows) {
     if (ids.has(id) && ['done', 'parked', 'cancelled'].includes(row.status)) {
@@ -1775,7 +1790,7 @@ async function main() {
     return readFileSync(file, 'utf8');
   };
   const getBlocker = (id) => (knownIds.has(id)
-    ? getPrerequisiteBlocker(id, tracker, readPlaybook)
+    ? getPrerequisiteBlocker(id, completionTracker, readPlaybook)
     : 'is not a known session');
   const isImplemented = (task) => {
     const text = readPlaybook(task.playbook);

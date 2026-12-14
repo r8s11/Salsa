@@ -53,6 +53,11 @@
     "title": "Community Voice · Voz de la Comunidad",
     "description": "Help shape Salsa Segura: take the 3–5 minute community survey for dancers, promoters, DJs, venues, schools and teachers."
   },
+  "press": {
+    "path": "/press",
+    "title": "Press & Community Resources",
+    "description": "Approved facts, logo asset, citation and linking guidance, and contact details for writing about Salsa Segura."
+  },
   "submit": {
     "path": "/submit",
     "title": "Submit a Dance Event",

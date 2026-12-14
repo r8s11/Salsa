@@ -77,6 +77,9 @@ function Footer() {
             <Link className="footer-link" to="/community-voice">
               Community Voice
             </Link>
+            <Link className="footer-link" to="/press">
+              Press &amp; resources
+            </Link>
             <a
               className="footer-link"
               href="https://www.instagram.com/SalsaSegura"

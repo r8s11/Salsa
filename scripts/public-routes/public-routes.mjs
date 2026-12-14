@@ -27,7 +27,7 @@ export const ENTITY_KINDS = {
   style: { prefix: "styles", label: "Dance style" },
 };
 
-const PAGE_KEYS = ["calendar", "about", "danceProfessionals", "contact", "privacy", "dataDeletion", "communityVoice", "help", "submit", "lessons"];
+const PAGE_KEYS = ["calendar", "about", "danceProfessionals", "contact", "privacy", "dataDeletion", "communityVoice", "press", "help", "submit", "lessons"];
 /** Least specific first, so a later file wins: the same order Vite applies. */
 const ENV_FILES = [".env", ".env.local", ".env.production", ".env.production.local"];
 const EVENT_PAGE_SIZE = 200;

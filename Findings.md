@@ -2065,3 +2065,8 @@ Checks still owed:
 
 - Wrote `docs/operations/organic-snippet-experiments.md`: five pages (classes, lessons, help, djs, instructors) with their live served title/description read on 2026-12-14 as baseline, a reason each, exact proposed replacement strings, and a one-page-at-a-time reversible test plan via routeMeta.json. No metadata changed. `npm run check:docs` passed.
 - Limitation: no Search Console access, so no CTR baseline; observations are text-based.
+
+## 2026-12-14 — Session 346 search baseline
+
+- Wrote `docs/operations/search-baseline.md`: a repeatable branded/nonbranded baseline with a fixed query set and denominators, and Run 1 (2026-12-14) recording real public observations: no top-10 presence for the two nonbranded queries, the bare `Salsa Segura` phrase ambiguous (music genre/artist Nino Segarra), and `site:salsasegura.com` returning the homepage first. Impressions/clicks/CTR marked unavailable, not zero. `npm run check:docs` passed.
+- Limitation: one engine on one day; no export, so no trend.

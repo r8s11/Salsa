@@ -710,7 +710,7 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 | 343 | AA | [Find pages losing relevant organic clicks to weak search snippets](sessions/343-organic-snippet-opportunity.md) | — | done |  |  |
 | 344 | AA | [Remove friction for visitors arriving from external links](sessions/344-referral-landing-path-test.md) | — | done |  |  |
 | 345 | AA | [Measure whether acquired visitors act on listings](sessions/345-event-intent-click-metrics.md) | — | done |  |  |
-| 346 | AA | [Establish a branded and nonbranded search baseline](sessions/346-brand-search-baseline.md) | — | todo |  |  |
+| 346 | AA | [Establish a branded and nonbranded search baseline](sessions/346-brand-search-baseline.md) | — | done |  |  |
 | 347 | AA | [Measure AI-origin referral visits separately from citations](sessions/347-ai-referral-measurement.md) | — | done |  |  |
 | 348 | AA | [Identify high-demand content gaps without creating thin pages](sessions/348-search-coverage-gap-monitor.md) | — | done |  |  |
 | 349 | AA | [Find external referral destinations leading to stale or withdrawn events](sessions/349-event-discovery-stale-link-check.md) | — | done |  |  |

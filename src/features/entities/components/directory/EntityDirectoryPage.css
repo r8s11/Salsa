@@ -157,13 +157,29 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .entity-directory__search .ss-chip:has(input:checked) svg { animation: ss-glyph-pop 380ms cubic-bezier(0.16, 1, 0.3, 1); }
-  /* The extra chips unfold downward from the summary that opened them. */
+  /* Press lands instantly like a physical key; release eases back out. */
+  .entity-directory__search .ss-chip,
+  .entity-directory__search .ss-more > summary { transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .entity-directory__search .ss-chip:has(input:active),
+  .entity-directory__search .ss-more > summary:active { transform: scale(0.96); transition-duration: 0s; }
+  /* The extra chips unfold downward from the summary, in reading order, with
+     the whole cascade capped under 400ms. */
   .entity-directory__search .ss-more[open] > :not(summary) {
     animation: ss-more-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
+  .entity-directory__search .ss-more[open] > :nth-child(3) { animation-delay: 24ms; }
+  .entity-directory__search .ss-more[open] > :nth-child(4) { animation-delay: 48ms; }
+  .entity-directory__search .ss-more[open] > :nth-child(5) { animation-delay: 72ms; }
+  .entity-directory__search .ss-more[open] > :nth-child(6) { animation-delay: 96ms; }
+  .entity-directory__search .ss-more[open] > :nth-child(7) { animation-delay: 120ms; }
+  /* A field that appears mid-interaction (the NYC borough) arrives where it will sit. */
+  .entity-directory__search > label:nth-of-type(3) { animation: ss-field-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 }
 @keyframes ss-more-in {
   from { opacity: 0; transform: translateY(-4px); }
+}
+@keyframes ss-field-in {
+  from { opacity: 0; translate: 0 -4px; }
 }
 
 .entity-directory__grid {
@@ -352,7 +368,8 @@
   color: var(--text-bright);
 }
 .entity-directory__lesson small { font-size: 0.75rem; color: var(--text-dim); }
-.entity-directory__lesson input:disabled { opacity: 0.55; cursor: not-allowed; }
+.entity-directory__lesson :is(input, select) { transition: opacity 160ms ease; }
+.entity-directory__lesson :is(input, select):disabled { opacity: 0.55; cursor: not-allowed; }
 .entity-directory__search .entity-directory__check {
   display: flex;
   align-items: center;

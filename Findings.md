@@ -2055,3 +2055,8 @@ Checks still owed:
 
 - Wrote `docs/operations/community-answers-drafts.md`: five communities' promotion rules with sources (Salsa Forums, r/Salsa, r/Bachata, r/dance, Reddit site-wide) and six substantive, link-optional answers to common dance questions, disclosing affiliation on the one calendar mention, plus a no-link variant and a follow-up plan. Nothing posted. `npm run check:docs` passed.
 - Limitation: drafts only; moderators may still decline.
+
+## 2026-12-14 — Session 340 short-video discovery kit
+
+- Wrote `docs/operations/short-video-discovery-kit.md`: three distinct 20-30s scripted videos with storyboards, editable captions, token-based end cards, a licensed-music rule and per-script UTM measurement, each pointing at public NYC, Boston or calendar URLs. Nothing filmed or posted. `npm run check:docs` passed.
+- Limitation: scripts only; on-screen listings need re-capturing before filming.

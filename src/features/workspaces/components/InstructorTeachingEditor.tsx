@@ -21,6 +21,7 @@ import {
   type TeachingWindow,
 } from "../../entities/model/teaching";
 import { useMetros } from "../../metros/hooks/useMetros";
+import { joinParts } from "../../../shared/utils/joinParts";
 import { errorMessage } from "../hooks/useEntityWorkspace";
 import { useDanceStyleOptions } from "../hooks/useDanceStyleOptions";
 import {
@@ -31,7 +32,9 @@ import {
   useSetInstructorIntake,
 } from "../hooks/useInstructorTeaching";
 import type { InstructorTeachingManage, ManagedTeachingOffer, TeachingOfferInput, WorkspaceRole } from "../model";
+import TeachingPart from "./TeachingPart";
 import WorkspaceField from "./WorkspaceField";
+import WorkspaceStatus from "./WorkspaceStatus";
 import "./InstructorTeachingEditor.css";
 
 type OfferDraft = {
@@ -232,7 +235,7 @@ function OfferForm({ instructorId, offer, onDone }: { instructorId: string; offe
           {save.isPending ? "Saving…" : offer ? "Save offer" : "Add offer"}
         </button>
         <button type="button" className="desk__action" onClick={onDone}>Cancel</button>
-        {save.isError && <p className="ws-status ws-status--error" role="alert">{errorMessage(save.error)}</p>}
+        {save.isError && <WorkspaceStatus error>{errorMessage(save.error)}</WorkspaceStatus>}
       </div>
     </form>
   );
@@ -242,9 +245,7 @@ function Offers({ instructorId, teaching }: { instructorId: string; teaching: In
   const [editing, setEditing] = useState<string | "new" | null>(null);
   const remove = useDeleteInstructorOffer(instructorId);
   return (
-    <section className="ws-teaching__part" aria-labelledby="teaching-offers">
-      <h2 id="teaching-offers">Offers</h2>
-      {teaching.offers.length === 0 && editing !== "new" && <p className="ws-note">No offers yet. Students see nothing about lessons until you add one.</p>}
+    <TeachingPart id="teaching-offers" title="Offers" note={teaching.offers.length === 0 && editing !== "new" ? "No offers yet. Students see nothing about lessons until you add one." : undefined}>
       <ul className="ws-list">
         {teaching.offers.map((offer) => (
           <li key={offer.id} className={editing === offer.id ? "ws-row ws-row--editing" : "ws-row"}>
@@ -256,9 +257,7 @@ function Offers({ instructorId, teaching }: { instructorId: string; teaching: In
                 <div className="ws-row__body">
                   <p className="ws-row__title">{offerTitle(offer)}</p>
                   <p className="ws-row__meta">
-                    {[AUDIENCE_LABELS[offer.audience], DELIVERY_LABELS[offer.delivery], ...offer.levels.map((level) => LEVEL_LABELS[level]), ...offer.styles.map((style) => style.name), offer.metro_name]
-                      .filter(Boolean)
-                      .join(" · ")}
+                    {joinParts([AUDIENCE_LABELS[offer.audience], DELIVERY_LABELS[offer.delivery], ...offer.levels.map((level) => LEVEL_LABELS[level]), ...offer.styles.map((style) => style.name), offer.metro_name])}
                   </p>
                   <p className="ws-row__meta">{formatOfferPrice(offer)}</p>
                 </div>
@@ -273,13 +272,13 @@ function Offers({ instructorId, teaching }: { instructorId: string; teaching: In
           </li>
         ))}
       </ul>
-      {remove.isError && <p className="ws-status ws-status--error" role="alert">{errorMessage(remove.error)}</p>}
+      {remove.isError && <WorkspaceStatus error>{errorMessage(remove.error)}</WorkspaceStatus>}
       {editing === "new" ? (
         <OfferForm instructorId={instructorId} offer={null} onDone={() => setEditing(null)} />
       ) : (
         <button type="button" className="desk__action" disabled={teaching.offers.length >= 30} onClick={() => setEditing("new")}>Add offer</button>
       )}
-    </section>
+    </TeachingPart>
   );
 }
 
@@ -314,9 +313,7 @@ function Hours({ instructorId, teaching }: { instructorId: string; teaching: Ins
   }
 
   return (
-    <section className="ws-teaching__part" aria-labelledby="teaching-hours">
-      <h2 id="teaching-hours">Usual hours</h2>
-      <p className="ws-note">When you usually teach. Students read these as typical availability, never as a booked time. Add more than one window on a day if you need to; a window that ends after midnight continues into the next day.</p>
+    <TeachingPart id="teaching-hours" title="Usual hours" note="When you usually teach. Students read these as typical availability, never as a booked time. Add more than one window on a day if you need to; a window that ends after midnight continues into the next day.">
       <form className="ws-form" aria-label="Usual hours" noValidate onSubmit={submit}>
         <WorkspaceField label="Time zone" hint={`Shown to students as “${zoneLabel(zone)}”.`}>
           {(control) => (
@@ -355,13 +352,13 @@ function Hours({ instructorId, teaching }: { instructorId: string; teaching: Ins
           </button>
           <button type="submit" className="desk__action desk__action--primary" disabled={save.isPending}>{save.isPending ? "Saving…" : "Save hours"}</button>
           {save.isError ? (
-            <p className="ws-status ws-status--error" role="alert">{errorMessage(save.error)}</p>
+            <WorkspaceStatus error>{errorMessage(save.error)}</WorkspaceStatus>
           ) : (
-            <p className="ws-status" role="status">{saved ? "Saved." : ""}</p>
+            <WorkspaceStatus>{saved ? "Saved." : ""}</WorkspaceStatus>
           )}
         </div>
       </form>
-    </section>
+    </TeachingPart>
   );
 }
 
@@ -370,8 +367,7 @@ function Intake({ instructorId, teaching, role }: { instructorId: string; teachi
   const open = teaching.intake_effective === "open";
   const canPause = teaching.is_controller || role === "admin";
   return (
-    <section className="ws-teaching__part" aria-labelledby="teaching-intake">
-      <h2 id="teaching-intake">Inquiries</h2>
+    <TeachingPart id="teaching-intake" title="Inquiries">
       <p className="ws-row__title" role="status">{INTAKE_LABELS[teaching.intake_effective]}</p>
       {!teaching.has_controller ? (
         <p className="ws-note">Inquiries stay off until Salsa Segura verifies the instructor who controls this listing. Owners and managers cannot open them.</p>
@@ -387,9 +383,9 @@ function Intake({ instructorId, teaching, role }: { instructorId: string; teachi
         {canPause && open && (
           <button type="button" className="desk__action" disabled={set.isPending} onClick={() => set.mutate("paused")}>Pause new inquiries</button>
         )}
-        {set.isError && <p className="ws-status ws-status--error" role="alert">{errorMessage(set.error)}</p>}
+        {set.isError && <WorkspaceStatus error>{errorMessage(set.error)}</WorkspaceStatus>}
       </div>
-    </section>
+    </TeachingPart>
   );
 }
 
@@ -397,7 +393,7 @@ function Intake({ instructorId, teaching, role }: { instructorId: string; teachi
 export default function InstructorTeachingEditor({ instructorId, role }: { instructorId: string; role: WorkspaceRole }) {
   const teaching = useManageInstructorTeaching(instructorId);
   if (teaching.isPending) return <p className="ws-note">Loading lessons…</p>;
-  if (teaching.isError) return <p className="ws-status ws-status--error" role="alert">{errorMessage(teaching.error)}</p>;
+  if (teaching.isError) return <WorkspaceStatus error>{errorMessage(teaching.error)}</WorkspaceStatus>;
   return (
     <div className="ws-teaching">
       <Intake instructorId={instructorId} teaching={teaching.data} role={role} />

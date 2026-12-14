@@ -1,78 +1,460 @@
+/* /help — the help desk. A directory first, a reading room second: the tasks
+   you can start now, every guide grouped by what you want to do, then the
+   reference notes. Ritmo Vivo: navy ground, Epilogue headings, Gold rules.
+   Colour carries one meaning: the Rose-plum action surface marks the things
+   you do, Gold marks where you can go. Guide bodies borrow their prose from
+   LegalPage.css; this file owns the frame. */
+
 .help-page.legal-page {
-  padding-block-start: var(--space-xl);
-  --help-measure: 70ch;
+  padding-block-start: var(--space-lg);
   /* 74ch looked right but ch is the "0" width in Be Vietnam Pro (10.83px), so
      the line ran ~104 average characters. 36em is ~75 characters at 16px:
      the top of the reading band. */
   --help-measure: min(100%, 36em);
+  --help-rail: 15rem;
 }
 
-.help-page .legal-page__inner { max-inline-size: 66rem; }
-.help-page .legal-page__inner > p,
-.help-prose { max-inline-size: var(--help-measure); min-inline-size: 0; }
+.help-page .legal-page__inner {
+  max-inline-size: 74rem;
+}
+
+/* ── Masthead ─────────────────────────────────────────────────────────── */
 
 .help-page.legal-page h1 {
-  font-size: 2rem;
+  font: 800 clamp(2.75rem, 6vw, 4rem) / 1.02 var(--font-display);
+  letter-spacing: -0.03em;
   max-inline-size: 26ch;
   margin-block-end: var(--space-md);
   padding-block-end: 0;
 }
 
-.help-page.legal-page h1::after { margin-block-start: var(--space-md); }
-.help-page.legal-page .legal-page__updated {
-  font-size: 0.875rem;
-  line-height: 1.5;
-  margin-block-end: var(--space-lg);
+/* The homepage hero's 72×2 Gold rule, kept as the page's one closing mark. */
+.help-page.legal-page h1::after {
+  margin-block-start: var(--space-md);
 }
-.help-page { overflow-wrap: anywhere; }
-.help-page :is(h1, h2, h3, h4) { text-wrap: balance; }
-.help-page :is(h2, h3, h4) { scroll-margin-block-start: var(--space-md); }
-.help-page :is(h2, h3, h4)[tabindex="-1"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+.help-page .help-intro {
+  max-inline-size: 48ch;
+  margin-block: 0 var(--space-md);
+  font: 400 1.125rem / 1.6 var(--font-body);
+  letter-spacing: 0.005em;
+  text-wrap: pretty;
+}
+
+/* ── Section frame: one hairline above, display heading, tight body ───── */
+
+.help-page :is(.help-tasks, .help-directory, .help-related) {
+  border-block-start: 1px solid var(--border);
+  padding-block-start: var(--space-lg);
+}
+
+.help-page :is(.help-tasks, .help-related) > h2,
+.help-page .help-directory__head > h2 {
+  font: 800 clamp(1.5rem, 2.4vw, 1.875rem) / 1.15 var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin: 0 0 var(--space-md);
+}
+
+/* ── Colour: one warm surface for the things you do ───────────────────── */
+
+/* Rose-plum is the site's action surface (`--surface-action`: the ground a
+   decision sits on). The index's five tasks and a guide's numbered procedures
+   are both instructions, so they share it. Every other block stays on the navy
+   canvas, so the colour means "do this" instead of decorating the page. */
+.help-page .help-tasks {
+  margin-block: var(--space-lg) 0;
+  padding: var(--space-md) clamp(1.25rem, 3.5vw, 2.5rem);
+  border-block-start: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface-action);
+}
+
+/* The article wraps its markdown in a language div, so the procedures are
+   reached as descendants; a nested list inside a step stays unpanelled. */
+.help-page .help-prose ol {
+  padding: var(--space-lg) clamp(1.25rem, 3.5vw, 2rem);
+  border-radius: var(--radius-lg);
+  background: var(--surface-action);
+}
+
+.help-page .help-prose ol ol {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* The panel edge closes the list, so the last step loses its own hairline. */
+.help-page .help-prose ol > li:last-child {
+  border-block-end: 0;
+}
+/* The directory is the page's job, so it follows the task panel closely: at
+   1440×900 its first rows must reach the fold instead of one clipped label. */
+.help-page .help-directory {
+  margin-block: var(--space-lg) 0;
+  padding-block-start: var(--space-md);
+}
+
+/* ── Start with a task: the five things a visitor actually opens ──────── */
+
+.help-page .help-tasks ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.help-page .help-tasks li {
+  max-inline-size: 62ch;
+  margin: 0;
+  padding-block: var(--space-sm) var(--space-md);
+  border-block-start: 1px solid var(--border);
+  color: var(--text-muted);
+  font: 400 1rem / 1.6 var(--font-body);
+}
+
+.help-page .help-tasks li > strong:first-child {
+  display: block;
+  margin-block-end: var(--space-xs);
+  color: var(--text-bright);
+  font: 700 1.125rem / 1.35 var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.help-page .help-tasks a {
+  color: var(--text);
+}
+
+/* ── Find a guide ─────────────────────────────────────────────────────── */
+
+.help-page .help-directory__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md) var(--space-lg);
+}
+
+.help-page .help-directory__head > h2 {
+  margin-block-end: 0;
+}
+
+.help-filter {
+  display: grid;
+  flex: 1 1 16rem;
+  gap: var(--space-xs);
+  max-inline-size: 22rem;
+}
+
+.help-filter > label {
+  color: var(--gold);
+  font: 600 0.75rem / 1.2 var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.help-filter__field {
+  position: relative;
+}
+
+.help-filter input {
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 0.5rem 4.5rem 0.5rem 0.875rem;
+  border: 1px solid var(--border-md);
+  border-radius: var(--radius);
+  background: var(--field-glass);
+  color: var(--text);
+  font: 400 1rem / 1.4 var(--font-body);
+  appearance: none;
+}
+
+.help-filter input::placeholder {
+  color: var(--text-dim);
+}
+.help-filter input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.help-filter input:focus-visible {
+  border-color: var(--gold);
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.help-filter__clear {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  min-inline-size: 44px;
+  padding-inline: 0.75rem;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  font: 600 0.875rem / 1 var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.help-filter__clear:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -4px;
+}
+
+.help-page .help-directory__status {
+  margin: var(--space-xs) 0 var(--space-md);
+  color: var(--text-dim);
+  font: 400 0.875rem / 1.5 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.help-page .help-directory__empty {
+  max-inline-size: 46ch;
+  margin: 0;
+  color: var(--text-muted);
+  font: 400 0.9375rem / 1.6 var(--font-body);
+}
+
+/* ── Guide rows: hairlines and type, no cards ─────────────────────────── */
+
+.help-page .help-group + .help-group {
+  margin-block-start: var(--space-xl);
+}
+
+.help-page .help-group__label {
+  margin: 0 0 var(--space-sm);
+  color: var(--gold);
+  font: 600 0.75rem / 1.2 var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.help-page .help-guides {
+  display: grid;
+  /* `auto-fit` collapses the empty tracks, so a two-guide group fills its row
+     instead of leaving a third column of nothing below it. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  column-gap: clamp(1.5rem, 3vw, 3rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.help-page .help-guides li {
+  min-inline-size: 0;
+  margin: 0;
+  padding-block: var(--space-sm) var(--space-md);
+  border-block-start: 1px solid var(--border);
+}
+
+.help-page .help-guides li > a {
+  color: var(--text-bright);
+  font: 700 1.125rem / 1.3 var(--font-display);
+  letter-spacing: -0.01em;
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+.help-page .help-guides li > a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.help-page .help-guides li > p {
+  max-inline-size: 46ch;
+  margin: var(--space-xs) 0 0;
+  color: var(--text-muted);
+  font: 400 1rem / 1.55 var(--font-body);
+  text-wrap: pretty;
+}
+
+/* ── Reference notes under the directory ──────────────────────────────── */
+
+.help-page .help-reference {
+  margin-block-start: var(--space-xxl);
+  padding-block-start: var(--space-lg);
+  border-block-start: 1px solid var(--border);
+}
+
+.help-page .help-reference h2 {
+  font: 800 clamp(1.5rem, 2.4vw, 1.875rem) / 1.15 var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin-block: 0 var(--space-md);
+}
+
+.help-page .help-reference h2 + * {
+  margin-block-start: 0;
+}
+
+/* ── Guide page: masthead, contents rail, article ─────────────────────── */
 
 .help-page .help-back {
   display: inline-flex;
   align-items: center;
-  min-block-size: 2rem;
+  min-block-size: 44px;
+  color: var(--text-muted);
+  font: 600 0.875rem / 1 var(--font-body);
+  text-decoration: none;
+}
+
+.help-page .help-back:hover {
+  color: var(--text-bright);
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 3px;
+}
+
+.help-page .help-back:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.help-page .help-guide__head h1 {
   margin-block-end: var(--space-sm);
 }
 
-.help-choices,
-.help-reading { display: grid; gap: var(--space-lg); }
-.help-choices { margin-block: var(--space-lg) var(--space-xl); }
-.help-choices > *,
-.help-contents { min-inline-size: 0; }
-
-.help-choices h2,
-.help-prose > :first-child:is(h2, h3, h4) { margin-block-start: 0; }
-.help-prose > :is(h3, h4) { margin-block: var(--space-lg) var(--space-sm); }
-.help-prose > h3 { font: 700 1.125rem / 1.4 var(--font-display); }
-.help-prose > h4 { font: 700 1rem / 1.5 var(--font-body); }
-.help-reference,
-.help-related { border-block-start: 1px solid var(--border); padding-block-start: var(--space-lg); }
-
-.help-page nav ul { list-style: none; margin: 0; padding: 0; }
-.help-page nav li { margin: 0; }
-.help-choices li { padding-block: var(--space-sm); border-block-end: 1px solid var(--border); }
-.help-tasks li > strong:first-child { display: block; }
-.help-guides li p { color: var(--text-muted); margin-block: 0; }
-.help-guides li a { font-weight: 600; }
-
-.help-contents { border-block: 1px solid var(--border); padding-block: var(--space-md); }
-.help-page .help-contents h2 {
-  font: 700 1rem / 1.5 var(--font-body);
-  margin-block: 0 var(--space-sm);
+/* LegalPage spaces the reviewed line 3rem below itself; here the reading grid
+   owns that gap, so the meta line only needs its own small step. */
+.help-page .help-guide__head .legal-page__updated {
+  margin-block-end: 0;
 }
-.help-page :is(.help-contents, .help-guides, .help-related) a {
+
+.help-page .help-reading {
+  position: relative;
+  display: grid;
+  gap: var(--space-lg);
+  margin-block-start: var(--space-xl);
+}
+
+.help-page .help-reading > * {
+  min-inline-size: 0;
+}
+
+.help-page .help-contents {
+  border-block: 1px solid var(--border);
+  padding-block: var(--space-md);
+}
+
+.help-page .help-contents h2 {
+  margin: 0 0 var(--space-sm);
+  /* Same inset as the links, so the rail keeps one left edge and the mark
+     sits in the margin beside it. */
+  padding-inline-start: 0.875rem;
+  color: var(--gold);
+  font: 600 0.75rem / 1.2 var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Narrow screens get one row: the label, and the switch that opens the map. */
+.help-page .help-contents__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-md);
+}
+
+.help-page .help-contents__head > h2 {
+  margin-block-end: 0;
+  padding-inline-start: 0.875rem;
+}
+
+.help-page .help-contents__toggle {
+  min-block-size: 44px;
+  margin: 0;
+  padding-inline: 0.875rem;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: 600 0.8125rem / 1.2 var(--font-body);
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.help-page .help-contents__toggle:hover {
+  color: var(--text-bright);
+}
+
+.help-page .help-contents__toggle:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* The disclosure hides the list itself, so the rule must outrank the two
+   column grid below it. */
+.help-page .help-contents ul[hidden] {
+  display: none;
+}
+
+.help-page .help-contents ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.help-page .help-contents li {
+  margin: 0;
+}
+
+.help-page .help-contents a {
   display: flex;
   align-items: center;
-  min-block-size: 2rem;
+  min-block-size: 34px;
+  /* Leaves the margin free for the mark that follows the reader. */
+  padding-block: 0;
+  padding-inline-start: 0.875rem;
+  color: var(--text-muted);
+  font: 400 0.875rem / 1.5 var(--font-body);
+  letter-spacing: 0.005em;
+  text-decoration: none;
 }
 
-.help-related h2 { margin-block-start: 0; }
-.help-related ul {
+.help-page .help-contents a:hover {
+  color: var(--text-bright);
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 3px;
+}
+
+.help-page .help-contents a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* The needle: one 2px Gold tick in the margin that rides to the section you
+   are reading, like the arm on a record. It is the tracklist's one authored
+   move, so it never animates on its own and never blocks the link. */
+.help-page .help-contents__mark {
+  display: none;
+}
+
+/* Where the reader is now, in the same Gold underline as every other link.
+   Color and rule only: a weight jump re-wraps the item and jolts the rail. */
+.help-page .help-contents a[aria-current="location"] {
+  color: var(--text-bright);
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* The article ends the reading grid, so the related block separates itself. */
+.help-page .help-related {
+  margin-block-start: var(--space-xxl);
+}
+
+.help-page .help-related > h2 {
+  margin-block-end: var(--space-lg);
+}
+.help-page .help-related__groups {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  column-gap: var(--space-md);
+  gap: var(--space-xl);
 }
 
 /* ── Prose measure and heading steps ──────────────────────────────────── */
@@ -98,10 +480,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Descendants, not children: the article wraps its markdown in a `lang` div,
+   so a child selector here silently did nothing (same trap as the p/li rules). */
+.help-page .help-prose :is(h3, h4) {
   margin-block: var(--space-lg) var(--space-sm);
 }
+.help-page .help-prose h3 {
   font: 700 1.125rem / 1.4 var(--font-display);
 }
+.help-page .help-prose h4 {
   font: 700 1rem / 1.5 var(--font-body);
 }
 
@@ -142,7 +529,10 @@
   padding: 0.75rem;
   border: 1px solid var(--border);
 }
+/* 700 is not a loaded Be Vietnam Pro weight (400/500/600), so the browser
+   synthesized a bold. 600 is the heaviest real weight. */
 .help-table th {
+  font-weight: 600;
 }
 /* Plain wrapping: `anywhere` dropped every column's min-content to one
    character, so a three-column table collapsed its middle column into a
@@ -201,12 +591,15 @@
 }
 
 @media (width < 40rem), (any-pointer: coarse) {
-  .help-page .help-back,
-  .help-page :is(.help-contents, .help-guides, .help-related) a { min-block-size: 44px; }
+  .context-help a {
+    min-height: 44px;
+  }
 }
 
+/* ── Reading rail and wide layout ─────────────────────────────────────── */
+
 @media (24rem <= width < 60rem) {
-  .help-contents ul {
+  .help-page .help-contents ul {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--space-md);
@@ -214,47 +607,151 @@
 }
 
 @media (min-width: 60rem) {
-  .help-page.legal-page h1 { font-size: 3rem; }
-  .help-choices:has(> .help-tasks) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
-    gap: var(--space-xl);
+  .help-page .help-tasks ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(2rem, 5vw, 4rem);
+  }
+
+  .help-page .help-reading {
+    --help-gap: clamp(2rem, 4vw, 3.5rem);
+    grid-template-columns: minmax(0, var(--help-rail)) minmax(0, 1fr);
+    gap: var(--help-gap);
     align-items: start;
   }
-  .help-reading:has(> .help-contents) {
-    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
-    gap: var(--space-xl);
-    align-items: start;
+
+  /* One rule down the gutter, as long as the article: a short rule beside a
+     10,000px column reads as a mistake, not as a boundary. */
+  .help-page .help-reading::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--help-rail) + var(--help-gap) / 2);
+    inline-size: 1px;
+    background: var(--border);
+    pointer-events: none;
   }
-  .help-contents {
+
+  /* The rail outlives the viewport: it is a map, so it stays in view. */
+  .help-page .help-contents__toggle {
+    display: none;
+  }
+
+  .help-page .help-contents {
+    position: sticky;
+    inset-block-start: 92px;
+    max-block-size: calc(100dvh - 120px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     border-block: 0;
-    border-inline-end: 1px solid var(--border);
-    padding-block: 0;
-    padding-inline: 0 var(--space-lg);
+    padding: 0;
+  }
+
+  /* Sticky, so the needle stays with the list it belongs to. */
+  .help-page .help-contents__mark {
+    display: block;
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 2px;
+    block-size: 0.6875rem;
+    background: var(--gold);
+    opacity: 0;
+    transform: translateY(0);
+    transition:
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 160ms linear;
+  }
+
+  .help-page .help-contents__mark[data-visible="true"] {
+    opacity: 1;
   }
 }
 
-.help-table { overflow-x: auto; margin-block: 1.5rem; }
-.help-table:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-.help-table table { border-collapse: collapse; inline-size: 100%; font-size: 1rem; line-height: 1.5; }
-.help-table table:has(thead th:nth-child(3)) { min-inline-size: 36rem; }
-.help-table th, .help-table td { text-align: left; vertical-align: top; padding: 0.75rem; border: 1px solid var(--border); }
-.help-table th { font-weight: 700; }
-.context-help { margin-block: 1rem; padding: 1rem; border-left: 2px solid var(--gold); font-size: 0.9rem; }
-.context-help ul { list-style: none; margin: 0; padding: 0; }
-.context-help li + li { margin-top: 0.5rem; }
-.context-help a { display: inline-flex; align-items: center; min-height: 24px; color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
-.context-help a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-.admin-shell .context-help {
-  border-left-color: var(--admin-border-md);
-  color: var(--admin-text-secondary);
+/* Wide screens fit three tasks per row, which lifting the directory into view
+   needs: five tasks in two columns cost one extra row of height. */
+@media (min-width: 80rem) {
+  .help-page .help-tasks ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
-.admin-shell .context-help a { color: var(--admin-brand-text); }
-.admin-shell .context-help a:focus-visible { outline-color: var(--admin-brand-text); }
 
+/* ── The end of a guide: one next step, then the map ──────────────────── */
+
+.help-page .help-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md) var(--space-lg);
+  margin-block-start: var(--space-xxl);
+  padding-block-start: var(--space-lg);
+  border-block-start: 1px solid var(--border);
+}
+
+.help-page .help-next__link {
+  display: grid;
+  gap: var(--space-xs);
+  min-block-size: 44px;
+  padding-block: var(--space-sm);
+  color: var(--text-bright);
+  text-decoration: none;
+}
+
+.help-page .help-next__link > span {
+  color: var(--gold);
+  font: 600 0.75rem / 1.2 var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.help-page .help-next__link > strong {
+  font: 700 1.125rem / 1.35 var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.help-page .help-next__link:hover > strong {
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 4px;
+}
+
+.help-page .help-next__link:focus-visible,
+.help-page .help-next__all:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.help-page .help-next__all {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--text-muted);
+  font: 600 0.875rem / 1 var(--font-body);
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 4px;
+}
+
+.help-page .help-next__all:hover {
+  color: var(--text-bright);
+}
+
+/* ── Touch targets on coarse pointers ─────────────────────────────────── */
+
+/* Task links stay inline: they sit inside sentences, where a 44px box breaks
+   the line rhythm. Inline links in a sentence are exempt from the size floor. */
 @media (width < 40rem), (any-pointer: coarse) {
-  .context-help a { min-height: 44px; }
+  .help-page .help-guides li > a,
+  .help-page .help-contents a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
 }
 
-@media (width < 40rem) {
-  .help-table :is(th, td) { padding: var(--space-sm); }
+@media (prefers-reduced-motion: reduce) {
+  .help-page :is(a, button, input),
+  .help-page .help-contents__mark {
+    transition: none;
+  }
 }

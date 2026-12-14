@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-interface AdminEntityFieldProps {
+interface AdminFieldProps {
   /** The control's id; the label points at it. */
   htmlFor: string;
   label: ReactNode;
@@ -12,11 +12,11 @@ interface AdminEntityFieldProps {
 }
 
 /**
- * One labelled row of an entity form: label, control, optional helper and error.
+ * One labelled row of an admin form: label, control, optional helper and error.
  * The error is an alert, so it is announced when it appears; the describedby on the
  * control points at its id, so focus on the control reads it again.
  */
-export default function AdminEntityField({ htmlFor, label, helper, error, children }: AdminEntityFieldProps) {
+export default function AdminField({ htmlFor, label, helper, error, children }: AdminFieldProps) {
   return (
     <div className="admin-field">
       <label htmlFor={htmlFor}>{label}</label>

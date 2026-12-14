@@ -22,7 +22,14 @@ import {
 } from "../../model/teaching";
 
 import { metroTimeZone } from "../../../../shared/utils/timezone";
+import { zoneLabel } from "../../model/teaching";
 import { DirectoryChoice, DirectorySelect } from "./EntityDirectoryState";
+
+/** Today in the browser's own calendar, as the `YYYY-MM-DD` a date input compares. */
+function todayValue(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
 
 /** The IANA zone the chosen city is searched in (device zone when no city is set). */
 function searchZone(city: string | null | undefined): string {
@@ -83,7 +90,12 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
   // reports an honest empty state instead of silently changing the city.
   const cityOptions = metros;
   const city = draftCity;
+  // The date and format fields can contradict a lesson choice, so the conflict is named, not silently searched.
+  const criteriaConflict =
+    (teaching.service === "virtual_lesson" && teaching.delivery === "in_person") ||
+    (teaching.audience === "private" && teaching.delivery === "virtual");
   const timeHintId = useId();
+  const conflictHintId = useId();
   // Rebuilt only when its inputs change: the field re-ranks its layers on a new array.
   const layers = useMemo(() => searchLayers(metros, kind ? [kind] : PUBLIC_ENTITY_KINDS), [metros, kind]);
 
@@ -122,7 +134,8 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
       <GlassSearch
         className="entity-directory__query w-full"
         label="Search"
-        placeholder={kind ? "Name, school or specialty" : "Search schools, venues, and artists…"}
+        // Typed pages cover people and places, not only schools: the field searches names.
+        placeholder={kind ? "Name or school" : "Search schools, venues, and artists…"}
         layers={layers}
         onQueryChange={setDraftQuery}
         onAction={(item, layer) => {
@@ -136,7 +149,7 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
           }
         }}
       />
-      <DirectorySelect className="entity-directory__city" label="Metropolitan area" value={city} all="All cities" ariaDescription={kind ? undefined : "Applies when you press Search."}
+      <DirectorySelect className="entity-directory__city" label="Metropolitan area" value={city} all="All cities" ariaDescription="Applies when you press Search."
         onChange={(value) => { setDraftCity(value); setDraftBorough(""); }}>
         {cityOptions.map((metro) => <option key={metro.slug} value={metro.slug}>{metro.name}</option>)}
       </DirectorySelect>
@@ -147,11 +160,15 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
       )}
       {kind === "instructor" && (
         <fieldset className="entity-directory__lesson">
+          {/* Every set field narrows the list (AND), which readers otherwise take for OR. */}
           <legend>Lesson fit</legend>
+          <p className="entity-directory__lesson-note">Each choice narrows the list.</p>
           <DirectorySelect label="Lesson" name="service" value={teaching.service ?? ""} all="Any lesson" onChange={(value) => setCriterion("service", (value || undefined) as TeachingService | undefined)}>
             {TEACHING_SERVICES.map((service) => <option key={service} value={service}>{SERVICE_LABELS[service]}</option>)}
           </DirectorySelect>
           <DirectorySelect label="Style" name="style" value={teaching.style ?? ""} all="Any style" onChange={(value) => setCriterion("style", value)}>
+            {styles.isPending && <option value="" disabled>Loading styles…</option>}
+            {styles.isError && <option value="" disabled>Styles unavailable</option>}
             {(styles.data ?? []).map((style) => <option key={style.id} value={style.slug}>{style.name}</option>)}
           </DirectorySelect>
           <DirectorySelect label="Level" name="level" value={teaching.level ?? ""} all="Any level" onChange={(value) => setCriterion("level", value as TeachingLevel || undefined)}>
@@ -175,14 +192,19 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
             <option value="in_person">In person</option>
             <option value="virtual">Virtual</option>
           </DirectorySelect>
+          {criteriaConflict && (
+            <p id={conflictHintId} className="entity-directory__lesson-warning" role="status">
+              A virtual lesson can't also be in person: pick one, or clear one of them.
+            </p>
+          )}
           <label>
             <span>Date</span>
-            <input type="date" name="date" value={teaching.date ?? ""} onChange={(event) => setCriterion("date", event.target.value)} />
+            <input type="date" name="date" min={todayValue()} value={teaching.date ?? ""} onChange={(event) => setCriterion("date", event.target.value)} />
           </label>
           <DirectorySelect label="Time" name="time" value={teaching.time ?? ""} all="Any time" disabled={!teaching.date}
             onChange={(value) => setCriterion("time", value)}
             hintId={timeHintId}
-            hint={<>Pick a date first. Matched against usual hours, not booked slots. Searched in {searchZone(city)}.</>}>
+            hint={<>Pick a date first. Matched against usual hours, not booked slots. Searched in {zoneLabel(searchZone(city))}.</>}>
             {Array.from({ length: 48 }, (_, index) => {
               const time = `${String(Math.floor(index / 2)).padStart(2, "0")}:${index % 2 ? "30" : "00"}`;
               return <option key={time} value={time}>{time}</option>;

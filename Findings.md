@@ -1814,3 +1814,8 @@ Checks still owed:
 
 - Added the member-integration section to `docs/foundations/entity-ownership.md`: one member identity at `/u/:username`, with avatar/cover, dance styles, links, activity stat and the two visibility switches mapped to owner controls and public boundaries; dance history and team/performance media recorded as gaps or self-reported vs confirmed. No schema, UI or permission change; `public_member_profile` allowlist read. `npm run check:docs` passed.
 - Limitation: no media storage beyond avatar/cover; team and entity_media tables have no owner implementation yet.
+
+## 2026-12-13 — Session 426 closeout
+
+- Added the workflow section to `docs/foundations/media-access-contract.md`: ten workflows (select/preview, upload/progress/retry, multi-upload rollback, recoverable draft, crop, feature/order, albums, cross-entity reuse, remove vs delete, owner preview) each with actor, source, state, failure and recovery; traced interrupted upload, revocation, reuse and independent crops; and a six-task implementation split (owner, upstream artifact, write scope, observable acceptance) that is proposed only, not registered. `npm run check:docs` passed.
+- Limitation: no workflow built or browser-tested; ownership of the media tables is undecided upstream (421/424).

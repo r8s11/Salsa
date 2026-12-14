@@ -332,3 +332,51 @@ show.
 ## Last verification date
 
 2026-12-12.
+
+## Workflows (session 426, 2026-12-13)
+
+Each workflow names its actor, source, state, failure and recovery, using only what the contract above already defines.
+
+| Workflow | Actor | Source | States | Failure | Recovery |
+| --- | --- | --- | --- | --- | --- |
+| Select and preview | owner | browser file input | chosen, previewed, rejected | invalid MIME or size | clear message, choose again; nothing uploaded |
+| Upload with progress | owner | the previewed file | uploading, done, error | network or storage refusal | retry the same file; a single upload leaves no object on error |
+| Multi-upload | owner | several flyers | uploading, done, partial then rolled back | one object fails | already-stored objects are removed, first error shown, retry all |
+| Recoverable draft | owner | stored path after a failed save | draft (object stored, row unsaved), saved, discarded | save fails after upload | the object path is kept in the form; save again or discard (which removes the object) |
+| Crop and focal point | owner | the original | uncropped, cropping, cropped | unreadable image | 422 message; the original is untouched |
+| Feature and order | owner | placements | ordered list | none defined | reorder is a placement change, never a copy |
+| Albums | owner | media objects | in album, out of album | none defined | removing from an album never deletes the object |
+| Reuse across entities | owner of each entity | one object, many placements | placed, unplaced | dangling placement if the object is deleted | remove placements first, then delete |
+| Remove vs delete | owner | placement or object | removed (reversible) / deleted (irreversible) | delete with live placements | the UI must refuse delete while placements exist |
+| Owner preview | owner | the public URL | private preview, published | preview is cached as public | treat a public-bucket URL as published; no recall after delete |
+
+## Interrupted upload, revocation, reuse and crops
+
+- **Interrupted upload:** a single upload that fails leaves no object; a multi-upload rolls back stored objects; a save that fails after an upload leaves a draft object that the owner can save or discard. No background resume exists.
+- **Revocation:** a revoked owner's next request is refused (`admin_revoke_dj_owner` precedent); a stale JWT keeps old RLS until refresh.
+- **Cross-entity reuse:** one object with several placements; deleting the object first would leave dangling placements, so placements are removed first.
+- **Independent crops:** each crop is a separate variant path from the one original; removing a crop never touches the original or another crop.
+
+## Implementation split
+
+Each proposed task has one owner, one upstream artifact, one write scope and an observable acceptance. They are proposed only; no task is registered.
+
+| Task | Owner | Required upstream | Write scope | Observable acceptance |
+| --- | --- | --- | --- | --- |
+| Media table and placement store | one foundation owner | this contract (§Media data contract) | new migration for `entity_media` and placements | a placement row resolves to a bucket path; a dangling path is refused |
+| Upload + draft recovery UI | one frontend owner | the placement store | profile/event upload components | failed save keeps the path; discard removes the object |
+| Crop editor | one frontend owner | the original path | crop variant writer | two independent crops of one original coexist |
+| Album manager | one frontend owner | placement store with album fields | owner pages | removing from an album keeps the object |
+| Reuse picker | one frontend owner | placement store | owner pages | one object placed on two entities |
+| Delete guard | one backend owner | placement store | an RPC that refuses delete with live placements | delete is refused while a placement exists |
+
+## Boundaries
+
+No new storage pipeline, bucket or permission is defined here. The rights distinction, revocation and negative authorization cases in §Rights and access contract still apply unchanged.
+
+## Gaps and upstream decisions
+
+- Who implements the `entity_media` and placement tables is undecided (421 owns the data contract, 424 the identity mapping).
+- No retention rule exists for replaced or archived media.
+- EXIF stripping is unverified.
+- The cover/avatar dimensions are fixed in code; a larger album image has no size rule yet.

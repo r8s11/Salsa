@@ -800,7 +800,7 @@ references, not gates.
 | 402 | AF | [Audit and activity history](sessions/402-audit-activity-history.md) | — | done |  |  |
 | 403 | AF | [Notifications and reminders](sessions/403-notifications-and-reminders.md) | — | done |  |  |
 | 404 | AF | [Reporting, moderation and abuse controls](sessions/404-reporting-moderation-abuse-controls.md) | — | todo |  |  |
-| 405 | AF | [Eligibility and evidence verification](sessions/405-eligibility-evidence-verification.md) | — | todo |  |  |
+| 405 | AF | [Eligibility and evidence verification](sessions/405-eligibility-evidence-verification.md) | — | done |  |  |
 | 406 | AF | [Idempotency, credits and reversals](sessions/406-idempotency-credits-reversals.md) | — | todo |  |  |
 | 407 | AF | [Dates, timezones and recurring occurrences](sessions/407-dates-timezones-occurrences.md) | — | done |  |  |
 | 408 | AF | [Visibility, caching and access invalidation](sessions/408-visibility-caching-invalidation.md) | — | done |  |  |

@@ -83,3 +83,32 @@ Session 405. A new eligibility rule adds a row to the table above.
 ## Session 405 verification (2026-12-13)
 
 Evidence table above re-checked against named migrations this sweep: `20261205200000_instructor_trust_labels` (trust labels), `20261109000200_host_check_in_reversal` (attendance reversal path). Strength: attendance/check-in evidence is sufficient for host counts but insufficient as payment proof; trust-label rows are sufficient only for the label they record; review eligibility remains unknown (no schema; sessions 126/128 blocked). No eligibility check was executed; remaining gaps unchanged.
+
+## Evidence table (session 405, 2026-12-13)
+
+| Claim | Source row | Who can create it | Revocation | Strength |
+| --- | --- | --- | --- | --- |
+| Confirmed lesson | `instructor_inquiries` with provider `accepted`/`completed` status | instructor owner or authorized member (RPC `instructor_inquiry_reply`, status RPCs) | inquiry cancel or moderation reversal updates the status | sufficient for the inquiry outcome metric; insufficient as proof of attendance or payment |
+| Attended session | `event_check_ins` (+ `event_attendees`) | host staff through the host check-in RPC | `reversed_at`/`reversed_by` with a reason (`20261109000200_host_check_in_reversal`) | sufficient for host counts; insufficient as payment proof |
+| Taught session | `event_credits` (role instructor) plus `event_credit_removals` | organizer/representative decision, then the credited party accepts | removal row is kept (`event_credit_removals`), so history survives | sufficient for a lineup credit; insufficient as a teaching-quality claim |
+| Claimed listing | `entity_claims` (approved) or active owner `entity_members` | claimant request, reviewer decision | claim status change or owner membership removal | sufficient for control of the page (trust label `control`); insufficient for teaching qualification |
+| Verified affiliation | `school_instructor_relationships` confirmed by both sides | school manager on one side, instructor on the other | relationship status change | sufficient for the `affiliation` trust label; insufficient for roster authority |
+| Saved instructor | `instructor_saves` via `save_instructor` | signed-in active member | unsave RPC or account deletion (cascade) | sufficient as demand signal; insufficient for any credential |
+| Purchased service | payment provider record plus Shopify order | the provider webhook, not the browser | refund or chargeback | sufficient for purchase; insufficient for attendance |
+| Self-report | profile fields a person edits (`instructor_training_entries`, bio, credentials) | the owner of the profile | the owner edits or deletes it | insufficient for any verified decision; shown as stated only |
+
+## Predicates for 126, 249 and 250 over existing data
+
+- **126 (review eligibility):** `exists (select 1 from event_check_ins i where i.event_id = e.id and i.attendee_id = a.id and i.reversed_at is null)` AND the attendee's profile is active AND the event has started. This is the strongest existing evidence; it proves attendance, not a completed lesson or payment, so a review built on it must say "attended", not "took a lesson".
+- **249/250 (recognition and trust):** reuse `instructor_trust_labels` (control, affiliation, credential) and `instructor_saves_count` for demand; no new predicate is invented. A recognition that needs teaching quality has no evidence today.
+
+## Evidence the database cannot produce today
+
+- A completed-lesson record that ties attendance to payment for one inquiry.
+- A verified credential (only self-stated entries exist).
+- A review with a schema (126/128 blocked).
+- A verified purchase-to-attendance link beyond the provider record.
+
+## Self-evidence and duplicate rule
+
+One person's row never counts twice for the same decision, and nobody's own statement counts as verification of themselves: a person cannot be both the issuer and the subject of the evidence (no self-credit, no self-affiliation confirmation, no self-review), and a decision reads each source row at most once (a duplicate check-in or credit is one event after reversal-aware dedupe). A derived label from a person's own stated field is marked stated, never verified.

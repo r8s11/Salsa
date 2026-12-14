@@ -23,17 +23,29 @@ const SUBLOCATION_STORAGE_KEY = "salsa.sublocation";
 const NEIGHBORHOOD_STORAGE_KEY = "salsa.neighborhood";
 const LEGACY_STORAGE_KEY = "salsa.city";
 
+// Denied storage (private mode, quota, blocking) degrades to in-memory only:
+// a remembered city is a convenience, never a reason to break the provider.
+function storageGet(key: string): string | null {
+  try { return window.localStorage.getItem(key); } catch { return null; }
+}
+function storageSet(key: string, value: string): void {
+  try { window.localStorage.setItem(key, value); } catch { /* in-memory only */ }
+}
+function storageRemove(key: string): void {
+  try { window.localStorage.removeItem(key); } catch { /* in-memory only */ }
+}
+
 function readStoredCity(): City | null {
   if (typeof window === "undefined") return null;
-  window.localStorage.removeItem(LEGACY_STORAGE_KEY);
-  return window.localStorage.getItem(STORAGE_KEY);
+  storageRemove(LEGACY_STORAGE_KEY);
+  return storageGet(STORAGE_KEY);
 }
 
 function readStoredSubLocation(): SubLocation | null {
   if (typeof window === "undefined") return null;
   return normalizeSubLocation(
-    window.localStorage.getItem(STORAGE_KEY),
-    window.localStorage.getItem(SUBLOCATION_STORAGE_KEY)
+    storageGet(STORAGE_KEY),
+    storageGet(SUBLOCATION_STORAGE_KEY)
   );
 }
 
@@ -60,7 +72,7 @@ export function CityProvider({ children }: { children: ReactNode }) {
   const [storedNeighborhood, setStoredNeighborhood] = useState<string | null>(() =>
     typeof window === "undefined" ? null : normalizeNeighborhood(
       stored, normalizeSubLocation(stored, storedSubLocation),
-      window.localStorage.getItem(NEIGHBORHOOD_STORAGE_KEY)
+      storageGet(NEIGHBORHOOD_STORAGE_KEY)
     )
   );
   // "Events near me" outranks the profile city for the rest of the session.
@@ -111,17 +123,17 @@ export function CityProvider({ children }: { children: ReactNode }) {
   }, [resolvedCity]);
 
   useEffect(() => {
-    if (stored) window.localStorage.setItem(STORAGE_KEY, stored);
-    else window.localStorage.removeItem(STORAGE_KEY);
+    if (stored) storageSet(STORAGE_KEY, stored);
+    else storageRemove(STORAGE_KEY);
     if (stored && storedSubLocation) {
-      window.localStorage.setItem(SUBLOCATION_STORAGE_KEY, storedSubLocation);
+      storageSet(SUBLOCATION_STORAGE_KEY, storedSubLocation);
     } else {
-      window.localStorage.removeItem(SUBLOCATION_STORAGE_KEY);
+      storageRemove(SUBLOCATION_STORAGE_KEY);
     }
     if (stored && storedNeighborhood) {
-      window.localStorage.setItem(NEIGHBORHOOD_STORAGE_KEY, storedNeighborhood);
+      storageSet(NEIGHBORHOOD_STORAGE_KEY, storedNeighborhood);
     } else {
-      window.localStorage.removeItem(NEIGHBORHOOD_STORAGE_KEY);
+      storageRemove(NEIGHBORHOOD_STORAGE_KEY);
     }
   }, [stored, storedSubLocation, storedNeighborhood]);
 

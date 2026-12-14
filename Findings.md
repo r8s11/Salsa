@@ -1754,3 +1754,8 @@ Checks still owed:
 
 - Implemented `classifyReferrerHost` / `classifyFirstTouch` in `src/shared/analytics/attribution.ts` per the 20-case fixture: exact or dot-boundary AI allowlist (chatgpt.com, claude.ai, perplexity.ai, gemini.google.com, copilot.microsoft.com, meta.ai, you.com, kagi.com, poe.com), hybrid bucket for duckduckgo.com / search.brave.com, lookalikes classify `other`, missing referrer classifies `direct_unknown`, same-site hosts `other_internal`. Tests table-drive every fixture case; vitest attribution+posthog passed 35, tsc and ESLint clean.
 - Limitations: referrer-based counts understate AI traffic and are a floor; AI citations stay a separate manual metric, never merged with referral sessions.
+
+## 2026-12-13 — Session 357 closeout
+
+- City memory already existed (`salsa.metro` hand-pick persistence, stored beating location, visible "Events near me" reset clearing storage); the missing acceptance leg was denied storage. `CityContext` storage access now goes through guarded helpers: throwing reads return empty, throwing writes degrade to in-memory only. Added tests for explicit-over-stored precedence and denied reads+writes; CityContext suite passed 12, tsc and ESLint clean.
+- Limitation: repeat-visit impact measurement needs live traffic over a window and is not claimed.

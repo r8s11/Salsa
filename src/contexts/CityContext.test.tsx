@@ -147,6 +147,34 @@ describe("CityProvider", () => {
     expect(getCurrentPosition).not.toHaveBeenCalled();
   });
 
+  it("lets an explicit pick outrank the stored city", async () => {
+    mockGeolocation("prompt");
+    window.localStorage.setItem("salsa.metro", "boston");
+    const { result } = renderCity();
+    await waitFor(() => expect(result.current.city).toBe("boston"));
+
+    // URL routes and the picker both land here: explicit beats stored.
+    act(() => result.current.setCity("philadelphia"));
+    expect(result.current).toMatchObject({ city: "philadelphia", source: "explicit" });
+  });
+
+  it("survives denied storage reads and writes", async () => {
+    mockGeolocation("denied");
+    const getSpy = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("denied"); });
+    const setSpy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("denied"); });
+    try {
+      const { result } = renderCity();
+      await waitFor(() => expect(result.current.resolving).toBe(false));
+      expect(result.current.city).toBeTruthy();
+
+      act(() => result.current.setCity("boston"));
+      await waitFor(() => expect(result.current.city).toBe("boston"));
+    } finally {
+      getSpy.mockRestore();
+      setSpy.mockRestore();
+    }
+  });
+
   it("returns to the visitor's area on Events near me", async () => {
     mockGeolocation("granted", NEAR_PHILLY);
     window.localStorage.setItem("salsa.metro", "boston");

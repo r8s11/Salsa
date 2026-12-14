@@ -18,6 +18,7 @@ import { RelatedEventsStrip } from "../features/events/components/RelatedEventsS
 import {
   fetchApprovedEventById,
   fetchApprovedEvents,
+  fetchEventGoneStatus,
   recordEventTouch,
 } from "../features/events/api/eventsRepo";
 import InstagramStoryShare from "../features/events/components/InstagramStoryShare";
@@ -97,6 +98,16 @@ export default function EventDetailPage() {
     queryKey: ["events", "approved", event?.city],
     queryFn: () => fetchApprovedEvents(event!.city),
     enabled: Boolean(event?.city),
+  });
+
+  // Only after the approved lookup came back empty: ask whether the record
+  // exists but left the public calendar (cancelled or archived), so an old
+  // deep link can say the verified reason instead of guessing.
+  const settledMissing = !isLoading && !error && !event && Boolean(id);
+  const { data: goneStatus } = useQuery({
+    queryKey: ["event", "gone-status", id],
+    queryFn: () => fetchEventGoneStatus(id!),
+    enabled: settledMissing,
   });
 
   useEventViewTouch(event?.id ?? null, event?.city, event?.public_entities?.organizer?.id);
@@ -209,10 +220,16 @@ export default function EventDetailPage() {
       citySlug: event?.city,
     });
     if (recovery.kind === "redirect") return <Navigate to={recovery.to} replace />;
+    // Verified cancellation is stated as such; anything unproven keeps the
+    // neutral wording so a removal is never mislabeled cancelled.
+    const message =
+      goneStatus === "cancelled"
+        ? "This event was cancelled by its host. Browse current events in the calendar or check the series for other dates."
+        : "This event is no longer listed. It may have passed, been cancelled, or been removed.";
     return (
       <NotFoundPage
         recovery={{ to: recovery.calendar, label: recovery.label }}
-        message="This event is no longer listed. It may have passed, been cancelled, or been removed."
+        message={message}
       />
     );
   }

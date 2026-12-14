@@ -9,6 +9,7 @@ import type { PublicEventEntities } from "../features/entities/model";
 import {
   fetchApprovedEventById,
   fetchApprovedEvents,
+  fetchEventGoneStatus,
   recordEventTouch,
 } from "../features/events/api/eventsRepo";
 import { fetchActiveMetros, fetchMetros } from "../features/metros/api/metrosRepo";
@@ -21,6 +22,7 @@ vi.mock("../contexts/useAuth", () => ({ useAuth: () => ({ user: null }) }));
 vi.mock("../features/events/api/eventsRepo", () => ({
   fetchApprovedEventById: vi.fn(),
   fetchApprovedEvents: vi.fn(),
+  fetchEventGoneStatus: vi.fn(),
   recordEventTouch: vi.fn(),
 }));
 
@@ -466,14 +468,29 @@ describe("EventDetailPage", () => {
 
   it("uses the existing not-found treatment when no approved event exists", async () => {
     vi.mocked(fetchApprovedEventById).mockResolvedValue(null);
+    vi.mocked(fetchEventGoneStatus).mockResolvedValue(null);
     renderPage();
     expect(await screen.findByRole("heading", { name: "404" })).toBeInTheDocument();
     // The calendar is one click away, and the page says it is no longer listed.
-    expect(screen.getByText(/no longer listed/i)).toBeInTheDocument();
+    expect(await screen.findByText(/no longer listed/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Browse the calendar" })).toHaveAttribute(
       "href",
       "/calendar"
     );
+  });
+
+  it("states a verified cancellation, and never guesses when the status is unknown", async () => {
+    vi.mocked(fetchApprovedEventById).mockResolvedValue(null);
+    vi.mocked(fetchEventGoneStatus).mockResolvedValue("cancelled");
+    const { unmount } = renderPage();
+    expect(await screen.findByText(/cancelled by its host/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Browse the calendar" })).toHaveAttribute("href", "/calendar");
+    unmount();
+
+    vi.mocked(fetchEventGoneStatus).mockResolvedValue(null);
+    renderPage();
+    expect(await screen.findByText(/no longer listed/i)).toBeInTheDocument();
+    expect(screen.queryByText(/cancelled by its host/i)).toBeNull();
   });
 
   it("renders selected same-city related event links after event detail content", async () => {

@@ -16,7 +16,7 @@ const integrityObservations=process.argv.includes('--integrity-observations');
 const caseIndex=process.argv.indexOf('--case');
 const caseId=caseIndex===-1?'all':process.argv[caseIndex+1];
 const serve=process.argv.includes('--serve');
-const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K108P','K119','K109','K110','K101','K112','K122','K123','K124','K125','K155','K163','K131','K132','K133','K134'];
+const cases=['U1','U5','U8','U9','U10','U12','F1','F2','F4','F6','F7','F8','F10','R6','K50','K52','K53','K54','K86','K102','K103','K104','K105','K106','K107','K107D','K108','K108P','K119','K109','K110','K101','K112','K122','K123','K124','K125','K155','K163','K131','K132','K133','K134','K135'];
 cases.push('DB01');
 if (integrityObservations && (serve || caseIndex !== -1)) throw Error('Choose one verification mode');
 if (!serve && !cases.includes(caseId) && caseId!=='all') throw Error(`Unknown database case: ${caseId}`);
@@ -994,6 +994,20 @@ const checks={
   assert.equal(count(noPlace),'0','no directions touch without a location');
   await denied('record_event_touch',null,{p_event_id:withPlace,p_kind:'bogus'});
   assert.equal(count(withPlace),'2','unknown kinds refused');
+ },
+ async K135(){
+  // Session 360: an old deep link may state a verified cancellation, but the
+  // status read never discloses drafts, pending or rejected records.
+  const orgEvent=(status)=>sql(`insert into public.events(title,slug,event_type,event_types,event_date,status,organizer_id,created_at)
+    values(${q(`K135 ${status}`)},${q(`k135-${status}`)},'social',array['social'],now()+interval '2 days',${q(status)},${q(organizer)},now()) returning id`);
+  const cancelled=orgEvent('cancelled'), pending=orgEvent('pending'), rejected=orgEvent('rejected'), approved=orgEvent('approved');
+  const gone=(ref)=>sql(`set role anon; select coalesce(public.public_event_gone_status(${q(ref)}),'none');`);
+  assert.equal(gone(cancelled),'cancelled','a cancelled event answers with its verified status by id');
+  assert.equal(gone('k135-cancelled'),'cancelled','the same answer by slug');
+  for(const [id,label] of [[pending,'pending'],[rejected,'rejected'],[approved,'approved'],[randomUUID(),'unknown']]){
+   assert.equal(gone(id),'none',`${label} discloses no gone status`);
+  }
+  assert.equal(sql("select has_table_privilege('anon','public.events','select')::text"),'false','anon still holds no raw events read');
  },
 };
 async function browserStack(){

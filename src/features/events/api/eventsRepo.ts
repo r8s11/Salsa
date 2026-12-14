@@ -117,6 +117,18 @@ export async function fetchApprovedEventById(id: string): Promise<DatabaseEvent 
   return projectEventTaxonomy(data ? [data as EventWithTaxonomy] : null)[0] ?? null;
 }
 
+/**
+ * Why an event URL no longer resolves, when that is verified. The narrow
+ * `public_event_gone_status` RPC answers `cancelled` only for a cancelled
+ * event and null otherwise (unknown, approved, or any draft/pending/rejected/
+ * archived record), so nothing non-public is disclosed. Best-effort: a failed
+ * read also returns null and the page keeps its neutral wording.
+ */
+export async function fetchEventGoneStatus(id: string): Promise<"cancelled" | null> {
+  const { data } = await supabase.rpc("public_event_gone_status", { p_ref: id });
+  return data === "cancelled" ? "cancelled" : null;
+}
+
 /** Approved public events in one city starting in [startISO, endISO). */
 export async function fetchApprovedEventsBetween(
   city: City,

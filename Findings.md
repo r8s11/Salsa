@@ -1774,3 +1774,8 @@ Checks still owed:
 
 - Verification only, no code changed. Single-occurrence calendar export already ships on both surfaces: detail-page ICS download with saved state, modal ICS plus Google Calendar link, all timezone-correct via the Temporal conversion path, export only on click, signed-out use intact, cancelled/removed events show the no-longer-listed state with no export. Copyable date/time/location details ride the session-288 invite text. Fresh legs: ics + eventSharing + EventModal + EventDetailPage suites passed 121.
 - Limitation: an exported file reflects the listing at export time; a later cancellation sends no calendar update. Export rates need live traffic and are not claimed.
+
+## 2026-12-13 — Session 360 closeout
+
+- Old event deep links now name a verified cancellation: after the approved lookup settles empty, `EventDetailPage` calls the new narrow `public_event_gone_status(text)` RPC (migration 20261214000200, SECURITY DEFINER, anon/authenticated execute) and shows "cancelled by its host" with the calendar link; unknown/pending/rejected/archived keep the neutral not-listed wording, and an approved event renders unchanged. The raw-table read was rejected by evidence first: anon holds no select on `events`, so the RPC is the only path that reaches signed-out visitors. Acceptance case K135 added. EventDetailPage suite passed 41; K135 PASS on parrot; tsc and ESLint clean.
+- Limitations: no notification and no reschedule update is sent; takedowns stay undisclosed by design; recovered-visitor measurement needs live traffic.

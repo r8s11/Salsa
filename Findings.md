@@ -1932,3 +1932,8 @@ Checks still owed:
 
 - Wrote `docs/operations/weekend-planning-card-sample.md`: a forwardable NYC weekend card (Dec 18–20) with one approved Friday social (Candela Fridays, Salsamania NYC) and one later December social labeled as planning ahead (Cocktails & Dance, Ritmos 60), each read from its public page on 2026-12-14. States validity and expiry, is plain accessible text with no media, gives the canonical untagged city link, and is distinct from 288's single-event share. `npm run check:docs` passed.
 - Limitation: dated snapshot; only two nights had readable public pages; prices/end times absent as unrecorded.
+
+## 2026-12-14 — Session 375 return routine
+
+- Implemented and tested the local-only return routine model (`src/features/calendar/model/returnRoutine.ts`): explicit save only, edit/remove, malformed values ignored, denied storage degrades to a still-working `/calendar?city=&week=` bookmark, and a zone label per city (day is a plain date so DST does not shift it). No email/push path. 4 tests passed, ESLint clean.
+- Limitation: no UI control added (tested model only); repeat-visit lift needs live traffic.

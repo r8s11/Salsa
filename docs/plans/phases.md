@@ -805,7 +805,7 @@ references, not gates.
 | 407 | AF | [Dates, timezones and recurring occurrences](sessions/407-dates-timezones-occurrences.md) | — | done |  |  |
 | 408 | AF | [Visibility, caching and access invalidation](sessions/408-visibility-caching-invalidation.md) | — | done |  |  |
 | 409 | AF | [Media ownership, consent and access](sessions/409-media-ownership-consent-access.md) | — | done |  |  |
-| 410 | AF | [Workspace and interaction components](sessions/410-workspace-interaction-components.md) | — | todo |  |  |
+| 410 | AF | [Workspace and interaction components](sessions/410-workspace-interaction-components.md) | — | done |  |  |
 | 411 | AF | [Privacy-safe aggregation and metrics](sessions/411-privacy-safe-aggregation-metrics.md) | — | done |  |  |
 | 412 | AF | [Test fixtures and scenario builders](sessions/412-test-fixtures-scenario-builders.md) | — | done |  |  |
 | 413 | AF | [Onboarding and user-journey verification](sessions/413-onboarding-user-journey-verification.md) | — | todo |  |  |

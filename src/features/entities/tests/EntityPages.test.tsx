@@ -656,7 +656,7 @@ describe("EntityDirectoryPage", () => {
     renderRoute(<EntityDirectoryPage />, "/discover", "*");
 
     expect(await screen.findByText(/nothing is listed in the directory yet/i)).toBeInTheDocument();
-    fireEvent.change(screen.getByRole("searchbox", { name: /search/i }), { target: { value: "Ritmo" } });
+    fireEvent.change(screen.getByRole("combobox", { name: /^search$/i }), { target: { value: "Ritmo" } });
     fireEvent.change(screen.getByRole("combobox", { name: /metropolitan area/i }), { target: { value: "boston" } });
     fireEvent.click(screen.getByRole("button", { name: /^search$/i }));
 

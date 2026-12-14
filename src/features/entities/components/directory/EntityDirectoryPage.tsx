@@ -70,7 +70,7 @@ export default function EntityDirectoryPage({ kind }: { kind?: PublicEntityKind 
     const host = sectionRef.current;
     const target = focusRequest === "results"
       ? host?.querySelector<HTMLElement>(".entity-directory__results")
-      : host?.querySelector<HTMLInputElement>("input[type=search]");
+      : host?.querySelector<HTMLInputElement>(".entity-directory__query input");
     if (!target) return;
     target.focus({ preventScroll: focusRequest === "results" });
     if (focusRequest === "results" && typeof target.scrollIntoView === "function") {

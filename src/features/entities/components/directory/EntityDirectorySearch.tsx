@@ -1,4 +1,5 @@
 import { LayoutGrid } from "lucide-react";
+import { GlassSearch, type GlassSearchLayer } from "../../../../components/liquid-glass/glass-search";
 import { ENTITY_GLYPHS } from "../../model/entityGlyphs";
 import { useId, useState, type FormEvent } from "react";
 import { useMetros } from "../../../metros/hooks/useMetros";
@@ -32,6 +33,21 @@ const PRIMARY_KINDS: (PublicEntityKind | "")[] = ["", "school", "venue", "instru
 const MORE_KINDS = PUBLIC_ENTITY_KINDS.filter((entityKind) => !PRIMARY_KINDS.includes(entityKind));
 const kindLabel = (value: PublicEntityKind | "") => (value ? ENTITY_LABELS[value] : "All kinds");
 const kindGlyph = (value: PublicEntityKind | "") => (value ? ENTITY_GLYPHS[value] : LayoutGrid);
+/** One search layer per entity type: choosing a result narrows the search to that type. */
+const searchLayers = (metros: { slug: string; name: string }[]): GlassSearchLayer[] => [
+  {
+    value: "kind",
+    label: "Type",
+    icon: <LayoutGrid size={16} aria-hidden="true" />,
+    items: PUBLIC_ENTITY_KINDS.map((entityKind) => ({ value: entityKind, label: ENTITY_LABELS[entityKind] })),
+  },
+  {
+    value: "city",
+    label: "City",
+    icon: <LayoutGrid size={16} aria-hidden="true" />,
+    items: metros.map((metro) => ({ value: metro.slug, label: metro.name })),
+  },
+];
 
 type Props = {
   kind?: PublicEntityKind;
@@ -58,6 +74,7 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
   const cityOptions = metros;
   const city = draftCity;
   const timeHintId = useId();
+  const layers = searchLayers(metros);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -89,17 +106,25 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
   // button and type chips by class instead of by child position.
   return (
     <form className={kind ? "entity-directory__search" : "entity-directory__search entity-directory__search--typed"} aria-label={kind ? "Search this directory" : "Search the directory"} onSubmit={submit}>
-      <label className="entity-directory__query">
-        <span>Search</span>
-        <input
-          type="search"
-          aria-label="Search"
-          enterKeyHint="search"
-          value={draftQuery}
-          onChange={(event) => setDraftQuery(event.target.value)}
-          placeholder={kind ? "Name, school or specialty" : "Search schools, venues, and artists…"}
-        />
-      </label>
+      {/* GlassSearch is the query field and the quick filter in one: text goes to the
+          form's query, and choosing a Type or City result sets that filter. */}
+      <GlassSearch
+        className="entity-directory__query w-full"
+        label="Search"
+        placeholder={kind ? "Name, school or specialty" : "Search schools, venues, and artists…"}
+        layers={layers}
+        onQueryChange={setDraftQuery}
+        onAction={(item, layer) => {
+          if (layer.value === "kind") {
+            const next = item.value as PublicEntityKind;
+            if (onKindChange) onKindChange(next);
+            else setSearchKind(next);
+          } else {
+            setDraftCity(item.value);
+            setDraftBorough("");
+          }
+        }}
+      />
       <DirectorySelect className="entity-directory__city" label="Metropolitan area" value={city} all="All cities" ariaDescription={kind ? undefined : "Applies when you press Search."}
         onChange={(value) => { setDraftCity(value); setDraftBorough(""); }}>
         {cityOptions.map((metro) => <option key={metro.slug} value={metro.slug}>{metro.name}</option>)}

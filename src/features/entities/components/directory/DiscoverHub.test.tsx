@@ -192,7 +192,7 @@ describe("Discover type focus", () => {
     expect(within(results).getAllByRole("link")).toHaveLength(7);
 
     fireEvent.click(screen.getByRole("button", { name: "Back to every directory" }));
-    const searchInput = screen.getByRole("searchbox", { name: "Search" });
+    const searchInput = screen.getByRole("combobox", { name: "Search" });
     expect(searchInput).toHaveValue("");
     await waitFor(() => expect(searchInput).toHaveFocus());
   });

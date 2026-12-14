@@ -11,6 +11,16 @@ if (typeof Element.prototype.scrollIntoView !== "function") {
   Element.prototype.scrollIntoView = vi.fn();
 }
 
+// jsdom has no ResizeObserver; the liquid-glass search observes its field with one.
+// A no-op observer keeps mount effects safe without simulating layout.
+if (typeof window.ResizeObserver !== "function") {
+  window.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver;
+}
+
 // jsdom 28 + Node >=25 leaves window.localStorage/sessionStorage undefined
 // (Node's experimental webstorage requires --localstorage-file). Component
 // code reads/writes localStorage on mount (CityContext, AdminLayout), so the

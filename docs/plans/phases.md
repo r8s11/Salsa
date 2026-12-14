@@ -117,7 +117,7 @@ Archived: 103 sessions (numbers 1–30, 35–48, 50–62, 63–85, 101–124, 14
 | 122 | Preferences | [Respect preferences and unsubscribe for inquiry and engagement alerts](sessions/122-preferences-and-inquiry-alerts.md) | 106 | done | subq/subq-savant-1.4 | 2026-12-10 |
 | 123 | Instructor updates · **opus/ Sol/ astra** | [Notify about announcements and availability](sessions/123-announcement-and-availability-alerts.md) | 121, 122 | done | openrouter/nvidia/nemotron-3.5-super-vl:free | 2026-12-10 |
 | 124 | Reminders · **opus/ Sol/ astra** | [Remind eligible participants only about confirmed lessons](sessions/124-lesson-reminders.md) | 122, 115 | done |  |  |
-| 129 | Activity notices | [Notify about workshops and affiliation requests](sessions/129-workshop-and-affiliation-notifications.md) | 121, 122, 113 | done |  |  |
+| 129 | Activity notices | [Notify about workshops and affiliation requests](sessions/129-workshop-and-affiliation-notifications.md) | 121, 122, 113 | todo |  |  |
 
 ---
 
@@ -695,11 +695,11 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 | 333 | Z | [Create a school website referral kit](sessions/333-school-website-calendar-kit.md) | — | done |  |  |
 | 334 | Z | [Create a DJ and artist link-in-bio promotion kit](sessions/334-dj-link-in-bio-kit.md) | — | done |  |  |
 | 335 | Z | [Create venue table cards that drive repeat discovery](sessions/335-venue-table-card-kit.md) | — | done |  |  |
-| 336 | Z | [Prepare a story pitch for NYC and Boston local publications](sessions/336-local-editorial-pitch.md) | — | done |  |  |
-| 337 | Z | [Prepare a university dance-club resource pack](sessions/337-university-dance-club-kit.md) | — | done |  |  |
-| 338 | Z | [Prepare a concierge-ready dance discovery resource](sessions/338-hotel-concierge-dance-kit.md) | — | done |  |  |
-| 339 | Z | [Prepare useful local community answers with optional relevant links](sessions/339-community-post-answers.md) | — | done |  |  |
-| 340 | Z | [Produce a short-form city dance discovery campaign kit](sessions/340-short-video-discovery-kit.md) | — | done |  |  |
+| 336 | Z | [Prepare a story pitch for NYC and Boston local publications](sessions/336-local-editorial-pitch.md) | — | todo |  |  |
+| 337 | Z | [Prepare a university dance-club resource pack](sessions/337-university-dance-club-kit.md) | — | todo |  |  |
+| 338 | Z | [Prepare a concierge-ready dance discovery resource](sessions/338-hotel-concierge-dance-kit.md) | — | todo |  |  |
+| 339 | Z | [Prepare useful local community answers with optional relevant links](sessions/339-community-post-answers.md) | — | todo |  |  |
+| 340 | Z | [Produce a short-form city dance discovery campaign kit](sessions/340-short-video-discovery-kit.md) | — | todo |  |  |
 | 341 | Z | [Create a public press and community resource page](sessions/341-public-media-resource-kit.md) | — | done |  |  |
 
 ## Phase AA — Acquisition measurement and recovery
@@ -707,10 +707,10 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 | # | Phase / stage | Session | Needs | Status | Model | Date |
 |---|---|---|---|---|---|---|
 | 342 | AA | [Find and reclaim existing SalsaSegura mentions with broken or missing links](sessions/342-existing-links-referral-audit.md) | — | done |  |  |
-| 343 | AA | [Find pages losing relevant organic clicks to weak search snippets](sessions/343-organic-snippet-opportunity.md) | — | done |  |  |
+| 343 | AA | [Find pages losing relevant organic clicks to weak search snippets](sessions/343-organic-snippet-opportunity.md) | — | todo |  |  |
 | 344 | AA | [Remove friction for visitors arriving from external links](sessions/344-referral-landing-path-test.md) | — | done |  |  |
 | 345 | AA | [Measure whether acquired visitors act on listings](sessions/345-event-intent-click-metrics.md) | — | done |  |  |
-| 346 | AA | [Establish a branded and nonbranded search baseline](sessions/346-brand-search-baseline.md) | — | done |  |  |
+| 346 | AA | [Establish a branded and nonbranded search baseline](sessions/346-brand-search-baseline.md) | — | todo |  |  |
 | 347 | AA | [Measure AI-origin referral visits separately from citations](sessions/347-ai-referral-measurement.md) | — | done |  |  |
 | 348 | AA | [Identify high-demand content gaps without creating thin pages](sessions/348-search-coverage-gap-monitor.md) | — | done |  |  |
 | 349 | AA | [Find external referral destinations leading to stale or withdrawn events](sessions/349-event-discovery-stale-link-check.md) | — | done |  |  |
@@ -753,7 +753,7 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 |---|---|---|---|---|---|---|
 | 372 | AD | [Make a shared plan link useful to both people](sessions/372-friend-plan-link.md) | — | done |  |  |
 | 373 | AD | [Test search-entry language based on a real dancer's question](sessions/373-visitor-choice-copy.md) | — | done |  |  |
-| 374 | AD | [Use only credible community signals](sessions/374-social-proof-audit.md) | — | done |  |  |
+| 374 | AD | [Use only credible community signals](sessions/374-social-proof-audit.md) | — | todo |  |  |
 | 375 | AD | [Invite a return visit around a user-chosen routine](sessions/375-return-prompt-choice.md) | — | done |  |  |
 | 376 | AD | [Create a welcoming invitation for a small group](sessions/376-community-invitation-card.md) | — | done |  |  |
 | 377 | AD | [Make uncertainty a reason to trust and return](sessions/377-transparent-uncertainty.md) | — | done |  |  |
@@ -828,4 +828,4 @@ references, not gates.
 | 424 | AH | [Define member profile media integration](sessions/424-member-media-integration-contract.md) | 173, 420, 421 | done |  |  |
 | 425 | AH | [Define the shared inline media rail interface](sessions/425-inline-media-rail-interface.md) | 419, 420 | done |  |  |
 | 426 | AH | [Define upload, crop, curation and album workflows](sessions/426-media-curation-workflows.md) | 420, 421, 422 | done |  |  |
-| 427 | AH | [Prepare media fixtures and verification](sessions/427-media-fixtures-verification.md) | 421, 422, 423 | done |  |  |
+| 427 | AH | [Prepare media fixtures and verification](sessions/427-media-fixtures-verification.md) | 421, 422, 423 | todo |  |  |

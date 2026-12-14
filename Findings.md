@@ -1861,3 +1861,8 @@ Checks still owed:
 
 - Recorded the allowed-nudge vs prohibited-pattern contract and applied the six-question pre-ship checklist to the shipped AB-phase work (city memory, zero-result removal, compare, intent starts, price states, cancelled notice, metric states): every shipped nudge is declinable, sourced, reversible and hypothesis-only; none uses fake scarcity, counts, forced signup, hidden fees or urgency. No UI changed. `npm run check:docs` passed.
 - Limitation: human checklist, not an automated dark-pattern gate.
+
+## 2026-12-14 — Session 395 Boston market population
+
+- Filled the Boston market-intelligence overview from the official Boston 2025 neighborhood estimates (data.boston.gov, U.S. Census ACS inputs): about 716,000 residents across 24 neighborhoods, largest Dorchester 123,056, Roxbury 56,800, Brighton 55,869, East Boston 46,892, Jamaica Plain 42,949. Explicitly labelled as resident estimates, not dancer counts; venues/transit/search demand stay TBD. No product code changed.
+- Limitation: market file only; other city sections remain unsourced.

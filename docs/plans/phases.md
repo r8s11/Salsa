@@ -753,7 +753,7 @@ Separate branches or worktrees for independent tasks; serialize shared database 
 |---|---|---|---|---|---|---|
 | 372 | AD | [Make a shared plan link useful to both people](sessions/372-friend-plan-link.md) | — | done |  |  |
 | 373 | AD | [Test search-entry language based on a real dancer's question](sessions/373-visitor-choice-copy.md) | — | done |  |  |
-| 374 | AD | [Use only credible community signals](sessions/374-social-proof-audit.md) | — | todo |  |  |
+| 374 | AD | [Use only credible community signals](sessions/374-social-proof-audit.md) | — | done |  |  |
 | 375 | AD | [Invite a return visit around a user-chosen routine](sessions/375-return-prompt-choice.md) | — | done |  |  |
 | 376 | AD | [Create a welcoming invitation for a small group](sessions/376-community-invitation-card.md) | — | done |  |  |
 | 377 | AD | [Make uncertainty a reason to trust and return](sessions/377-transparent-uncertainty.md) | — | done |  |  |

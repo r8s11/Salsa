@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   chooseMetro,
   coarsen,
+  eventCountLabel,
   metroShortCode,
   rankMetros,
   resolveMetroSlug,
@@ -211,5 +212,15 @@ describe("coarsen", () => {
       latitude: 40.7,
       longitude: -74,
     });
+  });
+});
+
+describe("eventCountLabel", () => {
+  // The public count is upcoming approved events only (public_active_metros),
+  // never attendance. A zero or one stays literal, not rounded or hidden.
+  it("states the count plainly with its period", () => {
+    expect(eventCountLabel(0)).toBe("0 upcoming events");
+    expect(eventCountLabel(1)).toBe("1 upcoming event");
+    expect(eventCountLabel(4)).toBe("4 upcoming events");
   });
 });

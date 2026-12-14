@@ -2070,3 +2070,8 @@ Checks still owed:
 
 - Wrote `docs/operations/search-baseline.md`: a repeatable branded/nonbranded baseline with a fixed query set and denominators, and Run 1 (2026-12-14) recording real public observations: no top-10 presence for the two nonbranded queries, the bare `Salsa Segura` phrase ambiguous (music genre/artist Nino Segarra), and `site:salsasegura.com` returning the homepage first. Impressions/clicks/CTR marked unavailable, not zero. `npm run check:docs` passed.
 - Limitation: one engine on one day; no export, so no trend.
+
+## 2026-12-14 — Session 374 social-proof audit
+
+- Wrote `docs/operations/social-proof-audit.md`: every public number is classified (approved-upcoming city counts from `public_active_metros`/`public_events`, DJ follower aggregate, flyer pager), attendance/going/views/ratings confirmed absent, and the failed-refresh state is a message, not zero. Added an `eventCountLabel` test (0/1/4) in `metro.test.ts`; 31 tests passed. `npm run check:docs` passed.
+- Limitation: follower counts are a small sample, shown plainly.

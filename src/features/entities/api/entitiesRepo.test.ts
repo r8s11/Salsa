@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fetchEntityDirectory, fetchInstructorTrustLabels } from "./entitiesRepo";
+import { fetchDirectoryMetros, fetchDjDirectory, fetchEntityDirectory, fetchInstructorTrustLabels } from "./entitiesRepo";
 
 const rpc = vi.hoisted(() => vi.fn(async (..._args: unknown[]) => ({ data: [] as unknown, error: null as { message: string } | null })));
 vi.mock("../../../lib/supabase", () => ({ supabase: { rpc } }));
@@ -46,5 +46,22 @@ describe("instructor trust labels", () => {
     rpc.mockClear();
     expect(await fetchInstructorTrustLabels([])).toEqual([]);
     expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("passes the city to the generic directory and the DJ directory, with borough only for NYC", async () => {
+    await fetchEntityDirectory({ kind: "venue", query: "", city: "boston", limit: 24, offset: 0 });
+    expect(rpc).toHaveBeenLastCalledWith("public_entity_directory", expect.objectContaining({ p_kind: "venue", p_city: "boston" }));
+    await fetchDjDirectory({ metro: "boston", borough: "brooklyn", query: "", upcoming: false, claimed: "", genre: "" }, 24, 0);
+    // A borough outside NYC is never sent.
+    expect(rpc).toHaveBeenLastCalledWith("public_dj_directory", expect.objectContaining({ p_metro: "boston", p_borough: null }));
+    await fetchDjDirectory({ metro: "new-york-city", borough: "brooklyn", query: "", upcoming: false, claimed: "", genre: "" }, 24, 0);
+    expect(rpc).toHaveBeenLastCalledWith("public_dj_directory", expect.objectContaining({ p_metro: "new-york-city", p_borough: "brooklyn" }));
+  });
+
+  it("asks which metros hold a kind in one call and returns the ones that do", async () => {
+    rpc.mockResolvedValueOnce({ data: ["boston", "miami"], error: null });
+    const found = await fetchDirectoryMetros("school", ["boston", "miami", "austin"]);
+    expect(rpc).toHaveBeenLastCalledWith("public_entity_directory_metros", { p_kind: "school", p_cities: ["boston", "miami", "austin"] });
+    expect([...found].sort()).toEqual(["boston", "miami"]);
   });
 });

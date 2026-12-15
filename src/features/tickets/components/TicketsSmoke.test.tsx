@@ -38,7 +38,7 @@ describe("tickets smoke", () => {
       <RegistrationErrorState message="err" onRetry={noop} />
       <TicketSelector options={[{ id: "a", name: "A", price: 10, available: 5 }]} selectedId={null} onSelect={noop} />
       <TicketTypeForm value={{ name: "", price: null, quantity: null, visibility: "public", startsAt: null, endsAt: null }} onChange={noop} onSubmit={noop} />
-      <TicketTypeList items={[{ id: "a", name: "A", price: 10, available: 5 }]} />
+      <TicketTypeList items={[{ id: "a", name: "A", price: 10 }]} />
       <TicketManagementPanel items={[{ id: "a", name: "A", price: 10, available: 5 }]} sold={1} capacity={5} />
       <RegistrationForm attendee={{ name: "", email: "" }} onAttendeeChange={noop} questions={[]} answers={{}} onAnswer={noop} follow={false} onFollowChange={noop} ticketOptions={[]} selectedTicket={null} onSelectTicket={noop} quantity={1} total={0} onSubmit={noop} />
     </>);

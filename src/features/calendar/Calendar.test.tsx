@@ -628,6 +628,40 @@ describe("Calendar", () => {
     expect(fullLinks[0]).toHaveAttribute("href", "/events/event-1");
   });
 
+  it("honours a series exception: a skipped week is absent and the rest stay, with ':'-free ids", () => {
+    const weekly = { ...event, recurrence: "weekly" as const };
+    const project = () => {
+      const rendered = renderCalendar();
+      const projected: { id: string; start: string | Date }[] =
+        eventsService.set.mock.calls[eventsService.set.mock.calls.length - 1][0];
+      rendered.unmount();
+      return projected;
+    };
+
+    useEvents.mockReturnValue({ events: [weekly], loading: false, error: null, refetch: vi.fn() });
+    const baseline = project().filter((item) => item.id.startsWith("event-1-w"));
+    expect(baseline.length).toBeGreaterThan(1);
+
+    // Skip the first projected week.
+    // `start` is the Schedule-X value (a Temporal zoned date-time here): its
+    // own plain date is the local date the exception is keyed by.
+    const skippedDate = String((baseline[0].start as unknown as { toPlainDate?: () => unknown }).toPlainDate?.() ?? "").slice(0, 10);
+    useEvents.mockReturnValue({
+      events: [{ ...weekly, seriesExceptions: { [skippedDate]: null } }],
+      loading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+    const withException = project().filter((item) => item.id.startsWith("event-1-w"));
+
+    // The window still fills (a later week takes the skipped slot), and the
+    // skipped date is gone.
+    expect(withException.length).toBe(baseline.length);
+    expect(withException.some((item) => String(item.start).startsWith(skippedDate))).toBe(false);
+    // Ids stay valid for Schedule-X: no ":" anywhere.
+    expect(withException.every((item) => !item.id.includes(":"))).toBe(true);
+  });
+
   it("removes only the event query when closing details", () => {
     compact = true;
     renderCalendar("/calendar?city=boston&event=event-1&source=shared");

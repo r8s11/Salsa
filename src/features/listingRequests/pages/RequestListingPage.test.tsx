@@ -140,5 +140,9 @@ describe("RequestListingPage", () => {
     expect(within(sent).getByText("Waiting for review")).toBeInTheDocument();
     expect(screen.getByLabelText("Name")).toHaveValue("");
     expect(screen.getByLabelText("I searched and this listing is not here")).not.toBeChecked();
+    // A request only files a request: the listing is not created, so the
+    // directory still has nothing under the requested name.
+    await userEvent.type(screen.getByLabelText("Name"), "Casa Habana");
+    expect(await screen.findByText("No Venue with that name is in the directory.")).toBeInTheDocument();
   });
 });

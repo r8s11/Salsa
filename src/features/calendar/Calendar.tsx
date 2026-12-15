@@ -17,7 +17,7 @@ import "./Calendar.responsive.css";
 import "@schedule-x/theme-default/dist/index.css";
 import { ScheduleXEvent, CALENDARS_CONFIG, EventType, EVENT_TYPES, EVENT_TYPE_LABELS } from "../../types/events";
 import { filterEventsByPrice, filterEventsByType, PriceFilter, TypeFilter } from "../../utils/filterEvents";
-import { getUpcomingSeriesDates } from "../../utils/series";
+import { resolveSeriesOccurrences } from "../../utils/series";
 import { useQuery } from "@tanstack/react-query";
 import { fetchPublicSchoolClasses } from "../workspaces/api/workspacesRepo";
 import { schoolClassesToCalendarEvents } from "./model/schoolClasses";
@@ -208,10 +208,14 @@ export default function Calendar() {
       const originalStart = Temporal.PlainDateTime.from(event.start.replace(" ", "T"));
       const originalEnd = Temporal.PlainDateTime.from(event.end.replace(" ", "T"));
       const durationMinutes = originalEnd.since(originalStart).total({ unit: "minutes" });
-      const upcomingDates = getUpcomingSeriesDates(event.start, 12);
       const zone = timeZoneForDisplay({ event: event.timeZone, metro: event.city });
+      // Exceptions (a skipped or moved week) are applied here, so the calendar
+      // shows what the series actually runs, not just its base pattern.
+      const upcomingDates = resolveSeriesOccurrences(event.start, zone, 12, "weekly", {
+        exceptions: event.seriesExceptions,
+      }).map((occurrence) => occurrence.local);
 
-      for (const futureDate of upcomingDates) {
+      for (const [index, futureDate] of upcomingDates.entries()) {
         const futureInstant = futureDate.toZonedDateTime(zone).toInstant();
         if (Temporal.Instant.compare(futureInstant, cutoff) > 0) break;
 
@@ -219,7 +223,9 @@ export default function Calendar() {
 
         expanded.push({
           ...event,
-          id: `${event.id}-w${upcomingDates.indexOf(futureDate) + 1}`,
+          // Never a ":" in an id: Schedule-X rejects it. The index is stable
+          // within this projection and the source id is kept for selection.
+          id: `${event.id}-w${index + 1}`,
           sourceEventId: event.id,
           timeZone: zone,
           start: futureDate.toString().replace("T", " "),

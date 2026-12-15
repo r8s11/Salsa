@@ -160,6 +160,8 @@ export interface ScheduleXEvent {
   danceStyles?: string[];
   /** Event-attribute taxonomy names, e.g. "Beginner-Friendly", "Intermediate", "Advanced". */
   eventAttributes?: string[];
+  /** Sparse per-date edits of a recurring series (skip or move), keyed by local date. */
+  seriesExceptions?: Record<string, { date?: string; time?: string; scope?: "occurrence" | "future" } | null>;
   createdAt?: string;
   sourceType?: DatabaseEvent["source_type"];
   artistId?: string;

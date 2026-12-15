@@ -24,7 +24,7 @@ import {
   validateSubmitFormFields,
   type SubmitFieldErrors,
 } from "../model/validation";
-import { publicErrorMessage } from "../../../shared/forms/errorMessage";
+import { publicErrorMessage, recoveryHint } from "../../../shared/forms/errorMessage";
 import { notifySubmissionPublished, notifySubmissionReceived } from "../api/submissionNotification";
 import type { EventFormDraft } from "../../events/components/EventForm";
 import type { EventType } from "../../events/model/types";
@@ -157,6 +157,9 @@ export function useSubmitEventForm(authenticatedSubmitterName: string | null = n
   const [fieldErrors, setFieldErrors] = useState<SubmitFieldErrors>({});
   // Failure with no identifiable field — a rejected API call.
   const [serverError, setServerError] = useState<string | null>(null);
+  // The next step for a failure (connection, permission, upload…), derived
+  // from the raw error before it is turned into a message.
+  const [serverRecoveryHint, setServerRecoveryHint] = useState<string | null>(null);
   // Bumped on every failed submit attempt (validation or server) so
   // `FormErrorSummary` re-focuses even when the error text is unchanged.
   const [failedAttempt, setFailedAttempt] = useState(0);
@@ -613,6 +616,7 @@ export function useSubmitEventForm(authenticatedSubmitterName: string | null = n
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setServerError(null);
+    setServerRecoveryHint(null);
     const validationErrors = validateSubmitFormFields(
       {
         title: form.title,
@@ -760,6 +764,7 @@ export function useSubmitEventForm(authenticatedSubmitterName: string | null = n
           fallback: "We couldn't submit your event. Please try again.",
         })
       );
+      setServerRecoveryHint(recoveryHint(err));
       setFailedAttempt((attempt) => attempt + 1);
       // Clean up a flyer that was uploaded but whose submission failed, so we
       // don't leave an orphaned object. A member post keeps them: its retry
@@ -798,6 +803,7 @@ export function useSubmitEventForm(authenticatedSubmitterName: string | null = n
     isSubmitted,
     fieldErrors,
     serverError,
+    serverRecoveryHint,
     failedAttempt,
     resetSubmitted,
     flyerItems,

@@ -67,6 +67,12 @@ describe("FormErrorSummary", () => {
     expect(summary).toHaveFocus();
   });
 
+  it("adds a recovery hint under a server failure", () => {
+    render(<FormErrorSummary id="submit-error-summary" items={[]} serverMessage="We couldn't submit your event." serverHint="Check your connection, then try again." focusKey={1} />);
+    expect(screen.getByText("We couldn't submit your event.")).toBeInTheDocument();
+    expect(screen.getByText("Check your connection, then try again.")).toBeInTheDocument();
+  });
+
   it("moves focus to the field a summary link points at", () => {
     render(
       <>

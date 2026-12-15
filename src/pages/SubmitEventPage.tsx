@@ -66,6 +66,7 @@ export default function SubmitEventPage() {
     isSubmitted,
     fieldErrors,
     serverError,
+    serverRecoveryHint,
     failedAttempt,
     resetSubmitted,
     flyerItems,
@@ -326,6 +327,7 @@ export default function SubmitEventPage() {
                     })
                   )}
                   serverMessage={serverError}
+                  serverHint={serverRecoveryHint}
                   focusKey={failedAttempt}
                 />
                 <p className="submit-form__required-legend">* Required</p>

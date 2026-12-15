@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isNetworkError, publicErrorMessage } from "./errorMessage";
+import { isNetworkError, publicErrorMessage, recoveryHint } from "./errorMessage";
 
 const options = { fallback: "We couldn't submit your event. Please try again." };
 
@@ -71,5 +71,24 @@ describe("isNetworkError", () => {
   it("does not treat service rejections as network failures", () => {
     expect(isNetworkError(new Error("Choose a JPEG, PNG, or WebP image"))).toBe(false);
     expect(isNetworkError(null)).toBe(false);
+  });
+});
+
+describe("recoveryHint", () => {
+  it("names the next step for a connection failure and says entries are kept", () => {
+    expect(recoveryHint(new TypeError("Failed to fetch"))).toMatch(/check your connection/i);
+    expect(recoveryHint(new TypeError("Failed to fetch"))).toMatch(/entries are still here/i);
+  });
+
+  it("explains a permission refusal without exposing internals", () => {
+    const hint = recoveryHint({ code: "42501", message: 'new row violates row-level security policy' });
+    expect(hint).toMatch(/permission/i);
+    expect(hint).not.toMatch(/row-level security|42501/i);
+  });
+
+  it("covers upload and duplicate failures, and stays silent otherwise", () => {
+    expect(recoveryHint(new Error("Payload too large"))).toMatch(/file/i);
+    expect(recoveryHint({ code: "23505", message: "duplicate key value" })).toMatch(/already be saved/i);
+    expect(recoveryHint(new Error("Event title is required"))).toBeNull();
   });
 });

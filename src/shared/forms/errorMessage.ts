@@ -64,3 +64,32 @@ export function publicErrorMessage(error: unknown, options: PublicErrorOptions):
 
   return message;
 }
+
+/**
+ * The next step for a failure, when it can be named from the error alone.
+ *
+ * The message above says what went wrong; this says what the reader can do,
+ * so a permission, upload, connection or duplicate problem is recoverable
+ * rather than a dead end. It never reveals internals: it is fixed copy chosen
+ * by a coarse category.
+ */
+export function recoveryHint(error: unknown): string | null {
+  if (isNetworkError(error)) {
+    return "Check your connection, then try again. Your entries are still here.";
+  }
+  const message = readMessage(error) ?? "";
+  const code = typeof error === "object" && error !== null && "code" in error ? String((error as { code?: unknown }).code) : "";
+  if (/row-level security|permission denied|42501|not authorized/i.test(`${code} ${message}`)) {
+    return "You may not have permission for this action. Sign in with the right account, or contact the organizer.";
+  }
+  if (/storage|bucket|payload too large|mime|file size/i.test(message)) {
+    return "Check the file (format and size), then upload it again.";
+  }
+  if (/duplicate|already exists|23505/i.test(`${code} ${message}`)) {
+    return "This may already be saved. Check your events before submitting again.";
+  }
+  if (/violates|null value in column|constraint|22\d\d\d|23\d\d\d/i.test(`${code} ${message}`)) {
+    return "Check the highlighted fields and try again.";
+  }
+  return null;
+}

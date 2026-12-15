@@ -15,6 +15,12 @@ interface FormErrorSummaryProps {
   /** Failure with no identifiable field (server/network). */
   serverMessage?: string | null;
   /**
+   * Why the server refused, when it can be named safely (permission, upload,
+   * connection, duplicate). The message stays actionable; this only adds the
+   * next step, so a recoverable failure never reads as a dead end.
+   */
+  serverHint?: string | null;
+  /**
    * Changes whenever a submit attempt fails; the summary takes focus and
    * scrolls into view on each new value. Without it a second failed attempt
    * would leave the summary silently off-screen — the exact defect the P2-4
@@ -41,6 +47,7 @@ export default function FormErrorSummary({
   id,
   items,
   serverMessage,
+  serverHint,
   focusKey,
   heading = "Please fix the following:",
 }: FormErrorSummaryProps) {
@@ -61,6 +68,7 @@ export default function FormErrorSummary({
         {serverMessage ? "We couldn't submit this" : heading}
       </p>
       {serverMessage && <p className="form-error-summary__server">{serverMessage}</p>}
+      {serverMessage && serverHint && <p className="form-error-summary__hint">{serverHint}</p>}
       {items.length > 0 && (
         <ul className="form-error-summary__list">
           {items.map((item) => (

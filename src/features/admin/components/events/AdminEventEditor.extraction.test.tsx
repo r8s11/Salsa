@@ -969,9 +969,10 @@ describe("Admin flyer entity review", () => {
       expect(add).toBeDisabled();
       expect(
         within(organizer).getByText(
-          /To add a new organizer, include a website or Instagram under Edit organizer details\./
+          /To add a new organizer, include a website or Instagram — the server can't tell same-named organizers apart/
         )
       ).toBeInTheDocument();
+      expect(within(organizer).getByRole("button", { name: "Add it under Edit organizer details" })).toBeInTheDocument();
       // A venue with an address already has a signal.
       expect(
         within(group("Venue: studio five")).getByRole("button", { name: "Add as new venue" })

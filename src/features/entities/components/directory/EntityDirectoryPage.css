@@ -40,6 +40,21 @@
   /* Lesson fit belongs to instructors only, so it never shares a form with the borough. */
   .entity-directory__search:has(> .entity-directory__lesson) { grid-template-columns: minmax(14rem, 1.4fr) minmax(11rem, 0.55fr) auto; }
 }
+.entity-directory__query-field {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  border-radius: 24px;
+}
+@media (forced-colors: active) {
+  .entity-directory__query-field:focus-within {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  .entity-directory__query-field .liquid-metal-border {
+    display: none;
+  }
+}
 .entity-directory__search > .entity-directory__submit { grid-column: -2 / -1; }
 /* The clear action trails the submit button in the same row, so it never owns a column of its own. */
 .entity-directory__search > .entity-directory__clear { grid-column: -2 / -1; justify-self: end; min-height: 44px; }
@@ -391,18 +406,25 @@
   border: 1px solid var(--border-md);
   color: var(--text-bright);
 }
-.entity-directory__lesson legend {
+.entity-directory__lesson summary {
   grid-column: 1 / -1;
-  float: left;
   width: 100%;
   margin-bottom: 0;
   font-size: 0.875rem;
   font-weight: 800;
   color: var(--text-bright);
+  cursor: pointer;
 }
 .entity-directory__lesson small { font-size: 0.75rem; color: var(--text-dim); }
 .entity-directory__lesson :is(input, select) { transition: opacity 160ms ease; }
 .entity-directory__lesson :is(input, select):disabled { opacity: 0.55; cursor: not-allowed; }
+.entity-directory__draft-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-dim);
+}
+
 .entity-directory__search .entity-directory__check {
   display: flex;
   align-items: center;

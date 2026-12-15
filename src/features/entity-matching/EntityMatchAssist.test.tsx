@@ -64,6 +64,24 @@ describe("entity match keyboard flow", () => {
     expect(screen.getByLabelText("Venue Name")).toHaveFocus();
   });
 
+  it("caps matches at three behind an expander instead of hiding the rest", async () => {
+    const user = userEvent.setup();
+    client.searchEntityMatches.mockResolvedValue(
+      [1, 2, 3, 4, 5].map((n) => ({ id: `venue-${n}`, name: `Venue ${n}` }))
+    );
+    render(<VenueField />);
+
+    await user.type(screen.getByLabelText("Venue Name"), "Ven");
+    expect(await screen.findByRole("button", { name: /Link Venue 3/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Link Venue 4/ })).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: /Show 2 more listed venues/ }));
+    expect(await screen.findByRole("button", { name: /Link Venue 5/ })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Show fewer" }));
+    expect(screen.queryByRole("button", { name: /Link Venue 5/ })).toBeNull();
+  });
+
   it("returns focus to the name field after linking from an added-name typeahead", async () => {
     const user = userEvent.setup();
     const onPick = vi.fn();

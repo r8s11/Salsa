@@ -25,6 +25,7 @@ import {
   type SubmitFieldErrors,
 } from "../model/validation";
 import { publicErrorMessage, recoveryHint } from "../../../shared/forms/errorMessage";
+import { clearDraft as clearStoredDraft, loadDraft, saveDraft } from "../model/draftRecovery";
 import { notifySubmissionPublished, notifySubmissionReceived } from "../api/submissionNotification";
 import type { EventFormDraft } from "../../events/components/EventForm";
 import type { EventType } from "../../events/model/types";
@@ -137,7 +138,12 @@ export function useSubmitEventForm(authenticatedSubmitterName: string | null = n
   const { city: defaultCity } = useCity();
   const { metros } = useMetros();
   const { user } = useAuth();
-  const [form, setForm] = useState<EventFormDraft>(() => buildSubmitDraft(defaultCity ?? ""));
+  // A draft left by a refresh or a return visit is restored, merged over the
+  // current defaults, so the organizer continues instead of retyping. It is
+  // only read once, at mount.
+  const [restoredDraft] = useState(() => loadDraft(buildSubmitDraft(defaultCity ?? "")));
+  const [form, setForm] = useState<EventFormDraft>(() => restoredDraft?.form ?? buildSubmitDraft(defaultCity ?? ""));
+  const [recoveredDraftAt, setRecoveredDraftAt] = useState<number | null>(restoredDraft?.savedAt ?? null);
   // Extraction resolves asynchronously; reading `form` from a closure
   // captured when the request started would ignore anything the user typed
   // in the meantime. This ref always reflects the latest render's form, so
@@ -149,6 +155,11 @@ export function useSubmitEventForm(authenticatedSubmitterName: string | null = n
   }, [form]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  // Keep the in-progress draft recoverable. A submitted event clears it in
+  // `clearDraft` below, so a success never leaves a draft to come back to.
+  useEffect(() => {
+    if (!isSubmitted) saveDraft(form);
+  }, [form, isSubmitted]);
   // The links exactly as submitted, for the success screen; the form resets.
   const [submittedReview, setSubmittedReview] = useState<EntityReview | null>(null);
   // Signed-in submissions only: whether it went live straight away, and why not.
@@ -668,6 +679,8 @@ export function useSubmitEventForm(authenticatedSubmitterName: string | null = n
 
     setIsSubmitting(true);
     const clearDraft = () => {
+      clearStoredDraft();
+      setRecoveredDraftAt(null);
       setIsSubmitted(true);
       setForm(buildSubmitDraft(defaultCity ?? ""));
       setVenueLink(null);
@@ -804,6 +817,9 @@ export function useSubmitEventForm(authenticatedSubmitterName: string | null = n
     fieldErrors,
     serverError,
     serverRecoveryHint,
+    // When the restored draft was written, for a "picked up where you left off" note.
+    recoveredDraftAt,
+    dismissRecoveredDraft: () => setRecoveredDraftAt(null),
     failedAttempt,
     resetSubmitted,
     flyerItems,

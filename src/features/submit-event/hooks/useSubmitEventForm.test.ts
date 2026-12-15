@@ -115,6 +115,9 @@ const fullAck = {
 describe("useSubmitEventForm", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // A draft is now kept in local storage between renders; each test starts
+    // from an empty one so a previous test's draft is never restored.
+    window.localStorage.clear();
     mockAuth.user = { id: "user123", email: "a@b.com" };
     mockEventFlyers.uploadEventFlyer.mockResolvedValue({
       path: "user123/submission-abc/flyer.png",

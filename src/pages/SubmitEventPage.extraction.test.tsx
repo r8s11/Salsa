@@ -175,6 +175,7 @@ const uploadFlyer = async (user: ReturnType<typeof userEvent.setup>) => {
 describe("SubmitEventPage flyer extraction (Phase 3)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.localStorage.clear();
     Element.prototype.scrollIntoView = Element.prototype.scrollIntoView ?? (() => {});
     mockAuth.user = { id: "test-user-id", email: "test@example.com" };
     mockSubmissionAccess.useSubmissionAccess.mockReturnValue({

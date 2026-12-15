@@ -45,6 +45,12 @@ vi.mock("../../features/host/api/organizerAccessRepo", () => ({
       this.name = "OrganizerAccessError";
     }
   },
+  OrganizerConflictError: class OrganizerConflictError extends Error {
+    constructor(message: string) {
+      super(message);
+      this.name = "OrganizerConflictError";
+    }
+  },
 }));
 vi.mock("../../features/events/api/eventFlyers", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../features/events/api/eventFlyers")>()),
@@ -225,7 +231,8 @@ describe("HostEditEventPage", () => {
     await waitFor(() => {
       expect(updateOrganizerEvent).toHaveBeenCalledWith(
         "event-1",
-        expect.objectContaining({ title: "Havana Fridays Salsa Night" })
+        expect.objectContaining({ title: "Havana Fridays Salsa Night" }),
+        expect.anything()
       );
     });
   });
@@ -261,7 +268,8 @@ describe("HostEditEventPage", () => {
         expect.objectContaining({
           event_type: "live_music",
           event_types: ["live_music", "concert"],
-        })
+        }),
+        expect.anything()
       );
     });
   });
@@ -285,7 +293,8 @@ describe("HostEditEventPage", () => {
     await waitFor(() => {
       expect(updateOrganizerEvent).toHaveBeenCalledWith(
         "event-1",
-        expect.objectContaining({ city: "new-york-city", sublocation: "staten-island" })
+        expect.objectContaining({ city: "new-york-city", sublocation: "staten-island" }),
+        expect.anything()
       );
     });
   });
@@ -308,7 +317,8 @@ describe("HostEditEventPage", () => {
     await waitFor(() => {
       expect(updateOrganizerEvent).toHaveBeenCalledWith(
         "event-1",
-        expect.objectContaining({ city: "boston", sublocation: null })
+        expect.objectContaining({ city: "boston", sublocation: null }),
+        expect.anything()
       );
     });
   });
@@ -331,7 +341,8 @@ describe("HostEditEventPage", () => {
           source_type: expect.anything(),
           venue_id: expect.anything(),
           created_at: expect.anything(),
-        })
+        }),
+        expect.anything()
       );
     });
   });
@@ -398,7 +409,8 @@ describe("HostEditEventPage", () => {
     await waitFor(() => {
       expect(updateOrganizerEvent).toHaveBeenCalledWith(
         "event-1",
-        expect.objectContaining({ image_url: null, image_urls: null })
+        expect.objectContaining({ image_url: null, image_urls: null }),
+        expect.anything()
       );
     });
     await waitFor(() =>
@@ -435,7 +447,8 @@ describe("HostEditEventPage", () => {
     await screen.findByText("Host Event Detail");
     expect(updateOrganizerEvent).toHaveBeenCalledWith(
       "event-1",
-      expect.objectContaining({ image_url: null, image_urls: null })
+      expect.objectContaining({ image_url: null, image_urls: null }),
+      expect.anything()
     );
     expect(removeEventFlyer).not.toHaveBeenCalled();
   });
@@ -457,7 +470,8 @@ describe("HostEditEventPage", () => {
     await screen.findByText("Host Event Detail");
     expect(updateOrganizerEvent).toHaveBeenCalledWith(
       "event-1",
-      expect.objectContaining({ image_url: null, image_urls: null })
+      expect.objectContaining({ image_url: null, image_urls: null }),
+      expect.anything()
     );
     expect(removeEventFlyer).not.toHaveBeenCalled();
   });
@@ -501,7 +515,8 @@ describe("HostEditEventPage", () => {
       expect.objectContaining({
         image_url: "https://cdn.example.com/b.png",
         image_urls: ["https://cdn.example.com/b.png", "https://cdn.example.com/a.png"],
-      })
+      }),
+      expect.anything()
     );
     expect(removeEventFlyer).not.toHaveBeenCalled();
     expect(uploadEventFlyers).not.toHaveBeenCalled();

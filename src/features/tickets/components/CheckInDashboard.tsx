@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { GuestListPanel, type GuestListPanelProps } from "./GuestListPanel";
 import { AttendanceSummary } from "./AttendanceSummary";
 import { QRScannerPanel, type ScannerState } from "./QRScannerPanel";
@@ -22,7 +23,7 @@ export interface CheckInDashboardProps {
   onConfirmCheckIn?: () => void;
   onScanAgain?: () => void;
   online?: boolean;
-  manualLookup?: React.ReactNode;
+  manualLookup?: ReactNode;
   /** The guest list entry points, without duplicating the whole list. */
   search?: string;
   onSearchChange?: (value: string) => void;

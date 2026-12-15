@@ -9,7 +9,7 @@ import type { EntityReview } from "../../entity-matching/entityReview";
 import { flyerPayload } from "../model/eventFlyers";
 import { normalizeSubLocation, type SubLocation } from "../../metros/model/sublocation";
 import { normalizeNeighborhood } from "../../metros/model/neighborhood";
-import { UncertainWriteError, isUncertainFailure } from "./uncertainWrite";
+import { createEventRecord } from "./eventCreationService";
 
 export interface AdminEventPayload {
   title: string;
@@ -396,12 +396,7 @@ export async function memberPublishEvent(
   requestId: string,
   payload: Record<string, unknown>
 ): Promise<string> {
-  const { data, error } = await supabase.rpc("member_publish_event", {
-    p_request_id: requestId,
-    p_payload: payload,
-  });
-  if (error) throw new Error(error.message);
-  return data as string;
+  return createEventRecord({ channel: "member", requestId, payload });
 }
 
 export async function deleteEvent(id: string): Promise<void> {
@@ -435,19 +430,13 @@ export async function createEventAsAdmin(
   publish = true,
   requestId: string = crypto.randomUUID()
 ): Promise<string> {
-  const { data, error, status } = await supabase.rpc("save_event_with_entities", {
-    p_request_id: requestId,
-    p_event_id: null,
-    p_payload: {
-      ...payload,
-      submitter_id: submitter.id,
-      submitter_email: submitter.email,
-    },
-    p_publish: publish,
+  return createEventRecord({
+    channel: "admin-desk",
+    payload,
+    submitter,
+    publish,
+    requestId,
   });
-  if (error) throw isUncertainFailure(status, error) ? new UncertainWriteError() : new Error(error.message);
-  if (!data) throw new UncertainWriteError();
-  return data as string;
 }
 
 export async function duplicateEvent(

@@ -3,7 +3,7 @@ import type { DatabaseEvent, EventType } from "../../events/model/types";
 import { projectEventTaxonomy } from "../../events/api/eventsRepo";
 import type { SubLocation } from "../../metros/model/sublocation";
 import type { EventResponsibilityAck } from "../../events/model/eventResponsibility";
-import { UncertainWriteError, isUncertainFailure } from "../../events/api/uncertainWrite";
+import { createEventRecord } from "../../events/api/eventCreationService";
 
 export type OrganizerMemberRole = "owner" | "manager" | "editor";
 
@@ -214,15 +214,14 @@ export async function createOrganizerEvent(
   publish: boolean,
   requestId: string = crypto.randomUUID()
 ): Promise<string> {
-  const { data, error, status } = await supabase.rpc("organizer_create_event", {
-    p_request_id: requestId,
-    p_organizer_id: organizerId,
-    p_payload: payload,
-    p_publish: publish,
+  return createEventRecord({
+    channel: "organizer",
+    organizerId,
+    payload,
+    publish,
+    requestId,
+    mapError: repositoryError,
   });
-  if (error) throw isUncertainFailure(status, error) ? new UncertainWriteError() : repositoryError(error);
-  if (!data) throw new UncertainWriteError();
-  return data as string;
 }
 
 export async function deleteOrganizerEvent(eventId: string): Promise<void> {

@@ -1,4 +1,5 @@
 import { supabase } from "../../../lib/supabase";
+import { createEventRecord } from "../../events/api/eventCreationService";
 import type { AdminEventPayload } from "../../events/api/eventsRepo";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -8,6 +9,17 @@ export async function saveComposerEvent(
   payload: AdminEventPayload,
   publish: boolean | null
 ): Promise<string> {
+  if (id === null) {
+    const created = await createEventRecord({
+      channel: "admin-composer",
+      payload,
+      publish,
+    });
+    if (typeof created !== "string" || !UUID_PATTERN.test(created)) {
+      throw new Error("save_event_with_entities did not return an event UUID");
+    }
+    return created;
+  }
   const { data, error } = await supabase.rpc("save_event_with_entities", {
     p_event_id: id,
     p_payload: payload,

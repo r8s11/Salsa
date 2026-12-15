@@ -1,6 +1,8 @@
 import { supabase } from "../../../lib/supabase";
 import type { ActiveMetro, Metro } from "../model/metro";
 import type { ActiveLocation } from "../model/activeLocation";
+import { findCanonicalCity, type CityLookupResult } from "../model/cityLookup";
+import type { GeographicIdentityInput } from "../model/cityIdentity";
 
 interface MetroRow {
   slug: string;
@@ -41,6 +43,11 @@ export async function fetchMetros(): Promise<Metro[]> {
   const { data, error } = await supabase.from("metros").select(METRO_COLUMNS).order("name");
   if (error) throw new Error(error.message);
   return ((data ?? []) as MetroRow[]).map(toMetro);
+}
+
+/** Find an existing canonical city before any creation workflow makes a new one. */
+export async function lookupCity(input: GeographicIdentityInput): Promise<CityLookupResult> {
+  return findCanonicalCity(input, await fetchMetros());
 }
 
 /** Metros with approved upcoming events — the discovery surface. */

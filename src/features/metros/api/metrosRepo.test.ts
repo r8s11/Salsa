@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fetchActiveLocations } from "./metrosRepo";
+import { fetchActiveLocations, lookupCity } from "./metrosRepo";
 
-const { from, select } = vi.hoisted(() => ({ from: vi.fn(), select: vi.fn() }));
+const { from, select, order } = vi.hoisted(() => ({ from: vi.fn(), select: vi.fn(), order: vi.fn() }));
 vi.mock("../../../lib/supabase", () => ({ supabase: { from } }));
 
 beforeEach(() => {
   from.mockReset().mockReturnValue({ select });
-  select.mockReset();
+  select.mockReset().mockReturnValue({ order });
+  order.mockReset();
 });
 
 describe("fetchActiveLocations", () => {
@@ -34,5 +35,31 @@ describe("fetchActiveLocations", () => {
   it("propagates lookup failure rather than disguising it as zero", async () => {
     select.mockResolvedValue({ data: null, error: { message: "offline" } });
     await expect(fetchActiveLocations()).rejects.toThrow("offline");
+  });
+});
+
+describe("lookupCity", () => {
+  it("finds an existing metro through the canonical identity and returns its slug", async () => {
+    order.mockResolvedValue({
+      data: [
+        { slug: "salem-nh", name: "Salem", state_region: "NH", country_code: "US", latitude: null, longitude: null },
+        { slug: "salem-ma", name: "Salem", state_region: "MA", country_code: "US", latitude: null, longitude: null },
+      ],
+      error: null,
+    });
+    await expect(lookupCity({ name: "salem", region: "Massachusetts", country: "USA" })).resolves.toMatchObject({
+      status: "found",
+      match: { city: { slug: "salem-ma" } },
+    });
+    expect(from).toHaveBeenCalledExactlyOnceWith("metros");
+    expect(select).toHaveBeenCalledExactlyOnceWith("slug, name, state_region, country_code, latitude, longitude");
+    expect(order).toHaveBeenCalledExactlyOnceWith("name");
+  });
+
+  it("reports no match for an unregistered city", async () => {
+    order.mockResolvedValue({ data: [], error: null });
+    await expect(lookupCity({ name: "Austin", region: "TX", country: "US" })).resolves.toMatchObject({
+      status: "missing",
+    });
   });
 });

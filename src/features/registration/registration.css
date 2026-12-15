@@ -1,0 +1,122 @@
+/* Free event registration (session 596). Warm paper surface, one column,
+   readable at 320px: the form is what a guest fills in at the door or before. */
+
+.registration-page {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: var(--space-lg, 24px) var(--space-md, 16px) var(--space-2xl, 48px);
+  display: grid;
+  gap: var(--space-sm, 8px);
+}
+
+.registration-page h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  line-height: 1.15;
+}
+
+.registration-page__kicker {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.registration-page__when,
+.registration-page__where {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.registration-form {
+  display: grid;
+  gap: var(--space-md, 16px);
+  margin-top: var(--space-md, 16px);
+}
+
+.registration-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.registration-form__help {
+  font-weight: 400;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.registration-form input,
+.registration-form textarea,
+.registration-form select {
+  min-height: 44px;
+  padding: 10px 12px;
+  font: inherit;
+  font-weight: 400;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.registration-form textarea {
+  min-height: 5.5rem;
+  resize: vertical;
+}
+
+.registration-form input:focus-visible,
+.registration-form textarea:focus-visible,
+.registration-form select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.registration-form button {
+  min-height: 48px;
+  font: inherit;
+  font-weight: 600;
+  border: 0;
+  border-radius: var(--radius-md, 8px);
+  background: var(--accent);
+  color: var(--on-accent, #fff);
+  cursor: pointer;
+}
+
+.registration-form button[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.registration-form__error {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--error);
+  background: var(--error-surface, rgb(190 40 40 / 8%));
+}
+
+.registration-form__privacy {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-dim);
+}
+
+.registration-receipt {
+  display: grid;
+  gap: var(--space-sm, 8px);
+  margin-top: var(--space-md, 16px);
+  padding: var(--space-md, 16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--surface);
+}
+
+.registration-receipt h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.registration-receipt h2:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

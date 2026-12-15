@@ -46,33 +46,55 @@ export function TicketQuantityInput({
           Unlimited
         </label>
       )}
-      <input
-        id={id}
-        type="number"
-        inputMode="numeric"
-        min={min}
-        max={max}
-        value={unlimited ? "" : value ?? ""}
-        disabled={isDisabled || unlimited}
-        readOnly={readOnly}
-        aria-invalid={!!error}
-        placeholder={unlimited ? "Unlimited" : undefined}
-        onChange={(e) => {
-          const raw = e.target.value;
-          if (raw === "") {
-            onChange(null);
-            return;
-          }
-          const n = Number(raw);
-          onChange(Number.isFinite(n) ? n : null);
-        }}
-      />
+      <div>
+        <button
+          type="button"
+          aria-label="Decrease quantity"
+          disabled={isDisabled || readOnly || unlimited || value === null || value <= min}
+          onClick={() => onChange(value === null ? min : Math.max(min, value - 1))}
+        >
+          −
+        </button>
+        <input
+          id={id}
+          type="number"
+          inputMode="numeric"
+          min={min}
+          max={max}
+          value={unlimited ? "" : value ?? ""}
+          disabled={isDisabled || unlimited}
+          readOnly={readOnly}
+          aria-invalid={!!error}
+          aria-describedby={error ? `${id}-error` : helperText ? `${id}-help` : undefined}
+          placeholder={unlimited ? "Unlimited" : undefined}
+          onChange={(e) => {
+            const raw = e.target.value;
+            if (raw === "") {
+              onChange(null);
+              return;
+            }
+            const n = Number(raw);
+            onChange(Number.isFinite(n) ? n : null);
+          }}
+        />
+        <button
+          type="button"
+          aria-label="Increase quantity"
+          disabled={isDisabled || readOnly || unlimited || (max !== undefined && value !== null && value >= max)}
+          onClick={() => onChange(value === null ? min : max !== undefined ? Math.min(max, value + 1) : value + 1)}
+        >
+          +
+        </button>
+      </div>
       <span>
-        {min !== undefined && `min ${min}`}
-        {max !== undefined && ` / max ${max}`}
+        {unlimited ? "Unlimited" : <>min {min}{max !== undefined && ` / max ${max}`}</>}
       </span>
-      {helperText && !error && <p>{helperText}</p>}
-      {error && <p role="alert">{error}</p>}
+      {helperText && !error && <p id={`${id}-help`}>{helperText}</p>}
+      {error && (
+        <p id={`${id}-error`} role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

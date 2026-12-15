@@ -14,15 +14,7 @@ export interface PromoterProgramOverviewProps {
   permissionDenied?: boolean;
 }
 
-export function PromoterProgramOverview({
-  metrics,
-  loading = false,
-  error = null,
-  onViewPromoters,
-  onInvitePromoter,
-  onViewActivity,
-  permissionDenied = false,
-}: PromoterProgramOverviewProps) {
+export function PromoterProgramOverview({ metrics = [], loading = false, error = null, onViewPromoters, onInvitePromoter, onViewActivity, permissionDenied = false }: PromoterProgramOverviewProps = {}) {
   if (permissionDenied) {
     return <div role="alert">You do not have access to this program overview.</div>;
   }

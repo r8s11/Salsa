@@ -1,7 +1,5 @@
-export interface PromoterProfileCardProps { [key: string]: unknown; }
-
-export function PromoterProfileCard(props: PromoterProfileCardProps = {}) {
-  return <div data-component="PromoterProfileCard">{String((props as {label?:unknown}).label ?? "PromoterProfileCard")}</div>;
+export interface PromoterProfileCardProps { name: string; email?: string; stats?: { label: string; value: number | null }[]; onEdit?: () => void; }
+export function PromoterProfileCard({ name = "", email, stats = [], onEdit }: PromoterProfileCardProps = {}) {
+  return <article><h3>{name}</h3>{email && <p>{email}</p>}{stats.map((s,i)=><div key={i}>{s.label}: {s.value ?? "—"}</div>)}{onEdit && <button onClick={onEdit}>Edit</button>}</article>;
 }
-
 export default PromoterProfileCard;

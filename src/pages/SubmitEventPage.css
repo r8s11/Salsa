@@ -292,3 +292,30 @@
   margin: 0 0 var(--space-xl);
   text-align: left;
 }
+
+/* Publishing readiness: what still blocks, before the person presses Publish.
+   Amber (attention), never the error red: nothing has gone wrong yet. */
+.submit-form__readiness {
+  display: grid;
+  gap: var(--space-xs, 4px);
+  margin-bottom: var(--space-sm, 8px);
+  padding: var(--space-sm, 8px) 0 var(--space-sm, 8px) 12px;
+  border-left: 3px solid var(--desk-unset, #b45309);
+  font-size: 0.8125rem;
+}
+
+.submit-form__readiness-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.submit-form__readiness ul {
+  margin: 0;
+  padding-left: 1.1em;
+  color: var(--text-muted);
+}
+
+.submit-form__readiness-extra {
+  margin: 0;
+  color: var(--text-dim);
+}

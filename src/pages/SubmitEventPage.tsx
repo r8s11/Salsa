@@ -18,6 +18,9 @@ import { useAutoPublishEligibility } from "../features/submit-event/hooks/useAut
 import { useSubmitEventForm } from "../features/submit-event/hooks/useSubmitEventForm";
 import ExistingNightMatches from "../features/submit-event/components/ExistingNightMatches";
 import { workspacePath } from "../features/workspaces/model";
+import { checkSubmissionQuality } from "../features/admin/model/quality";
+import { publishingReadiness } from "../features/admin/model/publishingReadiness";
+import type { EventSubmission } from "../features/admin/model/submissions";
 import { useDanceStyleOptions } from "../features/workspaces/hooks/useDanceStyleOptions";
 import type { SubmitFieldName } from "../features/submit-event/model/validation";
 import FormErrorSummary from "../shared/forms/FormErrorSummary";
@@ -101,6 +104,27 @@ export default function SubmitEventPage() {
     setAcknowledgement,
     prefillWorkspaceContext,
   } = useSubmitEventForm(authenticatedSubmitterName);
+  // What still blocks publication: the same quality rules as moderation,
+  // read from the live draft. Recommendations are listed but never block.
+  // A half-filled draft is the normal case here, so the snapshot is taken
+  // field by field (draftToSubmission rejects an incomplete draft).
+  const readiness = publishingReadiness(
+    checkSubmissionQuality({
+      submitted_data: {
+        title: form.title,
+        description: form.description,
+        event_type: form.event_type,
+        city: form.city,
+        event_date: form.event_date,
+        event_time: form.event_time,
+        location: form.location,
+        host: form.host,
+        price_type: form.price_type,
+        image_url: form.image_url,
+        dance_styles: form.dance_styles,
+      },
+    } as unknown as EventSubmission)
+  );
   const submissionAccess = useSubmissionAccess(Boolean(user));
   const { willPublish } = useAutoPublishEligibility(Boolean(user));
   const [pristineForm] = useState(form);
@@ -390,6 +414,21 @@ export default function SubmitEventPage() {
                   />
                 )}
               </div>
+              {publishesNow && readiness.blocking.length > 0 && (
+                <div className="submit-form__readiness" role="status" aria-live="polite">
+                  <p className="submit-form__readiness-title">Before this can go live</p>
+                  <ul>
+                    {readiness.blocking.map((item) => (
+                      <li key={item.issue}>{item.message}</li>
+                    ))}
+                  </ul>
+                  {readiness.advisory.length > 0 && (
+                    <p className="submit-form__readiness-extra">
+                      Also worth adding: {readiness.advisory.map((item) => item.label).join(", ")}.
+                    </p>
+                  )}
+                </div>
+              )}
               {publishesNow && (
                 <EventResponsibilityChecklist
                   value={acknowledgement}

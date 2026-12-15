@@ -2,7 +2,6 @@ import { render, screen } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { TicketQuantitySelector } from "./TicketQuantitySelector";
 import { RegistrationQuestionField } from "./RegistrationQuestionField";
-import { LeadFollowPreference } from "./LeadFollowPreference";
 import { AttendeeDetailsForm } from "./AttendeeDetailsForm";
 import { RegistrationQuestionRenderer } from "./RegistrationQuestionRenderer";
 import { RegistrationSummary } from "./RegistrationSummary";
@@ -18,7 +17,6 @@ describe("tickets smoke", () => {
     render(<>
       <TicketQuantitySelector value={2} onChange={noop} />
       <RegistrationQuestionField question="Q?" value="" onChange={noop} />
-      <LeadFollowPreference value={false} onChange={noop} />
       <AttendeeDetailsForm value={{ name: "", email: "" }} onChange={noop} />
       <RegistrationQuestionRenderer questions={[{ id: "q", text: "Q?" }]} answers={{}} onChange={noop} />
       <RegistrationSummary ticketName="VIP" quantity={1} total={20} />

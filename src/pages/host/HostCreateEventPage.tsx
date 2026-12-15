@@ -40,6 +40,29 @@ import "./HostCreateEventPage.css";
 import ComposerPreview from "../../features/admin/components/events/ComposerPreview";
 import EventResponsibilityChecklist from "../../features/events/components/EventResponsibilityChecklist";
 import { emptyEventResponsibilityAck, hasEventResponsibilityAck } from "../../features/events/model/eventResponsibility";
+import { EntityFieldAssist } from "../../features/entity-matching/EntityMatchAssist";
+import type { EntityMatch, EntityReviewItem } from "../../features/entity-matching/entityReview";
+import { emptyEntityReview } from "../../features/entity-matching/entityReview";
+import {
+  chooseExisting,
+  listReviewEntries,
+  newReviewItem,
+  removeItem,
+} from "../../features/entity-matching/entityReviewState";
+import {
+  acceptKeptValue,
+  prefillFromRecord,
+  undoPrefill,
+  type RecordPrefill,
+} from "../../features/entity-matching/entityPrefill";
+
+type VenueField = "location" | "address";
+type VenueLink = {
+  matchId: string;
+  prefill: RecordPrefill<VenueField>;
+  previousVenue: EntityReviewItem | null;
+  previousVenueId: string;
+};
 
 export default function HostCreateEventPage() {
   const { user } = useAuth();
@@ -65,6 +88,8 @@ export default function HostCreateEventPage() {
   const [fieldErrors, setFieldErrors] = useState<SubmitFieldErrors>({});
   const [previewOpen, setPreviewOpen] = useState(false);
   const [acknowledgement, setAcknowledgement] = useState(emptyEventResponsibilityAck);
+  const [venueLink, setVenueLink] = useState<VenueLink | null>(null);
+  const [venueNeedsAttention, setVenueNeedsAttention] = useState<string | null>(null);
   /**
    * One id per create attempt: a retry after a lost response reuses it, so the
    * RPC returns the event it already created instead of making a second one.
@@ -76,9 +101,86 @@ export default function HostCreateEventPage() {
     organizerId || (manageable.length === 1 ? manageable[0].organizerId : "");
 
   const updateForm = (draft: EventFormDraft) => {
-    setForm(draft);
-    if (Object.keys(fieldErrors).length > 0) setFieldErrors(validateSubmitFormFields(draft));
+    let next = draft;
+    // A typed venue name that no longer matches the linked record must drop the
+    // canonical link instead of saving an event against the wrong venue.
+    if (
+      form.venue_id &&
+      draft.venue_id === form.venue_id &&
+      draft.location !== form.location
+    ) {
+      const review = draft.entity_review ?? emptyEntityReview();
+      const cleared = {
+        ...review,
+        venue: review.venue ? removeItem(review.venue) : null,
+      };
+      next = {
+        ...draft,
+        venue_id: "",
+        entity_review: listReviewEntries(cleared).length > 0 ? cleared : undefined,
+      };
+      setVenueLink(null);
+      setVenueNeedsAttention(null);
+    }
+    setForm(next);
+    if (Object.keys(fieldErrors).length > 0) setFieldErrors(validateSubmitFormFields(next));
   };
+
+  const linkVenue = (match: EntityMatch) => {
+    const current = form;
+    const { draft, prefill } = prefillFromRecord<EventFormDraft, VenueField>(current, match.name, [
+      { field: "location", label: "Venue name", value: match.name, follows: true },
+      { field: "address", label: "Address", value: match.address },
+    ]);
+    const venue: EntityReviewItem = {
+      ...chooseExisting(newReviewItem(current.location.trim() || match.name), match),
+      state: "MATCHED",
+    };
+    const review = { ...(current.entity_review ?? emptyEntityReview()), venue };
+    updateForm({ ...draft, venue_id: match.id, entity_review: review });
+    setVenueLink({
+      matchId: match.id,
+      prefill,
+      previousVenue: current.entity_review?.venue ?? null,
+      previousVenueId: current.venue_id,
+    });
+    setVenueNeedsAttention(
+      match.address?.trim()
+        ? null
+        : `${match.name} has no street address on its listing. Add it above so attendees can find the venue; a moderator can then update the venue record.`
+    );
+  };
+
+  const undoVenueLink = () => {
+    if (!venueLink) return;
+    const reverted = undoPrefill<EventFormDraft, VenueField>(form, venueLink.prefill);
+    const review = form.entity_review ?? emptyEntityReview();
+    const restored = { ...review, venue: venueLink.previousVenue };
+    updateForm({
+      ...reverted,
+      venue_id: venueLink.previousVenueId,
+      entity_review: listReviewEntries(restored).length > 0 ? restored : undefined,
+    });
+    setVenueLink(null);
+    setVenueNeedsAttention(null);
+  };
+
+  const acceptVenueValue = (field: VenueField) => {
+    if (!venueLink) return;
+    const { draft, prefill } = acceptKeptValue<EventFormDraft, VenueField>(
+      form,
+      venueLink.prefill,
+      field
+    );
+    setForm(draft);
+    setVenueLink({ ...venueLink, prefill });
+  };
+
+  const linkedVenue = form.entity_review?.venue;
+  const venuePrefill =
+    venueLink && linkedVenue?.decision === "existing" && linkedVenue.selected_id === venueLink.matchId
+      ? venueLink.prefill
+      : null;
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -261,6 +363,28 @@ export default function HostCreateEventPage() {
           onChange={updateForm}
           capabilities={CAPABILITIES.organizerCreate}
           errors={fieldErrors}
+          renderFieldAssist={(field) =>
+            field === "location" && (
+              <>
+                <EntityFieldAssist
+                  kind="venue"
+                  text={form.location}
+                  fieldId="event-location"
+                  searchEnabled={!form.venue_id}
+                  disabled={isSaving}
+                  onPick={linkVenue}
+                  prefill={venuePrefill}
+                  onUndo={undoVenueLink}
+                  onAcceptKept={acceptVenueValue}
+                />
+                {venueNeedsAttention && (
+                  <p className="event-form__hint" role="status">
+                    {venueNeedsAttention}
+                  </p>
+                )}
+              </>
+            )
+          }
           renderFlyerField={() => (
             <EventFlyersField
               items={flyers.items}

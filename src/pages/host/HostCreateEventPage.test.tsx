@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   updateOrganizerEvent: vi.fn(),
   uploadEventFlyers: vi.fn(),
   removeEventFlyer: vi.fn(),
+  searchEntityMatches: vi.fn(),
 }));
 vi.mock("../../contexts/useAuth", () => ({ useAuth: mocks.useAuth }));
 vi.mock("../../features/metros/hooks/useMetros", () => import("../../test/mockMetros"));
@@ -28,6 +29,10 @@ vi.mock("../../features/host/api/organizerAccessRepo", () => ({
   createOrganizerEvent: mocks.createOrganizerEvent,
   updateOrganizerEvent: mocks.updateOrganizerEvent,
   OrganizerAccessError: class OrganizerAccessError extends Error {},
+}));
+vi.mock("../../features/entity-matching/entityReviewClient", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../features/entity-matching/entityReviewClient")>()),
+  searchEntityMatches: mocks.searchEntityMatches,
 }));
 vi.mock("../../features/events/api/eventFlyers", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../features/events/api/eventFlyers")>()),
@@ -51,6 +56,7 @@ function renderPage() {
 describe("HostCreateEventPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.searchEntityMatches.mockResolvedValue([]);
   });
 
   it("U4 responsibility checklist allows private drafts and requires every check for publication", async () => {
@@ -116,6 +122,90 @@ describe("HostCreateEventPage", () => {
     await user.click(within(dialog).getByRole("button", { name: "Back to editing" }));
     expect(screen.queryByRole("dialog", { name: "Event preview" })).not.toBeInTheDocument();
     expect(screen.getByLabelText("Event Title *")).toHaveValue("Preview social");
+  });
+
+  it("links an existing venue, fills its details, and saves the canonical venue id", async () => {
+    const user = userEvent.setup();
+    const venue = {
+      id: "11111111-1111-4111-8111-111111111111",
+      name: "Gran Salón",
+      address: "123 Main St",
+      city: "Boston",
+      state_region: "MA",
+    };
+    mocks.useAuth.mockReturnValue({ user: { id: "user-1", email: "host@example.com" } });
+    mocks.useMyOrganizers.mockReturnValue({
+      data: [{ organizerId: "org-1", organizerName: "Boston Salsa Collective", organizerStatus: "active", memberRole: "owner" }],
+      isLoading: false,
+    });
+    mocks.searchEntityMatches.mockResolvedValue([venue]);
+    mocks.createOrganizerEvent.mockResolvedValue("evt-1");
+    renderPage();
+
+    await user.type(screen.getByLabelText("Event Title *"), "Gran Social");
+    await user.click(screen.getByRole("button", { name: "Social" }));
+    await user.type(screen.getByLabelText("Date *"), "2099-10-24");
+    await user.type(screen.getByLabelText("Venue Name"), "Gran");
+    expect(await screen.findByText(/123 Main St/)).toBeVisible();
+    expect(screen.getByText(/Boston, MA/)).toBeVisible();
+    await user.click(await screen.findByRole("button", { name: /Link Gran Salón/i }));
+
+    expect(screen.getByLabelText("Venue Name")).toHaveValue("Gran Salón");
+    expect(screen.getByLabelText("Address")).toHaveValue("123 Main St");
+    expect(screen.getByText(/Linked to the listed venue/i)).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Save Draft" }));
+    await waitFor(() =>
+      expect(mocks.createOrganizerEvent).toHaveBeenCalledWith(
+        "org-1",
+        expect.objectContaining({
+          venue_id: venue.id,
+          location: "Gran Salón",
+          address: "123 Main St",
+          entity_review: expect.objectContaining({
+            venue: expect.objectContaining({ decision: "existing", selected_id: venue.id }),
+          }),
+        }),
+        false,
+        expect.any(String)
+      )
+    );
+  });
+
+  it("flags a venue record with no address and clears the link when the venue name changes", async () => {
+    const user = userEvent.setup();
+    mocks.useAuth.mockReturnValue({ user: { id: "user-1", email: "host@example.com" } });
+    mocks.useMyOrganizers.mockReturnValue({
+      data: [{ organizerId: "org-1", organizerName: "Boston Salsa Collective", organizerStatus: "active", memberRole: "owner" }],
+      isLoading: false,
+    });
+    mocks.searchEntityMatches.mockResolvedValue([
+      { id: "22222222-2222-4222-8222-222222222222", name: "Hall Sin Dirección", city: "Boston" },
+    ]);
+    mocks.createOrganizerEvent.mockResolvedValue("evt-1");
+    renderPage();
+
+    await user.type(screen.getByLabelText("Event Title *"), "Hall Social");
+    await user.click(screen.getByRole("button", { name: "Social" }));
+    await user.type(screen.getByLabelText("Date *"), "2099-10-24");
+    await user.type(screen.getByLabelText("Venue Name"), "Hall");
+    await user.click(await screen.findByRole("button", { name: /Link Hall Sin Dirección/i }));
+
+    expect(screen.getByText(/no street address/i)).toBeVisible();
+    await user.type(screen.getByLabelText("Venue Name"), " Annex");
+    expect(screen.queryByText(/Linked to the listed venue/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/no street address/i)).not.toBeInTheDocument();
+    expect(await screen.findByText(/Already listed/i)).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Save Draft" }));
+    await waitFor(() =>
+      expect(mocks.createOrganizerEvent).toHaveBeenCalledWith(
+        "org-1",
+        expect.objectContaining({ venue_id: null, location: "Hall Sin Dirección Annex" }),
+        false,
+        expect.any(String)
+      )
+    );
   });
 
   it("uses the only active manageable organizer without showing a selector", async () => {

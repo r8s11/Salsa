@@ -25,7 +25,7 @@ describe("tickets smoke", () => {
     render(<>
       <TicketQuantityInput value={null} onChange={noop} />
       <TicketVisibilityControl value="public" onChange={noop} />
-      <TicketAvailabilityBadge available={3} total={10} />
+      <TicketAvailabilityBadge state="limited" detail="3/10" />
       <TicketCapacitySummary sold={4} capacity={10} />
       <TicketSalesWindow startsAt={null} endsAt={null} onChange={noop} />
       <TicketTypeCard name="VIP" price={20} available={2} onSelect={noop} />

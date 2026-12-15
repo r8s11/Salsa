@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 
 export interface TicketPriceInputProps {
   value: number | null;
@@ -36,6 +36,19 @@ export function TicketPriceInput({
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const isDisabled = disabled || loading;
+  // Typed text is kept apart from the numeric value so a half-typed amount
+  // ("12." or "0.0") is never rewritten into a rounded number mid-edit.
+  const [draft, setDraft] = useState<string | null>(null);
+  const shown = draft ?? (value === null ? "" : String(value));
+  const commit = (text: string) => {
+    setDraft(text);
+    if (text === "") {
+      onChange(null);
+      return;
+    }
+    const n = Number(text);
+    onChange(Number.isFinite(n) ? n : null);
+  };
 
   return (
     <div className="ticket-price-input" data-loading={loading || undefined}>
@@ -51,20 +64,13 @@ export function TicketPriceInput({
           min={min}
           max={max}
           step={step}
-          value={value ?? ""}
+          value={shown}
           disabled={isDisabled}
           readOnly={readOnly}
           aria-invalid={!!error}
           aria-describedby={error ? `${inputId}-error` : helperText ? `${inputId}-help` : undefined}
-          onChange={(e) => {
-            const raw = e.target.value;
-            if (raw === "") {
-              onChange(null);
-              return;
-            }
-            const n = Number(raw);
-            onChange(Number.isFinite(n) ? n : null);
-          }}
+          onChange={(e) => commit(e.target.value)}
+          onBlur={() => setDraft(null)}
         />
         {loading && <span aria-live="polite">Loading…</span>}
       </div>

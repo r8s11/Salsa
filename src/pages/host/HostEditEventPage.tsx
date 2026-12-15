@@ -20,7 +20,7 @@ import type { EventFormDraft } from "../../features/events/components/EventForm"
 import EventForm from "../../features/events/components/EventForm";
 import EventFlyersField from "../../features/events/components/EventFlyersField";
 import { removeEventFlyer, uploadEventFlyers } from "../../features/events/api/eventFlyers";
-import { eventFlyerList, flyerPayload } from "../../features/events/model/eventFlyers";
+import { eventFlyerList, flyerInUseElsewhere, flyerPayload } from "../../features/events/model/eventFlyers";
 import {
   finalFlyerUrls,
   storedFlyerUrls,
@@ -146,8 +146,14 @@ export default function HostEditEventPage() {
         draftToOrganizerUpdatePayload({ ...form, image_url: kept[0] ?? "", image_urls: kept })
       );
 
-      // Removed flyers leave storage only once the update that drops them has succeeded.
-      const removed = eventFlyerList(event).filter((url) => !kept.includes(url));
+      // Removed flyers leave storage only once the update that drops them has
+      // succeeded and no other event or series can still show the same object.
+      const removed = eventFlyerList(event).filter(
+        (url) =>
+          !kept.includes(url) &&
+          !event.series_id &&
+          !flyerInUseElsewhere(url, event.id, events)
+      );
       await Promise.allSettled(removed.map((url) => removeEventFlyer(url)));
 
       let flyerWarning: string | null = null;

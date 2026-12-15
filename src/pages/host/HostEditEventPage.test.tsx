@@ -409,6 +409,59 @@ describe("HostEditEventPage", () => {
     );
   });
 
+  it("keeps a removed flyer object when another event still shows it", async () => {
+    const user = userEvent.setup();
+    vi.mocked(useMyOrganizerEvents).mockReturnValue({
+      events: [
+        baseEvent,
+        {
+          ...baseEvent,
+          id: "event-2",
+          title: "Havana Saturdays",
+          image_url: "https://cdn.example.com/flyer.png",
+          image_urls: ["https://cdn.example.com/flyer.png"],
+        },
+      ],
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+    renderEdit();
+
+    await screen.findByRole("heading", { name: "Edit event" });
+    await user.click(screen.getByRole("button", { name: /Remove flyer 1/i }));
+    await user.click(screen.getByRole("button", { name: /Save Changes/i }));
+
+    await screen.findByText("Host Event Detail");
+    expect(updateOrganizerEvent).toHaveBeenCalledWith(
+      "event-1",
+      expect.objectContaining({ image_url: null, image_urls: null })
+    );
+    expect(removeEventFlyer).not.toHaveBeenCalled();
+  });
+
+  it("keeps a removed flyer object while its event belongs to a series", async () => {
+    const user = userEvent.setup();
+    vi.mocked(useMyOrganizerEvents).mockReturnValue({
+      events: [{ ...baseEvent, series_id: "series-1" }],
+      isLoading: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+    renderEdit();
+
+    await screen.findByRole("heading", { name: "Edit event" });
+    await user.click(screen.getByRole("button", { name: /Remove flyer 1/i }));
+    await user.click(screen.getByRole("button", { name: /Save Changes/i }));
+
+    await screen.findByText("Host Event Detail");
+    expect(updateOrganizerEvent).toHaveBeenCalledWith(
+      "event-1",
+      expect.objectContaining({ image_url: null, image_urls: null })
+    );
+    expect(removeEventFlyer).not.toHaveBeenCalled();
+  });
+
   it("keeps stored flyers when the update fails", async () => {
     const user = userEvent.setup();
     vi.mocked(updateOrganizerEvent).mockRejectedValue(new Error("boom"));

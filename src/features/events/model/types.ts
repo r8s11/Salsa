@@ -108,6 +108,8 @@ export interface DatabaseEvent {
   rsvp_enabled?: boolean;
   rsvp_closed?: boolean;
   rsvp_limit?: number | null;
+  /** Organizer switch for free registration (session 596). */
+  registration_open?: boolean;
 
   /**
    * Present only for a pending/rejected event_submission projected into the

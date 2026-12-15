@@ -116,6 +116,7 @@ const ArtistEventsPage = lazy(() => import("../features/artist-rsvp/pages/Artist
 const ArtistEventEditorPage = lazy(() => import("../features/artist-rsvp/pages/ArtistEventEditorPage"));
 const ArtistRsvpRosterPage = lazy(() => import("../features/artist-rsvp/pages/ArtistRsvpRosterPage"));
 const PublicArtistRsvpPage = lazy(() => import("../features/artist-rsvp/pages/PublicArtistRsvpPage"));
+const PublicRegistrationPage = lazy(() => import("../features/registration/pages/PublicRegistrationPage"));
 const GuestInquiryAccessPage = lazy(
   () => import("../features/instructor-inquiries/pages/GuestInquiryAccessPage")
 );
@@ -402,6 +403,7 @@ function App() {
               <Route path="shop/:collection" element={<CollectionPage />} />
               <Route path="events/:id" element={<EventsParamRoute />} />
               <Route path="events/:id/rsvp" element={<PublicArtistRsvpPage />} />
+              <Route path="events/:id/register" element={<PublicRegistrationPage />} />
               <Route path="events/:id/classes" element={<ClassesNearMePage />} />
               <Route path="e/:code" element={<ShortEventLinkPage />} />
               <Route path="itineraries/:city/:weekStart" element={<ItineraryPage />} />

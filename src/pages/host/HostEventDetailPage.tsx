@@ -29,6 +29,7 @@ import EventShareControls from "../../features/events/components/EventShareContr
 import EventDescription from "../../features/events/components/EventDescription";
 import { buildPublicEventUrl } from "../../features/events/model/eventSharing";
 import { useEventAttendees } from "../../features/host/hooks/useEventAttendees";
+import { setRegistrationOpen as saveRegistrationOpen } from "../../features/registration/api/registrationRepo";
 import { useEventCheckIns } from "../../features/host/hooks/useEventCheckIns";
 import AdminConfirmDialog from "../../features/admin/components/common/AdminConfirmDialog";
 import { deleteOrganizerEvent } from "../../features/host/api/organizerAccessRepo";
@@ -83,6 +84,9 @@ export default function HostEventDetailPage() {
   const organizerEvents = useMyOrganizerEvents();
   const { data: organizers = [] } = useMyOrganizers();
   const { attendees } = useEventAttendees(eventId);
+  const [registrationOverride, setRegistrationOverride] = useState<boolean | null>(null);
+  const [registrationBusy, setRegistrationBusy] = useState(false);
+  const [registrationError, setRegistrationError] = useState<string | null>(null);
   const { checkIns } = useEventCheckIns(eventId);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -145,6 +149,7 @@ export default function HostEventDetailPage() {
   const taxonomyDanceStyles = event.taxonomy_terms.filter(
     (term) => term.category === "dance_style"
   );
+  const currentRegistrationOpen = registrationOverride ?? Boolean(event.registration_open);
   const eventTypes = getEventTypes(event);
   const danceStyles =
     taxonomyDanceStyles.length > 0
@@ -495,6 +500,47 @@ export default function HostEventDetailPage() {
               className="host-event-detail__operation-link"
             />
           </Link>
+          <div className="host-event-detail__operation-card">
+            <div className="host-event-detail__operation-icon">
+              <Users size={20} aria-hidden="true" />
+            </div>
+            <div className="host-event-detail__operation-content">
+              <h3>Free registration</h3>
+              <p>
+                {event.status !== "approved"
+                  ? "Available once the event is approved."
+                  : currentRegistrationOpen
+                    ? "Open: the public form is taking names."
+                    : "Closed: guests can only be added by you."}
+              </p>
+              {event.status === "approved" && (
+                <>
+                  <button
+                    type="button"
+                    className="host-event-detail__operation-action"
+                    disabled={registrationBusy}
+                    aria-pressed={currentRegistrationOpen}
+                    onClick={async () => {
+                      setRegistrationError(null);
+                      setRegistrationBusy(true);
+                      try {
+                        await saveRegistrationOpen(event.id, !currentRegistrationOpen);
+                        setRegistrationOverride(!currentRegistrationOpen);
+                      } catch (failure) {
+                        setRegistrationError(failure instanceof Error ? failure.message : "We couldn't change registration.");
+                      } finally {
+                        setRegistrationBusy(false);
+                      }
+                    }}
+                  >
+                    {registrationBusy ? "Saving…" : currentRegistrationOpen ? "Close registration" : "Open registration"}
+                  </button>
+                  {currentRegistrationOpen && <Link to={`/events/${event.id}/register`}>View the public form</Link>}
+                  {registrationError && <p role="alert">{registrationError}</p>}
+                </>
+              )}
+            </div>
+          </div>
 
           <Link
             to={`/host/events/${event.id}/check-in`}

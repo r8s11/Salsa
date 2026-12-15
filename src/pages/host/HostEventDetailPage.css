@@ -385,3 +385,27 @@
     font-size: 2rem;
   }
 }
+
+/* Free registration switch: a plain pressed-state button inside the card. */
+.host-event-detail__operation-action {
+  min-height: 36px;
+  margin-top: 6px;
+  padding: 6px 12px;
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.host-event-detail__operation-action[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.host-event-detail__operation-action[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}

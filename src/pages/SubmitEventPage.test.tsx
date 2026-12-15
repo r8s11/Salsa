@@ -60,6 +60,7 @@ const tickResponsibilities = () => {
 describe("SubmitEventPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.localStorage.clear();
     entities.fetchEntityDetail.mockResolvedValue(null);
     vi.mocked(useOwnProfile).mockReturnValue({
       profile: null,

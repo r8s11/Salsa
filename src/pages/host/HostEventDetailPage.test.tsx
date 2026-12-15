@@ -420,14 +420,26 @@ describe("HostEventDetailPage — Operations Dashboard", () => {
 
   /* ── Event Operations ── */
 
-  it("shows operations section with attendees and check-in links", async () => {
+  it("shows operations section with attendees, check-in and ticket type links", async () => {
     renderDetail("base");
 
     await screen.findByRole("heading", { name: "Event Operations" });
     expect(screen.getByText("Attendees")).toBeInTheDocument();
     expect(screen.getByText("Check-in")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /ticket types/i })).toHaveAttribute(
+      "href",
+      "/host/events/base/tickets"
+    );
     expect(screen.getByText(/no attendees yet/i)).toBeInTheDocument();
     expect(screen.getByText(/no one checked in yet/i)).toBeInTheDocument();
+  });
+
+  it("hides the ticket types operation for editors", async () => {
+    mockOrganizerData("editor");
+
+    renderDetail("base");
+    await screen.findByRole("heading", { name: "Event Operations" });
+    expect(screen.queryByRole("link", { name: /ticket types/i })).not.toBeInTheDocument();
   });
 
   /* ── Actions ── */

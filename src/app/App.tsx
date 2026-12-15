@@ -90,6 +90,7 @@ const HostEventDetailPage = lazy(() => import("../pages/host/HostEventDetailPage
 const HostAttendeeListPage = lazy(() => import("../pages/host/HostAttendeeListPage"));
 const HostAttendeeEditPage = lazy(() => import("../pages/host/HostAttendeeEditPage"));
 const HostCheckInPage = lazy(() => import("../pages/host/HostCheckInPage"));
+const HostTicketTypesPage = lazy(() => import("../pages/host/HostTicketTypesPage"));
 const HostEventImportPage = lazy(() => import("../pages/host/HostEventImportPage"));
 const BulkFlyerImportPage = lazy(() => import("../features/flyer-import/BulkFlyerImportPage"));
 const HostOrganizationPage = lazy(() => import("../pages/host/HostOrganizationPage"));
@@ -338,6 +339,7 @@ function App() {
                 element={<HostAttendeeEditPage />}
               />
               <Route path="events/:eventId/check-in" element={<HostCheckInPage />} />
+              <Route path="events/:eventId/tickets" element={<HostTicketTypesPage />} />
               {MANAGED_KINDS.map((kind) => (
                 <Route key={kind} path={`${WORKSPACE_SEGMENTS[kind]}/:id`}>
                   <Route index element={<EntityWorkspaceOverviewPage kind={kind} />} />

@@ -7,6 +7,7 @@ import {
   ImageOff,
   Users,
   QrCode,
+  Ticket,
   Mail,
   AtSign,
   Globe,
@@ -516,6 +517,26 @@ export default function HostEventDetailPage() {
               className="host-event-detail__operation-link"
             />
           </Link>
+
+          {canEdit && (
+            <Link
+              to={`/host/events/${event.id}/tickets`}
+              className="host-event-detail__operation-card"
+            >
+              <div className="host-event-detail__operation-icon">
+                <Ticket size={20} aria-hidden="true" />
+              </div>
+              <div className="host-event-detail__operation-content">
+                <h3>Ticket types</h3>
+                <p>Create and manage ticket options for this event.</p>
+              </div>
+              <ExternalLink
+                size={14}
+                aria-hidden="true"
+                className="host-event-detail__operation-link"
+              />
+            </Link>
+          )}
         </div>
       </article>
       {deleteOpen && (

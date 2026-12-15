@@ -1,0 +1,130 @@
+.host-ticket-types {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.host-ticket-types__title {
+  margin: 0 0 0.25rem;
+  color: var(--admin-text-primary);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.host-ticket-types__subtitle {
+  margin: 0 0 1.5rem;
+  color: var(--admin-text-muted);
+  font-size: 0.875rem;
+}
+
+.host-ticket-types__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.host-ticket-types__list {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0 2rem;
+}
+
+.host-ticket-type-card {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-lg);
+  background: var(--admin-surface);
+}
+
+.host-ticket-type-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.host-ticket-type-card__name {
+  margin: 0;
+  color: var(--admin-text-primary);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.host-ticket-type-card__price {
+  color: var(--admin-text-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.host-ticket-type-card__meta {
+  margin: 0.5rem 0 0;
+  color: var(--admin-text-muted);
+  font-size: 0.8125rem;
+}
+
+.host-ticket-type-card__actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.875rem;
+}
+
+.host-ticket-types__form {
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius-lg);
+  background: var(--admin-surface);
+}
+
+.host-ticket-type-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.host-ticket-type-form__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+}
+
+.host-ticket-type-form__field {
+  display: grid;
+  gap: 0.375rem;
+  color: var(--admin-text-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.host-ticket-type-form__field input,
+.host-ticket-type-form__field textarea,
+.host-ticket-type-form__field select {
+  min-height: 44px;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  background: var(--admin-surface);
+  color: var(--admin-text-primary);
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+
+.host-ticket-type-form__field textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+
+.host-ticket-type-form__actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.host-ticket-type-form__error {
+  margin: 0;
+  color: var(--admin-danger);
+  font-size: 0.8125rem;
+}

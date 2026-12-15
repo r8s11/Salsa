@@ -74,6 +74,21 @@ describe("HostCreateEventPage", () => {
     await waitFor(() => expect(mocks.createOrganizerEvent).toHaveBeenLastCalledWith("org-1", expect.objectContaining({ publication_ack: { admission_payments: true, signup_counts: true, guest_notices: true, version: "2026-11-14" } }), true, expect.any(String)));
   });
 
+  it("shows inline basics validation on the shared organizer form", async () => {
+    const user = userEvent.setup();
+    mocks.useAuth.mockReturnValue({ user: { id: "user-1", email: "host@example.com" } });
+    mocks.useMyOrganizers.mockReturnValue({
+      data: [{ organizerId: "org-1", organizerName: "Artist organizer", organizerStatus: "active", memberRole: "owner" }],
+      isLoading: false,
+    });
+    renderPage();
+    await user.click(screen.getByRole("button", { name: "Save Draft" }));
+    expect(screen.getByText("Please enter an event title.")).toBeVisible();
+    expect(screen.getByLabelText("Event Title *")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByText("Choose an event type.")).toBeVisible();
+    expect(mocks.createOrganizerEvent).not.toHaveBeenCalled();
+  });
+
   it("uses the only active manageable organizer without showing a selector", async () => {
     mocks.useAuth.mockReturnValue({ user: { id: "user-1", email: "host@example.com" } });
     mocks.useMyOrganizers.mockReturnValue({

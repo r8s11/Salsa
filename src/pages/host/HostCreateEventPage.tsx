@@ -27,6 +27,10 @@ import {
   buildEmptyAdminForm,
   validateAdminEventForm,
 } from "../../features/admin/model/adminEventForm";
+import {
+  validateSubmitFormFields,
+  type SubmitFieldErrors,
+} from "../../features/submit-event/model/validation";
 import { useCity } from "../../contexts/useCity";
 import AdminErrorBanner from "../../features/admin/components/common/AdminErrorBanner";
 import AdminLoadingState from "../../features/admin/components/common/AdminLoadingState";
@@ -57,6 +61,7 @@ export default function HostCreateEventPage() {
   const flyers = useHostFlyers();
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<SubmitFieldErrors>({});
   const [acknowledgement, setAcknowledgement] = useState(emptyEventResponsibilityAck);
   /**
    * One id per create attempt: a retry after a lost response reuses it, so the
@@ -67,6 +72,11 @@ export default function HostCreateEventPage() {
 
   const selectedOrganizerId =
     organizerId || (manageable.length === 1 ? manageable[0].organizerId : "");
+
+  const updateForm = (draft: EventFormDraft) => {
+    setForm(draft);
+    if (Object.keys(fieldErrors).length > 0) setFieldErrors(validateSubmitFormFields(draft));
+  };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -80,9 +90,11 @@ export default function HostCreateEventPage() {
     }
     const validationError = validateAdminEventForm(form);
     if (validationError) {
+      setFieldErrors(validateSubmitFormFields(form));
       setError(validationError);
       return;
     }
+    setFieldErrors({});
     if (!selectedOrganizerId) {
       setError(
         "Choose an active organizer with owner or manager access before creating this event."
@@ -215,7 +227,7 @@ export default function HostCreateEventPage() {
       </header>
       <ContextHelp context={{ surface: "host-events", hasOrganizerAccess: true, canCreateEvents: true }} />
 
-      <form onSubmit={submit}>
+      <form onSubmit={submit} noValidate>
         <section
           className="admin-card host-create-event__organizer"
           role="group"
@@ -244,8 +256,9 @@ export default function HostCreateEventPage() {
         )}
         <EventForm
           draft={form}
-          onChange={setForm}
+          onChange={updateForm}
           capabilities={CAPABILITIES.organizerCreate}
+          errors={fieldErrors}
           renderFlyerField={() => (
             <EventFlyersField
               items={flyers.items}

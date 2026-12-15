@@ -44,6 +44,19 @@ describe("createEventRecord", () => {
     );
   });
 
+  it("sends the same request id on a retry, so a duplicate create is answered with the first event", async () => {
+    // The server deduplicates (actor, request id) under an advisory lock; the
+    // client's part is to reuse the id rather than mint a new one per attempt.
+    mocks.rpc.mockResolvedValueOnce({ data: "event-1", error: null });
+    mocks.rpc.mockResolvedValueOnce({ data: "event-1", error: null });
+    const attempt = () =>
+      createEventRecord({ channel: "admin-composer", payload: { title: "Salsa Night" }, publish: false, requestId: "request-retry" });
+    expect(await attempt()).toBe("event-1");
+    expect(await attempt()).toBe("event-1");
+    const ids = mocks.rpc.mock.calls.map(([, args]) => (args as { p_request_id: string }).p_request_id);
+    expect(ids).toEqual(["request-retry", "request-retry"]);
+  });
+
   it("marks lost admin composer responses as uncertain instead of retrying silently", async () => {
     mocks.rpc.mockResolvedValue({ data: null, error: { message: "network" }, status: 503 });
     await expect(

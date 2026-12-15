@@ -643,7 +643,10 @@ export default function AdminEventsPage() {
       id,
       draftToAdminPayload(form),
       intent === "publish" ? true : intent === "draft" ? false : null,
-      id === null ? composerRequestId.current : undefined
+      id === null ? composerRequestId.current : undefined,
+      // The version this editor loaded: a save from another tab or person is a
+      // conflict, not an overwrite.
+      id !== null && formView.mode === "edit" ? formView.event.updated_at : null
     );
     if (id === null) composerRequestId.current = crypto.randomUUID();
     void queryClient.invalidateQueries({ queryKey: ["events"] });

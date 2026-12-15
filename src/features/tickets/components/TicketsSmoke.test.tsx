@@ -21,7 +21,7 @@ describe("tickets smoke", () => {
       <RegistrationQuestionRenderer questions={[{ id: "q", text: "Q?" }]} answers={{}} onChange={noop} />
       <RegistrationSummary ticketName="VIP" quantity={1} total={20} />
       <RegistrationErrorState message="err" onRetry={noop} />
-      <TicketSelector options={[{ id: "a", name: "A", price: 10, available: 5 }]} selectedId={null} onSelect={noop} />
+      <TicketSelector options={[{ id: "a", name: "A", price: 10 }]} selectedId={null} onSelect={noop} />
       <RegistrationForm attendee={{ name: "", email: "" }} onAttendeeChange={noop} questions={[]} answers={{}} onAnswer={noop} follow={false} onFollowChange={noop} ticketOptions={[]} selectedTicket={null} onSelectTicket={noop} quantity={1} total={0} onSubmit={noop} />
     </>);
     expect(screen.getAllByText(/.*/).length).toBeGreaterThan(0);

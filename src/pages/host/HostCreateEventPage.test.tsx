@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -87,6 +87,35 @@ describe("HostCreateEventPage", () => {
     expect(screen.getByLabelText("Event Title *")).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByText("Choose an event type.")).toBeVisible();
     expect(mocks.createOrganizerEvent).not.toHaveBeenCalled();
+  });
+
+  it("previews the complete draft before saving and returns to editing", async () => {
+    const user = userEvent.setup();
+    mocks.useAuth.mockReturnValue({ user: { id: "user-1", email: "host@example.com" } });
+    mocks.useMyOrganizers.mockReturnValue({
+      data: [{ organizerId: "org-1", organizerName: "Artist organizer", organizerStatus: "active", memberRole: "owner" }],
+      isLoading: false,
+    });
+    renderPage();
+    await user.type(screen.getByLabelText("Event Title *"), "Preview social");
+    await user.click(screen.getByRole("button", { name: "Social" }));
+    await user.type(screen.getByLabelText("Date *"), "2099-10-24");
+    await user.type(screen.getByLabelText("Start Time"), "20:00");
+    await user.type(screen.getByLabelText("Venue Name"), "Studio 1");
+    await user.type(screen.getByLabelText("Description"), "A night of salsa");
+    await user.click(screen.getByRole("button", { name: "Preview event" }));
+
+    const dialog = screen.getByRole("dialog", { name: "Event preview" });
+    expect(within(dialog).getByRole("heading", { name: "Preview social" })).toBeVisible();
+    expect(within(dialog).getByText(/2099-10-24 · 20:00/)).toBeVisible();
+    expect(within(dialog).getByText(/Studio 1/)).toBeVisible();
+    expect(within(dialog).getByText("A night of salsa")).toBeVisible();
+    expect(within(dialog).getByText(/Social/)).toBeVisible();
+    expect(mocks.createOrganizerEvent).not.toHaveBeenCalled();
+
+    await user.click(within(dialog).getByRole("button", { name: "Back to editing" }));
+    expect(screen.queryByRole("dialog", { name: "Event preview" })).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Event Title *")).toHaveValue("Preview social");
   });
 
   it("uses the only active manageable organizer without showing a selector", async () => {

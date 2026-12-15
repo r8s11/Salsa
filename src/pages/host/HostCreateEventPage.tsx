@@ -37,6 +37,7 @@ import AdminLoadingState from "../../features/admin/components/common/AdminLoadi
 import HostBackLink from "../../features/host/components/HostBackLink";
 import OrganizerSelect from "../../features/host/components/OrganizerSelect";
 import "./HostCreateEventPage.css";
+import ComposerPreview from "../../features/admin/components/events/ComposerPreview";
 import EventResponsibilityChecklist from "../../features/events/components/EventResponsibilityChecklist";
 import { emptyEventResponsibilityAck, hasEventResponsibilityAck } from "../../features/events/model/eventResponsibility";
 
@@ -62,6 +63,7 @@ export default function HostCreateEventPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<SubmitFieldErrors>({});
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [acknowledgement, setAcknowledgement] = useState(emptyEventResponsibilityAck);
   /**
    * One id per create attempt: a retry after a lost response reuses it, so the
@@ -271,6 +273,13 @@ export default function HostCreateEventPage() {
         />
         <EventResponsibilityChecklist value={acknowledgement} onChange={setAcknowledgement} disabled={isSaving} />
         <div className="host-create-event__actions">
+          <button
+            type="button"
+            className="admin-btn admin-btn--secondary"
+            onClick={() => setPreviewOpen(true)}
+          >
+            Preview event
+          </button>
           <Link to="/host/events" className="admin-btn admin-btn--secondary">
             Cancel
           </Link>
@@ -292,6 +301,13 @@ export default function HostCreateEventPage() {
           </button>
         </div>
       </form>
+      {previewOpen && (
+        <ComposerPreview
+          form={form}
+          imageUrls={flyers.entries.map((entry) => entry.url).filter(Boolean)}
+          onClose={() => setPreviewOpen(false)}
+        />
+      )}
     </section>
   );
 }

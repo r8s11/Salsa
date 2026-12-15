@@ -131,8 +131,10 @@ describe("Admin flyer upload recovery", () => {
     await user.click(screen.getByRole("button", { name: "Move flyer 2 earlier" }));
     await user.click(screen.getByRole("button", { name: "Preview event" }));
     expect(
-      within(screen.getByRole("dialog", { name: "Event preview" })).getByRole("img")
-    ).toHaveAttribute("src", SAVED_B);
+      within(screen.getByRole("dialog", { name: "Event preview" }))
+        .getAllByRole("img")
+        .map((image) => image.getAttribute("src"))
+    ).toEqual([SAVED_B, SAVED_A]);
     await user.click(screen.getByRole("button", { name: "Back to editing" }));
 
     await user.click(screen.getByRole("button", { name: "Save draft" }));

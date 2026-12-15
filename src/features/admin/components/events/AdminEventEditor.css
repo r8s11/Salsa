@@ -312,12 +312,20 @@
   font-size: 0.875rem;
   line-height: 1.5;
 }
-.composer-preview img {
+.composer-preview__flyers {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+}
+.composer-preview__flyers img {
   max-width: 100%;
   max-height: 320px;
   object-fit: contain;
   display: block;
-  margin: 24px auto;
+  margin: 0 auto;
+}
+.composer-preview__line {
+  display: block;
 }
 .composer-preview h3 {
   font-size: 1.5rem;

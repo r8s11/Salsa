@@ -151,10 +151,11 @@ describe("ComposerEntitySelect", () => {
     const onSelect = vi.fn();
     render(
       <div className="admin-shell">
-        <ComposerEntitySelect kind="organizer" value={{ id: "e-1", name: "Salsa House", city: "Boston" }} onSelect={onSelect} city="Boston" />
+        <ComposerEntitySelect kind="organizer" value={{ id: "e-1", name: "Salsa House", city: "Boston", address: "10 Main St" }} onSelect={onSelect} city="Boston" />
       </div>
     );
     expect(screen.getByText("Salsa House · Boston")).toBeInTheDocument();
+    expect(screen.getByText("10 Main St")).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Organizer" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Remove organizer" }));
     expect(onSelect).toHaveBeenCalledWith(null);

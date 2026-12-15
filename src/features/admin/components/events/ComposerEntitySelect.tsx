@@ -598,6 +598,7 @@ export default function ComposerEntitySelect({
           <span>
             {value.name}
             {value.city ? ` · ${value.city}` : ""}
+            {value.address ? <small className="composer-entity__selected-address">{value.address}</small> : null}
           </span>
           <button
             type="button"

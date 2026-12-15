@@ -146,6 +146,31 @@ describe("ComposerEntitySelect", () => {
     expect(mocks.uploadAdminEntityImage).toHaveBeenCalledWith(file);
   });
 
+  it("shows the selected entity and clears it when Change is pressed", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    render(
+      <div className="admin-shell">
+        <ComposerEntitySelect kind="organizer" value={{ id: "e-1", name: "Salsa House", city: "Boston" }} onSelect={onSelect} city="Boston" />
+      </div>
+    );
+    expect(screen.getByText("Salsa House · Boston")).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Organizer" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Remove organizer" }));
+    expect(onSelect).toHaveBeenCalledWith(null);
+  });
+
+  it("offers no results list for a short query and keeps the input usable", async () => {
+    const user = userEvent.setup();
+    renderSelect();
+    const input = screen.getByRole("combobox", { name: "Organizer" });
+    await user.type(input, "a");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    await user.type(input, "b");
+    expect(input).toHaveValue("ab");
+    expect(mocks.searchEntityMatches).not.toHaveBeenCalled();
+  });
+
   it("fails closed when duplicate lookup fails", async () => {
     const user = userEvent.setup();
     renderSelect();

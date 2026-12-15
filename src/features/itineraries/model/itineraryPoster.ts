@@ -3,7 +3,7 @@
 import "temporal-polyfill/global";
 import { databaseEventToScheduleX } from "../../events/model/convert";
 import { resolveEventFlyer } from "../../events/components/event-modal/eventModalImage";
-import { POSTER_CITY_CODES, POSTER_SIZE } from "../../events/components/event-modal/posterFormat";
+import { POSTER_SIZE, posterCityCode } from "../../events/components/event-modal/posterFormat";
 import { spotlightNights, type ScheduledEntry, type ScheduleNight } from "./schedule";
 import type { Itinerary } from "./types";
 import { formatWeekRange, startTimeLabel } from "./week";
@@ -112,7 +112,7 @@ export function buildItineraryPosterModel(input: {
   return {
     format,
     title: itinerary.title,
-    catalogue: `SS-W${isoWeek} · ${POSTER_CITY_CODES[itinerary.city] ?? itinerary.city.toUpperCase()}`,
+    catalogue: `SS-W${isoWeek} · ${posterCityCode(itinerary.city) || itinerary.city.toUpperCase()}`,
     cityName,
     weekLabel: formatWeekRange(itinerary.weekStart),
     tiles,

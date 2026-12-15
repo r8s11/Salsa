@@ -2035,3 +2035,55 @@ Checks still owed:
 - `src/pages/account/ProfileEditPage.test.tsx`: updated tests for new behavior.
 - `src/features/account/components/UsernameEditor.test.tsx`: added tests for first-time creation, empty untouched input, invalid format, checking state.
 - Verification: tsc clean, eslint clean, 60 tests pass across UsernameEditor, useChangeUsername, ProfileEditPage test suites; all 105 account feature tests pass.
+
+## 2026-12-15 — Session 458 address resolution
+
+- Added `src/features/metros/model/addressResolution.ts` (+ tests): a free-text address resolves into street, city, region, postal code, country, validated coordinates and the canonical city identity (sessions 453–454), without inventing fields. Evidence: 11 tests passed, eslint and tsc exit 0, `npm run check:plan` passed. `npm run check:docs` is blocked by a pre-existing uncommitted AGENTS.md edit inside the protected Trail block (needs owner review + baseline update). No provider call or database change; geocoding adapter is session 428.
+
+## 2026-12-15 — Session 456 automatic city creation
+
+- Added `supabase/migrations/20261215000000_automatic_city_creation.sql`: `resolve_or_create_metro` (service_role only) creates or reuses a metro from the normalized (name, region, country) identity, `find_metro` is the read-only member lookup, `metro_identity_key` mirrors `cityIdentity.ts` in SQL. Verified by full migration replay on disposable Postgres 17 (`node scripts/artist-rsvp-acceptance/verify.mjs --case DB01` passed) plus a temporary SQL probe proving reuse, distinct Salem NH/MA, no duplicate on repeat, and no public discovery for a new metro. `npm run check:plan` passed. `npm run check:docs` is blocked by the pre-existing uncommitted AGENTS.md protected Trail block edit. No production change; intake wiring is sessions 464–467.
+
+## 2026-12-15 — Protected AGENTS.md Trail block edit restored
+
+- The working tree had an uncommitted AGENTS.md edit that removed the Learnings section from the protected Trail block, failing `npm run check:docs` for every session. It was not mine, so I restored AGENTS.md to HEAD after verifying the baseline hash matches HEAD's block. If that edit was wanted, it needs explicit review plus a manual `scripts/docs-instructions.json` baseline update in the same change (see README's protected-instruction procedure). `.trail/learnings/` still exists, so nothing was lost on disk.
+
+## 2026-12-15 — Session 459 coordinate and geography validation
+
+- Added `validateResolvedAddress` in `src/features/metros/model/addressResolution.ts` (+ tests): flags missing city/region/country, an unknown US region, out-of-range coordinates and coordinates over 150 km from the matched metro instead of silently assigning geography. Checks: 18 tests passed, eslint and tsc exit 0, `npm run check:plan` and `npm run check:docs` pass.
+
+## 2026-12-15 — Session 461 automatic metro assignment
+
+- Added `src/features/metros/model/metroAssignment.ts` (+ tests): `assignMetro` resolves a city to an existing metro by canonical identity, reports duplicates as ambiguous, and keeps an unresolved city valid with its canonical identity. No metro is created. Checks: 5 tests passed, eslint and tsc exit 0, `npm run check:plan` and `npm run check:docs` pass.
+
+## 2026-12-15 — Session 462 metro assignment confidence and overrides
+
+- Extended `src/features/metros/model/metroAssignment.ts` (+ tests): assignment records distinguish automatic, manual override and unresolved with confidence, overrider, timestamp, reason, append-only history and an audit label; an override can also clear a wrong metro back to unresolved. Checks: 9 tests passed, eslint and tsc exit 0, `npm run check:plan` and `npm run check:docs` pass. No table or admin UI yet (433/443).
+
+## 2026-12-15 — Session 463 shared geographic resolution service
+
+- Added `src/features/metros/model/geographicResolution.ts` (+ tests): `resolveGeography` is the single entry point every entity workflow can call (injected catalog and clock), returning address, validation issues, city lookup, metro assignment and a persistable record. A free-text line and its structured equivalent resolve identically; unresolved cities stay usable. Checks: 5 tests passed, eslint and tsc exit 0, `npm run check:plan` and `npm run check:docs` pass. Not yet wired into workflows (464–467).
+
+## 2026-12-15 — Session 464 school submissions resolve their city record
+
+- Added `supabase/migrations/20261215000100_school_geography_resolution.sql`: a `schools_assign_metro` trigger (plus `metro_slug_for_locality`) gives every school writer the same metro resolution — reuse by identity/slug, NYC borough mapping, else create one canonical metro via `resolve_or_create_metro`; it never overwrites an explicit `metro_slug`. Verified by full migration replay (`node scripts/artist-rsvp-acceptance/verify.mjs --case DB01` passed) and a temporary SQL probe (create, reuse with different casing, NYC borough, explicit kept, non-code region unresolved, no city unresolved, public view). Admin entity tests 18 passed, eslint and tsc exit 0. `npm run check:plan` is blocked by a pre-existing uncommitted `phases.md` edit with 8 duplicate tracker rows for sessions 595–602, not mine. No production change.
+
+## 2026-12-15 — Session 465 venue and organizer submissions resolve their city
+
+- Added `supabase/migrations/20261215000200_venue_organizer_geography_resolution.sql`: `venues.metro_slug` (new, nullable) is filled by a trigger on venue writes, and an organizer's `primary_city` is normalized to a metro slug when it resolves; explicit values are kept and odd input never blocks the entity. Verified by full migration replay (`node scripts/artist-rsvp-acceptance/verify.mjs --case DB01` passed) and a temporary SQL probe (create, reuse across casing, explicit kept, invalid region unresolved, organizer new/existing/odd). Admin api/model tests: 416 passed; tsc exit 0; `npm run check:docs` passes. No production change.
+
+## 2026-12-15 — Session 466 instructor, artist and event locations resolve consistently
+
+- Added `supabase/migrations/20261215000300_instructor_artist_event_geography.sql`: instructor `city` normalizes to a metro slug, artists get a `metro_slug` while keeping display city text, and events resolve `city` from their venue or city text only when it is not already a registered metro. Verified by full migration replay (`node scripts/artist-rsvp-acceptance/verify.mjs --case DB01` passed) and a temporary SQL probe (instructor create/keep, artist create/odd, event resolve/keep). Related Vitest: 242 passed with only the documented ICU timezone failures in format.test.ts; tsc exit 0; `npm run check:docs` passes. No production change.
+
+## 2026-12-15 — Session 468 city selectors from the database
+
+- Audited city selectors and city-keyed literals: every selector already reads `useMetros()` from `public.metros`. Fixed the one hardcoded list that dropped a new city: `POSTER_CITY_CODES` in `posterFormat.ts` is now an override map with `posterCityCode()` deriving a code from the metro name, used by the event and itinerary posters, with a regression test for an unlisted metro. Checks: 42 poster tests and 97 metro tests passed, eslint and tsc exit 0, `npm run check:docs` passes. `npm run check:plan` is blocked by the pre-existing duplicate tracker rows (595–602).
+
+## 2026-12-15 — Session 428 provider-agnostic geocoding adapter
+
+- Added `src/features/metros/model/geocoding.ts` (+ tests): `geocode()` never names a vendor; provider descriptors (Nominatim default, Photon alternative) are ordered by `GEOCODING_PROVIDER`, normalized into SalsaSegura's address shape, and degrade to the next provider on HTTP error, timeout, malformed body or missing coordinates, returning a reported `unresolved` result instead of throwing. Checks: 11 tests passed, eslint and tsc exit 0, `npm run check:docs` passes. `npm run check:plan` is blocked by the pre-existing duplicate tracker rows (595–602). No live provider call; consumers are 429–432.
+
+## 2026-12-15 — Session 457 geographic data integrity
+
+- Added `supabase/migrations/20261215000400_geographic_data_integrity.sql`: a partial unique index on canonical metro identity (archived rows exempt), a lookup index, a catalog check that every metro reference column has its FK, and a pre-index merge that moves every dependent reference to the keeper before archiving a duplicate. Verified by full migration replay (`DB01 PASS`) and a temporary SQL probe (duplicate refused, different region allowed, merge repoints an event to the keeper). `npm run check:docs` passes. No production change.

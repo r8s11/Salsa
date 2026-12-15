@@ -243,7 +243,7 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
           <AdminField htmlFor="entity-status" label="Status"><AdminEntitySelect id="entity-status" value={form.status} onChange={(event) => update("status", event.target.value as EntityStatus)}><option value="active">Active</option><option value="needs_review">Needs review</option>{kind === "organizer" && <option value="suspended">Suspended</option>}<option value="archived">Archived</option></AdminEntitySelect></AdminField>
           {kind === "school" ? (
             <>
-              <AdminField htmlFor="entity-metro" label="Metropolitan area" error={fieldError("metro")} helper="Used for discovery and filtering. It is separate from the physical address.">
+              <AdminField htmlFor="entity-metro" label="Metropolitan area" error={fieldError("metro")} helper="Used for discovery and filtering. It is separate from the physical address; it fills in from the address city, region and country when left unassigned.">
                 <AdminEntitySelect id="entity-metro" value={form.metro_slug ?? ""} {...validationProps("metro")} onChange={(event) => setForm((current) => ({ ...current, metro_slug: event.target.value, borough: event.target.value === "new-york-city" ? current.borough ?? "" : "" }))}>
                   <option value="">Unassigned metropolitan area</option>
                   {unregisteredCity && <option value={form.metro_slug}>{form.metro_slug} (not registered)</option>}

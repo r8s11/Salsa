@@ -1,3 +1,5 @@
+import { metroLabelFromSlug, metroShortCode } from "../../../metros/model/metro";
+
 export type PosterFormat = "story" | "feed";
 
 /** Export sizes: an Instagram Story and a 4:5 feed cut. */
@@ -6,7 +8,11 @@ export const POSTER_SIZE: Record<PosterFormat, { width: number; height: number }
   feed: { width: 1080, height: 1350 },
 };
 
-/** Metro codes printed on the poster's catalogue line (`SS-… · NYC`). */
+/**
+ * Hand-picked metropolitan codes printed on a poster's catalogue line
+ * (`SS-… · NYC`). Only overrides: a metro that is not listed here gets its code
+ * from its own name, so a newly registered city needs no frontend change.
+ */
 export const POSTER_CITY_CODES: Record<string, string> = {
   boston: "BOS",
   "new-york-city": "NYC",
@@ -18,6 +24,16 @@ export const POSTER_CITY_CODES: Record<string, string> = {
   "san-francisco": "SF",
   texas: "TX",
 };
+
+/**
+ * Catalogue code for a metro slug. Curated codes win; any other registered
+ * metro is shortened from its name ("testville" → "TES"), and an empty city
+ * prints nothing.
+ */
+export function posterCityCode(city: string | null | undefined): string {
+  if (!city) return "";
+  return POSTER_CITY_CODES[city] ?? metroShortCode(metroLabelFromSlug(city));
+}
 
 /**
  * Price text for the poster, or null when the event's price is unspecified.

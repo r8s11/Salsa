@@ -8,6 +8,7 @@ export interface TicketPriceInputProps {
   max?: number;
   step?: number;
   disabled?: boolean;
+  readOnly?: boolean;
   loading?: boolean;
   error?: string | null;
   label?: string;
@@ -24,6 +25,7 @@ export function TicketPriceInput({
   max,
   step = 0.01,
   disabled = false,
+  readOnly = false,
   loading = false,
   error = null,
   label = "Price",
@@ -38,6 +40,7 @@ export function TicketPriceInput({
   return (
     <div className="ticket-price-input" data-loading={loading || undefined}>
       <label htmlFor={inputId}>{label}</label>
+      {value === 0 && <span>Free</span>}
       <div className="ticket-price-input__field">
         <span aria-hidden="true">{currency}</span>
         <input
@@ -50,6 +53,7 @@ export function TicketPriceInput({
           step={step}
           value={value ?? ""}
           disabled={isDisabled}
+          readOnly={readOnly}
           aria-invalid={!!error}
           aria-describedby={error ? `${inputId}-error` : helperText ? `${inputId}-help` : undefined}
           onChange={(e) => {

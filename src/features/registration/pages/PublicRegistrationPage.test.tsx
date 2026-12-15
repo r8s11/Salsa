@@ -26,6 +26,7 @@ const event = {
 const form: RegistrationForm = {
   event_id: "event", title: "Free Social", slug: "free-social", event_date: "2099-12-05T19:00:00Z",
   event_time: "19:00", location: "The Studio", city: "boston", price_type: "free",
+  sold_out: false, ticket_types: [],
   questions: [{ id: "q1", label: "Dance level", help_text: null, question_type: "short_text", required: true }],
 };
 
@@ -58,7 +59,7 @@ it("registers a guest and confirms, keeping a duplicate a distinct message", asy
   await user.type(screen.getByLabelText(/Dance level/), "Beginner");
   await user.click(screen.getByRole("button", { name: "Register" }));
   expect(registerForEvent).toHaveBeenCalledWith("event", {
-    name: "Jordan Lee", email: "jordan@example.test", answers: { q1: "Beginner" },
+    name: "Jordan Lee", email: "jordan@example.test", answers: { q1: "Beginner" }, ticketTypeId: null,
   });
   expect(await screen.findByRole("heading", { name: "You’re registered" })).toHaveFocus();
 });
@@ -72,6 +73,39 @@ it("tells someone already registered that they are, without a second form", asyn
   await user.type(screen.getByLabelText(/Dance level/), "Beginner");
   await user.click(screen.getByRole("button", { name: "Register" }));
   expect(await screen.findByRole("heading", { name: "You’re already registered" })).toBeInTheDocument();
+});
+
+it("shows a sold-out state instead of the form, and a lost race as its own receipt", async () => {
+  vi.mocked(getRegistrationForm).mockResolvedValueOnce({
+    event,
+    form: { ...form, sold_out: true },
+  });
+  show();
+  expect(await screen.findByRole("heading", { name: "This event is full" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Register" })).not.toBeInTheDocument();
+});
+
+it("offers the available ticket types and sends the chosen one", async () => {
+  vi.mocked(getRegistrationForm).mockResolvedValueOnce({
+    event,
+    form: {
+      ...form,
+      ticket_types: [
+        { id: "t1", name: "General", quantity_limit: 2, taken: 0, available: 2, sold_out: false },
+        { id: "t2", name: "VIP", quantity_limit: 1, taken: 1, available: 0, sold_out: true },
+      ],
+    },
+  });
+  vi.mocked(registerForEvent).mockResolvedValue({ status: "confirmed", registration_id: "reg-2" });
+  const user = userEvent.setup();
+  show();
+  expect(await screen.findByLabelText(/VIP/)).toBeDisabled();
+  await user.click(screen.getByLabelText(/General/));
+  await user.type(screen.getByLabelText("Your name"), "Jordan Lee");
+  await user.type(screen.getByLabelText("Email"), "jordan@example.test");
+  await user.type(screen.getByLabelText(/Dance level/), "Beginner");
+  await user.click(screen.getByRole("button", { name: "Register" }));
+  expect(registerForEvent).toHaveBeenCalledWith("event", expect.objectContaining({ ticketTypeId: "t1" }));
 });
 
 it("shows a closed message when the event takes no registrations", async () => {

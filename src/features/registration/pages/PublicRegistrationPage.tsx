@@ -20,6 +20,7 @@ export default function PublicRegistrationPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [ticketTypeId, setTicketTypeId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,6 +39,7 @@ export default function PublicRegistrationPage() {
     );
   }
   const { event, form } = query.data;
+  const openTicketTypes = form.ticket_types.filter((type) => !type.sold_out);
   const when = Temporal.Instant.from(event.event_date)
     .toZonedDateTimeISO("America/New_York")
     .toLocaleString("en-US", { dateStyle: "full", timeStyle: "short" });
@@ -53,7 +55,7 @@ export default function PublicRegistrationPage() {
     inFlight.current = true;
     setBusy(true);
     try {
-      setResult(await registerForEvent(id, { name: name.trim(), email: email.trim(), answers }));
+      setResult(await registerForEvent(id, { name: name.trim(), email: email.trim(), answers, ticketTypeId }));
     } catch (failure) {
       setError(failure instanceof RegistrationError ? failure.message : "We couldn’t save your registration. Your details are still here. Please try again.");
     } finally {
@@ -69,15 +71,27 @@ export default function PublicRegistrationPage() {
       <p className="registration-page__when">{when}</p>
       {form.location && <p className="registration-page__where">{form.location}, {form.city}</p>}
 
-      {result ? (
+      {form.sold_out && !result ? (
+        <section className="registration-receipt" aria-live="polite">
+          <h2>This event is full</h2>
+          <p>Every place is taken. The organizer may open more, so check the event page again later.</p>
+          <Link to={`/events/${id}`}>Back to the event</Link>
+        </section>
+      ) : result ? (
         <section className="registration-receipt" aria-live="polite">
           <h2 ref={headingRef} tabIndex={-1}>
-            {result.status === "duplicate" ? "You’re already registered" : "You’re registered"}
+            {result.status === "duplicate"
+              ? "You’re already registered"
+              : result.status === "sold_out"
+                ? "This event is full"
+                : "You’re registered"}
           </h2>
           <p>
             {result.status === "duplicate"
               ? "This email already has a registration for this event. Check your inbox for the confirmation."
-              : "We sent a confirmation to your email. Keep it: it also lets you cancel."}
+              : result.status === "sold_out"
+                ? "Someone took the last place first. Nothing was charged and no place is held."
+                : "We sent a confirmation to your email. Keep it: it also lets you cancel."}
           </p>
           <Link to={`/events/${id}`}>Back to the event</Link>
         </section>
@@ -91,6 +105,32 @@ export default function PublicRegistrationPage() {
             Email
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} autoComplete="email" required />
           </label>
+          {form.ticket_types.length > 0 && (
+            <fieldset className="registration-form__tickets">
+              <legend>Choose a ticket</legend>
+              {form.ticket_types.map((type) => (
+                <label key={type.id} className="registration-form__ticket">
+                  <input
+                    type="radio"
+                    name="ticket_type"
+                    value={type.id}
+                    checked={ticketTypeId === type.id}
+                    disabled={type.sold_out}
+                    onChange={() => setTicketTypeId(type.id)}
+                  />
+                  {type.name}
+                  {type.sold_out
+                    ? " (sold out)"
+                    : type.available != null
+                      ? ` (${type.available} left)`
+                      : ""}
+                </label>
+              ))}
+              {openTicketTypes.length === 0 && (
+                <p className="registration-form__error" role="status">Every ticket type is sold out.</p>
+              )}
+            </fieldset>
+          )}
           {form.questions.map((q) => (
             <label key={q.id}>
               {q.label}{q.required ? " *" : " (optional)"}

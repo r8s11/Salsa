@@ -19,6 +19,8 @@ export type RegistrationForm = {
   location: string | null;
   city: string;
   price_type: string | null;
+  sold_out: boolean;
+  ticket_types: TicketTypeAvailability[];
   questions: RegistrationQuestion[];
 };
 
@@ -26,11 +28,18 @@ export type RegistrationInput = {
   name: string;
   email: string;
   answers: Record<string, string>;
+  ticketTypeId?: string | null;
 };
 
 export type RegistrationResult =
   | { status: "confirmed"; registration_id: string }
-  | { status: "duplicate" };
+  | { status: "duplicate" }
+  | { status: "sold_out" };
+
+export type TicketTypeAvailability = {
+  id: string; name: string; quantity_limit: number | null;
+  taken: number; available: number | null; sold_out: boolean;
+};
 
 export class RegistrationError extends Error {
   constructor(message: string) {
@@ -67,6 +76,7 @@ export async function registerForEvent(eventId: string, input: RegistrationInput
     p_name: input.name,
     p_email: input.email,
     p_answers: input.answers,
+    p_ticket_type_id: input.ticketTypeId ?? null,
   });
   if (error) throw failure(error);
   return data as RegistrationResult;

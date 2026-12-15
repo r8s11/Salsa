@@ -29,7 +29,6 @@ import { AdminEntityMergeDialog } from "./AdminEntityMergeDialog";
 
 export type PendingAction = "create" | "archive" | "merge" | null;
 
-
     return <a className="admin-entity-page__link admin-entity-page__ident" href={field.value} target="_blank" rel="noreferrer">{field.value} ↗</a>;
 export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind; mode?: "create" }) {
   const { id: routeId } = useParams<{ id: string }>();

@@ -259,6 +259,19 @@ describe("EventForm", () => {
       expect(typeButton("Concert")).toBeVisible();
     });
 
+    it("exposes only canonical standardized event types on organizer creation", () => {
+      render(<EventForm draft={draft} onChange={vi.fn()} capabilities={CAPABILITIES.organizerCreate} />);
+      const group = screen.getByRole("group", { name: "Event type *" });
+      expect(within(group).getAllByRole("button").map((button) => button.textContent)).toEqual([
+        "Social",
+        "Class",
+        "Workshop",
+        "Live Music",
+        "Concert",
+      ]);
+      expect(within(group).queryByRole("textbox")).not.toBeInTheDocument();
+    });
+
     it("keeps two selected categories pressed and records the first as primary", () => {
       render(<Harness />);
 

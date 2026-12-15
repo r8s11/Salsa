@@ -15,6 +15,7 @@ vi.mock("../features/events/api/eventsRepo", () => ({ memberPublishEvent }));
 vi.mock("../features/entities/api/entitiesRepo", () => ({ fetchEntityDetail: entities.fetchEntityDetail }));
 vi.mock("../features/submit-event/hooks/useExistingNights", () => ({ useExistingNights: () => ({ status: "idle" }) }));
 vi.mock("../features/metros/hooks/useMetros", () => import("../test/mockMetros"));
+vi.mock("../features/workspaces/hooks/useDanceStyleOptions", () => ({ useDanceStyleOptions: () => ({ data: undefined }) }));
 
 vi.mock("../features/admin/api/submissionsRepo", () => ({
   createSubmission: vi.fn(),

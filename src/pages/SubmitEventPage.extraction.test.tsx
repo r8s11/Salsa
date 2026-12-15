@@ -6,6 +6,7 @@ import { CityProvider } from "../contexts/CityContext";
 // Registered metros are served by Supabase in production; page tests use a
 // stable inventory so no test depends on a production or local database.
 vi.mock("../features/metros/hooks/useMetros", () => import("../test/mockMetros"));
+vi.mock("../features/workspaces/hooks/useDanceStyleOptions", () => ({ useDanceStyleOptions: () => ({ data: undefined }) }));
 import SubmitEventPage from "./SubmitEventPage";
 import * as submissionsRepo from "../features/admin/api/submissionsRepo";
 import {

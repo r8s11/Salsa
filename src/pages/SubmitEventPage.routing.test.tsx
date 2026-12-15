@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import type { User } from "@supabase/supabase-js";
 import { CityProvider } from "../contexts/CityContext";
 vi.mock("../features/metros/hooks/useMetros", () => import("../test/mockMetros"));
+vi.mock("../features/workspaces/hooks/useDanceStyleOptions", () => ({ useDanceStyleOptions: () => ({ data: undefined }) }));
 import type { AuthContextValue } from "../contexts/authContextObject";
 import SubmitEventPage from "./SubmitEventPage";
 

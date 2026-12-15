@@ -18,6 +18,7 @@ import { useAutoPublishEligibility } from "../features/submit-event/hooks/useAut
 import { useSubmitEventForm } from "../features/submit-event/hooks/useSubmitEventForm";
 import ExistingNightMatches from "../features/submit-event/components/ExistingNightMatches";
 import { workspacePath } from "../features/workspaces/model";
+import { useDanceStyleOptions } from "../features/workspaces/hooks/useDanceStyleOptions";
 import type { SubmitFieldName } from "../features/submit-event/model/validation";
 import FormErrorSummary from "../shared/forms/FormErrorSummary";
 import Button from "../components/ui/Button";
@@ -49,6 +50,9 @@ export default function SubmitEventPage() {
   useRouteMeta("submit");
 
   const { user, isAdmin, isOrganizer } = useAuth();
+  // The same active style list the admin composer uses, so both forms offer
+  // one vocabulary instead of the public page's fallback chips.
+  const danceStyleOptions = useDanceStyleOptions();
   const { profile } = useOwnProfile(user?.id);
   const authenticatedSubmitterName = user
     ? profile
@@ -335,6 +339,14 @@ export default function SubmitEventPage() {
                   draft={form}
                   onChange={onChange}
                   capabilities={CAPABILITIES.submit}
+                  taxonomyTerms={danceStyleOptions.data ? {
+                    danceStyles: danceStyleOptions.data.map((term) => ({
+                      id: term.id, name: term.name, slug: term.slug,
+                      category: "dance_style" as const, status: "active" as const,
+                    })),
+                    attributes: [],
+                    archived: [],
+                  } : undefined}
                   requireSubmitterContact={!user}
                   authenticatedSubmitterName={authenticatedSubmitterName}
                   errors={fieldErrors}

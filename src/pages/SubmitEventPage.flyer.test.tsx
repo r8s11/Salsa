@@ -28,6 +28,7 @@ const { memberPublishEvent } = vi.hoisted(() => ({ memberPublishEvent: vi.fn() }
 vi.mock("../features/events/api/eventsRepo", () => ({ memberPublishEvent }));
 vi.mock("../features/submit-event/hooks/useExistingNights", () => ({ useExistingNights: () => ({ status: "idle" }) }));
 vi.mock("../features/metros/hooks/useMetros", () => import("../test/mockMetros"));
+vi.mock("../features/workspaces/hooks/useDanceStyleOptions", () => ({ useDanceStyleOptions: () => ({ data: undefined }) }));
 
 vi.mock("../contexts/useAuth", () => ({ useAuth: () => ({ user: mockAuth.user }) }));
 vi.mock("../features/account/hooks/useOwnProfile", () => ({

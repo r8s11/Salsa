@@ -178,6 +178,20 @@ describe("NYC borough explorer", () => {
     expect(screen.queryByRole("button", { name: "Miami neighborhoods" })).not.toBeInTheDocument();
   });
 
+  it("shows a borough reported by the calendar inventory for a metro without a curated list", async () => {
+    mockActiveLocationQuery.activeLocations = [
+      { city: "new-york-city", subLocation: "brooklyn", neighborhood: null, upcomingEventCount: 1 },
+      { city: "boston", subLocation: null, neighborhood: "allston", upcomingEventCount: 1 },
+    ];
+    renderExplorer();
+    fireEvent.click(await screen.findByRole("button", { name: /Location: New York City/ }));
+    const disclosure = screen.getByRole("button", { name: "NYC boroughs" });
+    fireEvent.click(disclosure);
+    const boroughs = screen.getByRole("list", { name: "New York City boroughs" });
+    expect(within(boroughs).getByRole("button", { name: "Brooklyn" })).toBeInTheDocument();
+    expect(within(boroughs).getByRole("button", { name: "Queens" })).toBeInTheDocument();
+  });
+
   it("keeps all NYC boroughs available even when there are no upcoming events", async () => {
     mockActiveLocationQuery.activeLocations = [];
     renderExplorer();

@@ -11,12 +11,7 @@ import {
   type MetroSlug,
   type RankedMetro,
 } from "../model/metro";
-import {
-  NYC_CITY,
-  NYC_SUBLOCATIONS,
-  subLocationLabel,
-  type SubLocation,
-} from "../model/sublocation";
+import { NYC_CITY, subLocationLabel, subLocationsForCity, type SubLocation } from "../model/sublocation";
 import { neighborhoodLabel, neighborhoodsForLocation, type Neighborhood } from "../model/neighborhood";
 import type { ActiveLocation } from "../model/activeLocation";
 import "./MetroExplorer.css";
@@ -323,14 +318,24 @@ function MetroOption({
   const allCurrent = current && !subLocation && !neighborhood;
   const [expanded, setExpanded] = useState(current && Boolean(subLocation || neighborhood));
   const sublistId = useId();
-  const boroughs = metro.slug === NYC_CITY;
   const cityLocations = locations.filter((location) => location.city === metro.slug && location.upcomingEventCount > 0);
-  // All five NYC boroughs remain navigable even when a borough has no upcoming events.
-  const activeBoroughs = NYC_SUBLOCATIONS;
+  // Borough (sub-location) options: every curated sub-location for the metro
+  // (all NYC boroughs stay navigable even without upcoming events) plus any
+  // borough the calendar's inventory reports for a metro without a curated
+  // list, so a new metro's boroughs appear from data, not code.
+  const boroughs = [...new Map([
+    ...subLocationsForCity(metro.slug).map((location) => [location.slug, location] as const),
+    ...cityLocations
+      .filter((location) => location.subLocation)
+      .map((location) => [location.subLocation as SubLocation, {
+        slug: location.subLocation as SubLocation,
+        name: subLocationLabel(location.subLocation) ?? location.subLocation ?? "",
+      }] as const),
+  ]).values()];
   const areas = neighborhoodsForLocation(metro.slug, null).filter((area) =>
     cityLocations.some((location) => location.subLocation === null && location.neighborhood === area.slug)
   );
-  const hasChildren = boroughs || areas.length > 0;
+  const hasChildren = boroughs.length > 0 || areas.length > 0;
   return (
     <li>
       <button
@@ -358,15 +363,15 @@ function MetroOption({
             aria-controls={sublistId}
             onClick={() => setExpanded((value) => !value)}
           >
-            <span>{boroughs ? "NYC boroughs" : `${metro.name} neighborhoods`}</span>
+            <span>{boroughs.length > 0 ? "NYC boroughs" : `${metro.name} neighborhoods`}</span>
             <ChevronDown size={16} aria-hidden="true" />
           </button>
           {expanded && (
-            <ul id={sublistId} className="metro-explorer__sublist" aria-label={boroughs ? "New York City boroughs" : `${metro.name} neighborhoods`}>
+            <ul id={sublistId} className="metro-explorer__sublist" aria-label={boroughs.length > 0 ? "New York City boroughs" : `${metro.name} neighborhoods`}>
               <li>
                 <SubLocationOption name={`All ${metro.slug === NYC_CITY ? "NYC" : metro.name}`} current={allCurrent} onPick={() => onPick(metro.slug)} />
               </li>
-              {boroughs ? activeBoroughs.map((location) => (
+              {boroughs.length > 0 ? boroughs.map((location) => (
                 <BoroughOption
                   key={location.slug}
                   city={metro.slug}

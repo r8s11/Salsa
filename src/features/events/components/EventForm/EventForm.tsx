@@ -285,8 +285,16 @@ export default function EventForm({
             id="event-description"
             value={draft.description}
             onChange={(event) => update("description", event.target.value)}
-            {...fieldErrorProps("event-description-error", errors.description)}
+            {...fieldErrorProps(
+              "event-description-error",
+              errors.description,
+              "event-description-hint"
+            )}
           />
+          <p id="event-description-hint" className="event-form__hint">
+            Write plain text. Leave a blank line between paragraphs. Full web links (https://…)
+            become clickable. HTML and embedded content are not used.
+          </p>
           <FormFieldError id="event-description-error" message={errors.description} />
         </div>
       </section>

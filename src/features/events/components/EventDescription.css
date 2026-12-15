@@ -1,0 +1,15 @@
+.event-description p {
+  margin: 0 0 0.85em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.event-description p:last-child {
+  margin-bottom: 0;
+}
+
+.event-description a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}

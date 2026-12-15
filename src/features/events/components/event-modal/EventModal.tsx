@@ -40,6 +40,7 @@ import { metroLabelFromSlug } from "../../../metros/model/metro";
 import { buildShortEventUrl, shortEventLabel } from "../../model/shortLink";
 import { sharePosterFile } from "../../model/sharePosterFile";
 import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog";
+import EventDescription from "../EventDescription";
 import { posthog } from "../../../../shared/analytics/posthog";
 import { recordEventTouch } from "../../api/eventsRepo";
 import { useEventViewTouch } from "../../hooks/useEventViewTouch";
@@ -727,7 +728,9 @@ function EventModalDialog({ event, onClose }: { event: ScheduleXEvent; onClose: 
                       : event.host}</span>
                   </div>
                 )}
-                {event.description && <p className="modal-description">{event.description}</p>}
+                {event.description && (
+                  <EventDescription text={event.description} className="modal-description" />
+                )}
                 {galleryThumbs.length > 0 && (
                   <div className="gallery">
                     <h3 className="gallery-eyebrow">Photos from past nights</h3>

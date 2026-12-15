@@ -7,6 +7,7 @@ import { metroLabelFromSlug } from "../../../metros/model/metro";
 import { listReviewEntries } from "../../../entity-matching/entityReviewState";
 import { emptyEntityReview } from "../../../entity-matching/entityReview";
 import type { EventFormDraft } from "../../../events/components/EventForm/types";
+import EventDescription from "../../../events/components/EventDescription";
 
 /** Read-only preview of a draft; nothing is published by opening it. */
 export default function ComposerPreview({
@@ -148,7 +149,11 @@ export default function ComposerPreview({
               </div>
             ))}
         </dl>
-        <p className="composer-preview__description">{form.description || "No description yet."}</p>
+        {form.description ? (
+          <EventDescription text={form.description} className="composer-preview__description" />
+        ) : (
+          <p className="composer-preview__description">No description yet.</p>
+        )}
         {form.rsvp_link && <p>RSVP: {form.rsvp_link}</p>}
       </div>
     </div>

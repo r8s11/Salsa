@@ -25,6 +25,7 @@ import AdminLoadingState from "../../features/admin/components/common/AdminLoadi
 import HostBackLink from "../../features/host/components/HostBackLink";
 import HostViewOnlyNote from "../../features/host/components/HostViewOnlyNote";
 import EventShareControls from "../../features/events/components/EventShareControls";
+import EventDescription from "../../features/events/components/EventDescription";
 import { buildPublicEventUrl } from "../../features/events/model/eventSharing";
 import { useEventAttendees } from "../../features/host/hooks/useEventAttendees";
 import { useEventCheckIns } from "../../features/host/hooks/useEventCheckIns";
@@ -371,7 +372,7 @@ export default function HostEventDetailPage() {
       {event.description && (
         <article className="admin-card host-event-detail__description">
           <h2>Description</h2>
-          <p>{event.description}</p>
+          <EventDescription text={event.description} />
         </article>
       )}
 

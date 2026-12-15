@@ -23,6 +23,7 @@ import {
 } from "../features/events/api/eventsRepo";
 import InstagramStoryShare from "../features/events/components/InstagramStoryShare";
 import VenueMapCard from "../features/events/components/VenueMapCard";
+import EventDescription from "../features/events/components/EventDescription";
 import { useEventViewTouch } from "../features/events/hooks/useEventViewTouch";
 import { databaseEventToScheduleX } from "../features/events/model/convert";
 import { selectRelatedEvents } from "../features/events/model/relatedEvents";
@@ -610,7 +611,9 @@ export default function EventDetailPage() {
             >
               <section>
                 <h2 className="event-page__h2">About the night</h2>
-                {event.description && <p className="event-page__desc">{event.description}</p>}
+                {event.description && (
+                  <EventDescription text={event.description} className="event-page__desc" />
+                )}
                 {styles.length > 0 && (
                   <div className="event-page__chips event-page__styles">
                     {styles.map((term) => (

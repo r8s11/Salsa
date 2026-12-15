@@ -1,0 +1,148 @@
+/* Program timeline — Listings Desk language (DESIGN.md).
+   Border-only rows, agate text, state marks; no nested cards, no glow.
+   Motion is limited to a row's own colour change and is dropped entirely
+   under prefers-reduced-motion. */
+
+.schedule-timeline {
+  display: grid;
+  gap: var(--space-sm, 8px);
+  font-family: var(--font-body);
+  color: var(--admin-text);
+}
+
+.schedule-timeline__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs, 4px);
+}
+
+.schedule-timeline__head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.schedule-timeline__head h2:focus-visible {
+  outline: 2px solid var(--admin-brand);
+  outline-offset: 2px;
+}
+
+.schedule-timeline__totals,
+.schedule-timeline__meta {
+  margin: 0;
+  color: var(--admin-text-muted);
+  font-size: 0.75rem;
+}
+
+.schedule-timeline__note {
+  margin: 0;
+  padding: var(--space-sm, 8px) 0;
+  color: var(--admin-text-muted);
+  font-size: 0.8125rem;
+}
+
+.schedule-timeline__note--error {
+  color: var(--red-error);
+}
+
+.schedule-timeline__list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--desk-rule, var(--admin-border));
+}
+
+.schedule-timeline__row {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr auto;
+  align-items: center;
+  gap: var(--space-sm, 8px);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--desk-rule, var(--admin-border));
+  transition: background-color 0.25s var(--ease-out, ease);
+}
+
+@media (max-width: 640px) {
+  .schedule-timeline__row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.schedule-timeline__time {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8125rem;
+  color: var(--admin-text-muted);
+}
+
+.schedule-timeline__body {
+  display: grid;
+  min-width: 0;
+}
+
+.schedule-timeline__title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.schedule-timeline__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs, 4px);
+}
+
+/* A Desk action: 34px, rule border, uppercase label; 44px under a coarse
+   pointer (admin-base.css already grows small controls there). */
+.schedule-timeline__action {
+  min-height: 34px;
+  min-width: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--desk-rule-strong, var(--admin-border-md));
+  border-radius: var(--admin-radius);
+  background: transparent;
+  color: var(--admin-text);
+  font: inherit;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.25s var(--ease-out, ease), border-color 0.25s var(--ease-out, ease);
+}
+
+.schedule-timeline__action:hover:not(:disabled) {
+  background: var(--row-hover, rgba(255, 255, 255, 0.05));
+}
+
+.schedule-timeline__action:focus-visible {
+  outline: 2px solid var(--admin-brand);
+  outline-offset: 2px;
+}
+
+.schedule-timeline__action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.schedule-timeline__action--kill {
+  color: var(--desk-killed, var(--red-error));
+  border-color: var(--red-border);
+}
+
+.schedule-timeline__live {
+  margin: 0;
+  min-height: 1.2em;
+  font-size: 0.75rem;
+  color: var(--admin-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .schedule-timeline__row,
+  .schedule-timeline__action {
+    transition: none;
+  }
+}

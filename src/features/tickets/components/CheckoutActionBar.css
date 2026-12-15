@@ -1,0 +1,6 @@
+/* Sticky action bar: stays above the home indicator and never covers content. */
+.checkout-action-bar--sticky {
+  position: sticky;
+  bottom: 0;
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}

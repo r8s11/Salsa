@@ -79,4 +79,17 @@ describe("public projection views", () => {
     expect(body).not.toMatch(/submitter_email/);
     expect(body).not.toMatch(/submitter_name/);
   });
+
+  it("keeps private and moderation-only data out of the geographic public reads", () => {
+    // The registration form shows an event's public facts and its question
+    // labels, never a registrant, an answer or an email.
+    const form = schema.match(/create or replace function public\.event_registration_form[\s\S]*?\$\$;/);
+    expect(form).not.toBeNull();
+    expect(form![0]).not.toMatch(/event_registrations\b/);
+    expect(form![0]).not.toMatch(/email/);
+    // Public metro discovery reads the active, approved projection, not raw rows.
+    const active = schema.match(/create (or replace )?view public\.public_active_metros[\s\S]*?;/g)?.at(-1) ?? "";
+    expect(active).toContain("public.public_events");
+    expect(active).toContain("metro.status='active'");
+  });
 });

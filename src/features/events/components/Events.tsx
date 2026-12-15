@@ -297,10 +297,21 @@ function Events() {
           {upcomingEvents.length === 0 ? (
             <div className="no-events no-events--all no-events--area" role="status">
               <div>
-                <h3 id="events-empty-heading">Nothing on the floor in {cityLabel} yet.</h3>
+                {/*
+                  "No events listed" is what the public can know. A pending
+                  submission is visible only to its submitter and moderators,
+                  so this page never says nobody has submitted anything: that
+                  would be a moderation-state claim it cannot make.
+                */}
+                <h3 id="events-empty-heading">No {cityLabel} events listed yet.</h3>
                 <p>
-                  We&apos;re growing city by city. Explore events in other cities or submit an
-                  event happening in {cityLabel}.
+                  {cityLabel} is a real Salsa Segura city; it just has nothing approved and
+                  upcoming right now. If something was submitted recently, it appears here once
+                  the Salsa Segura team reviews it.
+                </p>
+                <p>
+                  Help {cityLabel} fill up: submit an event, and ask the schools, studios and
+                  venues you know to list themselves too.
                 </p>
                 {nearestActive.length > 0 && (
                   <p className="no-events__nearby">
@@ -314,6 +325,9 @@ function Events() {
                 <MetroExplorer label="Explore other cities" />
                 <ButtonLink to="/submit" variant="primary">
                   Submit an event
+                </ButtonLink>
+                <ButtonLink to="/contact" variant="secondary">
+                  Suggest a school or venue
                 </ButtonLink>
               </div>
             </div>

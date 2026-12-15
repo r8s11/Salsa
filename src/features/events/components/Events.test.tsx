@@ -271,7 +271,9 @@ describe("Events homepage modal", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByRole("heading", { name: "Nothing on the floor in Boston yet." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "No Boston events listed yet." })).toBeInTheDocument();
+    // It never claims nobody submitted anything: that is moderation state.
+    expect(screen.getByText(/appears here once the Salsa Segura team reviews it/)).toBeInTheDocument();
     // The nearest active metro is offered as a real destination.
     expect(screen.getByRole("link", { name: /New York City\s*14 upcoming events/ })).toHaveAttribute(
       "href",
@@ -282,6 +284,19 @@ describe("Events homepage modal", () => {
     expect(screen.getByText(/picking\s+one switches the page to it/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Explore other cities" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Submit an event" })).toHaveAttribute("href", "/submit");
+  });
+
+  it("keeps a city with nothing and a city with a pending submission on the same public message", () => {
+    // The public projection cannot see a pending submission, so both cases
+    // render identically: no count, no hint about moderation state.
+    mockedEvents = [];
+    render(
+      <MemoryRouter>
+        <Events />
+      </MemoryRouter>
+    );
+    expect(screen.queryByText(/pending/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\d+ (submission|event)s? waiting/i)).not.toBeInTheDocument();
   });
 
   it("never renders an empty homepage when no metro is near the visitor", () => {
@@ -301,6 +316,19 @@ describe("Events homepage modal", () => {
     );
     expect(screen.getByRole("button", { name: "Explore other cities" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Submit an event" })).toHaveAttribute("href", "/submit");
+  });
+
+  it("keeps a city with nothing and a city with a pending submission on the same public message", () => {
+    // The public projection cannot see a pending submission, so both cases
+    // render identically: no count, no hint about moderation state.
+    mockedEvents = [];
+    render(
+      <MemoryRouter>
+        <Events />
+      </MemoryRouter>
+    );
+    expect(screen.queryByText(/pending/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\d+ (submission|event)s? waiting/i)).not.toBeInTheDocument();
   });
 
   it("keeps failed city discovery distinct from a confirmed empty inventory and retries in place", async () => {

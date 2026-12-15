@@ -5,6 +5,7 @@ import {
   reorderScheduleEntries,
   type ScheduleEntry,
 } from "../api/scheduleEntriesRepo";
+import { findAllConflicts } from "../model/scheduleConflicts";
 import "./ScheduleTimeline.css";
 
 /**
@@ -54,6 +55,10 @@ export default function ScheduleTimeline({
   // writing state from the effect.
   const shownEntries = eventId ? entries : [];
   const shownStatus = eventId ? status : "idle";
+
+  // Stored clashes (same room, overlapping time): a warning the organizer can
+  // act on, separate from a legitimately parallel track in another room.
+  const conflicts = useMemo(() => findAllConflicts(entries), [entries]);
 
   const totalMinutes = useMemo(
     () =>
@@ -175,6 +180,17 @@ export default function ScheduleTimeline({
             </li>
           ))}
         </ol>
+      )}
+
+      {conflicts.length > 0 && (
+        <div className="schedule-timeline__conflicts" role="alert">
+          <h3>{conflicts.length === 1 ? "1 scheduling conflict" : `${conflicts.length} scheduling conflicts`}</h3>
+          <ul>
+            {conflicts.map((conflict) => (
+              <li key={`${conflict.entry.id}:${conflict.with.id}`}>{conflict.message}</li>
+            ))}
+          </ul>
+        </div>
       )}
 
       <p className="schedule-timeline__live" role="status" aria-live="polite">

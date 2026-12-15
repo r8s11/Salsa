@@ -177,8 +177,6 @@ function stripFlags(item: EntityReviewItem): EntityReviewItem {
   const copy: FlaggedItem = { ...item };
   delete copy.explicit;
   delete copy.moderator_confirmed;
-  delete copy.suggested_decision;
-  delete copy.suggested_id;
   return copy;
 }
 
@@ -364,12 +362,8 @@ export function enrichExtractionWithReview(
  * accept with one click. Removals stay: they never write anything.
  */
 export function suggestionsToPending(review: EntityReview): EntityReview {
-  const demote = (item: EntityReviewItem | null) => {
-    if (!item || (item.decision !== "new" && item.decision !== "existing")) return item;
-    // Keep what was suggested (client-only) so the moderator can accept it in bulk;
-    // the decision itself still starts undecided and needs their confirmation.
-    return { ...clearDecision(item), suggested_decision: item.decision, suggested_id: item.selected_id };
-  };
+  const demote = (item: EntityReviewItem | null) =>
+    item && (item.decision === "new" || item.decision === "existing") ? clearDecision(item) : item;
   return {
     venue: demote(review.venue),
     organizer: demote(review.organizer),

@@ -283,8 +283,7 @@ function SummaryRow({ entry, mode, editable, readOnly, onUpdate }: SummaryRowPro
   const match = selectedMatch(item);
   const context = match ? matchContext(match) : [];
   const canCreate = isPublic || hasCreationSignal(kind, item.candidate);
-  const [choicesExpanded, setChoicesExpanded] = useState(false);
-  const choices = item.decision === "pending" ? (choicesExpanded ? item.matches : item.matches.slice(0, MAX_INLINE_MATCHES)) : [];
+  const choices = item.decision === "pending" ? item.matches.slice(0, MAX_INLINE_MATCHES) : [];
   const displayName = name || `Unnamed ${noun}`;
 
   return (
@@ -336,17 +335,6 @@ function SummaryRow({ entry, mode, editable, readOnly, onUpdate }: SummaryRowPro
             );
           })}
         </ul>
-      )}
-
-      {editable && item.decision === "pending" && item.matches.length > MAX_INLINE_MATCHES && (
-        <button
-          type="button"
-          className="entity-review__btn"
-          aria-expanded={choicesExpanded}
-          onClick={() => setChoicesExpanded((was) => !was)}
-        >
-          {choicesExpanded ? "Show fewer" : `Show ${item.matches.length - MAX_INLINE_MATCHES} more listed ${noun}s`}
-        </button>
       )}
 
       {editable && item.decision === "pending" && !canCreate && name && (

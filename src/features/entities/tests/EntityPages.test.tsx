@@ -656,7 +656,7 @@ describe("EntityDirectoryPage", () => {
     renderRoute(<EntityDirectoryPage />, "/discover", "*");
 
     expect(await screen.findByText(/nothing is listed in the directory yet/i)).toBeInTheDocument();
-    fireEvent.change(screen.getByRole("combobox", { name: /^search$/i }), { target: { value: "Ritmo" } });
+    fireEvent.change(screen.getByRole("searchbox", { name: /^search$/i }), { target: { value: "Ritmo" } });
     fireEvent.change(screen.getByRole("combobox", { name: /^city$/i }), { target: { value: "boston" } });
     fireEvent.click(screen.getByRole("button", { name: /^search$/i }));
 
@@ -674,10 +674,8 @@ describe("EntityDirectoryPage", () => {
 
     fireEvent.click(screen.getByRole("radio", { name: "Venue" }));
 
-    // Kind applies instantly once a search is submitted, so the form remounts seeded from the URL.
-    const updated = screen.getByRole("combobox", { name: /^city$/i });
-    expect(updated).toHaveValue("miami");
-    expect(within(updated).getByRole("option", { name: "Miami" })).toBeInTheDocument();
+    expect(cities).toHaveValue("miami");
+    expect(within(cities).getByRole("option", { name: "Miami" })).toBeInTheDocument();
     // No per-kind city probe: any metro can be paired with any kind.
     expect(rpc.mock.calls.filter(([name]) => name === "public_entity_directory_metros")).toHaveLength(0);
   });

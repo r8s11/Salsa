@@ -12,7 +12,6 @@ import {
   X,
 } from "lucide-react";
 import type { EntityCandidates, EntityMatch, EntityReview, EntityReviewItem } from "./entityReview";
-import { LiquidMetalField } from "@/components/ui/LiquidMetalField";
 import { reconcileEntities, searchEntityMatches } from "./entityReviewClient";
 import { matchContext, matchLabel } from "./entityMatchDisplay";
 import { EntityNameTypeahead } from "./EntityMatchAssist";
@@ -213,30 +212,6 @@ export default function EntityReviewSection({
   };
 
   const entries = listReviewEntries(review);
-  // Moderator bulk path: confirm every demoted submitter suggestion in one action.
-  // A suggested "new" still needs its creation signal; the rest wait for a click each.
-  const suggestable = entries.filter((entry) => entry.item.decision === "pending" && entry.item.suggested_decision);
-  const acceptSuggestions = () => {
-    let next = reviewRef.current;
-    let accepted = 0;
-    for (const entry of entries) {
-      const item = getReviewItem(next, entry.slot, entry.index);
-      if (!item || item.decision !== "pending" || !item.suggested_decision) continue;
-      if (item.suggested_decision === "existing") {
-        const match = item.matches.find((candidate) => candidate.id === item.suggested_id);
-        if (!match) continue;
-        next = setReviewItem(next, entry.slot, entry.index, chooseExisting(item, match, { moderator: true }));
-      } else {
-        if (!hasCreationSignal(entry.kind, item.candidate)) continue;
-        next = setReviewItem(next, entry.slot, entry.index, confirmNew(item, { moderator: true }));
-      }
-      accepted += 1;
-    }
-    if (accepted) {
-      commit(next);
-      setAnnouncement(`Accepted ${accepted} suggestion${accepted === 1 ? "" : "s"}.`);
-    }
-  };
 
   return (
     <section className="entity-review" data-mode={mode} aria-labelledby={headingId}>
@@ -247,13 +222,6 @@ export default function EntityReviewSection({
             ? "Check what was read from the flyer against places and people already listed. A moderator confirms anything new before it is added."
             : "Check what was read from the flyer against records already listed. Strong existing matches are selected automatically; new records need your choice. Undecided items are skipped on save."}
         </p>
-        {!isPublic && suggestable.length > 0 && (
-          <div className="entity-review__actions">
-            <button type="button" className="entity-review__btn" disabled={disabled} onClick={acceptSuggestions}>
-              Accept {suggestable.length} suggestion{suggestable.length === 1 ? "" : "s"} as-is
-            </button>
-          </div>
-        )}
       </header>
       <p className="entity-review__live" role="status" aria-live="polite">
         {announcement}
@@ -285,12 +253,11 @@ export default function EntityReviewSection({
                       isPublic={isPublic}
                       search={searches[keyOf(entry.slot, entry.index)] ?? IDLE_SEARCH}
                       checking={checking[keyOf(entry.slot, entry.index)]}
-                      onEdit={(field, value) => {
-                        // Editing resets the decision server-side state; say so, don't wipe silently.
-                        if (entry.item.decision !== "pending" || entry.item.matches.length > 0)
-                          setAnnouncement("Match cleared — details changed. Check again to re-match.");
-                        updateItem(entry.slot, entry.index, (item) => editCandidateField(item, field, value));
-                      }}
+                      onEdit={(field, value) =>
+                        updateItem(entry.slot, entry.index, (item) =>
+                          editCandidateField(item, field, value)
+                        )
+                      }
                       onChoose={(match) =>
                         updateItem(
                           entry.slot,
@@ -364,9 +331,6 @@ type EntityItemProps = {
   onRecheck: () => void;
 };
 
-/** Matches/results cap inline like the assist does; the rest sit behind an expander. */
-const MATCH_CAP = 3;
-
 function EntityItem({
   entry,
   idBase,
@@ -397,18 +361,6 @@ function EntityItem({
   // Two records can share a name (same-named people in different cities); the
   // buttons for those must differ by more than the name.
   const labelPool = [...item.matches, ...search.results];
-  const [showAllMatches, setShowAllMatches] = useState(false);
-  const [showAllResults, setShowAllResults] = useState(false);
-  const shownMatches = showAllMatches ? item.matches : item.matches.slice(0, MATCH_CAP);
-  const shownResults = showAllResults ? search.results : search.results.slice(0, MATCH_CAP);
-  const detailsRef = useRef<HTMLDetailsElement>(null);
-  // The creation-signal remedy lives in Edit details: open it and land on the first empty signal field.
-  const openDetailsAtSignal = () => {
-    if (detailsRef.current) detailsRef.current.open = true;
-    const fields = kind === "venue" || kind === "school" ? ["website", "instagram", "address"] as const : ["website", "instagram"] as const;
-    const missing = fields.find((field) => !item.candidate[field]?.trim()) ?? fields[0];
-    document.getElementById(`${idBase}-${missing}`)?.focus();
-  };
 
   if (removed) {
     return (
@@ -450,7 +402,7 @@ function EntityItem({
 
         {item.matches.length > 0 && (
           <ul className="entity-review__matches" aria-label={`Existing ${noun} matches`}>
-            {shownMatches.map((match) => {
+            {item.matches.map((match) => {
               const selected = item.selected_id === match.id && item.decision === "existing";
               const context = matchContext(match);
               return (
@@ -476,26 +428,19 @@ function EntityItem({
             })}
           </ul>
         )}
-        {item.matches.length > MATCH_CAP && (
-          <button type="button" className="entity-review__btn" aria-expanded={showAllMatches} onClick={() => setShowAllMatches((was) => !was)}>
-            {showAllMatches ? "Show fewer" : `Show ${item.matches.length - MATCH_CAP} more existing ${noun}s`}
-          </button>
-        )}
 
         <div className="entity-review__search">
           <label htmlFor={searchId}>Find a different existing {noun}</label>
           <div className="entity-review__search-row">
-            <LiquidMetalField>
-              <input
-                id={searchId}
-                type="search"
-                value={search.query}
-                placeholder={`Search ${noun}s by name`}
-                aria-describedby={searchStatusId}
-                onChange={(event) => onQuery(event.target.value)}
-                onKeyDown={(event) => swallowEnter(event, onSearch)}
-              />
-            </LiquidMetalField>
+            <input
+              id={searchId}
+              type="search"
+              value={search.query}
+              placeholder={`Search ${noun}s by name`}
+              aria-describedby={searchStatusId}
+              onChange={(event) => onQuery(event.target.value)}
+              onKeyDown={(event) => swallowEnter(event, onSearch)}
+            />
             <button
               type="button"
               className="entity-review__btn"
@@ -517,16 +462,9 @@ function EntityItem({
               search.results.length === 0 &&
               `No existing ${noun}s found for “${search.searchedFor}”.`}
           </p>
-          {search.status === "error" && (
-            <div className="entity-review__actions">
-              <button type="button" className="entity-review__btn" onClick={onSearch}>
-                Try the lookup again
-              </button>
-            </div>
-          )}
           {search.status === "done" && search.results.length > 0 && (
             <ul className="entity-review__matches" aria-label={`Search results for ${noun}s`}>
-              {shownResults.map((match) => {
+              {search.results.map((match) => {
                 const context = matchContext(match);
                 return (
                   <li key={match.id} className="entity-review__match">
@@ -549,14 +487,9 @@ function EntityItem({
               })}
             </ul>
           )}
-          {search.results.length > MATCH_CAP && (
-            <button type="button" className="entity-review__btn" aria-expanded={showAllResults} onClick={() => setShowAllResults((was) => !was)}>
-              {showAllResults ? "Show fewer" : `Show ${search.results.length - MATCH_CAP} more results`}
-            </button>
-          )}
         </div>
 
-        <details ref={detailsRef} className="entity-review__edit">
+        <details className="entity-review__edit">
           <summary>Edit {noun} details</summary>
           <div className="entity-review__fields">
             {(["name", ...FIELDS_BY_KIND[kind]] as CandidateField[]).map((field) => (
@@ -580,12 +513,8 @@ function EntityItem({
 
         {!canCreate && name && (
           <p className="entity-review__hint">
-            To add a new {noun}, include {CREATION_SIGNAL_HINT[kind]} — the server can't tell
-            same-named {noun}s apart without it.{" "}
-            <button type="button" className="entity-review__hint-action" onClick={openDetailsAtSignal}>
-              Add it under Edit {noun} details
-            </button>
-            . Otherwise choose an existing one or leave it undecided.
+            To add a new {noun}, include {CREATION_SIGNAL_HINT[kind]} under Edit {noun} details.
+            Otherwise choose an existing one or leave it undecided.
           </p>
         )}
         <div className="entity-review__actions">

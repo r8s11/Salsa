@@ -91,8 +91,7 @@ function criteriaLabels(search: DirectorySearch, styleName: (slug: string) => st
 }
 
 /** Nothing fits every criterion: say which ones are set and let each be removed on its own. */
-// Active criteria as removable chips: above the results, and in the no-match state below.
-function CriteriaChips({ directory }: { directory: EntityDirectory }) {
+function ActiveCriteria({ directory, resultLabel }: { directory: EntityDirectory; resultLabel: string }) {
   const styles = useDanceStyleOptions();
   const { metros } = useMetros();
   const rows = criteriaLabels(
@@ -100,8 +99,9 @@ function CriteriaChips({ directory }: { directory: EntityDirectory }) {
     (slug) => styles.data?.find((style) => style.slug === slug)?.name ?? slug,
     (slug) => metros.find((metro) => metro.slug === slug)?.name ?? slug,
   );
-  if (rows.length === 0) return null;
   return (
+    <div className="entity-directory__state entity-directory__nomatch">
+      <p>No {resultLabel} match every choice. Remove one to see more; the others stay.</p>
       <ul className="entity-directory__criteria" aria-label="Your choices">
         {rows.map(({ key, label }) => (
           <li key={key}>
@@ -117,14 +117,6 @@ function CriteriaChips({ directory }: { directory: EntityDirectory }) {
           </li>
         ))}
       </ul>
-  );
-}
-
-function ActiveCriteria({ directory, resultLabel }: { directory: EntityDirectory; resultLabel: string }) {
-  return (
-    <div className="entity-directory__state entity-directory__nomatch">
-      <p>No {resultLabel} match every choice. Remove one to see more; the others stay.</p>
-      <CriteriaChips directory={directory} />
     </div>
   );
 }
@@ -186,7 +178,6 @@ export function EntityDirectoryResults({ label, resultLabel, directory }: Props)
         )
       ) : (
         <>
-          <CriteriaChips directory={directory} />
           {groupNYCSchools ? (
             <div className="entity-directory__borough-groups">
               {groups.map((group) => (

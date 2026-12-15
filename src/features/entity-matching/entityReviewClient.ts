@@ -56,47 +56,20 @@ export async function reconcileEntities(candidates: EntityCandidates): Promise<E
   };
 }
 
-/**
- * Typeahead over canonical entities of one kind (`search_flyer_entities`, public fields only).
- * Identical kind+query asks are shared across every caller (the suggest hook, the review
- * search and the admin composer each ask on their own): one RPC, in flight or settled.
- * Entries expire after 30s so a record just created in the admin is findable again without
- * a reload. Failures are not cached, so a retry asks again. Bounded with FIFO eviction;
- * results are treated as read-only by callers.
- */
-const searchCache = new Map<string, { at: number; request: Promise<EntityMatch[]> }>();
-const SEARCH_CACHE_MAX = 100;
-const SEARCH_CACHE_TTL_MS = 30_000;
-
+/** Typeahead over canonical entities of one kind (`search_flyer_entities`, public fields only). */
 export async function searchEntityMatches(kind: EntityKind, query: string): Promise<EntityMatch[]> {
   if (!ENTITY_KINDS.includes(kind)) throw new Error("Unknown entity kind");
   const trimmed = query.trim().slice(0, MAX_QUERY_LENGTH).trim();
   if (trimmed.length < MIN_QUERY_LENGTH) return [];
 
-  const key = `${kind}:${trimmed}`;
-  const hit = searchCache.get(key);
-  if (hit && Date.now() - hit.at < SEARCH_CACHE_TTL_MS) return hit.request;
-  if (hit) searchCache.delete(key);
-
-  const request = (async () => {
-    try {
-      const { data, error } = await supabase.rpc("search_flyer_entities", {
-        p_kind: kind,
-        p_query: trimmed,
-      });
-      if (error) throw new Error(SEARCH_ERROR);
-      return parseEntityMatches(data);
-    } catch {
-      throw new Error(SEARCH_ERROR);
-    }
-  })();
-  searchCache.set(key, { at: Date.now(), request });
-  if (searchCache.size > SEARCH_CACHE_MAX) {
-    const oldest = searchCache.keys().next().value;
-    if (oldest !== undefined && oldest !== key) searchCache.delete(oldest);
+  try {
+    const { data, error } = await supabase.rpc("search_flyer_entities", {
+      p_kind: kind,
+      p_query: trimmed,
+    });
+    if (error) throw new Error(SEARCH_ERROR);
+    return parseEntityMatches(data);
+  } catch {
+    throw new Error(SEARCH_ERROR);
   }
-  request.catch(() => {
-    if (searchCache.get(key)?.request === request) searchCache.delete(key);
-  });
-  return request;
 }

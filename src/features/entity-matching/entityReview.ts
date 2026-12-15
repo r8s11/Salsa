@@ -45,9 +45,6 @@ export type EntityReviewItem = {
   selected_id: string | null;
   explicit?: boolean;
   moderator_confirmed?: boolean;
-  /** Client-only: the public submitter's demoted decision, kept so a moderator can accept it in bulk. */
-  suggested_decision?: "existing" | "new" | null;
-  suggested_id?: string | null;
   /** Client-only origin for an edited instructor across repeat extractions. */
   extraction_candidate?: EntityCandidate | null;
 };

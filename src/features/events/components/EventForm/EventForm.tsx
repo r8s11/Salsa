@@ -372,7 +372,11 @@ export default function EventForm({
               value={draft.event_date}
               onChange={(event) => update("event_date", event.target.value)}
               required
-              {...fieldErrorProps("event-date-error", errors.event_date)}
+              {...fieldErrorProps(
+                "event-date-error",
+                errors.event_date,
+                !capabilities.timeZone ? "event-time-zone-hint" : undefined
+              )}
             />
             <FormFieldError id="event-date-error" message={errors.event_date} />
           </div>
@@ -383,6 +387,7 @@ export default function EventForm({
               type="time"
               value={draft.event_time}
               onChange={(event) => update("event_time", event.target.value)}
+              aria-describedby={!capabilities.timeZone ? "event-time-zone-hint" : undefined}
             />
           </div>
         </div>
@@ -419,6 +424,13 @@ export default function EventForm({
             </select>
             <FormFieldError id="event-time-zone-error" message={timeZoneError} />
           </div>
+        )}
+        {!capabilities.timeZone && (
+          <p id="event-time-zone-hint" className="event-form__hint">
+            {resolvedTimeZone.ok
+              ? `Event times are in ${resolvedTimeZone.timeZone}.`
+              : timeZoneError}
+          </p>
         )}
       </section>
       <section id="event-form-where" className="event-form__section event-form__section--where">

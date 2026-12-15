@@ -462,6 +462,30 @@ describe("EventForm time zone control", () => {
     expect(screen.queryByLabelText("Time zone")).not.toBeInTheDocument();
   });
 
+  it("shows the resolved zone as plain guidance when the surface cannot pick one", () => {
+    render(
+      <EventForm draft={draft} onChange={vi.fn()} capabilities={CAPABILITIES.organizerCreate} />
+    );
+    expect(screen.getByText("Event times are in America/New_York.")).toBeVisible();
+    expect(screen.getByLabelText("Date *")).toHaveAccessibleDescription(
+      "Event times are in America/New_York."
+    );
+    expect(screen.getByLabelText("Start Time")).toHaveAccessibleDescription(
+      "Event times are in America/New_York."
+    );
+  });
+
+  it("explains a missing zone when the selected city has none", () => {
+    render(
+      <EventForm
+        draft={{ ...draft, city: "atlantis" }}
+        onChange={vi.fn()}
+        capabilities={CAPABILITIES.organizerCreate}
+      />
+    );
+    expect(screen.getByText(/no time zone/i)).toBeVisible();
+  });
+
   it("shows the resolved zone and where it came from on the admin surface", () => {
     render(<EventForm draft={draft} onChange={vi.fn()} capabilities={CAPABILITIES.admin} />);
     expect(screen.getByLabelText("Time zone")).toBeInTheDocument();

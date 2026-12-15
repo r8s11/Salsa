@@ -124,6 +124,37 @@ describe("HostCreateEventPage", () => {
     expect(screen.getByLabelText("Event Title *")).toHaveValue("Preview social");
   });
 
+  it("shows the resolved time zone and saves the organizer date and time as that zone's instant", async () => {
+    const user = userEvent.setup();
+    mocks.useAuth.mockReturnValue({ user: { id: "user-1", email: "host@example.com" } });
+    mocks.useMyOrganizers.mockReturnValue({
+      data: [{ organizerId: "org-1", organizerName: "Boston Salsa Collective", organizerStatus: "active", memberRole: "owner" }],
+      isLoading: false,
+    });
+    mocks.createOrganizerEvent.mockResolvedValue("evt-1");
+    renderPage();
+
+    expect(screen.getByText("Event times are in America/New_York.")).toBeVisible();
+    await user.type(screen.getByLabelText("Event Title *"), "Summer Social");
+    await user.click(screen.getByRole("button", { name: "Social" }));
+    await user.type(screen.getByLabelText("Date *"), "2027-07-18");
+    await user.type(screen.getByLabelText("Start Time"), "20:00");
+    await user.click(screen.getByRole("button", { name: "Save Draft" }));
+
+    await waitFor(() =>
+      expect(mocks.createOrganizerEvent).toHaveBeenCalledWith(
+        "org-1",
+        expect.objectContaining({
+          city: "boston",
+          event_time: "20:00",
+          event_date: "2027-07-19T00:00:00Z",
+        }),
+        false,
+        expect.any(String)
+      )
+    );
+  });
+
   it("links an existing venue, fills its details, and saves the canonical venue id", async () => {
     const user = userEvent.setup();
     const venue = {

@@ -150,7 +150,7 @@ describe("SubmitEventPage authenticated access contract", () => {
       refetch: vi.fn(),
     });
     renderSubmission();
-    expect(screen.getByText("Your info")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Your info" })).toBeInTheDocument();
 
     expect(screen.getByText(/Submitting as/i)).toHaveTextContent("Maria Santos");
     expect(screen.queryByLabelText(/Your name/i)).not.toBeInTheDocument();

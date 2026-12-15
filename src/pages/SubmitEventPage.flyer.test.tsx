@@ -76,6 +76,7 @@ const renderPage = () =>
 describe("SubmitEventPage flyer (Phase 1)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.localStorage.clear();
     // jsdom does not implement Element.scrollIntoView; stub so the extract-and-focus
     // flow (which focuses the form) does not crash the test.
     Element.prototype.scrollIntoView = Element.prototype.scrollIntoView ?? (() => {});

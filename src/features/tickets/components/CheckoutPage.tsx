@@ -4,6 +4,7 @@ import { CheckoutActionBar } from "./CheckoutActionBar";
 import { CheckoutProcessingState } from "./CheckoutProcessingState";
 import { CheckoutFailureState, type CheckoutFailureCategory } from "./CheckoutFailureState";
 import { RegistrationErrorState } from "./RegistrationErrorState";
+import type { ReactNode } from "react";
 import type { FeeRow } from "./FeeBreakdown";
 import type { DiscountState } from "./DiscountCodeInput";
 
@@ -25,10 +26,10 @@ export interface CheckoutPageProps {
   elapsedSeconds?: number;
   failure?: { category?: CheckoutFailureCategory; context?: string; confirmedOrderId?: string };
   discount?: { code: string; state: DiscountState; label?: string; onChange: (code: string) => void; onApply: () => void; onRemove?: () => void };
-  paymentChildren?: React.ReactNode;
+  paymentChildren?: ReactNode;
   supportedMethods?: string[];
   validationSummary?: string[];
-  notice?: React.ReactNode;
+  notice?: ReactNode;
   backHref: string;
   onConfirm?: () => void;
   onBack?: () => void;

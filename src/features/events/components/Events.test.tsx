@@ -277,6 +277,9 @@ describe("Events homepage modal", () => {
       "href",
       "/events/new-york-city"
     );
+    // The city already on screen is never recommended back to itself.
+    expect(screen.queryByRole("link", { name: /^Boston/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/picking\s+one switches the page to it/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Explore other cities" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Submit an event" })).toHaveAttribute("href", "/submit");
   });

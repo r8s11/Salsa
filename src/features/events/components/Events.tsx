@@ -104,6 +104,12 @@ function Events() {
   const featuredIsNext = featuredEvent === upcomingEvents[0];
   const quietToday = upcomingEvents.length > 0 && nightOf(upcomingEvents[0].start, today).kind === "later";
   const FeaturedLabel = quietToday ? "p" : "h2";
+  // useCity already ranks active metros (by distance when the visitor shared
+  // their area, by inventory otherwise); the city on screen is left out.
+  const nearestActive = useMemo(
+    () => activeMetros.filter((metro) => metro.slug !== city).slice(0, 3),
+    [activeMetros, city]
+  );
   const feedSource = useMemo(
     () => upcomingEvents.filter((event) => event !== featuredEvent),
     [upcomingEvents, featuredEvent]
@@ -296,6 +302,12 @@ function Events() {
                   We&apos;re growing city by city. Explore events in other cities or submit an
                   event happening in {cityLabel}.
                 </p>
+                {nearestActive.length > 0 && (
+                  <p className="no-events__nearby">
+                    The closest Salsa Segura cities with upcoming events are listed below; picking
+                    one switches the page to it.
+                  </p>
+                )}
               </div>
               <MetroSuggestions labelledBy="events-empty-heading" />
               <div className="no-events__actions">

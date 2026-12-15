@@ -1,8 +1,9 @@
+import type { ReactElement } from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { AttendeeRow } from "./AttendeeRow";
 
-const wrap = (ui: React.ReactElement) => render(<table><tbody>{ui}</tbody></table>);
+const wrap = (ui: ReactElement) => render(<table><tbody>{ui}</tbody></table>);
 
 describe("AttendeeRow", () => {
   it("shows permitted fields with the shared status badge", () => {

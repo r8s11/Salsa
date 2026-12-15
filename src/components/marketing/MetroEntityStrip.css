@@ -1,0 +1,53 @@
+/* City landing page entity strip (session 438). Quiet, scannable, one row per
+   kind; it disappears entirely when a city has no approved entity. */
+
+.metro-entities {
+  padding-block: var(--space-2xl, 48px);
+}
+
+.metro-entities__title {
+  margin: 0 0 var(--space-lg, 24px);
+  font-size: clamp(1.375rem, 3vw, 1.75rem);
+}
+
+.metro-entities__grid {
+  display: grid;
+  gap: var(--space-lg, 24px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+.metro-entities__group-title {
+  margin: 0 0 var(--space-sm, 8px);
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.metro-entities__group-title a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+}
+
+.metro-entities__group ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.metro-entities__group li {
+  display: grid;
+  gap: 2px;
+}
+
+.metro-entities__description {
+  font-size: 0.8125rem;
+  color: var(--text-dim);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

@@ -7,6 +7,7 @@ import { useMetroName } from "../features/metros/hooks/useMetros";
 import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
 import { canonicalUrl } from "../utils/seo";
 import routeMeta from "../shared/seo/routeMeta.json";
+import MetroEntityStrip from "../components/marketing/MetroEntityStrip";
 
 function HomePage({ metro, indexable = true }: { metro?: string; indexable?: boolean }) {
   const { calendarPath } = useCity();
@@ -27,6 +28,7 @@ function HomePage({ metro, indexable = true }: { metro?: string; indexable?: boo
     <>
       <Hero />
       <Events />
+      {metro && <MetroEntityStrip city={metro} />}
       <FirstNight calendarPath={calendarPath} />
       <WeekendPicks visiting={visiting} />
     </>

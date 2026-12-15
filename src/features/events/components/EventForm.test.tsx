@@ -391,6 +391,36 @@ describe("EventForm", () => {
     expect(screen.queryByRole("button", { name: "Kizomba" })).not.toBeInTheDocument();
   });
 
+  it("keeps entered values when moving between sections and marks a field error accessibly", () => {
+    function Host() {
+      const [current, setCurrent] = useState<EventFormDraft>({ ...draft, event_type: "workshop", event_types: ["workshop"] });
+      return (
+        <>
+          <EventForm
+            draft={current}
+            onChange={(next) => setCurrent(next)}
+            capabilities={CAPABILITIES.submit}
+            errors={{ title: "Enter a title." }}
+          />
+          <output data-testid="snapshot">{JSON.stringify(current)}</output>
+        </>
+      );
+    }
+    render(<Host />);
+    const title = screen.getByLabelText("Event Title *");
+    fireEvent.change(title, { target: { value: "Friday social" } });
+    // Jump to another section, then come back: the value survives.
+    fireEvent.click(screen.getByRole("link", { name: "When" }));
+    fireEvent.click(screen.getByRole("link", { name: "Basics" }));
+    expect(screen.getByLabelText("Event Title *")).toHaveValue("Friday social");
+    expect(screen.getByTestId("snapshot").textContent).toContain("Friday social");
+    // The error is announced by association, not only by color.
+    const titleField = screen.getByLabelText("Event Title *");
+    expect(titleField).toHaveAttribute("aria-invalid", "true");
+    expect(titleField.getAttribute("aria-describedby")).toContain("event-title-error");
+    expect(screen.getByText("Enter a title.")).toBeInTheDocument();
+  });
+
   it("renders admin artwork first when flyerFirst is enabled", () => {
     render(
       <EventForm

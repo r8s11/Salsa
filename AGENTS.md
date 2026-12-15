@@ -220,6 +220,35 @@ Iconify Solar and Lucide icons, PostHog analytics, Shopify Storefront API.
   is code, not marketing assets, and stays. Follow `../marketing/Salsasegura/AGENTS.md` for
   marketing work (motion videos open and close on the logo card).
 
+## Component Extraction & Refactoring Protocol
+
+When splitting large `.tsx` files, prefer the AST script over reading whole files or
+copy-pasting JSX. `scripts/extract-component.ts` needs `ts-morph` and `tsx`, which are not
+project dependencies: install them in a scratch folder, never add them to the manifest.
+This repo is `"type": "module"`, so `NODE_PATH` does not resolve the import; run a copy of
+the script from inside the scratch folder while keeping the repo as the working directory,
+so file arguments stay repo-relative.
+
+```bash
+mkdir -p /tmp/tsx-deps && cd /tmp/tsx-deps && npm init -y >/dev/null && npm install --no-audit --no-fund ts-morph tsx
+cd -   # back to the repo root
+cp scripts/extract-component.ts /tmp/tsx-deps/
+/tmp/tsx-deps/node_modules/.bin/tsx /tmp/tsx-deps/extract-component.ts <command>
+```
+
+1. `inspect <file.tsx>` → JSON map of JSX blocks (exact line ranges, inferred props,
+   `propCount`). Prefer candidates with few props.
+2. `extract <file.tsx> <start> <end> <Name> [--out <dest.tsx>] --dry-run` to preview, then
+   rerun without `--dry-run`. The range must match an `inspect` range exactly.
+3. Line numbers shift after every extraction: extract bottom-up, or re-run `inspect`
+   between extractions.
+4. The script type-checks in memory and refuses to write if it would introduce new errors
+   (exit code 2). Treat `moduleScopeProps` and `warnings` in its output as follow-ups
+   (e.g. export a type, move a constant to a shared module).
+5. Read only the newly created file for targeted cleanup (hooks, class consolidation,
+   grouping props, `React.*` namespace types replaced by imports), then run
+   `npx tsc --noEmit` and your formatter/linter.
+
 ## Routing
 
 `src/app/App.tsx`. Public pages render inside `MainLayout`; pages other than `HomePage` are lazy.

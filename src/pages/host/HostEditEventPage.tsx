@@ -10,6 +10,7 @@ import {
   updateOrganizerEvent,
   publishOrganizerEvent,
   OrganizerAccessError,
+  OrganizerConflictError,
 } from "../../features/host/api/organizerAccessRepo";
 import { assertOrganizerAccess } from "../../features/host/api/organizerAccessRepo";
 import {
@@ -143,7 +144,9 @@ export default function HostEditEventPage() {
       const kept = storedFlyerUrls(flyers.entries);
       await updateOrganizerEvent(
         event.id,
-        draftToOrganizerUpdatePayload({ ...form, image_url: kept[0] ?? "", image_urls: kept })
+        draftToOrganizerUpdatePayload({ ...form, image_url: kept[0] ?? "", image_urls: kept }),
+        // The version this editor loaded: a newer save elsewhere is a conflict.
+        event.updated_at
       );
 
       // Removed flyers leave storage only once the update that drops them has
@@ -186,7 +189,10 @@ export default function HostEditEventPage() {
         state: flyerWarning ? { flyerWarning } : undefined,
       });
     } catch (submissionError) {
-      if (
+      if (submissionError instanceof OrganizerConflictError) {
+        // Never overwrite: keep the person's edits and tell them to reload.
+        setError(submissionError.message);
+      } else if (
         submissionError instanceof OrganizerAccessError ||
         (submissionError instanceof Error &&
           /permission|owner or manager|organizer access/i.test(submissionError.message))

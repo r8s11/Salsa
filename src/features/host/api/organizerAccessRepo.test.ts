@@ -4,6 +4,7 @@ import { UncertainWriteError } from "../../events/api/uncertainWrite";
 const acknowledgement = { ...emptyEventResponsibilityAck(), admission_payments: true, signup_counts: true, guest_notices: true };
 import {
   OrganizerAccessError,
+  OrganizerConflictError,
   createOrganizerEvent,
   deleteOrganizerEvent,
   fetchMyOrganizers,
@@ -154,6 +155,7 @@ describe("updateOrganizerEvent", () => {
     expect(mocks.rpc).toHaveBeenCalledWith("organizer_update_event", {
       p_event_id: "evt-1",
       p_payload: { title: "New title" },
+      p_expected_updated_at: null,
     });
   });
 
@@ -166,6 +168,23 @@ describe("updateOrganizerEvent", () => {
     await expect(updateOrganizerEvent("evt-2", { title: "x" })).rejects.toThrow(
       "active owner or manager membership required"
     );
+  });
+
+  it("sends the loaded version and turns a stale save into a conflict", async () => {
+    mocks.rpc.mockResolvedValueOnce({ data: null, error: null });
+    await updateOrganizerEvent("evt-3", { title: "Mine" }, "2026-12-01T00:00:00Z");
+    expect(mocks.rpc).toHaveBeenCalledWith("organizer_update_event", {
+      p_event_id: "evt-3",
+      p_payload: { title: "Mine" },
+      p_expected_updated_at: "2026-12-01T00:00:00Z",
+    });
+    mocks.rpc.mockResolvedValueOnce({
+      data: null,
+      error: { code: "40001", message: "This event was changed in another tab or by someone else." },
+    });
+    await expect(
+      updateOrganizerEvent("evt-3", { title: "Mine" }, "2026-12-01T00:00:00Z")
+    ).rejects.toBeInstanceOf(OrganizerConflictError);
   });
 });
 

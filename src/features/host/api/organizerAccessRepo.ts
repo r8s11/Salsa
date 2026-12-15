@@ -237,15 +237,33 @@ export async function deleteOrganizerEvent(eventId: string): Promise<void> {
  * organizer) is enforced inside the SECURITY DEFINER RPC; the event's
  * organizer is read from the row, never from the caller.
  */
+/**
+ * A save refused because the event changed since the editor loaded it
+ * (another tab or another person saved first). The caller shows the message
+ * and offers a reload instead of overwriting the newer work.
+ */
+export class OrganizerConflictError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "OrganizerConflictError";
+  }
+}
+
 export async function updateOrganizerEvent(
   eventId: string,
-  payload: OrganizerEventUpdatePayload
+  payload: OrganizerEventUpdatePayload,
+  /** The `updated_at` the editor loaded; the server refuses a stale save. */
+  expectedUpdatedAt?: string | null
 ): Promise<void> {
   const { error } = await supabase.rpc("organizer_update_event", {
     p_event_id: eventId,
     p_payload: payload,
+    p_expected_updated_at: expectedUpdatedAt ?? null,
   });
-  if (error) throw repositoryError(error);
+  if (error) {
+    if (error.code === "40001") throw new OrganizerConflictError(error.message);
+    throw repositoryError(error);
+  }
 }
 
 /**

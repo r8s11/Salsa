@@ -7,7 +7,6 @@ import { RegistrationQuestionRenderer } from "./RegistrationQuestionRenderer";
 import { RegistrationSummary } from "./RegistrationSummary";
 import { RegistrationErrorState } from "./RegistrationErrorState";
 import { TicketSelector } from "./TicketSelector";
-import { RegistrationForm } from "./RegistrationForm";
 
 // Components that have their own typed test file are covered there; this keeps
 // a single render check for the rest, with props kept to their current contracts.
@@ -22,7 +21,6 @@ describe("tickets smoke", () => {
       <RegistrationSummary ticketName="VIP" quantity={1} total={20} />
       <RegistrationErrorState message="err" onRetry={noop} />
       <TicketSelector options={[{ id: "a", name: "A", price: 10 }]} selectedId={null} onSelect={noop} />
-      <RegistrationForm attendee={{ name: "", email: "" }} onAttendeeChange={noop} questions={[]} answers={{}} onAnswer={noop} follow={false} onFollowChange={noop} ticketOptions={[]} selectedTicket={null} onSelectTicket={noop} quantity={1} total={0} onSubmit={noop} />
     </>);
     expect(screen.getAllByText(/.*/).length).toBeGreaterThan(0);
   });

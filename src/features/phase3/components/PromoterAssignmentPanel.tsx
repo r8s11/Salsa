@@ -1,7 +1,5 @@
-export interface PromoterAssignmentPanelProps { [key: string]: unknown; }
-
-export function PromoterAssignmentPanel(props: PromoterAssignmentPanelProps = {}) {
-  return <div data-component="PromoterAssignmentPanel">{String((props as {label?:unknown}).label ?? "PromoterAssignmentPanel")}</div>;
+export interface PromoterAssignmentPanelProps { promoters: { id: string; name: string }[]; assignedIds: string[]; onToggle?: (id: string) => void; }
+export function PromoterAssignmentPanel({ promoters = [], assignedIds = [], onToggle }: PromoterAssignmentPanelProps = {}) {
+  return <div>{promoters.map((p)=> <label key={p.id}><input type="checkbox" checked={assignedIds.includes(p.id)} onChange={()=>onToggle?.(p.id)} />{p.name}</label>)}</div>;
 }
-
 export default PromoterAssignmentPanel;

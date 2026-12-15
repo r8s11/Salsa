@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { EVENT_TYPES, EVENT_TYPE_LABELS, type EventTaxonomyTerm } from "../../model/types";
-import { selectedEventTypes, toggleEventType } from "../../model/eventTypeSelection";
+import { selectedEventTypes, supportsDanceAttributes, toggleEventType } from "../../model/eventTypeSelection";
 import type { EventFormCapabilities, EventFormDraft } from "./types";
 import { resolveDraftTimeZone } from "./types";
 import { TIME_ZONE_OPTIONS } from "../../../../shared/utils/timezone";
@@ -48,7 +48,13 @@ type Props = {
   errors?: SubmitFieldErrors;
 };
 
-const styles = [
+/**
+ * Fallback style chips used when a surface has no taxonomy loaded. They are
+ * slugs, matching the legacy `dance_styles` column. When the surface passes
+ * taxonomy terms, the real active list (including Salsa On1/On2 and Dominican
+ * Bachata) replaces this, so a new style never needs a code change.
+ */
+const FALLBACK_STYLES: ReadonlyArray<[string, string]> = [
   ["salsa", "Salsa"],
   ["bachata", "Bachata"],
   ["kizomba", "Kizomba"],
@@ -56,7 +62,7 @@ const styles = [
   ["cha-cha", "Cha-Cha"],
   ["zouk", "Zouk"],
   ["afro-cuban", "Afro-Cuban"],
-] as const;
+];
 
 export default function EventForm({
   draft,
@@ -81,6 +87,11 @@ export default function EventForm({
   const neighborhoods = neighborhoodsForLocation(draft.city, borough);
   const hasNeighborhoods = NEIGHBORHOODS.some((entry) => entry.city === draft.city);
   const selectedTypes = selectedEventTypes(draft);
+  const danceAttributesVisible = supportsDanceAttributes(selectedTypes);
+  // A surface with taxonomy gets the real style list; slugs stay the fallback.
+  const styleOptions: ReadonlyArray<[string, string]> = taxonomyTerms?.danceStyles.length
+    ? taxonomyTerms.danceStyles.map((term) => [term.slug, term.name])
+    : FALLBACK_STYLES;
   const update = <K extends keyof EventFormDraft>(key: K, value: EventFormDraft[K]) =>
     onChange({ ...draft, [key]: value });
   const toggleStyle = (style: string) =>
@@ -313,7 +324,7 @@ export default function EventForm({
                 aria-labelledby="event-dance-styles-label"
                 {...fieldErrorProps("event-dance-styles-error", errors.dance_styles)}
               >
-                {styles.map(([value, label]) => (
+                {styleOptions.map(([value, label]) => (
                   <button
                     key={value}
                     type="button"
@@ -349,9 +360,9 @@ export default function EventForm({
                   </label>
                 ))}
               </div>
-              {capabilities.attributes && (
+              {capabilities.attributes && danceAttributesVisible && (
                 <div className="event-form__taxonomy">
-                  <h3>Attributes</h3>
+                  <h3>Level & attributes</h3>
                   {taxonomyTerms.attributes.map((term) => (
                     <label key={term.id}>
                       <input

@@ -362,6 +362,35 @@ describe("EventForm", () => {
     expect(screen.getByRole("checkbox", { name: "Outdoor" })).toBeInTheDocument();
   });
 
+  it("hides level attributes when the chosen event type has no level", () => {
+    const { rerender } = render(<EventForm draft={{ ...draft, event_type: "concert", event_types: ["concert"] }} onChange={vi.fn()} capabilities={CAPABILITIES.admin} taxonomyTerms={{
+      danceStyles: [],
+      attributes: [{ id: "beginner", category: "event_attribute", name: "Beginner-Friendly", slug: "beginner-friendly", status: "active" }],
+      archived: [],
+    }} />);
+    expect(screen.queryByRole("checkbox", { name: "Beginner-Friendly" })).not.toBeInTheDocument();
+    rerender(<EventForm draft={{ ...draft, event_type: "workshop", event_types: ["workshop"] }} onChange={vi.fn()} capabilities={CAPABILITIES.admin} taxonomyTerms={{
+      danceStyles: [],
+      attributes: [{ id: "beginner", category: "event_attribute", name: "Beginner-Friendly", slug: "beginner-friendly", status: "active" }],
+      archived: [],
+    }} />);
+    expect(screen.getByRole("checkbox", { name: "Beginner-Friendly" })).toBeInTheDocument();
+  });
+
+  it("offers the taxonomy dance styles instead of the fixed fallback list", () => {
+    render(<EventForm draft={draft} onChange={vi.fn()} capabilities={CAPABILITIES.submit} taxonomyTerms={{
+      danceStyles: [
+        { id: "on1", category: "dance_style", name: "Salsa On1", slug: "salsa-on1", status: "active" },
+        { id: "on2", category: "dance_style", name: "Salsa On2", slug: "salsa-on2", status: "active" },
+      ],
+      attributes: [],
+      archived: [],
+    }} />);
+    expect(screen.getByRole("button", { name: "Salsa On1" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Salsa On2" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Kizomba" })).not.toBeInTheDocument();
+  });
+
   it("renders admin artwork first when flyerFirst is enabled", () => {
     render(
       <EventForm

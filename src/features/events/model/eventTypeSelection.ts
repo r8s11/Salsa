@@ -65,3 +65,15 @@ export function eventTypePayload(source: {
   if (event_types.length === 0) throw new Error("Choose at least one event type.");
   return { event_type: event_types[0], event_types };
 }
+
+/**
+ * Types where level (beginner/intermediate/advanced) and dance-style detail
+ * describe the event: a class, workshop or social. A concert or live-music
+ * night has no level to record, so the form hides those attributes instead of
+ * letting them be set meaninglessly.
+ */
+export function supportsDanceAttributes(types: readonly EventType[]): boolean {
+  // Nothing chosen yet: keep the attributes visible rather than hiding them.
+  if (types.length === 0) return true;
+  return types.some((type) => type === "class" || type === "workshop" || type === "social");
+}

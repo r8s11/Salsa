@@ -1,3 +1,5 @@
+import { activeFilters } from "./activeFilters";
+
 export interface FilterDimension {
   key: string;
   label: string;
@@ -14,10 +16,6 @@ export interface AttributionFiltersProps {
   onChange: (values: AttributionFilterValues) => void;
   /** Renders the controls inside a toggleable drawer for phones. */
   compact?: boolean;
-}
-
-export function activeFilters(dimensions: FilterDimension[], values: AttributionFilterValues) {
-  return dimensions.filter((d) => (values[d.key] ?? "") !== "");
 }
 
 export function AttributionFilters({ dimensions, values, onChange, compact = false }: AttributionFiltersProps) {

@@ -1,7 +1,8 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import { useState } from "react";
 import { describe, it, expect, vi } from "vitest";
-import { AttributionFilters, activeFilters } from "./AttributionFilters";
+import { AttributionFilters } from "./AttributionFilters";
+import { activeFilters } from "./activeFilters";
 
 const DIMENSIONS = [
   { key: "event", label: "Event", options: [{ value: "e1", label: "Friday Social" }] },

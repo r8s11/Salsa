@@ -163,6 +163,24 @@ Checking in records arrival; it does not collect money or verify an external tic
 
 If you check in the wrong person, select **Undo check-in** on that row. The mistake moves to **Recent Reversals**, where it stays as history. If that person does arrive later, select **Re-check-in** there, or **Check In** on their row. One attendee can have only one active check-in at a time.
 
+### Take free registrations
+
+For an approved event with a future date you can open a public registration form, and people can put themselves on the guest list without an account.
+
+1. Open the event in Host and find **Free registration** under **Event Operations**.
+2. Select **Open registration**. The public form is at `salsasegura.com/events/<event>/register`, and **View the public form** opens it.
+3. Each confirmed registration appears on **Attendees** as a `registered` entry, so check-in works the same way for them.
+4. Select **Close registration** when you want no new names. Existing entries stay.
+
+What the organizer sees and what the attendee gets:
+
+- The form asks for a name and email, plus any optional questions you add to the event.
+- A person is registered once per email; a second attempt gets "already registered" instead of a duplicate roster entry.
+- The attendee receives a confirmation email that also carries a cancellation link. Cancelling removes them from the roster only if they were never checked in; a checked-in attendee stays as history.
+- Registration is free: no payment is collected, and the page is not a ticket or a payment record.
+
+Keep the roster and these contact details private, and do not ask for sensitive personal information in your questions.
+
 ## Share, cancel, or remove an event
 
 For a published event, use its public link and sharing controls to send it to dancers. [The dancer guide](dancers.md#tickets-calendars-and-sharing) explains posters, links, and calendars.

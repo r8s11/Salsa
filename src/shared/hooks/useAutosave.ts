@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-export type AutosaveStatus = "idle" | "pending" | "saving" | "saved" | "error";
+export type AutosaveState = "idle" | "pending" | "saving" | "saved" | "error";
 
 export interface AutosaveOptions<T> {
   /** The value to persist. Compared by `serialize` so a new object with the same content is a no-op. */
@@ -41,8 +41,8 @@ export function useAutosave<T>({
   retryDelay = 2000,
   maxRetries = 3,
   enabled = true,
-}: AutosaveOptions<T>): { status: AutosaveStatus; error: string | null; savedAt: number | null } {
-  const [status, setStatus] = useState<AutosaveStatus>("idle");
+}: AutosaveOptions<T>): { status: AutosaveState; error: string | null; savedAt: number | null } {
+  const [status, setStatus] = useState<AutosaveState>("idle");
   // Identity of callbacks must not restart the timer, so they are read from
   // refs (written after render) and the effect keys on content, not identity.
   const serializeRef = useRef(serialize);

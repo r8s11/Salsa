@@ -1,0 +1,26 @@
+/* ========================================
+   Autosave status line
+   ======================================== */
+
+.autosave-status {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+
+/* The text itself carries the state, so color is only a reinforcement. */
+.autosave-status--saved {
+  color: var(--success);
+}
+
+.autosave-status--error {
+  color: var(--red-error);
+}
+
+/* Empty in the idle state: keep the space out of the layout instead of
+   reserving a blank line. */
+.autosave-status--idle {
+  display: none;
+}

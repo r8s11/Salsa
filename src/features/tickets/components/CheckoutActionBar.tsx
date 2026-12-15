@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { formatMoney } from "./OrderLineItem";
+import { formatMoney } from "./formatMoney";
 
 export interface CheckoutActionBarProps {
   amountDue?: number;

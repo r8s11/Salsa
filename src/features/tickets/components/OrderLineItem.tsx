@@ -1,3 +1,5 @@
+import { formatMoney } from "./formatMoney";
+
 export interface OrderLineItemProps {
   name: string;
   quantity: number;
@@ -11,14 +13,6 @@ export interface OrderLineItemProps {
   variant?: "regular" | "compact";
   onRemove?: () => void;
   onEdit?: () => void;
-}
-
-export function formatMoney(amount: number, currency: string) {
-  try {
-    return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amount);
-  } catch {
-    return `${currency} ${amount.toFixed(2)}`;
-  }
 }
 
 export function OrderLineItem({

@@ -1,4 +1,4 @@
-import { formatMoney } from "./OrderLineItem";
+import { formatMoney } from "./formatMoney";
 
 export interface FeeRow {
   label: string;

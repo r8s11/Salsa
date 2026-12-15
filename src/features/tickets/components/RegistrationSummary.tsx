@@ -1,3 +1,5 @@
+import { formatMoney } from "./formatMoney";
+
 export interface RegistrationSummaryProps {
   ticketName: string;
   quantity: number;
@@ -9,14 +11,6 @@ export interface RegistrationSummaryProps {
   layout?: "compact" | "expanded";
   onEdit?: () => void;
   onBack?: () => void;
-}
-
-function formatMoney(amount: number, currency: string) {
-  try {
-    return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amount);
-  } catch {
-    return `${currency} ${amount.toFixed(2)}`;
-  }
 }
 
 export function RegistrationSummary({

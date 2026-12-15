@@ -421,6 +421,8 @@ html:has(.admin-shell),
   color: var(--admin-text-strong);
 }
 
+  font-variant-numeric: tabular-nums;
+  text-wrap: pretty;
 .admin-shell .admin-input,
 .admin-shell .admin-select,
 .admin-shell .admin-textarea {

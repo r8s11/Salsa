@@ -15,7 +15,7 @@
 .admin-entity-page__directory { overflow: hidden; }
 .admin-entity-page__filters { display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(10rem, 14rem) auto; gap: .75rem 1rem; align-items: end; padding: 1rem; border-bottom: 1px solid var(--admin-border); }
 .admin-entity-page__filters label, .admin-entity-page__form .admin-field { display: grid; gap: .4rem; }
-.admin-entity-page__filters label > span { color: var(--admin-text-muted); font-size: .8125rem; font-weight: 600; }
+.admin-entity-page__filters label > span { color: var(--admin-text-muted); font-family: var(--font-ui); font-size: .8125rem; font-weight: 600; letter-spacing: .01em; }
 .admin-entity-page__filters .admin-btn { min-height: 44px; }
 
 .admin-entity-page__table { width: 100%; border-collapse: collapse; font-size: .875rem; }
@@ -42,7 +42,7 @@
 .admin-entity-page__flags { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; list-style: none; }
 .admin-entity-page__flags li { border: 1px solid var(--admin-warning-border); border-radius: var(--radius-full); padding: .1rem .5rem; background: var(--admin-warning-tint); color: var(--admin-warning); font-size: .75rem; font-weight: 600; white-space: nowrap; }
 
-.admin-entity-page__status { display: inline-flex; align-items: center; border: 1px solid var(--admin-border); border-radius: var(--radius-full); padding: .1rem .6rem; background: var(--admin-surface-secondary); color: var(--admin-text-muted); font-size: .8125rem; font-weight: 600; text-transform: capitalize; white-space: nowrap; }
+.admin-entity-page__status { display: inline-flex; align-items: center; border: 1px solid var(--admin-border); border-radius: var(--radius-full); padding: .1rem .6rem; background: var(--admin-surface-secondary); color: var(--admin-text-muted); font-size: .8125rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .admin-entity-page__status--active { border-color: var(--admin-success-border); background: var(--admin-success-tint); color: var(--admin-success); }
 .admin-entity-page__status--needs_review { border-color: var(--admin-warning-border); background: var(--admin-warning-tint); color: var(--admin-warning); }
 .admin-entity-page__status--suspended { border-color: var(--admin-danger-border); background: var(--admin-danger-tint); color: var(--admin-danger-strong); }
@@ -65,7 +65,17 @@
 .admin-entity-page__form legend { margin-bottom: 1rem; padding: 0; font-size: 1.125rem; font-weight: 700; color: var(--admin-text-strong); }
 .admin-entity-page__form .admin-form__helper { margin: 0; color: var(--admin-text-muted); font-size: .8125rem; }
 .admin-entity-page__form .admin-field__error { margin: 1rem 0 0; color: var(--admin-danger-strong); font-size: .875rem; }
-.admin-entity-page__form .admin-form__actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--admin-border); }
+.admin-entity-page__form .admin-field { grid-template-columns: minmax(0, 1fr); }
+.admin-entity-page__form .admin-field label { font-family: var(--font-ui); letter-spacing: .01em; }
+/* A native input's intrinsic width is a min-content floor; without this the form card cannot shrink to the phone column. */
+.admin-entity-page__form .admin-input,
+.admin-entity-page__form .admin-textarea,
+.admin-entity-page__form .admin-select-wrap { width: 100%; min-width: 0; }
+.admin-entity-page__form .admin-form__actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: flex-end; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--admin-border); }
+.admin-entity-page__form .admin-form__actions .admin-btn { flex: 1 1 auto; justify-content: center; }
+@media (min-width: 40rem) {
+  .admin-entity-page__form .admin-form__actions .admin-btn { flex: 0 0 auto; }
+}
 .admin-entity-page__form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 
 /* Record view: the review rail comes first in reading order (what needs a decision), then the record itself.
@@ -84,18 +94,25 @@
 .admin-entity-page__field:last-child { padding-bottom: 0; }
 .admin-entity-page__field dt { color: var(--admin-text-muted); font-size: .8125rem; font-weight: 600; }
 .admin-entity-page__field dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
-.admin-entity-page__prose { display: block; max-width: 68ch; line-height: 1.55; white-space: pre-line; }
+/* No measure cap: the value column is already narrower than 68ch, so one would never bind. */
+.admin-entity-page__prose { display: block; line-height: 1.55; white-space: pre-line; text-wrap: pretty; }
 .admin-entity-page__ident { font-family: var(--font-mono); font-size: .8125rem; overflow-wrap: anywhere; }
 .admin-entity-page__link { color: var(--admin-brand-text); text-decoration: none; }
 .admin-entity-page__link:hover { text-decoration: underline; }
+.admin-entity-page__link { display: inline-block; max-width: 100%; vertical-align: top; color: var(--admin-brand-text); text-decoration: underline; text-decoration-color: var(--admin-brand-ring); text-underline-offset: 3px; overflow-wrap: anywhere; }
 
-.admin-entity-page__linked ul { display: grid; margin: 0; padding: 0; list-style: none; }
+/* A school can carry dozens of events; the list scrolls inside the card instead of pushing the team section off the page. */
+.admin-entity-page__linked ul { display: grid; max-height: 26rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; margin: 0; padding: 0; list-style: none; }
 .admin-entity-page__linked li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem 1rem; padding-block: .65rem; border-top: 1px solid var(--admin-border); }
 .admin-entity-page__linked li:last-child { padding-bottom: 0; }
 .admin-entity-page__event { min-width: 0; color: var(--admin-text-strong); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
 .admin-entity-page__event:hover { text-decoration: underline; }
 .admin-entity-page__event-meta { display: inline-flex; gap: .75rem; color: var(--admin-text-muted); font-size: .8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.admin-entity-page__event-status { text-transform: capitalize; }
+.admin-entity-page__event-status { font-variant-numeric: tabular-nums; }
+
+/* Merge dialog: the duplicate picker is one field, so its error line stays under its own select. */
+.admin-entity-merge__field { display: grid; gap: .4rem; margin-bottom: 1.25rem; }
+.admin-entity-merge__field .admin-field__error { margin-top: 0; }
 
 /* Review rail: quality flags, then the record-level actions under a rule. Destructive actions never sit beside Edit. */
 .admin-entity-page__record-actions { display: grid; gap: .5rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--admin-border); }

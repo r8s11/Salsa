@@ -8,16 +8,7 @@ import AdminConfirmDialog from "../../components/common/AdminConfirmDialog";
 import AdminEmptyState from "../../components/common/AdminEmptyState";
 import AdminErrorBanner from "../../components/common/AdminErrorBanner";
 import AdminLoadingState from "../../components/common/AdminLoadingState";
-import AdminSectionCard from "../../components/common/AdminSectionCard";
 import AdminPageHeader from "../../components/shell/AdminPageHeader";
-import { formatAdminMediumDate } from "../../model/dateFormat";
-import AdminDjGigsSection from "../components/AdminDjGigsSection";
-import AdminEntityTeamSection from "../components/AdminEntityTeamSection";
-import { AdminPendingListingRequestsNote } from "../components/AdminPendingListingRequestsNote";
-import AdminEntityPendingSubmissions from "../components/AdminEntityPendingSubmissions";
-import AdminEntitySelect from "../components/AdminEntitySelect";
-import AdminEntityImageField from "../components/AdminEntityImageField";
-import AdminField from "../../components/common/AdminField";
 import { useAdminEntityImage } from "../hooks/useAdminEntityImage";
 import { useAdminEntity, useAdminEntityActions, useAdminEntityDirectory, useAdminVenueOptions } from "../hooks/useAdminEntities";
 import {
@@ -29,26 +20,17 @@ import {
   statusText,
   validateEntityForm,
   type EntityForm,
-  type EntityKind,
-  type EntityStatus,
+  type EntityKind
 } from "../model";
 import "./AdminEntityPages.css";
+import { AdminRecordBody, type RecordField } from "./AdminRecordBody";
+import { AdminEntityForm } from "./AdminEntityForm";
+import { AdminEntityMergeDialog } from "./AdminEntityMergeDialog";
 
-type PendingAction = "create" | "archive" | "merge" | null;
+export type PendingAction = "create" | "archive" | "merge" | null;
 
 
-/** One row of the record sheet. `ident` values are read character by character (DESIGN.md › Record Pages). */
-type RecordField = { label: string; value: string; as?: "ident" | "link" | "prose" };
-
-function FieldValue({ field }: { field: RecordField }) {
-  if (!field.value) return <span className="admin-entity-page__none">Not set</span>;
-  if (field.as === "link") {
     return <a className="admin-entity-page__link admin-entity-page__ident" href={field.value} target="_blank" rel="noreferrer">{field.value} ↗</a>;
-  }
-  const className = field.as === "ident" ? "admin-entity-page__ident" : field.as === "prose" ? "admin-entity-page__prose" : undefined;
-  return <span className={className}>{field.value}</span>;
-}
-
 export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind; mode?: "create" }) {
   const { id: routeId } = useParams<{ id: string }>();
   const creating = mode === "create" || !routeId;
@@ -306,22 +288,9 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
       </div>
       {pendingAction === "create" && <AdminConfirmDialog title={`Create ${labels.singular.toLowerCase()}?`} body={`Create “${form.name.trim()}” as an explicit ${labels.singular.toLowerCase()} record? No account or membership will be created.`} confirmLabel={`Create ${labels.singular.toLowerCase()}`} busyLabel="Creating…" isBusy={savingEntity} tone="neutral" error={imageError || actions.error} onConfirm={confirmAction} onCancel={() => { setPendingAction(null); setImageError(null); }} />}
       {pendingAction === "archive" && current && <AdminConfirmDialog title={`Archive ${labels.singular.toLowerCase()}?`} body={`Archive “${current.name}”? This keeps the record and linked events but removes it from public active listings.`} confirmLabel={`Archive ${labels.singular.toLowerCase()}`} isBusy={actions.isSaving} error={actions.error} onConfirm={confirmAction} onCancel={() => setPendingAction(null)} />}
-      {pendingAction === "merge" && current && <div className="admin-confirm-dialog__overlay" onClick={mergeDialog.onBackdropClick}>
-        <section ref={mergeDialogRef} className="admin-confirm-dialog admin-card" role="dialog" aria-modal="true" aria-labelledby="entity-merge-title" onKeyDown={mergeDialog.onKeyDown} onClick={mergeDialog.onDialogClick}>
-          <h2 id="entity-merge-title">Merge duplicate {labels.plural.toLowerCase()}?</h2>
-          <p id="entity-merge-help">Choose the duplicate to archive and transfer its eligible event links to “{current.name}”. This does not transfer organizer memberships.</p>
-          <label htmlFor="entity-merge-target">Duplicate {labels.singular.toLowerCase()}</label>
           <AdminEntitySelect id="entity-merge-target" value={mergeId} onChange={(event) => setMergeId(event.target.value)} aria-describedby="entity-merge-help">
-            <option value="">Choose a record</option>
-            {candidates.filter((candidate) => candidate.id !== current.id && candidate.status !== "archived").map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}{candidate.city ? ` — ${candidate.city}` : ""}</option>)}
-          </AdminEntitySelect>
           {actions.error && <p className="admin-field__error" role="alert">{actions.error}</p>}
-          <div className="admin-confirm-dialog__actions">
-            <button ref={mergeCancelRef} type="button" className="admin-btn admin-btn--secondary" onClick={() => setPendingAction(null)} disabled={actions.isMerging}>Cancel</button>
-            <button type="button" className="admin-btn admin-btn--danger" onClick={confirmAction} disabled={!mergeId || actions.isMerging}>{actions.isMerging ? "Merging…" : "Confirm merge"}</button>
-          </div>
-        </section>
-      </div>}
+      {pendingAction === "merge" && current && <AdminEntityMergeDialog mergeDialog={mergeDialog} mergeDialogRef={mergeDialogRef} labels={labels} current={current} mergeId={mergeId} setMergeId={setMergeId} actions={actions} candidates={candidates} mergeCancelRef={mergeCancelRef} onClose={() => setPendingAction(null)} confirmAction={confirmAction} />}
     </div>
   );
 }

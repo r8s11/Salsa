@@ -15,6 +15,7 @@ export default function AdminEntityImageField({ id, label, imageUrl, file, disab
   const inputId = id ?? uid;
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   return (
     <div className="admin-field">
@@ -28,6 +29,7 @@ export default function AdminEntityImageField({ id, label, imageUrl, file, disab
           if (!picked) return;
           const invalid = validateEventFlyer(picked);
           setError(invalid);
+          setNotice(null);
           if (!invalid) onFile(picked);
         }} />
       <p id={`${uid}-help`} className="admin-form__helper">
@@ -37,6 +39,7 @@ export default function AdminEntityImageField({ id, label, imageUrl, file, disab
         <div>
           {file ? <p role="status">Selected: {file.name}</p> : <img src={imageUrl} alt={`Current ${label.toLowerCase()}`} width={96} className="max-w-full" />}
           <button type="button" className="admin-btn admin-btn--secondary" disabled={disabled} onClick={() => {
+            setNotice(file ? "Selection cleared." : "Image removed.");
             if (file) { onFile(null); onClear(); }
             else onRemoveImage();
             setError(null);
@@ -45,6 +48,7 @@ export default function AdminEntityImageField({ id, label, imageUrl, file, disab
         </div>
       )}
       {error && <p id={`${uid}-error`} className="admin-field__error" role="alert">{error}</p>}
+      {notice && <p role="status" className="admin-form__helper">{notice}</p>}
     </div>
   );
 }

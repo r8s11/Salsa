@@ -42,7 +42,7 @@ a.admin-dj-gigs__title:hover {
 }
 
 .admin-dj-gigs__status {
-  text-transform: capitalize;
+  font-variant-numeric: tabular-nums;
 }
 
 .admin-dj-gigs__quiet {

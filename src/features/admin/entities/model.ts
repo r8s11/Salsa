@@ -95,9 +95,16 @@ export function qualityIssueLabel(issue: string): string {
   return QUALITY_ISSUE_LABELS[issue] ?? issue.replace(/_/g, " ").replace(/^./, (letter) => letter.toUpperCase());
 }
 
-/** Database enum text (`needs_review`) as the sentence case a reader expects (`needs review`). */
+const STATUS_LABELS: Record<string, string> = {
+  active: "Active",
+  needs_review: "Needs review",
+  suspended: "Suspended",
+  archived: "Archived",
+};
+
+/** Database enum text (`needs_review`) as the label a reader expects (`Needs review`). */
 export function statusText(status: string): string {
-  return status.replace(/_/g, " ");
+  return STATUS_LABELS[status] ?? status.replace(/_/g, " ").replace(/^./, (letter) => letter.toUpperCase());
 }
 
 export function buildEntityForm(row?: AdminEntityRow | null): EntityForm {

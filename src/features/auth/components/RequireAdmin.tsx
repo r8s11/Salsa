@@ -4,8 +4,9 @@ import { useAuth } from "../../../contexts/useAuth";
 
 /**
  * Protects a route by requiring an authenticated session AND the admin
- * app_metadata role. Non-admins (signed in or not) are bounced silently —
- * this route has no public entry point (no nav link).
+ * app_metadata role. A visitor with no session goes to /signin with the
+ * current path as `from`, which the sign-in form sends them back to; a
+ * signed-in non-admin (including a moderator) is bounced to the home page.
  */
 export default function RequireAdmin({ children }: { children: ReactNode }) {
   const { user, loading, isAdmin } = useAuth();

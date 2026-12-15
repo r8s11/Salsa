@@ -111,7 +111,6 @@ export default function EntityDirectoryPage({ kind }: { kind?: PublicEntityKind 
         onSearch={directory.submitSearch}
         browseKind={browseKind}
         onKindChange={!kind ? setBrowseKind : undefined}
-        searchActive={directory.active}
       />
       {directory.active ? (
         <>

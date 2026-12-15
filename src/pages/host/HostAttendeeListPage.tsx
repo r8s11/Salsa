@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { UserPlus, Trash2, Edit3 } from "lucide-react";
 import { useEventAttendees } from "../../features/host/hooks/useEventAttendees";
@@ -8,6 +8,7 @@ import {
   type AttendeeCategory,
   type HostAttendeeInput,
 } from "../../features/host/model/attendance";
+import { filterAttendees } from "../../features/host/model/attendeeFilter";
 import AttendeeFields, {
   type AttendeeFormValue,
 } from "../../features/host/components/AttendeeFields";
@@ -96,6 +97,13 @@ export default function HostAttendeeListPage() {
     useEventAttendees(eventId);
 
   const totalPartySize = attendees.reduce((sum, a) => sum + a.partySize, 0);
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<AttendeeCategory | "all">("all");
+  const filterId = useId();
+  // The list is narrowed in one place, so the rows, the count and the
+  // "nothing matches" message always describe the same set.
+  const visible = useMemo(() => filterAttendees(attendees, query, category), [attendees, query, category]);
+  const filtering = query.trim() !== "" || category !== "all";
 
   const [removeTarget, setRemoveTarget] = useState<{ id: string; displayName: string } | null>(
     null
@@ -125,9 +133,38 @@ export default function HostAttendeeListPage() {
         <h1 className="host-attendee-list__title">Event Attendees</h1>
         <ContextHelp context={{ surface: "host-door" }} />
         <p className="host-attendee-list__subtitle">
-          {attendees.length} {attendees.length === 1 ? "entry" : "entries"}
+          {filtering ? `${visible.length} of ${attendees.length}` : attendees.length}{" "}
+          {attendees.length === 1 ? "entry" : "entries"}
           {totalPartySize > 0 && ` · ${totalPartySize} total headcount`}
         </p>
+
+        {attendees.length > 0 && (
+          <div className="attendee-filters" role="search" aria-label="Find an attendee">
+            <label className="attendee-filters__field" htmlFor={`${filterId}-query`}>
+              Search
+              <input
+                id={`${filterId}-query`}
+                type="search"
+                value={query}
+                placeholder="Name, email or note"
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </label>
+            <label className="attendee-filters__field" htmlFor={`${filterId}-category`}>
+              Category
+              <select
+                id={`${filterId}-category`}
+                value={category}
+                onChange={(event) => setCategory(event.target.value as AttendeeCategory | "all")}
+              >
+                <option value="all">All categories</option>
+                {(["registered", "guest", "comp", "staff", "performer", "instructor", "walk_in"] as const).map((value) => (
+                  <option key={value} value={value}>{formatAttendeeCategory(value)}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
 
         <AddAttendeeForm onAdd={addAttendee} isAdding={isAdding} />
 
@@ -141,7 +178,13 @@ export default function HostAttendeeListPage() {
           </HostEmptyState>
         )}
 
-        {!isLoading && attendees.length > 0 && (
+        {!isLoading && !error && attendees.length > 0 && visible.length === 0 && (
+          <p className="host-attendee-list__no-match" role="status">
+            No attendees match this search. Clear it to see all {attendees.length}.
+          </p>
+        )}
+
+        {!isLoading && visible.length > 0 && (
           <div className="attendee-table-wrap">
             <table className="attendee-table">
               <thead>
@@ -157,7 +200,7 @@ export default function HostAttendeeListPage() {
                 </tr>
               </thead>
               <tbody>
-                {attendees.map((attendee) => (
+                {visible.map((attendee) => (
                   <tr key={attendee.id}>
                     <td className="attendee-table__name">{attendee.displayName}</td>
                     <td>

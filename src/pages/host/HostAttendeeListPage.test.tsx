@@ -85,6 +85,27 @@ describe("HostAttendeeListPage", () => {
     mockError = null;
   });
 
+  it("narrows the list by search and category, and says when nothing matches", async () => {
+    mockAttendees = [attendeeA, attendeeB];
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.type(await screen.findByLabelText("Search"), "bob");
+    expect(screen.getByText("Bob Smith")).toBeInTheDocument();
+    expect(screen.queryByText("Ana Garcia")).not.toBeInTheDocument();
+    expect(screen.getByText(/1 of 2/)).toBeInTheDocument();
+
+    await user.clear(screen.getByLabelText("Search"));
+    await user.selectOptions(within(screen.getByRole("search")).getByLabelText("Category"), "guest");
+    expect(screen.getByText("Ana Garcia")).toBeInTheDocument();
+    expect(screen.queryByText("Bob Smith")).not.toBeInTheDocument();
+
+    await user.clear(screen.getByLabelText("Search"));
+    await user.type(screen.getByLabelText("Search"), "zzz");
+    expect(await screen.findByRole("status")).toHaveTextContent(/No attendees match/);
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
   it("renders loading state", () => {
     mockLoading = true;
     renderPage();

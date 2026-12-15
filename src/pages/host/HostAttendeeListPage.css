@@ -226,3 +226,52 @@
     display: none;
   }
 }
+
+/* Guest-list search and category filter. Inputs follow the Desk control
+   height and tokens; on a phone the two fields stack. */
+.attendee-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm, 8px);
+  margin-bottom: var(--space-sm, 8px);
+}
+
+.attendee-filters__field {
+  display: grid;
+  gap: var(--space-xs, 4px);
+  font-size: 0.75rem;
+  color: var(--admin-text-muted);
+}
+
+.attendee-filters__field input,
+.attendee-filters__field select {
+  min-height: 34px;
+  min-width: 12rem;
+  padding: 0 10px;
+  border: 1px solid var(--admin-border-md);
+  border-radius: var(--admin-radius);
+  background: var(--field-glass);
+  color: var(--admin-text);
+  font: inherit;
+  font-size: 0.8125rem;
+}
+
+.attendee-filters__field input:focus-visible,
+.attendee-filters__field select:focus-visible {
+  outline: 2px solid var(--admin-brand);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .attendee-filters__field,
+  .attendee-filters__field input,
+  .attendee-filters__field select {
+    width: 100%;
+  }
+}
+
+.host-attendee-list__no-match {
+  margin: 0 0 var(--space-sm, 8px);
+  color: var(--admin-text-muted);
+  font-size: 0.8125rem;
+}

@@ -67,6 +67,7 @@ decides them.
 | --- | --- | --- |
 | `event_submissions` and `submitted_data` | Immutable original; a submitter may move `pending` to `withdrawn`, which changes status but keeps the row and its data. Deletion is blocked by `event_history`. | unknown |
 | `events`, `event_djs`, lineup rows | Kept to preserve the public record and credits; a removal deletes the current roster row and keeps the removal row. | unknown |
+| `events` drafts | `organizer_draft_cleanup` reports stale drafts (idle past `min_idle_days`, default 90). It deletes only when the owner sets `draft_retention_policy.older_than_days` and a run passes apply; a draft with a submission, one that is not `status = draft`, or one edited recently is kept, and each purge writes a `draft.cleanup` audit row. Source: `20261215001500_draft_retention_cleanup.sql`. | **owner decision** (window unset by default → nothing deleted) |
 | `audit_logs` | Append-only history; blocks account deletion as `operational_history`. | unknown |
 | `event_credit_removals` | Kept while the identity is removed; a fresh approved consent deletes the row so the identity can return. | Until fresh consent, not time-based |
 | `member_email_tokens`, `member_notification_tokens` | Tombstones (`used_at`) kept for idempotent unsubscribe; cascade with the profile. | unknown |

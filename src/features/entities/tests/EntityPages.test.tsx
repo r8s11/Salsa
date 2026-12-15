@@ -674,8 +674,10 @@ describe("EntityDirectoryPage", () => {
 
     fireEvent.click(screen.getByRole("radio", { name: "Venue" }));
 
-    expect(cities).toHaveValue("miami");
-    expect(within(cities).getByRole("option", { name: "Miami" })).toBeInTheDocument();
+    // Kind applies instantly once a search is submitted, so the form remounts seeded from the URL.
+    const updated = screen.getByRole("combobox", { name: /^city$/i });
+    expect(updated).toHaveValue("miami");
+    expect(within(updated).getByRole("option", { name: "Miami" })).toBeInTheDocument();
     // No per-kind city probe: any metro can be paired with any kind.
     expect(rpc.mock.calls.filter(([name]) => name === "public_entity_directory_metros")).toHaveLength(0);
   });

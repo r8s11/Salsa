@@ -1,6 +1,7 @@
-import { LayoutGrid } from "lucide-react";
+import { LayoutGrid, MapPin } from "lucide-react";
+import { GlassSearch, type GlassSearchLayer } from "../../../../components/liquid-glass/glass-search";
 import { ENTITY_GLYPHS } from "../../model/entityGlyphs";
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { useMetros } from "../../../metros/hooks/useMetros";
 import { NYC_SUBLOCATIONS } from "../../../metros/model/sublocation";
 import type { DirectorySearch } from "../../hooks/useEntityDirectory";
@@ -23,6 +24,7 @@ import {
 import { metroTimeZone } from "../../../../shared/utils/timezone";
 import { zoneLabel } from "../../model/teaching";
 import { DirectoryChoice, DirectorySelect } from "./EntityDirectoryState";
+import { LiquidMetalBorder } from "../../../../components/ui/LiquidMetalBorder";
 
 /** Today in the browser's own calendar, as the `YYYY-MM-DD` a date input compares. */
 function todayValue(): string {
@@ -39,6 +41,37 @@ const PRIMARY_KINDS: (PublicEntityKind | "")[] = ["", "school", "venue", "instru
 const MORE_KINDS = PUBLIC_ENTITY_KINDS.filter((entityKind) => !PRIMARY_KINDS.includes(entityKind));
 const kindLabel = (value: PublicEntityKind | "") => (value ? ENTITY_LABELS[value] : "All kinds");
 const kindGlyph = (value: PublicEntityKind | "") => (value ? ENTITY_GLYPHS[value] : LayoutGrid);
+/**
+ * The field's layers: entity type and metro. `kinds` is what this page can show,
+ * so a typed directory offers only its own kind.
+ */
+function searchLayers(metros: { slug: string; name: string; stateRegion?: string | null; countryCode?: string | null }[], kinds: readonly PublicEntityKind[]): GlassSearchLayer[] {
+  return [
+    {
+      value: "kind",
+      label: "Type",
+      icon: <LayoutGrid size={16} aria-hidden="true" />,
+      // Each result carries the glyph the chips use for its kind.
+      items: kinds.map((entityKind) => {
+        const Glyph = ENTITY_GLYPHS[entityKind];
+        return { value: entityKind, label: ENTITY_LABELS[entityKind], icon: <Glyph size={16} aria-hidden="true" /> };
+      }),
+    },
+    {
+      value: "city",
+      label: "City",
+      icon: <MapPin size={16} aria-hidden="true" />,
+      // Many metros share a name (Portland, Washington…): the region tells them apart, the slug is a last resort.
+      items: metros.map((metro) => ({
+        value: metro.slug,
+        label: metro.name,
+        description: [metro.stateRegion, metro.countryCode].filter(Boolean).join(", ") || metro.slug,
+        keywords: [metro.slug],
+      })),
+    },
+  ];
+}
+
 /**
  * How far the draft has moved from the search it was seeded with: what "Clear filters"
  * would change. A field only counts once it differs, so the remembered city alone
@@ -57,16 +90,36 @@ type Props = {
   onSearch: (search: DirectorySearch) => void;
   browseKind?: PublicEntityKind | undefined;
   onKindChange?: (kind: PublicEntityKind | undefined) => void;
+  /** A search is already submitted (URL-held), so there is no hub to browse. */
+  searchActive?: boolean;
 };
 
-export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onKindChange }: Props) {
+export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onKindChange, searchActive }: Props) {
   const [draftQuery, setDraftQuery] = useState(initial?.query ?? "");
+  // Seed for the glass field, restored on the form's remount after a search; cleared by "Clear filters".
+  const [querySeed, setQuerySeed] = useState(initial?.query ?? "");
+  const [queryFocused, setQueryFocused] = useState(false);
+  // The glass field owns its text per keystroke; the form only needs the query at submit
+  // and for the filter count, so sync it debounced instead of re-rendering every filter
+  // on each key. The ref always holds the latest text and submit reads it, never stale.
+  const queryRef = useRef(initial?.query ?? "");
+  const queryTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(queryTimer.current), []);
+  const syncDraftQuery = (value: string) => {
+    queryRef.current = value;
+    window.clearTimeout(queryTimer.current);
+    queryTimer.current = window.setTimeout(() => setDraftQuery(value), 200);
+  };
   const [draftCity, setDraftCity] = useState(initial?.city ?? "");
   const [draftBorough, setDraftBorough] = useState(initial?.borough ?? "");
   const [searchKind, setSearchKind] = useState<PublicEntityKind | "">(kind ?? initial?.kind ?? "");
   const draftKind = browseKind ?? searchKind;
+  // A search already submitted (results/sections showing) has no hub to browse: kind applies by submitting.
+  // The page owns this (the remembered metro always seeds `initial.city`, so it can't be derived here).
+  const submitted = Boolean(searchActive);
   const [teaching, setTeaching] = useState<TeachingCriteria>(initial?.teaching ?? {});
   const [extraOpen, setExtraOpen] = useState(false);
+  const [lessonOpen, setLessonOpen] = useState(false);
   // Bumped by "Clear filters": the glass field owns its text, so it is remounted to empty it.
   const [resetKey, setResetKey] = useState(0);
   const setCriterion = <K extends keyof TeachingCriteria>(key: K, value: TeachingCriteria[K]) =>
@@ -84,27 +137,44 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
   const timeHintId = useId();
   const conflictHintId = useId();
   const draftTotal = draftCount(initial, { query: draftQuery, city: draftCity, borough: draftBorough, kind: draftKind, teaching });
+  const lessonCount = Object.values(teaching).filter((value) => (Array.isArray(value) ? value.length > 0 : Boolean(value))).length;
+  // Rebuilt only when its inputs change: the field re-ranks its layers on a new array.
+  const layers = useMemo(() => searchLayers(metros, kind ? [kind] : PUBLIC_ENTITY_KINDS), [metros, kind]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     onSearch({
-      query: draftQuery.trim(), city, borough: draftKind === "school" && city === "new-york-city" ? draftBorough : "", kind: draftKind || undefined,
+      query: queryRef.current.trim(), city, borough: draftKind === "school" && city === "new-york-city" ? draftBorough : "", kind: draftKind || undefined,
       ...(kind === "instructor" ? { teaching: { ...teaching, time: teaching.date ? teaching.time : undefined } } : {}),
     });
   }
 
+  // Kind is instant either way: on the hub it focuses the shelf (browseKind, no submit);
+  // once a search is submitted there is no hub, so picking a kind submits with the same payload as Search.
   function chooseKind(value: PublicEntityKind | "") {
-    if (onKindChange) onKindChange(value === "" ? undefined : value);
-    else setSearchKind(value);
+    if (onKindChange && !submitted) {
+      onKindChange(value === "" ? undefined : value);
+      return;
+    }
+    setSearchKind(value);
+    onSearch({
+      query: queryRef.current.trim(), city, borough: value === "school" && city === "new-york-city" ? draftBorough : "", kind: value || undefined,
+      ...(kind === "instructor" ? { teaching: { ...teaching, time: teaching.date ? teaching.time : undefined } } : {}),
+    });
   }
 
   function clearDraft() {
+    queryRef.current = "";
+    window.clearTimeout(queryTimer.current);
     setDraftQuery("");
     setDraftCity("");
     setDraftBorough("");
     setTeaching({});
     setResetKey((key) => key + 1);
-    chooseKind("");
+    setQuerySeed("");
+    if (onKindChange) onKindChange(undefined);
+    else setSearchKind("");
+    setLessonOpen(false);
   }
 
   // The same state, drawn twice: the chips below and the field's Type layer.
@@ -131,17 +201,36 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
   // button and type chips by class instead of by child position.
   return (
     <form className={kind ? "entity-directory__search" : "entity-directory__search entity-directory__search--typed"} aria-label={kind ? "Search this directory" : "Search the directory"} onSubmit={submit}>
-      <input
-        key={resetKey}
-        type="search"
-        className="entity-directory__query w-full"
-        aria-label="Search"
-        // Typed pages cover people and places, not only schools: the field searches names.
-        placeholder={kind ? "Name or school" : "Search schools, venues, and artists…"}
-        defaultValue={initial?.query ?? ""}
-        autoComplete="off"
-        onChange={(event) => setDraftQuery(event.target.value)}
-      />
+      {/* GlassSearch is the query field and the quick filter in one: text goes to the
+          form's query, and choosing a Type or City result sets that filter. */}
+      <div
+        className="entity-directory__query-field"
+        onFocus={() => setQueryFocused(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setQueryFocused(false);
+        }}
+      >
+        <GlassSearch
+          key={resetKey}
+          className="entity-directory__query w-full"
+          label="Search"
+          // Typed pages cover people and places, not only schools: the field searches names.
+          placeholder={kind ? "Name or school" : "Search schools, venues, and artists…"}
+          layers={layers}
+          layersAfter={0}
+          defaultQuery={querySeed}
+          onQueryChange={syncDraftQuery}
+          onAction={(item, layer) => {
+            if (layer.value === "kind") {
+              chooseKind(item.value as PublicEntityKind);
+            } else {
+              setDraftCity(item.value);
+              setDraftBorough("");
+            }
+          }}
+        />
+        <LiquidMetalBorder active={queryFocused} />
+      </div>
       <DirectorySelect className="entity-directory__city" label="City" value={city} all="All cities" ariaDescription="Applies when you press Search."
         onChange={(value) => { setDraftCity(value); setDraftBorough(""); }}>
         {cityOptions.map((metro) => <option key={metro.slug} value={metro.slug}>{metro.name}</option>)}
@@ -152,9 +241,9 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
         </DirectorySelect>
       )}
       {kind === "instructor" && (
-        <fieldset className="entity-directory__lesson">
+        <details className="entity-directory__lesson" open={lessonOpen || lessonCount > 0} onToggle={(event) => setLessonOpen(event.currentTarget.open)}>
           {/* Every set field narrows the list (AND), which readers otherwise take for OR. */}
-          <legend>Lesson fit</legend>
+          <summary>Lesson fit{lessonCount > 0 ? ` (${lessonCount} set)` : ""}</summary>
           <p className="entity-directory__lesson-note">Each choice narrows the list. Pick only what matters.</p>
           <DirectorySelect label="Lesson" name="service" value={teaching.service ?? ""} all="Any lesson" onChange={(value) => setCriterion("service", (value || undefined) as TeachingService | undefined)}>
             {TEACHING_SERVICES.map((service) => <option key={service} value={service}>{SERVICE_LABELS[service]}</option>)}
@@ -215,7 +304,7 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
           <DirectoryChoice type="checkbox" name="accepting" className="entity-directory__check" checked={teaching.accepting ?? false} onChange={(checked) => setCriterion("accepting", checked)}>
             <span>Accepting new inquiries</span>
           </DirectoryChoice>
-        </fieldset>
+        </details>
       )}
       {!kind && (
         <fieldset className="ss-kinds">
@@ -234,9 +323,10 @@ export function EntityDirectorySearch({ kind, initial, onSearch, browseKind, onK
       )}
       {/* Last in DOM order so keyboard and screen-reader users reach Search after every filter. */}
       <button type="submit" className="entity-directory__submit ui-button ui-button--primary">Search</button>
+      <p className="entity-directory__draft-hint">City and lesson filters apply when you press Search.</p>
       {draftTotal > 0 && (
         <button type="button" className="entity-directory__clear ui-button ui-button--ghost" onClick={clearDraft}>
-          Clear filters{draftTotal > 0 ? ` (${draftTotal})` : ""}
+          Clear filters ({draftTotal})
         </button>
       )}
     </form>

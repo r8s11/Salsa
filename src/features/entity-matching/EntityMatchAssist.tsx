@@ -10,13 +10,6 @@ import "./EntityLinks.css";
 
 const MAX_SHOWN = 3;
 
-const swallowEnter = (event: KeyboardEvent<HTMLInputElement>, then?: () => void) => {
-  // These inputs live inside event forms; Enter must never submit the form.
-  if (event.key !== "Enter") return;
-  event.preventDefault();
-  then?.();
-};
-
 type ChoicesProps = {
   suggestions: MatchSuggestions;
   kind: EntityKind;
@@ -29,7 +22,10 @@ type ChoicesProps = {
 function MatchChoices({ suggestions, kind, statusId, disabled, onPick }: ChoicesProps) {
   const noun = KIND_LABEL[kind].toLowerCase();
   const { status, matches, query } = suggestions;
-  const shown = matches.slice(0, MAX_SHOWN);
+  // Collapsed to the first few; expanding is scoped to the query it was opened on.
+  const [expanded, setExpanded] = useState<{ query: string; open: boolean }>({ query: "", open: false });
+  const open = expanded.query === query && expanded.open;
+  const shown = open ? matches : matches.slice(0, MAX_SHOWN);
   return (
     <>
       <p id={statusId} className="entity-review__search-status" aria-live="polite">
@@ -68,6 +64,7 @@ function MatchChoices({ suggestions, kind, statusId, disabled, onPick }: Choices
                 <button
                   type="button"
                   className="entity-review__btn"
+                  data-entity-match-link=""
                   aria-label={matchLabel(match, matches, noun, "Link")}
                   disabled={disabled}
                   onClick={() => onPick(match)}
@@ -79,6 +76,17 @@ function MatchChoices({ suggestions, kind, statusId, disabled, onPick }: Choices
             );
           })}
         </ul>
+      )}
+      {matches.length > MAX_SHOWN && (
+        <button
+          type="button"
+          className="entity-review__btn"
+          aria-expanded={open}
+          disabled={disabled}
+          onClick={() => setExpanded({ query, open: !open })}
+        >
+          {open ? "Show fewer" : `Show ${matches.length - MAX_SHOWN} more listed ${noun}s`}
+        </button>
       )}
     </>
   );
@@ -118,6 +126,30 @@ export function EntityNameTypeahead({
     onAdd(typed, suggestions.status === "done" ? suggestions.matches : null);
     setName("");
   };
+  const pickMatch = (match: EntityMatch) => {
+    onPick(match, typed);
+    setName("");
+    // The chosen match button disappears with the cleared query.
+    inputRef.current?.focus();
+  };
+  // Enter runs the highlighted match when one is showing; the Add button still adds as new.
+  // ArrowDown steps from the field into the matches, ahead of Add in tab order.
+  const onInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      const first = suggestions.status === "done" ? suggestions.matches[0] : undefined;
+      if (first && !disabled) pickMatch(first);
+      else add();
+    } else if (event.key === "ArrowDown") {
+      const link = inputRef.current
+        ?.closest(".entity-review__add")
+        ?.querySelector<HTMLElement>("[data-entity-match-link]:not(:disabled)");
+      if (link) {
+        event.preventDefault();
+        link.focus();
+      }
+    }
+  };
   return (
     <div className="entity-review__add">
       <label htmlFor={id}>{label}</label>
@@ -132,11 +164,20 @@ export function EntityNameTypeahead({
           aria-describedby={`${id}-status`}
           disabled={disabled}
           onChange={(event) => setName(event.target.value)}
-          onKeyDown={(event) => swallowEnter(event, add)}
+          onKeyDown={onInputKeyDown}
         />
+        <div className="entity-review__choices">
+          <MatchChoices
+            suggestions={suggestions}
+            kind={kind}
+            statusId={`${id}-status`}
+            disabled={disabled}
+            onPick={pickMatch}
+          />
+        </div>
         <button
           type="button"
-          className="entity-review__btn"
+          className="entity-review__btn entity-review__add-btn"
           disabled={!typed || disabled}
           onClick={add}
         >
@@ -144,18 +185,6 @@ export function EntityNameTypeahead({
           {addLabel}
         </button>
       </div>
-      <MatchChoices
-        suggestions={suggestions}
-        kind={kind}
-        statusId={`${id}-status`}
-        disabled={disabled}
-        onPick={(match) => {
-          onPick(match, typed);
-          setName("");
-          // The chosen match button disappears with the cleared query.
-          inputRef.current?.focus();
-        }}
-      />
     </div>
   );
 }
@@ -266,7 +295,14 @@ export function EntityFieldAssist<F extends string>({
     );
   }
 
-  if (!searchEnabled) return null;
+  if (!searchEnabled)
+    return prefill ? null : (
+      <div className="entity-review entity-assist">
+        <p className="entity-review__search-status">
+          Signed-in posters can link a listed {noun}; a moderator checks suggestions.
+        </p>
+      </div>
+    );
   return (
     <div className="entity-review entity-assist" aria-busy={picking || undefined}>
       {picking && (

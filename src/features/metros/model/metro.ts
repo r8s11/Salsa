@@ -68,7 +68,16 @@ export function resolveMetroSlug(
   const byName = metros.find((metro) => toMetroSlug(metro.name) === candidate);
   if (byName) return byName.slug;
   const alias = METRO_ALIASES[candidate];
-  return alias && known.has(alias) ? alias : null;
+  if (alias && known.has(alias)) return alias;
+  // A merged metro keeps its old slug inside the archived row's slug
+  // ("<old>-merged-<new>"), which the merge operation writes. Following it
+  // keeps an old city URL working instead of turning it into a 404.
+  const merged = metros.map((metro) => metro.slug).find((slug) => slug.startsWith(`${candidate}-merged-`));
+  if (merged) {
+    const target = merged.slice(`${candidate}-merged-`.length);
+    if (known.has(target)) return target;
+  }
+  return null;
 }
 
 /**

@@ -171,6 +171,17 @@ describe("resolveMetroSlug", () => {
     expect(resolveMetroSlug(value, REGISTERED)).toBe(expected);
   });
 
+  it("follows a merged metro's recorded old slug to the metro that absorbed it", () => {
+    // admin_metro_merge leaves "<old>-merged-<new>" behind.
+    const metros = [
+      { slug: "boston", name: "Boston" },
+      { slug: "somerville-standalone-merged-boston", name: "Somerville" },
+    ];
+    expect(resolveMetroSlug("somerville-standalone", metros)).toBe("boston");
+    // Nothing is invented when the target is not registered.
+    expect(resolveMetroSlug("atlantis", metros)).toBeNull();
+  });
+
   it("does not invent metros that are not registered", () => {
     expect(resolveMetroSlug("Atlantis", REGISTERED)).toBeNull();
     expect(resolveMetroSlug("NYC", [BOSTON])).toBeNull();

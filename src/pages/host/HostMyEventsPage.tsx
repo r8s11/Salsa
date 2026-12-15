@@ -22,7 +22,9 @@ import HostViewOnlyNote from "../../features/host/components/HostViewOnlyNote";
 import EventShareControls from "../../features/events/components/EventShareControls";
 import AdminConfirmDialog from "../../features/admin/components/common/AdminConfirmDialog";
 import { buildPublicEventUrl } from "../../features/events/model/eventSharing";
-import { deleteOrganizerEvent } from "../../features/host/api/organizerAccessRepo";
+import { createOrganizerEvent, deleteOrganizerEvent } from "../../features/host/api/organizerAccessRepo";
+import { buildAdminFormFromEvent } from "../../features/admin/model/adminEventForm";
+import { draftToOrganizerCreatePayload } from "../../features/events/components/EventForm/types";
 import "./HostMyEventsPage.css";
 
 /* ── Types ── */
@@ -123,9 +125,11 @@ interface EventCardProps {
   canManage: boolean;
   onDeleteDraft?: (event: DatabaseEvent) => void;
   deleting?: boolean;
+  onDuplicate?: (event: DatabaseEvent) => void;
+  duplicating?: boolean;
 }
 
-function EventCard({ event, attendeeCount, checkedInCount, canManage, onDeleteDraft, deleting }: EventCardProps) {
+function EventCard({ event, attendeeCount, checkedInCount, canManage, onDeleteDraft, deleting, onDuplicate, duplicating }: EventCardProps) {
   const dateLabel = formatEventDate(event);
   const isDraft = event.status === "draft";
   const draftLabel = isDraft ? draftAgeLabel(event) : "";
@@ -222,6 +226,16 @@ function EventCard({ event, attendeeCount, checkedInCount, canManage, onDeleteDr
               View Event
             </Link>
           )}
+          {canManage && onDuplicate && event.organizer_id && (
+            <button
+              type="button"
+              className="admin-btn admin-btn--secondary host-my-events__card-btn"
+              onClick={() => onDuplicate(event)}
+              disabled={duplicating}
+            >
+              {duplicating ? "Copying…" : "Duplicate as draft"}
+            </button>
+          )}
           {isDraft && canManage && onDeleteDraft && (
             <button
               type="button"
@@ -274,6 +288,8 @@ export default function HostMyEventsPage() {
   // The draft waiting for a delete confirmation, and the one being deleted.
   const [draftToDelete, setDraftToDelete] = useState<DatabaseEvent | null>(null);
   const [deletingDraftId, setDeletingDraftId] = useState<string | null>(null);
+  const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
+  const [duplicateMessage, setDuplicateMessage] = useState<string | null>(null);
   const [deleteDraftError, setDeleteDraftError] = useState<string | null>(null);
   useEffect(() => {
     const refreshNow = () => setNow(new Date());
@@ -546,6 +562,28 @@ export default function HostMyEventsPage() {
                       checkedInCount={attendanceAvailable ? (summary?.checkedInCount ?? 0) : null}
                       canManage={canManageEvent(event.organizer_id)}
                       deleting={deletingDraftId === event.id}
+                      duplicating={duplicatingId === event.id}
+                      onDuplicate={(source) => {
+                        if (!source.organizer_id) return;
+                        setDuplicatingId(source.id);
+                        setDuplicateMessage(null);
+                        // The same create RPC as the organizer form: authorization and
+                        // idempotency stay server-side, and the copy is always a draft
+                        // (never the source's approval or moderation state).
+                        createOrganizerEvent(
+                          source.organizer_id,
+                          draftToOrganizerCreatePayload(buildAdminFormFromEvent({ ...source, taxonomy_term_ids: source.taxonomy_term_ids ?? [] })),
+                          false
+                        )
+                          .then(() => {
+                            setDuplicateMessage(`Copied "${source.title}" to a new draft.`);
+                            void Promise.all([refetch(), organizerEvents.refetch()]);
+                          })
+                          .catch((cause: unknown) =>
+                            setDuplicateMessage(cause instanceof Error ? cause.message : "The event could not be copied.")
+                          )
+                          .finally(() => setDuplicatingId(null));
+                      }}
                       onDeleteDraft={(draft) => {
                         setDeleteDraftError(null);
                         setDraftToDelete(draft);
@@ -557,6 +595,9 @@ export default function HostMyEventsPage() {
             </section>
           ))}
         </div>
+      )}
+      {duplicateMessage && (
+        <p className="host-my-events__duplicate-note" role="status">{duplicateMessage}</p>
       )}
       {draftToDelete && (
         <AdminConfirmDialog

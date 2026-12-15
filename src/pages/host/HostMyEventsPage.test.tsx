@@ -22,8 +22,8 @@ vi.mock("../../features/host/hooks/useMyOrganizerEvents", () => ({ useMyOrganize
 vi.mock("../../features/host/hooks/useEventAttendanceSummaries", () => ({
   useEventAttendanceSummaries,
 }));
-const { deleteOrganizerEvent } = vi.hoisted(() => ({ deleteOrganizerEvent: vi.fn() }));
-vi.mock("../../features/host/api/organizerAccessRepo", () => ({ deleteOrganizerEvent }));
+const { deleteOrganizerEvent, createOrganizerEvent } = vi.hoisted(() => ({ deleteOrganizerEvent: vi.fn(), createOrganizerEvent: vi.fn() }));
+vi.mock("../../features/host/api/organizerAccessRepo", () => ({ deleteOrganizerEvent, createOrganizerEvent }));
 
 /* ── Test data ── */
 
@@ -239,6 +239,20 @@ describe("HostMyEventsPage", () => {
     expect(document.getElementById("group-drafts")).toBeInTheDocument();
     expect(document.getElementById("group-past")).toBeInTheDocument();
     expect(document.getElementById("group-cancelled")).toBeInTheDocument();
+  });
+
+  it("duplicates an event as a draft through the organizer create RPC", async () => {
+    createOrganizerEvent.mockResolvedValue("copy-1");
+    mockEvents([baseEvent]);
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole("button", { name: "Duplicate as draft" }));
+    expect(createOrganizerEvent).toHaveBeenCalledWith(
+      "org-1",
+      expect.objectContaining({ title: "Havana Fridays" }),
+      false
+    );
+    expect(await screen.findByText(/Copied "Havana Fridays" to a new draft/)).toBeInTheDocument();
   });
 
   it("opens already filtered when the dashboard links to drafts", async () => {

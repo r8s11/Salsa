@@ -93,6 +93,23 @@ describe("buildSitemapXml", () => {
     expect(xml).not.toContain("../private");
     expect(xml).not.toContain("inherited");
   });
+  it("never gives a pending or rejected submission a public entity or metro destination", () => {
+    // A submission in review is not an entity and does not make a metro active:
+    // neither the entity projection nor public_active_metros carries it.
+    const entities = [
+      { kind: "school", slug: "approved-school", status: "active" },
+      { kind: "school", slug: "pending-school", status: "pending" },
+      { kind: "venue", slug: "rejected-venue", status: "rejected" },
+    ];
+    // Only active metros are passed in; a city with no approved upcoming event
+    // is absent from public_active_metros, so it cannot become a destination.
+    const xml = buildSitemapXml([], entities, METROS.filter((metro) => metro.slug === "boston"));
+    expect(xml).toContain("/s/approved-school");
+    expect(xml).not.toContain("pending-school");
+    expect(xml).not.toContain("rejected-venue");
+    expect(xml).toContain("/events/boston");
+    expect(xml).not.toContain("/events/new-york-city");
+  });
   it("lists exactly the indexable routes that get prerendered, and leaves out noindex pages", () => {
     const events = [{ id: "123e4567-e89b-12d3-a456-426614174000", slug: "friday-dance" }];
     const entities = [{ kind: "dj", slug: "dj-ana" }];

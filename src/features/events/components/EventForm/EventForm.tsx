@@ -98,8 +98,24 @@ export default function EventForm({
         : [...draft.taxonomy_term_ids, termId]
     );
 
-  const artworkSection = capabilities.flyer && renderFlyerField ? (
-    <section className="event-form__section event-form__section--artwork">
+  const showArtwork = Boolean(capabilities.flyer && renderFlyerField);
+  const sectionLinks = [
+    ...(showArtwork && flyerFirst ? [{ id: "event-form-artwork", label: "Artwork" }] : []),
+    { id: "event-form-basics", label: "Basics" },
+    ...(capabilities.styles !== "none"
+      ? [{ id: "event-form-styles", label: "Styles & tags" }]
+      : []),
+    { id: "event-form-when", label: "When" },
+    { id: "event-form-where", label: "Where" },
+    { id: "event-form-pricing", label: "Pricing & RSVP" },
+    { id: "event-form-practical", label: "Practical details" },
+    ...(showArtwork && !flyerFirst ? [{ id: "event-form-artwork", label: "Artwork" }] : []),
+    ...(capabilities.hostAndContact ? [{ id: "event-form-host", label: "Host & contact" }] : []),
+    ...(capabilities.submitterInfo ? [{ id: "event-form-submitter", label: "Your info" }] : []),
+  ];
+
+  const artworkSection = showArtwork ? (
+    <section id="event-form-artwork" className="event-form__section event-form__section--artwork">
       <h2>Artwork</h2>
       {renderFlyerField ? (
         renderFlyerField()
@@ -125,8 +141,15 @@ export default function EventForm({
 
   return (
     <div className="event-form">
+      <nav className="event-form__nav" aria-label="Form sections">
+        {sectionLinks.map((section) => (
+          <a key={section.id} href={`#${section.id}`}>
+            {section.label}
+          </a>
+        ))}
+      </nav>
       {flyerFirst && artworkSection}
-      <section className="event-form__section event-form__section--basics">
+      <section id="event-form-basics" className="event-form__section event-form__section--basics">
         <h2>Basics</h2>
         <div className="event-form__field">
           <label htmlFor="event-title">Event Title *</label>
@@ -268,7 +291,7 @@ export default function EventForm({
         </div>
       </section>
       {capabilities.styles !== "none" && (
-        <section className="event-form__section event-form__section--styles">
+        <section id="event-form-styles" className="event-form__section event-form__section--styles">
           <h2>Styles & tags</h2>
           {capabilities.styles === "slug-chips" && (
             <div className="event-form__field">
@@ -338,7 +361,7 @@ export default function EventForm({
           )}
         </section>
       )}
-      <section className="event-form__section event-form__section--when">
+      <section id="event-form-when" className="event-form__section event-form__section--when">
         <h2>When</h2>
         <div className="event-form__row">
           <div className="event-form__field">
@@ -398,7 +421,7 @@ export default function EventForm({
           </div>
         )}
       </section>
-      <section className="event-form__section event-form__section--where">
+      <section id="event-form-where" className="event-form__section event-form__section--where">
         <h2>Where</h2>
         {renderVenueField ? (
           renderVenueField()
@@ -428,7 +451,7 @@ export default function EventForm({
         )}
         {!renderVenueField && renderFieldAssist?.("location")}
       </section>
-      <section className="event-form__section event-form__section--pricing">
+      <section id="event-form-pricing" className="event-form__section event-form__section--pricing">
         <h2>Pricing & RSVP</h2>
         <div className="event-form__row">
           <div className="event-form__field">
@@ -479,7 +502,7 @@ export default function EventForm({
           <FormFieldError id="event-rsvp-link-error" message={errors.rsvp_link} />
         </div>}
       </section>
-      <section className="event-form__section event-form__section--practical">
+      <section id="event-form-practical" className="event-form__section event-form__section--practical">
         <h2>Practical details <span className="event-form__optional">Optional</span></h2>
         <p className="event-form__hint">
           Only what you know for certain. Leave a field empty rather than guess: an empty
@@ -531,7 +554,7 @@ export default function EventForm({
       {!flyerFirst && artworkSection}
 
       {capabilities.hostAndContact && (
-        <section className="event-form__section event-form__section--host">
+        <section id="event-form-host" className="event-form__section event-form__section--host">
           <h2>Host & contact</h2>
           <div className="event-form__row">
             <label>
@@ -577,7 +600,7 @@ export default function EventForm({
         </section>
       )}
       {capabilities.submitterInfo && (
-        <section className="event-form__section event-form__section--submitter">
+        <section id="event-form-submitter" className="event-form__section event-form__section--submitter">
           <h2>Your info</h2>
           {requireSubmitterContact ? (
             <>

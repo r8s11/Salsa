@@ -81,6 +81,61 @@
   }
 }
 
+/* ── Section navigation ─────────────────────────────────────── */
+.event-form__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--ef-rule);
+  border-radius: var(--ef-radius);
+  background: var(--ef-surface);
+}
+
+.event-form__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--ef-radius-pill);
+  color: var(--ef-ink-2);
+  font: 600 0.8125rem/1.2 var(--ef-font-body);
+  text-decoration: none;
+  transition: background-color var(--ef-t), color var(--ef-t), border-color var(--ef-t);
+}
+
+.event-form__nav a:hover {
+  background: var(--ef-hover);
+  color: var(--ef-ink);
+}
+
+.event-form__nav a:focus-visible {
+  outline: 2px solid var(--ef-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .event-form__nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 8px;
+    scrollbar-width: thin;
+  }
+
+  .event-form__nav a {
+    flex: 0 0 auto;
+  }
+}
+
+@media (pointer: coarse) {
+  .event-form__nav a {
+    min-height: 44px;
+  }
+}
+
 /* ── Sections ───────────────────────────────────────────────── */
 /* One bounded surface per section. Inside .admin-shell it is border only —
    the One-Device Rule: border or shadow, never both. */
@@ -93,6 +148,7 @@
   border: 1px solid var(--ef-rule);
   border-radius: var(--ef-radius);
   background: var(--ef-surface);
+  scroll-margin-top: var(--space-md);
 }
 
 .event-form__section h2 {

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import EventForm, { CAPABILITIES } from "./EventForm";
@@ -61,6 +61,50 @@ describe("EventForm", () => {
     expect(screen.queryByLabelText("RSVP link")).not.toBeInTheDocument();
     expect(screen.getByLabelText("Artist capture")).toBeInTheDocument();
   });
+  it("links every visible section in authoring order with accessible targets", () => {
+    render(
+      <EventForm
+        draft={draft}
+        onChange={vi.fn()}
+        capabilities={CAPABILITIES.organizerEdit}
+        renderFlyerField={() => <p>Upload flyer</p>}
+      />
+    );
+
+    const nav = screen.getByRole("navigation", { name: "Form sections" });
+    const links = within(nav).getAllByRole("link");
+    expect(links.map((link) => link.textContent)).toEqual([
+      "Basics",
+      "Styles & tags",
+      "When",
+      "Where",
+      "Pricing & RSVP",
+      "Practical details",
+      "Artwork",
+      "Host & contact",
+    ]);
+    for (const link of links) {
+      const target = link.getAttribute("href")?.slice(1);
+      expect(target).toBeTruthy();
+      expect(document.getElementById(target!)).toBeInTheDocument();
+    }
+  });
+
+  it("puts the artwork link first when artwork leads the form", () => {
+    render(
+      <EventForm
+        draft={draft}
+        onChange={vi.fn()}
+        capabilities={CAPABILITIES.admin}
+        renderFlyerField={() => <p>Upload flyer</p>}
+        flyerFirst
+      />
+    );
+
+    const nav = screen.getByRole("navigation", { name: "Form sections" });
+    expect(within(nav).getAllByRole("link")[0]).toHaveTextContent("Artwork");
+  });
+
   it("renders submit sections in authoring order without admin fields", () => {
     render(<EventForm draft={draft} onChange={vi.fn()} capabilities={CAPABILITIES.submit} />);
     expect(sectionNames()).toEqual([

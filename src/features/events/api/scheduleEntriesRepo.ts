@@ -94,6 +94,28 @@ export async function reorderScheduleEntries(
   if (failed?.error) throw new Error(failed.error.message);
 }
 
+/**
+ * The public program of one event, as an attendee reads it: only public
+ * segments, ordered. The row policy returns nothing for a non-approved event,
+ * so an unapproved event simply has no program.
+ */
+export async function fetchPublicSchedule(eventId: string): Promise<PublicSegment[]> {
+  const { data, error } = await supabase
+    .from(TABLE)
+    .select("id, local_date, starts_at, ends_at, title, description, kind, space")
+    .eq("event_id", eventId)
+    .eq("visibility", "public")
+    .order("local_date")
+    .order("sort_order");
+  if (error) throw new Error(error.message);
+  return (data ?? []) as PublicSegment[];
+}
+
+export type PublicSegment = Pick<
+  ScheduleEntry,
+  "id" | "local_date" | "starts_at" | "ends_at" | "title" | "description" | "kind" | "space"
+>;
+
 export async function deleteScheduleEntry(eventId: string, entryId: string): Promise<void> {
   const { error } = await supabase.from(TABLE).delete().eq("id", entryId).eq("event_id", eventId);
   if (error) throw new Error(error.message);

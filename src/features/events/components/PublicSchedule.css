@@ -1,0 +1,86 @@
+/* Public program — Ritmo Vivo language (DESIGN.md): navy ground, pale text,
+   gold wayfinding for the heading rule, no glow on a data list.
+   Mobile-first: one column of rows at every width, so nothing is squeezed. */
+
+.public-schedule {
+  display: grid;
+  gap: var(--space-sm, 8px);
+  font-family: var(--font-body);
+  color: var(--text);
+}
+
+.public-schedule h2 {
+  margin: 0;
+  padding-bottom: var(--space-xs, 4px);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.public-schedule__day {
+  display: grid;
+  gap: var(--space-xs, 4px);
+}
+
+.public-schedule__date {
+  margin: var(--space-xs, 4px) 0 0;
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.public-schedule__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.public-schedule__row {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: var(--space-sm, 8px);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Below a phone's comfortable width the time sits above the title rather
+   than squeezing it. */
+@media (max-width: 420px) {
+  .public-schedule__row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.public-schedule__time {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8125rem;
+  color: var(--text-dim);
+}
+
+.public-schedule__body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.public-schedule__title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.public-schedule__description,
+.public-schedule__space {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.public-schedule__error {
+  margin: 0;
+  color: var(--red-error);
+  font-size: 0.8125rem;
+}

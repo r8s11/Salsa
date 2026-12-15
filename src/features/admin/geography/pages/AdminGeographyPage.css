@@ -1,0 +1,131 @@
+.admin-geography {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.admin-geography__meta {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.admin-geography__error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border: 1px solid var(--red);
+  border-radius: var(--radius-md);
+  color: var(--text);
+}
+
+.admin-geography__filter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  max-width: 24rem;
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.admin-geography__list {
+  display: grid;
+  gap: var(--space-md);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.admin-geography__row {
+  padding: var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.admin-geography__row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.admin-geography__row-head h3 {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  color: var(--text-bright);
+}
+
+.admin-geography__status {
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.admin-geography__status--active {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.admin-geography__status--needs_review {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.admin-geography__status--archived {
+  color: var(--text-dim);
+}
+
+.admin-geography__slug,
+.admin-geography__counts {
+  margin: var(--space-xs) 0 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.admin-geography__correct summary {
+  margin-top: var(--space-sm);
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--text);
+}
+
+.admin-geography__correct-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-top: var(--space-sm);
+  max-width: 32rem;
+}
+
+.admin-geography__correct-body label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.admin-geography__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
+}
+
+.admin-geography__form-error {
+  margin: 0;
+  color: var(--red);
+  font-size: 0.8125rem;
+}
+
+.admin-geography__empty {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}

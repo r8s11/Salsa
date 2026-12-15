@@ -10,6 +10,7 @@ import {
   KeyRound,
   UserPlus,
   MapPin,
+  Globe2,
   Tag,
   Settings,
   ChevronLeft,
@@ -179,6 +180,7 @@ const ADMIN_NAV_SECTIONS: { title: string; roles: UserRole[]; items: AdminNavIte
     items: [
       { label: "Tags", icon: Tag, to: "/admin/tags", roles: ["admin"] },
       { label: "Analytics", icon: TrendingUp, to: "/admin/analytics", roles: ["admin"] },
+      { label: "Geography", icon: Globe2, to: "/admin/geography", roles: ["admin"] },
       { label: "Settings", icon: Settings, to: "/admin/settings", roles: ["admin"] },
     ],
   },

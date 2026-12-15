@@ -71,6 +71,7 @@ const AdminImportEventsPage = lazy(() => import("../features/admin/pages/AdminIm
 const AdminSubmissionsPage = lazy(() => import("../features/admin/pages/AdminSubmissionsPage"));
 const AdminSubmissionDetailPage = lazy(() => import("../features/admin/pages/AdminSubmissionDetailPage"));
 const AdminSettingsPage = lazy(() => import("../features/admin/pages/AdminSettingsPage"));
+const AdminGeographyPage = lazy(() => import("../features/admin/geography/pages/AdminGeographyPage"));
 const AdminActivityPage = lazy(() => import("../features/admin/pages/AdminActivityPage"));
 const AdminActivityDetailPage = lazy(() => import("../features/admin/pages/AdminActivityDetailPage"));
 const AdminAnalyticsPage = lazy(() => import("../features/admin/pages/AdminAnalyticsPage"));
@@ -257,6 +258,14 @@ function App() {
                   </Route>
                 );
               })}
+              <Route
+                path="geography"
+                element={
+                  <RequireAdmin>
+                    <AdminGeographyPage />
+                  </RequireAdmin>
+                }
+              />
               <Route
                 path="settings"
                 element={

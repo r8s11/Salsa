@@ -28,7 +28,7 @@ describe("tickets smoke", () => {
       <TicketAvailabilityBadge state="limited" detail="3/10" />
       <TicketCapacitySummary sold={4} capacity={10} />
       <TicketSalesWindow startsAt={null} endsAt={null} onChange={noop} />
-      <TicketTypeCard name="VIP" price={20} available={2} onSelect={noop} />
+      <TicketTypeCard name="VIP" price={20} availability="available" onSelect={noop} />
       <TicketQuantitySelector value={2} onChange={noop} />
       <RegistrationQuestionField question="Q?" value="" onChange={noop} />
       <LeadFollowPreference value={false} onChange={noop} />

@@ -5,7 +5,7 @@ export function TicketSelector({ options, selectedId, onSelect }: TicketSelector
   return (
     <div role="radiogroup" aria-label="Tickets">
       {options.map((o) => (
-        <TicketTypeCard key={o.id} name={o.name} price={o.price} available={o.available} total={o.total} onSelect={() => onSelect(o.id)} />
+        <TicketTypeCard key={o.id} name={o.name} price={o.price} availability={o.available <= 0 ? "sold-out" : "available"} onSelect={() => onSelect(o.id)} />
       ))}
       {selectedId && <p>Selected: {selectedId}</p>}
     </div>

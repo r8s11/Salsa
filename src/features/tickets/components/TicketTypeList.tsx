@@ -7,7 +7,7 @@ export function TicketTypeList({ items, onEdit, onDelete }: TicketTypeListProps)
     <ul>
       {items.map((i) => (
         <li key={i.id}>
-          <TicketTypeCard name={i.name} price={i.price} available={i.available} total={i.total} />
+          <TicketTypeCard name={i.name} price={i.price} availability={i.available <= 0 ? "sold-out" : "available"} />
           {onEdit && <button type="button" onClick={() => onEdit(i.id)}>Edit</button>}
           {onDelete && <button type="button" onClick={() => onDelete(i.id)}>Delete</button>}
         </li>

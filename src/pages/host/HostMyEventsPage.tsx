@@ -20,7 +20,9 @@ import AdminLoadingState from "../../features/admin/components/common/AdminLoadi
 import OrganizerSelect from "../../features/host/components/OrganizerSelect";
 import HostViewOnlyNote from "../../features/host/components/HostViewOnlyNote";
 import EventShareControls from "../../features/events/components/EventShareControls";
+import AdminConfirmDialog from "../../features/admin/components/common/AdminConfirmDialog";
 import { buildPublicEventUrl } from "../../features/events/model/eventSharing";
+import { deleteOrganizerEvent } from "../../features/host/api/organizerAccessRepo";
 import "./HostMyEventsPage.css";
 
 /* ── Types ── */
@@ -49,6 +51,20 @@ const FILTERS: FilterOption[] = [
 function formatEventDate(event: DatabaseEvent): string {
   const labels = hostEventDateLabels(event.event_date);
   return labels ? `${labels.date} · ${labels.time}` : "Date unavailable";
+}
+
+/**
+ * "Created 2026-08-20 · edited 2026-08-28" for a draft, so unfinished work is
+ * identifiable. An ISO date (not a locale format) reads the same everywhere
+ * and sorts naturally against the list's updated-first order.
+ */
+function draftAgeLabel(event: DatabaseEvent): string {
+  const format = (value: string | null | undefined) => value?.slice(0, 10) || null;
+  const created = format(event.created_at);
+  const updated = format(event.updated_at);
+  if (!created && !updated) return "";
+  const parts = [created ? `Created ${created}` : null, updated && updated !== created ? `edited ${updated}` : null];
+  return parts.filter(Boolean).join(" · ");
 }
 
 function getEventGroup(event: DatabaseEvent, now: Date): EventGroup {
@@ -105,10 +121,14 @@ interface EventCardProps {
   attendeeCount: number | null;
   checkedInCount: number | null;
   canManage: boolean;
+  onDeleteDraft?: (event: DatabaseEvent) => void;
+  deleting?: boolean;
 }
 
-function EventCard({ event, attendeeCount, checkedInCount, canManage }: EventCardProps) {
+function EventCard({ event, attendeeCount, checkedInCount, canManage, onDeleteDraft, deleting }: EventCardProps) {
   const dateLabel = formatEventDate(event);
+  const isDraft = event.status === "draft";
+  const draftLabel = isDraft ? draftAgeLabel(event) : "";
   const hasAttendanceData = attendeeCount !== null;
   const hasCheckInData = checkedInCount !== null;
 
@@ -151,6 +171,9 @@ function EventCard({ event, attendeeCount, checkedInCount, canManage }: EventCar
               <MapPin size={13} aria-hidden="true" />
               {event.location}
             </span>
+          )}
+          {draftLabel && (
+            <span className="host-my-events__card-draft-age">{draftLabel}</span>
           )}
         </div>
 
@@ -199,6 +222,16 @@ function EventCard({ event, attendeeCount, checkedInCount, canManage }: EventCar
               View Event
             </Link>
           )}
+          {isDraft && canManage && onDeleteDraft && (
+            <button
+              type="button"
+              className="admin-btn admin-btn--secondary host-my-events__card-btn"
+              onClick={() => onDeleteDraft(event)}
+              disabled={deleting}
+            >
+              {deleting ? "Deleting…" : "Delete draft"}
+            </button>
+          )}
           {event.status === "approved" && (
             <EventShareControls
               compact
@@ -227,6 +260,10 @@ export default function HostMyEventsPage() {
   const [filter, setFilter] = useState<FilterValue>("all");
   const [selectedOrganizerId, setSelectedOrganizerId] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
+  // The draft waiting for a delete confirmation, and the one being deleted.
+  const [draftToDelete, setDraftToDelete] = useState<DatabaseEvent | null>(null);
+  const [deletingDraftId, setDeletingDraftId] = useState<string | null>(null);
+  const [deleteDraftError, setDeleteDraftError] = useState<string | null>(null);
   useEffect(() => {
     const refreshNow = () => setNow(new Date());
     const intervalId = window.setInterval(refreshNow, 60_000);
@@ -497,6 +534,11 @@ export default function HostMyEventsPage() {
                       attendeeCount={attendanceAvailable ? (summary?.attendeeCount ?? 0) : null}
                       checkedInCount={attendanceAvailable ? (summary?.checkedInCount ?? 0) : null}
                       canManage={canManageEvent(event.organizer_id)}
+                      deleting={deletingDraftId === event.id}
+                      onDeleteDraft={(draft) => {
+                        setDeleteDraftError(null);
+                        setDraftToDelete(draft);
+                      }}
                     />
                   );
                 })}
@@ -504,6 +546,37 @@ export default function HostMyEventsPage() {
             </section>
           ))}
         </div>
+      )}
+      {draftToDelete && (
+        <AdminConfirmDialog
+          title="Delete this draft?"
+          body={`"${draftToDelete.title}" will be permanently removed. This action cannot be undone.`}
+          confirmLabel="Delete draft"
+          busyLabel="Deleting…"
+          isBusy={deletingDraftId === draftToDelete.id}
+          tone="danger"
+          error={deleteDraftError}
+          onConfirm={() => {
+            setDeletingDraftId(draftToDelete.id);
+            setDeleteDraftError(null);
+            deleteOrganizerEvent(draftToDelete.id)
+              .then(() => {
+                setDraftToDelete(null);
+                // Refresh every source the list is merged from.
+                void Promise.all([refetch(), organizerEvents.refetch()]);
+              })
+              .catch((cause: unknown) =>
+                setDeleteDraftError(cause instanceof Error ? cause.message : "We couldn't delete this draft.")
+              )
+              .finally(() => setDeletingDraftId(null));
+          }}
+          onCancel={() => {
+            if (!deletingDraftId) {
+              setDraftToDelete(null);
+              setDeleteDraftError(null);
+            }
+          }}
+        />
       )}
     </div>
   );

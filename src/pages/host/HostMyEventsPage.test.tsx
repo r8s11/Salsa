@@ -22,6 +22,8 @@ vi.mock("../../features/host/hooks/useMyOrganizerEvents", () => ({ useMyOrganize
 vi.mock("../../features/host/hooks/useEventAttendanceSummaries", () => ({
   useEventAttendanceSummaries,
 }));
+const { deleteOrganizerEvent } = vi.hoisted(() => ({ deleteOrganizerEvent: vi.fn() }));
+vi.mock("../../features/host/api/organizerAccessRepo", () => ({ deleteOrganizerEvent }));
 
 /* ── Test data ── */
 
@@ -237,6 +239,23 @@ describe("HostMyEventsPage", () => {
     expect(document.getElementById("group-drafts")).toBeInTheDocument();
     expect(document.getElementById("group-past")).toBeInTheDocument();
     expect(document.getElementById("group-cancelled")).toBeInTheDocument();
+  });
+
+  it("identifies a draft by when it was created and edited, and deletes it after confirmation", async () => {
+    deleteOrganizerEvent.mockResolvedValue(undefined);
+    mockEvents([draftEvent]);
+    const user = userEvent.setup();
+    renderPage();
+
+    const age = await screen.findByText(/Created 2026-08-20/);
+    expect(age.textContent).toMatch(/edited 2026-08-28/);
+
+    await user.click(screen.getByRole("button", { name: "Delete draft" }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText(/New Year Bash.*permanently removed/)).toBeInTheDocument();
+    expect(deleteOrganizerEvent).not.toHaveBeenCalled();
+    await user.click(within(dialog).getByRole("button", { name: "Delete draft" }));
+    expect(deleteOrganizerEvent).toHaveBeenCalledWith("draft-1");
   });
   it("moves an event from Upcoming to Past as time advances without remounting", async () => {
     vi.useFakeTimers();

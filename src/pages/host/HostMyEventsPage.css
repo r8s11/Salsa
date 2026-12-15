@@ -292,6 +292,11 @@
   color: var(--admin-text-muted);
 }
 
+.host-my-events__card-draft-age {
+  font-size: 0.75rem;
+  color: var(--admin-text-muted);
+}
+
 /* ── Card attendance ── */
 
 .host-my-events__card-attendance {

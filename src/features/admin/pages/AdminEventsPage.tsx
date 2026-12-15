@@ -301,6 +301,12 @@ export default function AdminEventsPage() {
           ? removeError
           : null);
 
+  const composerRequestId = useRef(crypto.randomUUID());
+  const openComposerCreate = () => {
+    composerRequestId.current = crypto.randomUUID();
+    setFormView({ mode: "create" });
+  };
+
   const closeEditor = () => {
     setFormView({ mode: "list" });
     // Leaving ?edit= / ?new= behind would make the next title click a no-op.
@@ -633,8 +639,13 @@ export default function AdminEventsPage() {
     composerId?: string
   ): Promise<ComposerSaved> => {
     const id = composerId ?? (formView.mode === "edit" ? formView.event.id : null);
-    const savedId = await saveComposerEvent(id, draftToAdminPayload(form),
-      intent === "publish" ? true : intent === "draft" ? false : null);
+    const savedId = await saveComposerEvent(
+      id,
+      draftToAdminPayload(form),
+      intent === "publish" ? true : intent === "draft" ? false : null,
+      id === null ? composerRequestId.current : undefined
+    );
+    if (id === null) composerRequestId.current = crypto.randomUUID();
     void queryClient.invalidateQueries({ queryKey: ["events"] });
     if (intent === "publish" || intent === "save") {
       try {
@@ -685,7 +696,7 @@ export default function AdminEventsPage() {
 
   return (
     <>
-      <AdminEventsHeader onCreate={() => setFormView({ mode: "create" })} />
+      <AdminEventsHeader onCreate={openComposerCreate} />
 
       {!isLoading && error && (
         <AdminErrorBanner message="We couldn't load events." onRetry={() => refetch()} />
@@ -752,7 +763,7 @@ export default function AdminEventsPage() {
                   : "no-match"
             }
             viewLabel={VIEW_LABEL[view]}
-            onCreate={() => setFormView({ mode: "create" })}
+            onCreate={openComposerCreate}
             onClearFilters={clearAllFilters}
             events={pagedEvents}
             duplicateIds={duplicateIds}

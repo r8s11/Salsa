@@ -7,13 +7,15 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3
 export async function saveComposerEvent(
   id: string | null,
   payload: AdminEventPayload,
-  publish: boolean | null
+  publish: boolean | null,
+  requestId?: string
 ): Promise<string> {
   if (id === null) {
     const created = await createEventRecord({
       channel: "admin-composer",
       payload,
       publish,
+      requestId,
     });
     if (typeof created !== "string" || !UUID_PATTERN.test(created)) {
       throw new Error("save_event_with_entities did not return an event UUID");

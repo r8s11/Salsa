@@ -14,6 +14,7 @@ export type EventCreationRequest =
       channel: "admin-composer";
       payload: object;
       publish: boolean | null;
+      requestId?: string;
     }
   | {
       channel: "admin-desk";
@@ -52,12 +53,15 @@ function errorFor(response: RpcResponse, mapError?: (error: RpcError) => Error):
  */
 export async function createEventRecord(request: EventCreationRequest): Promise<string> {
   if (request.channel === "admin-composer") {
-    const { data, error } = await supabase.rpc("save_event_with_entities", {
+    const requestId = request.requestId ?? crypto.randomUUID();
+    const { data, error, status } = await supabase.rpc("save_event_with_entities", {
+      p_request_id: requestId,
       p_event_id: null,
       p_payload: request.payload,
       p_publish: request.publish,
     });
-    if (error) throw new Error(error.message);
+    if (error) throw errorFor({ data, error, status });
+    if (!data) throw new UncertainWriteError();
     return data as string;
   }
 

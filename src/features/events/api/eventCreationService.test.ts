@@ -13,20 +13,47 @@ describe("createEventRecord", () => {
     mocks.rpc.mockReset();
   });
 
-  it("routes admin composer creates through the existing entity-aware RPC", async () => {
+  it("routes admin composer creates through the existing entity-aware RPC with a request id", async () => {
     mocks.rpc.mockResolvedValue({ data: "event-1", error: null });
     await expect(
       createEventRecord({
         channel: "admin-composer",
         payload: { title: "Salsa Night" },
         publish: false,
+        requestId: "request-0",
       })
     ).resolves.toBe("event-1");
     expect(mocks.rpc).toHaveBeenCalledWith("save_event_with_entities", {
+      p_request_id: "request-0",
       p_event_id: null,
       p_payload: { title: "Salsa Night" },
       p_publish: false,
     });
+  });
+
+  it("generates a retry id when an admin composer caller omits one", async () => {
+    mocks.rpc.mockResolvedValue({ data: "event-composer", error: null });
+    await createEventRecord({
+      channel: "admin-composer",
+      payload: { title: "Salsa Night" },
+      publish: null,
+    });
+    const [, args] = mocks.rpc.mock.calls[0];
+    expect(args.p_request_id).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+    );
+  });
+
+  it("marks lost admin composer responses as uncertain instead of retrying silently", async () => {
+    mocks.rpc.mockResolvedValue({ data: null, error: { message: "network" }, status: 503 });
+    await expect(
+      createEventRecord({
+        channel: "admin-composer",
+        payload: { title: "Salsa Night" },
+        publish: null,
+        requestId: "request-lost",
+      })
+    ).rejects.toBeInstanceOf(UncertainWriteError);
   });
 
   it("routes admin desk creates with submitter identity and a retry-safe request id", async () => {

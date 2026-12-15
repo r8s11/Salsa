@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { ContextHelp } from "../../features/help/ContextHelp";
 import { Calendar, ImageOff, MapPin, Search, Users, QrCode } from "lucide-react";
 import { useAuth } from "../../contexts/useAuth";
@@ -257,7 +257,18 @@ export default function HostMyEventsPage() {
 
   // State
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<FilterValue>("all");
+  // A link from the dashboard (?filter=drafts) opens the list already filtered,
+  // so a count there leads to exactly what it counts.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedFilter = searchParams.get("filter");
+  const filter: FilterValue =
+    requestedFilter === "all" || requestedFilter === "upcoming" || requestedFilter === "drafts" ||
+    requestedFilter === "past" || requestedFilter === "cancelled"
+      ? requestedFilter
+      : "all";
+  const setFilter = (next: FilterValue) => {
+    setSearchParams(next === "all" ? {} : { filter: next }, { replace: true });
+  };
   const [selectedOrganizerId, setSelectedOrganizerId] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
   // The draft waiting for a delete confirmation, and the one being deleted.

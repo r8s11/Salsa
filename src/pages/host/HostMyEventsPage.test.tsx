@@ -241,6 +241,19 @@ describe("HostMyEventsPage", () => {
     expect(document.getElementById("group-cancelled")).toBeInTheDocument();
   });
 
+  it("opens already filtered when the dashboard links to drafts", async () => {
+    mockEvents([baseEvent, draftEvent]);
+    render(
+      <MemoryRouter initialEntries={["/host/events?filter=drafts"]}>
+        <HostMyEventsPage />
+      </MemoryRouter>
+    );
+    expect(await screen.findByText("New Year Bash")).toBeInTheDocument();
+    expect(screen.queryByText("Havana Fridays")).not.toBeInTheDocument();
+    expect(document.getElementById("group-drafts")).toBeInTheDocument();
+    expect(document.getElementById("group-upcoming")).not.toBeInTheDocument();
+  });
+
   it("identifies a draft by when it was created and edited, and deletes it after confirmation", async () => {
     deleteOrganizerEvent.mockResolvedValue(undefined);
     mockEvents([draftEvent]);

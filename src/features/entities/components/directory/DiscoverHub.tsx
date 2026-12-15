@@ -1,10 +1,4 @@
 import { useQueries, type UseQueryResult } from "@tanstack/react-query";
-import { Icon } from "@iconify/react";
-import calendarDateIcon from "@iconify-icons/solar/calendar-date-bold-duotone";
-import bookIcon from "@iconify-icons/solar/book-bold-duotone";
-import mapPointIcon from "@iconify-icons/solar/map-point-bold-duotone";
-import compassIcon from "@iconify-icons/solar/compass-big-bold-duotone";
-import globalIcon from "@iconify-icons/solar/global-bold-duotone";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -15,8 +9,7 @@ import { subLocationLabel } from "../../../metros/model/sublocation";
 import { metroLabelFromSlug, resolveMetroSlug, type Metro } from "../../../metros/model/metro";
 import { initials } from "@/shared/utils/initials";
 import { fetchEntityDirectory } from "../../api/entitiesRepo";
-import { cityLabel as cityName, ENTITY_COLLECTIONS, ENTITY_DIRECTORY_PATHS, ENTITY_LABELS, entityHref, type PublicEntityKind, type PublicEntityRef } from "../../model";
-import { VisuallyHidden } from "./EntityDirectoryState";
+import { ENTITY_COLLECTIONS, ENTITY_DIRECTORY_PATHS, ENTITY_LABELS, entityHref, type PublicEntityKind, type PublicEntityRef } from "../../model";
 import "./DiscoverHub.css";
 
 // One directory page per kind: the RPC's ceiling, enough to pick a city's share client-side.
@@ -85,6 +78,10 @@ function combineShelves(shelves: Shelf[], limit: number): Shelf {
   };
 }
 
+function cityName(value: string | null | undefined) {
+  return value ? value.replace(/-/g, " ") : null;
+}
+
 function stagger(index: number) {
   return { "--i": index } as CSSProperties;
 }
@@ -92,44 +89,6 @@ function stagger(index: number) {
 function usePhoto(url: string | null) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   return { src: url && url !== failedUrl ? url : null, onError: () => setFailedUrl(url) };
-}
-
-/** The dashed box a chapter shows for a failed, partial or empty shelf. */
-function ChapterState({ message, onRetry, action, tone = "error" }: {
-  message: string;
-  onRetry?: () => void;
-  action?: ReactNode;
-  tone?: "error" | "empty";
-}) {
-  return (
-    <div className={`discover-chapter__state${tone === "empty" ? " discover-chapter__state--empty" : ""}`} role={tone === "error" ? "alert" : undefined}>
-      <p>{message}</p>
-      {onRetry && <button type="button" className="ui-button ui-button--secondary" onClick={onRetry}>Try again</button>}
-      {action}
-    </div>
-  );
-}
-
-/** The placeholder rows under a loading chapter or styles shelf. */
-function SkeletonList({ variant, count, label }: { variant: Layout | "pills"; count: number; label?: string }) {
-  return (
-    <>
-      {label && <VisuallyHidden role="status">{label}</VisuallyHidden>}
-      <ul className={`discover-skeletons discover-skeletons--${variant}`} aria-hidden="true">
-        {Array.from({ length: count }, (_, index) => <li key={index} className="discover-skeleton" />)}
-      </ul>
-    </>
-  );
-}
-
-/** The "All X →" link that closes a chapter header or the styles shelf. */
-function AllLink({ to, children }: { to: string; children: ReactNode }) {
-  return (
-    <Link className="discover-chapter__all" to={to}>
-      {children}
-      <ArrowRight aria-hidden="true" size={16} />
-    </Link>
-  );
 }
 
 function PlaceCard({ entity }: { entity: PublicEntityRef }) {
@@ -177,14 +136,6 @@ function ArtistRail({ entities }: { entities: PublicEntityRef[] }) {
   );
 }
 
-function CompactList({ entities }: { entities: PublicEntityRef[] }) {
-  return (
-    <ul className="discover-compact">
-      {entities.map((entity) => <li key={entity.id}><CompactRow entity={entity} /></li>)}
-    </ul>
-  );
-}
-
 function CompactRow({ entity }: { entity: PublicEntityRef }) {
   const where = cityName(entity.city);
   return (
@@ -228,22 +179,39 @@ function Chapter({ kind, title, note, layout, limit, shelf, metroName, choosing,
         <p className="discover-chapter__note">{note}</p>
         <div className="discover-chapter__links">
           {browse.map((item) => (
-            <AllLink key={item} to={ENTITY_DIRECTORY_PATHS[item]}>All {ENTITY_COLLECTIONS[item]}</AllLink>
+            <Link key={item} className="discover-chapter__all" to={ENTITY_DIRECTORY_PATHS[item]}>
+              All {ENTITY_COLLECTIONS[item]}
+              <ArrowRight aria-hidden="true" size={16} />
+            </Link>
           ))}
         </div>
       </header>
       {pending ? (
-        <SkeletonList variant={layout} count={SKELETON_COUNT[layout]} label={`Loading ${collection}…`} />
+        <>
+          <p className="discover-visually-hidden" role="status">Loading {collection}…</p>
+          <ul className={`discover-skeletons discover-skeletons--${layout}`} aria-hidden="true">
+            {Array.from({ length: SKELETON_COUNT[layout] }, (_, index) => <li key={index} className="discover-skeleton" />)}
+          </ul>
+        </>
       ) : shelf.failed && shelf.entities.length === 0 ? (
-        <ChapterState message={`We couldn’t load ${collection}.`} onRetry={shelf.retry} />
+        <div className="discover-chapter__state" role="alert">
+          <p>We couldn’t load {collection}.</p>
+          <button type="button" className="ui-button ui-button--secondary" onClick={shelf.retry}>Try again</button>
+        </div>
       ) : empty ? (
-        <ChapterState tone="empty" message={`No ${collection} listed in ${metroName} yet.`} action={
+        <div className="discover-chapter__state discover-chapter__state--empty">
+          <p>No {collection} listed in {metroName} yet.</p>
           <button type="button" className="ui-button ui-button--ghost" onClick={onShowEverywhere}>See {collection} in every city</button>
-        } />
+        </div>
       ) : (
         <>
           {children(shelf.entities.slice(0, limit))}
-          {shelf.failed && <ChapterState message="Some listings couldn’t load." onRetry={shelf.retry} />}
+          {shelf.failed && (
+            <div className="discover-chapter__state" role="alert">
+              <p>Some listings couldn’t load.</p>
+              <button type="button" className="ui-button ui-button--secondary" onClick={shelf.retry}>Try again</button>
+            </div>
+          )}
         </>
       )}
     </section>
@@ -335,37 +303,30 @@ export function DiscoverHub({ focus }: { focus?: PublicEntityKind }) {
           <nav className="discover-intent" aria-label="Start by what you want to do">
             <span className="discover-intent__lead">Start with:</span>
             <Link className="discover-intent__choice" to="/calendar">
-              <Icon icon={calendarDateIcon} aria-hidden="true" className="discover-intent__icon" />
               <strong>Going out</strong>
               <span>Tonight&apos;s socials and live music</span>
             </Link>
             <Link className="discover-intent__choice" to="/instructors">
-              <Icon icon={bookIcon} aria-hidden="true" className="discover-intent__icon" />
               <strong>Learning</strong>
               <span>Classes, private lessons and schools</span>
             </Link>
             <Link className="discover-intent__choice" to={metro ? entityHref({ kind: "city", slug: metro }) : "/discover"}>
-              <Icon icon={mapPointIcon} aria-hidden="true" className="discover-intent__icon" />
               <strong>Finding a community</strong>
               <span>{metroName ? `People and places in ${metroName}` : "People and places near you"}</span>
             </Link>
             <Link className="discover-intent__browse" to="/discover">
-              <Icon icon={compassIcon} aria-hidden="true" className="discover-intent__icon" />
               Browse everything
-              <ArrowRight aria-hidden="true" size={16} />
             </Link>
           </nav>
         )}
         <div className="discover-scene__picker" role="group" aria-label="Show the scene for a city">
-          <span className="discover-scene__picker-lead">Browse now:</span>
+          <span>Browse now:</span>
           {activeCities.activeMetros.map((entry) => (
             <button key={entry.slug} type="button" className="discover-chip" aria-pressed={entry.slug === metro} onClick={() => chooseMetro(entry.slug)}>
-              {entry.slug === metro && <Icon icon={mapPointIcon} aria-hidden="true" className="discover-chip__icon" />}
               {entry.name}
             </button>
           ))}
           <button type="button" className="discover-chip" aria-pressed={!metro && !choosing} onClick={showEverywhere}>
-            {!metro && !choosing && <Icon icon={globalIcon} aria-hidden="true" className="discover-chip__icon" />}
             All cities
           </button>
         </div>
@@ -409,16 +370,28 @@ export function DiscoverHub({ focus }: { focus?: PublicEntityKind }) {
 
           {(show("organizer") || show("series")) && <div className="discover-scene__hosts">
             {show("organizer") && <Chapter kind="organizer" title="Organizers" note="The people who put the nights on." layout="compact" limit={6} shelf={shelves.organizer} {...shared}>
-              {(entities) => <CompactList entities={entities} />}
+              {(entities) => (
+                <ul className="discover-compact">
+                  {entities.map((entity) => <li key={entity.id}><CompactRow entity={entity} /></li>)}
+                </ul>
+              )}
             </Chapter>}
             {show("series") && <Chapter kind="series" title="Series" note="Nights that come back." layout="compact" limit={6} shelf={shelves.series} {...shared}>
-              {(entities) => <CompactList entities={entities} />}
+              {(entities) => (
+                <ul className="discover-compact">
+                  {entities.map((entity) => <li key={entity.id}><CompactRow entity={entity} /></li>)}
+                </ul>
+              )}
             </Chapter>}
           </div>}
 
           {extraKind && extra[0] && (
             <Chapter kind={extraKind} title={ENTITY_LABELS[extraKind]} note={`Every listed ${ENTITY_COLLECTIONS[extraKind]}.`} layout="compact" limit={24} shelf={toShelf(extra[0], extra[1], metro, metros)} {...shared}>
-              {(entities) => <CompactList entities={entities} />}
+              {(entities) => (
+                <ul className="discover-compact">
+                  {entities.map((entity) => <li key={entity.id}><CompactRow entity={entity} /></li>)}
+                </ul>
+              )}
             </Chapter>
           )}
         </div>
@@ -428,12 +401,20 @@ export function DiscoverHub({ focus }: { focus?: PublicEntityKind }) {
         <section className="discover-styles" aria-labelledby="discover-styles-title" aria-busy={styles.isPending}>
           <header className="discover-styles__head">
             <h2 id="discover-styles-title" className="discover-styles__title">Browse by style</h2>
-            <AllLink to={ENTITY_DIRECTORY_PATHS.style}>All dance styles</AllLink>
+            <Link className="discover-chapter__all" to={ENTITY_DIRECTORY_PATHS.style}>
+              All dance styles
+              <ArrowRight aria-hidden="true" size={16} />
+            </Link>
           </header>
           {styles.isPending ? (
-            <SkeletonList variant="pills" count={6} />
+            <ul className="discover-skeletons discover-skeletons--pills" aria-hidden="true">
+              {Array.from({ length: 6 }, (_, index) => <li key={index} className="discover-skeleton" />)}
+            </ul>
           ) : styles.error ? (
-            <ChapterState message="We couldn’t load dance styles." onRetry={() => void styles.refetch()} />
+            <div className="discover-chapter__state" role="alert">
+              <p>We couldn’t load dance styles.</p>
+              <button type="button" className="ui-button ui-button--secondary" onClick={() => void styles.refetch()}>Try again</button>
+            </div>
           ) : (
             <ul className="discover-pills">
               {styles.data?.map((entity) => <li key={entity.id}><Link className="discover-pill" to={entityHref(entity)}>{entity.name}</Link></li>)}

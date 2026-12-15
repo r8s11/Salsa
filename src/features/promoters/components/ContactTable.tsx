@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 export interface ContactRow {
   id: string;
   displayName?: string;
@@ -19,7 +21,7 @@ export interface ContactTableProps {
   onSortChange?: (sort: { key: keyof ContactRow; direction: "asc" | "desc" }) => void;
   page?: { index: number; hasMore: boolean };
   onPageChange?: (index: number) => void;
-  rowActions?: (row: ContactRow) => React.ReactNode;
+  rowActions?: (row: ContactRow) => ReactNode;
   loading?: boolean;
   error?: string | null;
   restricted?: boolean;

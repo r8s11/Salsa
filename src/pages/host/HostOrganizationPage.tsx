@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { ExternalLink, Globe, MapPin, Pencil } from "lucide-react";
 import { useMyOrganizers } from "../../features/host/hooks/useMyOrganizers";
 import {
   fetchOrganizerProfile,
@@ -12,19 +11,16 @@ import type {
   OrganizerMembership,
   OrganizerProfileUpdatePayload,
 } from "../../features/host/api/organizerAccessRepo";
-import {
-  ORGANIZER_TYPE_LABEL,
-  type OrganizerType,
-} from "../../features/admin/model/organizerRequestsQuery";
+import { ORGANIZER_TYPE_LABEL } from "../../features/admin/model/organizerRequestsQuery";
 import { ContextHelp } from "../../features/help/ContextHelp";
 import AdminPageHeader from "../../features/admin/components/shell/AdminPageHeader";
 import AdminErrorBanner from "../../features/admin/components/common/AdminErrorBanner";
 import AdminLoadingState from "../../features/admin/components/common/AdminLoadingState";
 import OrganizerSelect from "../../features/host/components/OrganizerSelect";
-import HostViewOnlyNote from "../../features/host/components/HostViewOnlyNote";
 import FormFieldError from "../../shared/forms/FormFieldError";
 import { fieldErrorProps } from "../../shared/forms/fieldErrorProps";
 import "./HostOrganizationPage.css";
+import { OrganizerSummaryCard } from "../../features/host/components/OrganizerSummaryCard";
 
 /* ── Types ── */
 
@@ -96,25 +92,6 @@ function isValidUrl(value: string): boolean {
   } catch {
     return false;
   }
-}
-
-function OrganizerInitials({ name }: { name: string }) {
-  const initials = name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? "")
-    .join("");
-  return (
-    <div className="host-org__logo-fallback" aria-hidden="true">
-      <span>{initials || "?"}</span>
-    </div>
-  );
-}
-
-function StatusBadge({ status }: { status: string }) {
-  const label = status === "active" ? "Active" : status === "suspended" ? "Suspended" : "Archived";
-  return <span className={`host-org__status host-org__status--${status}`}>{label}</span>;
 }
 
 /* ── Main Component ── */
@@ -261,7 +238,9 @@ export default function HostOrganizationPage() {
           title="Organization"
           description="View and manage your organizer identity."
         />
-        <ContextHelp context={{ surface: "host-events", hasOrganizerAccess: false, canCreateEvents: false }} />
+        <ContextHelp
+          context={{ surface: "host-events", hasOrganizerAccess: false, canCreateEvents: false }}
+        />
         <div className="admin-card host-org__empty">
           <p>You don&apos;t have access to any organizations yet.</p>
           <Link to="/host" className="admin-btn admin-btn--primary">
@@ -287,7 +266,17 @@ export default function HostOrganizationPage() {
           </Link>
         }
       />
-      <ContextHelp context={{ surface: "host-events", hasOrganizerAccess: true, canCreateEvents: activeOrganizers.some((membership) => membership.organizerStatus === "active" && (membership.memberRole === "owner" || membership.memberRole === "manager")) }} />
+      <ContextHelp
+        context={{
+          surface: "host-events",
+          hasOrganizerAccess: true,
+          canCreateEvents: activeOrganizers.some(
+            (membership) =>
+              membership.organizerStatus === "active" &&
+              (membership.memberRole === "owner" || membership.memberRole === "manager")
+          ),
+        }}
+      />
 
       {activeOrganizers.length > 1 && (
         <div className="admin-card host-org__selector">
@@ -323,92 +312,12 @@ export default function HostOrganizationPage() {
       )}
 
       {organizer && !editing && (
-        <article className="admin-card host-org__profile">
-          <div className="host-org__header">
-            {organizer.logoUrl ? (
-              <img
-                src={organizer.logoUrl}
-                alt={`${organizer.organizerName} logo`}
-                className="host-org__logo"
-              />
-            ) : (
-              <OrganizerInitials name={organizer.organizerName} />
-            )}
-            <div className="host-org__header-text">
-              <h2>{organizer.organizerName}</h2>
-              {organizer.organizerType && (
-                <p className="host-org__type">
-                  {ORGANIZER_TYPE_LABEL[organizer.organizerType as OrganizerType] ??
-                    organizer.organizerType}
-                </p>
-              )}
-              {organizer.primaryCity && (
-                <p className="host-org__city">
-                  <MapPin size={14} aria-hidden="true" />
-                  {organizer.primaryCity}
-                </p>
-              )}
-              <StatusBadge status={organizer.organizerStatus} />
-            </div>
-            {canEdit && (
-              <button
-                type="button"
-                className="admin-btn admin-btn--primary host-org__edit-btn"
-                onClick={startEditing}
-              >
-                <Pencil size={14} aria-hidden="true" />
-                Edit Organization
-              </button>
-            )}
-            {!canEdit && <HostViewOnlyNote />}
-          </div>
-
-          <div className="host-org__fields">
-            <div className="host-org__field">
-              <h3>About</h3>
-              <p>{organizer.description || "No description added yet."}</p>
-            </div>
-            <div className="host-org__field">
-              <h3>Website</h3>
-              {organizer.website ? (
-                <a href={organizer.website} target="_blank" rel="noopener noreferrer">
-                  <Globe size={14} aria-hidden="true" />
-                  {organizer.website}
-                  <ExternalLink size={12} aria-hidden="true" />
-                </a>
-              ) : (
-                <p>Not added.</p>
-              )}
-            </div>
-            <div className="host-org__field">
-              <h3>Instagram</h3>
-              {organizer.instagram ? (
-                <a
-                  href={`https://instagram.com/${organizer.instagram.replace(/^@/, "")}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  @{organizer.instagram.replace(/^@/, "")}
-                  <ExternalLink size={12} aria-hidden="true" />
-                </a>
-              ) : (
-                <p>Not added.</p>
-              )}
-            </div>
-            {selectedMembership && (
-              <div className="host-org__field">
-                <h3>Your Access</h3>
-                <p>
-                  {selectedMembership.memberRole === "owner"
-                    ? "Owner"
-                    : selectedMembership.memberRole === "manager"
-                      ? "Manager"
-                      : "Editor"}
-                </p>
-              </div>
-            )}
-          </div>
-        </article>
+        <OrganizerSummaryCard
+          organizer={organizer}
+          canEdit={canEdit}
+          startEditing={startEditing}
+          selectedMembership={selectedMembership}
+        />
       )}
 
       {organizer && editing && form && (

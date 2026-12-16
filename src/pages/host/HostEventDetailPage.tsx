@@ -1,18 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import {
-  Calendar,
-  MapPin,
-  ExternalLink,
-  ImageOff,
-  Users,
-  QrCode,
-  Ticket,
-  Mail,
-  AtSign,
-  Globe,
-  Info,
-} from "lucide-react";
+import { Calendar, MapPin, ExternalLink, ImageOff, Info } from "lucide-react";
 import { useAuth } from "../../contexts/useAuth";
 import { useMySubmissions } from "../../features/account/hooks/useMySubmissions";
 import { useMyOrganizerEvents } from "../../features/host/hooks/useMyOrganizerEvents";
@@ -29,11 +17,12 @@ import EventShareControls from "../../features/events/components/EventShareContr
 import EventDescription from "../../features/events/components/EventDescription";
 import { buildPublicEventUrl } from "../../features/events/model/eventSharing";
 import { useEventAttendees } from "../../features/host/hooks/useEventAttendees";
-import { setRegistrationOpen as saveRegistrationOpen } from "../../features/registration/api/registrationRepo";
 import { useEventCheckIns } from "../../features/host/hooks/useEventCheckIns";
 import AdminConfirmDialog from "../../features/admin/components/common/AdminConfirmDialog";
 import { deleteOrganizerEvent } from "../../features/host/api/organizerAccessRepo";
 import "./HostEventDetailPage.css";
+import { HostEventRegistrationPanel } from "../../features/host/components/HostEventRegistrationPanel";
+import { HostEventLinksCard } from "../../features/host/components/HostEventLinksCard";
 
 /* ── Formatting helpers ── */
 
@@ -383,208 +372,21 @@ export default function HostEventDetailPage() {
       )}
 
       {/* ── Links & Contact ── */}
-      <article className="admin-card host-event-detail__links">
-        <h2>Links &amp; Contact</h2>
-        <div className="host-event-detail__links-grid">
-          {/* Public event */}
-          {isPublic && (
-            <div className="host-event-detail__link-card">
-              <span className="host-event-detail__link-label">Public Event</span>
-              <Link to={`/events/${event.id}`} className="admin-btn admin-btn--secondary">
-                View public event
-                <ExternalLink size={14} aria-hidden="true" />
-              </Link>
-            </div>
-          )}
-
-          {/* RSVP / Tickets */}
-          <div className="host-event-detail__link-card">
-            <span className="host-event-detail__link-label">RSVP / Tickets</span>
-            {event.rsvp_link ? (
-              <a
-                href={event.rsvp_link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="admin-btn admin-btn--secondary"
-              >
-                Open Link
-                <ExternalLink size={14} aria-hidden="true" />
-              </a>
-            ) : (
-              <p className="host-event-detail__empty-text">No ticket link added.</p>
-            )}
-          </div>
-
-          {/* Contact Email */}
-          <div className="host-event-detail__link-card">
-            <span className="host-event-detail__link-label">
-              <Mail size={14} aria-hidden="true" />
-              Contact Email
-            </span>
-            {event.contact_email ? (
-              <a
-                href={`mailto:${event.contact_email}`}
-                className="host-event-detail__contact-value"
-              >
-                {event.contact_email}
-              </a>
-            ) : (
-              <p className="host-event-detail__empty-text">No contact email added.</p>
-            )}
-          </div>
-
-          {/* Instagram */}
-          <div className="host-event-detail__link-card">
-            <span className="host-event-detail__link-label">
-              <AtSign size={14} aria-hidden="true" />
-              Instagram
-            </span>
-            {event.contact_instagram ? (
-              <a
-                href={`https://instagram.com/${event.contact_instagram.replace("@", "")}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="host-event-detail__contact-value"
-              >
-                {event.contact_instagram}
-              </a>
-            ) : (
-              <p className="host-event-detail__empty-text">No Instagram added.</p>
-            )}
-          </div>
-
-          {/* Website */}
-          <div className="host-event-detail__link-card">
-            <span className="host-event-detail__link-label">
-              <Globe size={14} aria-hidden="true" />
-              Website
-            </span>
-            {event.contact_website ? (
-              <a
-                href={event.contact_website}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="host-event-detail__contact-value"
-              >
-                {event.contact_website.replace(/^https?:\/\//, "")}
-              </a>
-            ) : (
-              <p className="host-event-detail__empty-text">No website added.</p>
-            )}
-          </div>
-        </div>
-      </article>
+      <HostEventLinksCard isPublic={isPublic} event={event} />
 
       {/* ── Event Operations ── */}
-      <article className="admin-card host-event-detail__operations">
-        <h2>Event Operations</h2>
-        <div className="host-event-detail__operations-grid">
-          <Link
-            to={`/host/events/${event.id}/attendees`}
-            className="host-event-detail__operation-card"
-          >
-            <div className="host-event-detail__operation-icon">
-              <Users size={20} aria-hidden="true" />
-            </div>
-            <div className="host-event-detail__operation-content">
-              <h3>Attendees</h3>
-              <p>
-                {attendees.length === 0
-                  ? "No attendees yet."
-                  : `${attendees.length} ${attendees.length === 1 ? "person" : "people"} on the roster.`}
-              </p>
-            </div>
-            <ExternalLink
-              size={14}
-              aria-hidden="true"
-              className="host-event-detail__operation-link"
-            />
-          </Link>
-          <div className="host-event-detail__operation-card">
-            <div className="host-event-detail__operation-icon">
-              <Users size={20} aria-hidden="true" />
-            </div>
-            <div className="host-event-detail__operation-content">
-              <h3>Free registration</h3>
-              <p>
-                {event.status !== "approved"
-                  ? "Available once the event is approved."
-                  : currentRegistrationOpen
-                    ? "Open: the public form is taking names."
-                    : "Closed: guests can only be added by you."}
-              </p>
-              {event.status === "approved" && (
-                <>
-                  <button
-                    type="button"
-                    className="host-event-detail__operation-action"
-                    disabled={registrationBusy}
-                    aria-pressed={currentRegistrationOpen}
-                    onClick={async () => {
-                      setRegistrationError(null);
-                      setRegistrationBusy(true);
-                      try {
-                        await saveRegistrationOpen(event.id, !currentRegistrationOpen);
-                        setRegistrationOverride(!currentRegistrationOpen);
-                      } catch (failure) {
-                        setRegistrationError(failure instanceof Error ? failure.message : "We couldn't change registration.");
-                      } finally {
-                        setRegistrationBusy(false);
-                      }
-                    }}
-                  >
-                    {registrationBusy ? "Saving…" : currentRegistrationOpen ? "Close registration" : "Open registration"}
-                  </button>
-                  {currentRegistrationOpen && <Link to={`/events/${event.id}/register`}>View the public form</Link>}
-                  {registrationError && <p role="alert">{registrationError}</p>}
-                </>
-              )}
-            </div>
-          </div>
-
-          <Link
-            to={`/host/events/${event.id}/check-in`}
-            className="host-event-detail__operation-card"
-          >
-            <div className="host-event-detail__operation-icon">
-              <QrCode size={20} aria-hidden="true" />
-            </div>
-            <div className="host-event-detail__operation-content">
-              <h3>Check-in</h3>
-              <p>
-                {checkIns.filter((c) => !c.reversedAt).length === 0
-                  ? "No one checked in yet."
-                  : `${checkIns.filter((c) => !c.reversedAt).length} checked in.`}
-              </p>
-            </div>
-            <ExternalLink
-              size={14}
-              aria-hidden="true"
-              className="host-event-detail__operation-link"
-            />
-          </Link>
-
-          {canEdit && (
-            <Link
-              to={`/host/events/${event.id}/tickets`}
-              className="host-event-detail__operation-card"
-            >
-              <div className="host-event-detail__operation-icon">
-                <Ticket size={20} aria-hidden="true" />
-              </div>
-              <div className="host-event-detail__operation-content">
-                <h3>Ticket types</h3>
-                <p>Create and manage ticket options for this event.</p>
-              </div>
-              <ExternalLink
-                size={14}
-                aria-hidden="true"
-                className="host-event-detail__operation-link"
-              />
-            </Link>
-          )}
-        </div>
-      </article>
+      <HostEventRegistrationPanel
+        event={event}
+        attendees={attendees}
+        currentRegistrationOpen={currentRegistrationOpen}
+        registrationBusy={registrationBusy}
+        setRegistrationError={setRegistrationError}
+        setRegistrationBusy={setRegistrationBusy}
+        setRegistrationOverride={setRegistrationOverride}
+        registrationError={registrationError}
+        checkIns={checkIns}
+        canEdit={canEdit}
+      />
       {deleteOpen && (
         <AdminConfirmDialog
           title="Delete this event?"

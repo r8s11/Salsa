@@ -10,8 +10,7 @@ import {
   ExternalLink,
   LinkIcon,
   MessageCircle,
-  Share2,
-  X,
+  Share2
 } from "lucide-react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { RelatedEventsStrip } from "../features/events/components/RelatedEventsStrip";
@@ -23,7 +22,6 @@ import {
 } from "../features/events/api/eventsRepo";
 import InstagramStoryShare from "../features/events/components/InstagramStoryShare";
 import VenueMapCard from "../features/events/components/VenueMapCard";
-import EventDescription from "../features/events/components/EventDescription";
 import { useEventViewTouch } from "../features/events/hooks/useEventViewTouch";
 import { databaseEventToScheduleX } from "../features/events/model/convert";
 import { selectRelatedEvents } from "../features/events/model/relatedEvents";
@@ -31,7 +29,6 @@ import { soloConfidence } from "../features/events/model/soloConfidence";
 import EventEntityLinks from "../features/events/components/EventEntityLinks";
 import EventLineup from "../features/events/components/EventLineup";
 import PersonalCreditRequest from "../features/events/components/PersonalCreditRequest";
-import { EventProvenance } from "../features/events/components/EventProvenance";
 import { entityHref } from "../features/entities/model";
 import { useActiveMetros, useMetroName } from "../features/metros/hooks/useMetros";
 import { neighborhoodLabel } from "../features/metros/model/neighborhood";
@@ -45,7 +42,6 @@ import {
   resolveEventFlyer,
   resolveEventFlyers,
 } from "../features/events/components/event-modal/eventModalImage";
-import { FlyerPagerControls } from "../features/events/components/event-modal/FlyerPager";
 import { useFlyerPager } from "../features/events/components/event-modal/useFlyerPager";
 import Button from "../components/ui/Button";
 import ButtonLink from "../components/ui/ButtonLink";
@@ -58,6 +54,9 @@ import { eventRecovery } from "../features/events/model/eventRecovery";
 import { canonicalUrl, generateEventStructuredData, injectStructuredData } from "../utils/seo";
 
 import "./EventDetailPage.css";
+import { EventPosterModal } from "../features/events/components/EventPosterModal";
+import { EventAboutPanel } from "../features/events/components/EventAboutPanel";
+import { EventCoverGallery } from "../features/events/components/EventCoverGallery";
 
 /** Art flatter than this is cropped as a banner; a taller poster only tints it. */
 const BANNER_ASPECT = 1.2;
@@ -342,46 +341,7 @@ export default function EventDetailPage() {
     <div className="event-page">
       {/* A short banner, not a poster wall: the poster itself lives in the card
           beside the title, so the top of the page stays a landscape strip. */}
-      <div
-        className={`event-page__cover${coverIsTall ? " event-page__cover--atmospheric" : ""}`}
-        {...(flyerPager.count > 1 && {
-          role: "group",
-          "aria-roledescription": "carousel",
-          "aria-label": "Event cover",
-          tabIndex: 0,
-          onKeyDown: flyerPager.onKeyDown,
-        })}
-      >
-        <div className="event-page__cover-art" />
-        <div
-          className="event-page__cover-backdrop"
-          aria-hidden="true"
-          style={{ backgroundImage: `url("${flyerPager.url}")` }}
-        />
-        <div className="event-page__cover-stage">
-          <img
-            className="event-page__cover-img"
-            src={flyerPager.url}
-            alt=""
-            loading="eager"
-            fetchPriority="high"
-            width={400}
-            height={500}
-            onLoad={handleCoverLoad}
-            onError={flyerPager.onImageError}
-          />
-        </div>
-        <div className="event-page__cover-bar">
-          <Link to="/calendar" className="event-page__back">
-            ← The calendar
-          </Link>
-          {flyerPager.count > 1 && (
-            <div className="event-page__cover-flyers">
-              <FlyerPagerControls pager={flyerPager} />
-            </div>
-          )}
-        </div>
-      </div>
+      <EventCoverGallery coverIsTall={coverIsTall} flyerPager={flyerPager} handleCoverLoad={handleCoverLoad} />
 
       <div className="event-page__body">
         <div className="event-page__split">
@@ -602,56 +562,7 @@ export default function EventDetailPage() {
               </button>
             </nav>
 
-            <div
-              id={aboutPanelId}
-              role="tabpanel"
-              aria-labelledby={aboutTabId}
-              className="event-page__panel"
-              hidden={tab !== "about"}
-            >
-              <section>
-                <h2 className="event-page__h2">About the night</h2>
-                {event.description && (
-                  <EventDescription text={event.description} className="event-page__desc" />
-                )}
-                {styles.length > 0 && (
-                  <div className="event-page__chips event-page__styles">
-                    {styles.map((term) => (
-                      <Link
-                        to={`/styles/${encodeURIComponent(term.slug)}`}
-                        className="event-page__badge event-page__badge--chip"
-                        key={term.id}
-                      >
-                        {term.name}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </section>
-
-              {event.host && (
-                <div className="event-page__card event-page__hostcard">
-                  <div className="event-page__aside-label">Hosted by</div>
-                  <div className="event-page__host">
-                    <span className="event-page__avatar event-page__host-avatar">
-                      {event.host.charAt(0)}
-                    </span>
-                    {event.public_entities?.organizer ? (
-                      <Link
-                        className="event-page__host-name"
-                        to={entityHref(event.public_entities.organizer)}
-                      >
-                        {event.public_entities.organizer.name}
-                      </Link>
-                    ) : (
-                      <span className="event-page__host-name">{event.host}</span>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              <EventProvenance event={event} />
-            </div>
+            <EventAboutPanel aboutPanelId={aboutPanelId} aboutTabId={aboutTabId} tab={tab} event={event} styles={styles} />
 
             <section
               id={albumPanelId}
@@ -777,41 +688,7 @@ export default function EventDetailPage() {
       </div>
 
       {posterOpen && (
-        <div
-          className="event-page__lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Event poster"
-          onClick={() => setPosterOpen(false)}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") setPosterOpen(false);
-            // One control sits inside, so Tab stays on it.
-            else if (e.key === "Tab") {
-              e.preventDefault();
-              posterCloseRef.current?.focus();
-            }
-          }}
-        >
-          <div className="event-page__lightbox-card" onClick={(e) => e.stopPropagation()}>
-            <div className="event-page__lightbox-bar">
-              <span className="event-page__aside-label">Event poster</span>
-              <button
-                type="button"
-                className="event-page__lightbox-close"
-                aria-label="Close poster"
-                ref={posterCloseRef}
-                onClick={() => setPosterOpen(false)}
-              >
-                <X size={18} aria-hidden="true" />
-              </button>
-            </div>
-            <img
-              className="event-page__lightbox-img"
-              src={flyerPager.url}
-              alt={`${event.title} poster`}
-            />
-          </div>
-        </div>
+        <EventPosterModal setPosterOpen={setPosterOpen} posterCloseRef={posterCloseRef} flyerPager={flyerPager} event={event} />
       )}
     </div>
   );

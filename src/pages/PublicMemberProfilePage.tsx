@@ -1,21 +1,17 @@
 import { useState } from "react";
-import { Link, Navigate, useLocation, useParams } from "react-router-dom";
+import { Navigate, useLocation, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Home } from "lucide-react";
 import ButtonLink from "../components/ui/ButtonLink";
 import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
 import { canonicalUrl } from "../utils/seo";
 import { fetchPublicMemberProfile } from "../features/account/api/publicMemberProfile";
-import {
-  isDisplayablePhotoUrl,
-  resolveIdentity,
-} from "../features/account/model/account";
+import { isDisplayablePhotoUrl, resolveIdentity } from "../features/account/model/account";
 import { profileStyleLabels } from "../features/account/model/publicProfile";
-import { initials } from "../shared/utils/initials";
 import { DANCE_STYLES } from "../features/admin/model/eventsQuery";
 import "./account/ProfilePage.css";
 import "./PublicMemberProfilePage.css";
-import MemberFriendControl from "./MemberFriendControl";
+import { PublicMemberProfileView } from "../features/account/components/PublicMemberProfileView";
 
 // Same rule the database enforces (profiles_username_format). A segment that
 // cannot be a username is "not found" without a request.
@@ -24,10 +20,11 @@ const USERNAME_FORMAT = /^[A-Za-z0-9_]{3,24}$/;
 function formatMemberSince(value: string | null): string | null {
   const match = value ? /^(\d{4})-(\d{2})$/.exec(value) : null;
   if (!match) return null;
-  return new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, 1)).toLocaleDateString(
-    "en-US",
-    { month: "short", year: "numeric", timeZone: "UTC" }
-  );
+  return new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, 1)).toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 function NotFound() {
@@ -137,97 +134,15 @@ export default function PublicMemberProfilePage() {
   const showWebsite = member.website !== null && /^https?:\/\//i.test(member.website);
 
   return (
-    <main className="profile-page public-member-profile">
-      <div className="profile-cover">
-        {showCover ? (
-          <img
-            className="profile-cover-photo"
-            src={coverUrl}
-            alt=""
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            onError={() => setFailedCoverUrl(coverUrl)}
-          />
-        ) : null}
-        <div className="profile-cover-gradient" aria-hidden="true" />
-      </div>
-
-      <div className="profile-header">
-        <div className="profile-avatar-block">
-          <div className="profile-avatar-wrapper">
-            {showAvatar ? (
-              <img
-                className="profile-avatar-large profile-avatar-large--photo"
-                src={avatarUrl}
-                alt=""
-                width={128}
-                height={128}
-                loading="lazy"
-                referrerPolicy="no-referrer"
-                onError={() => setFailedAvatarUrl(avatarUrl)}
-              />
-            ) : (
-              <div className="profile-avatar-large" aria-hidden="true">
-                {initials(identity.name)}
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="profile-identity">
-          <p className="public-member-profile__kicker">Member profile</p>
-          <h1 className="profile-name">{identity.name}</h1>
-          {identity.usernameLine && <p className="profile-username">{identity.usernameLine}</p>}
-          {tagline && <p className="profile-member-since">{tagline}</p>}
-        </div>
-      </div>
-
-      <MemberFriendControl username={member.username} name={identity.name} />
-
-      {styleLabels.length > 0 && (
-        <ul className="profile-style-chips" aria-label="Dance styles">
-          {styleLabels.map((label) => (
-            <li key={label} className="profile-style-chip">
-              {label}
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {member.bio && <p className="profile-bio">{member.bio}</p>}
-
-      {(showInstagram || showWebsite) && (
-        <div className="profile-links">
-          {showInstagram && (
-            <a href={member.instagram ?? undefined} target="_blank" rel="noopener noreferrer">
-              Instagram
-            </a>
-          )}
-          {showWebsite && (
-            <a href={member.website ?? undefined} target="_blank" rel="noopener noreferrer">
-              Website
-            </a>
-          )}
-        </div>
-      )}
-
-      {member.activity && (
-        <section className="profile-numbers" aria-labelledby="member-activity-heading">
-          <h2 id="member-activity-heading" className="profile-subsection-title">
-            Activity
-          </h2>
-          <div className="profile-stats-bar">
-            <div className="profile-stat">
-              <span className="profile-stat-num">{member.activity.eventsHosted}</span>
-              <span className="profile-stat-label">Events Hosted</span>
-            </div>
-          </div>
-        </section>
-      )}
-
-      <p className="public-member-profile__footer">
-        <Link to="/calendar">Browse events on Salsa Segura</Link>
-      </p>
-    </main>
+    <PublicMemberProfileView
+      cover={{ visible: showCover, url: coverUrl, onError: setFailedCoverUrl }}
+      avatar={{ visible: showAvatar, url: avatarUrl, onError: setFailedAvatarUrl }}
+      identity={identity}
+      tagline={tagline}
+      member={member}
+      styleLabels={styleLabels}
+      showInstagram={showInstagram}
+      showWebsite={showWebsite}
+    />
   );
 }

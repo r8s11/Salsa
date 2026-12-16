@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type PointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type PointerEvent,
+} from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ContextHelp } from "../../features/help/ContextHelp";
 import { ArrowLeft, Camera } from "lucide-react";
@@ -15,7 +23,6 @@ import {
   NOTIFICATION_PREFS,
   SAFE_NAME_FALLBACK,
   type NotificationPrefKey,
-  type NotificationPrefs,
   type OwnProfile,
 } from "../../features/account/model/account";
 import { DANCE_STYLES } from "../../features/admin/model/eventsQuery";
@@ -26,20 +33,11 @@ import type { CropGeometry } from "../../features/account/api/profileMedia";
 import "./ProfileEditPage.css";
 import PageSkeleton from "../../components/account/PageSkeleton";
 import UsernameEditor from "../../features/account/components/UsernameEditor";
-
-type FormState = {
-  display_name: string;
-  avatar_url: string;
-  cover_url: string;
-  bio: string;
-  city: City | "";
-  dance_styles: string[];
-  instagram: string;
-  website: string;
-  public_profile: boolean;
-  stats_public: boolean;
-  notification_prefs: NotificationPrefs;
-};
+import {
+  ProfilePrivacySection,
+  type FormState,
+} from "../../features/account/components/ProfilePrivacySection";
+import { ProfileNotificationsSection } from "../../features/account/components/ProfileNotificationsSection";
 
 type SavedNotice = { kind: "success"; message: string };
 
@@ -93,7 +91,6 @@ function linkError(value: string): string | null {
   if (trimmed.length === 0) return null;
   return /^https?:\/\//i.test(trimmed) ? null : "Use a full link starting with https://";
 }
-
 
 export default function ProfileEditPage() {
   const { metros } = useMetros();
@@ -191,10 +188,15 @@ export default function ProfileEditPage() {
   const instagramError = form ? instagramLinkError(form.instagram) : null;
   const websiteError = form ? linkError(form.website) : null;
 
-  const notificationPrefsChanged = Boolean(form && profile && NOTIFICATION_PREFS.some(
-    (pref) => notificationPrefEnabled(form.notification_prefs, pref.key) !==
-      notificationPrefEnabled(profile.notification_prefs, pref.key)
-  ));
+  const notificationPrefsChanged = Boolean(
+    form &&
+    profile &&
+    NOTIFICATION_PREFS.some(
+      (pref) =>
+        notificationPrefEnabled(form.notification_prefs, pref.key) !==
+        notificationPrefEnabled(profile.notification_prefs, pref.key)
+    )
+  );
 
   const dirty =
     form !== null &&
@@ -247,7 +249,11 @@ export default function ProfileEditPage() {
         bio: orNull(form.bio),
         city: form.city === "" ? null : form.city,
         dance_styles: form.dance_styles,
-        instagram: form.instagram.trim() ? (form.instagram.trim().startsWith("https://") ? form.instagram.trim() : instagramUrl(form.instagram.trim())) : null,
+        instagram: form.instagram.trim()
+          ? form.instagram.trim().startsWith("https://")
+            ? form.instagram.trim()
+            : instagramUrl(form.instagram.trim())
+          : null,
         website: orNull(form.website),
         public_profile: form.public_profile,
         stats_public: form.stats_public,
@@ -361,19 +367,22 @@ export default function ProfileEditPage() {
       cropContainerRef.current.setPointerCapture(e.pointerId);
       cropDragRef.current = { startY: e.clientY, startOffset: cropOffset };
     },
-    [cropOffset],
+    [cropOffset]
   );
 
-  const onCropPointerMove = useCallback((e: PointerEvent) => {
-    if (!cropDragRef.current || !cropContainerRef.current) return;
-    const dy = e.clientY - cropDragRef.current.startY;
-    const imgH = cropImgNatural?.h ?? 0;
-    const fillScale = cropFillScale;
-    const displayH = imgH * fillScale;
-    const maxOffset = Math.max(0, (displayH - AVATAR_CROP_SIZE) / 2);
-    const raw = cropDragRef.current.startOffset + dy;
-    setCropOffset(Math.max(-maxOffset, Math.min(maxOffset, raw)));
-  }, [cropImgNatural, cropFillScale]);
+  const onCropPointerMove = useCallback(
+    (e: PointerEvent) => {
+      if (!cropDragRef.current || !cropContainerRef.current) return;
+      const dy = e.clientY - cropDragRef.current.startY;
+      const imgH = cropImgNatural?.h ?? 0;
+      const fillScale = cropFillScale;
+      const displayH = imgH * fillScale;
+      const maxOffset = Math.max(0, (displayH - AVATAR_CROP_SIZE) / 2);
+      const raw = cropDragRef.current.startOffset + dy;
+      setCropOffset(Math.max(-maxOffset, Math.min(maxOffset, raw)));
+    },
+    [cropImgNatural, cropFillScale]
+  );
 
   const onCropPointerUp = useCallback(() => {
     cropDragRef.current = null;
@@ -533,20 +542,12 @@ export default function ProfileEditPage() {
                   )}
                 </div>
                 {media.avatar.isBusy && (
-                  <p
-                    id={avatarMediaStatusId}
-                    className="profile-edit-page__hint"
-                    role="status"
-                  >
+                  <p id={avatarMediaStatusId} className="profile-edit-page__hint" role="status">
                     Uploading photo…
                   </p>
                 )}
                 {media.avatar.error && (
-                  <p
-                    id={avatarMediaErrorId}
-                    className="profile-edit-page__error"
-                    role="alert"
-                  >
+                  <p id={avatarMediaErrorId} className="profile-edit-page__error" role="alert">
                     {media.avatar.error}
                   </p>
                 )}
@@ -652,10 +653,7 @@ export default function ProfileEditPage() {
             </div>
           </section>
 
-          <section
-            className="profile-edit-page__card"
-            aria-labelledby="profile-edit-about-heading"
-          >
+          <section className="profile-edit-page__card" aria-labelledby="profile-edit-about-heading">
             <h2 id="profile-edit-about-heading" className="profile-edit-page__section-title">
               ABOUT YOU
             </h2>
@@ -723,10 +721,7 @@ export default function ProfileEditPage() {
             </fieldset>
           </section>
 
-          <section
-            className="profile-edit-page__card"
-            aria-labelledby="profile-edit-links-heading"
-          >
+          <section className="profile-edit-page__card" aria-labelledby="profile-edit-links-heading">
             <h2 id="profile-edit-links-heading" className="profile-edit-page__section-title">
               SOCIAL LINKS
             </h2>
@@ -774,102 +769,13 @@ export default function ProfileEditPage() {
             </div>
           </section>
 
-          <section
-            className="profile-edit-page__card"
-            aria-labelledby="profile-edit-notifications-heading"
-          >
-            <h2
-              id="profile-edit-notifications-heading"
-              className="profile-edit-page__section-title"
-            >
-              NOTIFICATIONS
-            </h2>
-            <p id={notificationsHelpId} className="profile-edit-page__hint">
-              Optional emails are off until you turn them on, and every one carries a
-              one-click unsubscribe link. Instructor and lesson updates go only about
-              instructors you follow or lessons you booked. DJ page emails go only to the
-              page's verified owner. Emails about an event you submit always go to the address
-              on that submission, and account, security and inquiry emails are always sent.
-            </p>
-            <div className="profile-edit-page__toggles">
-              {NOTIFICATION_PREFS.map((pref) => {
-                const on = notificationPrefEnabled(form.notification_prefs, pref.key);
-                return (
-                  <div key={pref.key} className="profile-edit-page__toggle-row">
-                    <span className="profile-edit-page__toggle-label">{pref.label}</span>
-                    <button
-                      type="button"
-                      className={
-                        on
-                          ? "profile-edit-page__switch profile-edit-page__switch--on"
-                          : "profile-edit-page__switch"
-                      }
-                      role="switch"
-                      aria-checked={on}
-                      aria-label={pref.label}
-                      aria-describedby={notificationsHelpId}
-                      onClick={() => toggleNotification(pref.key)}
-                    >
-                      <span className="profile-edit-page__switch-knob" aria-hidden="true" />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
+          <ProfileNotificationsSection
+            notificationsHelpId={notificationsHelpId}
+            form={form}
+            toggleNotification={toggleNotification}
+          />
 
-          <section
-            className="profile-edit-page__card"
-            aria-labelledby="profile-edit-privacy-heading"
-          >
-            <h2 id="profile-edit-privacy-heading" className="profile-edit-page__section-title">
-              PRIVACY
-            </h2>
-            <p className="profile-edit-page__hint">
-              A public profile can be opened by anyone with its address, including visitors who
-              are not signed in. Activity numbers appear only on a public profile.
-            </p>
-            <div className="profile-edit-page__toggles">
-              <div className="profile-edit-page__toggle-row">
-                <span className="profile-edit-page__toggle-label">
-                  Make my profile public
-                </span>
-                <button
-                  type="button"
-                  className={
-                    form.public_profile
-                      ? "profile-edit-page__switch profile-edit-page__switch--on"
-                      : "profile-edit-page__switch"
-                  }
-                  role="switch"
-                  aria-checked={form.public_profile}
-                  aria-label="Make my profile public"
-                  onClick={() => patchForm({ public_profile: !form.public_profile })}
-                >
-                  <span className="profile-edit-page__switch-knob" aria-hidden="true" />
-                </button>
-              </div>
-              <div className="profile-edit-page__toggle-row">
-                <span className="profile-edit-page__toggle-label">
-                  Show my activity numbers on my profile
-                </span>
-                <button
-                  type="button"
-                  className={
-                    form.stats_public
-                      ? "profile-edit-page__switch profile-edit-page__switch--on"
-                      : "profile-edit-page__switch"
-                  }
-                  role="switch"
-                  aria-checked={form.stats_public}
-                  aria-label="Show my activity numbers on my profile"
-                  onClick={() => patchForm({ stats_public: !form.stats_public })}
-                >
-                  <span className="profile-edit-page__switch-knob" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          </section>
+          <ProfilePrivacySection form={form} patchForm={patchForm} />
 
           <section
             className="profile-edit-page__card"
@@ -879,9 +785,8 @@ export default function ProfileEditPage() {
               ACCOUNT
             </h2>
             <p className="profile-edit-page__hint">
-              Email address and password are managed on your{" "}
-              <Link to="/account">account page</Link>, where each change runs through
-              its own confirmation flow.
+              Email address and password are managed on your <Link to="/account">account page</Link>
+              , where each change runs through its own confirmation flow.
             </p>
           </section>
 

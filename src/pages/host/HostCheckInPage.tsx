@@ -1,24 +1,20 @@
 import { useState, useMemo } from "react";
 import { posthog } from "../../shared/analytics/posthog";
 import { Link, useParams } from "react-router-dom";
-import { Search, CheckCircle2, Undo2, RotateCcw } from "lucide-react";
+import { Search, RotateCcw } from "lucide-react";
 import { useEventAttendees } from "../../features/host/hooks/useEventAttendees";
 import { useEventCheckIns } from "../../features/host/hooks/useEventCheckIns";
 import { summarizeAttendance } from "../../features/host/model/attendance";
 import { ContextHelp } from "../../features/help/ContextHelp";
+import { LiquidMetalField } from "@/components/ui/LiquidMetalField";
 import HostBackLink from "../../features/host/components/HostBackLink";
 import HostEmptyState from "../../features/host/components/HostEmptyState";
 import AdminErrorBanner from "../../features/admin/components/common/AdminErrorBanner";
 import AdminLoadingState from "../../features/admin/components/common/AdminLoadingState";
 import "../../styles/admin.css";
 import "./HostCheckInPage.css";
-
-function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-  });
-}
+import { HostCheckInList } from "../../features/host/components/HostCheckInList";
+import { formatTime } from "../../features/host/model/attendance";
 
 export default function HostCheckInPage() {
   const { eventId } = useParams<{ eventId: string }>();
@@ -129,14 +125,16 @@ export default function HostCheckInPage() {
             {/* ── Search ── */}
             <div className="host-checkin__search-bar">
               <Search size={16} aria-hidden="true" className="host-checkin__search-icon" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by name or email…"
-                className="host-checkin__search-input"
-                aria-label="Search the roster"
-              />
+              <LiquidMetalField>
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search by name or email…"
+                  className="host-checkin__search-input"
+                  aria-label="Search the roster"
+                />
+              </LiquidMetalField>
               <div
                 className="host-checkin__method-toggle"
                 role="group"
@@ -176,58 +174,13 @@ export default function HostCheckInPage() {
             )}
 
             {filtered.length > 0 && (
-              <div className="host-checkin__roster">
-                {filtered.map((attendee) => {
-                  const activeCheckIn = activeByAttendee.get(attendee.id);
-                  return (
-                    <div
-                      key={attendee.id}
-                      className={`host-checkin__card ${activeCheckIn ? "host-checkin__card--checked-in" : ""}`}
-                    >
-                      <div className="host-checkin__card-info">
-                        <span className="host-checkin__card-name">{attendee.displayName}</span>
-                        <span className="host-checkin__card-meta">
-                          {attendee.category.replace("_", " ")}
-                          {attendee.partySize > 1 && ` · +${attendee.partySize - 1}`}
-                        </span>
-                      </div>
-                      <div className="host-checkin__card-actions">
-                        {activeCheckIn ? (
-                          <>
-                            <span className="host-checkin__checked-badge">
-                              <CheckCircle2 size={14} aria-hidden="true" />
-                              Checked in
-                            </span>
-                            <span className="host-checkin__checked-time">
-                              Arrived {formatTime(activeCheckIn.checkedInAt)}
-                            </span>
-                            <button
-                              type="button"
-                              className="admin-btn admin-btn--secondary host-checkin__undo-btn"
-                              onClick={() => handleUndo(activeCheckIn.id)}
-                              disabled={isMutating}
-                              aria-label={`Undo check-in for ${attendee.displayName}`}
-                            >
-                              <Undo2 size={14} aria-hidden="true" />
-                              Undo check-in
-                            </button>
-                          </>
-                        ) : (
-                          <button
-                            type="button"
-                            className="admin-btn admin-btn--primary host-checkin__checkin-btn"
-                            onClick={() => handleCheckIn(attendee.id)}
-                            disabled={isMutating}
-                            aria-label={`Check in ${attendee.displayName}`}
-                          >
-                            Check In
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              <HostCheckInList
+                filtered={filtered}
+                activeByAttendee={activeByAttendee}
+                handleUndo={handleUndo}
+                isMutating={isMutating}
+                handleCheckIn={handleCheckIn}
+              />
             )}
 
             {/* ── Recent reversals ── */}

@@ -14,6 +14,8 @@ interface VenueMapCardProps {
   /** Canonical public venue route when a reviewed entity is linked. */
   venuePageHref?: string | null;
   cityPageHref?: string | null;
+  /** Fires when the directions link is activated; event pages record a touch. */
+  onDirectionsClick?: () => void;
 }
 
 /**
@@ -42,6 +44,7 @@ export default function VenueMapCard({
   directionsHref,
   venuePageHref = null,
   cityPageHref = null,
+  onDirectionsClick,
 }: VenueMapCardProps) {
   if (!venueName && !streetAddress) return null;
 
@@ -50,7 +53,6 @@ export default function VenueMapCard({
   return (
     <section className="venue-card" aria-labelledby="venue-card-label">
           <div className="venue-card__preview">
-            <div className="venue-card__grid" aria-hidden="true" />
             <span className="venue-card__pin" aria-hidden="true">
               <MapPin size={26} />
             </span>
@@ -73,7 +75,7 @@ export default function VenueMapCard({
                   </Link>
                 )}
                 {directionsHref && (
-                  <a className="venue-card__cta" href={directionsHref} target="_blank" rel="noopener noreferrer">
+                  <a className="venue-card__cta" href={directionsHref} target="_blank" rel="noopener noreferrer" onClick={onDirectionsClick}>
                     Get directions <ArrowRight size={14} aria-hidden="true" />
                   </a>
                 )}

@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import ButtonLink from "../ui/ButtonLink";
 import IconButton from "../ui/IconButton";
 import { Diamond, Pause, Play } from "lucide-react";
-import { Fragment, useMemo, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useMemo, useEffect, useRef, useState, type CSSProperties } from "react";
 import "./Hero.css";
 import "./Hero.responsive.css";
 import { useEvents } from "../../features/events/hooks/useEvent";
@@ -14,6 +14,8 @@ import { neighborhoodLabel } from "../../features/metros/model/neighborhood";
 import MetroExplorer from "../../features/metros/components/MetroExplorer";
 import { featuredEventOf } from "../../features/events/model/featured";
 import { useHeroMotion } from "./Hero.motion";
+import { HeroTitle } from "./HeroTitle";
+import { HeroBackdrop } from "./HeroBackdrop";
 
 const NEW_YORK = "America/New_York";
 
@@ -195,46 +197,7 @@ function Hero() {
   return (
     <section id="home" className="hero" ref={heroRef}>
       {/* Atmospheric background */}
-      <div className="hero-bg hero-enter" data-enter="bg" aria-hidden="true">
-        <div className="hero-glow" />
-        <div className="hero-vinyl hero-enter" data-enter="vinyl" aria-hidden="true">
-          <div className="hero-vinyl__glow" />
-          <div className="hero-vinyl__disc">
-            <div className="hero-vinyl__grooves" />
-            <div className="hero-vinyl__label" />
-            {labelArt && (
-              <svg className="hero-vinyl__print" viewBox="0 0 100 100" aria-hidden="true">
-                <defs>
-                  <path
-                    id="hero-vinyl-arc-title"
-                    d="M 36.32,87.59 A 40,40 0 0 1 36.32,12.41"
-                    fill="none"
-                  />
-                  <path
-                    id="hero-vinyl-arc-meta"
-                    d="M 32.79,74.57 A 30,30 0 0 1 32.79,25.43"
-                    fill="none"
-                  />
-                </defs>
-                <text className="hero-vinyl__print-title">
-                  <textPath href="#hero-vinyl-arc-title" startOffset="50%" textAnchor="middle">
-                    {labelArt.title}
-                  </textPath>
-                </text>
-                {labelArt.meta && (
-                  <text className="hero-vinyl__print-meta">
-                    <textPath href="#hero-vinyl-arc-meta" startOffset="50%" textAnchor="middle">
-                      {labelArt.meta}
-                    </textPath>
-                  </text>
-                )}
-              </svg>
-            )}
-          </div>
-          <div className="hero-vinyl__sheen" />
-          <div className="hero-vinyl__glint" />
-        </div>
-      </div>
+      <HeroBackdrop labelArt={labelArt} />
 
       <div className="container">
         <div className="hero-content">
@@ -244,49 +207,7 @@ function Hero() {
             data-split-words
             style={{ "--hero-word-ch": longestHeadingWord } as CSSProperties}
           >
-            <span>
-              {cityLabel && isMetroLanding ? (
-                <>
-                  <span className="hero-heading-line" data-line="1">
-                    {["Salsa", "&", "Bachata"].map((word, index) => (
-                      <Fragment key={word}>
-                        {index > 0 && " "}
-                        <span className="hero-split-word">{word}</span>
-                      </Fragment>
-                    ))}
-                  </span>{" "}
-                  <span className="hero-heading-line" data-line="2">
-                    {["in", ...cityLabel.split(/\s+/).filter(Boolean)].map((word, index) => (
-                      <Fragment key={`${word}-${index}`}>
-                        {index > 0 && " "}
-                        <span className="hero-split-word hero-heading-accent">{word}</span>
-                      </Fragment>
-                    ))}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span className="hero-heading-line" data-line="1">
-                    <span className="hero-split-word">Find</span>{" "}
-                    <span className="hero-split-word">Your</span>
-                  </span>{" "}
-                  <span className="hero-heading-line" data-line="2">
-                    <span className="hero-split-word hero-heading-accent hero-rhythm-bars">
-                      {"Rhythm".split("").map((letter, i) => (
-                        <span
-                          className="hero-rhythm-char"
-                          style={{ "--i": i } as CSSProperties}
-                          key={i}
-                        >
-                          {letter}
-                        </span>
-                      ))}
-                    </span>
-                    <span className="hero-split-word hero-heading-dot">.</span>
-                  </span>
-                </>
-              )}
-            </span>
+            <HeroTitle cityLabel={cityLabel} isMetroLanding={isMetroLanding} />
           </h1>
 
           <p className="hero-subtitle hero-enter" data-enter="subtitle">

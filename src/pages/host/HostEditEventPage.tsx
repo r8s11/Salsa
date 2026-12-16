@@ -1,5 +1,8 @@
 import EventResponsibilityChecklist from "../../features/events/components/EventResponsibilityChecklist";
-import { emptyEventResponsibilityAck, hasEventResponsibilityAck } from "../../features/events/model/eventResponsibility";
+import {
+  emptyEventResponsibilityAck,
+  hasEventResponsibilityAck,
+} from "../../features/events/model/eventResponsibility";
 import { useState, useEffect, useMemo } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -21,7 +24,11 @@ import type { EventFormDraft } from "../../features/events/components/EventForm"
 import EventForm from "../../features/events/components/EventForm";
 import EventFlyersField from "../../features/events/components/EventFlyersField";
 import { removeEventFlyer, uploadEventFlyers } from "../../features/events/api/eventFlyers";
-import { eventFlyerList, flyerInUseElsewhere, flyerPayload } from "../../features/events/model/eventFlyers";
+import {
+  eventFlyerList,
+  flyerInUseElsewhere,
+  flyerPayload,
+} from "../../features/events/model/eventFlyers";
 import {
   finalFlyerUrls,
   storedFlyerUrls,
@@ -36,6 +43,7 @@ import { normalizeSubLocation } from "../../features/metros/model/sublocation";
 import AdminLoadingState from "../../features/admin/components/common/AdminLoadingState";
 import HostBackLink from "../../features/host/components/HostBackLink";
 import "./HostEditEventPage.css";
+import { HostEditEventActions } from "../../features/host/components/HostEditEventActions";
 
 function eventToDraft(event: DatabaseEvent): EventFormDraft {
   const { date, time } = fromEventDateInstant(event.event_date);
@@ -153,9 +161,7 @@ export default function HostEditEventPage() {
       // succeeded and no other event or series can still show the same object.
       const removed = eventFlyerList(event).filter(
         (url) =>
-          !kept.includes(url) &&
-          !event.series_id &&
-          !flyerInUseElsewhere(url, event.id, events)
+          !kept.includes(url) && !event.series_id && !flyerInUseElsewhere(url, event.id, events)
       );
       await Promise.allSettled(removed.map((url) => removeEventFlyer(url)));
 
@@ -393,30 +399,22 @@ export default function HostEditEventPage() {
             )}
           />
         )}
-        {event.status === "draft" && <EventResponsibilityChecklist value={acknowledgement} onChange={setAcknowledgement} disabled={isSaving || isPublishing} />}
+        {event.status === "draft" && (
+          <EventResponsibilityChecklist
+            value={acknowledgement}
+            onChange={setAcknowledgement}
+            disabled={isSaving || isPublishing}
+          />
+        )}
 
-        <div className="host-edit-event__actions">
-          <Link to={`/host/events/${event.id}`} className="admin-btn admin-btn--secondary">
-            Cancel
-          </Link>
-          {event.status === "draft" && (
-            <button
-              type="button"
-              className="admin-btn admin-btn--secondary"
-              onClick={() => void publish()}
-              disabled={isSaving || isPublishing || !hasEventResponsibilityAck(acknowledgement)}
-            >
-              {isPublishing ? "Publishing…" : "Publish Event"}
-            </button>
-          )}
-          <button
-            type="submit"
-            className="admin-btn admin-btn--primary"
-            disabled={isSaving || !form}
-          >
-            {isSaving ? "Saving…" : "Save Changes"}
-          </button>
-        </div>
+        <HostEditEventActions
+          event={event}
+          publish={publish}
+          isSaving={isSaving}
+          isPublishing={isPublishing}
+          acknowledgement={acknowledgement}
+          form={form}
+        />
       </form>
     </div>
   );

@@ -1,14 +1,9 @@
 import type { ReactNode } from "react";
+import { CampaignTable } from "./CampaignTable";
 
 export type CampaignChannel = "email" | "sms" | "mixed";
 export type CampaignStatus =
-  | "draft"
-  | "scheduled"
-  | "sending"
-  | "sent"
-  | "paused"
-  | "failed"
-  | "archived";
+  "draft" | "scheduled" | "sending" | "sent" | "paused" | "failed" | "archived";
 
 /** One campaign row as supplied by the parent. Times are the parent's
  *  formatted/display strings; the component never computes send state. */
@@ -44,22 +39,6 @@ export interface CampaignListProps {
   emptyMessage?: string;
 }
 
-const CHANNEL_LABEL: Record<CampaignChannel, string> = {
-  email: "Email",
-  sms: "SMS",
-  mixed: "Email + SMS",
-};
-
-const STATUS_LABEL: Record<CampaignStatus, string> = {
-  draft: "Draft",
-  scheduled: "Scheduled",
-  sending: "Sending",
-  sent: "Sent",
-  paused: "Paused",
-  failed: "Failed",
-  archived: "Archived",
-};
-
 export function CampaignList({
   campaigns,
   toolbar,
@@ -74,7 +53,8 @@ export function CampaignList({
   restrictedMessage,
   emptyMessage = "No campaigns yet.",
 }: CampaignListProps) {
-  if (restricted) return <p role="status">{restrictedMessage ?? "You do not have access to campaigns."}</p>;
+  if (restricted)
+    return <p role="status">{restrictedMessage ?? "You do not have access to campaigns."}</p>;
   if (loading) return <p role="status">Loading campaigns…</p>;
   if (error) return <p role="alert">{error}</p>;
 
@@ -84,48 +64,14 @@ export function CampaignList({
       {campaigns.length === 0 ? (
         <p>{emptyMessage}</p>
       ) : (
-        <table>
-          <caption>Campaigns, with the state the parent supplied for each. Nothing here shows send or delivery results.</caption>
-          <thead>
-            <tr>
-              <th scope="col">Campaign</th>
-              <th scope="col">Channel</th>
-              <th scope="col">Status</th>
-              <th scope="col">Audience</th>
-              <th scope="col">Scheduled</th>
-              <th scope="col">Updated</th>
-              {(onOpen || (canManage && (onDuplicate || onArchive || onDelete))) && <th scope="col">Actions</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {campaigns.map((campaign) => (
-              <tr key={campaign.id} data-status={campaign.status} data-channel={campaign.channel}>
-                <th scope="row">{campaign.name}</th>
-                <td>{CHANNEL_LABEL[campaign.channel]}</td>
-                <td>{STATUS_LABEL[campaign.status]}</td>
-                <td>{campaign.audience?.trim() ? campaign.audience : "Not set"}</td>
-                <td>{campaign.scheduledAt?.trim() ? campaign.scheduledAt : "Not scheduled"}</td>
-                <td>{campaign.updatedAt?.trim() ? campaign.updatedAt : "Not set"}</td>
-                {(onOpen || (canManage && (onDuplicate || onArchive || onDelete))) && (
-                  <td>
-                    {onOpen && (
-                      <button type="button" onClick={() => onOpen(campaign)}>Open {campaign.name}</button>
-                    )}
-                    {canManage && onDuplicate && (
-                      <button type="button" onClick={() => onDuplicate(campaign)}>Duplicate {campaign.name}</button>
-                    )}
-                    {canManage && onArchive && (
-                      <button type="button" onClick={() => onArchive(campaign)}>Archive {campaign.name}</button>
-                    )}
-                    {canManage && onDelete && (
-                      <button type="button" onClick={() => onDelete(campaign)}>Delete {campaign.name}</button>
-                    )}
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <CampaignTable
+          onOpen={onOpen}
+          canManage={canManage}
+          onDuplicate={onDuplicate}
+          onArchive={onArchive}
+          onDelete={onDelete}
+          campaigns={campaigns}
+        />
       )}
     </section>
   );

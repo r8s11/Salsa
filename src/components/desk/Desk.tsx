@@ -7,6 +7,7 @@ import { danceNightOf } from "../../features/itineraries/model/week";
 import { PLATFORM_DEFAULT_TIME_ZONE } from "../../shared/utils/timezone";
 import "temporal-polyfill/global";
 import "./desk.css";
+import { DeskEntryBody } from "./DeskEntryBody";
 
 /* ── The measured week ────────────────────────────────────
    Seven divisions from today. A day with nothing set still
@@ -141,7 +142,10 @@ export function DeskEntry({
   titleButtonRef?: (node: HTMLButtonElement | null) => void;
   children?: ReactNode;
 }) {
-  const when = stamp === "time" ? formatEntryTime(listing.date, listing.timeZone) : formatEntryDate(listing.date, listing.timeZone);
+  const when =
+    stamp === "time"
+      ? formatEntryTime(listing.date, listing.timeZone)
+      : formatEntryDate(listing.date, listing.timeZone);
 
   return (
     <li
@@ -162,48 +166,14 @@ export function DeskEntry({
           </span>
         ))}
 
-      <div className="desk__entry-body">
-        <h3 className="desk__entry-title">
-          {onOpen ? (
-            <button
-              type="button"
-              className="desk__entry-open"
-              onClick={onOpen}
-              aria-expanded={open}
-              ref={titleButtonRef}
-            >
-              {listing.title}
-            </button>
-          ) : listing.to ? (
-            // A classed link: the admin shell's unclassed-anchor rule would
-            // paint every title in brand rose, the Tonight state colour.
-            <Link className="desk__entry-link" to={listing.to}>
-              {listing.title}
-            </Link>
-          ) : (
-            listing.title
-          )}
-        </h3>
-
-        {/* A missing venue is stated once, by its flag, not twice. */}
-        <p className="desk__entry-meta">
-          <b>{when}</b>
-          {listing.venue && (
-            <>
-              <span className="desk__entry-sep" aria-hidden>
-                ·
-              </span>
-              {listing.venue}
-            </>
-          )}
-        </p>
-
-        {listing.flags && listing.flags.length > 0 && (
-          <p className="desk__entry-flags">{listing.flags.join(" · ")}</p>
-        )}
-
-        {children}
-      </div>
+      <DeskEntryBody
+        onOpen={onOpen}
+        open={open}
+        titleButtonRef={titleButtonRef}
+        listing={listing}
+        when={when}
+        children={children}
+      />
     </li>
   );
 }
@@ -267,7 +237,9 @@ function buildDivisions(listings: DeskListing[], now: Date): Division[] {
   if (zones.size === 0) zones.add(PLATFORM_DEFAULT_TIME_ZONE);
   // On a multi-metro desk, two different dates can both be Tonight.
   const currentNights = Array.from(zones, (zone) => danceNightOf(iso, zone));
-  const start = currentNights.reduce((earliest, night) => Temporal.PlainDate.compare(night, earliest) < 0 ? night : earliest);
+  const start = currentNights.reduce((earliest, night) =>
+    Temporal.PlainDate.compare(night, earliest) < 0 ? night : earliest
+  );
   const divisions: Division[] = Array.from({ length: DESK_DIVISIONS }, (_, offset) => {
     const day = start.add({ days: offset });
     const isToday = currentNights.some((night) => night.equals(day));
@@ -296,7 +268,9 @@ function formatNight(date: string, options: Intl.DateTimeFormatOptions): string 
 
 function formatEntryDate(iso: string | null, timeZone?: string): string {
   const night = deskNight(iso, timeZone);
-  return night ? formatNight(night.toString(), { weekday: "short", month: "short", day: "numeric" }) : "Date not set";
+  return night
+    ? formatNight(night.toString(), { weekday: "short", month: "short", day: "numeric" })
+    : "Date not set";
 }
 
 function formatEntryTime(iso: string | null, timeZone = PLATFORM_DEFAULT_TIME_ZONE): string {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { Plus } from "lucide-react";
 import AdminConfirmDialog from "../../admin/components/common/AdminConfirmDialog";
 import MarginMark from "../../../components/desk/MarginMark";
@@ -14,12 +14,16 @@ import WorkspaceField from "../components/WorkspaceField";
 import WorkspaceStatus from "../components/WorkspaceStatus";
 import WorkspaceFrame from "../components/WorkspaceFrame";
 import { useDanceStyleOptions } from "../hooks/useDanceStyleOptions";
-import { errorMessage, useDeleteOffering, useSaveOffering, type OfferingSaver } from "../hooks/useEntityWorkspace";
+import {
+  errorMessage,
+  useDeleteOffering,
+  useSaveOffering,
+  type OfferingSaver,
+} from "../hooks/useEntityWorkspace";
 import {
   CLASS_LEVEL_LABELS,
   WEEKDAY_LABELS,
   formatCents,
-  postingPath,
   type ClassLevel,
   type EntityWorkspace,
   type OfferingStatus,
@@ -38,11 +42,10 @@ import {
   type ClassForm,
   type FieldErrors,
 } from "../offeringForm";
+import { TimetableStartPicker, type Editing } from "../components/TimetableStartPicker";
 
 const WEEKDAYS: readonly Weekday[] = [1, 2, 3, 4, 5, 6, 7];
 const LEVELS = Object.keys(CLASS_LEVEL_LABELS) as ClassLevel[];
-
-type Editing = { mode: "new"; weekday: Weekday } | { mode: "edit"; id: string };
 
 export default function SchoolTimetablePage() {
   const { id = "" } = useParams();
@@ -96,48 +99,12 @@ function TimetableBody({ workspace }: { workspace: Extract<EntityWorkspace, { ki
 
   return (
     <div className="ws-body">
-      <section className="ws-starts" aria-labelledby="ws-starts-title">
-        <h2 id="ws-starts-title" className="ws-add__title">
-          What are you adding?
-        </h2>
-        <div className="ws-starts__grid">
-          <div className="ws-start">
-            <h3 className="ws-row__title">Weekly class</h3>
-            <p id="ws-start-weekly" className="ws-note">
-              Same day and time every week. It shows in the timetable on your public page and on the
-              calendar each week. To change or cancel one date later, open Dates under the class.
-            </p>
-            <button
-              type="button"
-              className="desk__action desk__action--set"
-              aria-describedby="ws-start-weekly"
-              disabled={editing?.mode === "new"}
-              onClick={() => setEditing({ mode: "new", weekday: 1 })}
-            >
-              <Plus size={14} aria-hidden /> Add a weekly class
-            </button>
-          </div>
-          <div className="ws-start">
-            <h3 className="ws-row__title">One-off event</h3>
-            <p id="ws-start-one-off" className="ws-note">
-              A workshop, bootcamp or social on one date. It shows on the calendar on that date only,
-              never in the weekly timetable. The form tells you whether it publishes now or goes to
-              review first.
-            </p>
-            {workspace.entity.status === "active" ? (
-              <Link
-                to={postingPath("school", schoolId, workspace.entity.slug, workspace.role)}
-                className="desk__action"
-                aria-describedby="ws-start-one-off"
-              >
-                Post a one-off event
-              </Link>
-            ) : (
-              <p className="ws-note">You can post one once this listing is published.</p>
-            )}
-          </div>
-        </div>
-      </section>
+      <TimetableStartPicker
+        editing={editing}
+        setEditing={setEditing}
+        workspace={workspace}
+        schoolId={schoolId}
+      />
 
       {rowError && <WorkspaceStatus error>{rowError}</WorkspaceStatus>}
       {WEEKDAYS.map((day) => {
@@ -414,7 +381,9 @@ function ClassEditor({
       </WorkspaceField>
       <WorkspaceField
         label="Dance style"
-        hint={styles.isError ? "Dance styles didn’t load. Try again, or save without one." : undefined}
+        hint={
+          styles.isError ? "Dance styles didn’t load. Try again, or save without one." : undefined
+        }
       >
         {(control) => (
           <>

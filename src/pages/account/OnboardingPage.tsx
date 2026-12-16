@@ -26,14 +26,9 @@ import { useMetros } from "../../features/metros/hooks/useMetros";
 import type { City } from "../../features/events/model/types";
 import { isSafeInternalPath } from "../../lib/authDestination";
 import "./OnboardingPage.css";
-
-type FormState = {
-  display_name: string;
-  username: string;
-  city: City | "";
-  bio: string;
-  avatar_file: File | null;
-};
+import { OnboardingUsernameField } from "../../features/account/components/OnboardingUsernameField";
+import { type FormState } from "../../features/account/components/OnboardingUsernameField";
+import { type UsernameStatus } from "../../features/account/components/OnboardingUsernameField";
 
 const INITIAL_FORM: FormState = {
   display_name: "",
@@ -42,13 +37,6 @@ const INITIAL_FORM: FormState = {
   bio: "",
   avatar_file: null,
 };
-
-type UsernameStatus =
-  | { state: "idle" }
-  | { state: "checking" }
-  | { state: "available" }
-  | { state: "taken" }
-  | { state: "invalid"; message: string };
 
 export default function OnboardingPage() {
   const { metros } = useMetros();
@@ -381,45 +369,18 @@ export default function OnboardingPage() {
         </div>
 
         {/* ── Username ───────────────────────── */}
-        <div className="onboarding-page__field">
-          <label htmlFor={usernameId} className="onboarding-page__label">
-            Username <span aria-hidden="true">*</span>
-          </label>
-          <div className="onboarding-page__username-row">
-            <div className="onboarding-page__username-input-wrap">
-              <input
-                id={usernameId}
-                className="onboarding-page__input"
-                type="text"
-                required
-                value={form.username}
-                onChange={(e) => handleUsernameChange(e.target.value)}
-                placeholder="DJSegura"
-                maxLength={24}
-                autoComplete="username"
-                aria-invalid={
-                  usernameStatus.state === "taken" || usernameStatus.state === "invalid"
-                    ? true
-                    : undefined
-                }
-                aria-describedby={usernameDescribedBy}
-              />
-            </div>
-            {usernameStatusText && (
-              <span
-                id={usernameStatusId}
-                className={usernameStatusClass}
-                role="status"
-                aria-live="polite"
-              >
-                {usernameStatusText}
-              </span>
-            )}
-          </div>
-          <p className="onboarding-page__hint">
-            3–24 characters. Letters, numbers, and underscores only.
-          </p>
-        </div>
+        <OnboardingUsernameField
+          username={{
+            id: usernameId,
+            value: form.username,
+            onChange: handleUsernameChange,
+            status: usernameStatus,
+            describedBy: usernameDescribedBy,
+            statusText: usernameStatusText,
+            statusId: usernameStatusId,
+            statusClass: usernameStatusClass,
+          }}
+        />
 
         {/* ── City ───────────────────────────── */}
         <div className="onboarding-page__field">

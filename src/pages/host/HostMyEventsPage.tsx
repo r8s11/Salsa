@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ContextHelp } from "../../features/help/ContextHelp";
-import { Calendar, ImageOff, MapPin, Search, Users, QrCode } from "lucide-react";
+import { LiquidMetalField } from "@/components/ui/LiquidMetalField";
+import { Search } from "lucide-react";
 import { useAuth } from "../../contexts/useAuth";
 import { useMySubmissions } from "../../features/account/hooks/useMySubmissions";
 import { useMyOrganizers } from "../../features/host/hooks/useMyOrganizers";
@@ -14,18 +15,19 @@ import {
 } from "../../features/host/model/hostEvents";
 import type { DatabaseEvent } from "../../features/events/model/types";
 import AdminPageHeader from "../../features/admin/components/shell/AdminPageHeader";
-import AdminStatusBadge from "../../features/admin/components/common/AdminStatusBadge";
 import AdminErrorBanner from "../../features/admin/components/common/AdminErrorBanner";
 import AdminLoadingState from "../../features/admin/components/common/AdminLoadingState";
 import OrganizerSelect from "../../features/host/components/OrganizerSelect";
 import HostViewOnlyNote from "../../features/host/components/HostViewOnlyNote";
-import EventShareControls from "../../features/events/components/EventShareControls";
 import AdminConfirmDialog from "../../features/admin/components/common/AdminConfirmDialog";
-import { buildPublicEventUrl } from "../../features/events/model/eventSharing";
-import { createOrganizerEvent, deleteOrganizerEvent } from "../../features/host/api/organizerAccessRepo";
+import {
+  createOrganizerEvent,
+  deleteOrganizerEvent,
+} from "../../features/host/api/organizerAccessRepo";
 import { buildAdminFormFromEvent } from "../../features/admin/model/adminEventForm";
 import { draftToOrganizerCreatePayload } from "../../features/events/components/EventForm/types";
 import "./HostMyEventsPage.css";
+import { HostEventListItem } from "../../features/host/components/HostEventListItem";
 
 /* ── Types ── */
 
@@ -65,7 +67,10 @@ function draftAgeLabel(event: DatabaseEvent): string {
   const created = format(event.created_at);
   const updated = format(event.updated_at);
   if (!created && !updated) return "";
-  const parts = [created ? `Created ${created}` : null, updated && updated !== created ? `edited ${updated}` : null];
+  const parts = [
+    created ? `Created ${created}` : null,
+    updated && updated !== created ? `edited ${updated}` : null,
+  ];
   return parts.filter(Boolean).join(" · ");
 }
 
@@ -129,135 +134,34 @@ interface EventCardProps {
   duplicating?: boolean;
 }
 
-function EventCard({ event, attendeeCount, checkedInCount, canManage, onDeleteDraft, deleting, onDuplicate, duplicating }: EventCardProps) {
+function EventCard({
+  event,
+  attendeeCount,
+  checkedInCount,
+  canManage,
+  onDeleteDraft,
+  deleting,
+  onDuplicate,
+  duplicating,
+}: EventCardProps) {
   const dateLabel = formatEventDate(event);
   const isDraft = event.status === "draft";
   const draftLabel = isDraft ? draftAgeLabel(event) : "";
-  const hasAttendanceData = attendeeCount !== null;
-  const hasCheckInData = checkedInCount !== null;
 
   return (
-    <li className="host-my-events__card">
-      {/* Flyer */}
-      <div className="host-my-events__card-flyer">
-        {event.image_url ? (
-          <img
-            src={event.image_url}
-            alt={`${event.title} flyer`}
-            className="host-my-events__card-flyer-img"
-          />
-        ) : (
-          <div className="host-my-events__card-flyer-fallback">
-            <ImageOff className="host-my-events__card-flyer-icon" size={22} aria-hidden="true" />
-          </div>
-        )}
-      </div>
-
-      {/* Content */}
-      <div className="host-my-events__card-body">
-        <div className="host-my-events__card-header">
-          <AdminStatusBadge status={event.status} />
-        </div>
-
-        <h3 className="host-my-events__card-title">
-          <Link to={canManage ? `/host/events/${event.id}` : `/events/${event.id}`}>
-            {event.title}
-          </Link>
-        </h3>
-
-        <div className="host-my-events__card-meta">
-          <span className="host-my-events__card-date">
-            <Calendar size={13} aria-hidden="true" />
-            {dateLabel}
-          </span>
-          {event.location && (
-            <span className="host-my-events__card-location">
-              <MapPin size={13} aria-hidden="true" />
-              {event.location}
-            </span>
-          )}
-          {draftLabel && (
-            <span className="host-my-events__card-draft-age">{draftLabel}</span>
-          )}
-        </div>
-
-        {/* Attendance summary */}
-        {hasAttendanceData && (
-          <div className="host-my-events__card-attendance">
-            {attendeeCount === 0 && checkedInCount === 0 ? (
-              <span className="host-my-events__card-attendance-empty">No attendees yet</span>
-            ) : (
-              <>
-                <span className="host-my-events__card-stat">
-                  <Users size={13} aria-hidden="true" />
-                  {attendeeCount} {attendeeCount === 1 ? "attendee" : "attendees"}
-                </span>
-                {hasCheckInData && checkedInCount > 0 && (
-                  <span className="host-my-events__card-stat">
-                    <QrCode size={13} aria-hidden="true" />
-                    {checkedInCount} checked in
-                  </span>
-                )}
-              </>
-            )}
-          </div>
-        )}
-
-        {!hasAttendanceData && (
-          <div className="host-my-events__card-attendance">
-            <span className="host-my-events__card-attendance-empty">Attendance unavailable</span>
-          </div>
-        )}
-
-        {/* Actions */}
-        <div className="host-my-events__card-actions">
-          {canManage ? (
-            <Link
-              to={`/host/events/${event.id}`}
-              className="admin-btn admin-btn--primary host-my-events__card-btn"
-            >
-              Manage Event
-            </Link>
-          ) : (
-            <Link
-              to={`/events/${event.id}`}
-              className="admin-btn admin-btn--secondary host-my-events__card-btn"
-            >
-              View Event
-            </Link>
-          )}
-          {canManage && onDuplicate && event.organizer_id && (
-            <button
-              type="button"
-              className="admin-btn admin-btn--secondary host-my-events__card-btn"
-              onClick={() => onDuplicate(event)}
-              disabled={duplicating}
-            >
-              {duplicating ? "Copying…" : "Duplicate as draft"}
-            </button>
-          )}
-          {isDraft && canManage && onDeleteDraft && (
-            <button
-              type="button"
-              className="admin-btn admin-btn--secondary host-my-events__card-btn"
-              onClick={() => onDeleteDraft(event)}
-              disabled={deleting}
-            >
-              {deleting ? "Deleting…" : "Delete draft"}
-            </button>
-          )}
-          {event.status === "approved" && (
-            <EventShareControls
-              compact
-              url={buildPublicEventUrl(event.id)}
-              title={event.title}
-              dateLabel={dateLabel}
-              location={event.location}
-            />
-          )}
-        </div>
-      </div>
-    </li>
+    <HostEventListItem
+      event={event}
+      canManage={canManage}
+      dateLabel={dateLabel}
+      draftLabel={draftLabel}
+      attendeeCount={attendeeCount}
+      checkedInCount={checkedInCount}
+      onDuplicate={onDuplicate}
+      duplicating={duplicating}
+      isDraft={isDraft}
+      onDeleteDraft={onDeleteDraft}
+      deleting={deleting}
+    />
   );
 }
 
@@ -276,8 +180,11 @@ export default function HostMyEventsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedFilter = searchParams.get("filter");
   const filter: FilterValue =
-    requestedFilter === "all" || requestedFilter === "upcoming" || requestedFilter === "drafts" ||
-    requestedFilter === "past" || requestedFilter === "cancelled"
+    requestedFilter === "all" ||
+    requestedFilter === "upcoming" ||
+    requestedFilter === "drafts" ||
+    requestedFilter === "past" ||
+    requestedFilter === "cancelled"
       ? requestedFilter
       : "all";
   const setFilter = (next: FilterValue) => {
@@ -436,7 +343,13 @@ export default function HostMyEventsPage() {
           ) : undefined
         }
       />
-      <ContextHelp context={{ surface: "host-events", hasOrganizerAccess: organizers.length > 0, canCreateEvents: canCreate }} />
+      <ContextHelp
+        context={{
+          surface: "host-events",
+          hasOrganizerAccess: organizers.length > 0,
+          canCreateEvents: canCreate,
+        }}
+      />
 
       {/* Error banner */}
       {hasError && (
@@ -453,7 +366,7 @@ export default function HostMyEventsPage() {
       {!hasError && (
         <div className="host-my-events__controls">
           {/* Search */}
-          <div className="host-my-events__search">
+          <LiquidMetalField className="host-my-events__search">
             <Search size={16} aria-hidden="true" className="host-my-events__search-icon" />
             <input
               type="text"
@@ -463,7 +376,7 @@ export default function HostMyEventsPage() {
               className="host-my-events__search-input"
               aria-label="Search events"
             />
-          </div>
+          </LiquidMetalField>
 
           <div className="host-my-events__controls-row">
             {/* Organizer filter */}
@@ -572,7 +485,12 @@ export default function HostMyEventsPage() {
                         // (never the source's approval or moderation state).
                         createOrganizerEvent(
                           source.organizer_id,
-                          draftToOrganizerCreatePayload(buildAdminFormFromEvent({ ...source, taxonomy_term_ids: source.taxonomy_term_ids ?? [] })),
+                          draftToOrganizerCreatePayload(
+                            buildAdminFormFromEvent({
+                              ...source,
+                              taxonomy_term_ids: source.taxonomy_term_ids ?? [],
+                            })
+                          ),
                           false
                         )
                           .then(() => {
@@ -580,7 +498,11 @@ export default function HostMyEventsPage() {
                             void Promise.all([refetch(), organizerEvents.refetch()]);
                           })
                           .catch((cause: unknown) =>
-                            setDuplicateMessage(cause instanceof Error ? cause.message : "The event could not be copied.")
+                            setDuplicateMessage(
+                              cause instanceof Error
+                                ? cause.message
+                                : "The event could not be copied."
+                            )
                           )
                           .finally(() => setDuplicatingId(null));
                       }}
@@ -597,7 +519,9 @@ export default function HostMyEventsPage() {
         </div>
       )}
       {duplicateMessage && (
-        <p className="host-my-events__duplicate-note" role="status">{duplicateMessage}</p>
+        <p className="host-my-events__duplicate-note" role="status">
+          {duplicateMessage}
+        </p>
       )}
       {draftToDelete && (
         <AdminConfirmDialog
@@ -618,7 +542,9 @@ export default function HostMyEventsPage() {
                 void Promise.all([refetch(), organizerEvents.refetch()]);
               })
               .catch((cause: unknown) =>
-                setDeleteDraftError(cause instanceof Error ? cause.message : "We couldn't delete this draft.")
+                setDeleteDraftError(
+                  cause instanceof Error ? cause.message : "We couldn't delete this draft."
+                )
               )
               .finally(() => setDeletingDraftId(null));
           }}

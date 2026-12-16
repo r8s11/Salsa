@@ -1,6 +1,6 @@
 import { useId, useMemo, useRef, useState, type FormEvent } from "react";
-import { Link, useParams } from "react-router-dom";
-import { UserPlus, Trash2, Edit3 } from "lucide-react";
+import { useParams } from "react-router-dom";
+import { UserPlus } from "lucide-react";
 import { useEventAttendees } from "../../features/host/hooks/useEventAttendees";
 import { ContextHelp } from "../../features/help/ContextHelp";
 import {
@@ -19,16 +19,7 @@ import AdminLoadingState from "../../features/admin/components/common/AdminLoadi
 import { useAccessibleDialog } from "../../shared/a11y/useAccessibleDialog";
 import "../../styles/admin.css";
 import "./HostAttendeeListPage.css";
-
-const CATEGORY_BADGE_CLASS: Record<AttendeeCategory, string> = {
-  registered: "badge--blue",
-  guest: "badge--gray",
-  comp: "badge--green",
-  staff: "badge--yellow",
-  performer: "badge--purple",
-  instructor: "badge--cyan",
-  walk_in: "badge--orange",
-};
+import { HostAttendeeTable } from "../../features/host/components/HostAttendeeTable";
 
 const EMPTY_ATTENDEE: AttendeeFormValue = {
   displayName: "",
@@ -102,7 +93,10 @@ export default function HostAttendeeListPage() {
   const filterId = useId();
   // The list is narrowed in one place, so the rows, the count and the
   // "nothing matches" message always describe the same set.
-  const visible = useMemo(() => filterAttendees(attendees, query, category), [attendees, query, category]);
+  const visible = useMemo(
+    () => filterAttendees(attendees, query, category),
+    [attendees, query, category]
+  );
   const filtering = query.trim() !== "" || category !== "all";
 
   const [removeTarget, setRemoveTarget] = useState<{ id: string; displayName: string } | null>(
@@ -158,8 +152,20 @@ export default function HostAttendeeListPage() {
                 onChange={(event) => setCategory(event.target.value as AttendeeCategory | "all")}
               >
                 <option value="all">All categories</option>
-                {(["registered", "guest", "comp", "staff", "performer", "instructor", "walk_in"] as const).map((value) => (
-                  <option key={value} value={value}>{formatAttendeeCategory(value)}</option>
+                {(
+                  [
+                    "registered",
+                    "guest",
+                    "comp",
+                    "staff",
+                    "performer",
+                    "instructor",
+                    "walk_in",
+                  ] as const
+                ).map((value) => (
+                  <option key={value} value={value}>
+                    {formatAttendeeCategory(value)}
+                  </option>
                 ))}
               </select>
             </label>
@@ -186,55 +192,12 @@ export default function HostAttendeeListPage() {
 
         {!isLoading && visible.length > 0 && (
           <div className="attendee-table-wrap">
-            <table className="attendee-table">
-              <thead>
-                <tr>
-                  <th scope="col">Name</th>
-                  <th scope="col">Category</th>
-                  <th scope="col">Party</th>
-                  <th scope="col">Email</th>
-                  <th scope="col">Notes</th>
-                  <th scope="col" className="attendee-table__actions-col">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((attendee) => (
-                  <tr key={attendee.id}>
-                    <td className="attendee-table__name">{attendee.displayName}</td>
-                    <td>
-                      <span className={`attendee-badge ${CATEGORY_BADGE_CLASS[attendee.category]}`}>
-                        {formatAttendeeCategory(attendee.category)}
-                      </span>
-                    </td>
-                    <td className="attendee-table__center">{attendee.partySize}</td>
-                    <td className="attendee-table__muted">{attendee.email ?? "—"}</td>
-                    <td className="attendee-table__muted">{attendee.notes ?? "—"}</td>
-                    <td className="attendee-table__actions">
-                      <Link
-                        to={`/host/events/${eventId}/attendees/${attendee.id}/edit`}
-                        className="attendee-action-btn"
-                        aria-label={`Edit ${attendee.displayName}`}
-                      >
-                        <Edit3 size={14} aria-hidden="true" />
-                      </Link>
-                      <button
-                        type="button"
-                        className="attendee-action-btn attendee-action-btn--danger"
-                        onClick={() =>
-                          setRemoveTarget({ id: attendee.id, displayName: attendee.displayName })
-                        }
-                        disabled={pendingRemoveId === attendee.id}
-                        aria-label={`Remove ${attendee.displayName}`}
-                      >
-                        <Trash2 size={14} aria-hidden="true" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <HostAttendeeTable
+              visible={visible}
+              eventId={eventId}
+              setRemoveTarget={setRemoveTarget}
+              pendingRemoveId={pendingRemoveId}
+            />
           </div>
         )}
         {removeTarget && (

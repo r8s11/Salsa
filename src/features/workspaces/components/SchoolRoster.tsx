@@ -4,7 +4,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchEntityDirectory } from "../../entities/api/entitiesRepo";
 import type { PublicEntityRef } from "../../entities/model";
 import {
-  SCHOOL_RELATIONSHIP_ROLES,
   SCHOOL_RELATIONSHIP_ROLE_LABELS,
   SCHOOL_RELATIONSHIP_ROLE_MEANINGS,
   type ManagedKind,
@@ -14,16 +13,14 @@ import {
   type SchoolRelationshipState,
 } from "../model";
 import {
-  approveSchoolRelationship,
-  declineSchoolRelationship,
-  endSchoolRelationship,
   fetchSchoolRelationships,
   inviteSchoolRelationship,
   requestSchoolRelationship,
-  withdrawSchoolRelationship,
 } from "../api/workspacesRepo";
 import { errorMessage } from "../hooks/useEntityWorkspace";
 import "./SchoolRoster.css";
+import { RosterPendingActions, type Pending } from "./RosterPendingActions";
+import { RosterRolePicker, ROLE_LIST } from "./RosterRolePicker";
 
 const STATE_WORDS: Record<SchoolRelationshipState, string> = {
   requested_by_instructor: "Waiting for the school",
@@ -33,16 +30,12 @@ const STATE_WORDS: Record<SchoolRelationshipState, string> = {
   ended: "Ended",
 };
 
-const ROLE_LIST = SCHOOL_RELATIONSHIP_ROLES;
-
 type Props = {
   side: SchoolRelationshipSide;
   listingId: string;
   /** The other side's kind, for the picker and the one-line promise. */
   counterpart: ManagedKind;
 };
-
-type Pending = { key: string; label: string } | null;
 
 /**
  * One roster, read from both desks: a school's instructors and an
@@ -116,7 +109,7 @@ export default function SchoolRoster({ side, listingId, counterpart }: Props) {
         disabled={pending !== null}
         onAdd={(entity) => {
           const existing = rows.find((row) =>
-            side === "school" ? row.instructor_id === entity.id : row.school_id === entity.id,
+            side === "school" ? row.instructor_id === entity.id : row.school_id === entity.id
           );
           act(
             entity.id,
@@ -125,7 +118,7 @@ export default function SchoolRoster({ side, listingId, counterpart }: Props) {
               side === "school"
                 ? inviteSchoolRelationship(listingId, entity.id, existing?.revision ?? 0, roles)
                 : requestSchoolRelationship(entity.id, listingId, existing?.revision ?? 0, roles),
-            side === "school" ? "Invitation sent." : "Request sent.",
+            side === "school" ? "Invitation sent." : "Request sent."
           );
         }}
       />
@@ -153,7 +146,9 @@ export default function SchoolRoster({ side, listingId, counterpart }: Props) {
               pending={pending}
               confirmEnd={confirmEnd}
               setConfirmEnd={setConfirmEnd}
-              registerRef={(node) => rowRefs.current.set(`${row.school_id}:${row.instructor_id}`, node)}
+              registerRef={(node) =>
+                rowRefs.current.set(`${row.school_id}:${row.instructor_id}`, node)
+              }
               act={act}
             />
           ))}
@@ -194,42 +189,16 @@ function AddCounterpart({
     setRoles(roles.includes(role) ? roles.filter((item) => item !== role) : [...roles, role]);
   };
   return (
-    <div className="ws-roster__add">
-      <fieldset className="ws-roster__roles">
-        {ROLE_LIST.map((role) => (
-          <label key={role} className="ws-roster__role">
-            <input type="checkbox" checked={roles.includes(role)} onChange={() => toggle(role)} />
-            {SCHOOL_RELATIONSHIP_ROLE_LABELS[role]}
-          </label>
-        ))}
-      </fieldset>
-      <label className="admin-field ws-field">
-        <span>{side === "school" ? "Find an instructor" : "Find a school"}</span>
-        <input
-          type="search"
-          value={query}
-          minLength={2}
-          placeholder={side === "school" ? "Name" : "Name"}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-      </label>
-      {query.trim().length >= 2 && options.length > 0 ? (
-        <ul className="ws-roster__options">
-          {options.map((option) => (
-            <li key={option.id}>
-              <button
-                type="button"
-                className="button button--quiet"
-                disabled={disabled || roles.length === 0}
-                onClick={() => onAdd(option)}
-              >
-                {side === "school" ? "Invite" : "Ask"} {option.name}
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </div>
+    <RosterRolePicker
+      roles={roles}
+      toggle={toggle}
+      side={side}
+      query={query}
+      setQuery={setQuery}
+      options={options}
+      disabled={disabled}
+      onAdd={onAdd}
+    />
   );
 }
 
@@ -256,7 +225,8 @@ function RelationshipRow({
   const otherKind = side === "school" ? "instructor" : "school";
   const busy = pending?.key === key;
   const proposedHere = row.proposed_by_side === side;
-  const canApprove = row.status === "requested_by_instructor" ? side === "school" : side === "instructor";
+  const canApprove =
+    row.status === "requested_by_instructor" ? side === "school" : side === "instructor";
   const roles = row.proposed_roles ?? row.roles;
   return (
     <li className="ws-roster__row">
@@ -273,67 +243,18 @@ function RelationshipRow({
           {proposedHere ? "You asked" : "They asked"} · revision {row.revision}
         </p>
       ) : null}
-      <div className="ws-roster__actions">
-        {canApprove ? (
-          <>
-            <button
-              type="button"
-              className="button"
-              disabled={pending !== null}
-              onClick={() =>
-                act(key, "Approve", () => approveSchoolRelationship(row.school_id, row.instructor_id, side, row.revision), "Confirmed.")
-              }
-            >
-              {busy && pending?.label === "Approve" ? "Approving…" : "Approve"}
-            </button>
-            <button
-              type="button"
-              className="button button--quiet"
-              disabled={pending !== null}
-              onClick={() =>
-                act(key, "Decline", () => declineSchoolRelationship(row.school_id, row.instructor_id, side, row.revision), "Declined.")
-              }
-            >
-              Decline
-            </button>
-          </>
-        ) : null}
-        {proposedHere && (row.status === "requested_by_instructor" || row.status === "invited_by_school") ? (
-          <button
-            type="button"
-            className="button button--quiet"
-            disabled={pending !== null}
-            onClick={() =>
-              act(key, "Withdraw", () => withdrawSchoolRelationship(row.school_id, row.instructor_id, side, row.revision), "Withdrawn.")
-            }
-          >
-            Withdraw
-          </button>
-        ) : null}
-        {row.status === "confirmed" ? (
-          confirmEnd === key ? (
-            <>
-              <button
-                type="button"
-                className="button button--danger"
-                disabled={pending !== null}
-                onClick={() =>
-                  act(key, "End", () => endSchoolRelationship(row.school_id, row.instructor_id, side, row.revision), "Ended.")
-                }
-              >
-                Confirm end
-              </button>
-              <button type="button" className="button button--quiet" onClick={() => setConfirmEnd(null)}>
-                Keep it
-              </button>
-            </>
-          ) : (
-            <button type="button" className="button button--quiet" onClick={() => setConfirmEnd(key)}>
-              End
-            </button>
-          )
-        ) : null}
-      </div>
+      <RosterPendingActions
+        canApprove={canApprove}
+        pending={pending}
+        act={act}
+        keyValue={key}
+        row={row}
+        side={side}
+        busy={busy}
+        proposedHere={proposedHere}
+        confirmEnd={confirmEnd}
+        setConfirmEnd={setConfirmEnd}
+      />
     </li>
   );
 }
@@ -345,13 +266,14 @@ function RoleKey() {
       <ul>
         {ROLE_LIST.map((role) => (
           <li key={role}>
-            <strong>{SCHOOL_RELATIONSHIP_ROLE_LABELS[role]}:</strong> {SCHOOL_RELATIONSHIP_ROLE_MEANINGS[role]}
+            <strong>{SCHOOL_RELATIONSHIP_ROLE_LABELS[role]}:</strong>{" "}
+            {SCHOOL_RELATIONSHIP_ROLE_MEANINGS[role]}
           </li>
         ))}
       </ul>
       <p>
-        Only a confirmed Instructor role appears as a current teacher on the public site. A link gives no access to
-        messages.
+        Only a confirmed Instructor role appears as a current teacher on the public site. A link
+        gives no access to messages.
       </p>
     </div>
   );

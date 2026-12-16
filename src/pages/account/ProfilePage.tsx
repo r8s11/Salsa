@@ -6,10 +6,7 @@ import { useAuth } from "../../contexts/useAuth";
 import { useMySubmissions } from "../../features/account/hooks/useMySubmissions";
 import { useMySharedEvents } from "../../features/host/hooks/useMySharedEvents";
 import { useOwnProfile } from "../../features/account/hooks/useOwnProfile";
-import {
-  resolveIdentity,
-  isDisplayablePhotoUrl,
-} from "../../features/account/model/account";
+import { resolveIdentity, isDisplayablePhotoUrl } from "../../features/account/model/account";
 import {
   profileHostingNext,
   profileRegularVenues,
@@ -19,41 +16,22 @@ import {
 import { useMyEntityMemberships } from "../../features/workspaces/hooks/useMyEntityMemberships";
 import { MANAGED_KIND_LABELS, workspacePath } from "../../features/workspaces/model";
 import { DANCE_STYLES } from "../../features/admin/model/eventsQuery";
-import { getEventTypes, type DatabaseEvent } from "../../features/events/model/types";
-import { eventTypeLabels } from "../../features/events/model/eventTypeDisplay";
 import { ArrowRight, Camera, Pencil } from "lucide-react";
 import ButtonLink from "../../components/ui/ButtonLink";
 import { initials } from "../../shared/utils/initials";
 import "./ProfilePage.css";
-
-function formatEventDate(isoDate: string): string {
-  const zdt = Temporal.Instant.from(isoDate).toZonedDateTimeISO("America/New_York");
-  return zdt.toLocaleString("en-US", { month: "short", day: "numeric" });
-}
-
-function formatEventMonth(isoDate: string): string {
-  const zdt = Temporal.Instant.from(isoDate).toZonedDateTimeISO("America/New_York");
-  return zdt.toLocaleString("en-US", { month: "short" }).toUpperCase();
-}
-
-function formatEventWeekday(isoDate: string): string {
-  const zdt = Temporal.Instant.from(isoDate).toZonedDateTimeISO("America/New_York");
-  return zdt.toLocaleString("en-US", { weekday: "short" }).toUpperCase();
-}
-
-function formatEventDay(isoDate: string): string {
-  const zdt = Temporal.Instant.from(isoDate).toZonedDateTimeISO("America/New_York");
-  return String(zdt.day);
-}
-
-function formatEventTime(event: DatabaseEvent): string {
-  if (event.event_time) return event.event_time;
-  const zdt = Temporal.Instant.from(event.event_date).toZonedDateTimeISO("America/New_York");
-  return zdt.toLocaleString("en-US", { hour: "numeric", minute: "2-digit" });
-}
-
-/** Which audience's view of the activity numbers is on screen. */
-type StatsAudience = "you" | "everyone";
+import {
+  ProfileStatsSection,
+  type StatsAudience,
+} from "../../features/account/components/ProfileStatsSection";
+import { ProfileSubmissionsSection } from "../../features/account/components/ProfileSubmissionsSection";
+import {
+  formatEventDate,
+  formatEventDay,
+  formatEventMonth,
+  formatEventTime,
+  formatEventWeekday,
+} from "../../features/account/model/profileEventDates";
 
 export default function ProfilePage() {
   const { user, role } = useAuth();
@@ -259,59 +237,14 @@ export default function ProfilePage() {
       )}
 
       {/* Activity numbers, with an owner-only preview of the member-facing view */}
-      <section className="profile-numbers" aria-labelledby="profile-numbers-heading">
-        <div className="profile-numbers-head">
-          <h2 id="profile-numbers-heading" className="profile-subsection-title">
-            Your numbers
-          </h2>
-          <div className="profile-numbers-controls">
-            <span className="profile-numbers-note">{statsVisibilityNote}</span>
-            <div className="profile-audience-toggle" role="group" aria-label="Preview numbers as">
-              {(["you", "everyone"] as const).map((audience) => (
-                <button
-                  key={audience}
-                  type="button"
-                  className={
-                    statsAudience === audience
-                      ? "profile-audience-btn profile-audience-btn--active"
-                      : "profile-audience-btn"
-                  }
-                  aria-pressed={statsAudience === audience}
-                  onClick={() => setStatsAudience(audience)}
-                >
-                  {audience === "you" ? "You" : "Everyone"}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {statsVisible ? (
-          <div className="profile-stats-bar">
-            <div className="profile-stat">
-              <span className="profile-stat-num">{stats.eventsHosted}</span>
-              <span className="profile-stat-label">Events Hosted</span>
-            </div>
-            {!previewingEveryone && (
-              <>
-                <div className="profile-stat">
-                  <span className="profile-stat-num">{stats.pendingSubmissions}</span>
-                  <span className="profile-stat-label">Pending</span>
-                </div>
-                <div className="profile-stat">
-                  <span className="profile-stat-num">{stats.total}</span>
-                  <span className="profile-stat-label">Total Submissions</span>
-                </div>
-              </>
-            )}
-          </div>
-        ) : (
-          <p className="profile-numbers-hidden">
-            Visitors don't see your numbers. Change this under Privacy in{" "}
-            <Link to="/profile/edit">profile settings</Link>.
-          </p>
-        )}
-      </section>
+      <ProfileStatsSection
+        statsVisibilityNote={statsVisibilityNote}
+        statsAudience={statsAudience}
+        setStatsAudience={setStatsAudience}
+        statsVisible={statsVisible}
+        stats={stats}
+        previewingEveryone={previewingEveryone}
+      />
 
       {!previewingEveryone && listings && listings.length > 0 && (
         <section className="profile-hosting" aria-labelledby="profile-listings-heading">
@@ -390,68 +323,7 @@ export default function ProfilePage() {
       )}
 
       {/* Submission management section */}
-      <section className="profile-submissions" aria-labelledby="submissions-heading">
-        <div className="profile-submissions-header">
-          <h2 id="submissions-heading" className="profile-subsection-title">
-            My submissions
-          </h2>
-        </div>
-
-        {allEvents.length === 0 && !isLoading && (
-          <p className="profile-empty">
-            You haven't submitted any events yet. <Link to="/submit">Submit one</Link>.
-          </p>
-        )}
-
-        {allEvents.length > 0 && (
-          <div className="profile-submissions-list">
-            {allEvents.map((event) => (
-              <div key={event.id} className="profile-submission-row">
-                <div className="profile-submission-date-block">
-                  <span className="profile-submission-day">{formatEventDay(event.event_date)}</span>
-                  <span className="profile-submission-month">
-                    {formatEventMonth(event.event_date)}
-                  </span>
-                </div>
-                <div className="profile-submission-info">
-                  <h3 className="profile-submission-title">{event.title}</h3>
-                  <p className="profile-submission-meta">
-                    {eventTypeLabels(getEventTypes(event)).join(", ") || "Event"} ·{" "}
-                    {formatEventWeekday(event.event_date)},{" "}
-                    {formatEventDate(event.event_date)} · {formatEventTime(event)}
-                  </p>
-                  <p className="profile-submission-location">
-                    {event.city.replace(/(^|-)([a-z])/g, (_match, _separator, letter: string) => ` ${letter.toUpperCase()}`).trim()}
-                    {event.location ? ` · ${event.location}` : ""}
-                  </p>
-                </div>
-                <div className="profile-submission-right">
-                  <span
-                    className={`profile-submission-badge profile-submission-badge--${event.status}`}
-                  >
-                    {event.status}
-                  </span>
-                  <div className="profile-submission-links">
-                    {event.status === "approved" && (
-                      <Link
-                        to={`/calendar?event=${event.id}&city=${event.city}`}
-                        className="profile-submission-link"
-                      >
-                        View on calendar
-                      </Link>
-                    )}
-                    {(event.status === "pending" || event.status === "rejected") && (
-                      <Link to={`/profile/edit/${event.id}`} className="profile-submission-link">
-                        Edit
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+      <ProfileSubmissionsSection allEvents={allEvents} isLoading={isLoading} />
 
       {sharedEvents.length > 0 && (
         <section className="profile-submissions" aria-labelledby="shared-events-heading">

@@ -222,32 +222,38 @@ Iconify Solar and Lucide icons, PostHog analytics, Shopify Storefront API.
 
 ## Component Extraction & Refactoring Protocol
 
-When splitting large `.tsx` files, prefer the AST script over reading whole files or
+When splitting large `.tsx` files, use the AST script instead of reading whole files or
 copy-pasting JSX. `scripts/extract-component.ts` needs `ts-morph` and `tsx`, which are not
 project dependencies: install them in a scratch folder, never add them to the manifest.
 This repo is `"type": "module"`, so `NODE_PATH` does not resolve the import; run a copy of
 the script from inside the scratch folder while keeping the repo as the working directory,
-so file arguments stay repo-relative.
+so file arguments stay repo-relative. In the steps below, `extract-component.ts` means that
+scratch copy, invoked as shown. Keep the scratch copy in sync with
+`scripts/extract-component.ts` after any script change.
 
 ```bash
-mkdir -p /tmp/tsx-deps && cd /tmp/tsx-deps && npm init -y >/dev/null && npm install --no-audit --no-fund ts-morph tsx
+mkdir -p ~/.local/share/tsx-deps && cd ~/.local/share/tsx-deps && npm init -y >/dev/null && npm install --no-audit --no-fund ts-morph tsx
 cd -   # back to the repo root
-cp scripts/extract-component.ts /tmp/tsx-deps/
-/tmp/tsx-deps/node_modules/.bin/tsx /tmp/tsx-deps/extract-component.ts <command>
+cp scripts/extract-component.ts ~/.local/share/tsx-deps/
+~/.local/share/tsx-deps/node_modules/.bin/tsx ~/.local/share/tsx-deps/extract-component.ts <command>
 ```
 
-1. `inspect <file.tsx>` → JSON map of JSX blocks (exact line ranges, inferred props,
-   `propCount`). Prefer candidates with few props.
-2. `extract <file.tsx> <start> <end> <Name> [--out <dest.tsx>] --dry-run` to preview, then
-   rerun without `--dry-run`. The range must match an `inspect` range exactly.
-3. Line numbers shift after every extraction: extract bottom-up, or re-run `inspect`
-   between extractions.
-4. The script type-checks in memory and refuses to write if it would introduce new errors
-   (exit code 2). Treat `moduleScopeProps` and `warnings` in its output as follow-ups
-   (e.g. export a type, move a constant to a shared module).
-5. Read only the newly created file for targeted cleanup (hooks, class consolidation,
-   grouping props, `React.*` namespace types replaced by imports), then run
-   `npx tsc --noEmit` and your formatter/linter.
+1. `inspect <file.tsx> --sort props` → JSON map of JSX blocks (exact line ranges, inferred
+   props, `propCount`). Prefer low-prop candidates; add `--max-props 6` to filter.
+2. Write a plan of DISJOINT ranges copied from `inspect` output, e.g.
+   `[{"start":22,"end":41,"name":"FilterBar"},{"start":44,"end":52,"name":"EventRow"}]`, then
+   `batch <file.tsx> plan.json --dry-run` → review → rerun without `--dry-run`.
+   (Single block: `extract <file.tsx> <start> <end> <Name>`.) Batch resolves all ranges up
+   front, so line numbers don't shift.
+3. The script type-checks in memory and writes nothing if it would add compiler errors
+   (exit code 2; common cause: generic type parameters of the parent). Nested blocks must be
+   extracted in a later run.
+4. Module-level helpers used only by the extracted block move into the new file
+   automatically; anything in `moduleScopeProps` or `warnings` is a follow-up (e.g. export a
+   type, share a constant).
+5. Add `--format` to run the repo's Prettier/Biome (only if configured) on the files written.
+6. Read ONLY the newly created files for targeted cleanup (hooks, class consolidation,
+   grouping props), then run `npx tsc --noEmit` and the linter.
 
 ## Routing
 

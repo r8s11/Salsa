@@ -39,7 +39,10 @@ import OrganizerSelect from "../../features/host/components/OrganizerSelect";
 import "./HostCreateEventPage.css";
 import ComposerPreview from "../../features/admin/components/events/ComposerPreview";
 import EventResponsibilityChecklist from "../../features/events/components/EventResponsibilityChecklist";
-import { emptyEventResponsibilityAck, hasEventResponsibilityAck } from "../../features/events/model/eventResponsibility";
+import {
+  emptyEventResponsibilityAck,
+  hasEventResponsibilityAck,
+} from "../../features/events/model/eventResponsibility";
 import { EntityFieldAssist } from "../../features/entity-matching/EntityMatchAssist";
 import type { EntityMatch, EntityReviewItem } from "../../features/entity-matching/entityReview";
 import { emptyEntityReview } from "../../features/entity-matching/entityReview";
@@ -55,6 +58,7 @@ import {
   undoPrefill,
   type RecordPrefill,
 } from "../../features/entity-matching/entityPrefill";
+import { HostCreateEventActions } from "../../features/host/components/HostCreateEventActions";
 
 type VenueField = "location" | "address";
 type VenueLink = {
@@ -104,11 +108,7 @@ export default function HostCreateEventPage() {
     let next = draft;
     // A typed venue name that no longer matches the linked record must drop the
     // canonical link instead of saving an event against the wrong venue.
-    if (
-      form.venue_id &&
-      draft.venue_id === form.venue_id &&
-      draft.location !== form.location
-    ) {
+    if (form.venue_id && draft.venue_id === form.venue_id && draft.location !== form.location) {
       const review = draft.entity_review ?? emptyEntityReview();
       const cleared = {
         ...review,
@@ -178,7 +178,9 @@ export default function HostCreateEventPage() {
 
   const linkedVenue = form.entity_review?.venue;
   const venuePrefill =
-    venueLink && linkedVenue?.decision === "existing" && linkedVenue.selected_id === venueLink.matchId
+    venueLink &&
+    linkedVenue?.decision === "existing" &&
+    linkedVenue.selected_id === venueLink.matchId
       ? venueLink.prefill
       : null;
 
@@ -214,7 +216,10 @@ export default function HostCreateEventPage() {
     try {
       const eventId = await createOrganizerEvent(
         selectedOrganizerId,
-        { ...draftToOrganizerCreatePayload(form), ...(shouldPublish ? { publication_ack: acknowledgement } : {}) },
+        {
+          ...draftToOrganizerCreatePayload(form),
+          ...(shouldPublish ? { publication_ack: acknowledgement } : {}),
+        },
         shouldPublish,
         requestIdRef.current
       );
@@ -310,7 +315,13 @@ export default function HostCreateEventPage() {
               ? "Only active Organizer owners and managers can create events. Ask an owner to update your access."
               : "You need an approved Organizer with owner or manager access before you can create events."}
           </p>
-          <ContextHelp context={{ surface: "host-events", hasOrganizerAccess: hasMembership, canCreateEvents: false }} />
+          <ContextHelp
+            context={{
+              surface: "host-events",
+              hasOrganizerAccess: hasMembership,
+              canCreateEvents: false,
+            }}
+          />
           <Link to="/host/events" className="admin-btn admin-btn--primary">
             Back to My Events
           </Link>
@@ -329,7 +340,9 @@ export default function HostCreateEventPage() {
         <h1>Create an event</h1>
         <p>Add the details dancers need to discover and attend your event.</p>
       </header>
-      <ContextHelp context={{ surface: "host-events", hasOrganizerAccess: true, canCreateEvents: true }} />
+      <ContextHelp
+        context={{ surface: "host-events", hasOrganizerAccess: true, canCreateEvents: true }}
+      />
 
       <form onSubmit={submit} noValidate>
         <section
@@ -395,35 +408,16 @@ export default function HostCreateEventPage() {
             />
           )}
         />
-        <EventResponsibilityChecklist value={acknowledgement} onChange={setAcknowledgement} disabled={isSaving} />
-        <div className="host-create-event__actions">
-          <button
-            type="button"
-            className="admin-btn admin-btn--secondary"
-            onClick={() => setPreviewOpen(true)}
-          >
-            Preview event
-          </button>
-          <Link to="/host/events" className="admin-btn admin-btn--secondary">
-            Cancel
-          </Link>
-          <button
-            type="submit"
-            value="draft"
-            className="admin-btn admin-btn--secondary"
-            disabled={isSaving}
-          >
-            {isSaving ? "Saving…" : "Save Draft"}
-          </button>
-          <button
-            type="submit"
-            value="publish"
-            className="admin-btn admin-btn--primary"
-            disabled={isSaving || !hasEventResponsibilityAck(acknowledgement)}
-          >
-            {isSaving ? "Publishing…" : "Publish Event"}
-          </button>
-        </div>
+        <EventResponsibilityChecklist
+          value={acknowledgement}
+          onChange={setAcknowledgement}
+          disabled={isSaving}
+        />
+        <HostCreateEventActions
+          setPreviewOpen={setPreviewOpen}
+          isSaving={isSaving}
+          acknowledgement={acknowledgement}
+        />
       </form>
       {previewOpen && (
         <ComposerPreview

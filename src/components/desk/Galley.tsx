@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import type { EventSubmission } from "../../features/admin/model/submissions";
-import EntityReviewSection from "../../features/entity-matching/EntityReviewSection";
 import type { EntityReview } from "../../features/entity-matching/entityReview";
 import { moderatorStartingReview } from "../../features/entity-matching/entityReviewState";
 import AdminRejectSubmissionDialog from "../../features/admin/components/submissions/AdminRejectSubmissionDialog";
 import { DeskEntry, DeskEmpty, DeskError, DeskSkeleton } from "./Desk";
 import { readSubmission } from "./deskModel";
 import type { DeskListing } from "./deskModel";
+import { GalleySubmissionDetail } from "./GalleySubmissionDetail";
 
 /**
  * The galley: entries awaiting decision. Each is a listing row carrying its
@@ -130,66 +129,17 @@ export default function Galley({
               }}
             >
               {isOpen && (
-                <div className="desk__detail">
-                  {data.flyerUrl && (
-                    <img className="desk__detail-flyer" src={data.flyerUrl} alt="" />
-                  )}
-
-                  <div className="desk__detail-body">
-                    {data.description && <p className="desk__detail-text">{data.description}</p>}
-
-                    <dl className="desk__detail-facts">
-                      <dt>Submitted by</dt>
-                      <dd>
-                        {submission.submitter_name || submission.submitter_email || "Unknown"}
-                      </dd>
-                      <dt>Received</dt>
-                      <dd>{new Date(submission.submitted_at).toLocaleDateString("en-US")}</dd>
-                      {data.address && (
-                        <>
-                          <dt>Address</dt>
-                          <dd>{data.address}</dd>
-                        </>
-                      )}
-                    </dl>
-
-                    {review && (
-                      <EntityReviewSection
-                        review={review}
-                        onChange={(next) =>
-                          setReviewEdits((previous) => ({ ...previous, [submission.id]: next }))
-                        }
-                        disabled={isDeciding}
-                        mode="authorized"
-                      />
-                    )}
-                    <div className="desk__actions">
-                      <button
-                        type="button"
-                        className="desk__action desk__action--set"
-                        onClick={() =>
-                          reviewEdit ? onSet(submission, reviewEdit) : onSet(submission)
-                        }
-                        disabled={isDeciding}
-                      >
-                        Approve
-                      </button>
-                      <button
-                        type="button"
-                        className="desk__action desk__action--kill"
-                        onClick={() => setKillTarget(submission)}
-                        disabled={isDeciding}
-                      >
-                        Reject
-                      </button>
-                      <Link className="desk__action" to={`/admin/submissions/${submission.id}`}>
-                        Open full record
-                      </Link>
-                    </div>
-
-                    {decideError && <DeskError message={decideError} />}
-                  </div>
-                </div>
+                <GalleySubmissionDetail
+                  data={data}
+                  submission={submission}
+                  review={review}
+                  setReviewEdits={setReviewEdits}
+                  isDeciding={isDeciding}
+                  reviewEdit={reviewEdit}
+                  onSet={onSet}
+                  setKillTarget={setKillTarget}
+                  decideError={decideError}
+                />
               )}
             </DeskEntry>
           );

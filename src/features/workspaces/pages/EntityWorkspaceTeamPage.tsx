@@ -2,7 +2,6 @@ import { useState, type FormEvent } from "react";
 import { useParams } from "react-router-dom";
 import AdminConfirmDialog from "../../admin/components/common/AdminConfirmDialog";
 import FormAlert from "../components/FormAlert";
-import WorkspaceField from "../components/WorkspaceField";
 import WorkspaceFrame from "../components/WorkspaceFrame";
 import WorkspaceStatus from "../components/WorkspaceStatus";
 import {
@@ -19,6 +18,7 @@ import {
   type ManagedKind,
   type WorkspaceMember,
 } from "../model";
+import { TeamInviteForm } from "../components/TeamInviteForm";
 
 const ROLES = Object.keys(MEMBER_ROLE_LABELS) as EntityMemberRole[];
 
@@ -153,45 +153,7 @@ function TeamBody({ workspace }: { workspace: EntityWorkspace }) {
             Add someone
           </h2>
           <form className="ws-form" aria-label="Add team member" noValidate onSubmit={submitAdd}>
-            <div className="ws-form__grid">
-              <WorkspaceField
-                label="Email"
-                hint="They need a Salsa Segura account first."
-                error={emailError ?? undefined}
-              >
-                {(control) => (
-                  <input
-                    {...control}
-                    className="admin-input"
-                    type="email"
-                    autoComplete="off"
-                    value={email}
-                    onChange={(event) => {
-                      setEmail(event.target.value);
-                      setEmailError(null);
-                      setAdded(null);
-                      addMember.reset();
-                    }}
-                  />
-                )}
-              </WorkspaceField>
-              <WorkspaceField label="Role">
-                {(control) => (
-                  <select
-                    {...control}
-                    className="admin-select"
-                    value={newRole}
-                    onChange={(event) => setNewRole(event.target.value as EntityMemberRole)}
-                  >
-                    {roles.map((value) => (
-                      <option key={value} value={value}>
-                        {MEMBER_ROLE_LABELS[value]}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </WorkspaceField>
-            </div>
+            <TeamInviteForm emailError={emailError} email={email} setEmail={setEmail} setEmailError={setEmailError} setAdded={setAdded} addMember={addMember} newRole={newRole} setNewRole={setNewRole} roles={roles} />
             {addMember.isError && <FormAlert>{errorMessage(addMember.error)}</FormAlert>}
             <div className="ws-form__actions">
               <button

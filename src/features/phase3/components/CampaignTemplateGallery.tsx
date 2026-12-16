@@ -1,3 +1,5 @@
+import { CampaignTemplateSection } from "./CampaignTemplateSection";
+
 export interface CampaignTemplate {
   id: string;
   title: string;
@@ -23,8 +25,6 @@ export interface CampaignTemplateGalleryProps {
   emptyMessage?: string;
 }
 
-const PURPOSES = ["event announcement", "lineup reveal", "reminder", "thank-you"];
-
 export function CampaignTemplateGallery({
   templates,
   purposeFilter = null,
@@ -39,39 +39,13 @@ export function CampaignTemplateGallery({
   const visible = purposeFilter ? templates.filter((t) => t.purpose === purposeFilter) : templates;
 
   return (
-    <section aria-label="Campaign templates">
-      <h2>Campaign templates</h2>
-      {onPurposeChange && (
-        <label>
-          Purpose
-          <select
-            value={purposeFilter ?? ""}
-            onChange={(event) => onPurposeChange(event.target.value === "" ? null : event.target.value)}
-          >
-            <option value="">All purposes</option>
-            {PURPOSES.map((purpose) => (
-              <option key={purpose} value={purpose}>{purpose}</option>
-            ))}
-          </select>
-        </label>
-      )}
-      {visible.length === 0 ? (
-        <p>{emptyMessage}</p>
-      ) : (
-        <ul>
-          {visible.map((template) => (
-            <li key={template.id}>
-              <button type="button" onClick={() => onSelect?.(template)}>
-                {template.title}
-                <span> — {template.channel} · {template.category}</span>
-                {template.summary ? <span> · {template.summary}</span> : null}
-                {template.preview ? <img src={template.preview} alt="" /> : null}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    <CampaignTemplateSection
+      onPurposeChange={onPurposeChange}
+      purposeFilter={purposeFilter}
+      visible={visible}
+      emptyMessage={emptyMessage}
+      onSelect={onSelect}
+    />
   );
 }
 

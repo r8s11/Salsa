@@ -4,7 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { realpathSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { searchForWorkspaceRoot } from "vite";
+import { loadEnv, searchForWorkspaceRoot } from "vite";
 
 const projectRoot = dirname(fileURLToPath(import.meta.url));
 // CI2A.1 candidates without direct browser or DOM dependencies.
@@ -98,12 +98,30 @@ const nodeTests = [
   "supabase/migrations/public_projections.test.ts",
 ];
 
+// Optional same-origin dev proxy to a LAN Supabase (e.g. parrot). Browsers
+// block localhost pages calling LAN IPs (ERR_ADDRESS_UNREACHABLE), so when
+// SUPABASE_PROXY_TARGET is set, point VITE_SUPABASE_URL at the dev server
+// origin and let Vite forward /auth /rest /storage /realtime server-side.
+const supabaseProxyTarget = loadEnv("development", process.cwd(), "").SUPABASE_PROXY_TARGET;
+const supabaseProxy = supabaseProxyTarget
+  ? {
+      "/auth/v1": { target: supabaseProxyTarget, changeOrigin: true },
+      "/rest/v1": { target: supabaseProxyTarget, changeOrigin: true },
+      "/storage/v1": { target: supabaseProxyTarget, changeOrigin: true },
+      "/realtime/v1": { target: supabaseProxyTarget, changeOrigin: true, ws: true },
+    }
+  : undefined;
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { "@": resolve(projectRoot, "src") } },
   // Worktrees may symlink node_modules to the primary checkout. Vite's test
   // asset loader needs access to that real path for self-hosted font URLs.
-  server: { fs: { allow: [searchForWorkspaceRoot(projectRoot), realpathSync(resolve(projectRoot, "node_modules"))] } },
+  server: {
+    fs: { allow: [searchForWorkspaceRoot(projectRoot), realpathSync(resolve(projectRoot, "node_modules"))] },
+    proxy: supabaseProxy,
+  },
+  preview: { proxy: supabaseProxy },
   assetsInclude: ["**/*.md"],
   build: {
     rollupOptions: {

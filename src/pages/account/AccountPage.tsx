@@ -9,14 +9,10 @@ import {
   capabilityCardsFor,
   ROLE_LABEL,
   resolveIdentity,
-  memberSinceLabel,
   statusMessageFor,
   type AccountStatus,
 } from "../../features/account/model/account";
 import AccountDeletionDialog from "./AccountDeletionDialog";
-import AccountClaimsCard from "./AccountClaimsCard";
-import AccountInquiriesCard from "./AccountInquiriesCard";
-import SavedInstructorsCard from "./SavedInstructorsCard";
 import {
   checkAccountDeletionEligibility,
   deleteCurrentAccount,
@@ -26,13 +22,11 @@ import {
 import { friendlyAuthError } from "../../features/auth/model/authUtils";
 import FormFieldError from "../../shared/forms/FormFieldError";
 import { fieldErrorProps } from "../../shared/forms/fieldErrorProps";
-import { initials } from "../../shared/utils/initials";
 import PageSkeleton from "../../components/account/PageSkeleton";
-import ProfileAvatar from "../../components/profile/ProfileAvatar";
-
 import Button from "../../components/ui/Button";
-import ButtonLink from "../../components/ui/ButtonLink";
 import "./AccountPage.css";
+import { AccountCapabilitiesSection } from "../../features/account/components/AccountCapabilitiesSection";
+import { AccountIdentitySection } from "../../features/account/components/AccountIdentitySection";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -429,91 +423,11 @@ export default function AccountPage() {
       )}
 
       {!isLoading && !error && profile && identity && (
-        <section className="account-page__card account-page__identity">
-          <ProfileAvatar
-            className=""
-            imgClassName="account-page__avatar"
-            emptyClassName="account-page__avatar--initials"
-            photoUrl={profile.avatar_url ?? undefined}
-            initials={initials(identity.name)}
-            alt=""
-          />
-
-          <div className="account-page__identity-body">
-            <div className="account-page__identity-name-row">
-              <span className="account-page__name">{identity.name}</span>
-              <span className="account-page__role-badge">{roleLabel}</span>
-            </div>
-
-            {identity.usernameLine && (
-              <span className="account-page__muted">{identity.usernameLine}</span>
-            )}
-            {identity.usernameMissing && (
-              <span className="account-page__muted account-page__username-missing">
-                Username not set
-              </span>
-            )}
-
-            {user?.email && (
-              <span className="account-page__muted">
-                <span className="account-page__meta-label">Account email:</span> {user.email}
-              </span>
-            )}
-            <span className="account-page__hint">Used for sign-in and account security.</span>
-
-            <span className="account-page__muted">
-              Member since {memberSinceLabel(profile.created_at)}
-            </span>
-          </div>
-
-          <div className="account-page__identity-actions">
-            <ButtonLink to="/profile" variant="primary">
-              View Profile
-            </ButtonLink>
-          </div>
-        </section>
+        <AccountIdentitySection profile={profile} identity={identity} roleLabel={roleLabel} user={user} />
       )}
 
       {!isLoading && !error && profile && identity && (
-        <section
-          className="account-page__capabilities"
-          aria-labelledby="account-capabilities-heading"
-        >
-          <div className="account-page__capabilities-heading">
-            <span className="account-page__eyebrow">What you can do</span>
-            <h2 id="account-capabilities-heading">What you can do</h2>
-          </div>
-          <div className="account-page__capability-grid">
-            {capabilityCards.map((card) => (
-              <article
-                className="account-page__card account-page__capability-card"
-                key={card.title}
-              >
-                <div className="account-page__capability-title-row">
-                  <h3>{card.title}</h3>
-                  <span className="account-page__availability">Available</span>
-                </div>
-                <p>{card.description}</p>
-                <div className="account-page__capability-actions">
-                  {card.links.map((link) => (
-                    <Link
-                      className={`account-page__capability-link${
-                        link.primary ? " account-page__capability-link--primary" : ""
-                      }`}
-                      key={link.to}
-                      to={link.to}
-                    >
-                      {link.label}
-                    </Link>
-                  ))}
-                </div>
-              </article>
-            ))}
-            <AccountClaimsCard />
-            <AccountInquiriesCard />
-            <SavedInstructorsCard />
-          </div>
-        </section>
+        <AccountCapabilitiesSection capabilityCards={capabilityCards} />
       )}
 
       {!isLoading && !error && profile && identity && (

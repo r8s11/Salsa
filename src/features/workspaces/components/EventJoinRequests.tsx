@@ -18,6 +18,7 @@ import { fetchApprovedEventById } from "../../events/api/eventsRepo";
 import { errorMessage } from "../hooks/useEntityWorkspace";
 import "../../listingRequests/components/ListingRequestStatusList.css";
 import ListingRequestStatus from "../../listingRequests/components/ListingRequestStatus";
+import { EventJoinRequestList } from "./EventJoinRequestList";
 
 const STATUS_WORDS: Record<string, string> = {
   pending: "Waiting for the poster",
@@ -189,54 +190,7 @@ export default function EventJoinRequests({ kind, listingId }: { kind: "dj" | "i
           );
           if (mineInvites.length === 0) return <ListingRequestStatus>No pending invitations.</ListingRequestStatus>;
           return (
-            <ul className="lrq-status__list">
-              {mineInvites.map((invite) => (
-                <li key={`${invite.event_id}:${invite.role}`} className="lrq-status__row">
-                  <div className="lrq-status__main">
-                    <p className="lrq-status__headline">
-                      {CREDIT_ROLE_LABELS[invite.role]} · {invite.event_title}
-                    </p>
-                    <p className="lrq-status__meta">After this invitation was removed, consent is required before it returns.</p>
-                  </div>
-                  <div className="lrq-status__main">
-                    <button
-                      type="button"
-                      className="desk__action"
-                      disabled={accept.isPending || decline.isPending}
-                      onClick={async () => {
-                        setError(null);
-                        setStatus(null);
-                        try {
-                          await accept.mutateAsync(invite);
-                          setStatus("Invitation accepted. The credit is on the public lineup.");
-                        } catch (cause) {
-                          setError(errorMessage(cause));
-                        }
-                      }}
-                    >
-                      Accept
-                    </button>
-                    <button
-                      type="button"
-                      className="desk__action"
-                      disabled={accept.isPending || decline.isPending}
-                      onClick={async () => {
-                        setError(null);
-                        setStatus(null);
-                        try {
-                          await decline.mutateAsync(invite);
-                          setStatus("Invitation declined.");
-                        } catch (cause) {
-                          setError(errorMessage(cause));
-                        }
-                      }}
-                    >
-                      Decline
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <EventJoinRequestList mineInvites={mineInvites} accept={accept} decline={decline} setError={setError} setStatus={setStatus} />
           );
         })()
       )}

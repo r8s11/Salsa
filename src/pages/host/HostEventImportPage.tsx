@@ -18,6 +18,7 @@ import {
 import { formatBytes } from "../../shared/utils/formatBytes";
 import { useMyOrganizers } from "../../features/host/hooks/useMyOrganizers";
 import "./HostEventImportPage.css";
+import { HostImportResultCard } from "../../features/host/components/HostImportResultCard";
 
 const CSV_MAX_ROWS = 100;
 
@@ -26,7 +27,6 @@ const STATUS_LABEL: Record<CsvRowStatus, string> = {
   warning: "Warning",
   invalid: "Invalid",
 };
-
 
 function StatusBadge({ status }: { status: CsvRowStatus }) {
   return (
@@ -128,7 +128,6 @@ export default function HostEventImportPage() {
     downloadCsv("salsasegura-import-errors.csv", buildCsvFromRows(headers, dataRows));
   };
 
-
   const includeToggle = (row: HostCsvRowWithDuplicates) =>
     row.duplicates.length > 0 ? (
       <label className="host-import-page__include">
@@ -164,7 +163,6 @@ export default function HostEventImportPage() {
     );
   }
 
-
   if (activeOrganizers.length === 0) {
     return (
       <div>
@@ -177,7 +175,13 @@ export default function HostEventImportPage() {
             </Link>
           }
         />
-        <ContextHelp context={{ surface: "host-events", hasOrganizerAccess: organizers.length > 0, canCreateEvents: false }} />
+        <ContextHelp
+          context={{
+            surface: "host-events",
+            hasOrganizerAccess: organizers.length > 0,
+            canCreateEvents: false,
+          }}
+        />
         <div className="admin-card host-import-page__no-organizer">
           <p>You need an active Owner or Manager membership to import events.</p>
           <Link to="/host/events" className="admin-btn admin-btn--primary">
@@ -208,7 +212,9 @@ export default function HostEventImportPage() {
           </>
         }
       />
-      <ContextHelp context={{ surface: "host-events", hasOrganizerAccess: true, canCreateEvents: true }} />
+      <ContextHelp
+        context={{ surface: "host-events", hasOrganizerAccess: true, canCreateEvents: true }}
+      />
 
       <article className="admin-card host-import-page__instructions">
         <h2>How it works</h2>
@@ -417,42 +423,7 @@ export default function HostEventImportPage() {
       )}
 
       {stage === "done" && importResult && (
-        <article className="admin-card host-import-page__results">
-          <h2>Import Complete</h2>
-          <ul className="host-import-page__results-counts">
-            <li>{importResult.totalRows} events processed</li>
-            <li>{importResult.createdCount} created</li>
-            <li>{importResult.failedCount} failed</li>
-          </ul>
-          {importResult.createdCount > 0 && (
-            <p>
-              Imported events are saved as drafts. To publish one, open it from My Events, choose
-              Edit Event, then Publish Event.
-            </p>
-          )}
-          {importResult.failedCount > 0 && (
-            <div className="admin-banner admin-banner--error" role="alert">
-              <p>The following rows failed to import:</p>
-              <ul>
-                {importResult.rows
-                  .filter((row) => row.outcome === "failed")
-                  .map((row) => (
-                    <li key={row.rowNumber}>
-                      Row {row.rowNumber} — {row.title || "(no title)"}: {row.error}
-                    </li>
-                  ))}
-              </ul>
-            </div>
-          )}
-          <footer className="host-import-page__actions">
-            <Link to="/host/events" className="admin-btn admin-btn--primary">
-              View Events
-            </Link>
-            <button type="button" className="admin-btn admin-btn--secondary" onClick={resetBatch}>
-              Import another file
-            </button>
-          </footer>
-        </article>
+        <HostImportResultCard importResult={importResult} resetBatch={resetBatch} />
       )}
     </div>
   );

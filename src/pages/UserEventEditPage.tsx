@@ -18,12 +18,8 @@ import {
   withdrawOwnEventSubmission,
 } from "../features/admin/api/submissionsRepo";
 import { removeEventFlyer, uploadEventFlyers } from "../features/events/api/eventFlyers";
-import EventForm, {
-  CAPABILITIES,
-  draftToUserPayload,
-} from "../features/events/components/EventForm";
+import { draftToUserPayload } from "../features/events/components/EventForm";
 import type { EventFormDraft } from "../features/events/components/EventForm";
-import EventFlyersField from "../features/events/components/EventFlyersField";
 import {
   MAX_FLYERS_PER_EVENT,
   eventFlyerList,
@@ -41,6 +37,8 @@ import EventCreditRequestsPanel from "../features/events/components/EventCreditR
 import "../styles/forms.css";
 import "./UserEventEditPage.css";
 import Button from "../components/ui/Button";
+import { UserEventEditForm } from "../features/submit-event/components/UserEventEditForm";
+import { type EditFlyer } from "../features/submit-event/components/UserEventEditForm";
 
 function buildUserDraft(event: DatabaseEvent): EventFormDraft {
   const { date, time } = fromEventDateInstant(event.event_date);
@@ -119,12 +117,6 @@ function submissionEditedData(payload: UserEventUpdatePayload): Record<string, u
  * One row of the edit page's flyer list: either an already-persisted flyer
  * (`url`) or a freshly chosen file that uploads on save (`file`).
  */
-type EditFlyer = {
-  id: string;
-  url: string | null;
-  file: File | null;
-  previewUrl: string;
-};
 
 const persistedEditFlyers = (urls: readonly string[]): EditFlyer[] =>
   urls.map((url) => ({ id: url, url, file: null, previewUrl: url }));
@@ -198,10 +190,7 @@ export default function UserEventEditPage() {
   useEffect(() => {
     flyerDraftsRef.current = flyerDrafts;
   }, [flyerDrafts]);
-  useEffect(
-    () => () => Object.values(flyerDraftsRef.current).flat().forEach(revokePreviewUrl),
-    []
-  );
+  useEffect(() => () => Object.values(flyerDraftsRef.current).flat().forEach(revokePreviewUrl), []);
   const setFlyers = (next: EditFlyer[]) => {
     if (!editingEvent) return;
     setFlyerDrafts((current) => ({ ...current, [editingEvent.id]: next }));
@@ -489,53 +478,21 @@ export default function UserEventEditPage() {
           </p>
         )}
         {isEditable && (
-          <form onSubmit={handleSubmit} className="submit-form user-edit-page__form">
-            <EventForm
-              draft={form}
-              onChange={(next) => setDrafts((current) => ({ ...current, [editingEvent.id]: next }))}
-              capabilities={
-                editingEvent.submission_id
-                  ? CAPABILITIES.organizerSubmissionEdit
-                  : CAPABILITIES.organizerEdit
-              }
-              renderFlyerField={() =>
-                !editingEvent.submission_id ? (
-                  <EventFlyersField
-                    items={flyers.map((flyer) => ({
-                      id: flyer.id,
-                      url: flyer.previewUrl,
-                      status: flyer.file ? undefined : "uploaded",
-                      sizeCaption: flyer.file
-                        ? `${(flyer.file.size / (1024 * 1024)).toFixed(1)} MB`
-                        : null,
-                    }))}
-                    onAddFiles={handleFlyersAdd}
-                    onRemove={handleFlyerRemove}
-                    onMove={handleFlyerMove}
-                    disabled={isSaving}
-                  />
-                ) : null
-              }
-            />
-            <div className="user-edit-page__actions">
-              <Button type="submit" loading={isSaving} loadingLabel="Saving…">
-                Save changes
-              </Button>
-              <Button variant="secondary" onClick={() => navigate(returnPath)} disabled={isSaving}>
-                Cancel
-              </Button>
-              {canWithdraw && (
-                <button
-                  type="button"
-                  className="user-edit-page__withdraw"
-                  onClick={() => setShowWithdrawConfirm(true)}
-                  disabled={isSaving}
-                >
-                  Withdraw submission
-                </button>
-              )}
-            </div>
-          </form>
+          <UserEventEditForm
+            handleSubmit={handleSubmit}
+            form={form}
+            setDrafts={setDrafts}
+            editingEvent={editingEvent}
+            flyers={flyers}
+            handleFlyersAdd={handleFlyersAdd}
+            handleFlyerRemove={handleFlyerRemove}
+            handleFlyerMove={handleFlyerMove}
+            isSaving={isSaving}
+            navigate={navigate}
+            returnPath={returnPath}
+            canWithdraw={canWithdraw}
+            setShowWithdrawConfirm={setShowWithdrawConfirm}
+          />
         )}
         {isPublished && <EventEditorsPanel eventId={editingEvent.id} />}
         {(isPublished || isShared) && <EventCreditRequestsPanel eventId={editingEvent.id} />}

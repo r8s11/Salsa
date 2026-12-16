@@ -137,8 +137,8 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
     else void saveEntity(id);
   };
 
-  async function saveEntity(entityId: string | null) {
-    if (savingEntity) return;
+  async function saveEntity(entityId: string | null): Promise<"upload" | "save" | null> {
+    if (savingEntity) return null;
     setImageError(null);
     let imageUrl = form.image_url;
     if (image.file) {
@@ -148,7 +148,7 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
       } catch (error) {
         setImageError(error instanceof Error ? error.message : "Couldn’t upload the image. Try again.");
         setSavingImage(false);
-        return;
+        return "upload";
       }
     }
     try {
@@ -158,8 +158,10 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
       });
       if (entityId) setEditing(false);
       navigate(`${basePath}/${saved.id}`, { replace: true });
+      return null;
     } catch {
       // The mutation exposes its own save error to the form and confirmation.
+      return "save";
     } finally {
       setSavingImage(false);
     }
@@ -185,9 +187,14 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
     setForm(buildEntityForm(null));
     nameInput.current?.focus();
   }
-  const confirmAction = () => {
+  const confirmAction = async () => {
     if (pendingAction === "create") {
-      void saveEntity(null);
+      const failed = await saveEntity(null);
+      // A failed save closes the confirmation so the error surfaces once below
+      // the form instead of trapping the operator in a retry loop. An upload
+      // failure keeps the dialog open so the operator can retry the image.
+      if (failed === "save") setPendingAction(null);
+      return;
     } else if (pendingAction === "archive" && id) {
       void actions.archive(id).then(() => setPendingAction(null)).catch(() => undefined);
     } else if (pendingAction === "merge" && id && mergeId) {

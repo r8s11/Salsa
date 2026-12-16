@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import { Outlet, Link, useLocation } from "react-router-dom";
 import { ChevronRight, Globe2, LogOut, Menu, Palette, Settings2, X } from "lucide-react";
 import { useAuth } from "../contexts/useAuth";
+import { useTheme } from "../contexts/useTheme";
 import AdminThemeOptions from "../features/admin/components/shell/AdminThemeOptions";
 import AdminSidebar from "../features/admin/components/shell/AdminSidebar";
 import AdminRoleBadge from "../features/admin/components/users/AdminRoleBadge";
@@ -111,13 +112,10 @@ export default function AdminLayout() {
       meta.content = previous;
     };
   }, []);
+  const { effectiveTheme } = useTheme();
   useLayoutEffect(() => {
-    const pending = document.documentElement.dataset.pendingAdminTheme;
-    if (pending) {
-      document.querySelector(".admin-shell")?.setAttribute("data-theme", pending);
-      delete document.documentElement.dataset.pendingAdminTheme;
-    }
-  }, []);
+    shellRef.current?.setAttribute("data-theme", effectiveTheme);
+  }, [effectiveTheme]);
 
   const handleSignOut = async () => {
     if (signOutState === "pending") return;

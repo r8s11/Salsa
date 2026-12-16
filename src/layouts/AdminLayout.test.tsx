@@ -198,11 +198,8 @@ describe("AdminLayout", () => {
     try {
       const shell = document.querySelector(".admin-shell");
       expect(shell).not.toBeNull();
-      expect(meta.content).toBe("#0b1326");
-
-      await act(async () => {
-        shell?.setAttribute("data-theme", "light");
-      });
+      // The shell takes the effective theme on mount; no pending handoff.
+      expect(shell).toHaveAttribute("data-theme", "light");
       expect(meta.content).toBe("#f8fafc");
 
       await act(async () => {

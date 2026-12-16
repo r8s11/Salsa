@@ -34,11 +34,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     window.localStorage.setItem(STORAGE_KEY, theme);
   }, [theme]);
 
-  useEffect(() => {
-    const shell = document.querySelector(".admin-shell");
-    shell?.setAttribute("data-theme", effectiveTheme);
-  }, [effectiveTheme]);
-
   const setTheme = useCallback((next: Theme) => setThemeState(next), []);
 
   return (

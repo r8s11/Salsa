@@ -8,7 +8,7 @@ describe("phase3 smoke", () => {
     for (const k of keys) {
       const Comp = Components[k as keyof typeof Components] as (props?: unknown) => unknown;
       if (typeof Comp === "function") {
-        const { unmount } = render(Comp() as never);
+        const { unmount } = render(Comp({}) as never);
         unmount();
       }
     }

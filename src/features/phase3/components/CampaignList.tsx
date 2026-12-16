@@ -21,7 +21,7 @@ export interface CampaignSummary {
 }
 
 export interface CampaignListProps {
-  campaigns: CampaignSummary[];
+  campaigns?: CampaignSummary[];
   /** Search/filter/sort controls supplied by the parent, rendered above the list. */
   toolbar?: ReactNode;
   /** Shown when the parent permits opening a campaign. */
@@ -40,7 +40,7 @@ export interface CampaignListProps {
 }
 
 export function CampaignList({
-  campaigns,
+  campaigns = [],
   toolbar,
   onOpen,
   canManage = false,

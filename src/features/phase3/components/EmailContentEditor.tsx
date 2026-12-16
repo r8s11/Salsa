@@ -21,11 +21,6 @@ export interface EmailContentEditorProps {
   error?: string | null;
 }
 
-export const EMAIL_CONTENT_RULES = {
-  subjectMax: 100,
-  bodyMax: 1000,
-  previewTextMax: 150,
-};
 
 function fits(value: string, max?: number): boolean {
   return max === undefined || value.length <= max;

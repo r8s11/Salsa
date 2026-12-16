@@ -5,7 +5,7 @@ const PURPOSES = ["event announcement", "lineup reveal", "reminder", "thank-you"
 export interface CampaignTemplateSectionProps {
   onPurposeChange: ((purpose: string | null) => void) | undefined;
   purposeFilter: string | null;
-  visible: CampaignTemplate[];
+  visible?: CampaignTemplate[];
   emptyMessage: string;
   onSelect: ((template: CampaignTemplate) => void) | undefined;
 }
@@ -13,7 +13,7 @@ export interface CampaignTemplateSectionProps {
 export function CampaignTemplateSection({
   onPurposeChange,
   purposeFilter,
-  visible,
+  visible = [],
   emptyMessage,
   onSelect,
 }: CampaignTemplateSectionProps) {

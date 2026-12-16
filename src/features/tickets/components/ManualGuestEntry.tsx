@@ -1,7 +1,7 @@
 import { useId } from "react";
 
 /** The admission categories event_attendees allows. */
-export const ADMISSION_CATEGORIES = ["guest", "comp", "staff", "performer", "instructor", "walk_in"] as const;
+const ADMISSION_CATEGORIES = ["guest", "comp", "staff", "performer", "instructor", "walk_in"] as const;
 export type AdmissionCategory = (typeof ADMISSION_CATEGORIES)[number];
 
 export interface ManualGuestDraft {

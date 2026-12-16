@@ -191,7 +191,8 @@ export function slugPreview(name: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-const identityName = (name: string) => name.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ");
+/** How two records of one entity are compared: compatibility-normalized, trimmed, lowercased, single-spaced. */
+export const identityName = (name: string) => name.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ");
 
 /**
  * Rows that look like the one being typed: the same name (exact after

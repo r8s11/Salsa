@@ -1,11 +1,11 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { TriangleAlert } from "lucide-react";
 import type { Dispatch, FormEvent, RefObject, SetStateAction } from "react";
 import type { UseMutateAsyncFunction } from "@tanstack/react-query";
 import AdminField from "../../components/common/AdminField";
 import AdminEntitySelect from "../components/AdminEntitySelect";
-import { findEntityDuplicates, slugPreview, statusText, type EntityKind, type EntityStatus } from "../model";
+import { entityAdminPath, findEntityDuplicates, identityName, slugPreview, statusText, type EntityKind, type EntityStatus } from "../model";
 import { NYC_SUBLOCATIONS } from "../../../metros/model/sublocation";
 import AdminEntityImageField from "../components/AdminEntityImageField";
 import type { EntityForm, AdminEntityRow } from "../model";
@@ -58,17 +58,18 @@ export function AdminEntityForm({ formRef, submit, savingEntity, validationError
   const copiedTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
   const slugLocked = !creating && Boolean(current?.slug);
-  const dupesId = useId();
   const matches = useMemo(
     () => (creating ? findEntityDuplicates(duplicates, form, current?.id) : []),
     [creating, duplicates, form, current?.id]
   );
   const effectiveSlug = form.slug.trim() || slugPreview(form.name);
-  // The instructor's organization is the school it teaches at; an exact name match earns its record link.
-  const chosenSchool = schools?.find((school) => school.name.trim().toLowerCase() === form.organization.trim().toLowerCase());
+  // The instructor's organization is the school it teaches at; the same identity match as the
+  // duplicate radar (case, accents and extra spaces ignored) earns its record link.
+  const chosenSchool = schools?.find((school) => identityName(school.name) === identityName(form.organization));
   // A matched school lends its facts to the new instructor; each is one click and only fills an empty field.
+  // City is not offered: an instructor's city is a metro slug, while a school's is a free-text locality,
+  // so copying it would write an unregistered value into a select.
   const schoolFills = chosenSchool ? ([
-    ["city", "City", chosenSchool.city],
     ["website", "Website", chosenSchool.website],
     ["instagram", "Instagram", chosenSchool.instagram],
   ] as const).filter(([field, , value]) => value && !String(form[field] ?? "").trim()) : [];
@@ -103,16 +104,17 @@ export function AdminEntityForm({ formRef, submit, savingEntity, validationError
     </fieldset>
 
     {matches.length > 0 && (
-      <div className="admin-banner admin-banner--warning admin-entity-page__duplicates" role="alert" id={dupesId}>
+      <div className="admin-banner admin-banner--warning admin-entity-page__duplicates" role="status">
         <p><TriangleAlert size={16} aria-hidden="true" /> Possible {matches.length === 1 ? "duplicate" : "duplicates"}:</p>
         <ul>
           {matches.slice(0, 3).map((row) => (
             <li key={row.id}>
-              <Link to={`${entityPath}/${row.id}`}>{row.name}</Link>
+              <Link to={`${entityPath}/${row.id}`} target="_blank" rel="noreferrer">{row.name}<span className="admin-visually-hidden"> (opens in a new tab)</span></Link>
               <span>{row.city ? ` · ${cityOptions.find((metro) => metro.slug === row.city)?.name ?? row.city}` : ""} · {statusText(row.status)}</span>
             </li>
           ))}
         </ul>
+        {matches.length > 3 && <p className="admin-form__helper">{matches.length - 3} more {matches.length - 3 === 1 ? "match is" : "matches are"} not shown.</p>}
         <p className="admin-form__helper">Open the existing record and edit it instead, unless this is a different {labels.singular.toLowerCase()}.</p>
       </div>
     )}
@@ -133,8 +135,8 @@ export function AdminEntityForm({ formRef, submit, savingEntity, validationError
         </AdminField>
         {chosenSchool && (
           <div className="admin-entity-page__school-match" role="group" aria-label={`Link to ${chosenSchool.name}`}>
-            <Link to={`${entityPath}/${chosenSchool.id}`} className="admin-entity-page__school-link">{chosenSchool.name}</Link>
-            <span>{chosenSchool.city ? cityOptions.find((metro) => metro.slug === chosenSchool.city)?.name ?? chosenSchool.city : "No city"} · {statusText(chosenSchool.status)}</span>
+            <Link to={`${entityAdminPath("school")}/${chosenSchool.id}`} className="admin-entity-page__school-link" target="_blank" rel="noreferrer">{chosenSchool.name}<span className="admin-visually-hidden"> (opens in a new tab)</span></Link>
+            <span>{chosenSchool.city ?? "No city"}</span>
             {schoolFills.map(([field, label, value]) => (
               <button key={field} type="button" className="admin-btn admin-btn--ghost admin-btn--sm" onClick={() => update(field, value ?? "")}>Use its {label.toLowerCase()}</button>
             ))}

@@ -61,7 +61,8 @@
 .admin-entity-page__record .admin-card { margin: 0; padding: clamp(1rem, 2.5vw, 1.5rem); }
 .admin-entity-page .admin-card:not(.admin-confirm-dialog) > h2 { margin: 0 0 .75rem; font-family: var(--font-display); font-size: 1.125rem; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; color: var(--admin-text-strong); text-wrap: balance; }
 .admin-entity-page .admin-card__head h2 { font-family: var(--font-display); font-size: 1.125rem; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; color: var(--admin-text-strong); }
-.admin-entity-page .admin-card > h2 > span { color: var(--admin-text-muted); font-weight: 500; }
+/* Epilogue ships 400/600/700/800: 500 is synthesized, a smeared fake weight. */
+.admin-entity-page .admin-card > h2 > span { color: var(--admin-text-muted); font-weight: 400; }
 .admin-entity-page__quiet { margin: 0; color: var(--admin-text-muted); }
 
 .admin-entity-page__form { max-width: var(--entity-form-measure); }
@@ -84,7 +85,12 @@
 .admin-entity-page__form .admin-field > :is(.admin-input, .admin-textarea, .admin-select-wrap) { align-self: start; }
 /* Helper lines are prose under a 44rem control; cap their measure so a long explanation stays readable. */
 .admin-entity-page__form :is(.admin-field__helper, .admin-form__helper) { max-width: 65ch; }
-.admin-entity-page__form .admin-field label { font-family: var(--font-ui); letter-spacing: .01em; }
+/* A label is one short UI line, not body copy: it inherits the body's 1.65 leading
+   otherwise, which opens a 23px line box above every control. */
+.admin-entity-page__form .admin-field label { font-family: var(--font-ui); letter-spacing: .01em; line-height: 1.3; text-box: trim-both cap alphabetic; }
+/* Helper lines are prose and wrap to two or three lines in a half column:
+   `pretty` keeps the last line from ending on a lone word. */
+.admin-entity-page__form :is(.admin-field__helper, .admin-form__helper) { text-wrap: pretty; }
 /* The slug is an identifier read character by character (DESIGN.md › Identifier), like the directory row and the header meta. */
 .admin-entity-page__form .admin-entity-page__ident-input { font-family: var(--font-mono); font-size: .8125rem; }
 /* The locked slug stays readable and copyable: the input keeps its width, the copy action rides beside it. */
@@ -100,21 +106,24 @@
 .admin-entity-page__form .admin-form__actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: flex-end; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--admin-border); }
 .admin-entity-page__form .admin-form__actions .admin-btn { flex: 1 1 auto; justify-content: center; }
 /* The organization matched a school: the record link, where it is, and one-click fills for empty fields. */
-.admin-entity-page__school-match { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .75rem; padding: .5rem .75rem; border: 1px solid var(--admin-border); border-radius: var(--admin-radius); background: var(--admin-surface-subtle); font-size: .8125rem; }
+.admin-entity-page__school-match { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .75rem; padding: .5rem .75rem; border: 1px solid var(--admin-border); border-radius: var(--admin-radius); background: var(--admin-surface-subtle); font-size: .8125rem; line-height: 1.35; }
 .admin-entity-page__school-link { color: var(--admin-brand-text); font-weight: 600; }
-.admin-entity-page__school-match > span { color: var(--admin-text-muted); }
+.admin-entity-page__school-match > span { color: var(--admin-text-muted); font-variant-numeric: tabular-nums; }
 /* Create queue: staged entities as removable cards, above the form that will save them. */
 .admin-entity-queue { display: grid; gap: .75rem; max-width: var(--entity-form-measure); margin: 0; padding: 1rem 1.25rem; }
 .admin-entity-queue__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
-.admin-entity-queue__head h2 { margin: 0; font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--admin-text-strong); }
-.admin-entity-queue__head h2 span { color: var(--admin-text-muted); font-weight: 500; }
+.admin-entity-queue__head h2 { margin: 0; font-family: var(--font-display); font-size: 1rem; font-weight: 700; line-height: 1.3; color: var(--admin-text-strong); }
+.admin-entity-queue__head h2 span { color: var(--admin-text-muted); font-weight: 400; }
 .admin-entity-queue__list { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
 /* Name over its facts, remove pinned to the end: the name owns the whole row width at any
    viewport, instead of a middle column squeezing it to min-content on a phone. */
 .admin-entity-queue__item { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name remove" "meta remove"; align-items: start; gap: .1rem .75rem; padding: .45rem .6rem; border: 1px solid var(--admin-border); border-radius: var(--admin-radius); background: var(--admin-surface-subtle); }
 .admin-entity-queue__item--repeated { border-color: var(--admin-warning-border); background: var(--admin-warning-tint); }
-.admin-entity-queue__name { grid-area: name; min-width: 0; font-weight: 600; color: var(--admin-text-strong); overflow-wrap: anywhere; }
-.admin-entity-queue__meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: .1rem .5rem; color: var(--admin-text-muted); font-size: .8125rem; }
+/* The entry's title at the desk-entry-title size, 600 like the directory row's name:
+   Be Vietnam Pro ships 400/500/600 here, so 700 would be a synthesized smeared bold.
+   16px body with body leading also opened a 26px line box on a one-line name. */
+.admin-entity-queue__name { grid-area: name; min-width: 0; font-size: .9375rem; font-weight: 600; line-height: 1.3; color: var(--admin-text-strong); overflow-wrap: anywhere; }
+.admin-entity-queue__meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: .1rem .5rem; color: var(--admin-text-muted); font-size: .8125rem; line-height: 1.35; }
 /* The repeat is a verdict, not a fact about the city: same line, its own warning ink. */
 .admin-entity-queue__repeat { color: var(--admin-warning); font-weight: 600; }
 /* The shared .admin-shell .admin-icon-btn rule otherwise wins on specificity and keeps 32px;
@@ -124,10 +133,10 @@
    The shared banner is one horizontal row; this one stacks a list and two lines, so it is
    a grid of full-width rows instead of a row that squeezes each child to min-content. */
 .admin-entity-page .admin-entity-page__form .admin-entity-page__duplicates { display: grid; gap: .35rem; margin: 1rem 0 0; }
-.admin-entity-page__duplicates > p:first-child { display: flex; align-items: center; gap: .4rem; margin: 0; font-weight: 600; }
+.admin-entity-page__duplicates > p:first-child { display: flex; align-items: center; gap: .4rem; margin: 0; font-weight: 600; line-height: 1.3; }
 .admin-entity-page__duplicates > p:first-child svg { flex: 0 0 auto; color: var(--admin-warning); }
 .admin-entity-page__duplicates ul { display: grid; gap: .2rem; margin: 0; padding: 0; list-style: none; }
-.admin-entity-page__duplicates li { display: flex; flex-wrap: wrap; gap: .1rem .4rem; font-size: .875rem; font-variant-numeric: tabular-nums; }
+.admin-entity-page__duplicates li { display: flex; flex-wrap: wrap; gap: .1rem .4rem; font-size: .875rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .admin-entity-page__duplicates a { color: var(--admin-text-strong); font-weight: 600; }
 .admin-entity-page__duplicates span { color: var(--admin-text-muted); }
 .admin-entity-page__duplicates .admin-form__helper { margin: 0; }

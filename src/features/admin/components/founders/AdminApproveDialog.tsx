@@ -1,5 +1,6 @@
 import { useId, useRef } from "react";
 import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog";
+import "../common/AdminDialog.css";
 import "./AdminApproveDialog.css";
 
 interface AdminApproveDialogProps {
@@ -32,7 +33,7 @@ export default function AdminApproveDialog({
   if (!isOpen) return null;
 
   return (
-    <div className="admin-approve-dialog__overlay" onClick={onBackdropClick}>
+    <div className="admin-dialog-overlay admin-approve-dialog__overlay" onClick={onBackdropClick}>
       <div
         ref={dialogRef}
         className="admin-approve-dialog admin-card"
@@ -55,7 +56,7 @@ export default function AdminApproveDialog({
           the email fails, the approval will still be saved and you can resend the invitation later.
         </p>
 
-        <div className="admin-approve-dialog__actions">
+        <div className="admin-dialog-actions">
           <button
             type="button"
             className="admin-btn admin-btn--secondary"

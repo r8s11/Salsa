@@ -18,7 +18,6 @@ import {
   type ActivityAuditLog,
   type ActivityFilters,
 } from "../model/auditActivityQuery";
-import "./AdminActivityPage.css";
 import "../components/common/AdminPage.css";
 
 export default function AdminActivityPage() {

@@ -291,7 +291,7 @@ export default function AdminVenueForm({
               )}
               <button
                 type="button"
-                className="admin-btn admin-btn--secondary admin-btn--small"
+                className="admin-btn admin-btn--secondary admin-btn--sm"
                 onClick={() => {
                   document.getElementById("venue-address-line1")?.focus();
                 }}

@@ -1,0 +1,159 @@
+/* The founder invitation panel. Lives with its component, not with the
+   founder request page that happens to render it. */
+.invitation-section .empty {
+  color: var(--admin-text-muted);
+  font-style: italic;
+}
+
+.invitation-section h3 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  color: var(--admin-text-strong);
+}
+
+.invitation-email-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.invitation-email-status--not_sent {
+  color: var(--admin-text-muted);
+}
+
+.invitation-email-status--attempting {
+  color: var(--admin-warning);
+}
+
+.invitation-email-status--sent {
+  color: var(--admin-success);
+}
+
+.invitation-email-status--failed {
+  color: var(--admin-danger);
+}
+
+.invitation-success {
+  color: var(--admin-success);
+  font-size: 0.875rem;
+  margin-top: 8px;
+}
+
+.invitation-dev-link {
+  display: block;
+  margin-top: 12px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--admin-text-muted);
+  font-size: 0.75rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.invitation-dev-link:hover:not(:disabled) {
+  color: var(--admin-text-secondary);
+}
+
+.invitation-dev-link:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.invitation-status-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.invitation-display-status {
+  font-weight: 600;
+  color: var(--admin-text-primary);
+}
+
+.invitation-meta {
+  font-size: 0.875rem;
+  color: var(--admin-text-muted);
+}
+
+.invitation-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.invitation-token-reveal {
+  margin-top: 16px;
+  padding: 16px;
+  background: var(--admin-warning-tint);
+  border: 1px solid var(--admin-warning-border);
+  border-radius: var(--admin-radius);
+}
+
+.invitation-token-reveal p {
+  margin: 0 0 8px;
+  font-size: 0.875rem;
+  color: var(--admin-text-primary);
+}
+
+.invitation-token-reveal .invitation-link-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.invitation-token-reveal code {
+  flex: 1;
+  padding: 8px 12px;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  font-size: 0.8125rem;
+  word-break: break-all;
+  color: var(--admin-text-primary);
+}
+
+.invitation-error {
+  color: var(--admin-danger);
+  font-size: 0.875rem;
+  margin-top: 8px;
+}
+
+.invitation-history {
+  margin-top: 24px;
+  border-top: 1px solid var(--admin-border);
+  padding-top: 20px;
+}
+
+.invitation-history h4 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+}
+
+.invitation-history__item {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.invitation-history__heading,
+.invitation-history__attempt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  justify-content: space-between;
+}
+
+.invitation-history__heading span,
+.invitation-history__attempt {
+  color: var(--admin-text-muted);
+  font-size: 0.8125rem;
+}
+
+.invitation-history__attempt {
+  justify-content: flex-start;
+  margin-top: 8px;
+}

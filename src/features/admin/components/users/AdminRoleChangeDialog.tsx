@@ -6,6 +6,7 @@ import {
   type UserRole,
 } from "../../model/usersQuery";
 import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog";
+import "../common/AdminDialog.css";
 import "./AdminRoleChangeDialog.css";
 
 interface AdminRoleChangeDialogProps {
@@ -50,7 +51,7 @@ export default function AdminRoleChangeDialog({
   });
 
   return (
-    <div className="admin-role-change-dialog__overlay" onClick={onBackdropClick}>
+    <div className="admin-dialog-overlay admin-role-change-dialog__overlay" onClick={onBackdropClick}>
       <div
         ref={dialogRef}
         className="admin-role-change-dialog admin-card"
@@ -101,7 +102,7 @@ export default function AdminRoleChangeDialog({
           </p>
         )}
 
-        <div className="admin-role-change-dialog__actions">
+        <div className="admin-dialog-actions">
           <button
             type="button"
             className="admin-btn admin-btn--secondary"

@@ -1,21 +1,5 @@
 /* Page-specific overrides only — base styles in AdminPage.css */
 
-/* Empty state variants use page-specific class for state marks */
-.admin-events-page__empty--new .admin-page__empty-mark {
-  background: var(--admin-brand-tint);
-  color: var(--admin-brand-text);
-}
-
-.admin-events-page__empty--clear .admin-page__empty-mark {
-  background: var(--admin-success-tint);
-  color: var(--admin-success);
-}
-
-.admin-events-page__empty--quiet .admin-page__empty-mark {
-  background: var(--admin-warning-tint);
-  color: var(--admin-warning);
-}
-
 /* Table card overflow behavior */
 .admin-events-page__table-card .admin-events-cards {
   padding: 16px;

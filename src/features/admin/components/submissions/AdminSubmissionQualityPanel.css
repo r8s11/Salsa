@@ -79,27 +79,3 @@
   color: var(--admin-text-muted);
 }
 
-.admin-submission-quality__tier-badge {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  padding: 2px 7px;
-  border-radius: var(--radius-sm);
-  flex-shrink: 0;
-}
-
-.admin-submission-quality__tier-badge--required {
-  background: var(--admin-danger-tint);
-  color: var(--admin-danger-strong);
-}
-
-.admin-submission-quality__tier-badge--recommended {
-  background: var(--admin-warning-tint);
-  color: var(--admin-warning);
-}
-
-.admin-submission-quality__tier-badge--optional {
-  background: var(--admin-surface-secondary);
-  color: var(--admin-text-muted);
-}

@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from "react";
 import { displayNameFor, type AdminUserRow } from "../../model/usersQuery";
 import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog";
+import "../common/AdminDialog.css";
 import "./AdminFlagUserDialog.css";
 
 interface AdminFlagUserDialogProps {
@@ -49,7 +50,7 @@ export default function AdminFlagUserDialog({
   };
 
   return (
-    <div className="admin-flag-user-dialog__overlay" onClick={onBackdropClick}>
+    <div className="admin-dialog-overlay admin-flag-user-dialog__overlay" onClick={onBackdropClick}>
       <div
         ref={dialogRef}
         className="admin-flag-user-dialog admin-card"
@@ -100,7 +101,7 @@ export default function AdminFlagUserDialog({
           </p>
         )}
 
-        <div className="admin-flag-user-dialog__actions">
+        <div className="admin-dialog-actions">
           <button
             type="button"
             className="admin-btn admin-btn--secondary"

@@ -5,6 +5,7 @@ import {
   type RejectionReasonCode,
 } from "../../model/organizerRequestsQuery";
 import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog";
+import "../common/AdminDialog.css";
 import "./AdminRejectOrganizerDialog.css";
 
 const REJECTION_REASONS: RejectionReasonCode[] = [
@@ -61,7 +62,10 @@ export default function AdminRejectOrganizerDialog({
   };
 
   return (
-    <div className="admin-reject-organizer-dialog__overlay" onClick={onBackdropClick}>
+    <div
+      className="admin-dialog-overlay admin-reject-organizer-dialog__overlay"
+      onClick={onBackdropClick}
+    >
       <div
         ref={dialogRef}
         className="admin-reject-organizer-dialog admin-card"

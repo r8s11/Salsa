@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from "react";
 import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog";
 import AdminErrorBanner from "../common/AdminErrorBanner";
+import "../common/AdminDialog.css";
 import "./AdminRejectSubmissionDialog.css";
 
 interface AdminRejectSubmissionDialogProps {
@@ -50,7 +51,10 @@ export default function AdminRejectSubmissionDialog({
   const confirmDisabled = isBusy || (reason === "other" && note.trim() === "");
 
   return (
-    <div className="admin-reject-submission-dialog__overlay" onClick={onBackdropClick}>
+    <div
+      className="admin-dialog-overlay admin-reject-submission-dialog__overlay"
+      onClick={onBackdropClick}
+    >
       <div
         ref={dialogRef}
         className="admin-reject-submission-dialog admin-card"
@@ -117,7 +121,7 @@ export default function AdminRejectSubmissionDialog({
           </p>
         </div>
 
-        <div className="admin-reject-submission-dialog__actions">
+        <div className="admin-dialog-actions">
           <button
             type="button"
             className="admin-btn admin-btn--secondary"

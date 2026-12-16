@@ -116,24 +116,6 @@
   font-size: 0.875rem;
 }
 
-/* Empty state */
-.admin-activity-table__empty {
-  padding: 48px;
-  text-align: center;
-}
-
-.admin-activity-table__empty p {
-  color: var(--admin-text-muted);
-  margin: 8px 0 0;
-}
-
-/* ----------------------------------------
-   Category chips — reuse admin-chip with category color variants
-   ---------------------------------------- */
-.admin-activity-table__category {
-  display: inline-block;
-}
-
 /* ----------------------------------------
    Mobile card stack (<768px)
    ---------------------------------------- */
@@ -178,18 +160,6 @@
   color: var(--admin-text-muted);
 }
 
-.admin-activity-cards__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.admin-activity-cards__actions .admin-btn {
-  min-height: 44px;
-  flex: 1 1 auto;
-}
-
 @media (min-width: 768px) {
   .admin-activity-cards {
     display: none;
@@ -200,14 +170,3 @@
   }
 }
 
-.admin-visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
-}

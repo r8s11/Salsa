@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog";
+import "../common/AdminDialog.css";
 import "./AdminRejectFounderDialog.css";
 
 const REASONS: { code: string; label: string }[] = [
@@ -44,7 +45,7 @@ export default function AdminRejectFounderDialog({
   if (!isOpen) return null;
 
   return (
-    <div className="admin-reject-dialog__overlay" onClick={onBackdropClick}>
+    <div className="admin-dialog-overlay admin-reject-dialog__overlay" onClick={onBackdropClick}>
       <div
         ref={dialogRef}
         className="admin-reject-dialog admin-card"

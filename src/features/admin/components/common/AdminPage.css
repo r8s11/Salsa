@@ -9,23 +9,6 @@
   padding: 24px;
 }
 
-/* ── Page header helpers ── */
-.admin-page__header {
-  margin-bottom: 24px;
-}
-
-.admin-page__back {
-  display: inline-block;
-  margin-bottom: 16px;
-  font-size: 0.875rem;
-  color: var(--admin-text-muted);
-  text-decoration: none;
-}
-
-.admin-page__back:hover {
-  text-decoration: underline;
-}
-
 /* ── Result count ── */
 .admin-page__result-count {
   margin: 0 0 12px;
@@ -114,55 +97,8 @@
   padding: 16px;
 }
 
-/* ── Cards view ── */
-.admin-page__cards {
-  padding: 16px;
-}
-
-/* ── Section headings ── */
-.admin-page__section-heading {
-  margin: 0 0 16px;
-}
-
-.admin-page__section-heading h2 {
-  margin: 0;
-  color: var(--admin-text-strong);
-  font-size: 1.125rem;
-}
-
-.admin-page__section-heading p {
-  margin: 6px 0 0;
-  color: var(--admin-text-muted);
-  font-size: 0.875rem;
-  line-height: 1.5;
-}
-
-/* ── Metrics grid ── */
-.admin-page__metrics-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 28px;
-}
-
-/* ── Responsive max-width variants ── */
-@media (min-width: 1024px) {
-  .admin-page--wide {
-    padding: 32px;
-  }
-
-  .admin-page--detail {
-    max-width: 960px;
-    padding: 32px;
-  }
-}
-
 @media (max-width: 767.98px) {
   .admin-page {
-    padding: 16px;
-  }
-
-  .admin-page--detail {
     padding: 16px;
   }
 }

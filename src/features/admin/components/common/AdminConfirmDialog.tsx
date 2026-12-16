@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog";
+import "./AdminDialog.css";
 import "./AdminConfirmDialog.css";
 
 interface AdminConfirmDialogProps {
@@ -74,7 +75,7 @@ export default function AdminConfirmDialog({
   };
 
   return (
-    <div className="admin-confirm-dialog__overlay" onClick={onBackdropClick}>
+    <div className="admin-dialog-overlay admin-confirm-dialog__overlay" onClick={onBackdropClick}>
       <div
         className="admin-confirm-dialog admin-card"
         role="dialog"
@@ -113,7 +114,7 @@ export default function AdminConfirmDialog({
             {error}
           </p>
         )}
-        <div className="admin-confirm-dialog__actions">
+        <div className="admin-dialog-actions">
           <button
             type="button"
             className="admin-btn admin-btn--secondary"

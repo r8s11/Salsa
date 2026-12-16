@@ -14,6 +14,7 @@ import {
   type OrganizerMemberRole,
 } from "../../model/organizerAccess";
 import { displayNameFor, type AdminUserRow } from "../../model/usersQuery";
+import "../common/AdminDialog.css";
 import "./AssignOrganizerMemberDialog.css";
 
 export interface FixedUser {
@@ -138,7 +139,7 @@ export default function AssignOrganizerMemberDialog({
   const errorText = assign.error ? organizerAccessErrorMessage(assign.error) : null;
 
   return (
-    <div className="assign-organizer__overlay" onClick={onBackdropClick}>
+    <div className="admin-dialog-overlay assign-organizer__overlay" onClick={onBackdropClick}>
       <div
         ref={dialogRef}
         className="assign-organizer admin-card"

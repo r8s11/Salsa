@@ -76,11 +76,6 @@
   padding: 0 8px;
 }
 
-.admin-organizer-requests-table__actions {
-  display: flex;
-  justify-content: flex-end;
-}
-
 .admin-organizer-requests-table__error {
   background: var(--admin-danger-tint);
 }

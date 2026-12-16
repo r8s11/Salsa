@@ -110,14 +110,6 @@
   padding: 16px;
 }
 
-.admin-taxonomy-cards__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-
 .admin-taxonomy-cards__body {
   min-width: 0;
 }
@@ -141,18 +133,6 @@
   margin: 4px 0 0;
   color: var(--admin-text-muted);
   font-size: 0.8125rem;
-}
-
-.admin-taxonomy-cards__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.admin-taxonomy-cards__actions .admin-btn {
-  min-height: 44px;
-  flex: 1 1 auto;
 }
 
 /* ------------------------------------

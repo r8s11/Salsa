@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { X } from "lucide-react";
 import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog";
+import "./AdminDialog.css";
 import "./AdminFilterDrawer.css";
 
 export type FilterFieldType = "select" | "multiselect" | "search" | "date" | "sort";
@@ -206,7 +207,7 @@ export default function AdminFilterDrawer({
   if (!open) return null;
 
   return (
-    <div className="admin-filter-drawer__overlay" onClick={onBackdropClick}>
+    <div className="admin-dialog-overlay admin-filter-drawer__overlay" onClick={onBackdropClick}>
       <div
         ref={dialogRef}
         className="admin-filter-drawer admin-card"

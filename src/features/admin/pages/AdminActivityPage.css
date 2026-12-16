@@ -1,9 +1,0 @@
-/* Page-specific overrides only — base styles in AdminPage.css */
-
-.admin-activity-page__toolbar-card {
-  /* Override for this page's toolbar card spacing */
-  margin: 16px 0 24px;
-  padding: 16px;
-}
-
-/* No other page-specific styles needed */

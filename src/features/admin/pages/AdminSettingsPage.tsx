@@ -249,9 +249,9 @@ export default function AdminSettingsPage() {
     return (
       <section className="admin-page admin-settings" aria-busy="true">
         <AdminPageHeader title="Settings" description="Configure SalsaSegura platform behavior" />
-        <div className="admin-settings__skeleton" />
-        <div className="admin-settings__skeleton" />
-        <div className="admin-settings__skeleton" />
+        <div className="admin-skeleton admin-settings__skeleton" />
+        <div className="admin-skeleton admin-settings__skeleton" />
+        <div className="admin-skeleton admin-settings__skeleton" />
       </section>
     );
   }
@@ -278,9 +278,9 @@ export default function AdminSettingsPage() {
     return (
       <section className="admin-page admin-settings" aria-busy="true">
         <AdminPageHeader title="Settings" description="Configure SalsaSegura platform behavior" />
-        <div className="admin-settings__skeleton" />
-        <div className="admin-settings__skeleton" />
-        <div className="admin-settings__skeleton" />
+        <div className="admin-skeleton admin-settings__skeleton" />
+        <div className="admin-skeleton admin-settings__skeleton" />
+        <div className="admin-skeleton admin-settings__skeleton" />
       </section>
     );
   }

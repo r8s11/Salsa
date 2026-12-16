@@ -1,12 +1,6 @@
+/* .admin-dialog-overlay owns the scrim; this dialog only stacks itself. */
 .admin-reject-organizer-dialog__overlay {
-  position: fixed;
-  inset: 0;
   z-index: 80;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: var(--admin-overlay);
 }
 
 .admin-reject-organizer-dialog {
@@ -37,7 +31,9 @@
   font-size: 0.875rem;
 }
 
-.admin-field {
+/* Scoped to this dialog: bare .admin-field/.admin-select/.admin-textarea
+   here would leak into every admin form sharing the entry chunk. */
+.admin-reject-organizer-dialog .admin-field {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -49,7 +45,7 @@
   margin-top: 4px;
 }
 
-.admin-select {
+.admin-reject-organizer-dialog .admin-select {
   padding: 6px 10px;
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius);
@@ -58,7 +54,7 @@
   font-size: 0.875rem;
 }
 
-.admin-textarea {
+.admin-reject-organizer-dialog .admin-textarea {
   padding: 8px 10px;
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius);

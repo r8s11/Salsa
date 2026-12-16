@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog";
+import "../common/AdminDialog.css";
 import "./AdminMergeTaxonomyDialog.css";
 import type { TaxonomyTerm } from "../../model/taxonomy";
 
@@ -30,10 +31,13 @@ export default function AdminMergeTaxonomyDialog({
   const keep = sameCategory.find((candidate) => candidate.id === keepId);
 
   return (
-    <div className="admin-dialog-backdrop" onClick={onBackdropClick}>
+    <div
+      className="admin-dialog-overlay admin-merge-taxonomy-dialog__overlay"
+      onClick={onBackdropClick}
+    >
       <div
         ref={dialogRef}
-        className="admin-card admin-card--dialog"
+        className="admin-card admin-merge-taxonomy-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -73,7 +77,7 @@ export default function AdminMergeTaxonomyDialog({
           The source term will be archived. This cannot be undone automatically.
         </p>
 
-        <div className="admin-dialog__actions">
+        <div className="admin-dialog-actions">
           <button type="button" className="admin-btn admin-btn--secondary" onClick={onClose}>
             Cancel
           </button>

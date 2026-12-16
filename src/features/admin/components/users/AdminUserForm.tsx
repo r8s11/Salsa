@@ -7,6 +7,7 @@ import type {
   CreatedAccount,
   InviteDelivery,
 } from "../../api/profilesRepo";
+import "../common/AdminDialog.css";
 import "./AdminUserForm.css";
 
 interface AdminUserFormProps {
@@ -53,7 +54,7 @@ export default function AdminUserForm({
   };
 
   return (
-    <div className="admin-user-form__overlay" onMouseDown={onBackdropClick}>
+    <div className="admin-dialog-overlay admin-user-form__overlay" onMouseDown={onBackdropClick}>
       <div
         ref={dialogRef}
         className="admin-user-form admin-card"

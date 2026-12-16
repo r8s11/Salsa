@@ -141,15 +141,8 @@
   min-width: 44px;
 }
 
+/* Shimmer comes from the shared .admin-skeleton; this only sizes the block. */
 .admin-shell .admin-settings__skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--admin-surface-secondary) 25%,
-    var(--admin-skeleton-highlight) 37%,
-    var(--admin-surface-secondary) 63%
-  );
-  background-size: 400% 100%;
-  border-radius: var(--admin-radius);
   height: 180px;
   margin-bottom: 20px;
 }

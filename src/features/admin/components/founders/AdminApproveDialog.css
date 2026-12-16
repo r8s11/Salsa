@@ -1,12 +1,6 @@
+/* .admin-dialog-overlay owns the scrim; this dialog only stacks itself. */
 .admin-approve-dialog__overlay {
-  position: fixed;
-  inset: 0;
   z-index: 80;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: var(--admin-overlay);
   animation: fade-in 0.15s ease-out;
 }
 
@@ -70,13 +64,6 @@
 
 .approve-note strong {
   color: var(--admin-information);
-}
-
-.admin-approve-dialog__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 16px;
-  margin-top: 24px;
 }
 
 .admin-approve-dialog .admin-btn--secondary {

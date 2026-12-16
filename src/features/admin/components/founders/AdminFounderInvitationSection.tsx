@@ -1,5 +1,6 @@
 import { useState } from "react";
 import AdminConfirmDialog from "../common/AdminConfirmDialog";
+import "./AdminFounderInvitationSection.css";
 import { useFounderInvitation } from "../../hooks/useFounderInvitation";
 import {
   deriveInvitationDisplayStatus,

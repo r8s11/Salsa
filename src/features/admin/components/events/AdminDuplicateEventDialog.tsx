@@ -4,6 +4,7 @@ import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog
 import type { DatabaseEvent } from "../../../events/model/types";
 import { fromEventDateInstant } from "../../../events/model/eventDateTime";
 import { timeZoneForDisplay } from "../../../../shared/utils/timezone";
+import "../common/AdminDialog.css";
 import "./AdminDuplicateEventDialog.css";
 
 interface AdminDuplicateEventDialogProps {
@@ -64,7 +65,7 @@ export default function AdminDuplicateEventDialog({
   };
 
   return (
-    <div className="admin-duplicate-dialog__overlay" onClick={onBackdropClick}>
+    <div className="admin-dialog-overlay admin-duplicate-dialog__overlay" onClick={onBackdropClick}>
       <div
         ref={dialogRef}
         className="admin-duplicate-dialog admin-card"
@@ -144,7 +145,7 @@ export default function AdminDuplicateEventDialog({
           </p>
         )}
 
-        <div className="admin-duplicate-dialog__actions">
+        <div className="admin-dialog-actions">
           <button
             type="button"
             className="admin-btn admin-btn--secondary"

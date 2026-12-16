@@ -8,6 +8,8 @@ import DjTopSevenEditor from "../components/DjTopSevenEditor";
 import { DjDraftPreview } from "../components/DjDraftPreview";
 import { DJ_APPEARANCE, type DjFavoriteRecord } from "../../entities/model/dj/djAppearance";
 import { prepareDjPhoto, uploadDjPhoto } from "../api/djMedia";
+import { uploadEntityImage } from "../api/entityMedia";
+import { PhotoPicker } from "../../account/components/PhotoPicker";
 import {
   decideArtistDjLink,
   fetchMyProfileLinkRequests,
@@ -59,7 +61,7 @@ const DJ_SECTIONS = [
 
 const WEBSITE: FieldSpec = { key: "website", label: "Website", kind: "url", hint: "Start with https://" };
 const INSTAGRAM: FieldSpec = { key: "instagram", label: "Instagram", hint: "A handle like @salsalab, or the profile link." };
-const IMAGE: FieldSpec = { key: "image_url", label: "Image link", kind: "url", hint: "A full https:// link to a photo you have the rights to use." };
+const IMAGE: FieldSpec = { key: "image_url", label: "Profile photo", kind: "photo", hint: "Shown at the top of your public page. Choose a file; you can frame it after." };
 
 /** Exactly the fields entity_profile_save accepts for each kind. */
 const PROFILE_FIELDS: Record<ManagedKind, FieldSpec[]> = {
@@ -75,7 +77,7 @@ const PROFILE_FIELDS: Record<ManagedKind, FieldSpec[]> = {
   venue: [
     { key: "description", label: "Description", kind: "textarea", maxLength: 1200, hint: "Shown on your public page. Plain text, up to 1,200 characters." },
     { key: "visit_access_note", label: "Visit and access note", kind: "textarea", maxLength: 600, hint: "Optional. Public on a published listing. Describe entrance steps, lifts, where to park or a public venue contact. Do not promise parking availability or include anyone’s personal needs or private details." },
-    { key: "image_url", label: "Image link", kind: "url", secureOnly: true, maxLength: 2048, hint: "A full https:// link to a photo of your venue that you took or have written permission to publish. Don't use another site's photo or a flyer, or a photo that identifies people who haven't agreed. Shown at the top of your public page." },
+    { key: "image_url", label: "Venue photo", kind: "photo", hint: "A photo of your venue that you took or have written permission to publish. Don't use another site's photo, a flyer, or a photo that identifies people who haven't agreed. Shown at the top of your public page." },
     WEBSITE,
     INSTAGRAM,
     { key: "phone", label: "Phone", kind: "tel", hint: "Not shown on your public page. Salsa Segura staff can see it." },
@@ -395,7 +397,11 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
       setBusy(true); setUploadError("");
       if (picks) patch.top_friends = picks.map(p => p.kind === "member" ? {position:p.position,kind:p.kind,username:p.slug} : {position:p.position,kind:p.kind,id:p.id});
       for (const [key,{photo}] of staged.current) {
-        normalized[key] = await uploadDjPhoto(entity.id,key === "image_url" ? "portrait" : "cover",photo);
+        // A DJ has a dedicated photo function; every other listing stores its
+        // photo in the entity-images bucket under its own workspace.
+        normalized[key] = kind === "dj"
+          ? await uploadDjPhoto(entity.id,key === "image_url" ? "portrait" : "cover",photo)
+          : await uploadEntityImage(kind, entity.id, new File([photo], `${key}.jpg`, { type: "image/jpeg" }), key);
         patch[key] = normalized[key];
       }
       await save.mutateAsync(patch as ProfilePatch[typeof kind]);
@@ -480,7 +486,23 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
                 {(control) =>
                   type === "select" ? <select {...control} className="admin-select" name={key} value={draft[key]} onChange={e=>setField(key,e.target.value)}>
                     {Object.entries(options!).map(([value,title])=><option key={value} value={value}>{title}</option>)}
-                  </select> : type === "photo" ? <>
+                  </select> : type === "photo" && kind !== "dj" ? (
+                    // A school, venue or instructor photo: pick a file, frame it, stored under the listing.
+                    <PhotoPicker
+                      label={label}
+                      hint={hint}
+                      shape={key === "image_url" ? "portrait" : "cover"}
+                      slot={key}
+                      ownerId={entity.id}
+                      value={draft[key]}
+                      position={draft[PHOTO_POSITION[key]]}
+                      onPositionChange={(value) => setField(PHOTO_POSITION[key], value)}
+                      onChange={(url) => setField(key, url)}
+                      upload={(blob) => uploadEntityImage(kind, entity.id, new File([blob], `${key}.webp`, { type: "image/webp" }), key)}
+                      error={errors[key] || undefined}
+                      disabled={busy}
+                    />
+                  ) : type === "photo" ? <>
                     <input {...control} name={key} type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const file=e.target.files?.[0]; e.target.value=""; if(file) void stagePhoto(key,file);}} />
                     {draft[key] && (type === "photo" || (kind === "instructor" && key === "image_url")) && <ImagePositionPicker src={draft[key]} value={draft[PHOTO_POSITION[key]]} shape={key === "image_url" ? "portrait" : "cover"} label={label} onChange={value=>setField(PHOTO_POSITION[key],value)} />}
                     {draft[key] && <button className="desk__action" type="button" onClick={()=>{clearPhoto(key);setField(key,"");setField(PHOTO_POSITION[key],"");}}>Remove {label.toLowerCase()}</button>}

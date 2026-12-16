@@ -517,7 +517,9 @@ describe("ProfileEditPage", () => {
 
     await screen.findByRole("heading", { name: "PHOTOS" });
     expect(screen.queryByLabelText("Photo URL")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Upload photo" })).toBeInTheDocument();
+    // No URL field: the photo changes only through the upload control.
+    expect(screen.getByRole("button", { name: "Choose photo" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Profile photo")).toHaveAttribute("type", "file");
   });
 
   // ---- Phase 6 correction: accessibility claims must be true ----
@@ -550,7 +552,9 @@ describe("ProfileEditPage", () => {
 
     await screen.findByRole("heading", { name: "PHOTOS" });
     expect(screen.queryByLabelText("Cover Photo URL")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Upload cover" })).toBeInTheDocument();
+    // No URL field: the cover changes only through the upload control.
+    expect(screen.getByRole("button", { name: "Choose cover photo" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Cover photo")).toHaveAttribute("type", "file");
   });
 
   it("marks a blank required display name as invalid", async () => {

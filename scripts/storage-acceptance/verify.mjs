@@ -23,9 +23,18 @@ async function check(name, run) {
   passed.push(name);
 }
 
+// Who holds which role on which listing, for the entity-images policy.
+const adminId = "33333333-3333-4333-8333-333333333333";
+const editorId = "44444444-4444-4444-8444-444444444444";
+const strangerId = "55555555-5555-4555-8555-555555555555";
+const listingRoles = new Map([
+  ["school:school-1", [[ownerId, "owner"], [editorId, "editor"]]],
+  ["venue:venue-1", [[otherId, "manager"]]],
+]);
+
 let server;
 try {
-  server = await startStorageServer({ root, jwtSecret: secret, port: 0 });
+  server = await startStorageServer({ root, jwtSecret: secret, port: 0, roles: listingRoles });
   const now = Math.floor(Date.now() / 1000);
   const anonToken = await signLocalJwt({ role: "anon", exp: now + 300 }, secret);
   const ownerToken = await signLocalJwt(
@@ -39,8 +48,26 @@ try {
   const anon = client(server.url, anonToken);
   const owner = client(server.url, ownerToken);
   const other = client(server.url, otherToken);
+  const admin = client(
+    server.url,
+    await signLocalJwt(
+      { role: "authenticated", sub: adminId, app_metadata: { role: "admin" }, exp: now + 300 },
+      secret
+    )
+  );
+  const editor = client(
+    server.url,
+    await signLocalJwt({ role: "authenticated", sub: editorId, exp: now + 300 }, secret)
+  );
+  const stranger = client(
+    server.url,
+    await signLocalJwt({ role: "authenticated", sub: strangerId, exp: now + 300 }, secret)
+  );
   const png = new File([new Uint8Array([137, 80, 78, 71])], "flyer.png", {
     type: "image/png",
+  });
+  const webp = new File([new Uint8Array([82, 73, 70, 70])], "photo.webp", {
+    type: "image/webp",
   });
 
   await check("anonymous flyer upload and public read", async () => {
@@ -177,6 +204,48 @@ try {
       .from("profile-media")
       .upload(`${ownerId}/../../event-flyers/evil.png`, png, { contentType: png.type });
     assert.ok(error, "a traversal path must fail");
+  });
+
+  // entity-images allows WebP only (the picker encodes WebP before upload),
+  // so every case uploads WebP: a refusal below is the policy, never the type.
+  const webpAt = (client, path) =>
+    client.storage.from("entity-images").upload(path, webp, { contentType: webp.type });
+
+  await check("entity image: a listing owner uploads under their listing and the photo reads publicly", async () => {
+    const path = "school/school-1/image_url/portrait.webp";
+    const { error } = await webpAt(owner, path);
+    assert.equal(error, null);
+    const url = owner.storage.from("entity-images").getPublicUrl(path).data.publicUrl;
+    assert.equal((await fetch(url)).status, 200);
+  });
+
+  await check("entity image: an editor of the listing may upload, a stranger may not", async () => {
+    const editorUpload = await webpAt(editor, "school/school-1/cover/cover.webp");
+    assert.equal(editorUpload.error, null);
+    const strangerUpload = await webpAt(stranger, "school/school-1/cover/other.webp");
+    assert.equal(Number(strangerUpload.error?.statusCode), 403);
+  });
+
+  await check("entity image: authority comes from the path, not the caller", async () => {
+    // A manager of venue-1 has no role on school-1.
+    const wrongListing = await webpAt(other, "school/school-1/cover/wrong.webp");
+    assert.equal(Number(wrongListing.error?.statusCode), 403);
+    // Anonymous callers are always refused.
+    const anonymous = await webpAt(anon, "school/school-1/cover/anon.webp");
+    assert.equal(Number(anonymous.error?.statusCode), 403);
+  });
+
+  await check("entity image: an admin uploads to any listing", async () => {
+    const { error } = await webpAt(admin, "venue/venue-1/image_url/admin.webp");
+    assert.equal(error, null);
+  });
+
+  await check("entity image cleanup", async () => {
+    const remove = await owner.storage.from("entity-images").remove([
+      "school/school-1/image_url/portrait.webp",
+      "school/school-1/cover/cover.webp",
+    ]);
+    assert.equal(remove.error, null);
   });
 
   await check("final cleanup", async () => {

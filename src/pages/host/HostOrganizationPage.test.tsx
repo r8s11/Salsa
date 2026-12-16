@@ -12,6 +12,10 @@ import type { OrganizerMembership } from "../../features/host/api/organizerAcces
 
 vi.mock("../../features/host/hooks/useMyOrganizers");
 vi.mock("../../features/host/api/organizerAccessRepo");
+// The logo field is an upload control owned by the signed-in person.
+vi.mock("../../contexts/useAuth", () => ({
+  useAuth: () => ({ user: { id: "user-1" } }),
+}));
 
 const mockOwnerMembership: OrganizerMembership = {
   organizerId: "org-1",

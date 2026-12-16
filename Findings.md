@@ -3352,3 +3352,39 @@ Three rounds over the whole host surface and shell, after the earlier Host Ledge
 **Round 3 · verify**
 - Rendered all five wrapper-removed pages inside the real layout: one `.admin-shell`, one `<main>`, topbar present, no console error, no horizontal overflow at 1280, 390 and 320.
 - tsc clean, eslint exit 0, host + shell + layout suites 371 passed, detector `[]` over `src/pages/host/`, `src/features/host/`, `src/layouts/` and the shell components.
+
+## 2026-12-16 — impeccable polish ×5: shell, host, profile surfaces (Pass 3)
+
+Five rounds, from URLs to files. Users no longer type image URLs anywhere on these surfaces.
+
+**Round 1 · defects in the host surface**
+1. P1 `HostEventDetailPage.css` free-registration switch read undeclared public tokens (`--surface`, `--accent`); now the desk tokens with a brand-tint pressed state.
+2. P1 Attendee remove dialog reused `.admin-dialog-overlay` and `.admin-card` instead of a hand-rolled scrim; `AdminDialog.css` is imported by the page.
+3. P2 Reduced-motion guards added where a transition had none (attendee actions/fields, back link, import rows, status filter).
+
+**Round 2 · structure and copy**
+4. P1 Seven host pages nested a second `.admin-shell` inside the layout's own; removed (organization page's early returns are now fragments).
+5. P2 Dead `host-dashboard__eyebrow` paragraphs deleted; "SalsaSegura" → "Salsa Segura"; ticket-type name moved onto the type ramp.
+
+**Rounds 3-4 · photos by file, not URL**
+6. P1 New shared `PhotoPicker` (`features/account/components`): choose or drop a file, see it in the public page's crop frame, drag to frame it, replace or remove. Validates, decodes, crops and re-encodes to WebP before anything is stored. Touch targets 44px on coarse pointers.
+7. P1 `HostOrganizationPage` logo: the Logo URL input is now the picker. Objects go to the existing `profile-media` bucket under the owner's own uid folder (its policy already admits that), and the existing `organizer_update_profile` RPC stores the URL.
+8. P1 `EntityWorkspaceProfilePage`: school image, venue image and instructor image are pickers. New `entity-images` bucket (migration `20261216090000_entity_images.sql`) whose insert policy authorizes by `<kind>/<id>` against `entity_workspace_role` (admin, owner, manager, editor), content-addressed keys. New `uploadEntityImage`; the save loop routes DJ photos to the DJ function and every other kind to the entity bucket.
+
+**Round 5 · verify**
+- Diff-round profile tests updated to the file-input contract (the URL-safety cases are now covered by the picker's own validation and the server's policy); venue image max length is enforced by the column check, not the RPC.
+- `verify:storage:no-docker` extended with five entity-images cases (owner, editor, stranger denied, path-based authority, admin): 19/19.
+- tsc clean, eslint exit 0, 672 tests across host, account, workspaces and layout; picker measured at 1280/390/320 with no overflow and correct 1:1 / 8:3 frames.
+- The migration's policy has not been applied to a live database; the parrot API is down in this environment, so the SQL was proven through the storage harness's policy model, not Postgres.
+
+## 2026-12-16 — impeccable polish: profile photo, cover and gallery uploaders (Pass 4)
+
+Mode: Operate. The photo, the header and the gallery all take files now, each framed in the aspect its public page shows.
+
+1. P1 Profile photo and cover on `/profile/edit` use the shared `PhotoPicker` (square avatar frame, 16:5 banner) instead of a bare file input and a hand-rolled, vertical-only crop overlay. The overlay, its state and refs are deleted; `?focus=photo|cover` lands on the picker's file input.
+2. P1 `useProfileMedia` accepts an already-prepared WebP: the picker decodes, crops and encodes once, and re-normalizing would crop the chosen framing away. Raw files keep the old path.
+3. P2 `PhotoPicker` gained `save` (a surface saves the prepared blob itself), `inputId` (stable focus target), `banner`/`tile` shapes, and a per-subject action name ("Choose cover photo"), so two pickers on one page are distinguishable.
+4. P2 The picker's framed image carries an accessible name, and the empty-frame button one clean name instead of concatenated text.
+5. P1 Instructor gallery has a real file input ("Add photos", up to 12): files upload to `entity-images` under the instructor's own workspace and append rows that still require alt text. Migration `20261216120000` widens `instructor_gallery_save` to accept exactly this instructor's `entity-images/instructor/<id>/gallery/<uuid>.webp` URLs; alt text 1-250 stays.
+
+Checks: tsc clean, eslint exit 0, account + workspaces suites 436 passed, storage harness 19/19. Both migrations await a parrot replay (the dev API is down in this environment).

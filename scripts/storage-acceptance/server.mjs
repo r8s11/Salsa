@@ -5,7 +5,7 @@ import { verifyLocalJwt } from "./jwt.mjs";
 const OBJECT_PREFIX = "/storage/v1/object/";
 const PUBLIC_PREFIX = `${OBJECT_PREFIX}public/`;
 const MAX_BYTES = 5 * 1024 * 1024;
-const BUCKETS = new Set(["event-flyers", "profile-media"]);
+const BUCKETS = new Set(["event-flyers", "profile-media", "entity-images"]);
 const MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 function json(status, value) {
@@ -35,10 +35,31 @@ async function claimsFrom(request, secret) {
   return verifyLocalJwt(match?.[1], secret);
 }
 
-function mayWrite({ bucket, segments }, claims) {
+/**
+ * The workspace role a caller holds on the listing named in the path,
+ * mirroring public.entity_workspace_role for this fake server: an admin is
+ * admin anywhere, and a member holds their role on an active listing.
+ * `roles` maps `${kind}:${id}` to a list of [userId, role] pairs.
+ */
+function listingRole({ segments }, claims, roles) {
+  if (!claims || claims.role !== "authenticated") return null;
+  // public.is_admin() reads the platform role from the token's app metadata.
+  if (claims.app_metadata?.role === "admin") return "admin";
+  const [kind, id] = segments;
+  const members = roles?.get(`${kind}:${id}`) ?? [];
+  return members.find(([userId]) => userId === claims.sub)?.[1] ?? null;
+}
+
+function mayWrite({ bucket, segments }, claims, roles) {
   if (!claims) return false;
   if (bucket === "event-flyers" && segments[0] === "anonymous") {
     return claims.role === "anon";
+  }
+  if (bucket === "entity-images") {
+    // `<kind>/<id>/<folder>/<file>`; the role comes from the first two segments.
+    if (segments.length < 3) return false;
+    // Same role set as the policy: an admin acts as owner everywhere.
+    return ["admin", "owner", "manager", "editor"].includes(listingRole({ segments }, claims, roles));
   }
   return claims.role === "authenticated" && claims.sub === segments[0];
 }
@@ -86,7 +107,7 @@ async function readMultipartFile(request, contentType) {
 }
 
 
-export async function startStorageServer({ root, jwtSecret, port = 0 }) {
+export async function startStorageServer({ root, jwtSecret, port = 0, roles = new Map() }) {
   if (!root || !jwtSecret) throw new Error("root and jwtSecret are required");
   const contentTypes = new Map();
 
@@ -122,7 +143,7 @@ export async function startStorageServer({ root, jwtSecret, port = 0 }) {
         const object = parseObjectPath(url.pathname, OBJECT_PREFIX);
         if (!object) return failure(400, "Invalid object path");
         const claims = await claimsFrom(request, jwtSecret);
-        if (!mayWrite(object, claims)) return failure(403, "Access denied");
+        if (!mayWrite(object, claims, roles)) return failure(403, "Access denied");
         const requestContentType = request.headers.get("content-type") ?? "";
         let contentType;
         let bytes;
@@ -169,7 +190,7 @@ export async function startStorageServer({ root, jwtSecret, port = 0 }) {
             ? parseObjectPath(`${OBJECT_PREFIX}${bucket}/${path}`, OBJECT_PREFIX)
             : null
         );
-        if (objects.some((object) => !object || !mayWrite(object, claims))) {
+        if (objects.some((object) => !object || !mayWrite(object, claims, roles))) {
           return failure(403, "Access denied");
         }
         for (const object of objects) {

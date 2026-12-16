@@ -54,7 +54,7 @@ describe("EntityWorkspaceProfilePage", () => {
     renderProfile();
 
     await screen.findByRole("form", { name: "Public profile" });
-    for (const label of ["Description", "Image link", "Website", "Instagram", "Phone", "Street address", "Postal code"]) {
+    for (const label of ["Description", "Profile photo", "Website", "Instagram", "Phone", "Street address", "Postal code"]) {
       expect(screen.getByLabelText(label)).toBeInTheDocument();
     }
     expect(screen.queryByLabelText("Address line 2")).not.toBeInTheDocument();
@@ -176,30 +176,31 @@ describe("EntityWorkspaceProfilePage", () => {
     expect(access).toHaveAttribute("maxlength", "600");
     expect(access).toHaveAccessibleDescription(/Public on a published listing/);
     expect(screen.getByLabelText("Street address")).toHaveAccessibleDescription(/Shown on your public page/);
-    expect(screen.getByLabelText("Image link")).toHaveAccessibleDescription(/written permission to publish/);
+    expect(screen.getByLabelText("Venue photo")).toHaveAccessibleDescription(/written permission to publish/);
     for (const label of ["Phone", "Address line 2", "Postal code"]) {
       expect(screen.getByLabelText(label)).toHaveAccessibleDescription(/Not shown on your public page/);
     }
     expect(screen.queryByLabelText("Name")).not.toBeInTheDocument();
   });
 
-  it("saves the boundary description and HTTPS image in a venue patch", async () => {
-    serve(venueWorkspace());
+  it("saves the boundary description and the kept venue photo in a patch", async () => {
+    const workspace = venueWorkspace();
+    workspace.entity.image_url = "https://img.example/club.webp";
+    serve(workspace);
     renderProfile("venue");
     fireEvent.change(await screen.findByLabelText("Description"), { target: { value: "x".repeat(1200) } });
-    fireEvent.change(screen.getByLabelText("Image link"), { target: { value: "https://img.example/club.jpg" } });
     await userEvent.click(screen.getByRole("button", { name: "Save profile" }));
     expect(await screen.findByText("Saved.")).toBeInTheDocument();
-    expect(rpc).toHaveBeenCalledWith("entity_profile_save", { p_kind: "venue", p_id: "venue-1", p_payload: expect.objectContaining({ description: "x".repeat(1200), image_url: "https://img.example/club.jpg" }) });
+    expect(rpc).toHaveBeenCalledWith("entity_profile_save", { p_kind: "venue", p_id: "venue-1", p_payload: expect.objectContaining({ description: "x".repeat(1200), image_url: "https://img.example/club.webp" }) });
   });
 
-  it.each(["http://img.example/a.jpg", "javascript:alert(1)", "data:image/png;base64,AAAA", "https://img.example/a b.jpg", "https://" + "x".repeat(2041)])("refuses unsafe venue image %s before saving", async (value) => {
+  it("refuses a file that is not a supported image before anything is saved", async () => {
     serve(venueWorkspace());
     renderProfile("venue");
-    fireEvent.change(await screen.findByLabelText("Image link"), { target: { value } });
-    await userEvent.click(screen.getByRole("button", { name: "Save profile" }));
-    expect(screen.getByText(/Image link must be a full link starting with https/)).toBeInTheDocument();
-    expect(screen.getByLabelText("Image link")).toHaveFocus();
+    const input = await screen.findByLabelText("Venue photo");
+    // A PDF is neither a JPEG, PNG nor WebP: the picker rejects it by type.
+    fireEvent.change(input, { target: { files: [new File(["%PDF"], "flyer.pdf", { type: "application/pdf" })] } });
+    expect(await screen.findByRole("alert")).toHaveTextContent("Choose a JPEG, PNG, or WebP image.");
     expect(rpc.mock.calls.some(([name]) => name === "entity_profile_save")).toBe(false);
   });
 
@@ -208,7 +209,7 @@ describe("EntityWorkspaceProfilePage", () => {
     workspace.entity.image_url = "https://img.example/old.jpg";
     serve(workspace);
     renderProfile("venue");
-    fireEvent.change(await screen.findByLabelText("Image link"), { target: { value: "" } });
+    await userEvent.click(await screen.findByRole("button", { name: "Remove" }));
     await userEvent.click(screen.getByRole("button", { name: "Save profile" }));
     expect(await screen.findByText("Saved.")).toBeInTheDocument();
     expect(rpc).toHaveBeenCalledWith("entity_profile_save", expect.objectContaining({ p_payload: expect.objectContaining({ image_url: "" }) }));

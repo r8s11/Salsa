@@ -18,13 +18,15 @@ type Props = {
   /** The crop the public page uses: a wide cover or a square portrait. */
   shape: "cover" | "portrait";
   label: string;
+  /** Accessible name for the framed image; empty (decorative) by default. */
+  alt?: string;
 };
 
 /**
  * Drag the photo inside the frame the public page will crop it to, or use the arrow keys.
  * Works with touch, pen and mouse: phones are where most owners edit.
  */
-export function ImagePositionPicker({ src, value, onChange, shape, label }: Props) {
+export function ImagePositionPicker({ src, value, onChange, shape, label, alt = "" }: Props) {
   const statusId = useId();
   const [x, y] = parseImagePosition(value);
   const frame = useRef<HTMLDivElement>(null);
@@ -87,7 +89,7 @@ export function ImagePositionPicker({ src, value, onChange, shape, label }: Prop
         onPointerCancel={end}
         onKeyDown={nudge}
       >
-        <img ref={image} src={src} alt="" draggable={false} style={{ objectPosition: `${x}% ${y}%` }} />
+        <img ref={image} src={src} alt={alt} draggable={false} style={{ objectPosition: `${x}% ${y}%` }} />
       </div>
       <div className="ws-position__bar">
         <p id={statusId} className="ws-position__status" aria-live="polite">

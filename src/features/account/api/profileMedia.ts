@@ -10,7 +10,11 @@ export const COVER_HEIGHT = 600;
 
 const PUBLIC_OBJECT_PATH = `/storage/v1/object/public/${PROFILE_MEDIA_BUCKET}/`;
 
-export type ProfileMediaKind = "avatar" | "cover";
+/**
+ * `avatar` and `cover` are the account's two; `logo` is an organizer's mark,
+ * stored in the same owner folder so the bucket's one policy covers it.
+ */
+export type ProfileMediaKind = "avatar" | "cover" | "logo";
 
 /** Stable object paths — replacement overwrites, never accumulates history. */
 export function avatarPath(ownerId: string): string {
@@ -21,8 +25,13 @@ export function coverPath(ownerId: string): string {
   return `${ownerId}/cover.webp`;
 }
 
+export function logoPath(ownerId: string): string {
+  return `${ownerId}/logo.webp`;
+}
+
 export function mediaPathFor(ownerId: string, kind: ProfileMediaKind): string {
-  return kind === "avatar" ? avatarPath(ownerId) : coverPath(ownerId);
+  if (kind === "avatar") return avatarPath(ownerId);
+  return kind === "cover" ? coverPath(ownerId) : logoPath(ownerId);
 }
 
 /**
@@ -114,6 +123,13 @@ export function normalizeCover(file: File): Promise<Blob> {
   return normalizeToWebp(file, COVER_WIDTH, COVER_HEIGHT);
 }
 
+export const LOGO_SIZE = 512;
+
+/** A square mark: the picker frames it, so the stored file is already square. */
+export function normalizeLogo(file: File, crop?: CropGeometry): Promise<Blob> {
+  return normalizeToWebp(file, LOGO_SIZE, LOGO_SIZE, crop);
+}
+
 export function profileMediaPublicUrl(path: string): string {
   const { data } = supabase.storage.from(PROFILE_MEDIA_BUCKET).getPublicUrl(path);
   return data.publicUrl;
@@ -188,7 +204,7 @@ export async function removeProfileMediaByPath(path: string | null | undefined):
   const segments = path.split("/");
   if (segments.length !== 2) return;
   const [ownerId, filename] = segments;
-  if (!ownerId || (filename !== "avatar.webp" && filename !== "cover.webp")) return;
+  if (!ownerId || (filename !== "avatar.webp" && filename !== "cover.webp" && filename !== "logo.webp")) return;
 
   const { error } = await supabase.storage.from(PROFILE_MEDIA_BUCKET).remove([path]);
   if (error) {
@@ -202,6 +218,10 @@ export async function removeAvatarFile(ownerId: string): Promise<void> {
 
 export async function removeCoverFile(ownerId: string): Promise<void> {
   await removeProfileMediaByPath(coverPath(ownerId));
+}
+
+export async function removeLogoFile(ownerId: string): Promise<void> {
+  await removeProfileMediaByPath(logoPath(ownerId));
 }
 
 /**

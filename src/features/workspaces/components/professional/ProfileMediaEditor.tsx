@@ -1,6 +1,7 @@
 import { useProfilePreviewDraft } from "./profilePreviewDraft";
 import { useRef, useState } from "react";
 import { uploadInstructorPhoto } from "../../api/instructorMedia";
+import { uploadEntityImage } from "../../api/entityMedia";
 import { useSaveInstructorGallery, useSaveInstructorVideos } from "../../hooks/useInstructorMedia";
 import { errorMessage } from "../../hooks/useEntityWorkspace";
 import type { InstructorMediaManage, ManagedInstructorProfile, ProfileGalleryPhoto, ProfileVideo } from "../../model";
@@ -91,6 +92,32 @@ function Gallery({ instructorId, media, onDirtyChange }: { instructorId: string;
   const [rows, setRows] = useState<PhotoRow[]>(savedRows);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [done, setDone] = useState(false);
+  // Uploading a file is the normal way in; a pasted link stays available for
+  // a photo already hosted somewhere.
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  async function addFiles(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    setUploadError("");
+    setUploading(true);
+    try {
+      const added: PhotoRow[] = [];
+      for (const file of Array.from(files).slice(0, MAX_PHOTOS - rows.length)) {
+        const url = await uploadEntityImage("instructor", instructorId, file, "gallery");
+        added.push({ key: url, url, alt: "" });
+      }
+      if (added.length > 0) {
+        setDone(false);
+        setRows((current) => [...current, ...added].slice(0, MAX_PHOTOS));
+      }
+    } catch (cause) {
+      setUploadError(cause instanceof Error ? cause.message : "We couldn't upload that photo.");
+    } finally {
+      setUploading(false);
+    }
+  }
   const dirty = !samePhotos(rows, savedRows);
   useProfilePreviewDraft(() => ({ gallery: rows.map(({ url, alt }) => ({ url, alt: alt.trim() })) }));
   const move = (index: number, by: -1 | 1) => {
@@ -131,6 +158,29 @@ function Gallery({ instructorId, media, onDirtyChange }: { instructorId: string;
       onSave={submit}
       onDirtyChange={onDirtyChange}
     >
+      <div className="ws-field--wide ws-media__slots">
+        <input
+          ref={fileInput}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          className="sr-only"
+          aria-label="Add gallery photos"
+          onChange={(event) => {
+            void addFiles(event.target.files);
+            event.target.value = "";
+          }}
+        />
+        <button
+          type="button"
+          className="desk__action"
+          disabled={uploading || rows.length >= MAX_PHOTOS}
+          onClick={() => fileInput.current?.click()}
+        >
+          {uploading ? "Uploading…" : "Add photos"}
+        </button>
+        {uploadError && <p className="ws-note" role="alert">{uploadError}</p>}
+      </div>
       {rows.length === 0 && <p className="ws-note ws-field--wide">No gallery photos yet.</p>}
       <ol className="ws-media__list ws-field--wide">
         {rows.map((row, index) => (

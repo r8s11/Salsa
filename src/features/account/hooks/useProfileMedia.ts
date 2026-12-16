@@ -8,6 +8,7 @@ import {
   removeCoverFile,
   uploadAvatarFile,
   uploadCoverFile,
+  uploadProfileMedia,
   type CropGeometry,
   type ProfileMediaKind,
 } from "../api/profileMedia";
@@ -65,17 +66,24 @@ export function useProfileMedia(userId: string | undefined) {
     });
   };
 
+  /**
+   * `file` is the raw pick, or an already-normalized WebP from the shared
+   * PhotoPicker. A prepared blob is stored as-is: it was decoded, cropped and
+   * encoded once, and re-encoding it would crop the framing away.
+   */
   const upload = async (
     kind: ProfileMediaKind,
-    file: File,
+    file: File | Blob,
     crop?: CropGeometry
   ): Promise<string> => {
     setSlot(kind, { isBusy: true, error: null });
     try {
-      const url =
-        kind === "avatar"
-          ? await uploadAvatarFile(file, userId, ...(crop ? [crop] : []))
-          : await uploadCoverFile(file, userId);
+      const prepared = file instanceof File ? null : file;
+      const url = prepared
+        ? (await uploadProfileMedia({ blob: prepared, ownerId: userId, kind })).url
+        : kind === "avatar"
+          ? await uploadAvatarFile(file as File, userId, ...(crop ? [crop] : []))
+          : await uploadCoverFile(file as File, userId);
       try {
         await updateOwnProfile(userId, {
           [kind === "avatar" ? "avatar_url" : "cover_url"]: url,
@@ -131,12 +139,12 @@ export function useProfileMedia(userId: string | undefined) {
   return {
     avatar: {
       ...avatar,
-      upload: (file: File, crop?: CropGeometry) => upload("avatar", file, crop),
+      upload: (file: File | Blob, crop?: CropGeometry) => upload("avatar", file, crop),
       remove: () => remove("avatar"),
     },
     cover: {
       ...cover,
-      upload: (file: File) => upload("cover", file),
+      upload: (file: File | Blob) => upload("cover", file),
       remove: () => remove("cover"),
     },
   };

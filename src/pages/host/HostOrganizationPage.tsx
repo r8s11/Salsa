@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../contexts/useAuth";
+import { PhotoPicker } from "../../features/account/components/PhotoPicker";
 import { useMyOrganizers } from "../../features/host/hooks/useMyOrganizers";
 import {
   fetchOrganizerProfile,
@@ -74,8 +76,6 @@ function validateForm(form: OrganizerForm): FieldErrors {
   else if (form.name.length > 200) errors.name = "Name must be 200 characters or fewer.";
   if (form.description.length > 2000)
     errors.description = "Description must be 2000 characters or fewer.";
-  if (form.logo_url && !isValidUrl(form.logo_url))
-    errors.logo_url = "Must be a valid http:// or https:// URL.";
   if (form.website && !isValidUrl(form.website))
     errors.website = "Must be a valid http:// or https:// URL.";
   if (form.instagram.length > 100)
@@ -97,6 +97,7 @@ function isValidUrl(value: string): boolean {
 /* ── Main Component ── */
 
 export default function HostOrganizationPage() {
+  const { user } = useAuth();
   const { data: organizers = [], isLoading, error: organizersError, refetch } = useMyOrganizers();
   const activeOrganizers = useMemo(
     () =>
@@ -415,16 +416,16 @@ export default function HostOrganizationPage() {
           </div>
 
           <div className="host-org__form-field">
-            <label htmlFor="org-logo">Logo URL</label>
-            <input
-              id="org-logo"
-              type="url"
+            <PhotoPicker
+              label="Logo"
+              hint="Your mark, shown beside your name in the directory. A square image works best."
+              shape="square"
+              slot="logo"
+              ownerId={user?.id ?? ""}
               value={form.logo_url}
-              onChange={(e) => setForm({ ...form, logo_url: e.target.value })}
-              placeholder="https://"
-              {...fieldErrorProps("org-logo-error", fieldErrors.logo_url)}
+              onChange={(url) => setForm({ ...form, logo_url: url })}
+              disabled={!user}
             />
-            <FormFieldError id="org-logo-error" message={fieldErrors.logo_url} />
           </div>
 
           <div className="host-org__form-actions">

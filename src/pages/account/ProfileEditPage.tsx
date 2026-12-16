@@ -1,12 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type FormEvent,
-  type PointerEvent,
-} from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ContextHelp } from "../../features/help/ContextHelp";
 import { ArrowLeft, Camera } from "lucide-react";
@@ -29,10 +21,10 @@ import { DANCE_STYLES } from "../../features/admin/model/eventsQuery";
 import { initials as sharedInitials } from "../../shared/utils/initials";
 import { useMetros } from "../../features/metros/hooks/useMetros";
 import type { City } from "../../features/events/model/types";
-import type { CropGeometry } from "../../features/account/api/profileMedia";
 import "./ProfileEditPage.css";
 import PageSkeleton from "../../components/account/PageSkeleton";
 import UsernameEditor from "../../features/account/components/UsernameEditor";
+import { PhotoPicker } from "../../features/account/components/PhotoPicker";
 import {
   ProfilePrivacySection,
   type FormState,
@@ -100,16 +92,9 @@ export default function ProfileEditPage() {
   const { update, isSaving, error: saveError } = useUpdateOwnProfile(user?.id);
   const changeUsername = useChangeUsername(user?.id);
   const media = useProfileMedia(user?.id);
-  const avatarFileRef = useRef<HTMLInputElement | null>(null);
-  const coverFileRef = useRef<HTMLInputElement | null>(null);
 
   const displayNameId = useId();
   const displayNameErrorId = useId();
-  const avatarMediaErrorId = useId();
-  const avatarMediaStatusId = useId();
-  const coverMediaErrorId = useId();
-  const coverMediaStatusId = useId();
-  const coverLabelId = useId();
   const bioId = useId();
   const bioHintId = useId();
   const cityId = useId();
@@ -126,28 +111,18 @@ export default function ProfileEditPage() {
   // value means replacing the URL automatically re-attempts the load.
   const [failedPreviewUrl, setFailedPreviewUrl] = useState<string | null>(null);
   const [failedCoverPreviewUrl, setFailedCoverPreviewUrl] = useState<string | null>(null);
-  const avatarFocusRef = useRef<HTMLButtonElement>(null);
-  const coverFocusRef = useRef<HTMLButtonElement>(null);
   const [searchParams] = useSearchParams();
   const focusTarget = searchParams.get("focus");
 
-  // ── Avatar crop overlay ──
-  const [pendingFile, setPendingFile] = useState<File | null>(null);
-  const [pendingCropUrl, setPendingCropUrl] = useState<string | null>(null);
-  const [cropOffset, setCropOffset] = useState(0);
-  const cropContainerRef = useRef<HTMLDivElement>(null);
-  const cropImgRef = useRef<HTMLImageElement>(null);
-  const [cropImgNatural, setCropImgNatural] = useState<{ w: number; h: number } | null>(null);
-  const [cropFillScale, setCropFillScale] = useState(1);
-  const cropDragRef = useRef<{ startY: number; startOffset: number } | null>(null);
-
   // /profile puts "Change photo" and "Change cover" on the artwork itself and
-  // links here with ?focus=. Landing on the matching field — rather than at
+  // links here with ?focus=. Landing on the matching section — rather than at
   // the top of a long form — is what makes those controls feel direct.
   const formReady = form !== null;
   useEffect(() => {
     if (!formReady || (focusTarget !== "photo" && focusTarget !== "cover")) return;
-    const field = focusTarget === "cover" ? coverFocusRef.current : avatarFocusRef.current;
+    const field = document.getElementById(
+      focusTarget === "cover" ? "profile-edit-cover" : "profile-edit-avatar"
+    );
     if (!field) return;
     field.focus({ preventScroll: true });
     // Inherit html's scroll-behavior so reduced-motion users jump instantly.
@@ -273,121 +248,6 @@ export default function ProfileEditPage() {
   // Media uploads save ONLY their own column straight to the profile row
   // (never the rest of the form) and then sync the local form value so the
   // editor does not go dirty with a stale URL.
-  const handleAvatarRemove = async () => {
-    try {
-      await media.avatar.remove();
-      setFailedPreviewUrl(null);
-      patchForm({ avatar_url: "" });
-    } catch {
-      // The hook already stores the readable message in media.avatar.error.
-    }
-  };
-
-  const handleCoverFile = async (file: File | undefined) => {
-    if (!file) return;
-    try {
-      const url = await media.cover.upload(file);
-      setFailedCoverPreviewUrl(null);
-      patchForm({ cover_url: url });
-    } catch {
-      // The hook already stores the readable message in media.cover.error.
-    }
-  };
-
-  const handleCoverRemove = async () => {
-    try {
-      await media.cover.remove();
-      setFailedCoverPreviewUrl(null);
-      patchForm({ cover_url: "" });
-    } catch {
-      // The hook already stores the readable message in media.cover.error.
-    }
-  };
-
-  // ── Avatar crop handlers ──
-
-  const AVATAR_CROP_SIZE = 240;
-
-  const handleAvatarFileSelect = (file: File | undefined) => {
-    if (!file) return;
-    setPendingFile(file);
-    setPendingCropUrl(URL.createObjectURL(file));
-    setCropOffset(0);
-    setCropImgNatural(null);
-    setCropFillScale(1);
-  };
-
-  const handleAvatarCropConfirm = async () => {
-    if (!pendingFile || !cropImgNatural) return;
-    const file = pendingFile;
-    const imgW = cropImgNatural.w;
-    const imgH = cropImgNatural.h;
-    const fillScale = cropFillScale;
-    cancelCrop();
-
-    // The visible crop window in source pixels.
-    const cropSize = AVATAR_CROP_SIZE / fillScale;
-    const centerX = (imgW - cropSize) / 2;
-    const centerY = (imgH - cropSize) / 2;
-
-    // maxOffset: how far (in display px) the image can be dragged from center.
-    const displayH = imgH * fillScale;
-    const maxOffset = Math.max(0, (displayH - AVATAR_CROP_SIZE) / 2);
-    const clampedOffset = Math.max(-maxOffset, Math.min(maxOffset, cropOffset));
-
-    const crop: CropGeometry = {
-      sx: Math.max(0, centerX),
-      sy: Math.max(0, Math.min(imgH - cropSize, centerY - clampedOffset * fillScale)),
-      sw: cropSize,
-      sh: cropSize,
-    };
-
-    try {
-      const url = await media.avatar.upload(file, crop);
-      setFailedPreviewUrl(null);
-      patchForm({ avatar_url: url });
-    } catch {
-      // The hook already stores the readable message in media.avatar.error.
-    }
-  };
-
-  const cancelCrop = () => {
-    if (pendingCropUrl) URL.revokeObjectURL(pendingCropUrl);
-    setPendingFile(null);
-    setPendingCropUrl(null);
-    setCropOffset(0);
-    setCropImgNatural(null);
-    setCropFillScale(1);
-  };
-
-  const onCropPointerDown = useCallback(
-    (e: PointerEvent) => {
-      if (!cropContainerRef.current) return;
-      e.preventDefault();
-      cropContainerRef.current.setPointerCapture(e.pointerId);
-      cropDragRef.current = { startY: e.clientY, startOffset: cropOffset };
-    },
-    [cropOffset]
-  );
-
-  const onCropPointerMove = useCallback(
-    (e: PointerEvent) => {
-      if (!cropDragRef.current || !cropContainerRef.current) return;
-      const dy = e.clientY - cropDragRef.current.startY;
-      const imgH = cropImgNatural?.h ?? 0;
-      const fillScale = cropFillScale;
-      const displayH = imgH * fillScale;
-      const maxOffset = Math.max(0, (displayH - AVATAR_CROP_SIZE) / 2);
-      const raw = cropDragRef.current.startOffset + dy;
-      setCropOffset(Math.max(-maxOffset, Math.min(maxOffset, raw)));
-    },
-    [cropImgNatural, cropFillScale]
-  );
-
-  const onCropPointerUp = useCallback(() => {
-    cropDragRef.current = null;
-  }, []);
-
   const toggleStyle = (value: string) => {
     if (!form) return;
     const next = form.dance_styles.includes(value)
@@ -507,106 +367,43 @@ export default function ProfileEditPage() {
                     <span className="profile-edit-page__avatar-initials">{initials}</span>
                   </span>
                 )}
-                <div className="profile-edit-page__media-controls">
-                  <input
-                    ref={avatarFileRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    className="profile-edit-page__visually-hidden"
-                    aria-label="Choose a profile photo to upload"
-                    tabIndex={-1}
-                    disabled={media.avatar.isBusy}
-                    onChange={(event) => {
-                      handleAvatarFileSelect(event.target.files?.[0]);
-                      event.target.value = "";
-                    }}
-                  />
-                  <button
-                    type="button"
-                    ref={avatarFocusRef}
-                    className="profile-edit-page__btn profile-edit-page__btn--outline"
-                    disabled={media.avatar.isBusy || profile === null}
-                    onClick={() => avatarFileRef.current?.click()}
-                  >
-                    {trimmedAvatarUrl ? "Replace photo" : "Upload photo"}
-                  </button>
-                  {trimmedAvatarUrl && (
-                    <button
-                      type="button"
-                      className="profile-edit-page__btn profile-edit-page__btn--outline"
-                      disabled={media.avatar.isBusy || profile === null}
-                      onClick={() => void handleAvatarRemove()}
-                    >
-                      Remove
-                    </button>
-                  )}
-                </div>
-                {media.avatar.isBusy && (
-                  <p id={avatarMediaStatusId} className="profile-edit-page__hint" role="status">
-                    Uploading photo…
-                  </p>
-                )}
-                {media.avatar.error && (
-                  <p id={avatarMediaErrorId} className="profile-edit-page__error" role="alert">
-                    {media.avatar.error}
-                  </p>
-                )}
+                <PhotoPicker
+                  label="Profile photo"
+                  inputId="profile-edit-avatar"
+                  hint="Shown as a circle on your profile. Drag the photo to frame your face."
+                  shape="square"
+                  slot="avatar"
+                  ownerId={user?.id ?? ""}
+                  value={failedPreviewUrl === trimmedAvatarUrl ? "" : trimmedAvatarUrl}
+                  save={async (blob) => {
+                    const url = await media.avatar.upload(blob);
+                    setFailedPreviewUrl(null);
+                    patchForm({ avatar_url: url });
+                  }}
+                  error={media.avatar.error ?? undefined}
+                  disabled={media.avatar.isBusy || profile === null}
+                />
               </div>
             </div>
 
             <div className="profile-edit-page__photo-fields">
               <div className="profile-edit-page__field">
-                <span className="profile-edit-page__label" id={coverLabelId}>
-                  Cover photo
-                </span>
-                <p className="profile-edit-page__hint">
-                  A wide image reads best — it is cropped to the banner above.
-                </p>
-                <div className="profile-edit-page__media-controls">
-                  <input
-                    ref={coverFileRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    className="profile-edit-page__visually-hidden"
-                    aria-label="Choose a cover photo to upload"
-                    tabIndex={-1}
-                    disabled={media.cover.isBusy}
-                    onChange={(event) => {
-                      void handleCoverFile(event.target.files?.[0]);
-                      event.target.value = "";
-                    }}
-                  />
-                  <button
-                    type="button"
-                    ref={coverFocusRef}
-                    className="profile-edit-page__btn profile-edit-page__btn--outline"
-                    disabled={media.cover.isBusy || profile === null}
-                    aria-describedby={coverLabelId}
-                    onClick={() => coverFileRef.current?.click()}
-                  >
-                    {trimmedCoverUrl ? "Replace cover" : "Upload cover"}
-                  </button>
-                  {trimmedCoverUrl && (
-                    <button
-                      type="button"
-                      className="profile-edit-page__btn profile-edit-page__btn--outline"
-                      disabled={media.cover.isBusy || profile === null}
-                      onClick={() => void handleCoverRemove()}
-                    >
-                      Remove
-                    </button>
-                  )}
-                </div>
-                {media.cover.isBusy && (
-                  <p id={coverMediaStatusId} className="profile-edit-page__hint" role="status">
-                    Uploading cover…
-                  </p>
-                )}
-                {media.cover.error && (
-                  <p id={coverMediaErrorId} className="profile-edit-page__error" role="alert">
-                    {media.cover.error}
-                  </p>
-                )}
+                <PhotoPicker
+                  label="Cover photo"
+                  inputId="profile-edit-cover"
+                  hint="The wide banner at the top of your profile. Drag it to choose what stays in view."
+                  shape="banner"
+                  slot="cover"
+                  ownerId={user?.id ?? ""}
+                  value={failedCoverPreviewUrl === trimmedCoverUrl ? "" : trimmedCoverUrl}
+                  save={async (blob) => {
+                    const url = await media.cover.upload(blob);
+                    setFailedCoverPreviewUrl(null);
+                    patchForm({ cover_url: url });
+                  }}
+                  error={media.cover.error ?? undefined}
+                  disabled={media.cover.isBusy || profile === null}
+                />
               </div>
             </div>
           </section>
@@ -814,61 +611,6 @@ export default function ProfileEditPage() {
             </button>
           </div>
         </form>
-      )}
-
-      {/* ── Avatar crop overlay ── */}
-      {pendingCropUrl && (
-        <div className="profile-edit-page__crop-overlay" onMouseDown={cancelCrop}>
-          <div
-            ref={cropContainerRef}
-            className="profile-edit-page__crop-container"
-            onPointerDown={onCropPointerDown}
-            onPointerMove={onCropPointerMove}
-            onPointerUp={onCropPointerUp}
-            onMouseDown={(e) => e.stopPropagation()}
-          >
-            <img
-              ref={cropImgRef}
-              className="profile-edit-page__crop-img"
-              src={pendingCropUrl}
-              alt="Adjust your profile photo position"
-              draggable={false}
-              onPointerDown={(e) => e.stopPropagation()}
-              onLoad={(e) => {
-                const img = e.currentTarget;
-                const nw = img.naturalWidth;
-                const nh = img.naturalHeight;
-                // fillScale makes the shorter dimension fill the container,
-                // so the longer dimension overflows and can be dragged.
-                const fs = Math.max(AVATAR_CROP_SIZE / nw, AVATAR_CROP_SIZE / nh);
-                setCropImgNatural({ w: nw, h: nh });
-                setCropFillScale(fs);
-                img.style.width = `${nw * fs}px`;
-                img.style.height = `${nh * fs}px`;
-              }}
-              style={{ transform: `translate(-50%, calc(-50% + ${cropOffset}px))` }}
-            />
-            <span className="profile-edit-page__crop-ring" aria-hidden="true" />
-          </div>
-          <p className="profile-edit-page__crop-hint">Drag to position your photo</p>
-          <div className="profile-edit-page__crop-actions">
-            <button
-              type="button"
-              className="profile-edit-page__btn profile-edit-page__btn--outline"
-              onClick={cancelCrop}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              className="profile-edit-page__btn profile-edit-page__btn--primary"
-              disabled={!cropImgNatural}
-              onClick={() => void handleAvatarCropConfirm()}
-            >
-              Use This Photo
-            </button>
-          </div>
-        </div>
       )}
     </div>
   );

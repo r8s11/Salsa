@@ -1,0 +1,16 @@
+Your artist acceptance was withdrawn · Musicality, with intention.
+
+Salsa Segura
+
+Your artist acceptance was withdrawn
+
+Ari Rivera has withdrawn your acceptance for Musicality, with intention.. Contact the artist about admission or external payment arrangements. This notice does not process or promise a refund.
+Event: Musicality, with intention.
+When: Saturday, December 5, 2099 at 2:00 PM · America/New_York
+Artist: Ari Rivera
+City: new-york-city
+Event details: https://salsasegura.example/events/musicality
+Managing artist: https://salsasegura.example/i/ari-rivera
+
+You received this event notice because of a saved signup or your active managing-artist owner role.
+Signup, artist acceptance and externally handled payment are separate.

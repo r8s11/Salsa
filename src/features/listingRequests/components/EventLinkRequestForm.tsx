@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from "react";
 import { useDebouncedSearch } from "../../../shared/hooks/useDebouncedSearch";
 import WorkspaceField from "../../workspaces/components/WorkspaceField";
+import { LiquidMetalField } from "@/components/ui/LiquidMetalField";
 import { errorMessage } from "../../workspaces/hooks/useEntityWorkspace";
 import { useEventLinkCandidates, useSubmitEventLinkRequest } from "../hooks/useListingRequests";
 import type { EventLinkCandidate, EventLinkKind } from "../model";
@@ -53,18 +54,20 @@ export default function EventLinkRequestForm({ kind, entityId, entityName }: Eve
         <div className="ws-form__grid">
           <WorkspaceField label="Find an event" hint="Search approved events by title." wide>
             {(control) => (
-              <input
-                {...control}
-                className="admin-input"
-                type="search"
-                autoComplete="off"
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setSent(false);
-                  submit.reset();
-                }}
-              />
+              <LiquidMetalField>
+                <input
+                  {...control}
+                  className="admin-input"
+                  type="search"
+                  autoComplete="off"
+                  value={search}
+                  onChange={(event) => {
+                    setSearch(event.target.value);
+                    setSent(false);
+                    submit.reset();
+                  }}
+                />
+              </LiquidMetalField>
             )}
           </WorkspaceField>
 

@@ -26,8 +26,8 @@ const defaultRoot = path.resolve(here, '..');
 
 export const MIN_COLS = 70;
 export const MIN_ROWS = 18;
-// The plan owns session ids 0-500; the id list covers the whole range.
-export const ID_MAX = 500;
+// The plan owns session ids 0-1000; the id list covers the whole range.
+export const ID_MAX = 1000;
 const HEADER_ROWS = 3;
 const FOOTER_ROWS = 2;
 const DETAIL_MIN_COLS = 100;
@@ -377,14 +377,16 @@ export function loadPlanData({
   } catch (error) {
     errors.push(`docs/plans/Phases.md: ${error.message}`);
   }
-  const sessionFiles = (() => {
+  const sessionFiles = [];
+  for (const directory of ['sessions', 'sessions/completed']) {
     try {
-      return readDir(path.join(planDirectory, 'sessions'));
+      const names = readDir(path.join(planDirectory, directory));
+      sessionFiles.push(...parseSessionFiles(names, null, directory));
     } catch {
-      return [];
+      // A missing folder is allowed: a fresh checkout has no completed folder.
     }
-  })();
-  const sessions = parseSessionFiles(sessionFiles).map((session) => makeEntry({
+  }
+  const sessions = sessionFiles.map((session) => makeEntry({
     id: session.id,
     title: session.title,
     status: 'not indexed',
@@ -430,6 +432,7 @@ export function createState(overrides = {}) {
     status: 'all',
     query: '',
     queryBefore: '',
+    reverse: false,
     mode: 'list',
     cursor: 0,
     scroll: 0,
@@ -447,8 +450,8 @@ export function createState(overrides = {}) {
   };
 }
 
-export function sortEntries(entries, sort = 'dispatch') {
-  if (!sort || sort === 'dispatch') return entries.slice();
+export function sortEntries(entries, sort = 'dispatch', reverse = false) {
+  if (!sort || sort === 'dispatch') return reverse ? entries.slice().reverse() : entries.slice();
   const compare = {
     id: (a, b) => a.id - b.id,
     status: (a, b) => (STATUS_RANK[a.status] ?? 9) - (STATUS_RANK[b.status] ?? 9) || a.id - b.id,
@@ -457,10 +460,11 @@ export function sortEntries(entries, sort = 'dispatch') {
     title: (a, b) => a.title.localeCompare(b.title) || a.id - b.id,
   }[sort];
   if (!compare) return entries.slice();
-  return entries
+  let result = entries
     .map((entry, index) => ({ entry, index }))
     .sort((a, b) => compare(a.entry, b.entry) || a.index - b.index)
     .map((item) => item.entry);
+  return reverse ? result.reverse() : result;
 }
 
 export function visibleEntries(data, state) {
@@ -477,7 +481,7 @@ export function visibleEntries(data, state) {
       || String(entry.model ?? '').toLowerCase().includes(query)
       || String(entry.phase ?? '').toLowerCase().includes(query);
   });
-  return sortEntries(filtered, state.sort);
+  return sortEntries(filtered, state.sort, state.reverse);
 }
 
 function listHeightFor(size) {
@@ -954,6 +958,8 @@ export function applyKey(state, input, data, size = { cols: 100, rows: 30 }) {
       const next = SORTS[(index + 1) % SORTS.length];
       return { state: resetFilters({ ...state, sort: next }), effect: null };
     }
+    case 'v':
+      return { state: { ...state, reverse: !state.reverse }, effect: null };
     case ']':
       return { state: groupJump(state, data, size, 1), effect: null };
     case '[':
@@ -1424,7 +1430,8 @@ const HELP_LINES = [
   '/             search id, title, stage, model, group',
   'f F           cycle the status filter',
   's             cycle the sort order',
-  '1 2 3         backlog, index or ids 0-500',
+  'v             toggle reverse sort',
+  `1 2 3         backlog, index or ids 0-${ID_MAX}`,
   'd             what it needs and what needs it',
   'p P           park a task, or show parked tasks',
   'm             assign a model group',
@@ -1568,7 +1575,7 @@ export function dependenciesOutput(data, id) {
 }
 
 // Report what the id range resolves to, so a gap is visible before it hides a task.
-export function coverageOutput(data, from = 0, to = 500) {
+export function coverageOutput(data, from = 0, to = ID_MAX) {
   const report = coverage(data, from, to);
   const line = (label, value) => `${label.padEnd(12)}${String(value).padStart(4)}`;
   const out = [
@@ -1582,8 +1589,8 @@ export function coverageOutput(data, from = 0, to = 500) {
   return out.join('\n');
 }
 
-export function plainOutput(data, { source = 'backlog', status = 'all', query = '', sort = 'dispatch' } = {}) {
-  const state = createState({ source, status, query, sort, color: false });
+export function plainOutput(data, { source = 'backlog', status = 'all', query = '', sort = 'dispatch', reverse = false } = {}) {
+  const state = createState({ source, status, query, sort, reverse, color: false });
   const entries = visibleEntries(data, state);
   const order = sort === 'dispatch'
     ? (source === 'backlog' ? 'dispatch order' : 'document order')
@@ -1609,15 +1616,15 @@ Usage
   npm run plan:tui -- --json       print the entries as JSON
   npm run plan:tui -- --source=phases --status=todo --search=schools
   npm run plan:tui -- --deps=114    print what a task needs and what needs it
-  npm run plan:tui -- --coverage    check that ids 0-500 resolve
+  npm run plan:tui -- --coverage    check that ids 0-${ID_MAX} resolve
 
 Options
-  --source=backlog|phases|ids  starting list (ids covers 0-500)
+  --source=backlog|phases|ids  starting list (ids covers 0-${ID_MAX})
   --status=<status>         starting filter: ${STATUS_FILTERS.join(', ')}
   --sort=<order>            starting sort: ${SORTS.join(', ')}
   --search=<text>           starting search text
   --deps=<id>               print the dependency view for one task as text
-  --coverage                print how many ids 0-500 resolve and how many are absent
+  --coverage                print how many ids 0-${ID_MAX} resolve and how many are absent
   --plain                   plain text list
   --json                    machine-readable output
   --no-color                disable color
@@ -1659,6 +1666,7 @@ function parseArgs(argv) {
     }
     else if (arg.startsWith('--status=')) options.status = arg.slice(9);
     else if (arg.startsWith('--sort=')) options.sort = arg.slice(7);
+    else if (arg === '--reverse') options.reverse = true;
     else if (arg.startsWith('--search=')) options.query = arg.slice(9);
     else if (arg.startsWith('--deps=')) {
       const id = Number(arg.slice(7));
@@ -1691,6 +1699,7 @@ function runInteractive(options) {
     status: options.status,
     query: options.query,
     sort: options.sort,
+    reverse: options.reverse,
     color: supportsColor(options),
   });
   const stdin = process.stdin;
@@ -1828,7 +1837,7 @@ export function main(argv = process.argv.slice(2)) {
     return 0;
   }
   if (options.json) {
-    const state = createState({ source: options.source, status: options.status, query: options.query, sort: options.sort });
+    const state = createState({ source: options.source, status: options.status, query: options.query, sort: options.sort, reverse: options.reverse });
     process.stdout.write(`${JSON.stringify(visibleEntries(data, state), null, 2)}\n`);
     return 0;
   }

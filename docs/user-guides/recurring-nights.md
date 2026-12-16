@@ -2,7 +2,7 @@
 
 As of December 12, 2026, the public approved record returned **0 weekly recurring rows** for Boston or New York City.
 
-That means no recurring dance-night cadence is confirmed by the public directory for this snapshot. It does not mean that these cities have no recurring dances.
+The directory therefore confirms no weekly cadence for either city in this snapshot. Both cities may still hold recurring nights; the public record does not confirm them. This page explains what the record shows and how to plan with real dates.
 
 ## How to read this result
 
@@ -13,7 +13,7 @@ That means no recurring dance-night cadence is confirmed by the public directory
 
 ## Use real occurrences
 
-Find current approved dance nights on the [Boston calendar](https://www.salsasegura.com/events/boston), [New York City calendar](https://www.salsasegura.com/events/new-york-city), or the [Salsa Segura calendar](https://www.salsasegura.com/calendar).
+The best way to plan is with real dates. Find current approved dance nights on the [Boston calendar](https://www.salsasegura.com/events/boston), [New York City calendar](https://www.salsasegura.com/events/new-york-city), or the [Salsa Segura calendar](https://www.salsasegura.com/calendar).
 
 Open an individual event and confirm:
 
@@ -33,8 +33,6 @@ This reference queries approved rows in the public `public_events` projection wh
 - `recurrence = weekly`;
 - `city` is Boston or New York City;
 - `status = approved`.
-
-The public query at December 12, 2026 returned 0 rows.
 
 Reproduce or refresh the check with:
 

@@ -22,7 +22,10 @@ export const POSTER_CITY_CODES: Record<string, string> = {
   atlanta: "ATL",
   "washington-dc": "DC",
   "san-francisco": "SF",
-  texas: "TX",
+  austin: "ATX",
+  dallas: "DAL",
+  houston: "HOU",
+  "portland-maine": "PWM",
 };
 
 /**

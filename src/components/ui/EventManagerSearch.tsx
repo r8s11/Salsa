@@ -1,6 +1,6 @@
 import { Search, X } from "lucide-react";
 import type { Dispatch, RefObject, SetStateAction } from "react";
-import { LiquidMetalBorder } from "./liquid-metal-border";
+import { LiquidMetalBorder } from "./LiquidMetalBorder";
 
 export interface EventManagerSearchProps {
   setSearchFocused: Dispatch<SetStateAction<boolean>>;

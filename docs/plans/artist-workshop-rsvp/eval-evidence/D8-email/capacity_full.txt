@@ -1,0 +1,19 @@
+Your main signup list is full · Musicality, with intention.
+
+Salsa Segura
+
+Your main signup list is full
+
+The main-list signup limit has been reached. These are raw signups before artist acceptance, not verified payment, accepted attendance, unknown external sales or venue capacity.
+Review signups in your private artist roster. Removing a signup does not automatically promote a waiting guest.
+Event: Musicality, with intention.
+When: Saturday, December 5, 2099 at 2:00 PM · America/New_York
+Artist: Ari Rivera
+City: new-york-city
+Event details: https://salsasegura.example/events/musicality
+Managing artist: https://salsasegura.example/i/ari-rivera
+
+Open private RSVP roster: https://salsasegura.example/host/instructors/artist/events/event/rsvps
+
+You received this event notice because of a saved signup or your active managing-artist owner role.
+Signup, artist acceptance and externally handled payment are separate.

@@ -1,0 +1,15 @@
+/* Route-guard session placeholder. Type role: desk agate size, muted tone —
+   the same role as AdminLoadingState's message, without the column layout. */
+.auth-checking {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 40vh;
+  padding: 1rem;
+  color: var(--admin-text-muted, var(--text-dim));
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+}

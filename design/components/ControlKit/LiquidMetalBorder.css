@@ -1,0 +1,57 @@
+.liquid-metal-border {
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  padding: 2px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+.liquid-metal-border[data-active] {
+  opacity: 1;
+}
+.liquid-metal-border__material {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #77777b, #dedbd5 35%, #85858a 55%, #c5b89d);
+}
+.liquid-metal-field {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--radius);
+}
+.liquid-metal-field > :is(input[type="search"], input[type="text"], input:not([type])) {
+  box-sizing: border-box;
+  inline-size: 100%;
+}
+/* The rim is the focus indicator: the native field ring stays out of its way. */
+.liquid-metal-field:focus-within :is(input[type="search"], input[type="text"], input:not([type])):is(:focus, :focus-visible) {
+  outline: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+@media (forced-colors: active) {
+  .liquid-metal-field:focus-within {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  .liquid-metal-field .liquid-metal-border {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .liquid-metal-border {
+    transition: none;
+  }
+}

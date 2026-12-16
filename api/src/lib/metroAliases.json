@@ -67,10 +67,8 @@
   "san-francisco-ca": "san-francisco",
   "oakland": "san-francisco",
   "berkeley": "san-francisco",
-  "tx": "texas",
-  "houston": "texas",
-  "dallas": "texas",
-  "austin": "texas",
-  "san-antonio": "texas",
-  "fort-worth": "texas"
+  "san-antonio": "austin",
+  "fort-worth": "dallas",
+  "portland-me": "portland-maine",
+  "maine": "portland-maine"
 }

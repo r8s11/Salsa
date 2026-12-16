@@ -1,6 +1,6 @@
 # Dancers and general users
 
-Find a night out, discover teachers and schools, share an event, and manage your personal account. Last checked locally November 9, 2026; release requires the migrations listed in [implementation status](improvements.md#verification-and-rollout).
+Find a night out, discover teachers and schools, share an event, and manage your personal account. Last checked locally November 9, 2026. Release requires the listed migrations before rollout.
 
 ## Find an event
 
@@ -10,7 +10,7 @@ Find a night out, discover teachers and schools, share an event, and manage your
 4. Search for an event, venue, or keyword. Use the event-type and dance-style filters. On smaller screens, open **Filters** to see them.
 5. Open an event to check its date, time, location, price, and host information. Use **View full details** for the event's own page.
 
-The homepage also supports city and neighborhood discovery. In NYC, borough selection sits between the city and neighborhood. Selecting a broader area includes its neighborhoods.
+You can also explore by city and neighborhood from the homepage. In NYC, borough selection sits between the city and neighborhood. Selecting a broader area includes its neighborhoods.
 
 If no results appear, clear your search and filters and check another date. An empty result is not a statement that every venue in the city is closed.
 
@@ -22,7 +22,7 @@ The metro is the wider area, not the venue's exact location. For NYC, narrow the
 
 ## Your first night
 
-You do not need an account to browse the calendar or read this checklist.
+You do not need an account to browse the calendar or read this checklist. Take it one step at a time, and enjoy your first night.
 
 - **Choose what to wear.** Wear clothes you can move in and shoes that let you turn comfortably. Bring a water bottle and an extra layer if the venue may feel cold. Check the listing or ask the host about a dress code.
 - **Arrive in time.** Open the event for the lesson and social start times, address, and entry details. Check in early enough to change shoes and find the host. The listing is not a reservation or proof that the door is open.
@@ -69,7 +69,7 @@ An acceptance notice records the artist's decision, not payment. A withdrawal su
 
 ## Discover the people and places behind the events
 
-Use [Discover](https://www.salsasegura.com/discover), or go directly to [Schools](https://www.salsasegura.com/schools), [Artists](https://www.salsasegura.com/instructors), [DJs](https://www.salsasegura.com/djs), or [Venues](https://www.salsasegura.com/venues).
+The people behind the events are a big part of the scene. Use [Discover](https://www.salsasegura.com/discover), or go directly to [Schools](https://www.salsasegura.com/schools), [Artists](https://www.salsasegura.com/instructors), [DJs](https://www.salsasegura.com/djs), or [Venues](https://www.salsasegura.com/venues).
 
 School pages can show **Weekly classes**, **Private lessons**, and **Prices**. A weekly class is a repeating timetable entry, not a confirmed seat or a separate calendar event. Contact the school through its listed channels to confirm changes, availability, and payment arrangements.
 
@@ -127,6 +127,8 @@ The optional notification for every member is **Weekly digest of what's on**, of
 The personal profile page shows your own account and submission activity. It is not the workspace for your business or artist listing; use [listing access](listing-access.md) for that.
 
 ## Suggest an event
+
+Know a night that should be on the calendar? Sharing it helps other dancers find it.
 
 1. Open [Submit an event](https://www.salsasegura.com/submit). Submissions must be open for the form to be available.
 2. Optionally add a flyer. JPEG, PNG, and WebP images up to 5 MB are supported. You can also type the details without a flyer: Salsa Segura then makes a shareable poster from your event details once the event is published (signed-in members) or approved (reviewed events). A flyer, a poster choice and lineup credits are never required to post.
@@ -191,6 +193,6 @@ For permanent deletion, read the [data-deletion page](https://www.salsasegura.co
 
 ## Get help
 
-Use [Contact Salsa Segura](https://www.salsasegura.com/contact) with the page address, error text, and what you expected to happen. For ticketing or entry questions, contact the event host instead. Never send passwords or recovery links.
+We are here to help. Use [Contact Salsa Segura](https://www.salsasegura.com/contact) with the page address, error text, and what you expected to happen. For ticketing or entry questions, contact the event host instead. Never send passwords or recovery links.
 
 [All guides](README.md) · [Organizers](organizers.md) · [Listing access and teams](listing-access.md)

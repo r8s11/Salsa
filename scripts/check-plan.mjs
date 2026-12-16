@@ -447,10 +447,15 @@ export function withArchivedCompletions(tracker, archiveTracker) {
 function playbookSessionIds() {
   const directory = path.join(planDirectory, 'sessions');
   if (!existsSync(directory)) return [];
-  return readdirSync(directory)
-    .map((name) => name.match(/^(\d+)-/))
-    .filter(Boolean)
-    .map((match) => Number(match[1]));
+  const ids = [];
+  for (const source of [directory, path.join(directory, 'completed')]) {
+    if (!existsSync(source)) continue;
+    for (const entry of readdirSync(source)) {
+      const match = entry.match(/^(\d+)-/);
+      if (match) ids.push(Number(match[1]));
+    }
+  }
+  return ids;
 }
 
 function taskLine(tasks, id) {

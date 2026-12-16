@@ -1,6 +1,6 @@
 # Planning a salsa congress or festival
 
-A congress is a multi-day dance event that usually mixes workshops, shows and late social parties. This checklist covers what to plan and what to check before you pay. It is general advice: dates, prices, levels and policies change for each event, so always read that event's own page.
+A congress is a multi-day dance event that usually mixes workshops, shows and late social parties. Planning ahead leaves more room to enjoy the dancing and the people you meet. This checklist covers what to plan and what to check before you pay. It is general advice: dates, prices, levels and policies change for each event, so always read that event's own page.
 
 ## What a congress usually includes
 
@@ -53,6 +53,8 @@ Policies differ by event, so read the event's rules page:
 - Behaviour and consent rules. Many events publish a code of conduct and a way to report a problem.
 
 ## On the dance floor
+
+Look after each other, and help everyone have a good time.
 
 - Ask for a dance with words or a gesture, and wait for an answer. No means no.
 - Dance smaller in a crowded room. Skip lifts, big kicks and throws.

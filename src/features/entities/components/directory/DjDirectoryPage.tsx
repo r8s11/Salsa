@@ -12,6 +12,7 @@ import { fetchDjDirectory, type DjDirectoryParams } from "../../api/entitiesRepo
 import { formatPerformanceWhen, performancePlace, performanceWhen } from "../../model/dj/djPerformances";
 import { entityHref, type DjDirectoryItem } from "../../model";
 import { DirectoryChoice, DirectorySelect, EntityDirectoryFooterLinks, EntityDirectoryIntro, EntityDirectoryPagination, EntityDirectoryResultsRegion, EntityDirectoryState } from "./EntityDirectoryState";
+import { LiquidMetalBorder } from "../../../../components/ui/LiquidMetalBorder";
 import "./EntityDirectoryPage.css";
 import "./DjDirectoryPage.css";
 
@@ -63,6 +64,7 @@ export default function DjDirectoryPage() {
   const search = readParams(params);
   const offset = Math.max(0, Math.trunc(Number(params.get("from")) || 0));
   const [draft, setDraft] = useState(search);
+  const [queryFocused, setQueryFocused] = useState(false);
   const { metros } = useMetros();
   const styles = useDanceStyleOptions();
   const metroNames = new Map(metros.map((metro) => [metro.slug, metro.name]));
@@ -113,7 +115,16 @@ export default function DjDirectoryPage() {
         <form className="dj-directory__filters" aria-label="Filter DJs" onSubmit={submit}>
           <label className="dj-directory__query">
             <span>Search</span>
-            <input type="search" name="q" value={draft.query} maxLength={100} autoComplete="off" onChange={(event) => field("query", event.target.value)} placeholder="Name or specialty" />
+            <div
+              className="dj-directory__query-field"
+              onFocus={() => setQueryFocused(true)}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setQueryFocused(false);
+              }}
+            >
+              <LiquidMetalBorder active={queryFocused} />
+              <input type="search" name="q" value={draft.query} maxLength={100} autoComplete="off" onChange={(event) => field("query", event.target.value)} placeholder="Name or specialty" />
+            </div>
           </label>
           <DirectorySelect label="Metropolitan area" name="metro" value={draft.metro} all="All cities"
             onChange={(value) => setDraft((current) => ({ ...current, metro: value, borough: "" }))}>

@@ -42,7 +42,8 @@ the listing's broader completeness and publication checks.
 
 The curated starter catalog lives in
 `src/features/metros/model/neighborhood.ts` (51 neighborhoods across eight cities).
-Texas remains a regional metro without invented neighborhood assignments.
+The Texas metros (Austin, Dallas, Houston) and Portland, Maine remain without
+invented neighborhood assignments.
 Existing events remain unassigned until edited; addresses are not used to infer
 neighborhoods. Apply `supabase/migrations/20261028120200_event_neighborhoods.sql`
 (after the NYC borough migration `20261025120000_nyc_event_sublocations.sql`)
@@ -146,7 +147,7 @@ second root-level `components/ui` tree. Global styles enter through
 Tailwind utilities are enabled without Preflight so they do not reset existing
 site styling. Semantic shadcn colors map to the current brand tokens.
 
-`src/components/ui/event-manager.tsx` is a controlled calendar toolbar, not the
+`src/components/ui/EventManager.tsx` is a controlled calendar toolbar, not the
 attachment's local demo-event store. Schedule-X and approved Supabase events
 remain the source of truth. It reuses the existing `Button.tsx` and Radix Dialog;
 public visitors cannot drag, edit, or delete approved listings.

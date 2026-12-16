@@ -9,6 +9,7 @@ import type { SortDir } from "../../model/listState";
 import { toggleArrayItem } from "../../../../shared/utils/toggleArrayItem";
 import { useDebouncedSearch } from "../../../../shared/hooks/useDebouncedSearch";
 import { useDropdown } from "../../../../shared/hooks/useDropdown";
+import { LiquidMetalField } from "@/components/ui/LiquidMetalField";
 import "./AdminOrganizerRequestsToolbar.css";
 
 interface AdminOrganizerRequestsToolbarProps {
@@ -64,7 +65,7 @@ export default function AdminOrganizerRequestsToolbar({
   return (
     <div className="admin-organizer-requests-toolbar">
       <div className="admin-organizer-requests-toolbar__row">
-        <div className="admin-organizer-requests-toolbar__search">
+        <LiquidMetalField className="admin-organizer-requests-toolbar__search">
           <Search size={16} />
           <input
             type="search"
@@ -74,7 +75,7 @@ export default function AdminOrganizerRequestsToolbar({
             value={searchInput}
             onChange={(event) => handleSearchInput(event.target.value)}
           />
-        </div>
+        </LiquidMetalField>
 
         <div className="admin-organizer-requests-toolbar__type" ref={typeWrapRef}>
           <button

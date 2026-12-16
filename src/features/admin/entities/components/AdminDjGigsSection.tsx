@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LiquidMetalField } from "@/components/ui/LiquidMetalField";
 import { Link } from "react-router-dom";
 import { useDebouncedSearch } from "../../../../shared/hooks/useDebouncedSearch";
 import { useAdminDjEventCandidates, useAdminDjSetEvent } from "../hooks/useAdminEntities";
@@ -80,16 +81,18 @@ export default function AdminDjGigsSection({ djId, linkedEvents }: AdminDjGigsSe
         <label htmlFor="admin-dj-gigs-search" className="admin-dj-gigs__label">
           Add a gig
         </label>
-        <input
-          id="admin-dj-gigs-search"
-          type="search"
-          className="admin-input"
-          placeholder="Search events by title"
-          autoComplete="off"
-          value={input}
-          onChange={(event) => handleInput(event.target.value)}
-          aria-describedby="admin-dj-gigs-search-help"
-        />
+        <LiquidMetalField>
+          <input
+            id="admin-dj-gigs-search"
+            type="search"
+            className="admin-input"
+            placeholder="Search events by title"
+            autoComplete="off"
+            value={input}
+            onChange={(event) => handleInput(event.target.value)}
+            aria-describedby="admin-dj-gigs-search-help"
+          />
+        </LiquidMetalField>
         <p id="admin-dj-gigs-search-help" className="admin-dj-gigs__quiet">
           {query.trim()
             ? "Approved events matching your search."

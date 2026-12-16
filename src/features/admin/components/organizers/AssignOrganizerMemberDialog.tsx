@@ -14,6 +14,7 @@ import {
   type OrganizerMemberRole,
 } from "../../model/organizerAccess";
 import { displayNameFor, type AdminUserRow } from "../../model/usersQuery";
+import { LiquidMetalField } from "@/components/ui/LiquidMetalField";
 import "../common/AdminDialog.css";
 import "./AssignOrganizerMemberDialog.css";
 
@@ -177,15 +178,17 @@ export default function AssignOrganizerMemberDialog({
             ) : (
               <fieldset className="assign-organizer__group">
                 <legend>User</legend>
-                <input
-                  ref={firstFieldRef}
-                  className="admin-input"
-                  type="search"
-                  aria-label="Search users by name, username or email"
-                  placeholder="Search by name, username or email"
-                  value={userQuery}
-                  onChange={(event) => setUserQuery(event.target.value)}
-                />
+                <LiquidMetalField>
+                  <input
+                    ref={firstFieldRef}
+                    className="admin-input"
+                    type="search"
+                    aria-label="Search users by name, username or email"
+                    placeholder="Search by name, username or email"
+                    value={userQuery}
+                    onChange={(event) => setUserQuery(event.target.value)}
+                  />
+                </LiquidMetalField>
                 {usersLoading && <p role="status">Loading users…</p>}
                 {usersError && (
                   <p role="alert">We couldn&apos;t load users. Close and try again.</p>
@@ -220,15 +223,17 @@ export default function AssignOrganizerMemberDialog({
                 <legend>Organizer</legend>
                 {orgMode === "existing" ? (
                   <>
-                    <input
-                      ref={fixedUser ? firstFieldRef : undefined}
-                      className="admin-input"
-                      type="search"
-                      aria-label="Search active organizers"
-                      placeholder="Search organizers by name"
-                      value={orgQuery}
-                      onChange={(event) => setOrgQuery(event.target.value)}
-                    />
+                    <LiquidMetalField>
+                      <input
+                        ref={fixedUser ? firstFieldRef : undefined}
+                        className="admin-input"
+                        type="search"
+                        aria-label="Search active organizers"
+                        placeholder="Search organizers by name"
+                        value={orgQuery}
+                        onChange={(event) => setOrgQuery(event.target.value)}
+                      />
+                    </LiquidMetalField>
                     {orgSearch.isFetching && <p role="status">Searching…</p>}
                     {orgSearch.isError && (
                       <p role="alert">

@@ -8,6 +8,7 @@ import { parseGuide } from "../markdown/parseGuide";
 import { useDocumentMeta } from "../../../shared/seo/useDocumentMeta";
 import { canonicalUrl } from "../../../utils/seo";
 import routeMeta from "../../../shared/seo/routeMeta.json";
+import { LiquidMetalBorder } from "../../../components/ui/LiquidMetalBorder";
 import { useFaqStructuredData } from "../useFaqStructuredData";
 import "../../../components/marketing/LegalPage.css";
 import "../help.css";
@@ -45,6 +46,7 @@ function searchText(guide: GuideMeta): string {
  */
 function GuideDirectory() {
   const [query, setQuery] = useState("");
+  const [filterFocused, setFilterFocused] = useState(false);
   const fieldRef = useRef<HTMLInputElement>(null);
   const needle = query.trim().toLowerCase();
   const blocks = GUIDE_GROUPS.map((group) => ({
@@ -64,7 +66,14 @@ function GuideDirectory() {
         </h2>
         <search className="help-filter">
           <label htmlFor={FILTER_ID}>Find a guide</label>
-          <div className="help-filter__field">
+          <div
+            className="help-filter__field"
+            onFocus={() => setFilterFocused(true)}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setFilterFocused(false);
+            }}
+          >
+            <LiquidMetalBorder active={filterFocused} />
             <input
               ref={fieldRef}
               id={FILTER_ID}

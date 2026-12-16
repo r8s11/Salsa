@@ -1,0 +1,18 @@
+You’re on the waitlist · Musicality, with intention.
+
+Salsa Segura
+
+You’re on the waitlist
+
+The main signup list is full or waiting guests have priority. You are on the waitlist for Musicality, with intention.; no place is confirmed. Contact Ari Rivera before paying.
+No place is confirmed by the artist link. If you are waitlisted or unsure, contact the artist before paying. Salsa Segura does not process or verify external payments.
+Event: Musicality, with intention.
+When: Saturday, December 5, 2099 at 2:00 PM · America/New_York
+Artist: Ari Rivera
+City: new-york-city
+Event details: https://salsasegura.example/events/musicality
+Managing artist: https://salsasegura.example/i/ari-rivera
+Artist payment site: https://artist.example/payment
+
+You received this event notice because of a saved signup or your active managing-artist owner role.
+Signup, artist acceptance and externally handled payment are separate.

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   chooseMetro,
   coarsen,
+  eventCountLabel,
   metroShortCode,
   rankMetros,
   resolveMetroSlug,
@@ -191,12 +192,17 @@ describe("resolveMetroSlug", () => {
     const metros = [
       { slug: "washington-dc", name: "Washington, DC" },
       { slug: "san-francisco", name: "San Francisco" },
-      { slug: "texas", name: "Texas" },
+      { slug: "austin", name: "Austin" },
+      { slug: "dallas", name: "Dallas" },
+      { slug: "houston", name: "Houston" },
     ];
     expect(resolveMetroSlug("DMV", metros)).toBe("washington-dc");
     expect(resolveMetroSlug("Washington, D.C.", metros)).toBe("washington-dc");
     expect(resolveMetroSlug("Bay Area", metros)).toBe("san-francisco");
-    expect(resolveMetroSlug("Houston", metros)).toBe("texas");
+    expect(resolveMetroSlug("Houston", metros)).toBe("houston");
+    expect(resolveMetroSlug("Fort Worth", metros)).toBe("dallas");
+    // San Antonio has no metro of its own yet and stays with the state capital.
+    expect(resolveMetroSlug("San Antonio", metros)).toBe("austin");
     // Arlington stays the Boston suburb it already meant.
     expect(resolveMetroSlug("Arlington", [...metros, BOSTON])).toBe("boston");
   });
@@ -222,5 +228,15 @@ describe("coarsen", () => {
       latitude: 40.7,
       longitude: -74,
     });
+  });
+});
+
+describe("eventCountLabel", () => {
+  // The public count is upcoming approved events only (public_active_metros),
+  // never attendance. A zero or one stays literal, not rounded or hidden.
+  it("states the count plainly with its period", () => {
+    expect(eventCountLabel(0)).toBe("0 upcoming events");
+    expect(eventCountLabel(1)).toBe("1 upcoming event");
+    expect(eventCountLabel(4)).toBe("4 upcoming events");
   });
 });

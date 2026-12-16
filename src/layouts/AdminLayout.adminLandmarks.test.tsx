@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { screen } from "@testing-library/react";
+import { Route, Routes } from "react-router-dom";
 import type { ReactElement } from "react";
+import { renderRoutes } from "../test/renderRoutes";
 import AdminLayout from "./AdminLayout";
 import AdminUserDetailPage from "../features/admin/pages/AdminUserDetailPage";
 
@@ -47,19 +47,13 @@ vi.mock("../features/admin/api/adminUsersRepo", () => ({
 }));
 
 function renderAdminRoute(path: string, routePath: string, page: ReactElement) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[path]}>
-        <Routes>
-          <Route path="/admin" element={<AdminLayout />}>
-            <Route path={routePath} element={page} />
-          </Route>
-        </Routes>
-      </MemoryRouter>
-    </QueryClientProvider>
+  return renderRoutes(
+    path,
+    <Routes>
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route path={routePath} element={page} />
+      </Route>
+    </Routes>
   );
 }
 

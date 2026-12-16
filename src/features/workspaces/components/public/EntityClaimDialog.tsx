@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { EntityClaimDialogShell } from "./EntityClaimDialogShell";
 import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog";
 import { submitEntityClaim } from "../../api/workspacesRepo";
 import { MY_ENTITY_CLAIMS_KEY } from "../../hooks/useMyEntityMemberships";
@@ -80,24 +81,15 @@ export function EntityClaimDialog({
   };
 
   return (
-    <div className="entity-claim-dialog__overlay" onClick={onBackdropClick}>
-      <div
-        ref={dialogRef}
-        className="entity-claim-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        onKeyDown={onKeyDown}
-        onClick={onDialogClick}
-      >
-        <header className="entity-claim-dialog__header">
-          <h2 id={titleId}>Claim {entity.name}</h2>
-          <p className="entity-claim-dialog__subtitle">
-            {CLAIM_PROMISE[kind]} A listing&rsquo;s first approved owner can also add team
-            members.
-          </p>
-        </header>
-
+    <EntityClaimDialogShell
+      titleId={titleId}
+      title={<>Claim {entity.name}</>}
+      subtitle={<>{CLAIM_PROMISE[kind]} A listing&rsquo;s first approved owner can also add team members.</>}
+      dialogRef={dialogRef}
+      onKeyDown={onKeyDown}
+      onBackdropClick={onBackdropClick}
+      onDialogClick={onDialogClick}
+    >
         {isSuccess ? (
           <div className="entity-claim-dialog__success" role="status">
             <h3 className="entity-claim-dialog__success-title">Claim submitted</h3>
@@ -182,7 +174,6 @@ export function EntityClaimDialog({
             </div>
           </form>
         )}
-      </div>
-    </div>
+    </EntityClaimDialogShell>
   );
 }

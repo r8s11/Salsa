@@ -1,0 +1,211 @@
+
+> salsa-segura@1.0.0 plan:review
+> node scripts/plan-review.mjs --reset
+
+[2J[H199 — PTY fixture
+Status: in review · Needs: —
+Execution approval: approved (existing backlog) · Hold: none · Acceptance: awaiting owner
+Scope: not recorded
+Acceptance: Verification passes.
+Assignment: any · Models: — · Groups: —
+Restriction: none (any runner)
+Claim: —
+Groups: complex-engineering, general-development, economy, design, verification
+
+Task 1/1 · j/k move · a/u model · o owner actions · c claims · e evidence · ? help · q exit
+[2J[H199 — PTY fixture
+Status: in review · Needs: —
+Execution approval: approved (existing backlog) · Hold: none · Acceptance: awaiting owner
+Scope: not recorded
+Acceptance: Verification passes.
+Assignment: any · Models: — · Groups: —
+Restriction: none (any runner)
+Claim: —
+Groups: complex-engineering, general-development, economy, design, verification
+
+j / k or arrows  move        s  skip (no change)
+/  search    f  filters    d  full details    g  group members
+a  assign    u  clear      q  save position and exit
+o  owner actions    c  active/stale claims    r  release claim    e  evidence
+[2J[H199 — PTY fixture
+Status: in review · Needs: —
+Execution approval: approved (existing backlog) · Hold: none · Acceptance: awaiting owner
+Scope: not recorded
+Acceptance: Verification passes.
+Assignment: any · Models: — · Groups: —
+Restriction: none (any runner)
+Claim: —
+Groups: complex-engineering, general-development, economy, design, verification
+
+j / k or arrows  move        s  skip (no change)
+/  search    f  filters    d  full details    g  group members
+a  assign    u  clear      q  save position and exit
+o  owner actions    c  active/stale claims    r  release claim    e  evidence
+
+Claims · r release an owned claim
+88 self-test [active] heartbeat 2026-12-11T02:40:05.858614+00:00 · unknown @ unknown · /fixture
+89 other [stale] heartbeat 2026-12-11T00:39:05.858950+00:00 · unknown @ unknown · /fixture
+[1G[0JRelease which claim ID? (empty cancels): [42G88
+[1G[0JRelease claim 88 (self-test, active, heartbeat 2026-12-11T02:40:05.858614+00:00)? [y/N] [89Gn
+[2J[H199 — PTY fixture
+Status: in review · Needs: —
+Execution approval: approved (existing backlog) · Hold: none · Acceptance: awaiting owner
+Scope: not recorded
+Acceptance: Verification passes.
+Assignment: any · Models: — · Groups: —
+Restriction: none (any runner)
+Claim: —
+Groups: complex-engineering, general-development, economy, design, verification
+» Cancelled; no change.
+
+j / k or arrows  move        s  skip (no change)
+/  search    f  filters    d  full details    g  group members
+a  assign    u  clear      q  save position and exit
+o  owner actions    c  active/stale claims    r  release claim    e  evidence
+
+Claims · r release an owned claim
+88 self-test [active] heartbeat 2026-12-11T02:40:05.858614+00:00 · unknown @ unknown · /fixture
+89 other [stale] heartbeat 2026-12-11T00:39:05.858950+00:00 · unknown @ unknown · /fixture
+[1G[0JRelease which claim ID? (empty cancels): [42G88
+[1G[0JRelease claim 88 (self-test, active, heartbeat 2026-12-11T02:40:05.858614+00:00)? [y/N] [89Gyes
+[2J[H199 — PTY fixture
+Status: in review · Needs: —
+Execution approval: approved (existing backlog) · Hold: none · Acceptance: awaiting owner
+Scope: not recorded
+Acceptance: Verification passes.
+Assignment: any · Models: — · Groups: —
+Restriction: none (any runner)
+Claim: —
+Groups: complex-engineering, general-development, economy, design, verification
+» Released claim 88.
+
+j / k or arrows  move        s  skip (no change)
+/  search    f  filters    d  full details    g  group members
+a  assign    u  clear      q  save position and exit
+o  owner actions    c  active/stale claims    r  release claim    e  evidence
+
+Claims · r release an owned claim
+89 other [stale] heartbeat 2026-12-11T00:39:05.858950+00:00 · unknown @ unknown · /fixture
+Session 199 — sessions/199-fixture.md
+  State: successful
+  Acceptance: satisfied
+  Acceptance criterion: Verification passes.
+  Implementation evidence: recorded
+  Acceptance evidence: 2 passed, 0 failed, 0 not run · Findings.md closeout entry present
+  Historical verification: none
+  Missing evidence: none
+  Verification: npm run check:plan
+  Result: passed: Checks: `npm run check:plan` passed.; Check integration: passed — fixture verified.
+  Tested state: working tree
+  Timestamp: 2026-12-10
+  Artifacts: none referenced
+  Verification scripts: none referenced
+  Findings.md entry: present
+  Known limitations: - Limitations: none.
+  To close this task: nothing — acceptance evidence is complete.
+
+Implementation handoff:
+- Files: fixture.
+- Working tree verified on 2026-12-10.
+- Checks: `npm run check:plan` passed.
+- Check integration: passed — fixture verified.
+- Limitations: none.
+
+[1G[0JPress Enter to return. [24G
+[2J[H199 — PTY fixture
+Status: in review · Needs: —
+Execution approval: approved (existing backlog) · Hold: none · Acceptance: awaiting owner
+Scope: not recorded
+Acceptance: Verification passes.
+Assignment: any · Models: — · Groups: —
+Restriction: none (any runner)
+Claim: —
+Groups: complex-engineering, general-development, economy, design, verification
+
+j / k or arrows  move        s  skip (no change)
+/  search    f  filters    d  full details    g  group members
+a  assign    u  clear      q  save position and exit
+o  owner actions    c  active/stale claims    r  release claim    e  evidence
+
+Claims · r release an owned claim
+89 other [stale] heartbeat 2026-12-11T00:39:05.858950+00:00 · unknown @ unknown · /fixture
+[1G[0JTask 199 — 1 approve execution · 2 hold · 3 remove hold · 4 approve completion · 5 request work (empty cancels): [114G4
+Session 199 — sessions/199-fixture.md
+  State: successful
+  Acceptance: satisfied
+  Acceptance criterion: Verification passes.
+  Implementation evidence: recorded
+  Acceptance evidence: 2 passed, 0 failed, 0 not run · Findings.md closeout entry present
+  Historical verification: none
+  Missing evidence: none
+  Verification: npm run check:plan
+  Result: passed: Checks: `npm run check:plan` passed.; Check integration: passed — fixture verified.
+  Tested state: working tree
+  Timestamp: 2026-12-10
+  Artifacts: none referenced
+  Verification scripts: none referenced
+  Findings.md entry: present
+  Known limitations: - Limitations: none.
+  To close this task: nothing — acceptance evidence is complete.
+
+- Files: fixture.
+- Working tree verified on 2026-12-10.
+- Checks: `npm run check:plan` passed.
+- Check integration: passed — fixture verified.
+- Limitations: none.
+[1G[0JTask 199 — Approve completion?
+Mark tracker done and remove the task from the open backlog.
+Confirm [y/N] [15Gn
+[2J[H199 — PTY fixture
+Status: in review · Needs: —
+Execution approval: approved (existing backlog) · Hold: none · Acceptance: awaiting owner
+Scope: not recorded
+Acceptance: Verification passes.
+Assignment: any · Models: — · Groups: —
+Restriction: none (any runner)
+Claim: —
+Groups: complex-engineering, general-development, economy, design, verification
+» Cancelled; no change.
+
+j / k or arrows  move        s  skip (no change)
+/  search    f  filters    d  full details    g  group members
+a  assign    u  clear      q  save position and exit
+o  owner actions    c  active/stale claims    r  release claim    e  evidence
+
+Claims · r release an owned claim
+89 other [stale] heartbeat 2026-12-11T00:39:05.858950+00:00 · unknown @ unknown · /fixture
+[1G[0JTask 199 — 1 approve execution · 2 hold · 3 remove hold · 4 approve completion · 5 request work (empty cancels): [114G4
+Session 199 — sessions/199-fixture.md
+  State: successful
+  Acceptance: satisfied
+  Acceptance criterion: Verification passes.
+  Implementation evidence: recorded
+  Acceptance evidence: 2 passed, 0 failed, 0 not run · Findings.md closeout entry present
+  Historical verification: none
+  Missing evidence: none
+  Verification: npm run check:plan
+  Result: passed: Checks: `npm run check:plan` passed.; Check integration: passed — fixture verified.
+  Tested state: working tree
+  Timestamp: 2026-12-10
+  Artifacts: none referenced
+  Verification scripts: none referenced
+  Findings.md entry: present
+  Known limitations: - Limitations: none.
+  To close this task: nothing — acceptance evidence is complete.
+
+- Files: fixture.
+- Working tree verified on 2026-12-10.
+- Checks: `npm run check:plan` passed.
+- Check integration: passed — fixture verified.
+- Limitations: none.
+[1G[0JTask 199 — Approve completion?
+Mark tracker done and remove the task from the open backlog.
+Confirm [y/N] [15Gy
+[2J[HNo matching tasks. Press / to search, f to change filters, or q to exit.
+» Approve completion: recorded for task 199.
+
+Claims · r release an owned claim
+89 other [stale] heartbeat 2026-12-11T00:39:05.858950+00:00 · unknown @ unknown · /fixture
+
+Saved review position. Resume with: npm run plan:review
+⠙[1G[0K

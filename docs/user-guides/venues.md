@@ -1,8 +1,8 @@
 # Venue owners and managers
 
-Maintain a venue listing and help dancers find the events linked to your location. Last checked locally December 3, 2026.
+Use this guide to keep your venue details accurate and understand the events linked to your location. Last checked locally December 3, 2026.
 
-A venue listing and an organizer are different things. Access to your venue workspace does not give you control of every promoter's event at the venue.
+A venue listing and an organizer are separate. Access to your venue workspace does not give you control of every promoter's event at the venue.
 
 ## Your first job
 
@@ -57,7 +57,7 @@ The venue workspace does not provide room reservations, venue booking, ticket sa
 
 ## Give staff access safely
 
-Only a listing Owner can open **Team** and add or remove people.
+Your staff help your venue run smoothly. Share access with care: only a listing Owner can open **Team** and add or remove people.
 
 - Give a trusted venue administrator **Manager** access to maintain contact and address fields.
 - **Editor** access does not allow venue profile edits. The offering-edit permissions described for schools do not create venue-management tools.
@@ -67,6 +67,8 @@ Only a listing Owner can open **Team** and add or remove people.
 Use the [shared team instructions](listing-access.md#add-a-teammate) for the exact steps. Venue team access is separate from an organizer team.
 
 ## Common problems
+
+If something does not work as expected, start here.
 
 | Problem | Next step |
 | --- | --- |

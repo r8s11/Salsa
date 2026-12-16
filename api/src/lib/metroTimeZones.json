@@ -6,7 +6,10 @@
   "miami": "America/New_York",
   "orlando": "America/New_York",
   "chicago": "America/Chicago",
-  "texas": "America/Chicago",
+  "austin": "America/Chicago",
+  "dallas": "America/Chicago",
+  "houston": "America/Chicago",
+  "portland-maine": "America/New_York",
   "los-angeles": "America/Los_Angeles",
   "san-francisco": "America/Los_Angeles",
   "london": "Europe/London"

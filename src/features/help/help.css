@@ -155,6 +155,11 @@
 
 .help-filter__field {
   position: relative;
+  isolation: isolate;
+  border-radius: var(--radius);
+}
+.help-filter__field:focus-within {
+  border-radius: var(--radius);
 }
 
 .help-filter input {
@@ -177,9 +182,18 @@
 }
 
 .help-filter input:focus-visible {
-  border-color: var(--gold);
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
+  border-color: transparent;
+  outline: none;
+}
+
+@media (forced-colors: active) {
+  .help-filter__field:focus-within {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  .help-filter__field .liquid-metal-border {
+    display: none;
+  }
 }
 
 .help-filter__clear {

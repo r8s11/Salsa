@@ -39,6 +39,14 @@
   overflow-wrap: anywhere;
 }
 
+/* The card's action links ("Open workspace", "Pending claims") are longer than the card at
+   200% text; let them wrap their label instead of forcing the record column wider. */
+.admin-entity-team .admin-card__actions .admin-btn {
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
+}
+
 .admin-entity-team__role {
   font-size: 0.8125rem;
   font-weight: 700;

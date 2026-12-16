@@ -48,12 +48,10 @@ export function CheckInDashboard({
     <main>
       <h1>{eventTitle}</h1>
       {summary && <AttendanceSummary {...summary} />}
-      {!online && <p role="status">You are offline. Check-ins will be saved when the connection returns.</p>}
-      <QRScannerPanel
-        state={scannerState}
-        cameraSlot={undefined}
-        manualLookup={manualLookup}
-      />
+      {!online && (
+        <p role="status">You are offline. Check-ins will be saved when the connection returns.</p>
+      )}
+      <QRScannerPanel state={scannerState} cameraSlot={undefined} manualLookup={manualLookup} />
       {scannerState === "scan-received" && (
         <section aria-label="Scan result">
           {outcome ? (

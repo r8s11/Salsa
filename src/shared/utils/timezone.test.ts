@@ -32,7 +32,10 @@ describe("metroTimeZone", () => {
     ["boston", "America/New_York"],
     ["los-angeles", "America/Los_Angeles"],
     ["chicago", "America/Chicago"],
-    ["texas", "America/Chicago"],
+    ["austin", "America/Chicago"],
+    ["dallas", "America/Chicago"],
+    ["houston", "America/Chicago"],
+    ["portland-maine", "America/New_York"],
     ["london", "Europe/London"],
   ])("%s -> %s", (slug, zone) => {
     expect(metroTimeZone(slug)).toBe(zone);

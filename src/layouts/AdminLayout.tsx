@@ -196,13 +196,14 @@ export default function AdminLayout() {
             <ol>
               {!isHostRoute && pathname !== "/admin" && (
                 <li>
-                  <a
-                    href="/admin"
+                  <Link
+                    to="/admin"
                     className="admin-breadcrumbs__crumb"
                     onClick={() => closeDrawer()}
                   >
                     {rolePrefix}
-                  </a>
+                  </Link>
+                  <ChevronRight className="admin-breadcrumbs__sep" size={14} aria-hidden="true" />
                 </li>
               )}
               <li>

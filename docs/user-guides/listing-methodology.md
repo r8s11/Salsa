@@ -1,6 +1,6 @@
 # How Salsa Segura checks and updates listings
 
-Salsa Segura is a public event and entity directory. This page explains what "approved" means here and what it does not mean.
+Salsa Segura is a public event and entity directory built on information hosts and organizers share. This page explains what "approved" means here and what it does not mean.
 
 ## What can appear publicly
 
@@ -35,7 +35,7 @@ The review available in the app is based on the information submitted or uploade
 - price and practical facts when provided;
 - whether the flyer or extracted details match the form.
 
-Review does not create evidence that was not supplied. A missing price stays unknown; it is not converted into "free". A missing level stays unlabelled; it is not automatically beginner-friendly. A missing venue policy stays unknown; it is not inferred.
+Review does not create evidence that was not supplied. A missing price stays unknown rather than free, a missing level stays unlabelled rather than beginner-friendly, and a missing venue policy stays unknown.
 
 Flyer extraction can be wrong. The submitter or reviewer must verify extracted text before publication. Suggested venue or lineup matches are candidates, not owner claims or confirmed relationships.
 
@@ -49,7 +49,7 @@ Public entities may be claimed or added through separate reviewed workflows. A c
 
 ## Corrections and updates
 
-Use the path that fits the record:
+Your correction helps keep the directory useful. Use the path that fits the record:
 
 - **You posted an event:** use [Edit your event](dancers.md) from the confirmation or account tools. The authorized poster or named editor may correct it.
 - **You manage an organizer or artist event:** use the existing Host or artist workspace. Venue ownership does not grant control of another promoter's event.
@@ -81,4 +81,4 @@ Confirm date, time, address, entry and host instructions before travelling. When
 
 ## Browse public information
 
-Open the [Salsa Segura event calendar](https://www.salsasegura.com/calendar), public [venue directory](https://www.salsasegura.com/venues), or [contact page](https://www.salsasegura.com/contact) for an existing correction. No contact or personal data is required to browse public listings.
+Everyone is welcome to browse public listings. Open the [Salsa Segura event calendar](https://www.salsasegura.com/calendar), public [venue directory](https://www.salsasegura.com/venues), or [contact page](https://www.salsasegura.com/contact) for an existing correction. No contact or personal data is required to browse public listings.

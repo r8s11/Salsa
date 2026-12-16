@@ -164,7 +164,7 @@ Surveyed 37 admin pages (`src/features/admin/pages/`) and 22 public pages (`src/
 
 ## 2026-12-10 · Backlog intake check
 
-- **Observed — open, not scheduled:** 28 of 42 approved open backlog IDs disagree with their linked numbered playbooks. For example, `docs/plans/phases.md:172` and `docs/plans/backlog.yaml:183-189` identify the flyer reporting task as 134, but `docs/plans/sessions/158-extraction-filled-feedback.md:1` identifies it as 158. Playbook 134 owns the revenue design session. The prior check matched backlog rows to the tracker and verified links; it did not compare IDs to playbook headings. Reconcile task IDs and prerequisite meaning against playbooks and handoff evidence before relying on these records for dispatch. Do not rename or renumber playbooks.
+- **Observed — open, not scheduled:** 28 of 42 approved open backlog IDs disagree with their linked numbered playbooks. For example, `docs/plans/phases.md:172` and `docs/plans/backlog.yaml:183-189` identify the flyer reporting task as 134, but `docs/plans/sessions/completed/158-extraction-filled-feedback.md:1` identifies it as 158. Playbook 134 owns the revenue design session. The prior check matched backlog rows to the tracker and verified links; it did not compare IDs to playbook headings. Reconcile task IDs and prerequisite meaning against playbooks and handoff evidence before relying on these records for dispatch. Do not rename or renumber playbooks.
 
 ## 2026-12-10 — Workspace primitive consolidation
 
@@ -398,7 +398,7 @@ Rules:
 ## 2026-12-11 — Session 197: Discover result announcements
 
 - Result: applied in session 197. `EntityDirectoryResults` region-wide `aria-live="polite"` removed; one screen-reader-only `role="status"` outside the card list announces `Showing <range>` / `No <label> found.` only when settled. Region keeps name, focusability and `aria-busy`.
-- Evidence: `npx tsc --noEmit` exit 0; scoped eslint exit 0; `npx vitest run` directory tests 13 passed, `EntityPages.test.tsx` 38 passed. Headless Chromium at 390 and 1280 px: typing → no status elements, URL unchanged; "See all venues" → focus on results section (no `aria-live`, `tabindex=-1`), single status `Showing 1–7`; Back → focus on search input. Handoff: `docs/plans/sessions/197-discover-result-announcements.md`.
+- Evidence: `npx tsc --noEmit` exit 0; scoped eslint exit 0; `npx vitest run` directory tests 13 passed, `EntityPages.test.tsx` 38 passed. Headless Chromium at 390 and 1280 px: typing → no status elements, URL unchanged; "See all venues" → focus on results section (no `aria-live`, `tabindex=-1`), single status `Showing 1–7`; Back → focus on search input. Handoff: `docs/plans/sessions/completed/197-discover-result-announcements.md`.
 - Still owed: screen-reader speech checks (typing, settled, pagination, no matches, error/retry) **not run** — no screen-reader harness; DOM assertions are not speech evidence. Browsers on this machine cannot reach the LAN backend (`192.168.1.159` unreachable from WebKit/Chromium, host probe 200), so the browser proof used fixture rows via request interception.
 - Out of scope noted: `DjDirectoryPage` and `DiscoverHub` still carry their own `aria-live` region-wide announcements.
 
@@ -437,7 +437,7 @@ Reviewed entries after the December 8 triage against the [current tracker](docs/
 
 ## 2026-12-10 — Session 199: Saved schools weekly calendar spec
 
-- Draft delivered in `docs/plans/sessions/199-saved-schools-weekly-calendar-spec.md`. Owner approval is required before scheduling implementation.
+- Draft delivered in `docs/plans/sessions/completed/199-saved-schools-weekly-calendar-spec.md`. Owner approval is required before scheduling implementation.
 - Source findings: `public_school_classes` matches address locality against the metro slug and omits an authoritative class zone and level. A defaulted `all` cannot establish an explicitly supplied level. Use canonical metro membership, authoritative time zones, and explicit level provenance if approved.
 - Private school saves need member-scoped storage. Reuse instructor saves only as an ownership precedent; do not add notifications.
 - `npm run check:docs` passed; all seven spec source links resolved. Reviewed the written acceptance cases against source. Browser and database checks do not apply to this spec-only session.
@@ -473,7 +473,7 @@ Reviewed entries after the December 8 triage against the [current tracker](docs/
 
 - **Decided by the owner:** adopt MediaGrid/PhotoStrip and the DJ TurntablePlayer on entity profiles; the entity owner chooses which pictures appear and how the profile presents them; video is embedded from validated provider URLs only (no Supabase Storage video, outbound link when embedding is unsupported); owner-curated media is publicly shown rather than gated behind a separate claim-only gallery; and `/u/:slug`, `/instructors/:slug`, `/schools/:slug` map onto the existing public entity routes. Photo fallback art and the documented DJ sleeve values stay untouched.
 - **Why work cannot start yet:** no MediaGrid, PhotoStrip or TurntablePlayer exists in `src`, and the media registry is unresolved — session 173 (`entity_media` architecture) is still parked. The approved order is 173 decision → media registry and owner upload (SS-045–SS-055 scope) → profile gallery integration and validated embeds (SS-056–SS-062) → route mapping.
-- Evidence: the decision is recorded in `docs/plans/sessions/170-entity-profile-gallery-decision.md`; `npm run check:plan`, `npm run check:evidence -- --session 170` and `npm run check:docs` pass. Decision-only session: no code, migration, browser or database check applies.
+- Evidence: the decision is recorded in `docs/plans/sessions/completed/170-entity-profile-gallery-decision.md`; `npm run check:plan`, `npm run check:evidence -- --session 170` and `npm run check:docs` pass. Decision-only session: no code, migration, browser or database check applies.
 
 
 ## 2026-12-11 — Session 202: Scene Board reuse inventory (SC-01)
@@ -561,13 +561,13 @@ Reviewed entries after the December 8 triage against the [current tracker](docs/
 
 ### 2026-12-11 — Session 300 (per-metro ICS feed) closeout
 
-- Result: implemented and verified. Handoff with evidence: `docs/plans/sessions/300-ics-feed-distribution.md`. Checks: `npx tsc --noEmit -p tsconfig.json` (0 errors), `npx vitest run api` (35 files / 313 tests passed, incl. 8 new `api/src/lib/icsFeed.test.mjs`), `npx vitest run src/shared/utils/timezone.test.ts scripts/check-docs.test.mjs` (96 passed), `npm run check:docs` (passed), `npm run build` (exit 0, 1066 routes, `dist/staticwebapp.config.json` carries the `/feeds/*` rule), plus a live read-only feed smoke (200, 31 VEVENTs, 31/31 unique UIDs, no private fields). Disposition: applied in session 300.
+- Result: implemented and verified. Handoff with evidence: `docs/plans/sessions/completed/300-ics-feed-distribution.md`. Checks: `npx tsc --noEmit -p tsconfig.json` (0 errors), `npx vitest run api` (35 files / 313 tests passed, incl. 8 new `api/src/lib/icsFeed.test.mjs`), `npx vitest run src/shared/utils/timezone.test.ts scripts/check-docs.test.mjs` (96 passed), `npm run check:docs` (passed), `npm run build` (exit 0, 1066 routes, `dist/staticwebapp.config.json` carries the `/feeds/*` rule), plus a live read-only feed smoke (200, 31 VEVENTs, 31/31 unique UIDs, no private fields). Disposition: applied in session 300.
 - Deferred checks (documented, not run): SWA CLI local routing smoke — Azure Functions Core Tools not installed on this machine; no GUI calendar client import — proven with `ical.js` (the parser the repo's own importer uses). Operator steps are in `docs/operations/seo-and-itineraries.md#community-calendar-feed`.
 - Tooling incident: the session's second landing (`d929131263`) was created from a shared commit draft without a path scope and also recorded concurrent sessions' pre-existing worktree edits (AGENTS.md, Findings.md, plan scripts, scene board migration, AuthContext, entity pages). Content unchanged, nothing pushed. Other sessions auditing their uncommitted work should account for it; the feed code itself landed cleanly as `ebfb4eb118`.
 
 ## 2026-12-11 — Session 300
 
-Result: implemented, verified and closed out — per-metro read-only ICS feed (`/feeds/<metro>.ics` → anonymous `ics-feed` function). Evidence (2026-12-11, working tree): `npx tsc --noEmit -p tsconfig.json` → 0 errors; `npx vitest run api` → 35 files / 313 tests passed (8 new feed tests, ical.js import round-trip); `npx vitest run src/shared/utils/timezone.test.ts scripts/check-docs.test.mjs` → 96 passed; `npm run check:docs` → passed; `npm run build` → exit 0 with the `/feeds/*` rule in `dist/`; live read-only smoke → 200, 31 VEVENTs, 31/31 unique stable UIDs, no private fields. Full handoff: `docs/plans/sessions/300-ics-feed-distribution.md`. Deferred: SWA CLI routing smoke (Core Tools not installed) and GUI calendar-client import (proven with ical.js) — operator steps in `docs/operations/seo-and-itineraries.md#community-calendar-feed`. See the earlier note in this file about landing `d929131263` recording concurrent sessions' edits.
+Result: implemented, verified and closed out — per-metro read-only ICS feed (`/feeds/<metro>.ics` → anonymous `ics-feed` function). Evidence (2026-12-11, working tree): `npx tsc --noEmit -p tsconfig.json` → 0 errors; `npx vitest run api` → 35 files / 313 tests passed (8 new feed tests, ical.js import round-trip); `npx vitest run src/shared/utils/timezone.test.ts scripts/check-docs.test.mjs` → 96 passed; `npm run check:docs` → passed; `npm run build` → exit 0 with the `/feeds/*` rule in `dist/`; live read-only smoke → 200, 31 VEVENTs, 31/31 unique stable UIDs, no private fields. Full handoff: `docs/plans/sessions/completed/300-ics-feed-distribution.md`. Deferred: SWA CLI routing smoke (Core Tools not installed) and GUI calendar-client import (proven with ical.js) — operator steps in `docs/operations/seo-and-itineraries.md#community-calendar-feed`. See the earlier note in this file about landing `d929131263` recording concurrent sessions' edits.
 
 ## 2026-12-11 — Session 277: one canonical per public URL
 
@@ -583,13 +583,13 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 - `npx tsc --noEmit` → 0 errors. `npx vitest run` for EventCard, FeaturedEventCard, eventModalImage, FlyerPager → 30 passed. `npm run build` → exit 0, 790 routes prerendered, `dist/sitemap.xml` valid XML.
 - `EventDetailPage.test.tsx`: 2 pre-existing baseline failures (canonical link / metadata tests), fail identically without this change — unrelated, not fixed here.
 - LCP/CLS verified by inspection (explicit dimensions, eager priority, stable aspect-ratio box), not by Lighthouse on a throttled mobile profile — Lighthouse not available in this environment.
-- Full handoff: `docs/plans/sessions/279-event-lcp-cls.md` (`## Handoff` section).
+- Full handoff: `docs/plans/sessions/completed/279-event-lcp-cls.md` (`## Handoff` section).
 
 ## 2026-12-11 — Session 278 closeout (internal linking, event → city/venue/next)
 
 - **Pre-existing test failure (not fixed here, other session's scope):** `src/pages/EventDetailPage.test.tsx` tests "R4 artist capture route replaces the external action…" and "publishes event-specific metadata and structured data on the canonical host" fail: `document.querySelector('link[rel="canonical"]')` is null. Root cause: commit `bba40fd` (session 277) made `eventPublicPath()` require a UUID `id`, while the shared fixture uses `id: "event-1"`, so the canonical is omitted. Reproduced by running the pristine HEAD test file in this checkout (1 failed). Fix belongs to 277's follow-up: give the fixture a UUID or widen `eventPublicPath`.
 - **Pre-existing broken file at HEAD:** `git show HEAD:vite.config.ts` line 10 is a dangling string (`"api/src/lib/icsFeed.test.mjs",` with no `const nodeTests = [`), so a clean worktree at HEAD cannot boot vitest ("failed to load config … Unexpected token"). The working tree carries an uncommitted fix (another session's CI sharding work). Disposition: left untouched.
-- **Applied in session 278:** metro landing anchor (`/events/<city>`) on the event detail facts row gated on `public_active_metros`, plus prerendered event pages gained `City calendar` and `Next event` fact rows with the same gating; anchor tests added in `EventDetailPage.test.tsx` and `prerender-routes.test.mjs`. Evidence in `docs/plans/sessions/278-internal-linking-calendar.md` Handoff.
+- **Applied in session 278:** metro landing anchor (`/events/<city>`) on the event detail facts row gated on `public_active_metros`, plus prerendered event pages gained `City calendar` and `Next event` fact rows with the same gating; anchor tests added in `EventDetailPage.test.tsx` and `prerender-routes.test.mjs`. Evidence in `docs/plans/sessions/completed/278-internal-linking-calendar.md` Handoff.
 
 
 ## 2026-12-11 — Session 280: social preview images for event flyers
@@ -598,7 +598,7 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 - `scripts/public-routes/prerender-routes.test.mjs`: updated assertions to expect width/height/alt tags on event social images.
 - `npx tsc --noEmit` → 0 errors. `npx vitest run scripts/public-routes/prerender-routes.test.mjs` → 22 passed. `npm run build` → exit 0, 790 routes prerendered; prerendered event HTML verified to contain `og:image:width="1200"`, `og:image:height="630"`, `og:image:alt`, `twitter:image:alt`.
 - `src/utils/seo.test.ts`: 1 pre-existing baseline failure (structured data host/performer), unrelated, not fixed.
-- Full handoff: `docs/plans/sessions/280-social-preview-images.md` (`## Handoff` section).
+- Full handoff: `docs/plans/sessions/completed/280-social-preview-images.md` (`## Handoff` section).
 
 ## 2026-12-11 — Session 281 closeout
 
@@ -635,7 +635,7 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 
 - Audited the only hand-written publishing path: `docs/user-guides/*.md` → `src/content/help/guides.json` → `src/features/help/guides.ts` → restricted renderer → `/help` and `/help/:slug` → sitemap/prerender. City, entity and event pages are data-driven from approved public records; no CMS, blog route or MDX loader exists.
 - Added the external content publishing contract (`content-publishing-contract.md`), extended `content-inventory.yaml` with publication-record fields and 11 proposed reusable assets (neighborhood, comparison, practical question, educational, seasonal, research, Spanish), and added/extended templates for those formats. No asset was published.
-- Evidence: YAML parse and reference check (16 assets, unique ids, intents and template paths valid), `npm run check:docs` passed, `npm run check:plan` passed (225 open tasks), no repository reference to the external workspace. Full evidence and rollback in `docs/plans/sessions/384-reusable-content-publishing-foundation.md` (`## Handoff`).
+- Evidence: YAML parse and reference check (16 assets, unique ids, intents and template paths valid), `npm run check:docs` passed, `npm run check:plan` passed (225 open tasks), no repository reference to the external workspace. Full evidence and rollback in `docs/plans/sessions/completed/384-reusable-content-publishing-foundation.md` (`## Handoff`).
 - Known: external workspace has no VCS; templates are untested proposals; `hreflang` and Spanish shells outside the help pipeline do not exist.
 
 ## 2026-12-12 — Session 382 closeout
@@ -643,7 +643,7 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 - Inventoried the application growth infrastructure and mapped it into the external growth workspace: public projections and feature repos; canonical paths, route metadata and structured data; build-time sitemap/prerender/`llms.txt`; PostHog/Umami analytics, DNT/GPC and first-touch; first-party `event_touches`; sharing; Schedule-X calendar and deep links; ICS/itinerary functions; member email and unsubscribe; help publishing; documentation checks.
 - Classification recorded: reuse the public read, route, analytics, sharing, calendar, email and help paths; extend structured data, analytics vocabulary, sharing and help publishing only through their owning sessions; consolidate the analytics vocabulary and the repeated canonical host; defer a CMS, bilingual routes and Search Console integration to approved sessions.
 - Named duplication/mismatch risks: `analytics-taxonomy.yaml` names versus live product event names plus automatic `$pageview`; help Markdown versus external content templates with no CMS/blog/MDX loader; canonical host repeated in five modules; sharing split across models/hooks/sleeve rendering; email senders separate; growth contracts overlap; shared `architecture.md` ownership across 382/396.
-- Evidence: external `architecture.md` (SHA-1 `b818f76a6e08bef96201b29391a4aecf20adbf77`, 122 lines) gained inventory, gaps, session map, audience/channel/hypothesis/success-signal and finding-status sections; `npm run check:docs` passed, `npm run check:plan` passed (224 open tasks), 4 public-route/help suites passed (32 tests). Full evidence and rollback in `docs/plans/sessions/382-growth-infrastructure-inventory.md` (`## Handoff`).
+- Evidence: external `architecture.md` (SHA-1 `b818f76a6e08bef96201b29391a4aecf20adbf77`, 122 lines) gained inventory, gaps, session map, audience/channel/hypothesis/success-signal and finding-status sections; `npm run check:docs` passed, `npm run check:plan` passed (224 open tasks), 4 public-route/help suites passed (32 tests). Full evidence and rollback in `docs/plans/sessions/completed/382-growth-infrastructure-inventory.md` (`## Handoff`).
 - Known: external workspace has no VCS or CI; inventory is a code read at `bdcf492` and proves no deployment, live indexing, campaign result or visitor baseline; reuse hypothesis and success signal remain unmeasured.
 
 ## 2026-12-12 — Session 385 closeout
@@ -703,7 +703,7 @@ Result: implemented, verified and closed out — per-metro read-only ICS feed (`
 
 ## 2026-12-12 — Session 417 verification
 
-- Partial: 4,492 tests passed; scripts/check-plan.test.mjs:1202 requires openrouter/google/gemini-4-neon, absent from the installed registry. Build, lint, types, docs, plan and tokens passed. See docs/plans/sessions/417-desk-public-verification.md.
+- Partial: 4,492 tests passed; scripts/check-plan.test.mjs:1202 requires openrouter/google/gemini-4-neon, absent from the installed registry. Build, lint, types, docs, plan and tokens passed. See docs/plans/sessions/completed/417-desk-public-verification.md.
 - Closed after the owner chose to trim the registry: `opencode auth list` holds no OpenRouter provider, so the `neon` and `flint` aliases and the five OpenRouter group members left `scripts/plan-model-groups.json`. Full suite now passes: 4,493 tests. Read the same handoff.
 
 ## 2026-12-12 — Session 401 closeout
@@ -1052,7 +1052,7 @@ Checks still owed:
 
 ## 2026-12-13 — Session 402: Audit and activity history
 
-- Delivered: `docs/operations/audit-and-activity.md` (inventory, taxonomy, coverage matrix, RPC convention, forbidden values, gaps A-1…A-13). Handoff in `docs/plans/sessions/402-audit-activity-history.md`.
+- Delivered: `docs/operations/audit-and-activity.md` (inventory, taxonomy, coverage matrix, RPC convention, forbidden values, gaps A-1…A-13). Handoff in `docs/plans/sessions/completed/402-audit-activity-history.md`.
 - Applied: `20261212140000_audit_logs_revoke_truncate.sql` (a member could TRUNCATE the audit trail; TRUNCATE bypasses RLS) with `supabase/tests/audit_append_only.sql`, verified by full migration replay on a disposable PostgreSQL 17 cluster on parrot plus `verify.mjs --case K52` and 53 audit Vitest tests.
 - Parked, needs triage: A-2 guestbook moderation audit and A-3 report-intake audit (owner 404); A-4 check-in reversal audit (owner 406 for reversal idempotency); A-5 artist–DJ decide/unlink audit; A-6 `admin_entity_save`/`admin_entity_merge` audit; A-7 platform-settings audit trigger exists only in `reconcile-prod-schema.sql`; A-8 `admin_audit_log_detail` missing from repository SQL (owner 414); A-9 no correlation id column (owner 406); A-10 service-role writer indistinguishable from system; A-11 no retention period (owner decision); A-12 `before_state`/`after_state` unused; A-13 no Activity UI test (owner 414).
 
@@ -1413,13 +1413,13 @@ Checks still owed:
 ## 2026-12-13 — Session 173 — Performance teams and entity media architecture decision
 
 - **Result:** Complete — architecture decision recorded in `docs/foundations/entity-ownership.md`
-  (**Performance-team associations** section); `docs/plans/sessions/173-performance-teams-entity-media-architecture.md` handoff recorded.
+  (**Performance-team associations** section); `docs/plans/sessions/completed/173-performance-teams-entity-media-architecture.md` handoff recorded.
 - **Evidence:**
   - `docs/foundations/entity-ownership.md` updated: new §Performance-team associations defines
     `school_performance_teams`, `artist_members`, and `entity_media` association contracts
     with source-backed identity mapping, compatibility preservation, and consumer references
     to sessions 421 and 424. No migration, RPC, production write, deployment or UI created.
-  - `docs/plans/sessions/173-performance-teams-entity-media-architecture.md` updated:
+  - `docs/plans/sessions/completed/173-performance-teams-entity-media-architecture.md` updated:
     handoff section records decision and checks.
   - `npm run check:docs`: passed.
   - `npm run check:plan`: passed (plan records consistent: 200 open tasks).
@@ -1484,7 +1484,7 @@ Checks still owed:
 
 - Owner-requested follow-up on session 107 (assign, transfer and revoke selected inquiries): the tracker row was restored in the evidence-backfill pass, but `check:evidence -- --session 107` still read failed. Two handoff lines carried parser trigger words and the playbook had no Done when criterion, tested state, or limitations line.
 - Fresh verification on the working tree at HEAD c5a94a30 (2026-12-13): parrot `salsa-verify` replays printed `K107D PASS` and `K107 PASS`; `npx vitest run src/features/instructor-inquiries src/pages/account/AccountPage.test.tsx src/features/workspaces` passed 305 tests (32 files); `npx tsc --noEmit -p tsconfig.json` exit code 0.
-- Handoff cleanup in `sessions/107-scoped-delegation.md`: added the Done when criterion; neutralized the two trigger lines ("an unavailable answer" → "a not-found answer"; "Any failure rolls back" → "The whole call rolls back on any refusal"); replaced the backfill evidence line (case K107 at an older HEAD) with the fresh K107D/K107/vitest/tsc legs recorded against the working tree; added a Limitations line.
+- Handoff cleanup in `sessions/completed/107-scoped-delegation.md`: added the Done when criterion; neutralized the two trigger lines ("an unavailable answer" → "a not-found answer"; "Any failure rolls back" → "The whole call rolls back on any refusal"); replaced the backfill evidence line (case K107 at an older HEAD) with the fresh K107D/K107/vitest/tsc legs recorded against the working tree; added a Limitations line.
 - Limitations: the deno template tests (`instructorInquiryEmail.test.ts`, `instructorInquiryWorker.test.ts`) were left unchanged and keep their recorded 2026-12-04 result; deno was not present on this machine for a fresh leg. No code change in this pass.
 
 ## 2026-12-13 — Session 390 closeout
@@ -1514,7 +1514,7 @@ Checks still owed:
     (uploader/person depicted/attribution/reuse/publication), revocation states
     (private staging/publication/placement removal/asset deletion/cached copies/account deletion),
     and negative authorization cases.
-  - `docs/plans/sessions/409-media-ownership-consent-access.md` handoff added
+  - `docs/plans/sessions/completed/409-media-ownership-consent-access.md` handoff added
     with structured evidence (decision, checks, evidence, limitations).
   - `npm run check:docs` pass.
 - **Known limitations:** Event flyer and itinerary bucket limits and types not
@@ -1541,7 +1541,7 @@ Checks still owed:
   - `docs/foundations/media-access-contract.md` extended: new Media data contract
     section defining media data responsibilities consuming 173 identity and 409
     authority contracts.
-  - `docs/plans/sessions/421-canonical-media-data-contract.md` handoff added
+  - `docs/plans/sessions/completed/421-canonical-media-data-contract.md` handoff added
     with structured evidence (decision, checks, evidence, limitations).
   - `npm run check:docs` pass.
 - **Known limitations:** Task 418 referenced as a prerequisite does not exist as
@@ -1613,7 +1613,7 @@ Checks still owed:
   - `docs/foundations/media-access-contract.md` extended: new Storage and
     delivery section defining storage boundaries consuming 409 authority and
     421 data contracts.
-  - `docs/plans/sessions/422-media-storage-delivery-contract.md` handoff added
+  - `docs/plans/sessions/completed/422-media-storage-delivery-contract.md` handoff added
     with structured evidence (decision, checks, evidence, limitations).
   - `npm run check:docs` pass.
 - **Known limitations:** Metrics not instrumented ("Not tracked yet"); no test
@@ -2036,6 +2036,329 @@ Checks still owed:
 - `src/features/account/components/UsernameEditor.test.tsx`: added tests for first-time creation, empty untouched input, invalid format, checking state.
 - Verification: tsc clean, eslint clean, 60 tests pass across UsernameEditor, useChangeUsername, ProfileEditPage test suites; all 105 account feature tests pass.
 
+## 2026-12-14 — Session 336 local editorial pitch kit
+
+- Wrote `docs/operations/local-editorial-pitch.md`: eight NYC/Boston outlets with real submission routes verified on 2026-12-14, a nonpromotional dance-access angle, two tailored drafts (Brooklyn Rail Dance; City & State NY opinion), and a follow-up plan that sends nothing without the owner. No pitch was sent. `npm run check:docs` passed.
+- Limitation: drafts only; no editor relationship or reply; samples are the owner's to add.
+
+## 2026-12-14 — Session 337 university dance-club pack
+
+- Wrote `docs/operations/university-dance-club-pack.md`: six verified campus dance clubs/resource pages (Columbia, CUIMC, Brown, MIT, Northeastern Kaliente, Harvard OFA) with real channels, a permission-first one-page welcome note with city links, and a consent-based measurement note. No outreach sent. `npm run check:docs` passed.
+- Limitation: club pages can be stale; some clubs are campus-only.
+
+## 2026-12-14 — Session 338 concierge dance-discovery kit
+
+- Wrote `docs/operations/hotel-concierge-dance-kit.md`: a one-page hotel/hostel desk resource with a pre-going checklist, and five verified hospitality destinations (Shelburne Sonesta concierge, Kimpton Eventi, The Muse, HI Boston, Royal Sonesta Boston) with contacts only where the pages publish them. Manual sharing only; nothing distributed. `npm run check:docs` passed.
+- Limitation: no desk has agreed to anything.
+
+## 2026-12-14 — Session 339 community answers
+
+- Wrote `docs/operations/community-answers-drafts.md`: five communities' promotion rules with sources (Salsa Forums, r/Salsa, r/Bachata, r/dance, Reddit site-wide) and six substantive, link-optional answers to common dance questions, disclosing affiliation on the one calendar mention, plus a no-link variant and a follow-up plan. Nothing posted. `npm run check:docs` passed.
+- Limitation: drafts only; moderators may still decline.
+
+## 2026-12-14 — Session 340 short-video discovery kit
+
+- Wrote `docs/operations/short-video-discovery-kit.md`: three distinct 20-30s scripted videos with storyboards, editable captions, token-based end cards, a licensed-music rule and per-script UTM measurement, each pointing at public NYC, Boston or calendar URLs. Nothing filmed or posted. `npm run check:docs` passed.
+- Limitation: scripts only; on-screen listings need re-capturing before filming.
+
+## 2026-12-14 — Session 343 organic snippet experiments
+
+- Wrote `docs/operations/organic-snippet-experiments.md`: five pages (classes, lessons, help, djs, instructors) with their live served title/description read on 2026-12-14 as baseline, a reason each, exact proposed replacement strings, and a one-page-at-a-time reversible test plan via routeMeta.json. No metadata changed. `npm run check:docs` passed.
+- Limitation: no Search Console access, so no CTR baseline; observations are text-based.
+
+## 2026-12-14 — Session 346 search baseline
+
+- Wrote `docs/operations/search-baseline.md`: a repeatable branded/nonbranded baseline with a fixed query set and denominators, and Run 1 (2026-12-14) recording real public observations: no top-10 presence for the two nonbranded queries, the bare `Salsa Segura` phrase ambiguous (music genre/artist Nino Segarra), and `site:salsasegura.com` returning the homepage first. Impressions/clicks/CTR marked unavailable, not zero. `npm run check:docs` passed.
+- Limitation: one engine on one day; no export, so no trend.
+
+## 2026-12-14 — Session 374 social-proof audit
+
+- Wrote `docs/operations/social-proof-audit.md`: every public number is classified (approved-upcoming city counts from `public_active_metros`/`public_events`, DJ follower aggregate, flyer pager), attendance/going/views/ratings confirmed absent, and the failed-refresh state is a message, not zero. Added an `eventCountLabel` test (0/1/4) in `metro.test.ts`; 31 tests passed. `npm run check:docs` passed.
+- Limitation: follower counts are a small sample, shown plainly.
+
+## 2026-12-14 — Session 427 media fixtures and verification
+
+- Extended `scripts/storage-acceptance/verify.mjs` with seven deterministic media-contract cases (public read, missing-path 404, shared path denied with bytes unchanged, repeat upload vs upsert, reverse deletes, unrelated removal denied, traversal rejected): 14/14 passed. Recorded in `docs/operations/test-scenario-contract` catalog what runs and what stays a specification (independent crops, cache invalidation). No production code changed. `npm run check:docs` passed.
+- Limitation: the no-Docker server is a local fake, not Supabase Storage.
+
+## 2026-12-14 — Session 129 workshop and affiliation notices
+
+- Verified the uncommitted migration `20261213190000_workshop_and_affiliation_notifications.sql` (workshop notices on publish/reschedule/cancel, affiliation request/decision notices with claim-time suppression, price state never `free` when unknown): full migration replay clean on a disposable Postgres 17, and a rolled-back role-scoped acceptance where all 17 assertions returned true. Handoff recorded in the playbook.
+- Limitation: acceptance is a hand-written script, not yet added to verify.mjs; the migration is committed with this session.
+
+## 2026-12-13 · impeccable polish `src/components/layout/public/CityPicksSignup.tsx`
+
+Fixed in this run:
+1. Undeclared tokens made the focus ring silently disappear (`var(--accent)` → computed `outline-style: none`) and error text fall back to bright text (`var(--danger)`). Both rules now use real tokens: `--gold-light` focus ring, `--red-bright` invalid border, `--red-error` message.
+2. Button was a twin of the input (same surface fill, same 1px border, both 4px radius), so the row read as two fields. Input now takes `--field-glass` + `--border-md`, the button is an outline control in `--text-bright`, both on `--radius` (8px).
+3. Input stretched to 1088px at 1280 while its button was 136px. Row capped at 32rem; input is now 365px.
+4. Signup block touched `.footer-details` (0px gap) while the copyright sat 16px below it. Added `margin-top: 1rem` so the spacing matches the footer's own rhythm.
+5. Title competed with the footer's headings (14px, 600, `--text`). Now 13px/500/`--text-muted`, matching `.footer-support-title`.
+6. Success note now takes `--success`; added `aria-invalid`, `aria-describedby` (note vs error), `aria-busy` on the form, hover and disabled states, and a 120ms motion-gated transition.
+7. Copy: idle fallback said "your city" in the heading but "one city" in the note; both read "your city" now.
+
+Recommended Actions:
+1. `src/components/layout/public/CityPicksSignup.tsx:1,30` use `React.FormEvent` replacement (`React.SubmitEvent` / inline `FormEventHandler`) before TS drops `FormEvent` (deprecated hint, no error yet).
+2. `src/features/events/components/event-modal/ShareableEventPoster.css:324,366,451` still read `var(--accent)`, which is not declared anywhere; same silent-fallback class of bug, outside this run's scope.
+3. `src/features/help/pages/HelpGuidePage.tsx:178` `hide` prop passes `"until-found"` where the type allows only `boolean`; pre-existing tsc failure, unrelated to this run.
+
+## 2026-12-14 — Session 448 audit existing geographic architecture
+
+- Completed source-backed work: Inventoried existing city, metro, address, region, coordinate, postal and location models, migrations, views, RPCs and dependencies with gaps and reuse boundaries. Evidence: `docs/operations/geographic-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 449 map entity location relationships
+
+- Completed source-backed work: Documented location data flows for schools, venues, organizers, instructors, artists/DJs and events, including storage, write paths and public read paths. Evidence: `docs/operations/geographic-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 450 audit submission pipelines
+
+- Completed source-backed work: Documented public submission, member posting, host/admin editing, imports, onboarding, preference capture and monitoring geographic entry points. Evidence: `docs/operations/geographic-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 451 identify hardcoded geographic options
+
+- Completed source-backed work: Identified frontend location components, database sources, special cases, hardcoded borough/neighbourhood/alias/timezone values and fallback behavior. Evidence: `docs/operations/geographic-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 452 document target geographic architecture
+
+- Completed source-backed work: Proposed canonical municipality, metro-membership, external-reference and resolution layers with additive migration, compatibility and rollback strategy; reviewed against existing architecture. Evidence: `docs/operations/geographic-architecture-audit.md`, `docs/superpowers/specs/2026-12-14-dynamic-geographic-discovery-architecture.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 453 define canonical city identity
+
+- Completed source-backed work: Documented canonical city identity rules and implemented pure normalized name/region/country key tests, including distinct Salem NH and Salem MA identities. Evidence: `docs/superpowers/specs/2026-12-14-dynamic-geographic-discovery-architecture.md`, `src/features/metros/model/cityIdentity.ts`, `src/features/metros/model/cityIdentity.test.ts`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 454 implement city normalization
+
+- Completed source-backed work: Implemented reusable city name, region, country and slug normalization with unit tests for whitespace, punctuation, diacritics, abbreviations, country names and non-merging of distinct cities. Evidence: `src/features/metros/model/cityIdentity.ts`, `src/features/metros/model/cityIdentity.test.ts`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 460 audit existing metro definitions
+
+- Completed source-backed work: Audited metro records, seed and split migrations, dependent foreign keys, active views, backfill mappings, overrides and inconsistent city/metro concepts. Evidence: `docs/operations/geographic-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 478 event architecture audit
+
+- Completed source-backed work: Mapped event frontend, host/admin/submission UI, data/API repos, backend migrations/functions and creation-to-public-display flows. Evidence: `docs/operations/event-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 479 event database audit
+
+- Completed source-backed work: Documented event, submission, series, relationship, import, attendance and check-in tables, public views, writer RPCs and integrity mechanisms. Evidence: `docs/operations/event-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 480 organizer event relationships
+
+- Completed source-backed work: Mapped organizer memberships, roles, event ownership, editor grants, admin assignments, attendance authorization and audit/enforcement seams. Evidence: `docs/operations/event-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 481 event creation ux audit
+
+- Completed source-backed work: Audited guest, member, host, admin and artist event creation UX entry points, shared components and current layout gaps. Evidence: `docs/operations/event-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 482 event moderation lifecycle
+
+- Completed source-backed work: Documented submission statuses, moderation edits/duplicates/rejections, direct publisher paths, admin event statuses, audit effects and missing draft practices. Evidence: `docs/operations/event-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 483 calendar integration strategy
+
+- Completed source-backed work: Defined calendar integration strategy around public_events, React Query keys, single conversion/timezone boundaries, existing views and future occurrence/schedule display. Evidence: `docs/operations/event-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 484 event entity relationships
+
+- Completed source-backed work: Mapped venue, organizer, instructor, school, artist/DJ, series and editor relationships with storage, write seams, public display and consent/status rules. Evidence: `docs/operations/event-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 485 event testing audit
+
+- Completed source-backed work: Summarized existing event/host/admin/calendar/import test coverage and proposed a regression matrix across model, component, database/RLS and accessibility layers. Evidence: `docs/operations/event-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 486 organizer workflow audit
+
+- Completed source-backed work: Documented the current organizer journey and ranked usability problems around entry points, drafts, shared forms, dashboard, readiness and mobile workflows. Evidence: `docs/operations/event-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 487 phase 1 event blueprint
+
+- Completed source-backed work: Produced the Phase 1 event implementation blueprint with reuse boundaries, implementation sequence, compatibility, rollout and check strategy. Evidence: `docs/operations/event-architecture-audit.md`, `docs/superpowers/specs/2026-12-14-event-management-blueprint.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 488 event lifecycle spec
+
+- Completed source-backed work: Defined authoritative event, submission, draft and series lifecycle transitions, actors, public visibility, audit and edge-case rules. Evidence: `docs/superpowers/specs/2026-12-14-event-management-blueprint.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 489 event field specification
+
+- Completed source-backed work: Defined canonical event field groups, identity, validation, time, location, pricing, media, relationships and publication metadata rules. Evidence: `docs/superpowers/specs/2026-12-14-event-management-blueprint.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 490 event occurrence model
+
+- Completed source-backed work: Defined event, series and occurrence relationships, proposed recurrence rule and sparse exception model, edit scopes and compatibility with current weekly field. Evidence: `docs/superpowers/specs/2026-12-14-event-management-blueprint.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 491 organizer ownership spec
+
+- Completed source-backed work: Defined organizer ownership, member role capabilities, editor grants, admin authority, attendance permission and server-side authorization rules. Evidence: `docs/superpowers/specs/2026-12-14-event-management-blueprint.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 492 event publication rules
+
+- Completed source-backed work: Defined approved-only visibility, trusted publication paths, review/moderation edits, rejection and reapproval rules, takedown precedence and audit expectations. Evidence: `docs/superpowers/specs/2026-12-14-event-management-blueprint.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 493 event date time standard
+
+- Completed source-backed work: Defined timestamptz storage, single conversion boundary, timezone precedence and fallback, duration rules, recurrence DST behavior and operator-boundary separation. Evidence: `docs/superpowers/specs/2026-12-14-event-management-blueprint.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 494 event location spec
+
+- Completed source-backed work: Defined event metro/borough/neighbourhood/venue/free-text location association, validation, explicit changes and no automatic area inference. Evidence: `docs/superpowers/specs/2026-12-14-event-management-blueprint.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 495 event participant relationships
+
+- Completed source-backed work: Defined organizer, venue, instructor, school, artist/DJ, credit and consent/identity relationship rules, atomic saves and public projection boundaries. Evidence: `docs/superpowers/specs/2026-12-14-event-management-blueprint.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 496 event programming spec
+
+- Completed source-backed work: Specified proposed schedule entries and spaces for workshops, classes, performances and rooms/stages, including ordering, overlap, timezone, visibility and authorization rules. Evidence: `docs/superpowers/specs/2026-12-14-event-management-blueprint.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 497 event foundations review
+
+- Completed source-backed work: Consolidated the event-management contract invariants shared by the implementation workers, including reuse, server authorization, projections, idempotency and test layers. Evidence: `docs/superpowers/specs/2026-12-14-event-management-blueprint.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 548 recurring event architecture audit
+
+- Completed source-backed work: Audited current weekly/series recurrence, school class overlays and calendar expansion, and defined the proposed series/occurrence/exception contract. Evidence: `docs/operations/event-architecture-audit.md`, `docs/superpowers/specs/2026-12-14-event-management-blueprint.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 558 schedule architecture audit
+
+- Completed source-backed work: Audited current event timing and school-class schedule support and specified proposed schedule entries, rooms/stages, conflicts and public display. Evidence: `docs/operations/event-architecture-audit.md`, `docs/superpowers/specs/2026-12-14-event-management-blueprint.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 572 guest list architecture audit
+
+- Completed source-backed work: Audited existing event_attendees, event_check_ins, artist_event_rsvps, notification intents and external links; identified absent unified ticket/order/registration models. Evidence: `docs/operations/event-architecture-audit.md`, `docs/operations/ticketing-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 578 registration architecture audit
+
+- Completed source-backed work: Produced the registration architecture report covering existing artist RSVP, attendance roster/check-in, external links, missing capabilities and reuse points. Evidence: `docs/operations/ticketing-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 579 payment checkout capability audit
+
+- Completed source-backed work: Audited payment/checkout capabilities: no event payment provider or order/webhook infrastructure; documented Shopify separation, constraints and recommended server-side architecture. Evidence: `docs/operations/ticketing-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 580 ticket inventory capacity audit
+
+- Completed source-backed work: Audited existing capacity fields and absence of ticket inventory/reservations; defined atomic oversell-safe inventory requirements and event-versus-type capacity rules. Evidence: `docs/operations/ticketing-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 581 attendee guest data audit
+
+- Completed source-backed work: Documented attendee and guest data structures, optional profile links, PII fields, host/RSVP authorization boundaries and missing retention/unified identity rules. Evidence: `docs/operations/ticketing-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 582 qr checkin architecture audit
+
+- Completed source-backed work: Audited existing manual host check-in and append-only reversal, absence of QR/token validation, and recommended opaque token and staff-scoped atomic validation design. Evidence: `docs/operations/ticketing-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 583 ticket notifications delivery audit
+
+- Completed source-backed work: Audited durable notification-intent infrastructure and absence of ticket delivery, and defined idempotent ticket notification requirements and privacy constraints. Evidence: `docs/operations/ticketing-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 584 cancellation refund transfer audit
+
+- Completed source-backed work: Audited existing event cancellation and check-in reversal and absence of ticket refunds/transfers; defined verified refund and single-ticket transfer requirements. Evidence: `docs/operations/ticketing-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 585 ticket types pricing ux audit
+
+- Completed source-backed work: Audited current price/link fields and event modal UX, identified absent ticket types/fees/totals, and documented transparent pricing UX requirements. Evidence: `docs/operations/ticketing-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 586 attendee registration ux audit
+
+- Completed source-backed work: Audited existing submission and artist RSVP UI versus the absent general attendee registration flow, identifying reusable primitives and missing free/paid registration states. Evidence: `docs/operations/ticketing-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 587 organizer ticket management ux audit
+
+- Completed source-backed work: Audited current host attendee/check-in management and absent ticket/order/waitlist/refund controls, recommending reuse of host dashboard, repo and authorization patterns. Evidence: `docs/operations/ticketing-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 588 mobile ticketing accessibility audit
+
+- Completed source-backed work: Audited responsive public/host surfaces and absent mobile ticket wallet/QR/offline check-in, and documented keyboard, touch, QR fallback, permission and privacy requirements. Evidence: `docs/operations/ticketing-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 589 ticket order lifecycles
+
+- Completed source-backed work: Defined separate registration, order, order-item, ticket, attendee and check-in lifecycles, payment-status separation, idempotency, ownership and edge cases. Evidence: `docs/superpowers/specs/2026-12-14-ticketing-policy-specification.md`, `docs/operations/ticketing-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 590 inventory reservation rules
+
+- Completed source-backed work: Defined scoped event/ticket-type inventory, atomic transactions, reservation hold expiry, idempotent release, oversell prevention and required concurrency tests. Evidence: `docs/superpowers/specs/2026-12-14-ticketing-policy-specification.md`, `docs/operations/ticketing-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 591 waitlist behavior spec
+
+- Completed source-backed work: Defined waitlist entry statuses, fair offer ordering, expiry, atomic conversion, notifications, organizer controls, privacy and race-condition tests. Evidence: `docs/superpowers/specs/2026-12-14-ticketing-policy-specification.md`, `docs/operations/ticketing-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 592 cancellation refund policies
+
+- Completed source-backed work: Defined attendee/organizer cancellation, verified refund authority and amounts, partial refunds, single-ticket transfer token retirement, history and edge cases. Evidence: `docs/superpowers/specs/2026-12-14-ticketing-policy-specification.md`, `docs/operations/ticketing-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 593 pricing fee transparency
+
+- Completed source-backed work: Defined integer minor-unit pricing, itemized fee/tax calculation with example, server recomputation, transparent display requirements and rounding/refund edge cases. Evidence: `docs/superpowers/specs/2026-12-14-ticketing-policy-specification.md`, `docs/operations/ticketing-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 594 registration questions spec
+
+- Completed source-backed work: Defined flexible registration-question types, ownership, validation, private response storage, historical snapshots, minimization, retention, export permissions and sensitive-data handling. Evidence: `docs/superpowers/specs/2026-12-14-ticketing-policy-specification.md`, `docs/operations/ticketing-architecture-audit.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 549 event series model
+
+- Defined stable parent-series and occurrence identity, sparse exceptions and independent date management in `docs/superpowers/specs/2026-12-14-event-management-blueprint.md`. Evidence: `docs/superpowers/specs/2026-12-14-event-management-blueprint.md`. Check docs passed (`npm run check:docs`).
+
+## 2026-12-14 — Session 508 shared event creation service
+
+- Added `src/features/events/api/eventCreationService.ts` with `createEventRecord` over existing authorized RPCs; routed admin composer create, admin desk create, organizer create and member publish through it with unit tests. Evidence: `src/features/events/api/eventCreationService.ts`, `src/features/events/api/eventCreationService.test.ts`. Checks: 66 tests passed, eslint and tsc exit 0, `npm run check:docs` passed. Database/RPC execution was outside this session; client tests mock Supabase.
+
+## 2026-12-14 — Session 499 event creation layout
+
+- Added accessible section navigation and stable section ids to the shared `EventForm`, with responsive wrapping/horizontal scroll and 44px coarse-pointer targets. Evidence: `src/features/events/components/EventForm/EventForm.tsx`, `EventForm.css`, `EventForm.test.tsx`. Checks: 40 tests passed, eslint and tsc exit 0, `npm run check:docs` passed. Browser visual review was outside this session.
+
+## 2026-12-14 — Session 455 city lookup
+
+- Added `findCanonicalCity`, `duplicateCityIdentityKeys` and `lookupCity` over the existing metro registry. Equivalent representations resolve to the same row; same-named cities in different regions stay distinct; duplicate catalog rows report ambiguous. Evidence: `src/features/metros/model/cityLookup.ts`, `cityLookup.test.ts`, `metrosRepo.ts`, `metrosRepo.test.ts`. Checks: 15 tests passed, eslint and tsc exit 0, `npm run check:docs` passed.
+
+## 2026-12-14 — Session 511 duplicate submission protection
+
+- Added request ids to admin composer creates and stable per-attempt ids in `AdminEventsPage`; the shared creation service now uses the 4-argument `save_event_with_entities` overload and treats lost admin responses as uncertain. Evidence: `src/features/events/api/eventCreationService.ts`, `eventCreationService.test.ts`, `src/features/admin/api/eventComposerRepo.ts`, `src/features/admin/pages/AdminEventsPage.tsx`. Checks: 77 tests passed, eslint and tsc exit 0, `npm run check:docs` passed. Database-level RPC replay was outside this session.
+
+## 2026-12-14 — Session 500 event basics form
+
+- Organizer create now uses shared validation inline for basics fields with noValidate and live clearing after correction; EventForm basics remains shared across submit, admin and organizer surfaces. Evidence: `src/pages/host/HostCreateEventPage.tsx`, `HostCreateEventPage.test.tsx`. Checks: 41 tests passed, eslint and tsc exit 0, `npm run check:docs` passed.
+
+## 2026-12-14 — Session 514 event preview
+
+- Organizer creation now opens the shared `ComposerPreview` dialog; preview enhanced with ordered flyers, resolved timezone, full place, admission, styles, practical facts, host/contact and entity links. Evidence: `ComposerPreview.tsx`, `HostCreateEventPage.tsx`, `HostCreateEventPage.test.tsx`, `AdminEventEditor.flyerRecovery.test.tsx`. Checks: 32 tests passed, eslint and tsc exit 0, `npm run check:docs` passed.
+
+## 2026-12-14 — Session 518 draft status verification
+
+- Audited event status handling: `events.status` is the single lifecycle field with no competing draft flag; organizer and composer creates write draft unless publish is requested; public_events shows approved only. Ran `event_submission_visibility.sql` and `registered_event_auto_publish.sql` on parrot, both passed in rolled-back transactions. `npm run check:plan` and `npm run check:docs` passed. No source change.
+
+## 2026-12-14 — Session 512 flyer persistence verification
+
+- Verified existing host create/edit flyer persistence and cleanup tests. `npx vitest run src/pages/host/HostCreateEventPage.test.tsx src/pages/host/HostEditEventPage.test.tsx src/features/events/components/EventFlyersField.test.tsx` passed 59 tests; `npx vitest run src/features/events/api/eventFlyers.test.ts` passed. Coverage: ordered upload, failed attachment cleanup, delete after successful update, shared URL and series retention, failed update retention, reorder, validation states. `npm run check:plan` and `npm run check:docs` passed. No source change; mocked storage and loaded-event scope remain limits.
+
+## 2026-12-14 — Session 515 submission approval workflow
+
+- Added `supabase/tests/event_submission_visibility.sql`, a rolled-back SQL acceptance test on parrot. Pending submissions and organizer drafts stay out of `public_events`; only moderators approve submissions, and approval creates one approved event visible publicly. Command: `ssh -o BatchMode=yes parrot 'docker exec -i supabase_db_Salsa psql -U postgres -d postgres -v ON_ERROR_STOP=1' < supabase/tests/event_submission_visibility.sql` passed. `npm run check:plan` and `npm run check:docs` passed. Frontend behavior was unchanged.
+
+## 2026-12-14 — Session 509 event creation authorization
+
+- Added `supabase/tests/event_creation_authorization.sql`, a rolled-back SQL acceptance test on parrot. Active owner, manager, and admin callers create drafts; anonymous, other-organizer owner, editor, removed member, suspended member, archived-organizer owner, direct overload, direct table insert, and ordinary organizer owner calling the composer RPC are refused with 42501 and add no event rows. Command: `ssh -o BatchMode=yes parrot 'docker exec -i supabase_db_Salsa psql -U postgres -d postgres -v ON_ERROR_STOP=1' < supabase/tests/event_creation_authorization.sql` passed. `npm run check:plan` and `npm run check:docs` passed. Browser and frontend behavior were unchanged.
+
+## 2026-12-14 — Session 505 description editing
+
+- Added shared `EventDescription` renderer for plain-text paragraphs, line breaks and safe http(s) links while HTML and embedded markup stay inert text. Added plain-text guidance to the shared description field and used the renderer on the event detail page, modal, host detail page and composer preview. Evidence: `src/features/events/components/EventDescription.tsx`, `EventDescription.test.tsx`, `EventForm.tsx`, `EventDetailPage.tsx`, `EventModal.tsx`, `HostEventDetailPage.tsx`, `ComposerPreview.tsx`. Checks: 184 tests passed, eslint and tsc exit 0, `npm run check:docs` passed. Browser visual review and database/RPC execution were outside this session.
+
+## 2026-12-14 — Session 506 event flyer experience
+
+- Verified organizer flyer upload, preview, ordering, removal, validation and loading feedback through the shared `EventFlyersField`. Host edit now deletes a removed stored object only after the event update succeeds and skips deletion when another loaded event still shows the URL or the event belongs to a series. Evidence: `src/pages/host/HostEditEventPage.tsx`, `HostEditEventPage.test.tsx`, `src/pages/host/HostCreateEventPage.test.tsx`, `EventFlyersField.test.tsx`. Checks: 59 tests passed, eslint and tsc exit 0, `npm run check:docs` passed. Browser visual review and database/RPC execution were outside this session.
+
+## 2026-12-14 — Session 501 event date and time inputs
+
+- The shared event form now states the resolved time zone for non-admin surfaces and ties the date and start-time inputs to that hint; organizer creation stores the entered date/time as the city's instant with DST and override cases covered. Evidence: `src/features/events/components/EventForm/EventForm.tsx`, `EventForm.test.tsx`, `src/pages/host/HostCreateEventPage.test.tsx`. Checks: 69 tests passed, eslint and tsc exit 0, `npm run check:docs` passed. End-time persistence is absent from the events schema; multi-day spans are not stored. Browser visual review and database/RPC execution were outside this session.
+
+## 2026-12-14 — Session 502 venue selection
+
+- Organizer event creation now searches existing non-archived venues through the shared venue lookup, shows address and place details, links the chosen venue through `venue_id` and an existing-venue `entity_review` decision, fills the venue name and empty address with undo, flags a listed venue with no street address, and clears the stale link when the venue name is edited. Evidence: `src/pages/host/HostCreateEventPage.tsx`, `HostCreateEventPage.test.tsx`. Checks: 16 tests passed, eslint and tsc exit 0, `npm run check:docs` passed. Browser visual review and database/RPC execution were outside this session.
+
+## 2026-12-14 — Session 503 event category form
+
+- Verified shared EventForm uses only the five canonical event-type chips across organizer/admin/public surfaces and added an organizer regression test. Evidence: `src/features/events/components/EventForm.test.tsx`. Checks: 39 tests passed, eslint and tsc exit 0, `npm run check:docs` passed.
+
+
 ## 2026-12-15 — Session 458 address resolution
 
 - Added `src/features/metros/model/addressResolution.ts` (+ tests): a free-text address resolves into street, city, region, postal code, country, validated coordinates and the canonical city identity (sessions 453–454), without inventing fields. Evidence: 11 tests passed, eslint and tsc exit 0, `npm run check:plan` passed. `npm run check:docs` is blocked by a pre-existing uncommitted AGENTS.md edit inside the protected Trail block (needs owner review + baseline update). No provider call or database change; geocoding adapter is session 428.
@@ -2093,3 +2416,901 @@ Checks still owed:
 **Result:** Implementation verified. The public submission form uses the existing local address combobox. A chosen suggestion fills the event address and updates metro only when assignment resolves. Manual corrections remain available; ambiguous suggestions do not infer metro, borough, or neighborhood.
 
 **Evidence:** Session 803 handoff records 153 passing tests, focused ESLint, production build, and documentation checks.
+## 2026-12-14 — Session 575 event approval queue verification
+
+- Verified existing admin submission review: `AdminSubmissionDetailPage` shows flyer, date/time, location/address, submitter, description, payload, moderator edits, entity links, and canonical dance styles before approve or reject. Rejection captures reason, message, and internal note; approval uses `approve_event_submission`. The existing `log_submission_change` trigger records submission created, approved, rejected, withdrawn, status-changed, and edited audit entries with actor and status details. Checks: 12 submission test files with 44 tests passed, `npm run check:plan` and `npm run check:docs` passed. No source change; browser visual review remains a separate manual check.
+
+## 2026-12-15 — Session 431 external geographic references
+
+- Added `src/features/metros/model/externalReferences.ts` (+ tests): provider place IDs are kept as a reconciliation index keyed by canonical identity, with supersession chains and duplicate-city prevention, so a provider ID never becomes a SalsaSegura identity. Checks: 9 tests passed, eslint exit 0, no tsc error in these files, `npm run check:plan` and `npm run check:docs` pass. No table or caller yet.
+
+## 2026-12-14 — Session 534 server-side event edit permissions verification
+
+- Verified existing server-side edit authorization: `organizer_update_event` checks active account, active organizer ownership, and owner or manager membership; it rejects editors, unrelated organizers, moved-event teams, and immutable fields, and writes an audit row. Admin-only organizer assignment and event-link RPCs reject anonymous and non-admin callers. RLS policies keep direct event updates limited to admins and legacy submitters on their own pending or rejected submissions. Command: `ssh -o BatchMode=yes parrot 'docker exec -i supabase_db_Salsa psql -U postgres -d postgres -v ON_ERROR_STOP=1' < supabase/tests/admin_organizer_assignment.sql` exited 0 with PASS and ROLLBACK. `npm run check:plan` and `npm run check:docs` passed. No source change; browser visual review remains a separate manual check.
+
+## 2026-12-15 — Session 432 geocoding cache and usage controls
+
+- Added `src/features/metros/model/geocodingCache.ts` (+ tests): caches geocoding by normalized address with expiry/refresh/invalidation, rate-limits per provider window with a retry delay, de-duplicates in-flight requests, records provider errors and usage counters. Checks: 8 tests passed, eslint exit 0, no tsc error in these files, `npm run check:plan` and `npm run check:docs` pass. In memory only; not yet wired to a form.
+
+## 2026-12-14 — Session 519 organizer draft access
+
+- Added `supabase/tests/organizer_draft_access.sql`, a rolled-back SQL acceptance test on parrot. Drafts created through `organizer_create_event` are hidden from anonymous raw table reads and from `public_events` for anonymous and signed-in callers; unrelated organizers and removed members read zero rows; active owner, manager, editor, and admin read the draft; approved control events stay public. Command: `ssh -o BatchMode=yes parrot 'docker exec -i supabase_db_Salsa psql -U postgres -d postgres -v ON_ERROR_STOP=1' < supabase/tests/organizer_draft_access.sql` exited 0 with PASS and ROLLBACK. `npm run check:plan` and `npm run check:docs` passed. Frontend behavior unchanged.
+
+## 2026-12-14 — Session 520 draft persistence service
+
+- Added `supabase/tests/event_draft_persistence.sql`, a rolled-back SQL acceptance test on parrot. Organizer and moderator create RPCs save incomplete drafts with only identifying fields while optional fields stay null; a later partial organizer edit keeps existing fields and untouched nulls. Command: `ssh -o BatchMode=yes parrot 'docker exec -i supabase_db_Salsa psql -U postgres -d postgres -v ON_ERROR_STOP=1' < supabase/tests/event_draft_persistence.sql` exited 0 with PASS and ROLLBACK. `npm run check:plan` and `npm run check:docs` passed. Frontend behavior unchanged.
+
+## 2026-12-15 — Session 433 versioned metro boundaries
+
+- Added `src/features/metros/model/metroBoundaries.ts` (+ tests): versioned boundary datasets with source/version/dates, point-in-polygon containment (holes respected), an impact report of entered/left/moved cities, and accept-or-decline decisions so a boundary update never moves a city silently. Checks: 10 tests passed, eslint exit 0, no tsc error in these files, `npm run check:plan` and `npm run check:docs` pass. Pure logic; no dataset import or DB write yet.
+
+## 2026-12-14 — Session 513 event relationship persistence
+
+- Added `supabase/tests/event_relationship_persistence.sql`, a rolled-back SQL acceptance test on parrot. `save_event_with_entities` stores venue and organizer ids, ordered `event_instructors` rows, and an `event_schools` row; `event_artists` and `event_djs` use canonical ids; unrelated title edits keep every link. Command: `ssh -o BatchMode=yes parrot 'docker exec -i supabase_db_Salsa psql -U postgres -d postgres -v ON_ERROR_STOP=1' < supabase/tests/event_relationship_persistence.sql` exited 0 with PASS and ROLLBACK. `npm run check:plan` and `npm run check:docs` passed. Frontend behavior unchanged.
+
+## 2026-12-14 — Session 498 organizer event creation entry point verification
+
+- Verified existing organizer creation entry point: host dashboard and host events page link to `/host/events/new`, the route sits inside the `/host` `RequireOrganizer` gate, and `HostCreateEventPage` limits organizer selection to active owner or manager memberships. Checks: `npx vitest run src/features/host/components/HostDashboard.test.tsx src/pages/host/HostMyEventsPage.test.tsx src/pages/host/HostCreateEventPage.test.tsx` passed 75 tests; `npm run check:plan` and `npm run check:docs` passed. No source change; browser visual review remains a separate manual check.
+
+## 2026-12-15 — Session 436 multiple locations per entity
+
+- Added `supabase/migrations/20261215000500_multiple_entity_locations.sql`: `entity_locations` (one unique home row plus additional branches with metro, coordinates and public visibility per entity), a public-only view in active metros, member/admin RLS via `entity_members`, and `entity_location_set_home` with an explicit membership check. Verified on a disposable Postgres 17 replay (`DB01 PASS`) and a temporary probe (second home refused, duplicate branch refused, private row hidden, non-member denied). `npm run check:plan` and `npm run check:docs` pass. No production change.
+
+## 2026-12-15 — Session 434 explainable metro assignment
+
+- Added `src/features/metros/model/assignmentExplanation.ts` (+ tests): each automatic assignment records metro, source, rule, dataset version, timestamp, confidence and determination, with a plain-language summary and audit line; extends the 462 record. Checks: 9 tests passed, eslint exit 0, no tsc error in these files, `npm run check:plan` and `npm run check:docs` pass. No storage or UI yet (443).
+
+## 2026-12-15 — Session 429 address autocomplete
+
+- Added `src/features/metros/model/addressSuggestions.ts` (ranked, de-duplicated, region-qualified suggestions from the metro catalog, structured selection output) and `src/components/forms/AddressAutocomplete.tsx` (+ CSS, tests): an accessible combobox with WAI-ARIA attributes, keyboard support and correction-friendly behavior for school, venue and event forms. Checks: 16 tests passed, eslint exit 0, no tsc error in these files, `npm run check:plan` and `npm run check:docs` pass. Not yet placed in a form page; external provider suggestions are a later wiring step.
+
+## 2026-12-15 — Session 430 unresolved location recovery
+
+- Added `src/features/metros/model/locationRecovery.ts` (+ tests): preserves the submitted address, names unresolved fields, never invents a city/metro, allows member corrections, admin resolve-or-decline with a reason, and only retries when they can help. Checks: 13 tests passed, eslint exit 0, no tsc error in these files, `npm run check:plan` and `npm run check:docs` pass. No queue table or UI yet (443).
+
+## 2026-12-15 — Session 435 overlapping discovery regions
+
+- Added `src/features/metros/model/discoveryRegions.ts` (+ tests): keeps official metro membership separate from multi-region discovery membership (source, justification, radius), derives reachable regions from coordinates, de-duplicates results across overlapping regions by canonical identity, and reports membership inconsistencies. Checks: 12 tests passed, eslint exit 0, no tsc error in these files, `npm run check:plan` and `npm run check:docs` pass. Not yet stored or consumed by directory queries (438–439).
+
+## 2026-12-15 — Session 437 safe geographic merge and split
+
+- Added `supabase/migrations/20261215000600_safe_geographic_merge_split.sql` (admin-only merge/rename/split RPCs with dry-run previews, catalog-discovered reference moves, archived-not-deleted sources, `geographic_change_log` with reason and reverse op, audit entries) and `20261215000700_schools_metro_slug_cascade.sql` (the one metro FK missing `on update cascade`). Verified by full replay (`DB01 PASS`) and a temporary admin probe: merge moved event and school rows, rename kept the event's city, split was read-only in preview then renamed and created the second place, non-admin denied. `npm run check:plan` and `npm run check:docs` pass. No production change; no admin UI yet (443).
+
+## 2026-12-15 — Session 439 geographic search suggestions
+
+- Added `src/features/search/model/geographicSearch.ts` (+ tests): city/metro/borough location suggestions from the metro catalog (clearly labelled as distinct kinds), entity-type parsing out of a query, and entity de-duplication across overlapping location filters. Checks: 10 tests passed, eslint exit 0, no tsc error in these files, `npm run check:plan` and `npm run check:docs` pass. Not yet wired into the search UI.
+
+## 2026-12-15 — Session 443 administrative geographic dashboard
+
+- Added `admin_geographic_overview` (one admin-only RPC returning metros with real reference counts, unresolved locations, recent cities and integrity issues) and the `/admin/geography` page (repo, hook, page, styles, sidebar entry, route, 6 tests): browse cities, filter, review unresolved/recent/issues, and preview a merge or rename before applying it through the 437 RPCs with a reason. Verified by full replay (`DB01 PASS`) and a temporary admin probe (12 metros, Boston present, non-admin denied). 6 page tests passed, eslint exit 0, no tsc error in these files, `npm run check:plan` and `npm run check:docs` pass. No production change.
+
+## 2026-12-15 — Session 444 scheduled geographic integrity monitoring
+
+- Added `supabase/migrations/20261215000900_geographic_integrity_monitoring.sql`: `geographic_integrity_findings` (append-only, de-duplicated while open, kept after resolution, admin-read) and `run_geographic_integrity_check` (service_role, read-only) covering duplicate metro identity, invalid region/coordinates, archived-metro and orphan references, unknown event city, missing school/venue metro, invalid US regions. Verified by full replay (`DB01 PASS`) and a temporary probe (finding recorded, no duplicates across runs, resolved on fix with history kept, audit rows written). `npm run check:plan` and `npm run check:docs` pass. Scheduling is deployment config, not enabled; no production change.
+
+## 2026-12-15 — Session 595 ticket type management
+
+Added the `event_ticket_types` table, organizer list/create/update/active RPCs, host ticket-type page and route, and rolled-back parrot SQL tests covering validation, authorization and persistence. Component tests, typecheck and lint passed. No production writes.
+
+## 2026-12-15 — Session 445 geographic change audit trail
+
+- Added `supabase/migrations/20261215001000_geographic_change_audit_trail.sql`: `metros_change_audit` records every meaningful metro change (previous/new values, source manual/automatic/scheduled, timestamp, actor) in `audit_logs`, and adds curated `geographic_change_log` rows (`source`, `previous_values`, `new_values`) for automatic and scheduled changes only; a no-op update is not logged. Verified by full replay (`DB01 PASS`) and a temporary probe (manual/automatic/scheduled sources, no-op suppressed, values recorded). `npm run check:plan` and `npm run check:docs` pass. No production change.
+
+## 2026-12-15 — Session 528 organizer event edit entry point
+
+Verified the existing `/host/events/:eventId/edit` entry point, owner/manager access checks, editor and denied-access states, and server RPC authorization. Host component and repository tests passed (48 tests); rolled-back parrot SQL authorization test passed. No source changes.
+
+## 2026-12-15 — Session 529 existing event loading
+
+Verified organizer and admin edit forms load existing event fields, event types, borough, flyers, pricing and contact details. Component tests passed (35 tests); rolled-back parrot SQL relationship persistence test passed. No source changes.
+
+## 2026-12-15 — Session 510 reusable backend event validation
+
+- Added `supabase/migrations/20261215002000_event_payload_validation.sql`: one `public.event_payload_validate(jsonb)` owner for required title, valid event categories, existing city, valid event date, text length caps, paid price, RSVP URL, contact fields and dance styles. `events_validate_canonical` validates every event row write; organizer and artist create wrappers call the same validator; member publication and submission approval reuse it. Added rolled-back `supabase/tests/event_payload_validation.sql` and verified it plus event draft, creation authorization, relationship, submission visibility, organizer draft access and auto-publish SQL tests on parrot (all exited 0). Frontend validation suites passed 62 tests. `npm run check:plan` and `npm run check:docs` pass. No production change.
+
+## 2026-12-15 — Session 447 geographic operations and controlled rollout
+
+- Added `supabase/migrations/20261215002200_geographic_operations_governance.sql`: append-only geographic operation metrics with a validated write RPC, admin/service snapshots for new cities, assignment success/unresolved rates, open integrity findings, provider usage/errors, cache hits, search latency and derived alerts, deterministic metro-based rollout controls with audited admin RPC, and `docs/operations/geographic-operations.md` for monitoring, rollout and rollback/recovery. Rolled-back `supabase/tests/geographic_operations.sql` passed on parrot after applying prerequisite geographic migrations `20261215000000`–`20261215001000`. `npm run check:plan` and `npm run check:docs` pass. Scheduler activation and runtime metric instrumentation remain follow-up; no production change.
+
+## 2026-12-15 — Session 469 metro selector options from records
+
+- `MetroExplorer` now derives borough options from `subLocationsForCity` plus the `public_active_locations` inventory (deduped union) rather than an NYC-only branch; all NYC boroughs stay navigable with no events, and a borough reported for another metro renders from data. 13 explorer tests pass (one new), `tsc -b` and eslint clean, `check:plan` and `check:docs` pass.
+
+## 2026-12-15 — Session 467 imports and monitoring geographic resolution pathways
+
+- Added `supabase/migrations/20261215002300_geographic_resolution_pathways.sql`: `entity_locations_assign_metro` resolves branch city/region/country through the same `metro_slug_for_locality` and `resolve_or_create_metro` rules as entity and event triggers; `entity_location_access` repairs member access to location rows; `run_geographic_integrity_check` now reports unresolved additional locations, artists, organizers and instructors. Rolled-back `supabase/tests/geographic_resolution_pathways.sql` passed on parrot after applying the migration, covering admin entity creation, member branch creation, approved CSV import, flyer-discovery event and monitor findings. `npm run check:plan` and `npm run check:docs` pass. No production change.
+
+## 2026-12-15 — Session 473 geographic data reconciliation
+
+- Added `supabase/migrations/20261215001200_geographic_data_reconciliation.sql`: `audit_geographic_data()` classifies existing problems (duplicate metros, missing coordinates, region names stored as codes, unknown event cities, schools/venues without a metro, mismatched locations) and `reconcile_geographic_data(apply)` only audits by default, fixing on request only relationship-safe classes (US state name → code, school metro resolvable to an existing metro) with before/after audit. Verified by full replay (`DB01 PASS`) and a temporary probe (audit changes nothing; apply fixes region and school metro; no metro merged; one audit row). `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 474 geographic regression SQL test
+
+- Added `supabase/tests/geographic_foundation.sql` (rollback-only): canonical lookup by name/full region, one metro per city on repeated resolve, new city created once, school/venue metro resolution, audit reports and reconciliation only changes what is safe without merging metros. Runs inside the disposable replay (`DB01 PASS`); a deliberately failing assertion proved it executes. `check:plan` and `check:docs` pass.
+
+## 2026-12-15 — Session 504 dance-specific event attributes
+
+- Seeded Salsa On1, Salsa On2 and Dominican Bachata dance-style terms (`supabase/migrations/20261215001300_dance_specific_event_attributes.sql`); `EventForm` now uses taxonomy styles when supplied (fallback list documented otherwise) and hides level attributes for event types with no level via `supportsDanceAttributes` (nothing hidden before a type is chosen). 33 form tests pass, `tsc -b`/eslint clean, migrations replay `DB01 PASS` with a probe asserting the seeded terms, `check:plan` and `check:docs` pass.
+
+## 2026-12-15 — Session 507 creation form movement
+
+- Pinned the creation-form navigation contract with a 34th `EventForm` test: section jumps preserve entered values and the shared draft, and a field error is exposed via `aria-invalid` plus `aria-describedby` to its message. `tsc -b`/eslint clean, `check:plan` and `check:docs` pass.
+
+## 2026-12-15 — Session 516 event creation failure handling
+
+- Added `recoveryHint` to `src/shared/forms/errorMessage.ts` (connection/permission/upload/duplicate/invalid-field next steps, never internals), returned it from `useSubmitEventForm` beside the message, and rendered it under the server error in `FormErrorSummary` (`serverHint`). Entered values stay on every recoverable failure. 89 tests pass across the touched suites, `tsc -b`/eslint clean, `check:plan` and `check:docs` pass.
+
+## 2026-12-15 — Session 517 event creation regression matrix
+
+- Ran and documented the creation-flow regression matrix from the 485 inventory: 9 suites (`EventForm`, `useSubmitEventForm`, `SubmitEventPage` main/routing/flyer/extraction/access, `CalendarSubmissionDialog`, `submissionsRepo`) → 190 passing tests covering authorization, validation, persistence, relationships, media, duplicate prevention and moderation. One pre-existing unrelated defect remains in the access suite (duplicate "Your info" text, present since b35de120). Table recorded in the 517 playbook; `check:plan` and `check:docs` pass.
+
+## 2026-12-15 — Session 521 reusable draft autosave
+
+- Added `src/shared/hooks/useAutosave.ts` (debounce, content-keyed no-op skip, sequence-ordered responses, exponential-backoff retry with cap) with 5 tests. The retry test exposed and fixed a restart loop: keying the effect on the inline object reset the retry counter, so it now keys on serialized content and writes callback refs in an effect (compiler-safe). `tsc -b`/eslint clean, `check:plan` and `check:docs` pass. Not yet wired into a surface.
+
+## 2026-12-15 — Session 522 visible draft-saving states
+
+- Added `AutosaveStatus` (`src/shared/forms/AutosaveStatus.tsx` + CSS + tests): polite live-region line for unsaved/saving/saved/error tied to the 521 hook, claiming "Draft saved" only after server confirmation; renamed the hook's status type to `AutosaveState` to avoid a name clash. 8 tests pass across both files, `tsc -b`/eslint clean, `check:plan` and `check:docs` pass. Not yet mounted in a surface.
+
+## 2026-12-15 — Session 523 recover in-progress drafts
+
+- Added `draftRecovery.ts` (7-day local draft, merged over defaults, cleared on submit) with 5 tests; `useSubmitEventForm` restores it at mount, saves after each change, and returns `recoveredDraftAt`/`dismissRecoveredDraft` for a future banner. The hook suite (70 tests) now clears storage per test since a kept draft is real behavior. `tsc -b`/eslint clean, `check:plan` and `check:docs` pass.
+
+## 2026-12-15 — Session 524 organizer draft listing
+
+- `HostMyEventsPage` drafts now show their ISO created/edited dates and an inline "Delete draft" (confirmation dialog, error shown, `organizer_delete_event` RPC, both list sources refreshed), only for drafts the person manages. 29 page tests pass (one new), `tsc -b`/eslint clean, `check:plan` and `check:docs` pass.
+
+## 2026-12-15 — Session 525 draft conflict protection
+
+- `organizer_update_event(uuid, jsonb, timestamptz)` now refuses a stale save (40001) under the row lock; the repo raises `OrganizerConflictError` and the edit page sends the loaded `updated_at` and shows the conflict. Verified by the 18 repo tests and a replay probe (stale refused, newer kept, current and null versions save). `tsc -b`/eslint clean, `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 526 draft cleanup and retention
+
+- Added `draft_retention_policy` + `organizer_draft_cleanup(apply)` (`20261215001500_draft_retention_cleanup.sql`): reports stale drafts, deletes only with an owner-approved window and an explicit apply, keeps recent/submitted/non-draft rows, audits purges; documented in `consent-retention.md`. Verified by replay (`DB01 PASS`) and a probe (no-window report-only, dry run, 180-day window deletes exactly the stale draft, approved untouched, audited). The retention window is left to the owner. `check:docs` and `check:plan` pass.
+
+## 2026-12-15 — Session 527 draft management reliability
+
+- Ran the draft-management suites (`useAutosave`, `draftRecovery`, `organizerAccessRepo`, `HostMyEventsPage`): 4 files, 57 passing, covering autosave debounce/no-op/ordering/retry, refresh recovery, stale-save refusal, update/delete authorization and list deletion. Database behaviors were proven on a disposable cluster in sessions 523-526. `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 530 shared create/edit form
+
+- The public submit page now passes the active dance-style taxonomy to `EventForm` (same list as admin), closing the last vocabulary difference; creation and editing already share the component and `validateSubmitForm`. 5 submit-page cases about the publish acknowledgement are red in this shared worktree both with and without my files (a clean HEAD worktree cannot load the page because another uncommitted change deletes `LiquidMetalField`), so they are recorded as pre-existing, not fixed here. `check:plan` and `check:docs` pass.
+
+## 2026-12-15 — Session 531 event update service
+
+- Verified the organizer update as a true patch: a temporary probe changed only the title of a fully populated draft and every other column (description, location, address, host, price, RSVP, contacts, styles, flyer, types, city, date, status) stayed identical; an explicit empty value clears just that field. The update also passes the shared row validator and the 525 version guard. Replay `DB01 PASS`; `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 532 relationship preservation on edit
+
+- Verified with a disposable-cluster probe that a title-only `save_event_with_entities` edit keeps venue, organizer, school and instructor links (and that re-sending the stored review converges to the same links), while an explicit empty value removes only that field. No production change.
+
+## 2026-12-15 — Session 533 simultaneous collaborator edits
+
+- Added `save_event_checked` (`20261215001600_admin_composer_conflict_guard.sql`): checks the loaded `updated_at` before delegating to `save_event_with_entities`, raising 40001 with the current version. The admin composer sends its loaded version and raises `ComposerConflictError` (with `currentUpdatedAt`), keeping edits. Verified by replay (`DB01 PASS`), a probe (stale refused, newer kept, current saves) and 3 repo tests. `tsc -b`/eslint clean, `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 535 reapproval rules for event modifications
+
+- Added `events_require_reapproval` (`20261215001700_event_reapproval_rules.sql`): a material edit (title, description, date/time, city, venue name/address, price, flyer, linked venue/organizer) to an approved event by a non-reviewer sets it back to pending with an `event.reapproval_required` audit row; immaterial edits, moderator edits, archives and system writes are untouched. Verified by replay (`DB01 PASS`) and a probe covering each case. `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 536 safe flyer replacement and removal
+
+- Added `eventFlyers.test.ts` (6 tests) pinning the reference-count guard: a flyer object is deleted only when no sibling event or series still shows it (loaded or not), the legacy single flyer counts, a replacement keeps `image_url`/`image_urls` in step, and the list is capped at 5 without duplicates. `tsc -b`/eslint clean, `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 537 event editing regression coverage
+
+- Ran the editing suites (`eventComposerRepo`, `organizerAccessRepo`, `eventFlyers`, `HostMyEventsPage`, `EventForm`): 5 files, 90 passing, covering loading, saving, authorization, concurrency (stale-save refusal at both paths) and flyer replacement; reapproval was proven in 535. `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 538 shared entity picker
+
+- Verified `ComposerEntitySelect` as the reusable, kind-agnostic entity picker (search/load/select/display/remove, empty/error-retry/permission states, 5 kinds); added 2 tests (selected display + Change clears, short query shows no list) for 11 passing. `tsc -b`/eslint clean, `check:plan` and `check:docs` pass. It still lives under admin components; moving it to the shared library is the noted next step. No production change.
+
+## 2026-12-15 — Session 539 venue records in event creation
+
+- Verified events link venues by canonical `venue_id` (picker fills name/address/time zone with undo; typed path canonicalizes through entity review) and added the selected venue's address to the picker display (styled, 11 tests pass). `tsc -b`/eslint clean, `check:plan` and `check:docs` pass. A picker-to-profile deep link was deliberately not added (no slug on the rows). No production change.
+
+## 2026-12-15 — Session 540 organizer selection and association
+
+- Verified events carry their responsible organizer (`organizer_id`) and that creation is authorized by active owner/manager membership (or admin) via `event_creation_authorization.sql` (all refusal cases: anon, stranger, editor, removed, suspended, archived, direct insert) and `organizer_draft_access.sql`, both `DB01 PASS` on the disposable replay. One event has one organizer column; no multi-organizer table exists by design. No production change.
+
+## 2026-12-15 — Session 541 school-event association
+
+- Verified with a probe that an `event_schools` link makes an approved workshop appear under upcoming on the school's `public_entity_detail` profile, persists across reads, disappears on unlink, and that a pending event stays hidden. Replay `DB01 PASS`; `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 542 instructor profiles in events
+
+- Verified `event_credits` links canonical instructor profiles with roles (several people per event, e.g. instructor + musician), the public lineup shows canonical name/kind/slug per role, an archived profile is hidden and a pending event exposes no lineup (probe passed; replay `DB01 PASS`). Free-text names remain only when no profile exists. `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 543 DJ and artist links in events
+
+- Verified with a probe that several DJs (`event_djs`, one row each) and an artist credit with a performance role appear in the public lineup, a DJ profile lists the appearance once, and a pending event is hidden (replay `DB01 PASS`). `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 545 missing related entities in the workflow
+
+- Verified the route that handles a missing related entity without bypassing review: `/request-listing` files a queued request shown as "Waiting for review", and a moderator decides later; extended its test to assert the directory still has no listing for the requested name after sending (7 passing). Moderator-side handling of "new" suggestions is covered by `AdminSubmissionDetailPage` tests. `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 544 event-entity relationship integrity
+
+- Audited the relationship constraints with a probe: duplicate school association refused (PK), orphaned instructor reference refused (FK), links cascade on event delete, and the event→metro reference is a declared FK. No gap found, so no migration was added. Replay `DB01 PASS`; `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 546 approved events on entity profiles
+
+- Verified an approved event appears once on each linked profile (school and venue probed; all kinds share `public_entity_detail`/`entity_access_events`, which aggregate by event id and include approved events only) and that pending events are excluded. Replay `DB01 PASS`; `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 547 entity connection regression coverage
+
+- Ran the entity-relationship suites (`entity-matching`, `listingRequests`, composer picker, flyer model): 14 files, 154 passing, covering selection, saving, editing, permissions, inline request creation, removal and public display; DB-side behavior was proven in 530-546. `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 550 recurring series persistence
+
+- Verified the existing model: a series (`event_series`) with occurrences as normal `events` rows sharing `series_id` (distinct identity each, series defaults, archive keeps them, delete of a linked series is refused). Probe passed on the disposable replay (`DB01 PASS`). `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 551 weekly recurrence options
+
+- Extended `src/utils/series.ts`: `getUpcomingSeriesDates`/`generateSeriesOccurrences` accept selected weekdays (ISO 1-7), an inclusive end date and a count capped by `MAX_SERIES_OCCURRENCES` (104); monthly and count-only callers unchanged. 23 series tests pass (5 new), `tsc -b`/eslint clean, `check:plan` and `check:docs` pass. Form inputs for weekdays/end date are still 501's layout work. No production change.
+
+## 2026-12-15 — Session 552 monthly and custom recurrence
+
+- Added `monthlyWeekday` to the series utility: first/2nd/3rd/4th/last weekday of each month, skipping absent occurrences, with explicit errors for unsupported combinations (never approximated). 28 series tests pass (5 new), `tsc -b`/eslint clean, `check:plan` and `check:docs` pass. Form picker remains future work. No production change.
+
+## 2026-12-15 — Session 553 recurrence across DST and zones
+
+- Added DST cases for the new weekday/nth-weekday patterns: local hour stays 20:00 while the UTC offset changes across fall-back and spring-forward, and a London series keeps Europe/London. 31 series tests pass, `tsc -b`/eslint clean, `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 554 per-occurrence exceptions
+
+- Added `resolveSeriesOccurrences` (sparse overlay: skip or move one date, others unchanged, count preserved, moved dates deduped and ordered, series zone kept) with `ResolvedOccurrence.moved`; 36 series tests pass (5 new), `tsc -b`/eslint clean, `check:plan` and `check:docs` pass. Persisting exceptions as rows awaits the 549 series model. No production change.
+
+## 2026-12-15 — Session 555 series editing scopes
+
+- Added scoped exceptions (`occurrence` | `future`) to `resolveSeriesOccurrences`: a future edit applies from its date while earlier dates stay, a single-date edit wins for one date, and a later future edit overrides an earlier one. 39 series tests pass (3 new), `tsc -b`/eslint clean, `check:plan` and `check:docs` pass. The scope-confirmation UI remains future work. No production change.
+
+## 2026-12-15 — Session 556 recurring events in the calendar
+
+- The calendar projection now uses `resolveSeriesOccurrences` (with `seriesExceptions` on `ScheduleXEvent`), so skipped/moved weeks show correctly while ids stay `{id}-w{n}` (no ":"). 31 calendar tests pass (1 new, comparing with/without an exception), `tsc -b`/eslint clean, `check:plan` and `check:docs` pass. Storing exceptions awaits the 549 series model. No production change.
+
+## 2026-12-15 — Session 557 recurrence regression coverage
+
+- Ran `series.test.ts` + `Calendar.test.tsx`: 70 passing across weekly/monthly, weekdays/end date, nth-weekday, rejected patterns, exceptions (single-date and future scopes), DST in several zones, the count ceiling and calendar display with ":"-free ids. Every matrix row has a case. `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 559 schedule entry persistence
+
+- Added `event_schedule_entries` (`20261215001800_event_schedule_entries.sql`): ordered program segments per event with wall-time start/end, kind, optional space and visibility; manager/admin writes, approved-only public reads, cascade delete, and a trigger refusing overlaps per space with a named message. Verified by replay (`DB01 PASS`) and a probe (two segments, overlap refused, other space allowed, stranger denied, cascade). `check:plan` and `check:docs` pass. No production change; the editor and timeline are later sessions.
+
+## 2026-12-15 — Session 560 schedule entry management
+
+- Added `scheduleEntriesRepo` (create/update/reorder/delete for one event's program segments, every call filtered by the parent event, explicit ordering) with 5 tests asserting the exact filters. The 559 table enforces authz, overlap and public visibility. `tsc -b`/eslint clean, `check:plan` and `check:docs` pass. The timeline UI is 564. No production change.
+
+## 2026-12-15 — Session 561 workshop details on schedule entries
+
+- Added `dance_style_id`/`level_term_id` (taxonomy refs) and `event_schedule_entry_instructors` (canonical instructor links, manager/admin writes, approved-only public reads, cascade) to `event_schedule_entries`; duration comes from start/end. Probe verified style/level/instructor by id and a 90-minute duration (replay `DB01 PASS`). `check:plan` and `check:docs` pass. Editor controls are 564. No production change.
+
+## 2026-12-15 — Session 562 performers on schedule entries
+
+- Added `event_schedule_entry_performers` (`20261215002000_performance_schedule_entries.sql`): canonical dj/artist/instructor performers per timed segment, validated role/reference pair, manager/admin writes, approved-only public reads, cascade. Probe verified two sets for one DJ, a DJ plus a dancer in one segment, a mismatched role refused and cascade (replay `DB01 PASS`, after fixing a CASE-parentheses syntax error the replay caught). `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 563 rooms, stages and spaces
+
+- Added `event_spaces` (records per event: name, kind, capacity, order, unique per event) and `space_id` on schedule entries with a guard keeping the text name in step and refusing a space from another event. Probe verified two overlapping room tracks, name sync, cross-event refusal and duplicate-name refusal (replay `DB01 PASS`). `check:plan` and `check:docs` pass. Room editor UI is 564/565. No production change.
+
+## 2026-12-15 — Session 564 schedule timeline UI
+
+- Added `ScheduleTimeline` (+CSS, 7 tests): Desk-language rows with times, totals, keyboard Move up/down, Remove with focus return, optimistic reorder reverted on refusal, load error as an alert, disabled state, reduced-motion aware. Reviewed against DESIGN.md. `tsc -b`/eslint clean, `check:plan` and `check:docs` pass. Not yet mounted on the host page. No production change.
+
+## 2026-12-15 — Session 565 schedule conflict detection
+
+- Added `scheduleConflicts.ts` (same room + date + overlapping time, open end to day end, touching allowed, parallel rooms not a conflict, pairs listed once) and an amber alert in `ScheduleTimeline`. 15 tests pass across both files, `tsc -b`/eslint clean, `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 566 public schedule display
+
+- Added `PublicSchedule` (+CSS, 4 tests) reading through `fetchPublicSchedule`: ordered segment times/titles/rooms, day grouping for multi-day events, nothing when empty, a short alert on error; mobile-first single column that stacks the time below 420px. `tsc -b`/eslint clean, repo tests 5 passing, `check:plan` and `check:docs` pass. Not yet mounted on the event detail page. No production change.
+
+## 2026-12-15 — Session 567 schedule regression coverage
+
+- Ran the four schedule suites (repo, timeline, conflicts, public display): 24 passing; DB-side behavior was proven in 559-563 probes. Every matrix row (persistence, editing, ordering, participants, rooms, warnings, visibility) has a proof. `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 568 organizer dashboard foundation
+
+- The Host desk already centralizes counts and links behind the organizer gate; fixed its drafts link by having `/host/events` read `?filter=` from the URL (validated, replace-updated, shareable). 30 host-events tests pass (1 new), `tsc -b`/eslint clean, `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 569 upcoming/past events list
+
+- Verified the existing host events list (grouped upcoming/drafts/past/cancelled with counts, date/title/venue/status, actions, search by title and location, organizer and group filters in the URL) with its suites: 60 passing across the page and dashboard. No source change needed. `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 570 event status indicators and quick actions
+
+- Verified the existing status marks and row actions (Manage/View/share/Delete draft) and added "Duplicate as draft" through the organizer create RPC (never copying approval state, reporting the outcome). 31 host-events tests pass (1 new), `tsc -b`/eslint clean, `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 571 organizer overview metrics
+
+- Verified the dashboard counts (pending/draft/upcoming) are direct filters of the organizer's own events and each links to its list, and that attendance renders "Attendance unavailable" rather than a number when the query has none (no revenue metric exists without payment data). 61 tests pass across dashboard and list. `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 573 per-event guest list interface
+
+- Added a search box (name/email/notes) and a category filter to `HostAttendeeListPage` via one pure `filterAttendees` (with "N of M" count and a distinct no-match message), plus styles that stack on phones. 16 tests pass across the page and the filter, `tsc -b`/eslint clean, `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 574 guest list operations
+
+- Added `event_attendees_audit` (`20261215002200_guest_list_audit.sql`): add/edit/remove of an attendee writes an `audit_logs` row with the actor, event and changed fields; no new operation or payment path. Probe verified all three actions and the actor (replay `DB01 PASS`). `check:plan` and `check:docs` pass. No production change.
+
+## 2026-12-15 — Session 576 publishing readiness checklist
+
+- Added `publishingReadiness` (derives blocking vs advisory from `checkSubmissionQuality`, 4 tests) and rendered it in the submit page's publish area (amber, only when publishing now and something blocks, tolerant of an incomplete draft). `tsc -b`/eslint clean, `check:plan` and `check:docs` pass. The page's 5 ack-flow cases are pre-existing red in this worktree. No production change.
+
+## 2026-12-15 — Session 577 Phase 1 integration acceptance audit
+
+- Audit report in `docs/plans/sessions/577-phase-1-integration-acceptance.md`: host routes behind RequireOrganizer, attendee operations RLS-scoped and audited, readiness blocks only on required gaps, public views expose approved events only. Migration replay `DB01 PASS`; `check:plan` and `check:docs` pass. No blocker. Risks: no signed-in browser walkthrough of the whole journey, readiness list not asserted end to end, audit trail not yet shown in a host view.
+
+## 2026-12-15 — Session 596 free registration and RSVP
+
+- Added free registration: `events.registration_open`, `event_registration_questions`, `event_registrations`, `event_registration_notifications`; RPCs for settings, questions, public form, register, cancel and the outbox worker; a public `/events/:id/register` page; the organizer switch on the host event page; the `event-registration-notifications` worker and its email. Reuses `event_attendees` as the roster. Replay `DB01 PASS`, a probe of 14 assertions passed, 13 front-end tests, 3 worker tests; `check:plan`/`check:docs` pass. Open: the emailed cancel link is not yet read by the page; capacity/waitlist are 597/601; the questions editor is RPC-only.
+
+## 2026-12-15 — Session 597 ticket inventory and capacity controls
+
+- Added `events.capacity`, a ticket type and expiry on `event_registrations`, and the atomic register/cancel/availability/consistency RPCs in `20261215002400_registration_inventory.sql`: every capacity decision runs under the event row lock, `sold_out` is returned instead of overselling, cancelling or expiring releases inventory, and `organizer_set_event_capacity` refuses a capacity below what is taken. `scripts/registration-inventory/concurrency-probe.mjs` kept as the concurrency test. Replay `DB01 PASS`, the probe passed (two parallel sessions → one registration), 5 front-end tests, `check:plan`/`check:docs` pass. Open: per-order quantity is 598, holds are only created by checkout, no capacity UI.
+
+## 2026-12-15 — Session 598 checkout and order processing
+
+- Blocked on an owner decision: no event payment provider is configured in the repo, and its own scope requires "the existing verified payment-provider integration". Choosing a provider and supplying test credentials is the owner's call. The provider-less pieces (order/registration lifecycles 589, pricing 593, inventory holds 597) already exist. `check:plan`/`check:docs` pass; no code changed.
+
+## 2026-12-15 — Session 470 active geographic discovery eligibility
+
+- Verified the three location states remain separate: every metro (`metros`), entity-bearing cities (`public_entity_directory_metros`), active discoverable content (`public_active_metros`/`public_active_locations`, filtered by `status = 'active'` + upcoming approved events). Added `src/features/metros/api/metrosRepo.eligibility.test.ts` (discovery reads the active projection, an empty projection offers nothing, location inventory from the active one). 183 metro tests pass; `check:plan`/`check:docs` pass. The entity-only-city question stays with the owner (SEO).
+
+## 2026-12-15 — Session 438 dynamic city and metro landing pages
+
+- The `/events/:metro` landing page existed (canonical aliases, indexable only with upcoming events). Added `MetroEntityStrip` + `useLandingEntities` so it also shows a few approved schools, instructors, DJs, venues, organizers and artists per city, from the existing public directory RPCs, and nothing at all for an empty city. Browser check on `/events/boston` against dev data showed the live section; 213 metro/home/marketing tests pass; `check:plan`/`check:docs` pass.
+
+## 2026-12-15 — Session 440 nearby city recommendations
+
+- A visitor with no city already got the closest active metros (`none-nearby`, 150 km radius, distance-ranked). Added the same help to a chosen city with no upcoming events: a line explaining the list and the existing switch links (self never suggested). `Events.test.tsx` extended and 14 tests pass; `check:plan`/`check:docs` pass.
+
+## 2026-12-15 — Session 441 privacy-safe geographic map discovery
+
+- Added the privacy-safe map model (`src/features/metros/model/mapDiscovery.ts` + 5 tests): allowlisted public kinds only, ~1 km coordinate rounding, stable clustering of overlapping markers, radius filtering, honest empty result. The map view is blocked on owner decisions (a map library/tiles dependency, and a public projection of venue coordinates), so no map component was added. `check:plan`/`check:docs` pass.
+
+## 2026-12-15 — Session 442 geographic empty states
+
+- The empty city page now says "No {city} events listed yet", explains the city is real and a recent submission appears after review, invites submitting an event or having schools/studios/venues listed, lists the nearest cities with events (real switching links), and offers Submit an event plus Suggest a school or venue. It never claims nobody submitted: pending submissions are RLS-private, so the empty and pending cases render identically. 16 Events tests pass; `check:plan`/`check:docs` pass. The state was not reachable in dev data (all dev metros have events), so it is verified by tests.
+
+## 2026-12-15 — Session 446 geographic SEO canonical URLs
+
+- Verified the existing canonicalisation: one URL per city with alias collapse, sitemap from `public_active_metros` only, inactive metros `noindex, follow` with a canonical. Closed two gaps: BreadcrumbList structured data on city pages (`HomePage.tsx`) and old-slug resolution after a metro merge (`resolveMetroSlug` follows the public `<old>-merged-<new>` row). 41 tests pass across the metro model, HomePage metadata and route tests; `check:plan`/`check:docs` pass. A plain rename has no public old→new row, so it is not redirected.
+
+## 2026-12-15 — Session 471 geographic filters across discovery
+
+- Verified the city filter is applied server-side on every discovery surface (generic directory `p_city`, instructor search `p_city` + metro zone, schools `metro_slug`, DJs `p_metro` + NYC-only borough, one-call metro membership). Pinned with new tests in `entitiesRepo.test.ts` (7 pass), including the non-NYC borough never being sent. `check:plan`/`check:docs` pass.
+
+## 2026-12-15 — Session 472 geographic preferences and security
+
+- Verified geographic preference order is unchanged (explicit > profile > stored > location; denied storage degrades to memory), and pinned the public/private boundary in `public_projections.test.ts`: the registration form exposes no registrant or email, and active metro discovery reads `public_events` filtered by `metro.status='active'`. 226 metro/context tests and 5 projection tests pass; `check:plan`/`check:docs` pass.
+
+## 2026-12-15 — Session 475 submission-to-discovery integration tests
+
+- Added a sitemap test proving a pending or rejected submission gets no public entity URL and a non-active metro gets no metro URL (approved rows still listed). `generate-sitemap.test.mjs` 17 pass; `check:plan`/`check:docs` pass.
+
+## 2026-12-15 — Session 476 concurrency and failure tests
+
+- Verified duplicate concurrent creates are already safe (request id + advisory lock + `event_create_requests` dedupe, session 155) and a lost response is an uncertain write, not a silent retry. Added a retry test (same id, same event) to `eventCreationService.test.ts` (8 pass); 197 registration/metro tests pass; the real registration race was proven in 597. `check:plan`/`check:docs` pass.
+
+## 2026-12-15 — Session 477 production readiness documentation
+
+- Documented free registration in `docs/user-guides/organizers.md` (open/close, roster entries, duplicate prevention, confirmation + cancellation mail, no payment collected); the geographic operations runbook already exists. The full readiness sign-off stays blocked on 441 (no rendered map yet) and 598 (no payment provider configured), both owner decisions. `check:docs`/`check:plan` pass.
+
+## 2026-12-15 — Session 603 ticket price input
+
+- Verified TicketPriceInput at HEAD and fixed a real defect: typed text was replaced by the parsed number whenever the parent echoed the value back ("0.50" showed as "0.5"). Typed text is kept until blur. `npx vitest run src/features/tickets` 8 passed; `npx eslint src/features/tickets` clean.
+
+## 2026-12-15 — Session 604 ticket quantity input
+
+- Added increment/decrement steppers (bounded, disabled at limits/read-only/unlimited), aria-describedby wiring, and the first test file to TicketQuantityInput. `npx vitest run src/features/tickets` 14 passed; `npx eslint src/features/tickets` clean.
+
+## 2026-12-15 — Session 605 ticket sales window
+
+- Rewrote TicketSalesWindow to the playbook: timezone context, immediate-on-sale state, per-bound validation with aria wiring, shared disabled fieldset, and 5 new tests. `npx vitest run src/features/tickets` 19 passed; `npx eslint src/features/tickets` clean.
+
+## 2026-12-15 — Session 606 ticket visibility control
+
+- Extended TicketVisibilityControl: per-option explanations (hidden is kept, not deleted), caller-supplied options, read-only state, and 4 tests; vocabulary stays the existing public|hidden type. `npx vitest run src/features/tickets` 23 passed; `npx eslint src/features/tickets` clean.
+
+## 2026-12-15 — Session 607 ticket availability badge
+
+- Reworked TicketAvailabilityBadge to take an explicit parent-supplied state (6 named states, unknown fallback, optional label/detail, two sizes) instead of inferring from inventory; migrated TicketTypeCard and the smoke test; added 9 tests. Tickets: 32 tests pass, eslint clean, 0 tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 608 ticket capacity summary
+
+- Rewrote TicketCapacitySummary: optional supplied metrics, missing omitted (not zero), real zero kept, progress only when valid, clamped, accessible text equivalent for the bar; 6 new tests. Tickets suite 38 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 609 ticket type card
+
+- Rebuilt TicketTypeCard: public/organizer variants via one prop, organizer-only inventory, labelled action slots separate from selection, selected/disabled states, long-name and missing-data handling; migrated TicketSelector, TicketTypeList and the smoke test; 6 new tests. Tickets suite 44 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 610 ticket type form
+
+- Extended TicketTypeForm: create/edit modes, initialValue baseline with an unsaved-changes indicator, per-field inline errors, typed onSubmit value, cancel, description field, fully controlled body; 5 tests. Tickets suite 49 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 611 ticket type list
+
+- Rebuilt TicketTypeList: loading/error(with retry)/empty(with add)/populated states, parent order preserved, organizer cards with per-item labelled actions, hidden marker; 6 tests. Tickets suite 55 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 612 ticket management panel
+
+- Assembled TicketManagementPanel: capacity summary + list + create/edit form driven by a mode union and callbacks, permission-aware state, loading/error pass-through; 6 tests. Also shrank TicketsSmoke to components without their own typed test file, ending the repeated break-on-every-rewrite loop. Tickets suite 61 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 613 ticket quantity selector
+
+- Upgraded TicketQuantitySelector: min/max props, bound-safe steppers, live output, sold-out/sales-ended messaging, optional limit message, not-a-reservation notice; 6 tests. Tickets suite 67 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 614 registration question field
+
+- Implemented RegistrationQuestionField for the approved short_text/long_text/boolean schema: controlled, labelled, required marker, help/error aria wiring, disabled, graceful unsupported-type message, no HTML rendering; renderer updated (empty state, types, disabled); 7 tests. Tickets suite 74 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 615 lead/follow preference
+
+- Reworked LeadFollowPreference into the optional dance-preference radio group (only parent-supplied authorized values, neutral wording, Clear, disabled/error, hidden when unconfigured); the email opt-in it really was stays in RegistrationForm as "Follow for updates". 5 tests. Tickets suite 79 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 616 attendee details form
+
+- Rebuilt AttendeeDetailsForm: guest/account modes, locked account email, privacy text, aria-linked field errors, controlled values, disabled state, only the contract fields; 5 tests. Tickets suite 84 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 617 registration question renderer
+
+- Rewrote RegistrationQuestionRenderer around typed definitions: shared field per type, dance-preference via LeadFollowPreference, stable-id answers, validation pass-through, safe fallback for unrecognized types, empty and disabled states; 5 tests. Tickets suite 89 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 618 registration summary
+
+- Rebuilt RegistrationSummary: supplied-only ticket/quantity/attendees/event details/total, compact and expanded layouts, edit/back slots, en-US Intl currency (this machine's locale printed "US$"), no pricing math; 6 tests. Tickets suite 95 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 619 registration error state
+
+- Rebuilt RegistrationErrorState: six typed categories with plain-language copy, no raw backend text, unknown-category fallback, assertive live alert with focus on mount, retry/back callbacks; 7 tests. Tickets suite 106 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 620 ticket selector
+
+- Rebuilt TicketSelector: supplied states and sale windows per ticket, parent-controlled selection, no select for sold-out, quantity control only for the selected ticket with its bounds, empty state; 6 tests. Tickets suite 112 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 621 registration form
+
+- Recomposed RegistrationForm from the ticket and attendee components around one typed values object with onChange/onSubmit, optional questions and dance options, error state that keeps values, h2 section hierarchy; 7 tests. Tickets suite 119 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 622 registration page
+
+- Rebuilt RegistrationPage as the public shell: event title/when/venue/city/organizer/flyer, loading, error with retry, and closed states from supplied availability, back link, h1/h2 hierarchy, form as children; 5 tests. The live route already registers attendees via PublicRegistrationPage. Tickets suite 124 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 623 order line item
+
+- Upgraded OrderLineItem: supplied unit price and line total only, shared en-US money formatter, optional ticket type/description, regular/compact variants, optional edit/remove callbacks, long-name title; 6 tests. Tickets suite 130 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 624 fee breakdown
+
+- Upgraded FeeBreakdown to labelled parent-supplied rows with descriptions, mandatory marker, discount/tax kinds and credit sign, optional total, collapsible view; OrderSummary migrated; 5 tests. Tickets suite 135 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 625 discount code input
+
+- Upgraded DiscountCodeInput: six parent-supplied states, kept code after rejection, applied label only when supplied, remove callback, locked when applied, no local validation; 7 tests. Tickets suite 142 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 626 final price summary
+
+- Upgraded FinalPriceSummary: authoritative total first, optional components with no invented zeros, discount as credit, collapsible details, shared formatter; OrderSummary migrated; 7 tests. Tickets suite 149 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 627 order summary
+
+- Recomposed OrderSummary from the reusable pieces: optional discount input, fee rows, final amount, compact/expanded variants, empty and incomplete states, prop-driven; 7 tests. Tickets suite 156 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 628 payment method panel
+
+- Rebuilt PaymentMethodPanel as a provider-agnostic container: children slot for the provider UI, verified supported methods only, loading/closed/validation/provider-error states with retry, no card input; 6 tests. Tickets suite 162 passed, eslint clean, no tsc errors in src/features/tickets. A real payment form still needs a configured provider.
+
+## 2026-12-15 — Session 629 checkout action bar
+
+- Rebuilt CheckoutActionBar: amount due, label, disabled/processing with aria-busy and click-guard, validation summary, notice, back action, sticky variant as CSS with safe-area padding; 6 tests. Tickets suite 168 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 630 checkout processing state
+
+- Rebuilt CheckoutProcessingState: polite live status with aria-busy, supplied message/status/elapsed, threshold slow hint that never decides the outcome, optional keep-open instruction, no success wording; 6 tests. Tickets suite 174 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 631 checkout failure state
+
+- Rebuilt CheckoutFailureState: five plain-language categories with no provider text, supplied order context, category-aware retry plus back/contact slots, a confirmed-order line only from the parent; 6 tests. Also fixed the whole-tree lint warning by moving formatMoney into its own module (react-refresh rule) and deduping RegistrationSummary's copy. Tickets suite 184 passed.
+
+## 2026-12-15 — Session 632 checkout page
+
+- Assembled CheckoutPage from the checkout components with all states from props, fee/total before confirm, provider-owned payment slot, two-column responsive layout; 7 tests. Tickets suite 191 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 633 ticket status badge
+
+- TicketStatusBadge now covers the authoritative event_registrations life cycle (pending/confirmed/cancelled/expired) with word labels, a safe fallback for new statuses, compact mode, and no payment/check-in wording; 4 tests. Tickets suite 198 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 634 ticket details
+
+- Extended TicketDetails: timezone context, attendee/ticket type/reference, entry instructions, artwork with alt, compact/expanded layout, long-name titles, contract-only fields; 5 tests. Tickets suite 203 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 635 ticket QR code
+
+- TicketQRCode now renders a real SVG QR from the supplied opaque payload with the existing qrcode dependency (error correction, quiet zone, contrast), a reference caption, and accessible expired/empty states; 6 tests. Tickets suite 209 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 636 ticket delivery status
+
+- TicketDeliveryStatus now maps the notification outbox states honestly (no delivered/opened claim), shows the destination only when supplied, offers retry only when provided, always separates ticket validity from email, and falls back for new statuses; 6 tests. Tickets suite 219 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 637 ticket download action
+
+- TicketDownloadAction now has ready/loading/success/stopped states, click guard with aria-busy, an authorized-href link mode, honest failure copy, and no fabricated URL; 6 tests. Tickets suite 225 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 638 ticket card
+
+- Composed TicketCard from the badge, details, QR (only when usable), delivery status and download action, with compact/expanded layouts and fully optional parts; 6 tests. Tickets suite 231 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 639 ticket collection
+
+- Rebuilt TicketCollection: stable-id keys with duplicate removal, optional grouping by order/event, attendee labels when permitted, loading/empty/error states, reuses TicketCard only; 6 tests. Tickets suite 237 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 640 registration success page
+
+- Built RegistrationSuccessPage: success only from a confirmed prop, polite live announcement, event details/reference/tickets/delivery/calendar on success, honest pending and ticket-loading states with retry, back link always; 5 tests. Tickets suite 242 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 641 attendee search
+
+- Rebuilt AttendeeSearch: labelled controlled input, clear action and Escape, help text, loading indicator, disabled and relabelable, no fetching or debounce; 7 tests. Tickets suite 249 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 642 attendee filters
+
+- Rebuilt AttendeeFilters around typed groups/selection callbacks: visible selection, live active count, clear-all and per-filter reset, toolbar/compact layouts, no queries; GuestListPanel migrated; 8 tests. Tickets suite 257 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 643 attendee status badge
+
+- Rebuilt AttendeeStatusBadge around separate registration and attendance states with word labels, safe fallbacks, and no payment/ticket conflation; migrated AttendeeRow; 7 tests. Tickets suite 264 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 644 attendance summary
+
+- Rebuilt AttendanceSummary: supplied-only metrics as labelled terms, registrations vs attendance kept apart, no inferred counts or percentage, clamped supplied percentage with a text equivalent, zero kept, compact layout, empty state; GuestListPanel migrated; 7 tests. Tickets suite 271 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 645 guest list export action
+
+- Rebuilt GuestListExportAction: format choice from the parent, privacy explanation, idle/loading/success/stopped/permission-denied states, guarded button, no generation or endpoint; 6 tests. Tickets suite 277 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 646 manual guest entry
+
+- Rebuilt ManualGuestEntry as a typed draft form over the contract fields (allowed admission categories, party size, notes limit) with parent validation/duplicate/capacity messages, confirm/cancel/loading/error, no database write; GuestListPanel migrated; 6 tests. Tickets suite 283 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 647 attendee row
+
+- Extended AttendeeRow: contract fields only, shared status badge, compact layout, optional selection checkbox and action slots, long-name title; 5 tests. Tickets suite 288 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 648 attendee table
+
+- Recomposed AttendeeTable with search/filters/rows, parent-driven sort and pagination, configured selection, parent row actions, and distinct loading/error/empty/no-results states; GuestListPanel migrated; 8 tests. Tickets suite 296 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 649 attendee detail drawer
+
+- Rebuilt AttendeeDetailDrawer on the existing Radix dialog primitive: accessible title/description, Escape and close, permitted fields only, contact and answers behind explicit props, loading/missing/error states, optional actions; 7 tests. Tickets suite 303 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 650 guest list panel
+
+- Assembled GuestListPanel from the summary, table, detail drawer, manual entry and export with an event heading, permission-restricted state, contextual row action, and pass-through loading/empty/no-results/error; 7 tests. Tickets suite 310 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 651 QR scanner panel
+
+- Rebuilt QRScannerPanel around parent-controlled states: permission request/denial with retry, no camera, scanning with optional camera switch, code received, stopped with retry, always-available manual lookup, and a framed camera slot; decodes nothing itself. CheckInDashboard migrated. 6 tests. Tickets suite 316 passed, eslint clean, no tsc errors in src/features/tickets. A real scan loop needs an owner-chosen QR decoder library (none installed).
+
+## 2026-12-15 — Session 652 check-in dashboard
+
+- Assembled CheckInDashboard: event heading, attendance summary, network state, scanner and outcome area first, search-only guest list, capture never shown as validation, confirmation only for a valid outcome; 6 tests. Tickets suite 325 passed, eslint clean, no tsc errors in src/features/tickets.
+
+## 2026-12-15 — Session 692 promoter program overview
+
+- Created the first promoter component (src/features/promoters): supplied-only metrics with definitions, real zeros kept, no fabricated totals, action slots, loading/empty/error/permission states; 5 tests. Eslint clean, no tsc errors in the new folder. No promoter data layer exists yet.
+
+## 2026-12-15 — Session 693 promoter directory
+
+- Built PromoterDirectory: supplied records in a desktop table plus mobile cards, optional local search/filter/sort, row actions and pagination from the parent, distinct empty/loading/error/no-match states; 7 tests. Promoters folder 12 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 694 promoter profile card
+
+- Built PromoterProfileCard: name, avatar with initials fallback, public link, relationship, program and event count, status/view/context slots, compact and expanded variants, tolerant of missing fields; 6 tests. Promoters folder 19 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 695 promoter invite dialog
+
+- Built PromoterInviteDialog: recipient plus scope from supplied programmes/events, supplied terms, inline validation (own or parent), idle/submitting/sent/failed/cancel states, callback-only submission, Escape and Cancel; 8 tests. Promoters folder 27 tests, eslint clean, no tsc errors. Focus trapping on Radix is a noted follow-up.
+
+## 2026-12-15 — Session 696 promoter application form
+
+- Built PromoterApplicationForm: parent-supplied fields and acknowledgements, required and custom validation with aria-linked errors, values kept after an error, submitting/failed/success states, review notice, callback-only submit; 6 tests. Promoters folder 33 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 697 promoter status badge
+
+- Built PromoterStatusBadge: six contract statuses as words plus a decorative icon, compact/regular sizes, neutral fallback for unrecognized values; 3 tests. Promoters folder 41 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 698 promoter assignment panel
+
+- Built PromoterAssignmentPanel: current assignments with profile cards, eligible-only add list, staged add/remove with a proposed-changes review, callback-only save, plus loading, error-with-retry and permission states; 6 tests. Promoters folder 47 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 699 promoter event access settings
+
+- Built PromoterEventAccessSettings: supplied settings only, controls only where the parent marks editable, reasons on read-only rows, an explicit not-the-security-boundary note, and a reviewed confirmation (with opt-out) before the parent save; 5 tests. Promoters folder 52 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 700 promoter activity feed
+
+- Built PromoterActivityFeed: supplied items sorted newest first, labelled known types with actor/event/description only when present, neutral handling of unknown types, and load-more with a loading state; 6 tests. Promoters folder 58 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 701 promoter performance summary
+
+- Built PromoterPerformanceSummary: supplied formatted values verbatim, period and definitions, estimated/pending/finalized states, captioned table text alternative, honest empty state; 5 tests. Promoters folder 63 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 702 referral link generator
+
+- Built ReferralLinkGenerator: contract-only options, intent sent to the parent, the returned url shown only after success (never a UI-built token or URL), loading lock, parent error alert, clipboard copy with status; 6 tests. Promoters folder 69 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 703 referral link card
+
+- Built ReferralLinkCard: supplied URL and details only, permission-gated copy/open/edit/disable slots, copy confirmation only after host success, disabled state, long-URL wrapping; 6 tests. Promoters folder 75 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 704 referral code manager
+
+- Built ReferralCodeManager: supplied codes with usage/status/expiry, parent problem states without local validation, permission-gated create/edit/disable/delete with confirmation, no local discount math; 5 tests. Promoters folder 80 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 705 referral link share sheet
+
+- Built ReferralLinkShareSheet: title, verbatim URL and optional text, parent-supplied copy and share targets receiving the unaltered URL, honest success/failure status; 4 tests. Promoters folder 84 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 706 attribution source badge
+
+- Built AttributionSourceBadge: one wording per contract source, unknown kept distinct from direct, unrecognized values not echoed, identity only for allowed viewers in the expanded variant; 4 tests. Promoters folder 92 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 707 referral click stats
+
+- Built ReferralClickStats: supplied totals verbatim, unique clicks only when separately supplied, trend only when supplied, definitions disclosure, no-data and service-down statuses with no invented zeros; 6 tests. Promoters folder 98 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 708 referral conversion funnel
+
+- Built ReferralConversionFunnel: supplied stages in order with formatted counts, parent-only conversion percentages, period and scope, zero counts kept, captioned table alternative; 6 tests. Promoters folder 104 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 709 sales attribution table
+
+- Built SalesAttributionTable: supplied records with preformatted amounts, permitted fields only (restricted count stated), parent sort/paging/row-detail callbacks, loading/empty/error/restricted states, data-label per cell for a stacked phone layout; 6 tests. Promoters folder 110 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 710 attribution breakdown
+
+- Built AttributionBreakdown: supplied categories and values only, parent shares only, period and metric labels, zero categories kept with a meaning sentence, missing categories simply absent, chart/table/both presentations with a textual summary; 5 tests. Promoters folder 115 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 711 attribution filters
+
+- Built AttributionFilters: typed values record plus helper, supplied dimensions only (select or date), active-filter list with per-filter removal and clear all, compact details drawer; 5 tests. Promoters folder 120 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 712 commission rule card
+
+- Built CommissionRuleCard: supplied terms, period and status with distinct draft/active/paused/ended labels, neutral handling of unrecognized status, permission-gated view/edit slots, no amount math; 6 tests. Promoters folder 129 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 713 commission rule form
+
+- Built CommissionRuleForm: contract fields only with per-field input kinds, local plus parent validation, a review step with the terms as plain pairs before the typed callback, unsaved-change notice, locked states, no commission math; 7 tests. Promoters folder 136 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 714 commission preview
+
+- Built CommissionPreview: supplied amount and currency only, estimate vs finalized note, inputs and assumptions in named regions, honest incomplete-data message, no derivation; 6 tests. Promoters folder 142 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 715 commission breakdown
+
+- Built CommissionBreakdown: every supplied line with label, formatted value and currency, estimated/finalized tags with a note, compact/expanded variants, no computed net or filled deductions; 5 tests. Promoters folder 147 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 716 commission ledger
+
+- Built CommissionLedger: supplied entries with labelled missing values, restricted viewer sees only the reason, optional search/parent filters/paging/row selection, loading/empty/error states, data-label cells for mobile; 6 tests. Promoters folder 153 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 717 commission status badge
+
+- Built CommissionStatusBadge: six contract statuses in commission-specific words with an icon, distinct from promoter/ticket/order semantics, compact/standard sizes, neutral unknown handling; 4 tests. Promoters folder 162 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 718 commission detail drawer
+
+- Built CommissionDetailDrawer: supplied fields and breakdown only, restricted viewer sees only the reason, parent-supplied action slots, Escape/close with focus on close, loading/error/missing states; 6 tests. Promoters folder 168 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 719 commission dispute panel
+
+- Built CommissionDisputePanel: supplied dispute status/reason/dates/metadata, form only when the parent allows it, required-reason validation, pending and confirmation states, parent error alert, no adjudication or persistence; 5 tests. Promoters folder 173 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 720 promoter earnings summary
+
+- Built PromoterEarningsSummary: supplied figures only, period and currency, balance kept distinct from lifetime with an explicit relation, payout note never implying withdrawal without the parent's confirmation, no calculation; 4 tests. Promoters folder 177 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 721 commission export action
+
+- Built CommissionExportAction: parent formats and scope, scope-plus-privacy confirmation before export, processing lock, host-reported success and problem messages, thrown-error fallback, unauthorized state; 7 tests. Promoters folder 184 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 722 audience overview
+
+- Built AudienceOverview: supplied metrics with period and definitions, an explicit contacts-versus-consented statement, no derived totals, parent navigation slot; 5 tests. Promoters folder 189 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 723 contact table
+
+- Built ContactTable: permitted fields only, "Not shared" for gaps, optional selection/sort/paging/row actions, loading/empty/error/restricted states, per-cell labels for a mobile card layout; 7 tests. Promoters folder 196 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 724 contact profile drawer
+
+- Built ContactProfileDrawer: supplied details/source/tags/history in a labelled modal, consent in its own region with an explicit attendance-is-not-consent line and a no-assumption message, restricted/loading/error/missing states, Escape close, permitted action slot; 5 tests. Promoters folder 201 tests, eslint clean, no tsc errors.
+- Also fixed earlier lint debt in the same folder: ContactTable's missing ReactNode import and AttributionFilters' helper moved to activeFilters.ts.
+
+## 2026-12-15 — Session 725 audience search
+
+- Built AudienceSearch: controlled value, debounced callback, clear button and Escape cancel a pending search, loading and match-count only when supplied, no-result message tied to the input, optional suggestion buttons, no contact-data access; 6 tests. Promoters folder 207 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 726 audience filters
+
+- Built AudienceFilters: supplied dimensions only, multi-select within a dimension, active-filter list with removal and clear all, explicit consent wording that never grants consent, compact drawer; helper in activeAudienceFilters.ts; 6 tests. Promoters folder 213 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 727 audience segment builder
+
+- Built AudienceSegmentBuilder: name/description plus rule groups rendered through the parent's editor slot (reuses phase3 SegmentRuleEditor), add/remove keeping one group, plain-language summary, preview size only when supplied, contract-only dynamic/saved label, save blocked on incomplete rules and definition-only; 9 tests. Promoters folder 222 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 728 segment rule editor
+
+- Built SegmentRuleEditor (promoters): typed rule representation, schema-only attributes and per-attribute operators with reset, value control by declared kind, add/remove conditions via a full-rule callback, contract-gated AND/OR, accessible incomplete alerts and descriptions; 8 tests. Promoters folder 230 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 729 audience tag manager
+
+- Built AudienceTagManager: supplied tags and counts, color as presentation only, permission-gated create/rename/assign/remove, rename input, removal confirmation naming affected records, no persistence or inferred membership; 7 tests. Promoters folder 237 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 730 consent status badge
+
+- Built ConsentStatusBadge: per-channel states with explicit words, absent or unrecognized channels read as not known (never consent, value not echoed), source and date only when permitted and detailed, no attendance/account/purchase inference; 5 tests. Promoters folder 242 tests, eslint clean, no tsc errors.
+
+## 2026-12-15 — Session 731 contact import review
+
+- Built ContactImportReview (`src/features/promoters/components/ContactImportReview.tsx`): parent-supplied summary counts shown only when present, column mapping with `Not mapped` for unmapped columns, preview table with per-row outcome (valid/duplicate/invalid/skipped), field-level issues under the outcome cell, `Not set` for missing or empty cells, and per-channel consent via the shared `ConsentStatusBadge` only when `canViewConsent` is set. Confirm/cancel are pure callbacks — no parsing, writing, or merging; nothing implies the import ran. Loading, error, empty, and busy states covered. Tests: `npx vitest run` on ContactImportReview + ContactTable + ConsentStatusBadge → 16 passed; eslint and tsc clean.
+
+## 2026-12-15 — Session 732 campaign list
+
+- Replaced the phase3 CampaignList stub with a real list (`src/features/phase3/components/CampaignList.tsx`): parent-supplied name/channel/status/audience/scheduled/updated rendered as a labelled table, parent toolbar slot for search/filter/sort, open always callback-gated, duplicate/archive/delete only with `canManage` plus callback, loading/error/restricted/empty states, caption stating nothing shows send or delivery results. Tests: 4 passed; eslint and tsc clean.
+
+## 2026-12-15 — impeccable typeset AdminEntityDetailPage / AdminEntityImageField / RequireAdmin
+
+Fixed in this run:
+1. `statusText()` (model.ts) now returns real labels ("Active", "Needs review") instead of `needs review` styled by CSS `text-transform: capitalize`; removed that capitalize from `.admin-entity-page__status`, `.admin-entity-page__event-status` and `.admin-dj-gigs__status`, which styled machine strings rather than the app's own label.
+2. Form and filter labels take the interface face (`--font-ui`, Epilogue) with a touch of tracking; controls keep the body face, as DESIGN.md assigns labels to Epilogue and body to Be Vietnam Pro.
+3. Status pills and event/submission status meta set `font-variant-numeric: tabular-nums` so dates and counts beside them align.
+4. `.admin-entity-page__prose` and the current-image status line get `text-wrap: pretty`; both can hold long user-entered names.
+5. `AdminEntityImageField`: the staged-file line lost its stray `role="status"` (it was announced twice with the new reset line), and a real `role="status"` line now announces "Selection cleared." / "Image removed." after the focus returns to the input, which had no state text.
+
+Recommended Actions:
+1. `AdminPageHeader.css` meta uses `0.9rem`, off the DESIGN.md rem ramp (0.875 / 0.9375). Pick one; not changed here because other admin headers share it.
+2. `.admin-entity-page__field dt` at 13px and table heads at 12px/0.06em are consistent with the Desk, but the sheet's `dd` (16px, lh 1.65) is the only body role on the page at 16px while event titles sit at 16px/600. A deliberate 0.9375rem for sheet values would tighten the record sheet; needs a DESIGN.md decision.
+3. `RequireAdmin`'s doc comment says the route has "no public entry point", but `/signin` links admins back through it. Update the comment or the redirect.
+
+## 2026-12-15 — impeccable layout AdminEntityDetailPage / AdminEntityImageField
+
+Fixed in this run:
+1. The entity form overflowed its phone column: at 390 it rendered 382px wide inside a 326px container (clipped at the shell edge), because `.admin-entity-page__filters label, .admin-entity-page__form .admin-field` is `display: grid` with an auto track and a native input's intrinsic ~346px width is a min-content floor. `.admin-entity-page__form .admin-field` now uses `minmax(0, 1fr)`, and the form's inputs, textarea and select wrap get `width: 100%; min-width: 0`. Measured after: 326px at 390, 256px at 320, both flush with the container, no horizontal overflow.
+2. Long URL values (the Image and Website rows) rendered as an inline link that could not wrap below the label column's width, stretching the row and overflowing it by the icon's line box. `.admin-entity-page__link` is now `inline-block; max-width: 100%; vertical-align: top` with `overflow-wrap: anywhere`; the row is 55px instead of 65px and stays inside its bounds.
+3. The Linked events card grew unbounded: a school with 43 events made the card 2,461px tall and pushed the team section 3,545px down. The list is capped at `max-height: 26rem` with `overflow-y: auto`, `overscroll-behavior: contain` and `scrollbar-gutter: stable` (the same capped-list pattern as `AdminVenueDetailPage.css`). The page is 1,781px instead of 3,769px, and the team section is reachable without scrolling past every event.
+4. `AdminEntityImageField` rendered an empty `role="status"` paragraph on every mount; it now renders only when there is a notice.
+
+Recommended Actions:
+1. The review rail is sticky in a 3303px-tall record grid at 1280, so it is pinned for a very long scroll while its 272px of content is mostly empty space. A rail that only sticks while it has something to say, or a collapsed rail on long records, would read better; needs a product decision about what the rail should carry.
+2. `.admin-entity-page__field` uses `minmax(7rem, 11rem)` for labels; the longest label ("Address city / locality") wraps to two lines while its value is one, so the row height is set by the label. Widening the label column at ≥75rem would remove that wobble.
+3. The linked-events list has no row grouping (by month or status), so 43 rows read as one undifferentiated block even when capped. Grouping by month would help a school with a full season.
+
+## 2026-12-15 — Session 735 Campaign gallery
+
+- Replaced the phase3 CampaignTemplateGallery stub with a real gallery: lists parent-supplied templates (title, channel, category), purpose filter select (callback-driven), onSelect for selection, loading/error/empty states. Tests: 4 passed; eslint and tsc clean.
+- Tested state: working tree at 2026-12-15T14:05:00-05:00, uncommitted changes in src/features/phase3/components/CampaignTemplateGallery.tsx and CampaignTemplateGallery.test.tsx.
+
+## 2026-12-15 — Session 736 Email content editor
+
+- Replaced the phase3 EmailContentEditor stub with a real editor: subject/preview/body textareas with char-count guidance and limit flags, supplied tokens listed, loading/error states. Tests: 3 passed; eslint and tsc clean.
+
+## 2026-12-15 — Session 737 SMS message editor
+
+- Replaced the phase3 SMSMessageEditor stub with a real editor: message, channel, local character count (labeled local, not provider billing segments), optional opt-out/footer textarea, required-message aria, loading/error states. Tests: 4 passed; eslint and tsc clean.
+
+## 2026-12-15 — Session 738 Campaign preview
+
+- Replaced the phase3 CampaignPreview stub: renders email desktop/mobile previews and SMS preview from the supplied draft, resolves personalization placeholders with parent-supplied sample values (unknown placeholders labeled as sample), empty/loading/error states. Tests: 4 passed; eslint and tsc clean.
+
+## 2026-12-15 — Session 739 Campaign schedule panel
+
+- Replaced the phase3 CampaignSchedulePanel stub: shows parent-supplied send-now/schedule options, date/time inputs with typed callbacks, timezone display, invalid/past alert and disabled state. Tests: 4 passed; eslint and tsc clean.
+
+## 2026-12-15 — Session 741 Campaign status panel
+
+- Replaced the phase3 CampaignStatusPanel stub: renders supplied status (unknown values pass through), supplied counts only, schedule, completion timestamp and available action labels; no-status, loading and error states shown; aria-live polite announcements. Tests: 3 passed; eslint and tsc clean.
+
+## 2026-12-15 — Session 740 Campaign send confirmation dialog
+
+- Replaced the phase3 CampaignSendConfirmationDialog stub: summarizes supplied channel, audience, consent, subject/preview and timing, lists warnings, wires confirm/cancel with loading and error states. Tests: 3 passed; eslint and tsc clean.
+
+## 2026-12-15 — Session 743 Campaign performance card
+
+- Replaced the phase3 CampaignPerformanceCard stub: displays only supplied values with clear metric labels (channel, status, sent, target, delivery, clicks, conversions, reporting period, comparisons), calls onDetail from the Details button, loading/error states. Tests: 3 passed; eslint and tsc clean.
+
+## 2026-12-15 — Session 744 Email engagement summary
+
+- Replaced the phase3 EmailEngagementSummary stub: renders supplied sent/delivered values, shows unavailable metrics as "Not available", renders definitions and reporting period when supplied, loading/error states. Tests: 3 passed; eslint and tsc clean.
+
+## 2026-12-15 — Session 745 SMS performance summary
+
+- Replaced the phase3 SMSPerformanceSummary stub: renders supplied attempted, sent, delivered, failed, clicked and opted-out values with sent/delivered kept distinct and metric definitions and reporting period shown when supplied; missing metrics shown as Not available. Tests: 2 passed; eslint and tsc clean.
+
+## 2026-12-15 — Session 746 Audience growth chart
+
+- Replaced the phase3 AudienceGrowthChart stub: renders the supplied time series in an accessible table with series labels and date rows, shows Not available for missing values, period display, and empty/loading/error states; no visual chart (table-only). Tests: 2 passed; eslint and tsc clean.
+
+## 2026-12-15 — Session 747 Promoter leaderboard
+
+- Replaced the phase3 PromoterLeaderboard stub: renders supplied rank, promoter identity, selected metric, scope and period in an accessible table, shows the ranking metric key when supplied, supports equal ranks as supplied, and calls onSelectPromoter from per-entry buttons; empty/loading/error states. Tests: 3 passed; eslint and tsc clean.
+
+## 2026-12-15 — Session 748 Event acquisition breakdown
+
+- Replaced the phase3 EventAcquisitionBreakdown stub: renders supplied sources with counts (missing shown as Not available), metric label, reporting period and event scope; no attribution reassignment or estimation; list presentation only. Tests: 2 passed; eslint and tsc clean.
+
+## 2026-12-15 — Session 749 Repeat attendee metrics
+
+- Replaced the phase3 RepeatAttendeeMetrics stub: renders supplied first-time versus returning attendee counts only, shows the supplied definition and event set/time period when supplied, and handles the no-data, loading and error states; no proportion computation. Tests: 2 passed; eslint and tsc clean.
+
+## 2026-12-15 — Session 750 Conversion performance chart
+
+- Replaced the phase3 ConversionPerformanceChart stub: displays supplied stages with denominators, supplied conversion values, stage definitions and reporting period; metric selector supported via onMetricKeyChange; missing conversions shown as Not available; no rate calculation or causal claims. Tests: 2 passed; eslint and tsc clean.
+
+## 2026-12-15 — Session 751 Growth report export
+
+- Replaced the phase3 GrowthReportExport stub: shows supplied report types, formats, date range, event scope and metric categories, a privacy reminder, request buttons wired to onRequestExport, and loading/success/failure/permission-restricted states; no file generation. Tests: 2 passed; eslint and tsc clean.
+
+## 2026-12-15 · impeccable typeset · Admin entity record surfaces (3 rounds)
+
+Target: `src/features/admin/entities/pages/AdminEntityForm.tsx`, `AdminRecordBody.tsx`, `AdminEntityMergeDialog.tsx`, `AdminEntityPages.css`.
+
+Fixed in this run:
+1. Record-card headings and the form legend now use the admin heading voice (Epilogue 700 1.125rem/1.3, -.01em) instead of the reading face at 1.65 leading.
+2. Merge-dialog picker now carries `admin-field`, so its label gets the admin field-label treatment (Epilogue 14px/600) instead of raw body text; the local `display:grid` duplicate was removed.
+3. `.admin-entity-page .admin-card > h2` no longer overrides `AdminConfirmDialog`'s own 1.375rem heading (scoped with `:not(.admin-confirm-dialog)`).
+4. Form helper lines capped at 65ch; they measured 97ch at the 44rem form width.
+5. Public URL slug input set in the Identifier face (mono 0.8125rem), matching the directory row and header meta; prose fields got `text-wrap: pretty` on the merge help.
+
+Recommended Actions (not changed):
+1. Admin inputs and selects are 14px (`admin-base.css` Fields). On iOS a focused input under 16px zooms the page; consider 16px below 640px for text inputs in `admin-base.css` (whole admin shell, so out of this run's scope).
+2. Record-sheet keys (13px/600) and values (14–16px/400) differ by ~1px in size; if they ever need more separation, raise value size to 1rem rather than shrinking keys.
+
+## 2026-12-15 · impeccable delight · Admin entity record surfaces (5 rounds)
+
+Target: `src/features/admin/entities/pages/AdminEntityForm.tsx`, `AdminRecordBody.tsx`, `AdminEntityMergeDialog.tsx`, `AdminEntityPages.css`.
+
+Delight thesis: the desk's personality lives in certainty at the moments with consequence — a merge that cannot be undone, a locked identifier, a record that says what is missing. No confetti; every touch adds information.
+
+Fixed in this run:
+1. Merge dialog names the chosen duplicate before confirming: name, city and status, linked-event count, "team stays" (agate line, `aria-describedby`-wired, 180ms settle under reduced-motion guard).
+2. Locked public URL slug gets a Copy action beside it (ghost sm) with a visually hidden status announcement; absent in create mode.
+3. Merge dialog orients the dead end: picker disabled with "No other {kind} to merge. Archived records are not offered." when nothing is eligible; preview line hidden then, and `aria-describedby` lists only ids actually rendered.
+4. Record sheet placeholders tie to the quality rail: a field flagged by `missing_*` issues reads "Not set · flagged" with a drawn TriangleAlert mark and warning ink, never colour alone.
+5. Sheet values take `font-variant-numeric: tabular-nums` so figures align down the operator's column.
+
+Recommended Actions (not changed):
+1. `MAINTAIN` the merge confirm label: "Confirm merge" stays short on purpose; a name-length label would push the danger button off a 390px dialog.
+2. The flagged-field map is local to `AdminRecordBody`; if `QUALITY_ISSUE_LABELS` grows field-named issues, move the map next to it in `model.ts`.
+
+## 2026-12-15 · impeccable audit · Admin entity record surfaces
+
+Target: `AdminEntityForm.tsx`, `AdminRecordBody.tsx`, `AdminEntityMergeDialog.tsx`, `AdminEntityImageField.tsx`, `AdminEntityPages.css`. Score 16/20 (Good): A11y 3, Performance 3, Theming 4, Responsive 3, Integrity 3. Detector clean. Report saved to `.impeccable/audit/2026-12-15T22-20-03Z__src-features-admin-entities-pages.md`.
+
+Recommended Actions (P1 first):
+1. `$impeccable adapt`: record view overflows at 200% text zoom (320px viewport, 32px root → doc 438px; `AdminEntityPages.css:104` field grid tracks and gap are rem-sized).
+2. `$impeccable harden`: merge Confirm stays enabled with a stale `mergeId` when no candidate is eligible (`AdminEntityMergeDialog.tsx:31,49`); dialog section also lacks `aria-describedby="entity-merge-help"`.
+3. `$impeccable colorize`: admin input placeholders measure 2.25:1 (browser default `rgb(169,169,169)`; `admin-base.css:470`) — set `--admin-text-muted`.
+4. `$impeccable polish`: read-only slug looks editable; "Copy"→"Copied" shrinks the slug input 243.7→231.7px.
+5. `$impeccable document`: merge dialog uses `.admin-confirm-dialog*` classes whose CSS is imported only by `AdminConfirmDialog`; `FLAGGED_FIELDS` duplicates `QUALITY_ISSUE_LABELS` vocabulary.
+6. `$impeccable optimize`: copy timer not cleared on unmount; image thumb has no reserved height (96×50.4 shift).
+
+## 2026-12-15 · audit fixes applied · Admin entity record surfaces
+
+Fixed after the 16/20 audit:
+1. P1 200% text zoom overflow: real cause was min-content floors, not the field grid. Record/main grid tracks pinned to `minmax(0, 1fr)`, rail cards `min-width: 0`, flag chips wrap, event meta wraps, team action buttons wrap. Verified at 320/390/1280 normal and 200% root: doc width equals viewport in every case.
+2. P1 merge Confirm: disabled unless the selected id is in the eligible list (`mergeable`); dialog section now `aria-describedby="entity-merge-help"`.
+3. P1 placeholder contrast: admin input/textarea placeholders take `--admin-text-muted` (2.25:1 → 5.4:1).
+4. P2 read-only slug: `[readonly]` takes `--admin-surface-secondary` ground, muted ink, default cursor.
+5. P2 copy label: fixed-width label span, so Copy→Copied no longer shrinks the slug input; copy timer cleared on unmount.
+6. P2 merge dialog imports `AdminConfirmDialog.css` itself instead of relying on a sibling's import.
+7. P2 `QUALITY_ISSUE_FIELDS` moved to `model.ts` beside `QUALITY_ISSUE_LABELS`.
+8. P3 image thumb: `aspect-ratio: 96 / 50` + `object-fit: cover`, so the row is stable before load.
+
+Checks: tsc (only pre-existing EmailContentEditor.test.tsx error), eslint exit 0, AdminEntityPages.test.tsx 14 passed, detector `[]`.
+
+## 2026-12-16 — Session 802 integration-readiness baseline
+
+Audited IR2 v2 against the claimed and current checkout. Complete queue, recurrence/schedule, and submission-test items remain excluded from implementation. Remaining gaps, exact evidence, dependencies, and in-progress file conflicts: `docs/audits/integration-readiness-v2-baseline-2026-12-16.md`. Submission “Your info” ambiguity traced to shared EventForm navigation label plus heading; fixed and verified in commit `16c7a512` on `origin/main`.

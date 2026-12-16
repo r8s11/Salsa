@@ -55,6 +55,36 @@
   color: var(--red-bright);
 }
 
+/* ── Compact: 36px, restored to the 44px target on touch ── */
+.ui-icon-button--compact {
+  width: 36px;
+  height: 36px;
+}
+
+@media (pointer: coarse) {
+  .ui-icon-button--compact {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ── Loading ── */
+.ui-icon-button--loading {
+  cursor: wait;
+}
+
+.ui-icon-button__spinner {
+  width: 18px;
+  height: 18px;
+  animation: ui-icon-button-spin 0.7s linear infinite;
+}
+
+@keyframes ui-icon-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* ── Hover states (fine-pointer / true-hover only) ── */
 
 @media (hover: hover) and (pointer: fine) {

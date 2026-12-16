@@ -15,6 +15,15 @@
 .dj-directory__filters > label > span,
 .dj-directory__claimed legend { padding: 0; color: var(--text); font-size: 0.875rem; font-weight: 700; }
 .dj-directory__query { grid-column: 1 / -1; }
+.dj-directory__query-field {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--radius);
+}
+.dj-directory__query-field:focus-within input[type="search"] {
+  border-color: transparent;
+  outline: none;
+}
 .dj-directory__filters :is(input[type="search"], select) {
   box-sizing: border-box;
   width: 100%;
@@ -52,6 +61,15 @@
 .dj-directory__filters button { min-height: 46px; white-space: nowrap; }
 .dj-directory__filters :is(input, select, button):focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
+@media (forced-colors: active) {
+  .dj-directory__query-field:focus-within {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  .dj-directory__query-field .liquid-metal-border {
+    display: none;
+  }
+}
 /* Wide screens: the Profile radios sit in one row across two columns, so the
    fieldset matches the selects' height instead of leaving an empty band above
    them. Submit takes the last column of the next row; DOM and focus order stay. */

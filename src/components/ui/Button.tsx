@@ -1,9 +1,7 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
+import { buttonClassName, type ButtonSize, type ButtonVariant } from "./buttonStyles";
 import "./Button.css";
-
-type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
-type ButtonSize = "md" | "compact";
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -33,22 +31,11 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const resolvedType = type ?? "button";
     const isDisabled = disabled || loading;
 
-    const classes = [
-      "ui-button",
-      `ui-button--${variant}`,
-      size !== "md" && `ui-button--${size}`,
-      block && "ui-button--block",
-      loading && "ui-button--loading",
-      className,
-    ]
-      .filter(Boolean)
-      .join(" ");
-
     return (
       <button
         ref={ref}
         type={resolvedType}
-        className={classes}
+        className={buttonClassName({ variant, size, block, loading, className })}
         disabled={isDisabled}
         aria-busy={loading || undefined}
         {...rest}

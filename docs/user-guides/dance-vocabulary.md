@@ -1,6 +1,6 @@
 # Salsa and bachata vocabulary
 
-Dance terms vary by school, city, and style. This reference defines common terms in plain language, with the meaning that most dancers will encounter in class or at a social.
+Welcome. Dance terms vary by school, city, and style. This reference defines common terms in plain language, with the meaning that most dancers will encounter in class or at a social.
 
 ## Social dancing
 
@@ -194,7 +194,7 @@ Example: "The instructor demonstrated a slow body roll over counts 5–8."
 
 ## How to use the glossary
 
-Terms change with geography and instructor vocabulary. When a move or count is unclear:
+Terms change with geography and instructor vocabulary. You are not alone if a term is new. When a move or count is unclear, you can ask:
 
 1. Ask for a demonstration before trying it.
 2. Ask whether the term means a timing, a style, or a single move.

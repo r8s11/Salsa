@@ -399,20 +399,27 @@ function collectRecords() {
     return scriptCache.get(scriptPath);
   };
   const records = [];
-  for (const name of readdirSync(sessionsDirectory).sort()) {
-    const match = name.match(/^(\d+)-.*\.md$/);
-    if (!match) continue;
-    const text = readFileSync(path.join(sessionsDirectory, name), 'utf8');
-    if (!/^## Handoff\b/m.test(text)) continue;
-    records.push(inspectSessionEvidence({
-      id: Number(match[1]),
-      playbook: `docs/plans/sessions/${name}`,
-      text,
-      findings,
-      headCommit,
-      artifactExists: (artifactPath) => artifactExistsAt(root, artifactPath),
-      scriptStatus,
-    }));
+  const sources = [
+    [sessionsDirectory, 'docs/plans/sessions'],
+    [path.join(sessionsDirectory, 'completed'), 'docs/plans/sessions/completed'],
+  ];
+  for (const [sourceDirectory, playbookDirectory] of sources) {
+    if (!existsSync(sourceDirectory)) continue;
+    for (const name of readdirSync(sourceDirectory).sort()) {
+      const match = name.match(/^(\d+)-.*\.md$/);
+      if (!match) continue;
+      const text = readFileSync(path.join(sourceDirectory, name), 'utf8');
+      if (!/^## Handoff\b/m.test(text)) continue;
+      records.push(inspectSessionEvidence({
+        id: Number(match[1]),
+        playbook: `${playbookDirectory}/${name}`,
+        text,
+        findings,
+        headCommit,
+        artifactExists: (artifactPath) => artifactExistsAt(root, artifactPath),
+        scriptStatus,
+      }));
+    }
   }
   const statuses = existsSync(trackerPath)
     ? parseTrackerStatuses(readFileSync(trackerPath, 'utf8'))

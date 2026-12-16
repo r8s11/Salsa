@@ -1,6 +1,6 @@
 # Dance floors and venue characteristics
 
-A dance floor changes with the surface, the room, the night and the venue rules. This guide separates general floor characteristics from facts that a venue has published.
+A dance floor changes with the surface, the room, the night and the venue rules. Every venue and every night is a little different, so check the details that matter to you before you go. This guide separates general floor characteristics from facts that a venue has published.
 
 ## Floor types
 
@@ -44,15 +44,13 @@ See [Choosing shoes for a salsa social](dance-shoes.md) for practical comparison
 
 ## Unknown facts stay unknown
 
-A missing public fact can mean:
+A missing public fact is not negative evidence. It can mean:
 
 - the venue has not supplied it;
 - the listing was not updated;
 - the source has no verified fact;
 - the field is outside the public directory contract.
 
-Unknown is not negative evidence.
-
 ## Find and verify a venue
 
-Browse the [venue directory](https://www.salsasegura.com/venues), open a public venue page, and use its listed website or contact details to confirm the floor and access arrangements.
+A quick check helps you enjoy the night. Browse the [venue directory](https://www.salsasegura.com/venues), open a public venue page, and use its listed website or contact details to confirm the floor and access arrangements.

@@ -1,8 +1,8 @@
 # Salsa social etiquette
 
-A good social dance starts with choice. Consent matters at every step: accepting an invitation, making contact, trying a movement, ending a dance, or asking for another song.
+A good social dance starts with choice. The dance floor works best when everyone feels safe and welcome. Consent matters at every step: accepting an invitation, making contact, trying a movement, ending a dance, or asking for another song.
 
-These are general recommendations, not a venue's rules. Read the host or venue code of conduct when one is published, and ask staff if you are unsure.
+Every scene and venue is a little different. These are general recommendations, not a venue's rules. Read the host or venue code of conduct when one is published, and ask staff if you are unsure.
 
 ## Invitations and declines
 
@@ -61,6 +61,6 @@ Confirm the event, contact the host for unclear rules, and follow venue staff in
 
 ## Find a social
 
-Browse the [Salsa Segura event calendar](https://www.salsasegura.com/calendar), choose a city, and open a listing for its date, venue, and host. Confirm event rules and admission before travelling.
+Take care of each other on the floor, and enjoy the dance. Browse the [Salsa Segura event calendar](https://www.salsasegura.com/calendar), choose a city, and open a listing for its date, venue, and host. Confirm event rules and admission before travelling.
 
 For the basics of attending a social, bring clothing and shoes you can move in and see [Going to a dance alone](dancing-alone.md) or [Your first night](dancers.md#your-first-night).

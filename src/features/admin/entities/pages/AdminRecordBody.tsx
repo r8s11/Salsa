@@ -1,18 +1,22 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, TriangleAlert } from "lucide-react";
 import { Link } from "react-router-dom";
 import { AdminPendingListingRequestsNote } from "../components/AdminPendingListingRequestsNote";
 import AdminDjGigsSection from "../components/AdminDjGigsSection";
 import AdminSectionCard from "../../components/common/AdminSectionCard";
 import { formatAdminMediumDate } from "../../model/dateFormat";
-import { statusText, type AdminEntityRow, type EntityKind } from "../model";
+import { QUALITY_ISSUE_FIELDS, statusText, type AdminEntityRow, type EntityKind } from "../model";
 import AdminEntityPendingSubmissions from "../components/AdminEntityPendingSubmissions";
 import AdminEntityTeamSection from "../components/AdminEntityTeamSection";
 
 /** One row of the record sheet. `ident` values are read character by character (DESIGN.md › Record Pages). */
 export type RecordField = { label: string; value: string; as?: "ident" | "link" | "prose" };
 
-function FieldValue({ field }: { field: RecordField }) {
-  if (!field.value) return <span className="admin-entity-page__none">Not set</span>;
+function FieldValue({ field, flagged }: { field: RecordField; flagged: boolean }) {
+  if (!field.value) {
+    return flagged
+      ? <span className="admin-entity-page__none admin-entity-page__none--flagged"><TriangleAlert size={12} aria-hidden="true" />Not set · flagged</span>
+      : <span className="admin-entity-page__none">Not set</span>;
+  }
   if (field.as === "link") {
     return <a className="admin-entity-page__link admin-entity-page__ident" href={field.value} target="_blank" rel="noreferrer">{field.value}<ArrowUpRight size={14} aria-hidden="true" /></a>;
   }
@@ -29,12 +33,13 @@ interface AdminRecordBodyProps {
 
 /** The record view under the header: the details sheet, then the event, submission and team sections that apply to this kind. */
 export function AdminRecordBody({ fields, kind, current, labels }: AdminRecordBodyProps) {
+  const flagged = new Set(current.quality_issues.flatMap((issue) => QUALITY_ISSUE_FIELDS[issue] ?? []));
   return (
     <>
       <section className="admin-card admin-entity-page__sheet" aria-labelledby="entity-details-title">
         <h2 id="entity-details-title">Details</h2>
         <dl className="admin-entity-page__fields">
-          {fields.map((field) => <div key={field.label} className="admin-entity-page__field"><dt>{field.label}</dt><dd><FieldValue field={field} /></dd></div>)}
+          {fields.map((field) => <div key={field.label} className="admin-entity-page__field"><dt>{field.label}</dt><dd><FieldValue field={field} flagged={flagged.has(field.label)} /></dd></div>)}
         </dl>
       </section>
       {(kind === "instructor" || kind === "dj") && current.id && <AdminPendingListingRequestsNote kind={kind} id={current.id} />}

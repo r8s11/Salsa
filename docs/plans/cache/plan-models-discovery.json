@@ -1,0 +1,5069 @@
+{
+  "version": 1,
+  "entries": {
+    "opencode": {
+      "at": "2026-12-15T15:33:31.677Z",
+      "availability": "discovered",
+      "models": [
+        {
+          "provider": "9router",
+          "model": "mycombo",
+          "id": "9router/mycombo",
+          "name": "mycombo"
+        },
+        {
+          "provider": "anthropic",
+          "model": "caveman-auto",
+          "id": "anthropic/caveman-auto",
+          "name": "caveman-auto"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-fable-5",
+          "id": "anthropic/claude-fable-5",
+          "name": "claude-fable-5"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-fable-5-1",
+          "id": "anthropic/claude-fable-5-1",
+          "name": "claude-fable-5-1"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-fable-5-2",
+          "id": "anthropic/claude-fable-5-2",
+          "name": "claude-fable-5-2"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-fable-5-2-fast",
+          "id": "anthropic/claude-fable-5-2-fast",
+          "name": "claude-fable-5-2-fast"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-haiku-4-5",
+          "id": "anthropic/claude-haiku-4-5",
+          "name": "claude-haiku-4-5"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-haiku-4-5-20251001",
+          "id": "anthropic/claude-haiku-4-5-20251001",
+          "name": "claude-haiku-4-5-20251001"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-haiku-5-5",
+          "id": "anthropic/claude-haiku-5-5",
+          "name": "claude-haiku-5-5"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-4-6",
+          "id": "anthropic/claude-opus-4-6",
+          "name": "claude-opus-4-6"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-4-7",
+          "id": "anthropic/claude-opus-4-7",
+          "name": "claude-opus-4-7"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-4-8",
+          "id": "anthropic/claude-opus-4-8",
+          "name": "claude-opus-4-8"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-5",
+          "id": "anthropic/claude-opus-5",
+          "name": "claude-opus-5"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-5-5",
+          "id": "anthropic/claude-opus-5-5",
+          "name": "claude-opus-5-5"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-5-5-fast",
+          "id": "anthropic/claude-opus-5-5-fast",
+          "name": "claude-opus-5-5-fast"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-5-fast",
+          "id": "anthropic/claude-opus-5-fast",
+          "name": "claude-opus-5-fast"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-sonnet-4-6",
+          "id": "anthropic/claude-sonnet-4-6",
+          "name": "claude-sonnet-4-6"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-sonnet-5",
+          "id": "anthropic/claude-sonnet-5",
+          "name": "claude-sonnet-5"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-sonnet-5-5",
+          "id": "anthropic/claude-sonnet-5-5",
+          "name": "claude-sonnet-5-5"
+        },
+        {
+          "provider": "longcat",
+          "model": "LongCat-2.0",
+          "id": "longcat/LongCat-2.0",
+          "name": "LongCat-2.0"
+        },
+        {
+          "provider": "longcat",
+          "model": "LongCat-2.5",
+          "id": "longcat/LongCat-2.5",
+          "name": "LongCat-2.5"
+        },
+        {
+          "provider": "openai",
+          "model": "gpt-5.6-luna",
+          "id": "openai/gpt-5.6-luna",
+          "name": "gpt-5.6-luna"
+        },
+        {
+          "provider": "openai",
+          "model": "gpt-5.6-luna-fast",
+          "id": "openai/gpt-5.6-luna-fast",
+          "name": "gpt-5.6-luna-fast"
+        },
+        {
+          "provider": "openai",
+          "model": "gpt-6-astra",
+          "id": "openai/gpt-6-astra",
+          "name": "gpt-6-astra"
+        },
+        {
+          "provider": "openai",
+          "model": "gpt-6-astra-fast",
+          "id": "openai/gpt-6-astra-fast",
+          "name": "gpt-6-astra-fast"
+        },
+        {
+          "provider": "openai",
+          "model": "gpt-6-astra-ultrafast",
+          "id": "openai/gpt-6-astra-ultrafast",
+          "name": "gpt-6-astra-ultrafast"
+        },
+        {
+          "provider": "openai",
+          "model": "gpt-6-luna",
+          "id": "openai/gpt-6-luna",
+          "name": "gpt-6-luna"
+        },
+        {
+          "provider": "openai",
+          "model": "gpt-6-luna-fast",
+          "id": "openai/gpt-6-luna-fast",
+          "name": "gpt-6-luna-fast"
+        },
+        {
+          "provider": "openai",
+          "model": "gpt-6-sol",
+          "id": "openai/gpt-6-sol",
+          "name": "gpt-6-sol"
+        },
+        {
+          "provider": "openai",
+          "model": "gpt-6-sol-fast",
+          "id": "openai/gpt-6-sol-fast",
+          "name": "gpt-6-sol-fast"
+        },
+        {
+          "provider": "openai",
+          "model": "gpt-6.1-sol",
+          "id": "openai/gpt-6.1-sol",
+          "name": "gpt-6.1-sol"
+        },
+        {
+          "provider": "openai",
+          "model": "gpt-6.1-sol-fast",
+          "id": "openai/gpt-6.1-sol-fast",
+          "name": "gpt-6.1-sol-fast"
+        },
+        {
+          "provider": "openai",
+          "model": "gpt-6.1-sol-ultrafast",
+          "id": "openai/gpt-6.1-sol-ultrafast",
+          "name": "gpt-6.1-sol-ultrafast"
+        },
+        {
+          "provider": "openai",
+          "model": "gpt-6.1-terra",
+          "id": "openai/gpt-6.1-terra",
+          "name": "gpt-6.1-terra"
+        },
+        {
+          "provider": "openai",
+          "model": "gpt-6.1-terra-fast",
+          "id": "openai/gpt-6.1-terra-fast",
+          "name": "gpt-6.1-terra-fast"
+        },
+        {
+          "provider": "openai",
+          "model": "gpt-6.2-astra",
+          "id": "openai/gpt-6.2-astra",
+          "name": "gpt-6.2-astra"
+        },
+        {
+          "provider": "openai",
+          "model": "gpt-6.2-astra-fast",
+          "id": "openai/gpt-6.2-astra-fast",
+          "name": "gpt-6.2-astra-fast"
+        },
+        {
+          "provider": "openai",
+          "model": "gpt-6.2-astra-ultrafast",
+          "id": "openai/gpt-6.2-astra-ultrafast",
+          "name": "gpt-6.2-astra-ultrafast"
+        },
+        {
+          "provider": "openai",
+          "model": "gpt-6.2-sol",
+          "id": "openai/gpt-6.2-sol",
+          "name": "gpt-6.2-sol"
+        },
+        {
+          "provider": "openai",
+          "model": "gpt-6.2-sol-fast",
+          "id": "openai/gpt-6.2-sol-fast",
+          "name": "gpt-6.2-sol-fast"
+        },
+        {
+          "provider": "openai",
+          "model": "gpt-6.2-sol-ultrafast",
+          "id": "openai/gpt-6.2-sol-ultrafast",
+          "name": "gpt-6.2-sol-ultrafast"
+        },
+        {
+          "provider": "openai",
+          "model": "gpt-6.3-astra",
+          "id": "openai/gpt-6.3-astra",
+          "name": "gpt-6.3-astra"
+        },
+        {
+          "provider": "openai",
+          "model": "gpt-6.3-astra-fast",
+          "id": "openai/gpt-6.3-astra-fast",
+          "name": "gpt-6.3-astra-fast"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "beam-contributor",
+          "id": "opencode-go/beam-contributor",
+          "name": "beam-contributor"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "claude-haiku-5-5",
+          "id": "opencode-go/claude-haiku-5-5",
+          "name": "claude-haiku-5-5"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "deepseek-v4-pro",
+          "id": "opencode-go/deepseek-v4-pro",
+          "name": "deepseek-v4-pro"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "deepseek-v4.1-flash",
+          "id": "opencode-go/deepseek-v4.1-flash",
+          "name": "deepseek-v4.1-flash"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "gemini-4-argon",
+          "id": "opencode-go/gemini-4-argon",
+          "name": "gemini-4-argon"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "glm-5.3",
+          "id": "opencode-go/glm-5.3",
+          "name": "glm-5.3"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "glm-5.3-flash",
+          "id": "opencode-go/glm-5.3-flash",
+          "name": "glm-5.3-flash"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "glm-5.4",
+          "id": "opencode-go/glm-5.4",
+          "name": "glm-5.4"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "gpt-5.6-luna",
+          "id": "opencode-go/gpt-5.6-luna",
+          "name": "gpt-5.6-luna"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "gpt-6-luna",
+          "id": "opencode-go/gpt-6-luna",
+          "name": "gpt-6-luna"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "grok-4.7",
+          "id": "opencode-go/grok-4.7",
+          "name": "grok-4.7"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "hy4",
+          "id": "opencode-go/hy4",
+          "name": "hy4"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "hy4-flash",
+          "id": "opencode-go/hy4-flash",
+          "name": "hy4-flash"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "iceman-contributor-free",
+          "id": "opencode-go/iceman-contributor-free",
+          "name": "iceman-contributor-free"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "kimi-k3",
+          "id": "opencode-go/kimi-k3",
+          "name": "kimi-k3"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "kimi-k3.1-pro",
+          "id": "opencode-go/kimi-k3.1-pro",
+          "name": "kimi-k3.1-pro"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "longcat-2.5",
+          "id": "opencode-go/longcat-2.5",
+          "name": "longcat-2.5"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "mimo-v2.6-flash",
+          "id": "opencode-go/mimo-v2.6-flash",
+          "name": "mimo-v2.6-flash"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "mimo-v2.6-pro",
+          "id": "opencode-go/mimo-v2.6-pro",
+          "name": "mimo-v2.6-pro"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "minimax-m3",
+          "id": "opencode-go/minimax-m3",
+          "name": "minimax-m3"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "minimax-m3.1-flash",
+          "id": "opencode-go/minimax-m3.1-flash",
+          "name": "minimax-m3.1-flash"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "minimax-m4",
+          "id": "opencode-go/minimax-m4",
+          "name": "minimax-m4"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "muse-ember-1.1-free",
+          "id": "opencode-go/muse-ember-1.1-free",
+          "name": "muse-ember-1.1-free"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "muse-spark-1.2-contributor",
+          "id": "opencode-go/muse-spark-1.2-contributor",
+          "name": "muse-spark-1.2-contributor"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "muse-spark-1.3-contributor",
+          "id": "opencode-go/muse-spark-1.3-contributor",
+          "name": "muse-spark-1.3-contributor"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "qwen3.7-plus",
+          "id": "opencode-go/qwen3.7-plus",
+          "name": "qwen3.7-plus"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "qwen3.8-flash",
+          "id": "opencode-go/qwen3.8-flash",
+          "name": "qwen3.8-flash"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "qwen3.8-max",
+          "id": "opencode-go/qwen3.8-max",
+          "name": "qwen3.8-max"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "qwen4-max",
+          "id": "opencode-go/qwen4-max",
+          "name": "qwen4-max"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "step-5",
+          "id": "opencode-go/step-5",
+          "name": "step-5"
+        },
+        {
+          "provider": "opencode-go",
+          "model": "subq-savant-1.4-free",
+          "id": "opencode-go/subq-savant-1.4-free",
+          "name": "subq-savant-1.4-free"
+        },
+        {
+          "provider": "opencode",
+          "model": "big-pickle",
+          "id": "opencode/big-pickle",
+          "name": "big-pickle"
+        },
+        {
+          "provider": "opencode",
+          "model": "deepseek-v4.1-flash-free",
+          "id": "opencode/deepseek-v4.1-flash-free",
+          "name": "deepseek-v4.1-flash-free"
+        },
+        {
+          "provider": "opencode",
+          "model": "mimo-v2.6-flash-free",
+          "id": "opencode/mimo-v2.6-flash-free",
+          "name": "mimo-v2.6-flash-free"
+        },
+        {
+          "provider": "opencode",
+          "model": "nemotron-3.5-lightning-free",
+          "id": "opencode/nemotron-3.5-lightning-free",
+          "name": "nemotron-3.5-lightning-free"
+        },
+        {
+          "provider": "opencode",
+          "model": "nemotron-3.5-super-vl-free",
+          "id": "opencode/nemotron-3.5-super-vl-free",
+          "name": "nemotron-3.5-super-vl-free"
+        },
+        {
+          "provider": "openrouter",
+          "model": "aion-labs/aion-2.0",
+          "id": "openrouter/aion-labs/aion-2.0",
+          "name": "aion-labs/aion-2.0"
+        },
+        {
+          "provider": "openrouter",
+          "model": "aion-labs/aion-3.0",
+          "id": "openrouter/aion-labs/aion-3.0",
+          "name": "aion-labs/aion-3.0"
+        },
+        {
+          "provider": "openrouter",
+          "model": "aion-labs/aion-3.0-mini",
+          "id": "openrouter/aion-labs/aion-3.0-mini",
+          "name": "aion-labs/aion-3.0-mini"
+        },
+        {
+          "provider": "openrouter",
+          "model": "aion-labs/aion-3.5",
+          "id": "openrouter/aion-labs/aion-3.5",
+          "name": "aion-labs/aion-3.5"
+        },
+        {
+          "provider": "openrouter",
+          "model": "aion-labs/aion-3.5-mini",
+          "id": "openrouter/aion-labs/aion-3.5-mini",
+          "name": "aion-labs/aion-3.5-mini"
+        },
+        {
+          "provider": "openrouter",
+          "model": "aion-labs/aion-rp-llama-3.1-8b",
+          "id": "openrouter/aion-labs/aion-rp-llama-3.1-8b",
+          "name": "aion-labs/aion-rp-llama-3.1-8b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "amazon/ergo-1.0",
+          "id": "openrouter/amazon/ergo-1.0",
+          "name": "amazon/ergo-1.0"
+        },
+        {
+          "provider": "openrouter",
+          "model": "amazon/ergo-1.0:tee",
+          "id": "openrouter/amazon/ergo-1.0:tee",
+          "name": "amazon/ergo-1.0:tee"
+        },
+        {
+          "provider": "openrouter",
+          "model": "amazon/nova-2-lite-v1",
+          "id": "openrouter/amazon/nova-2-lite-v1",
+          "name": "amazon/nova-2-lite-v1"
+        },
+        {
+          "provider": "openrouter",
+          "model": "amazon/nova-lite-v1",
+          "id": "openrouter/amazon/nova-lite-v1",
+          "name": "amazon/nova-lite-v1"
+        },
+        {
+          "provider": "openrouter",
+          "model": "amazon/nova-micro-v1",
+          "id": "openrouter/amazon/nova-micro-v1",
+          "name": "amazon/nova-micro-v1"
+        },
+        {
+          "provider": "openrouter",
+          "model": "amazon/nova-pro-v1",
+          "id": "openrouter/amazon/nova-pro-v1",
+          "name": "amazon/nova-pro-v1"
+        },
+        {
+          "provider": "openrouter",
+          "model": "anthropic/claude-fable-5",
+          "id": "openrouter/anthropic/claude-fable-5",
+          "name": "anthropic/claude-fable-5"
+        },
+        {
+          "provider": "openrouter",
+          "model": "anthropic/claude-fable-5.1",
+          "id": "openrouter/anthropic/claude-fable-5.1",
+          "name": "anthropic/claude-fable-5.1"
+        },
+        {
+          "provider": "openrouter",
+          "model": "anthropic/claude-fable-5.2",
+          "id": "openrouter/anthropic/claude-fable-5.2",
+          "name": "anthropic/claude-fable-5.2"
+        },
+        {
+          "provider": "openrouter",
+          "model": "anthropic/claude-haiku-4.5",
+          "id": "openrouter/anthropic/claude-haiku-4.5",
+          "name": "anthropic/claude-haiku-4.5"
+        },
+        {
+          "provider": "openrouter",
+          "model": "anthropic/claude-haiku-5.5",
+          "id": "openrouter/anthropic/claude-haiku-5.5",
+          "name": "anthropic/claude-haiku-5.5"
+        },
+        {
+          "provider": "openrouter",
+          "model": "anthropic/claude-opus-4.5",
+          "id": "openrouter/anthropic/claude-opus-4.5",
+          "name": "anthropic/claude-opus-4.5"
+        },
+        {
+          "provider": "openrouter",
+          "model": "anthropic/claude-opus-4.6",
+          "id": "openrouter/anthropic/claude-opus-4.6",
+          "name": "anthropic/claude-opus-4.6"
+        },
+        {
+          "provider": "openrouter",
+          "model": "anthropic/claude-opus-4.7",
+          "id": "openrouter/anthropic/claude-opus-4.7",
+          "name": "anthropic/claude-opus-4.7"
+        },
+        {
+          "provider": "openrouter",
+          "model": "anthropic/claude-opus-4.8",
+          "id": "openrouter/anthropic/claude-opus-4.8",
+          "name": "anthropic/claude-opus-4.8"
+        },
+        {
+          "provider": "openrouter",
+          "model": "anthropic/claude-opus-5",
+          "id": "openrouter/anthropic/claude-opus-5",
+          "name": "anthropic/claude-opus-5"
+        },
+        {
+          "provider": "openrouter",
+          "model": "anthropic/claude-opus-5.5",
+          "id": "openrouter/anthropic/claude-opus-5.5",
+          "name": "anthropic/claude-opus-5.5"
+        },
+        {
+          "provider": "openrouter",
+          "model": "anthropic/claude-sonnet-4.5",
+          "id": "openrouter/anthropic/claude-sonnet-4.5",
+          "name": "anthropic/claude-sonnet-4.5"
+        },
+        {
+          "provider": "openrouter",
+          "model": "anthropic/claude-sonnet-4.6",
+          "id": "openrouter/anthropic/claude-sonnet-4.6",
+          "name": "anthropic/claude-sonnet-4.6"
+        },
+        {
+          "provider": "openrouter",
+          "model": "anthropic/claude-sonnet-5",
+          "id": "openrouter/anthropic/claude-sonnet-5",
+          "name": "anthropic/claude-sonnet-5"
+        },
+        {
+          "provider": "openrouter",
+          "model": "anthropic/claude-sonnet-5.5",
+          "id": "openrouter/anthropic/claude-sonnet-5.5",
+          "name": "anthropic/claude-sonnet-5.5"
+        },
+        {
+          "provider": "openrouter",
+          "model": "baidu/ernie-5.5-flash-preview",
+          "id": "openrouter/baidu/ernie-5.5-flash-preview",
+          "name": "baidu/ernie-5.5-flash-preview"
+        },
+        {
+          "provider": "openrouter",
+          "model": "baidu/ernie-light-dt-1.0-intl",
+          "id": "openrouter/baidu/ernie-light-dt-1.0-intl",
+          "name": "baidu/ernie-light-dt-1.0-intl"
+        },
+        {
+          "provider": "openrouter",
+          "model": "bytedance-seed/seed-2-1-turbo",
+          "id": "openrouter/bytedance-seed/seed-2-1-turbo",
+          "name": "bytedance-seed/seed-2-1-turbo"
+        },
+        {
+          "provider": "openrouter",
+          "model": "bytedance-seed/seed-2.0-lite",
+          "id": "openrouter/bytedance-seed/seed-2.0-lite",
+          "name": "bytedance-seed/seed-2.0-lite"
+        },
+        {
+          "provider": "openrouter",
+          "model": "bytedance-seed/seed-2.0-mini",
+          "id": "openrouter/bytedance-seed/seed-2.0-mini",
+          "name": "bytedance-seed/seed-2.0-mini"
+        },
+        {
+          "provider": "openrouter",
+          "model": "bytedance/ui-tars-1.5-7b",
+          "id": "openrouter/bytedance/ui-tars-1.5-7b",
+          "name": "bytedance/ui-tars-1.5-7b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "cognitivecomputations/dolphin-mistral-24b-venice-edition",
+          "id": "openrouter/cognitivecomputations/dolphin-mistral-24b-venice-edition",
+          "name": "cognitivecomputations/dolphin-mistral-24b-venice-edition"
+        },
+        {
+          "provider": "openrouter",
+          "model": "cohere/command-a",
+          "id": "openrouter/cohere/command-a",
+          "name": "cohere/command-a"
+        },
+        {
+          "provider": "openrouter",
+          "model": "cohere/command-a-plus",
+          "id": "openrouter/cohere/command-a-plus",
+          "name": "cohere/command-a-plus"
+        },
+        {
+          "provider": "openrouter",
+          "model": "cohere/command-r-08-2024",
+          "id": "openrouter/cohere/command-r-08-2024",
+          "name": "cohere/command-r-08-2024"
+        },
+        {
+          "provider": "openrouter",
+          "model": "cohere/command-r-plus-08-2024",
+          "id": "openrouter/cohere/command-r-plus-08-2024",
+          "name": "cohere/command-r-plus-08-2024"
+        },
+        {
+          "provider": "openrouter",
+          "model": "cohere/command-r7b-12-2024",
+          "id": "openrouter/cohere/command-r7b-12-2024",
+          "name": "cohere/command-r7b-12-2024"
+        },
+        {
+          "provider": "openrouter",
+          "model": "deepseek/deepseek-chat",
+          "id": "openrouter/deepseek/deepseek-chat",
+          "name": "deepseek/deepseek-chat"
+        },
+        {
+          "provider": "openrouter",
+          "model": "deepseek/deepseek-chat-v3-0324",
+          "id": "openrouter/deepseek/deepseek-chat-v3-0324",
+          "name": "deepseek/deepseek-chat-v3-0324"
+        },
+        {
+          "provider": "openrouter",
+          "model": "deepseek/deepseek-chat-v3.1",
+          "id": "openrouter/deepseek/deepseek-chat-v3.1",
+          "name": "deepseek/deepseek-chat-v3.1"
+        },
+        {
+          "provider": "openrouter",
+          "model": "deepseek/deepseek-r1-0528",
+          "id": "openrouter/deepseek/deepseek-r1-0528",
+          "name": "deepseek/deepseek-r1-0528"
+        },
+        {
+          "provider": "openrouter",
+          "model": "deepseek/deepseek-v3.1-terminus",
+          "id": "openrouter/deepseek/deepseek-v3.1-terminus",
+          "name": "deepseek/deepseek-v3.1-terminus"
+        },
+        {
+          "provider": "openrouter",
+          "model": "deepseek/deepseek-v3.2",
+          "id": "openrouter/deepseek/deepseek-v3.2",
+          "name": "deepseek/deepseek-v3.2"
+        },
+        {
+          "provider": "openrouter",
+          "model": "deepseek/deepseek-v3.2-exp",
+          "id": "openrouter/deepseek/deepseek-v3.2-exp",
+          "name": "deepseek/deepseek-v3.2-exp"
+        },
+        {
+          "provider": "openrouter",
+          "model": "deepseek/deepseek-v4-flash",
+          "id": "openrouter/deepseek/deepseek-v4-flash",
+          "name": "deepseek/deepseek-v4-flash"
+        },
+        {
+          "provider": "openrouter",
+          "model": "deepseek/deepseek-v4-flash-0731",
+          "id": "openrouter/deepseek/deepseek-v4-flash-0731",
+          "name": "deepseek/deepseek-v4-flash-0731"
+        },
+        {
+          "provider": "openrouter",
+          "model": "deepseek/deepseek-v4-flash-vision-exp",
+          "id": "openrouter/deepseek/deepseek-v4-flash-vision-exp",
+          "name": "deepseek/deepseek-v4-flash-vision-exp"
+        },
+        {
+          "provider": "openrouter",
+          "model": "deepseek/deepseek-v4-pro",
+          "id": "openrouter/deepseek/deepseek-v4-pro",
+          "name": "deepseek/deepseek-v4-pro"
+        },
+        {
+          "provider": "openrouter",
+          "model": "deepseek/deepseek-v4-pro-0813",
+          "id": "openrouter/deepseek/deepseek-v4-pro-0813",
+          "name": "deepseek/deepseek-v4-pro-0813"
+        },
+        {
+          "provider": "openrouter",
+          "model": "deepseek/deepseek-v4.1-flash",
+          "id": "openrouter/deepseek/deepseek-v4.1-flash",
+          "name": "deepseek/deepseek-v4.1-flash"
+        },
+        {
+          "provider": "openrouter",
+          "model": "deepseek/deepseek-v4.1-flash-1017",
+          "id": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+          "name": "deepseek/deepseek-v4.1-flash-1017"
+        },
+        {
+          "provider": "openrouter",
+          "model": "deepseek/deepseek-v4.1-flash-1017:tee",
+          "id": "openrouter/deepseek/deepseek-v4.1-flash-1017:tee",
+          "name": "deepseek/deepseek-v4.1-flash-1017:tee"
+        },
+        {
+          "provider": "openrouter",
+          "model": "deepseek/deepseek-v4.1-flash-1214",
+          "id": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+          "name": "deepseek/deepseek-v4.1-flash-1214"
+        },
+        {
+          "provider": "openrouter",
+          "model": "elorian/glimpse",
+          "id": "openrouter/elorian/glimpse",
+          "name": "elorian/glimpse"
+        },
+        {
+          "provider": "openrouter",
+          "model": "fireworks/ember-1",
+          "id": "openrouter/fireworks/ember-1",
+          "name": "fireworks/ember-1"
+        },
+        {
+          "provider": "openrouter",
+          "model": "google/gemini-2.5-flash-lite",
+          "id": "openrouter/google/gemini-2.5-flash-lite",
+          "name": "google/gemini-2.5-flash-lite"
+        },
+        {
+          "provider": "openrouter",
+          "model": "google/gemini-3-flash-preview",
+          "id": "openrouter/google/gemini-3-flash-preview",
+          "name": "google/gemini-3-flash-preview"
+        },
+        {
+          "provider": "openrouter",
+          "model": "google/gemini-3.1-flash-lite",
+          "id": "openrouter/google/gemini-3.1-flash-lite",
+          "name": "google/gemini-3.1-flash-lite"
+        },
+        {
+          "provider": "openrouter",
+          "model": "google/gemini-3.1-pro-preview",
+          "id": "openrouter/google/gemini-3.1-pro-preview",
+          "name": "google/gemini-3.1-pro-preview"
+        },
+        {
+          "provider": "openrouter",
+          "model": "google/gemini-3.1-pro-preview-customtools",
+          "id": "openrouter/google/gemini-3.1-pro-preview-customtools",
+          "name": "google/gemini-3.1-pro-preview-customtools"
+        },
+        {
+          "provider": "openrouter",
+          "model": "google/gemini-3.5-flash",
+          "id": "openrouter/google/gemini-3.5-flash",
+          "name": "google/gemini-3.5-flash"
+        },
+        {
+          "provider": "openrouter",
+          "model": "google/gemini-3.5-flash-lite",
+          "id": "openrouter/google/gemini-3.5-flash-lite",
+          "name": "google/gemini-3.5-flash-lite"
+        },
+        {
+          "provider": "openrouter",
+          "model": "google/gemini-3.8-flash",
+          "id": "openrouter/google/gemini-3.8-flash",
+          "name": "google/gemini-3.8-flash"
+        },
+        {
+          "provider": "openrouter",
+          "model": "google/gemini-4-argon",
+          "id": "openrouter/google/gemini-4-argon",
+          "name": "google/gemini-4-argon"
+        },
+        {
+          "provider": "openrouter",
+          "model": "google/gemini-4-carbon",
+          "id": "openrouter/google/gemini-4-carbon",
+          "name": "google/gemini-4-carbon"
+        },
+        {
+          "provider": "openrouter",
+          "model": "google/gemini-4-hydrogen",
+          "id": "openrouter/google/gemini-4-hydrogen",
+          "name": "google/gemini-4-hydrogen"
+        },
+        {
+          "provider": "openrouter",
+          "model": "google/gemini-4-neon",
+          "id": "openrouter/google/gemini-4-neon",
+          "name": "google/gemini-4-neon"
+        },
+        {
+          "provider": "openrouter",
+          "model": "google/gemma-2-27b-it",
+          "id": "openrouter/google/gemma-2-27b-it",
+          "name": "google/gemma-2-27b-it"
+        },
+        {
+          "provider": "openrouter",
+          "model": "google/gemma-3-12b-it",
+          "id": "openrouter/google/gemma-3-12b-it",
+          "name": "google/gemma-3-12b-it"
+        },
+        {
+          "provider": "openrouter",
+          "model": "google/gemma-3-27b-it",
+          "id": "openrouter/google/gemma-3-27b-it",
+          "name": "google/gemma-3-27b-it"
+        },
+        {
+          "provider": "openrouter",
+          "model": "google/gemma-3-4b-it",
+          "id": "openrouter/google/gemma-3-4b-it",
+          "name": "google/gemma-3-4b-it"
+        },
+        {
+          "provider": "openrouter",
+          "model": "google/gemma-4-26b-a4b-it",
+          "id": "openrouter/google/gemma-4-26b-a4b-it",
+          "name": "google/gemma-4-26b-a4b-it"
+        },
+        {
+          "provider": "openrouter",
+          "model": "google/gemma-4-26b-a4b-it:free",
+          "id": "openrouter/google/gemma-4-26b-a4b-it:free",
+          "name": "google/gemma-4-26b-a4b-it:free"
+        },
+        {
+          "provider": "openrouter",
+          "model": "google/gemma-4-26b-a4b-it:tee",
+          "id": "openrouter/google/gemma-4-26b-a4b-it:tee",
+          "name": "google/gemma-4-26b-a4b-it:tee"
+        },
+        {
+          "provider": "openrouter",
+          "model": "google/gemma-4-31b-it",
+          "id": "openrouter/google/gemma-4-31b-it",
+          "name": "google/gemma-4-31b-it"
+        },
+        {
+          "provider": "openrouter",
+          "model": "google/gemma-4-31b-it:free",
+          "id": "openrouter/google/gemma-4-31b-it:free",
+          "name": "google/gemma-4-31b-it:free"
+        },
+        {
+          "provider": "openrouter",
+          "model": "google/gemma-4-31b-it:tee",
+          "id": "openrouter/google/gemma-4-31b-it:tee",
+          "name": "google/gemma-4-31b-it:tee"
+        },
+        {
+          "provider": "openrouter",
+          "model": "gryphe/mythomax-l2-13b",
+          "id": "openrouter/gryphe/mythomax-l2-13b",
+          "name": "gryphe/mythomax-l2-13b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "ibm-granite/granite-4.2-8b",
+          "id": "openrouter/ibm-granite/granite-4.2-8b",
+          "name": "ibm-granite/granite-4.2-8b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "inclusionai/ling-3.0-flash",
+          "id": "openrouter/inclusionai/ling-3.0-flash",
+          "name": "inclusionai/ling-3.0-flash"
+        },
+        {
+          "provider": "openrouter",
+          "model": "inclusionai/ling-3.1-flash",
+          "id": "openrouter/inclusionai/ling-3.1-flash",
+          "name": "inclusionai/ling-3.1-flash"
+        },
+        {
+          "provider": "openrouter",
+          "model": "inclusionai/ling-3.2-air",
+          "id": "openrouter/inclusionai/ling-3.2-air",
+          "name": "inclusionai/ling-3.2-air"
+        },
+        {
+          "provider": "openrouter",
+          "model": "inclusionai/ling-3.2-flash",
+          "id": "openrouter/inclusionai/ling-3.2-flash",
+          "name": "inclusionai/ling-3.2-flash"
+        },
+        {
+          "provider": "openrouter",
+          "model": "inference-net/schematron-v2-small",
+          "id": "openrouter/inference-net/schematron-v2-small",
+          "name": "inference-net/schematron-v2-small"
+        },
+        {
+          "provider": "openrouter",
+          "model": "inference-net/schematron-v2-turbo",
+          "id": "openrouter/inference-net/schematron-v2-turbo",
+          "name": "inference-net/schematron-v2-turbo"
+        },
+        {
+          "provider": "openrouter",
+          "model": "kt/midm-k-3.0-pro",
+          "id": "openrouter/kt/midm-k-3.0-pro",
+          "name": "kt/midm-k-3.0-pro"
+        },
+        {
+          "provider": "openrouter",
+          "model": "liquid/lfm-2.5-24b-a2b",
+          "id": "openrouter/liquid/lfm-2.5-24b-a2b",
+          "name": "liquid/lfm-2.5-24b-a2b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "liquid/lfm-3-1.7b",
+          "id": "openrouter/liquid/lfm-3-1.7b",
+          "name": "liquid/lfm-3-1.7b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "liquid/lfm-3-1.7b:free",
+          "id": "openrouter/liquid/lfm-3-1.7b:free",
+          "name": "liquid/lfm-3-1.7b:free"
+        },
+        {
+          "provider": "openrouter",
+          "model": "meta-llama/llama-3.1-70b-instruct",
+          "id": "openrouter/meta-llama/llama-3.1-70b-instruct",
+          "name": "meta-llama/llama-3.1-70b-instruct"
+        },
+        {
+          "provider": "openrouter",
+          "model": "meta-llama/llama-3.1-8b-instruct",
+          "id": "openrouter/meta-llama/llama-3.1-8b-instruct",
+          "name": "meta-llama/llama-3.1-8b-instruct"
+        },
+        {
+          "provider": "openrouter",
+          "model": "meta-llama/llama-3.2-3b-instruct",
+          "id": "openrouter/meta-llama/llama-3.2-3b-instruct",
+          "name": "meta-llama/llama-3.2-3b-instruct"
+        },
+        {
+          "provider": "openrouter",
+          "model": "meta-llama/llama-3.3-70b-instruct",
+          "id": "openrouter/meta-llama/llama-3.3-70b-instruct",
+          "name": "meta-llama/llama-3.3-70b-instruct"
+        },
+        {
+          "provider": "openrouter",
+          "model": "meta-llama/llama-4-maverick",
+          "id": "openrouter/meta-llama/llama-4-maverick",
+          "name": "meta-llama/llama-4-maverick"
+        },
+        {
+          "provider": "openrouter",
+          "model": "meta-llama/llama-4-scout",
+          "id": "openrouter/meta-llama/llama-4-scout",
+          "name": "meta-llama/llama-4-scout"
+        },
+        {
+          "provider": "openrouter",
+          "model": "meta-llama/llama-guard-4-12b",
+          "id": "openrouter/meta-llama/llama-guard-4-12b",
+          "name": "meta-llama/llama-guard-4-12b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "meta/muse-ember",
+          "id": "openrouter/meta/muse-ember",
+          "name": "meta/muse-ember"
+        },
+        {
+          "provider": "openrouter",
+          "model": "meta/muse-ember-1.1:free",
+          "id": "openrouter/meta/muse-ember-1.1:free",
+          "name": "meta/muse-ember-1.1:free"
+        },
+        {
+          "provider": "openrouter",
+          "model": "meta/muse-glimmer-30b",
+          "id": "openrouter/meta/muse-glimmer-30b",
+          "name": "meta/muse-glimmer-30b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "meta/muse-spark-1.1",
+          "id": "openrouter/meta/muse-spark-1.1",
+          "name": "meta/muse-spark-1.1"
+        },
+        {
+          "provider": "openrouter",
+          "model": "meta/muse-spark-1.2",
+          "id": "openrouter/meta/muse-spark-1.2",
+          "name": "meta/muse-spark-1.2"
+        },
+        {
+          "provider": "openrouter",
+          "model": "meta/muse-spark-1.3",
+          "id": "openrouter/meta/muse-spark-1.3",
+          "name": "meta/muse-spark-1.3"
+        },
+        {
+          "provider": "openrouter",
+          "model": "meta/muse-spark-open",
+          "id": "openrouter/meta/muse-spark-open",
+          "name": "meta/muse-spark-open"
+        },
+        {
+          "provider": "openrouter",
+          "model": "meta/muse-wonder",
+          "id": "openrouter/meta/muse-wonder",
+          "name": "meta/muse-wonder"
+        },
+        {
+          "provider": "openrouter",
+          "model": "minimax/minimax-m2.5",
+          "id": "openrouter/minimax/minimax-m2.5",
+          "name": "minimax/minimax-m2.5"
+        },
+        {
+          "provider": "openrouter",
+          "model": "minimax/minimax-m2.7",
+          "id": "openrouter/minimax/minimax-m2.7",
+          "name": "minimax/minimax-m2.7"
+        },
+        {
+          "provider": "openrouter",
+          "model": "minimax/minimax-m3",
+          "id": "openrouter/minimax/minimax-m3",
+          "name": "minimax/minimax-m3"
+        },
+        {
+          "provider": "openrouter",
+          "model": "minimax/minimax-m3.1-flash",
+          "id": "openrouter/minimax/minimax-m3.1-flash",
+          "name": "minimax/minimax-m3.1-flash"
+        },
+        {
+          "provider": "openrouter",
+          "model": "minimax/minimax-m4",
+          "id": "openrouter/minimax/minimax-m4",
+          "name": "minimax/minimax-m4"
+        },
+        {
+          "provider": "openrouter",
+          "model": "mistralai/ministral-14b-2512",
+          "id": "openrouter/mistralai/ministral-14b-2512",
+          "name": "mistralai/ministral-14b-2512"
+        },
+        {
+          "provider": "openrouter",
+          "model": "mistralai/ministral-3b-2512",
+          "id": "openrouter/mistralai/ministral-3b-2512",
+          "name": "mistralai/ministral-3b-2512"
+        },
+        {
+          "provider": "openrouter",
+          "model": "mistralai/ministral-8b-2512",
+          "id": "openrouter/mistralai/ministral-8b-2512",
+          "name": "mistralai/ministral-8b-2512"
+        },
+        {
+          "provider": "openrouter",
+          "model": "mistralai/mistral-large-2512",
+          "id": "openrouter/mistralai/mistral-large-2512",
+          "name": "mistralai/mistral-large-2512"
+        },
+        {
+          "provider": "openrouter",
+          "model": "mistralai/mistral-large-4-0",
+          "id": "openrouter/mistralai/mistral-large-4-0",
+          "name": "mistralai/mistral-large-4-0"
+        },
+        {
+          "provider": "openrouter",
+          "model": "mistralai/mistral-nemo",
+          "id": "openrouter/mistralai/mistral-nemo",
+          "name": "mistralai/mistral-nemo"
+        },
+        {
+          "provider": "openrouter",
+          "model": "mistralai/mistral-small-24b-instruct-2501",
+          "id": "openrouter/mistralai/mistral-small-24b-instruct-2501",
+          "name": "mistralai/mistral-small-24b-instruct-2501"
+        },
+        {
+          "provider": "openrouter",
+          "model": "mistralai/mistral-small-2603",
+          "id": "openrouter/mistralai/mistral-small-2603",
+          "name": "mistralai/mistral-small-2603"
+        },
+        {
+          "provider": "openrouter",
+          "model": "mistralai/mistral-small-3.1-24b-instruct",
+          "id": "openrouter/mistralai/mistral-small-3.1-24b-instruct",
+          "name": "mistralai/mistral-small-3.1-24b-instruct"
+        },
+        {
+          "provider": "openrouter",
+          "model": "mistralai/mistral-small-3.2-24b-instruct",
+          "id": "openrouter/mistralai/mistral-small-3.2-24b-instruct",
+          "name": "mistralai/mistral-small-3.2-24b-instruct"
+        },
+        {
+          "provider": "openrouter",
+          "model": "mistralai/pixtral-large-2502",
+          "id": "openrouter/mistralai/pixtral-large-2502",
+          "name": "mistralai/pixtral-large-2502"
+        },
+        {
+          "provider": "openrouter",
+          "model": "mistralai/voxtral-small-24b-2507",
+          "id": "openrouter/mistralai/voxtral-small-24b-2507",
+          "name": "mistralai/voxtral-small-24b-2507"
+        },
+        {
+          "provider": "openrouter",
+          "model": "moonshotai/kimi-k2.5",
+          "id": "openrouter/moonshotai/kimi-k2.5",
+          "name": "moonshotai/kimi-k2.5"
+        },
+        {
+          "provider": "openrouter",
+          "model": "moonshotai/kimi-k2.6",
+          "id": "openrouter/moonshotai/kimi-k2.6",
+          "name": "moonshotai/kimi-k2.6"
+        },
+        {
+          "provider": "openrouter",
+          "model": "moonshotai/kimi-k2.7-code",
+          "id": "openrouter/moonshotai/kimi-k2.7-code",
+          "name": "moonshotai/kimi-k2.7-code"
+        },
+        {
+          "provider": "openrouter",
+          "model": "moonshotai/kimi-k3",
+          "id": "openrouter/moonshotai/kimi-k3",
+          "name": "moonshotai/kimi-k3"
+        },
+        {
+          "provider": "openrouter",
+          "model": "moonshotai/kimi-k3.1-pro",
+          "id": "openrouter/moonshotai/kimi-k3.1-pro",
+          "name": "moonshotai/kimi-k3.1-pro"
+        },
+        {
+          "provider": "openrouter",
+          "model": "morph/morph-v3-fast",
+          "id": "openrouter/morph/morph-v3-fast",
+          "name": "morph/morph-v3-fast"
+        },
+        {
+          "provider": "openrouter",
+          "model": "morph/morph-v3-large",
+          "id": "openrouter/morph/morph-v3-large",
+          "name": "morph/morph-v3-large"
+        },
+        {
+          "provider": "openrouter",
+          "model": "motif-technologies/motif-3",
+          "id": "openrouter/motif-technologies/motif-3",
+          "name": "motif-technologies/motif-3"
+        },
+        {
+          "provider": "openrouter",
+          "model": "nousresearch/hermes-4-405b",
+          "id": "openrouter/nousresearch/hermes-4-405b",
+          "name": "nousresearch/hermes-4-405b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "nvidia/nemotron-3-nano-30b-a3b",
+          "id": "openrouter/nvidia/nemotron-3-nano-30b-a3b",
+          "name": "nvidia/nemotron-3-nano-30b-a3b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "id": "openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "name": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+        },
+        {
+          "provider": "openrouter",
+          "model": "nvidia/nemotron-3-super-120b-a12b",
+          "id": "openrouter/nvidia/nemotron-3-super-120b-a12b",
+          "name": "nvidia/nemotron-3-super-120b-a12b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "nvidia/nemotron-3-ultra-550b-a55b",
+          "id": "openrouter/nvidia/nemotron-3-ultra-550b-a55b",
+          "name": "nvidia/nemotron-3-ultra-550b-a55b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "id": "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+          "name": "nvidia/nemotron-3-ultra-550b-a55b:free"
+        },
+        {
+          "provider": "openrouter",
+          "model": "nvidia/nemotron-3.5-lightning",
+          "id": "openrouter/nvidia/nemotron-3.5-lightning",
+          "name": "nvidia/nemotron-3.5-lightning"
+        },
+        {
+          "provider": "openrouter",
+          "model": "nvidia/nemotron-3.5-lightning:free",
+          "id": "openrouter/nvidia/nemotron-3.5-lightning:free",
+          "name": "nvidia/nemotron-3.5-lightning:free"
+        },
+        {
+          "provider": "openrouter",
+          "model": "nvidia/nemotron-3.5-super-vl",
+          "id": "openrouter/nvidia/nemotron-3.5-super-vl",
+          "name": "nvidia/nemotron-3.5-super-vl"
+        },
+        {
+          "provider": "openrouter",
+          "model": "nvidia/nemotron-3.5-super-vl:free",
+          "id": "openrouter/nvidia/nemotron-3.5-super-vl:free",
+          "name": "nvidia/nemotron-3.5-super-vl:free"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-4.1",
+          "id": "openrouter/openai/gpt-4.1",
+          "name": "openai/gpt-4.1"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-4.1-nano",
+          "id": "openrouter/openai/gpt-4.1-nano",
+          "name": "openai/gpt-4.1-nano"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-4o",
+          "id": "openrouter/openai/gpt-4o",
+          "name": "openai/gpt-4o"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-4o-2024-08-06",
+          "id": "openrouter/openai/gpt-4o-2024-08-06",
+          "name": "openai/gpt-4o-2024-08-06"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-4o-2024-11-20",
+          "id": "openrouter/openai/gpt-4o-2024-11-20",
+          "name": "openai/gpt-4o-2024-11-20"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-4o-mini",
+          "id": "openrouter/openai/gpt-4o-mini",
+          "name": "openai/gpt-4o-mini"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-4o-mini-2024-07-18",
+          "id": "openrouter/openai/gpt-4o-mini-2024-07-18",
+          "name": "openai/gpt-4o-mini-2024-07-18"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-5.1",
+          "id": "openrouter/openai/gpt-5.1",
+          "name": "openai/gpt-5.1"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-5.1-codex",
+          "id": "openrouter/openai/gpt-5.1-codex",
+          "name": "openai/gpt-5.1-codex"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-5.1-codex-max",
+          "id": "openrouter/openai/gpt-5.1-codex-max",
+          "name": "openai/gpt-5.1-codex-max"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-5.1-codex-mini",
+          "id": "openrouter/openai/gpt-5.1-codex-mini",
+          "name": "openai/gpt-5.1-codex-mini"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-5.2",
+          "id": "openrouter/openai/gpt-5.2",
+          "name": "openai/gpt-5.2"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-5.2-codex",
+          "id": "openrouter/openai/gpt-5.2-codex",
+          "name": "openai/gpt-5.2-codex"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-5.2-pro",
+          "id": "openrouter/openai/gpt-5.2-pro",
+          "name": "openai/gpt-5.2-pro"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-5.3-codex",
+          "id": "openrouter/openai/gpt-5.3-codex",
+          "name": "openai/gpt-5.3-codex"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-5.4",
+          "id": "openrouter/openai/gpt-5.4",
+          "name": "openai/gpt-5.4"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-5.4-mini",
+          "id": "openrouter/openai/gpt-5.4-mini",
+          "name": "openai/gpt-5.4-mini"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-5.4-nano",
+          "id": "openrouter/openai/gpt-5.4-nano",
+          "name": "openai/gpt-5.4-nano"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-5.4-pro",
+          "id": "openrouter/openai/gpt-5.4-pro",
+          "name": "openai/gpt-5.4-pro"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-5.5",
+          "id": "openrouter/openai/gpt-5.5",
+          "name": "openai/gpt-5.5"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-5.5-pro",
+          "id": "openrouter/openai/gpt-5.5-pro",
+          "name": "openai/gpt-5.5-pro"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-5.6-luna",
+          "id": "openrouter/openai/gpt-5.6-luna",
+          "name": "openai/gpt-5.6-luna"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-5.6-luna-pro",
+          "id": "openrouter/openai/gpt-5.6-luna-pro",
+          "name": "openai/gpt-5.6-luna-pro"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-5.6-sol",
+          "id": "openrouter/openai/gpt-5.6-sol",
+          "name": "openai/gpt-5.6-sol"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-5.6-sol-pro",
+          "id": "openrouter/openai/gpt-5.6-sol-pro",
+          "name": "openai/gpt-5.6-sol-pro"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-5.6-terra",
+          "id": "openrouter/openai/gpt-5.6-terra",
+          "name": "openai/gpt-5.6-terra"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-5.6-terra-pro",
+          "id": "openrouter/openai/gpt-5.6-terra-pro",
+          "name": "openai/gpt-5.6-terra-pro"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-6-astra",
+          "id": "openrouter/openai/gpt-6-astra",
+          "name": "openai/gpt-6-astra"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-6-astra-pro",
+          "id": "openrouter/openai/gpt-6-astra-pro",
+          "name": "openai/gpt-6-astra-pro"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-6-luna",
+          "id": "openrouter/openai/gpt-6-luna",
+          "name": "openai/gpt-6-luna"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-6-luna-pro",
+          "id": "openrouter/openai/gpt-6-luna-pro",
+          "name": "openai/gpt-6-luna-pro"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-6-sol",
+          "id": "openrouter/openai/gpt-6-sol",
+          "name": "openai/gpt-6-sol"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-6-sol-pro",
+          "id": "openrouter/openai/gpt-6-sol-pro",
+          "name": "openai/gpt-6-sol-pro"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-6.1-sol",
+          "id": "openrouter/openai/gpt-6.1-sol",
+          "name": "openai/gpt-6.1-sol"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-6.1-sol-pro",
+          "id": "openrouter/openai/gpt-6.1-sol-pro",
+          "name": "openai/gpt-6.1-sol-pro"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-6.1-terra",
+          "id": "openrouter/openai/gpt-6.1-terra",
+          "name": "openai/gpt-6.1-terra"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-6.1-terra-pro",
+          "id": "openrouter/openai/gpt-6.1-terra-pro",
+          "name": "openai/gpt-6.1-terra-pro"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-6.2-astra",
+          "id": "openrouter/openai/gpt-6.2-astra",
+          "name": "openai/gpt-6.2-astra"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-6.2-astra-pro",
+          "id": "openrouter/openai/gpt-6.2-astra-pro",
+          "name": "openai/gpt-6.2-astra-pro"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-6.2-sol",
+          "id": "openrouter/openai/gpt-6.2-sol",
+          "name": "openai/gpt-6.2-sol"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-6.2-sol-pro",
+          "id": "openrouter/openai/gpt-6.2-sol-pro",
+          "name": "openai/gpt-6.2-sol-pro"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-6.3-astra",
+          "id": "openrouter/openai/gpt-6.3-astra",
+          "name": "openai/gpt-6.3-astra"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-chat-latest",
+          "id": "openrouter/openai/gpt-chat-latest",
+          "name": "openai/gpt-chat-latest"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-oss-120b",
+          "id": "openrouter/openai/gpt-oss-120b",
+          "name": "openai/gpt-oss-120b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-oss-20b",
+          "id": "openrouter/openai/gpt-oss-20b",
+          "name": "openai/gpt-oss-20b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openai/gpt-oss-safeguard-20b",
+          "id": "openrouter/openai/gpt-oss-safeguard-20b",
+          "name": "openai/gpt-oss-safeguard-20b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openrouter/auto",
+          "id": "openrouter/openrouter/auto",
+          "name": "openrouter/auto"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openrouter/free",
+          "id": "openrouter/openrouter/free",
+          "name": "openrouter/free"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openrouter/fusion",
+          "id": "openrouter/openrouter/fusion",
+          "name": "openrouter/fusion"
+        },
+        {
+          "provider": "openrouter",
+          "model": "openrouter/pareto-code",
+          "id": "openrouter/openrouter/pareto-code",
+          "name": "openrouter/pareto-code"
+        },
+        {
+          "provider": "openrouter",
+          "model": "particle-ai/particle-1",
+          "id": "openrouter/particle-ai/particle-1",
+          "name": "particle-ai/particle-1"
+        },
+        {
+          "provider": "openrouter",
+          "model": "perceptron/perceptron-mk1",
+          "id": "openrouter/perceptron/perceptron-mk1",
+          "name": "perceptron/perceptron-mk1"
+        },
+        {
+          "provider": "openrouter",
+          "model": "perceptron/perceptron-mk1.5",
+          "id": "openrouter/perceptron/perceptron-mk1.5",
+          "name": "perceptron/perceptron-mk1.5"
+        },
+        {
+          "provider": "openrouter",
+          "model": "perplexity/sonar",
+          "id": "openrouter/perplexity/sonar",
+          "name": "perplexity/sonar"
+        },
+        {
+          "provider": "openrouter",
+          "model": "perplexity/sonar-deep-research",
+          "id": "openrouter/perplexity/sonar-deep-research",
+          "name": "perplexity/sonar-deep-research"
+        },
+        {
+          "provider": "openrouter",
+          "model": "perplexity/sonar-pro",
+          "id": "openrouter/perplexity/sonar-pro",
+          "name": "perplexity/sonar-pro"
+        },
+        {
+          "provider": "openrouter",
+          "model": "perplexity/sonar-pro-search",
+          "id": "openrouter/perplexity/sonar-pro-search",
+          "name": "perplexity/sonar-pro-search"
+        },
+        {
+          "provider": "openrouter",
+          "model": "perplexity/sonar-reasoning-pro",
+          "id": "openrouter/perplexity/sonar-reasoning-pro",
+          "name": "perplexity/sonar-reasoning-pro"
+        },
+        {
+          "provider": "openrouter",
+          "model": "prism-ml/ternary-bonsai-2-27b",
+          "id": "openrouter/prism-ml/ternary-bonsai-2-27b",
+          "name": "prism-ml/ternary-bonsai-2-27b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "prism-ml/ternary-bonsai-2-9b",
+          "id": "openrouter/prism-ml/ternary-bonsai-2-9b",
+          "name": "prism-ml/ternary-bonsai-2-9b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen-2.5-72b-instruct",
+          "id": "openrouter/qwen/qwen-2.5-72b-instruct",
+          "name": "qwen/qwen-2.5-72b-instruct"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen-2.5-coder-32b-instruct",
+          "id": "openrouter/qwen/qwen-2.5-coder-32b-instruct",
+          "name": "qwen/qwen-2.5-coder-32b-instruct"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen-plus",
+          "id": "openrouter/qwen/qwen-plus",
+          "name": "qwen/qwen-plus"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen2.5-vl-72b-instruct",
+          "id": "openrouter/qwen/qwen2.5-vl-72b-instruct",
+          "name": "qwen/qwen2.5-vl-72b-instruct"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3-14b",
+          "id": "openrouter/qwen/qwen3-14b",
+          "name": "qwen/qwen3-14b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3-235b-a22b-2507",
+          "id": "openrouter/qwen/qwen3-235b-a22b-2507",
+          "name": "qwen/qwen3-235b-a22b-2507"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3-30b-a3b",
+          "id": "openrouter/qwen/qwen3-30b-a3b",
+          "name": "qwen/qwen3-30b-a3b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3-30b-a3b-instruct-2507",
+          "id": "openrouter/qwen/qwen3-30b-a3b-instruct-2507",
+          "name": "qwen/qwen3-30b-a3b-instruct-2507"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3-32b",
+          "id": "openrouter/qwen/qwen3-32b",
+          "name": "qwen/qwen3-32b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3-coder",
+          "id": "openrouter/qwen/qwen3-coder",
+          "name": "qwen/qwen3-coder"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3-coder-30b-a3b-instruct",
+          "id": "openrouter/qwen/qwen3-coder-30b-a3b-instruct",
+          "name": "qwen/qwen3-coder-30b-a3b-instruct"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3-coder-flash",
+          "id": "openrouter/qwen/qwen3-coder-flash",
+          "name": "qwen/qwen3-coder-flash"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3-coder-next",
+          "id": "openrouter/qwen/qwen3-coder-next",
+          "name": "qwen/qwen3-coder-next"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3-next-80b-a3b-instruct",
+          "id": "openrouter/qwen/qwen3-next-80b-a3b-instruct",
+          "name": "qwen/qwen3-next-80b-a3b-instruct"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3-vl-235b-a22b-instruct",
+          "id": "openrouter/qwen/qwen3-vl-235b-a22b-instruct",
+          "name": "qwen/qwen3-vl-235b-a22b-instruct"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3-vl-30b-a3b-instruct",
+          "id": "openrouter/qwen/qwen3-vl-30b-a3b-instruct",
+          "name": "qwen/qwen3-vl-30b-a3b-instruct"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3-vl-8b-instruct",
+          "id": "openrouter/qwen/qwen3-vl-8b-instruct",
+          "name": "qwen/qwen3-vl-8b-instruct"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3.5-122b-a10b",
+          "id": "openrouter/qwen/qwen3.5-122b-a10b",
+          "name": "qwen/qwen3.5-122b-a10b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3.5-27b",
+          "id": "openrouter/qwen/qwen3.5-27b",
+          "name": "qwen/qwen3.5-27b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3.5-27b:tee",
+          "id": "openrouter/qwen/qwen3.5-27b:tee",
+          "name": "qwen/qwen3.5-27b:tee"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3.5-35b-a3b",
+          "id": "openrouter/qwen/qwen3.5-35b-a3b",
+          "name": "qwen/qwen3.5-35b-a3b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3.5-397b-a17b",
+          "id": "openrouter/qwen/qwen3.5-397b-a17b",
+          "name": "qwen/qwen3.5-397b-a17b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3.5-flash-02-23",
+          "id": "openrouter/qwen/qwen3.5-flash-02-23",
+          "name": "qwen/qwen3.5-flash-02-23"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3.5-plus-02-15",
+          "id": "openrouter/qwen/qwen3.5-plus-02-15",
+          "name": "qwen/qwen3.5-plus-02-15"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3.5-plus-20260420",
+          "id": "openrouter/qwen/qwen3.5-plus-20260420",
+          "name": "qwen/qwen3.5-plus-20260420"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3.6-27b",
+          "id": "openrouter/qwen/qwen3.6-27b",
+          "name": "qwen/qwen3.6-27b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3.6-27b:tee",
+          "id": "openrouter/qwen/qwen3.6-27b:tee",
+          "name": "qwen/qwen3.6-27b:tee"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3.6-35b-a3b",
+          "id": "openrouter/qwen/qwen3.6-35b-a3b",
+          "name": "qwen/qwen3.6-35b-a3b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3.6-flash",
+          "id": "openrouter/qwen/qwen3.6-flash",
+          "name": "qwen/qwen3.6-flash"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3.6-plus",
+          "id": "openrouter/qwen/qwen3.6-plus",
+          "name": "qwen/qwen3.6-plus"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3.7-flash",
+          "id": "openrouter/qwen/qwen3.7-flash",
+          "name": "qwen/qwen3.7-flash"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3.7-max",
+          "id": "openrouter/qwen/qwen3.7-max",
+          "name": "qwen/qwen3.7-max"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3.7-plus",
+          "id": "openrouter/qwen/qwen3.7-plus",
+          "name": "qwen/qwen3.7-plus"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3.8-2.4t-a95b",
+          "id": "openrouter/qwen/qwen3.8-2.4t-a95b",
+          "name": "qwen/qwen3.8-2.4t-a95b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3.8-27b",
+          "id": "openrouter/qwen/qwen3.8-27b",
+          "name": "qwen/qwen3.8-27b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3.8-27b:tee",
+          "id": "openrouter/qwen/qwen3.8-27b:tee",
+          "name": "qwen/qwen3.8-27b:tee"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3.8-flash",
+          "id": "openrouter/qwen/qwen3.8-flash",
+          "name": "qwen/qwen3.8-flash"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3.8-max-0902",
+          "id": "openrouter/qwen/qwen3.8-max-0902",
+          "name": "qwen/qwen3.8-max-0902"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3.8-max-prime",
+          "id": "openrouter/qwen/qwen3.8-max-prime",
+          "name": "qwen/qwen3.8-max-prime"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen3.8-omni-flash",
+          "id": "openrouter/qwen/qwen3.8-omni-flash",
+          "name": "qwen/qwen3.8-omni-flash"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen4-35b-a3b",
+          "id": "openrouter/qwen/qwen4-35b-a3b",
+          "name": "qwen/qwen4-35b-a3b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen4-35b-a3b:tee",
+          "id": "openrouter/qwen/qwen4-35b-a3b:tee",
+          "name": "qwen/qwen4-35b-a3b:tee"
+        },
+        {
+          "provider": "openrouter",
+          "model": "qwen/qwen4-max",
+          "id": "openrouter/qwen/qwen4-max",
+          "name": "qwen/qwen4-max"
+        },
+        {
+          "provider": "openrouter",
+          "model": "radixark/daisyrose-27b",
+          "id": "openrouter/radixark/daisyrose-27b",
+          "name": "radixark/daisyrose-27b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "recursive/flint-v1.1:free",
+          "id": "openrouter/recursive/flint-v1.1:free",
+          "name": "recursive/flint-v1.1:free"
+        },
+        {
+          "provider": "openrouter",
+          "model": "reflection/beam-1.0-501b-a23b",
+          "id": "openrouter/reflection/beam-1.0-501b-a23b",
+          "name": "reflection/beam-1.0-501b-a23b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "rekaai/reka-edge",
+          "id": "openrouter/rekaai/reka-edge",
+          "name": "rekaai/reka-edge"
+        },
+        {
+          "provider": "openrouter",
+          "model": "rekaai/reka-flash-3",
+          "id": "openrouter/rekaai/reka-flash-3",
+          "name": "rekaai/reka-flash-3"
+        },
+        {
+          "provider": "openrouter",
+          "model": "relace/relace-apply-3",
+          "id": "openrouter/relace/relace-apply-3",
+          "name": "relace/relace-apply-3"
+        },
+        {
+          "provider": "openrouter",
+          "model": "relace/relace-search",
+          "id": "openrouter/relace/relace-search",
+          "name": "relace/relace-search"
+        },
+        {
+          "provider": "openrouter",
+          "model": "ricursiveai/ripple-65b-preview",
+          "id": "openrouter/ricursiveai/ripple-65b-preview",
+          "name": "ricursiveai/ripple-65b-preview"
+        },
+        {
+          "provider": "openrouter",
+          "model": "sakana/fugu-max",
+          "id": "openrouter/sakana/fugu-max",
+          "name": "sakana/fugu-max"
+        },
+        {
+          "provider": "openrouter",
+          "model": "sakana/fugu-ultra",
+          "id": "openrouter/sakana/fugu-ultra",
+          "name": "sakana/fugu-ultra"
+        },
+        {
+          "provider": "openrouter",
+          "model": "sakana/fugu-ultra-v2",
+          "id": "openrouter/sakana/fugu-ultra-v2",
+          "name": "sakana/fugu-ultra-v2"
+        },
+        {
+          "provider": "openrouter",
+          "model": "scaledown/extract",
+          "id": "openrouter/scaledown/extract",
+          "name": "scaledown/extract"
+        },
+        {
+          "provider": "openrouter",
+          "model": "scaledown/summarize",
+          "id": "openrouter/scaledown/summarize",
+          "name": "scaledown/summarize"
+        },
+        {
+          "provider": "openrouter",
+          "model": "scaledown/toolcall:free",
+          "id": "openrouter/scaledown/toolcall:free",
+          "name": "scaledown/toolcall:free"
+        },
+        {
+          "provider": "openrouter",
+          "model": "stepfun/step-3.7-flash",
+          "id": "openrouter/stepfun/step-3.7-flash",
+          "name": "stepfun/step-3.7-flash"
+        },
+        {
+          "provider": "openrouter",
+          "model": "stepfun/step-5",
+          "id": "openrouter/stepfun/step-5",
+          "name": "stepfun/step-5"
+        },
+        {
+          "provider": "openrouter",
+          "model": "tencent/hy-mt2-1.8b",
+          "id": "openrouter/tencent/hy-mt2-1.8b",
+          "name": "tencent/hy-mt2-1.8b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "tencent/hy-mt2-30b-a3b",
+          "id": "openrouter/tencent/hy-mt2-30b-a3b",
+          "name": "tencent/hy-mt2-30b-a3b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "tencent/hy-mt2-7b",
+          "id": "openrouter/tencent/hy-mt2-7b",
+          "name": "tencent/hy-mt2-7b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "tencent/hy4",
+          "id": "openrouter/tencent/hy4",
+          "name": "tencent/hy4"
+        },
+        {
+          "provider": "openrouter",
+          "model": "tencent/hy4-flash",
+          "id": "openrouter/tencent/hy4-flash",
+          "name": "tencent/hy4-flash"
+        },
+        {
+          "provider": "openrouter",
+          "model": "thedrummer/cydonia-24b-v4.1",
+          "id": "openrouter/thedrummer/cydonia-24b-v4.1",
+          "name": "thedrummer/cydonia-24b-v4.1"
+        },
+        {
+          "provider": "openrouter",
+          "model": "thedrummer/skyfall-36b-v2",
+          "id": "openrouter/thedrummer/skyfall-36b-v2",
+          "name": "thedrummer/skyfall-36b-v2"
+        },
+        {
+          "provider": "openrouter",
+          "model": "thedrummer/unslopnemo-12b",
+          "id": "openrouter/thedrummer/unslopnemo-12b",
+          "name": "thedrummer/unslopnemo-12b"
+        },
+        {
+          "provider": "openrouter",
+          "model": "thinkingmachines/inkling",
+          "id": "openrouter/thinkingmachines/inkling",
+          "name": "thinkingmachines/inkling"
+        },
+        {
+          "provider": "openrouter",
+          "model": "thinkingmachines/inkling-2-mini",
+          "id": "openrouter/thinkingmachines/inkling-2-mini",
+          "name": "thinkingmachines/inkling-2-mini"
+        },
+        {
+          "provider": "openrouter",
+          "model": "thinkingmachines/inkling-2-mini:tee",
+          "id": "openrouter/thinkingmachines/inkling-2-mini:tee",
+          "name": "thinkingmachines/inkling-2-mini:tee"
+        },
+        {
+          "provider": "openrouter",
+          "model": "thinkingmachines/inkling-2-small",
+          "id": "openrouter/thinkingmachines/inkling-2-small",
+          "name": "thinkingmachines/inkling-2-small"
+        },
+        {
+          "provider": "openrouter",
+          "model": "thinkingmachines/inkling-small",
+          "id": "openrouter/thinkingmachines/inkling-small",
+          "name": "thinkingmachines/inkling-small"
+        },
+        {
+          "provider": "openrouter",
+          "model": "tngtech/deepseek-r1t2-chimera",
+          "id": "openrouter/tngtech/deepseek-r1t2-chimera",
+          "name": "tngtech/deepseek-r1t2-chimera"
+        },
+        {
+          "provider": "openrouter",
+          "model": "upstage/solar-mini-4-5",
+          "id": "openrouter/upstage/solar-mini-4-5",
+          "name": "upstage/solar-mini-4-5"
+        },
+        {
+          "provider": "openrouter",
+          "model": "upstage/solar-pro-4-contributor",
+          "id": "openrouter/upstage/solar-pro-4-contributor",
+          "name": "upstage/solar-pro-4-contributor"
+        },
+        {
+          "provider": "openrouter",
+          "model": "upstage/solar-pro4",
+          "id": "openrouter/upstage/solar-pro4",
+          "name": "upstage/solar-pro4"
+        },
+        {
+          "provider": "openrouter",
+          "model": "writer/palmyra-x5",
+          "id": "openrouter/writer/palmyra-x5",
+          "name": "writer/palmyra-x5"
+        },
+        {
+          "provider": "openrouter",
+          "model": "x-ai/grok-4.20",
+          "id": "openrouter/x-ai/grok-4.20",
+          "name": "x-ai/grok-4.20"
+        },
+        {
+          "provider": "openrouter",
+          "model": "x-ai/grok-4.20-multi-agent",
+          "id": "openrouter/x-ai/grok-4.20-multi-agent",
+          "name": "x-ai/grok-4.20-multi-agent"
+        },
+        {
+          "provider": "openrouter",
+          "model": "x-ai/grok-4.3",
+          "id": "openrouter/x-ai/grok-4.3",
+          "name": "x-ai/grok-4.3"
+        },
+        {
+          "provider": "openrouter",
+          "model": "x-ai/grok-4.5",
+          "id": "openrouter/x-ai/grok-4.5",
+          "name": "x-ai/grok-4.5"
+        },
+        {
+          "provider": "openrouter",
+          "model": "x-ai/grok-4.6",
+          "id": "openrouter/x-ai/grok-4.6",
+          "name": "x-ai/grok-4.6"
+        },
+        {
+          "provider": "openrouter",
+          "model": "x-ai/grok-4.7",
+          "id": "openrouter/x-ai/grok-4.7",
+          "name": "x-ai/grok-4.7"
+        },
+        {
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash",
+          "id": "openrouter/xiaomi/mimo-v2.6-flash",
+          "name": "xiaomi/mimo-v2.6-flash"
+        },
+        {
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-flash-mopd",
+          "id": "openrouter/xiaomi/mimo-v2.6-flash-mopd",
+          "name": "xiaomi/mimo-v2.6-flash-mopd"
+        },
+        {
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-pro",
+          "id": "openrouter/xiaomi/mimo-v2.6-pro",
+          "name": "xiaomi/mimo-v2.6-pro"
+        },
+        {
+          "provider": "openrouter",
+          "model": "xiaomi/mimo-v2.6-pro-ultraspeed",
+          "id": "openrouter/xiaomi/mimo-v2.6-pro-ultraspeed",
+          "name": "xiaomi/mimo-v2.6-pro-ultraspeed"
+        },
+        {
+          "provider": "openrouter",
+          "model": "z-ai/glm-4.5-air",
+          "id": "openrouter/z-ai/glm-4.5-air",
+          "name": "z-ai/glm-4.5-air"
+        },
+        {
+          "provider": "openrouter",
+          "model": "z-ai/glm-4.6",
+          "id": "openrouter/z-ai/glm-4.6",
+          "name": "z-ai/glm-4.6"
+        },
+        {
+          "provider": "openrouter",
+          "model": "z-ai/glm-4.6v",
+          "id": "openrouter/z-ai/glm-4.6v",
+          "name": "z-ai/glm-4.6v"
+        },
+        {
+          "provider": "openrouter",
+          "model": "z-ai/glm-4.7-flash",
+          "id": "openrouter/z-ai/glm-4.7-flash",
+          "name": "z-ai/glm-4.7-flash"
+        },
+        {
+          "provider": "openrouter",
+          "model": "z-ai/glm-5",
+          "id": "openrouter/z-ai/glm-5",
+          "name": "z-ai/glm-5"
+        },
+        {
+          "provider": "openrouter",
+          "model": "z-ai/glm-5-turbo",
+          "id": "openrouter/z-ai/glm-5-turbo",
+          "name": "z-ai/glm-5-turbo"
+        },
+        {
+          "provider": "openrouter",
+          "model": "z-ai/glm-5.1",
+          "id": "openrouter/z-ai/glm-5.1",
+          "name": "z-ai/glm-5.1"
+        },
+        {
+          "provider": "openrouter",
+          "model": "z-ai/glm-5.1:tee",
+          "id": "openrouter/z-ai/glm-5.1:tee",
+          "name": "z-ai/glm-5.1:tee"
+        },
+        {
+          "provider": "openrouter",
+          "model": "z-ai/glm-5.2",
+          "id": "openrouter/z-ai/glm-5.2",
+          "name": "z-ai/glm-5.2"
+        },
+        {
+          "provider": "openrouter",
+          "model": "z-ai/glm-5.3",
+          "id": "openrouter/z-ai/glm-5.3",
+          "name": "z-ai/glm-5.3"
+        },
+        {
+          "provider": "openrouter",
+          "model": "z-ai/glm-5.3-flash",
+          "id": "openrouter/z-ai/glm-5.3-flash",
+          "name": "z-ai/glm-5.3-flash"
+        },
+        {
+          "provider": "openrouter",
+          "model": "z-ai/glm-5.3-flash:tee",
+          "id": "openrouter/z-ai/glm-5.3-flash:tee",
+          "name": "z-ai/glm-5.3-flash:tee"
+        },
+        {
+          "provider": "openrouter",
+          "model": "z-ai/glm-5.3-flashx",
+          "id": "openrouter/z-ai/glm-5.3-flashx",
+          "name": "z-ai/glm-5.3-flashx"
+        },
+        {
+          "provider": "openrouter",
+          "model": "z-ai/glm-5.3-flashx-legal",
+          "id": "openrouter/z-ai/glm-5.3-flashx-legal",
+          "name": "z-ai/glm-5.3-flashx-legal"
+        },
+        {
+          "provider": "openrouter",
+          "model": "z-ai/glm-5.3-prime",
+          "id": "openrouter/z-ai/glm-5.3-prime",
+          "name": "z-ai/glm-5.3-prime"
+        },
+        {
+          "provider": "openrouter",
+          "model": "z-ai/glm-5.3:free",
+          "id": "openrouter/z-ai/glm-5.3:free",
+          "name": "z-ai/glm-5.3:free"
+        },
+        {
+          "provider": "openrouter",
+          "model": "z-ai/glm-5.4",
+          "id": "openrouter/z-ai/glm-5.4",
+          "name": "z-ai/glm-5.4"
+        },
+        {
+          "provider": "openrouter",
+          "model": "z-ai/glm-5v-turbo",
+          "id": "openrouter/z-ai/glm-5v-turbo",
+          "name": "z-ai/glm-5v-turbo"
+        },
+        {
+          "provider": "stepfun-ai",
+          "model": "step-1o-turbo-vision",
+          "id": "stepfun-ai/step-1o-turbo-vision",
+          "name": "step-1o-turbo-vision"
+        },
+        {
+          "provider": "stepfun-ai",
+          "model": "step-3.5-flash",
+          "id": "stepfun-ai/step-3.5-flash",
+          "name": "step-3.5-flash"
+        },
+        {
+          "provider": "stepfun-ai",
+          "model": "step-3.5-flash-2603",
+          "id": "stepfun-ai/step-3.5-flash-2603",
+          "name": "step-3.5-flash-2603"
+        },
+        {
+          "provider": "stepfun-ai",
+          "model": "step-3.7-flash",
+          "id": "stepfun-ai/step-3.7-flash",
+          "name": "step-3.7-flash"
+        },
+        {
+          "provider": "stepfun-ai",
+          "model": "step-5",
+          "id": "stepfun-ai/step-5",
+          "name": "step-5"
+        },
+        {
+          "provider": "stepfun-ai",
+          "model": "step-5-preview",
+          "id": "stepfun-ai/step-5-preview",
+          "name": "step-5-preview"
+        },
+        {
+          "provider": "stepfun-ai",
+          "model": "stepaudio-2.5-chat",
+          "id": "stepfun-ai/stepaudio-2.5-chat",
+          "name": "stepaudio-2.5-chat"
+        }
+      ]
+    },
+    "pi": {
+      "at": "2026-12-15T15:33:31.677Z",
+      "availability": "discovered",
+      "models": [
+        {
+          "provider": "anthropic",
+          "model": "claude-fable-5",
+          "id": "anthropic/claude-fable-5",
+          "name": "claude-fable-5"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-fable-5-1",
+          "id": "anthropic/claude-fable-5-1",
+          "name": "claude-fable-5-1"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-fable-5-2",
+          "id": "anthropic/claude-fable-5-2",
+          "name": "claude-fable-5-2"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-haiku-4-5",
+          "id": "anthropic/claude-haiku-4-5",
+          "name": "claude-haiku-4-5"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-haiku-4-5-20251001",
+          "id": "anthropic/claude-haiku-4-5-20251001",
+          "name": "claude-haiku-4-5-20251001"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-haiku-5-5",
+          "id": "anthropic/claude-haiku-5-5",
+          "name": "claude-haiku-5-5"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-4-5",
+          "id": "anthropic/claude-opus-4-5",
+          "name": "claude-opus-4-5"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-4-5-20251101",
+          "id": "anthropic/claude-opus-4-5-20251101",
+          "name": "claude-opus-4-5-20251101"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-4-6",
+          "id": "anthropic/claude-opus-4-6",
+          "name": "claude-opus-4-6"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-4-7",
+          "id": "anthropic/claude-opus-4-7",
+          "name": "claude-opus-4-7"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-4-8",
+          "id": "anthropic/claude-opus-4-8",
+          "name": "claude-opus-4-8"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-5",
+          "id": "anthropic/claude-opus-5",
+          "name": "claude-opus-5"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-opus-5-5",
+          "id": "anthropic/claude-opus-5-5",
+          "name": "claude-opus-5-5"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-sonnet-4-6",
+          "id": "anthropic/claude-sonnet-4-6",
+          "name": "claude-sonnet-4-6"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-sonnet-5",
+          "id": "anthropic/claude-sonnet-5",
+          "name": "claude-sonnet-5"
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-sonnet-5-5",
+          "id": "anthropic/claude-sonnet-5-5",
+          "name": "claude-sonnet-5-5"
+        },
+        {
+          "provider": "apple-fm",
+          "model": "pcc",
+          "id": "apple-fm/pcc",
+          "name": "pcc"
+        },
+        {
+          "provider": "apple-fm",
+          "model": "system",
+          "id": "apple-fm/system",
+          "name": "system"
+        },
+        {
+          "provider": "cline",
+          "model": "cline-free/nemotron-3.5-super-vl",
+          "id": "cline/cline-free/nemotron-3.5-super-vl",
+          "name": "cline-free/nemotron-3.5-super-vl"
+        },
+        {
+          "provider": "cline",
+          "model": "google/gemma-4-26b-a4b-it:free",
+          "id": "cline/google/gemma-4-26b-a4b-it:free",
+          "name": "google/gemma-4-26b-a4b-it:free"
+        },
+        {
+          "provider": "cline",
+          "model": "google/gemma-4-31b-it:free",
+          "id": "cline/google/gemma-4-31b-it:free",
+          "name": "google/gemma-4-31b-it:free"
+        },
+        {
+          "provider": "cline",
+          "model": "nvidia/nemotron-3.5-lightning-free",
+          "id": "cline/nvidia/nemotron-3.5-lightning-free",
+          "name": "nvidia/nemotron-3.5-lightning-free"
+        },
+        {
+          "provider": "cline",
+          "model": "openrouter/free",
+          "id": "cline/openrouter/free",
+          "name": "openrouter/free"
+        },
+        {
+          "provider": "cline",
+          "model": "scaledown/toolcall:free",
+          "id": "cline/scaledown/toolcall:free",
+          "name": "scaledown/toolcall:free"
+        },
+        {
+          "provider": "cline",
+          "model": "z-ai/glm-5.3:free",
+          "id": "cline/z-ai/glm-5.3:free",
+          "name": "z-ai/glm-5.3:free"
+        },
+        {
+          "provider": "kilo",
+          "model": "kilo-auto/free",
+          "id": "kilo/kilo-auto/free",
+          "name": "kilo-auto/free"
+        },
+        {
+          "provider": "kilo",
+          "model": "meta/muse-ember-1.1:free",
+          "id": "kilo/meta/muse-ember-1.1:free",
+          "name": "meta/muse-ember-1.1:free"
+        },
+        {
+          "provider": "kilo",
+          "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "id": "kilo/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "name": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+        },
+        {
+          "provider": "kilo",
+          "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "id": "kilo/nvidia/nemotron-3-ultra-550b-a55b:free",
+          "name": "nvidia/nemotron-3-ultra-550b-a55b:free"
+        },
+        {
+          "provider": "kilo",
+          "model": "nvidia/nemotron-3.5-lightning:free",
+          "id": "kilo/nvidia/nemotron-3.5-lightning:free",
+          "name": "nvidia/nemotron-3.5-lightning:free"
+        },
+        {
+          "provider": "kilo",
+          "model": "nvidia/nemotron-3.5-super-vl:free",
+          "id": "kilo/nvidia/nemotron-3.5-super-vl:free",
+          "name": "nvidia/nemotron-3.5-super-vl:free"
+        },
+        {
+          "provider": "kilo",
+          "model": "openrouter/free",
+          "id": "kilo/openrouter/free",
+          "name": "openrouter/free"
+        },
+        {
+          "provider": "kilo",
+          "model": "recursive/flint-v1.1:free",
+          "id": "kilo/recursive/flint-v1.1:free",
+          "name": "recursive/flint-v1.1:free"
+        },
+        {
+          "provider": "kilo",
+          "model": "scaledown/toolcall:free",
+          "id": "kilo/scaledown/toolcall:free",
+          "name": "scaledown/toolcall:free"
+        },
+        {
+          "provider": "kilo",
+          "model": "stealth/glyph-cluster",
+          "id": "kilo/stealth/glyph-cluster",
+          "name": "stealth/glyph-cluster"
+        },
+        {
+          "provider": "kilo",
+          "model": "upstage/solar-mini-4-5-free",
+          "id": "kilo/upstage/solar-mini-4-5-free",
+          "name": "upstage/solar-mini-4-5-free"
+        },
+        {
+          "provider": "kilo",
+          "model": "z-ai/glm-5.3:free",
+          "id": "kilo/z-ai/glm-5.3:free",
+          "name": "z-ai/glm-5.3:free"
+        },
+        {
+          "provider": "llm7",
+          "model": "default",
+          "id": "llm7/default",
+          "name": "default"
+        },
+        {
+          "provider": "llm7",
+          "model": "fast",
+          "id": "llm7/fast",
+          "name": "fast"
+        },
+        {
+          "provider": "meta",
+          "model": "muse-ember-1.0",
+          "id": "meta/muse-ember-1.0",
+          "name": "muse-ember-1.0"
+        },
+        {
+          "provider": "meta",
+          "model": "muse-ember-1.1",
+          "id": "meta/muse-ember-1.1",
+          "name": "muse-ember-1.1"
+        },
+        {
+          "provider": "meta",
+          "model": "muse-spark-1.1",
+          "id": "meta/muse-spark-1.1",
+          "name": "muse-spark-1.1"
+        },
+        {
+          "provider": "meta",
+          "model": "muse-spark-1.2",
+          "id": "meta/muse-spark-1.2",
+          "name": "muse-spark-1.2"
+        },
+        {
+          "provider": "meta",
+          "model": "muse-spark-1.2-contributor",
+          "id": "meta/muse-spark-1.2-contributor",
+          "name": "muse-spark-1.2-contributor"
+        },
+        {
+          "provider": "meta",
+          "model": "muse-spark-1.3",
+          "id": "meta/muse-spark-1.3",
+          "name": "muse-spark-1.3"
+        },
+        {
+          "provider": "meta",
+          "model": "muse-spark-1.3-contributor",
+          "id": "meta/muse-spark-1.3-contributor",
+          "name": "muse-spark-1.3-contributor"
+        },
+        {
+          "provider": "meta",
+          "model": "muse-wonder-1.0",
+          "id": "meta/muse-wonder-1.0",
+          "name": "muse-wonder-1.0"
+        },
+        {
+          "provider": "mistral",
+          "model": "codestral-2508",
+          "id": "mistral/codestral-2508",
+          "name": "codestral-2508"
+        },
+        {
+          "provider": "mistral",
+          "model": "codestral-latest",
+          "id": "mistral/codestral-latest",
+          "name": "codestral-latest"
+        },
+        {
+          "provider": "mistral",
+          "model": "deepseek-v4-1-flash-1017",
+          "id": "mistral/deepseek-v4-1-flash-1017",
+          "name": "deepseek-v4-1-flash-1017"
+        },
+        {
+          "provider": "mistral",
+          "model": "magistral-medium-latest",
+          "id": "mistral/magistral-medium-latest",
+          "name": "magistral-medium-latest"
+        },
+        {
+          "provider": "mistral",
+          "model": "ministral-14b-2512",
+          "id": "mistral/ministral-14b-2512",
+          "name": "ministral-14b-2512"
+        },
+        {
+          "provider": "mistral",
+          "model": "ministral-14b-latest",
+          "id": "mistral/ministral-14b-latest",
+          "name": "ministral-14b-latest"
+        },
+        {
+          "provider": "mistral",
+          "model": "ministral-3b-2512",
+          "id": "mistral/ministral-3b-2512",
+          "name": "ministral-3b-2512"
+        },
+        {
+          "provider": "mistral",
+          "model": "ministral-3b-latest",
+          "id": "mistral/ministral-3b-latest",
+          "name": "ministral-3b-latest"
+        },
+        {
+          "provider": "mistral",
+          "model": "ministral-8b-2512",
+          "id": "mistral/ministral-8b-2512",
+          "name": "ministral-8b-2512"
+        },
+        {
+          "provider": "mistral",
+          "model": "ministral-8b-latest",
+          "id": "mistral/ministral-8b-latest",
+          "name": "ministral-8b-latest"
+        },
+        {
+          "provider": "mistral",
+          "model": "mistral-large-2512",
+          "id": "mistral/mistral-large-2512",
+          "name": "mistral-large-2512"
+        },
+        {
+          "provider": "mistral",
+          "model": "mistral-large-4",
+          "id": "mistral/mistral-large-4",
+          "name": "mistral-large-4"
+        },
+        {
+          "provider": "mistral",
+          "model": "mistral-large-latest",
+          "id": "mistral/mistral-large-latest",
+          "name": "mistral-large-latest"
+        },
+        {
+          "provider": "mistral",
+          "model": "mistral-medium-2604",
+          "id": "mistral/mistral-medium-2604",
+          "name": "mistral-medium-2604"
+        },
+        {
+          "provider": "mistral",
+          "model": "mistral-medium-latest",
+          "id": "mistral/mistral-medium-latest",
+          "name": "mistral-medium-latest"
+        },
+        {
+          "provider": "mistral",
+          "model": "mistral-small-2603",
+          "id": "mistral/mistral-small-2603",
+          "name": "mistral-small-2603"
+        },
+        {
+          "provider": "mistral",
+          "model": "mistral-small-latest",
+          "id": "mistral/mistral-small-latest",
+          "name": "mistral-small-latest"
+        },
+        {
+          "provider": "mistral",
+          "model": "voxtral-small-2507",
+          "id": "mistral/voxtral-small-2507",
+          "name": "voxtral-small-2507"
+        },
+        {
+          "provider": "mistral",
+          "model": "voxtral-small-latest",
+          "id": "mistral/voxtral-small-latest",
+          "name": "voxtral-small-latest"
+        },
+        {
+          "provider": "mistral",
+          "model": "zai-glm-5-3",
+          "id": "mistral/zai-glm-5-3",
+          "name": "zai-glm-5-3"
+        },
+        {
+          "provider": "mistral",
+          "model": "zai-glm-5-3-flash",
+          "id": "mistral/zai-glm-5-3-flash",
+          "name": "zai-glm-5-3-flash"
+        },
+        {
+          "provider": "mistral",
+          "model": "zai-glm-5-4",
+          "id": "mistral/zai-glm-5-4",
+          "name": "zai-glm-5-4"
+        },
+        {
+          "provider": "openai-codex",
+          "model": "gpt-5.6-luna",
+          "id": "openai-codex/gpt-5.6-luna",
+          "name": "gpt-5.6-luna"
+        },
+        {
+          "provider": "openai-codex",
+          "model": "gpt-5.6-sol",
+          "id": "openai-codex/gpt-5.6-sol",
+          "name": "gpt-5.6-sol"
+        },
+        {
+          "provider": "openai-codex",
+          "model": "gpt-5.6-terra",
+          "id": "openai-codex/gpt-5.6-terra",
+          "name": "gpt-5.6-terra"
+        },
+        {
+          "provider": "openai-codex",
+          "model": "gpt-6-astra",
+          "id": "openai-codex/gpt-6-astra",
+          "name": "gpt-6-astra"
+        },
+        {
+          "provider": "openai-codex",
+          "model": "gpt-6-luna",
+          "id": "openai-codex/gpt-6-luna",
+          "name": "gpt-6-luna"
+        },
+        {
+          "provider": "openai-codex",
+          "model": "gpt-6-sol",
+          "id": "openai-codex/gpt-6-sol",
+          "name": "gpt-6-sol"
+        },
+        {
+          "provider": "openai-codex",
+          "model": "gpt-6.1-sol",
+          "id": "openai-codex/gpt-6.1-sol",
+          "name": "gpt-6.1-sol"
+        },
+        {
+          "provider": "openai-codex",
+          "model": "gpt-6.1-terra",
+          "id": "openai-codex/gpt-6.1-terra",
+          "name": "gpt-6.1-terra"
+        },
+        {
+          "provider": "openai-codex",
+          "model": "gpt-6.2-astra",
+          "id": "openai-codex/gpt-6.2-astra",
+          "name": "gpt-6.2-astra"
+        },
+        {
+          "provider": "openai-codex",
+          "model": "gpt-6.2-sol",
+          "id": "openai-codex/gpt-6.2-sol",
+          "name": "gpt-6.2-sol"
+        },
+        {
+          "provider": "openai-codex",
+          "model": "gpt-6.3-astra",
+          "id": "openai-codex/gpt-6.3-astra",
+          "name": "gpt-6.3-astra"
+        }
+      ]
+    },
+    "cursor-agent": {
+      "at": "2026-12-15T15:33:31.677Z",
+      "availability": "verified",
+      "models": [
+        {
+          "provider": null,
+          "model": "auto",
+          "id": "auto",
+          "name": "Auto (default)"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.3-codex-low",
+          "id": "gpt-5.3-codex-low",
+          "name": "Codex 5.3 Low"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.3-codex-low-fast",
+          "id": "gpt-5.3-codex-low-fast",
+          "name": "Codex 5.3 Low Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.3-codex",
+          "id": "gpt-5.3-codex",
+          "name": "Codex 5.3"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.3-codex-fast",
+          "id": "gpt-5.3-codex-fast",
+          "name": "Codex 5.3 Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.3-codex-high",
+          "id": "gpt-5.3-codex-high",
+          "name": "Codex 5.3 High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.3-codex-high-fast",
+          "id": "gpt-5.3-codex-high-fast",
+          "name": "Codex 5.3 High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.3-codex-xhigh",
+          "id": "gpt-5.3-codex-xhigh",
+          "name": "Codex 5.3 Extra High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.3-codex-xhigh-fast",
+          "id": "gpt-5.3-codex-xhigh-fast",
+          "name": "Codex 5.3 Extra High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.2",
+          "id": "gpt-5.2",
+          "name": "GPT-5.2"
+        },
+        {
+          "provider": null,
+          "model": "composer-2.5",
+          "id": "composer-2.5",
+          "name": "Composer 2.5"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-thinking-high",
+          "id": "claude-opus-5-thinking-high",
+          "name": "Claude Opus 5 1M Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-thinking-high-fast",
+          "id": "claude-opus-5-thinking-high-fast",
+          "name": "Claude Opus 5 1M Thinking Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-sol-high",
+          "id": "gpt-5.6-sol-high",
+          "name": "GPT-5.6 Sol 1M High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-sol-high-fast",
+          "id": "gpt-5.6-sol-high-fast",
+          "name": "GPT-5.6 Sol 1M High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-sol-xhigh",
+          "id": "gpt-5.6-sol-xhigh",
+          "name": "GPT-5.6 Sol 1M Extra High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-sol-xhigh-fast",
+          "id": "gpt-5.6-sol-xhigh-fast",
+          "name": "GPT-5.6 Sol 1M Extra High Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-thinking-high",
+          "id": "claude-fable-5-thinking-high",
+          "name": "Claude Fable 5 1M Thinking (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-thinking-xhigh",
+          "id": "claude-fable-5-thinking-xhigh",
+          "name": "Claude Fable 5 1M Extra High Thinking (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "cursor-grok-4.5-high",
+          "id": "cursor-grok-4.5-high",
+          "name": "Grok 4.5"
+        },
+        {
+          "provider": null,
+          "model": "cursor-grok-4.5-high-fast",
+          "id": "cursor-grok-4.5-high-fast",
+          "name": "Grok 4.5 Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-sonnet-5-thinking-high",
+          "id": "claude-sonnet-5-thinking-high",
+          "name": "Claude Sonnet 5 1M Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-sonnet-5-thinking-xhigh",
+          "id": "claude-sonnet-5-thinking-xhigh",
+          "name": "Claude Sonnet 5 1M Extra High Thinking"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-luna-high",
+          "id": "gpt-5.6-luna-high",
+          "name": "GPT-5.6 Luna 1M High"
+        },
+        {
+          "provider": null,
+          "model": "grok-4.7-low",
+          "id": "grok-4.7-low",
+          "name": "Grok 4.7 Low"
+        },
+        {
+          "provider": null,
+          "model": "grok-4.7-low-fast",
+          "id": "grok-4.7-low-fast",
+          "name": "Grok 4.7 Low Fast​​"
+        },
+        {
+          "provider": null,
+          "model": "grok-4.7-medium",
+          "id": "grok-4.7-medium",
+          "name": "Grok 4.7 Medium"
+        },
+        {
+          "provider": null,
+          "model": "grok-4.7-medium-fast",
+          "id": "grok-4.7-medium-fast",
+          "name": "Grok 4.7 Medium Fast​​"
+        },
+        {
+          "provider": null,
+          "model": "grok-4.7-high",
+          "id": "grok-4.7-high",
+          "name": "Grok 4.7 High"
+        },
+        {
+          "provider": null,
+          "model": "grok-4.7-high-fast",
+          "id": "grok-4.7-high-fast",
+          "name": "Grok 4.7 High Fast​​"
+        },
+        {
+          "provider": null,
+          "model": "grok-4.7-xhigh",
+          "id": "grok-4.7-xhigh",
+          "name": "Grok 4.7 Extra High"
+        },
+        {
+          "provider": null,
+          "model": "grok-4.7-xhigh-fast",
+          "id": "grok-4.7-xhigh-fast",
+          "name": "Grok 4.7 Extra High Fast​​"
+        },
+        {
+          "provider": null,
+          "model": "cursor-grok-4.6-low",
+          "id": "cursor-grok-4.6-low",
+          "name": "Grok 4.6 Low"
+        },
+        {
+          "provider": null,
+          "model": "cursor-grok-4.6-low-fast",
+          "id": "cursor-grok-4.6-low-fast",
+          "name": "Grok 4.6 Low Fast"
+        },
+        {
+          "provider": null,
+          "model": "cursor-grok-4.6-medium",
+          "id": "cursor-grok-4.6-medium",
+          "name": "Grok 4.6 Medium"
+        },
+        {
+          "provider": null,
+          "model": "cursor-grok-4.6-medium-fast",
+          "id": "cursor-grok-4.6-medium-fast",
+          "name": "Grok 4.6 Medium Fast"
+        },
+        {
+          "provider": null,
+          "model": "cursor-grok-4.6-high",
+          "id": "cursor-grok-4.6-high",
+          "name": "Grok 4.6"
+        },
+        {
+          "provider": null,
+          "model": "cursor-grok-4.6-high-fast",
+          "id": "cursor-grok-4.6-high-fast",
+          "name": "Grok 4.6 Fast"
+        },
+        {
+          "provider": null,
+          "model": "cursor-grok-4.6-xhigh",
+          "id": "cursor-grok-4.6-xhigh",
+          "name": "Grok 4.6 Extra High"
+        },
+        {
+          "provider": null,
+          "model": "cursor-grok-4.6-xhigh-fast",
+          "id": "cursor-grok-4.6-xhigh-fast",
+          "name": "Grok 4.6 Extra High Fast"
+        },
+        {
+          "provider": null,
+          "model": "composer-2.5-fast",
+          "id": "composer-2.5-fast",
+          "name": "Composer 2.5 Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-5-low",
+          "id": "claude-opus-5-5-low",
+          "name": "Claude Opus 5.5 1M Low"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-5-low-fast",
+          "id": "claude-opus-5-5-low-fast",
+          "name": "Claude Opus 5.5 1M Low Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-5-medium",
+          "id": "claude-opus-5-5-medium",
+          "name": "Claude Opus 5.5 1M"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-5-medium-fast",
+          "id": "claude-opus-5-5-medium-fast",
+          "name": "Claude Opus 5.5 1M Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-5-high",
+          "id": "claude-opus-5-5-high",
+          "name": "Claude Opus 5.5 1M High"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-5-high-fast",
+          "id": "claude-opus-5-5-high-fast",
+          "name": "Claude Opus 5.5 1M High Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-5-xhigh",
+          "id": "claude-opus-5-5-xhigh",
+          "name": "Claude Opus 5.5 1M Extra High"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-5-xhigh-fast",
+          "id": "claude-opus-5-5-xhigh-fast",
+          "name": "Claude Opus 5.5 1M Extra High Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-5-max",
+          "id": "claude-opus-5-5-max",
+          "name": "Claude Opus 5.5 1M Max"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-5-max-fast",
+          "id": "claude-opus-5-5-max-fast",
+          "name": "Claude Opus 5.5 1M Max Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-low",
+          "id": "claude-opus-5-low",
+          "name": "Claude Opus 5 1M Low"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-low-fast",
+          "id": "claude-opus-5-low-fast",
+          "name": "Claude Opus 5 1M Low Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-medium",
+          "id": "claude-opus-5-medium",
+          "name": "Claude Opus 5 1M Medium"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-medium-fast",
+          "id": "claude-opus-5-medium-fast",
+          "name": "Claude Opus 5 1M Medium Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-high",
+          "id": "claude-opus-5-high",
+          "name": "Claude Opus 5 1M"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-high-fast",
+          "id": "claude-opus-5-high-fast",
+          "name": "Claude Opus 5 1M Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-thinking-low",
+          "id": "claude-opus-5-thinking-low",
+          "name": "Claude Opus 5 1M Low Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-thinking-low-fast",
+          "id": "claude-opus-5-thinking-low-fast",
+          "name": "Claude Opus 5 1M Low Thinking Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-thinking-medium",
+          "id": "claude-opus-5-thinking-medium",
+          "name": "Claude Opus 5 1M Medium Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-thinking-medium-fast",
+          "id": "claude-opus-5-thinking-medium-fast",
+          "name": "Claude Opus 5 1M Medium Thinking Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-thinking-xhigh",
+          "id": "claude-opus-5-thinking-xhigh",
+          "name": "Claude Opus 5 1M Extra High Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-thinking-xhigh-fast",
+          "id": "claude-opus-5-thinking-xhigh-fast",
+          "name": "Claude Opus 5 1M Extra High Thinking Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-thinking-max",
+          "id": "claude-opus-5-thinking-max",
+          "name": "Claude Opus 5 1M Max Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-5-thinking-max-fast",
+          "id": "claude-opus-5-thinking-max-fast",
+          "name": "Claude Opus 5 1M Max Thinking Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-8-low",
+          "id": "claude-opus-4-8-low",
+          "name": "Claude Opus 4.8 1M Low"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-8-medium",
+          "id": "claude-opus-4-8-medium",
+          "name": "Claude Opus 4.8 1M Medium"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-8-high",
+          "id": "claude-opus-4-8-high",
+          "name": "Claude Opus 4.8 1M"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-8-xhigh",
+          "id": "claude-opus-4-8-xhigh",
+          "name": "Claude Opus 4.8 1M Extra High"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-8-max",
+          "id": "claude-opus-4-8-max",
+          "name": "Claude Opus 4.8 1M Max"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-8-thinking-low",
+          "id": "claude-opus-4-8-thinking-low",
+          "name": "Claude Opus 4.8 1M Low Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-8-thinking-medium",
+          "id": "claude-opus-4-8-thinking-medium",
+          "name": "Claude Opus 4.8 1M Medium Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-8-thinking-high",
+          "id": "claude-opus-4-8-thinking-high",
+          "name": "Claude Opus 4.8 1M Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-8-thinking-xhigh",
+          "id": "claude-opus-4-8-thinking-xhigh",
+          "name": "Claude Opus 4.8 1M Extra High Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-8-thinking-max",
+          "id": "claude-opus-4-8-thinking-max",
+          "name": "Claude Opus 4.8 1M Max Thinking"
+        },
+        {
+          "provider": null,
+          "model": "gemini-4-neon-low",
+          "id": "gemini-4-neon-low",
+          "name": "Gemini 4 Neon Low"
+        },
+        {
+          "provider": null,
+          "model": "gemini-4-neon-medium",
+          "id": "gemini-4-neon-medium",
+          "name": "Gemini 4 Neon Medium"
+        },
+        {
+          "provider": null,
+          "model": "gemini-4-neon-high",
+          "id": "gemini-4-neon-high",
+          "name": "Gemini 4 Neon High"
+        },
+        {
+          "provider": null,
+          "model": "gemini-4-neon-xhigh",
+          "id": "gemini-4-neon-xhigh",
+          "name": "Gemini 4 Neon Extra High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.2-sol-low",
+          "id": "gpt-6.2-sol-low",
+          "name": "GPT-6.2 Sol Low"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.2-sol-low-fast",
+          "id": "gpt-6.2-sol-low-fast",
+          "name": "GPT-6.2 Sol Low Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.2-sol-medium",
+          "id": "gpt-6.2-sol-medium",
+          "name": "GPT-6.2 Sol Medium"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.2-sol-medium-fast",
+          "id": "gpt-6.2-sol-medium-fast",
+          "name": "GPT-6.2 Sol Medium Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.2-sol-high",
+          "id": "gpt-6.2-sol-high",
+          "name": "GPT-6.2 Sol High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.2-sol-high-fast",
+          "id": "gpt-6.2-sol-high-fast",
+          "name": "GPT-6.2 Sol High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.2-sol-xhigh",
+          "id": "gpt-6.2-sol-xhigh",
+          "name": "GPT-6.2 Sol Extra High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.2-sol-xhigh-fast",
+          "id": "gpt-6.2-sol-xhigh-fast",
+          "name": "GPT-6.2 Sol Extra High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.2-sol-max",
+          "id": "gpt-6.2-sol-max",
+          "name": "GPT-6.2 Sol Max"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.2-sol-max-fast",
+          "id": "gpt-6.2-sol-max-fast",
+          "name": "GPT-6.2 Sol Max Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.1-sol-low",
+          "id": "gpt-6.1-sol-low",
+          "name": "GPT-6.1 Sol Low"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.1-sol-low-fast",
+          "id": "gpt-6.1-sol-low-fast",
+          "name": "GPT-6.1 Sol Low Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.1-sol-medium",
+          "id": "gpt-6.1-sol-medium",
+          "name": "GPT-6.1 Sol Medium"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.1-sol-medium-fast",
+          "id": "gpt-6.1-sol-medium-fast",
+          "name": "GPT-6.1 Sol Medium Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.1-sol-high",
+          "id": "gpt-6.1-sol-high",
+          "name": "GPT-6.1 Sol High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.1-sol-high-fast",
+          "id": "gpt-6.1-sol-high-fast",
+          "name": "GPT-6.1 Sol High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.1-sol-xhigh",
+          "id": "gpt-6.1-sol-xhigh",
+          "name": "GPT-6.1 Sol Extra High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.1-sol-xhigh-fast",
+          "id": "gpt-6.1-sol-xhigh-fast",
+          "name": "GPT-6.1 Sol Extra High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.1-sol-max",
+          "id": "gpt-6.1-sol-max",
+          "name": "GPT-6.1 Sol Max"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.1-sol-max-fast",
+          "id": "gpt-6.1-sol-max-fast",
+          "name": "GPT-6.1 Sol Max Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-sol-none",
+          "id": "gpt-6-sol-none",
+          "name": "GPT-6 Sol None"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-sol-none-fast",
+          "id": "gpt-6-sol-none-fast",
+          "name": "GPT-6 Sol None Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-sol-low",
+          "id": "gpt-6-sol-low",
+          "name": "GPT-6 Sol Low"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-sol-low-fast",
+          "id": "gpt-6-sol-low-fast",
+          "name": "GPT-6 Sol Low Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-sol-medium",
+          "id": "gpt-6-sol-medium",
+          "name": "GPT-6 Sol Medium"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-sol-medium-fast",
+          "id": "gpt-6-sol-medium-fast",
+          "name": "GPT-6 Sol Medium Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-sol-high",
+          "id": "gpt-6-sol-high",
+          "name": "GPT-6 Sol High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-sol-high-fast",
+          "id": "gpt-6-sol-high-fast",
+          "name": "GPT-6 Sol High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-sol-xhigh",
+          "id": "gpt-6-sol-xhigh",
+          "name": "GPT-6 Sol Extra High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-sol-xhigh-fast",
+          "id": "gpt-6-sol-xhigh-fast",
+          "name": "GPT-6 Sol Extra High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-sol-max",
+          "id": "gpt-6-sol-max",
+          "name": "GPT-6 Sol Max"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-sol-max-fast",
+          "id": "gpt-6-sol-max-fast",
+          "name": "GPT-6 Sol Max Fast"
+        },
+        {
+          "provider": null,
+          "model": "gemini-4-carbon-low",
+          "id": "gemini-4-carbon-low",
+          "name": "Gemini 4 Carbon Low"
+        },
+        {
+          "provider": null,
+          "model": "gemini-4-carbon-medium",
+          "id": "gemini-4-carbon-medium",
+          "name": "Gemini 4 Carbon Medium"
+        },
+        {
+          "provider": null,
+          "model": "gemini-4-carbon-high",
+          "id": "gemini-4-carbon-high",
+          "name": "Gemini 4 Carbon High"
+        },
+        {
+          "provider": null,
+          "model": "gemini-4-hydrogen-low",
+          "id": "gemini-4-hydrogen-low",
+          "name": "Gemini 4 Hydrogen Low"
+        },
+        {
+          "provider": null,
+          "model": "gemini-4-hydrogen-medium",
+          "id": "gemini-4-hydrogen-medium",
+          "name": "Gemini 4 Hydrogen Medium"
+        },
+        {
+          "provider": null,
+          "model": "gemini-4-hydrogen-high",
+          "id": "gemini-4-hydrogen-high",
+          "name": "Gemini 4 Hydrogen High"
+        },
+        {
+          "provider": null,
+          "model": "gemini-4-hydrogen-xhigh",
+          "id": "gemini-4-hydrogen-xhigh",
+          "name": "Gemini 4 Hydrogen Extra High"
+        },
+        {
+          "provider": null,
+          "model": "gemini-4-argon-low",
+          "id": "gemini-4-argon-low",
+          "name": "Gemini 4 Argon Low"
+        },
+        {
+          "provider": null,
+          "model": "gemini-4-argon-medium",
+          "id": "gemini-4-argon-medium",
+          "name": "Gemini 4 Argon Medium"
+        },
+        {
+          "provider": null,
+          "model": "gemini-4-argon-high",
+          "id": "gemini-4-argon-high",
+          "name": "Gemini 4 Argon High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-sol-none",
+          "id": "gpt-5.6-sol-none",
+          "name": "GPT-5.6 Sol 1M None"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-sol-none-fast",
+          "id": "gpt-5.6-sol-none-fast",
+          "name": "GPT-5.6 Sol 1M None Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-sol-low",
+          "id": "gpt-5.6-sol-low",
+          "name": "GPT-5.6 Sol 1M Low"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-sol-low-fast",
+          "id": "gpt-5.6-sol-low-fast",
+          "name": "GPT-5.6 Sol 1M Low Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-sol-medium",
+          "id": "gpt-5.6-sol-medium",
+          "name": "GPT-5.6 Sol 1M"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-sol-medium-fast",
+          "id": "gpt-5.6-sol-medium-fast",
+          "name": "GPT-5.6 Sol 1M Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-sol-max",
+          "id": "gpt-5.6-sol-max",
+          "name": "GPT-5.6 Sol 1M Max"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-sol-max-fast",
+          "id": "gpt-5.6-sol-max-fast",
+          "name": "GPT-5.6 Sol 1M Max Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.5-none",
+          "id": "gpt-5.5-none",
+          "name": "GPT-5.5 1M None"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.5-none-fast",
+          "id": "gpt-5.5-none-fast",
+          "name": "GPT-5.5 None Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.5-low",
+          "id": "gpt-5.5-low",
+          "name": "GPT-5.5 1M Low"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.5-low-fast",
+          "id": "gpt-5.5-low-fast",
+          "name": "GPT-5.5 Low Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.5-medium",
+          "id": "gpt-5.5-medium",
+          "name": "GPT-5.5 1M"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.5-medium-fast",
+          "id": "gpt-5.5-medium-fast",
+          "name": "GPT-5.5 Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.5-high",
+          "id": "gpt-5.5-high",
+          "name": "GPT-5.5 1M High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.5-high-fast",
+          "id": "gpt-5.5-high-fast",
+          "name": "GPT-5.5 High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.5-extra-high",
+          "id": "gpt-5.5-extra-high",
+          "name": "GPT-5.5 1M Extra High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.5-extra-high-fast",
+          "id": "gpt-5.5-extra-high-fast",
+          "name": "GPT-5.5 Extra High Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-2-low",
+          "id": "claude-fable-5-2-low",
+          "name": "Claude Fable 5.2 1M Low (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-2-low-fast",
+          "id": "claude-fable-5-2-low-fast",
+          "name": "Claude Fable 5.2 1M Low Fast (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-2-medium",
+          "id": "claude-fable-5-2-medium",
+          "name": "Claude Fable 5.2 1M Medium (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-2-medium-fast",
+          "id": "claude-fable-5-2-medium-fast",
+          "name": "Claude Fable 5.2 1M Medium Fast (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-2-high",
+          "id": "claude-fable-5-2-high",
+          "name": "Claude Fable 5.2 1M (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-2-high-fast",
+          "id": "claude-fable-5-2-high-fast",
+          "name": "Claude Fable 5.2 1M Fast (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-2-xhigh",
+          "id": "claude-fable-5-2-xhigh",
+          "name": "Claude Fable 5.2 1M Extra High (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-2-xhigh-fast",
+          "id": "claude-fable-5-2-xhigh-fast",
+          "name": "Claude Fable 5.2 1M Extra High Fast (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-2-max",
+          "id": "claude-fable-5-2-max",
+          "name": "Claude Fable 5.2 1M Max (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-2-max-fast",
+          "id": "claude-fable-5-2-max-fast",
+          "name": "Claude Fable 5.2 1M Max Fast (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.3-astra-low",
+          "id": "gpt-6.3-astra-low",
+          "name": "GPT-6.3 Astra Low"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.3-astra-low-fast",
+          "id": "gpt-6.3-astra-low-fast",
+          "name": "GPT-6.3 Astra Low Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.3-astra-medium",
+          "id": "gpt-6.3-astra-medium",
+          "name": "GPT-6.3 Astra Medium"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.3-astra-medium-fast",
+          "id": "gpt-6.3-astra-medium-fast",
+          "name": "GPT-6.3 Astra Medium Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.3-astra-high",
+          "id": "gpt-6.3-astra-high",
+          "name": "GPT-6.3 Astra High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.3-astra-high-fast",
+          "id": "gpt-6.3-astra-high-fast",
+          "name": "GPT-6.3 Astra High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.3-astra-xhigh",
+          "id": "gpt-6.3-astra-xhigh",
+          "name": "GPT-6.3 Astra Extra High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.3-astra-xhigh-fast",
+          "id": "gpt-6.3-astra-xhigh-fast",
+          "name": "GPT-6.3 Astra Extra High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.3-astra-max",
+          "id": "gpt-6.3-astra-max",
+          "name": "GPT-6.3 Astra Max"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.3-astra-max-fast",
+          "id": "gpt-6.3-astra-max-fast",
+          "name": "GPT-6.3 Astra Max Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.2-astra-low",
+          "id": "gpt-6.2-astra-low",
+          "name": "GPT-6.2 Astra Low"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.2-astra-low-fast",
+          "id": "gpt-6.2-astra-low-fast",
+          "name": "GPT-6.2 Astra Low Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.2-astra-medium",
+          "id": "gpt-6.2-astra-medium",
+          "name": "GPT-6.2 Astra Medium"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.2-astra-medium-fast",
+          "id": "gpt-6.2-astra-medium-fast",
+          "name": "GPT-6.2 Astra Medium Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.2-astra-high",
+          "id": "gpt-6.2-astra-high",
+          "name": "GPT-6.2 Astra High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.2-astra-high-fast",
+          "id": "gpt-6.2-astra-high-fast",
+          "name": "GPT-6.2 Astra High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.2-astra-xhigh",
+          "id": "gpt-6.2-astra-xhigh",
+          "name": "GPT-6.2 Astra Extra High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.2-astra-xhigh-fast",
+          "id": "gpt-6.2-astra-xhigh-fast",
+          "name": "GPT-6.2 Astra Extra High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.2-astra-max",
+          "id": "gpt-6.2-astra-max",
+          "name": "GPT-6.2 Astra Max"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.2-astra-max-fast",
+          "id": "gpt-6.2-astra-max-fast",
+          "name": "GPT-6.2 Astra Max Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-astra-low",
+          "id": "gpt-6-astra-low",
+          "name": "GPT-6 Astra Low"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-astra-low-fast",
+          "id": "gpt-6-astra-low-fast",
+          "name": "GPT-6 Astra Low Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-astra-medium",
+          "id": "gpt-6-astra-medium",
+          "name": "GPT-6 Astra Medium"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-astra-medium-fast",
+          "id": "gpt-6-astra-medium-fast",
+          "name": "GPT-6 Astra Medium Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-astra-high",
+          "id": "gpt-6-astra-high",
+          "name": "GPT-6 Astra High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-astra-high-fast",
+          "id": "gpt-6-astra-high-fast",
+          "name": "GPT-6 Astra High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-astra-xhigh",
+          "id": "gpt-6-astra-xhigh",
+          "name": "GPT-6 Astra Extra High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-astra-xhigh-fast",
+          "id": "gpt-6-astra-xhigh-fast",
+          "name": "GPT-6 Astra Extra High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-astra-max",
+          "id": "gpt-6-astra-max",
+          "name": "GPT-6 Astra Max"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-astra-max-fast",
+          "id": "gpt-6-astra-max-fast",
+          "name": "GPT-6 Astra Max Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-1-low",
+          "id": "claude-fable-5-1-low",
+          "name": "Claude Fable 5.1 1M Low (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-1-medium",
+          "id": "claude-fable-5-1-medium",
+          "name": "Claude Fable 5.1 1M Medium (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-1-high",
+          "id": "claude-fable-5-1-high",
+          "name": "Claude Fable 5.1 1M (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-1-xhigh",
+          "id": "claude-fable-5-1-xhigh",
+          "name": "Claude Fable 5.1 1M Extra High (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-1-max",
+          "id": "claude-fable-5-1-max",
+          "name": "Claude Fable 5.1 1M Max (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-1-thinking-low",
+          "id": "claude-fable-5-1-thinking-low",
+          "name": "Claude Fable 5.1 1M Low Thinking (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-1-thinking-medium",
+          "id": "claude-fable-5-1-thinking-medium",
+          "name": "Claude Fable 5.1 1M Medium Thinking (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-1-thinking-high",
+          "id": "claude-fable-5-1-thinking-high",
+          "name": "Claude Fable 5.1 1M Thinking (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-1-thinking-xhigh",
+          "id": "claude-fable-5-1-thinking-xhigh",
+          "name": "Claude Fable 5.1 1M Extra High Thinking (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-1-thinking-max",
+          "id": "claude-fable-5-1-thinking-max",
+          "name": "Claude Fable 5.1 1M Max Thinking (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-low",
+          "id": "claude-fable-5-low",
+          "name": "Claude Fable 5 1M Low (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-medium",
+          "id": "claude-fable-5-medium",
+          "name": "Claude Fable 5 1M Medium (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-high",
+          "id": "claude-fable-5-high",
+          "name": "Claude Fable 5 1M (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-xhigh",
+          "id": "claude-fable-5-xhigh",
+          "name": "Claude Fable 5 1M Extra High (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-max",
+          "id": "claude-fable-5-max",
+          "name": "Claude Fable 5 1M Max (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-thinking-low",
+          "id": "claude-fable-5-thinking-low",
+          "name": "Claude Fable 5 1M Low Thinking (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-thinking-medium",
+          "id": "claude-fable-5-thinking-medium",
+          "name": "Claude Fable 5 1M Medium Thinking (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "claude-fable-5-thinking-max",
+          "id": "claude-fable-5-thinking-max",
+          "name": "Claude Fable 5 1M Max Thinking (NO ZDR)"
+        },
+        {
+          "provider": null,
+          "model": "cursor-grok-4.5-low",
+          "id": "cursor-grok-4.5-low",
+          "name": "Grok 4.5 Low"
+        },
+        {
+          "provider": null,
+          "model": "cursor-grok-4.5-low-fast",
+          "id": "cursor-grok-4.5-low-fast",
+          "name": "Grok 4.5 Low Fast"
+        },
+        {
+          "provider": null,
+          "model": "cursor-grok-4.5-medium",
+          "id": "cursor-grok-4.5-medium",
+          "name": "Grok 4.5 Medium"
+        },
+        {
+          "provider": null,
+          "model": "cursor-grok-4.5-medium-fast",
+          "id": "cursor-grok-4.5-medium-fast",
+          "name": "Grok 4.5 Medium Fast"
+        },
+        {
+          "provider": null,
+          "model": "gemini-3.8-flash-low",
+          "id": "gemini-3.8-flash-low",
+          "name": "Gemini 3.8 Flash Low"
+        },
+        {
+          "provider": null,
+          "model": "gemini-3.8-flash-medium",
+          "id": "gemini-3.8-flash-medium",
+          "name": "Gemini 3.8 Flash Medium"
+        },
+        {
+          "provider": null,
+          "model": "gemini-3.8-flash-high",
+          "id": "gemini-3.8-flash-high",
+          "name": "Gemini 3.8 Flash High"
+        },
+        {
+          "provider": null,
+          "model": "muse-spark-1.3-minimal",
+          "id": "muse-spark-1.3-minimal",
+          "name": "Muse Spark 1.3 1M Minimal"
+        },
+        {
+          "provider": null,
+          "model": "muse-spark-1.3-low",
+          "id": "muse-spark-1.3-low",
+          "name": "Muse Spark 1.3 1M Low"
+        },
+        {
+          "provider": null,
+          "model": "muse-spark-1.3-medium",
+          "id": "muse-spark-1.3-medium",
+          "name": "Muse Spark 1.3 1M Medium"
+        },
+        {
+          "provider": null,
+          "model": "muse-spark-1.3-high",
+          "id": "muse-spark-1.3-high",
+          "name": "Muse Spark 1.3 1M"
+        },
+        {
+          "provider": null,
+          "model": "muse-spark-1.3-xhigh",
+          "id": "muse-spark-1.3-xhigh",
+          "name": "Muse Spark 1.3 1M Extra High"
+        },
+        {
+          "provider": null,
+          "model": "muse-spark-1.3-max",
+          "id": "muse-spark-1.3-max",
+          "name": "Muse Spark 1.3 1M Max"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.1-terra-none",
+          "id": "gpt-6.1-terra-none",
+          "name": "GPT-6.1 Terra None"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.1-terra-none-fast",
+          "id": "gpt-6.1-terra-none-fast",
+          "name": "GPT-6.1 Terra None Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.1-terra-low",
+          "id": "gpt-6.1-terra-low",
+          "name": "GPT-6.1 Terra Low"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.1-terra-low-fast",
+          "id": "gpt-6.1-terra-low-fast",
+          "name": "GPT-6.1 Terra Low Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.1-terra-medium",
+          "id": "gpt-6.1-terra-medium",
+          "name": "GPT-6.1 Terra Medium"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.1-terra-medium-fast",
+          "id": "gpt-6.1-terra-medium-fast",
+          "name": "GPT-6.1 Terra Medium Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.1-terra-high",
+          "id": "gpt-6.1-terra-high",
+          "name": "GPT-6.1 Terra High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.1-terra-high-fast",
+          "id": "gpt-6.1-terra-high-fast",
+          "name": "GPT-6.1 Terra High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.1-terra-xhigh",
+          "id": "gpt-6.1-terra-xhigh",
+          "name": "GPT-6.1 Terra Extra High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.1-terra-xhigh-fast",
+          "id": "gpt-6.1-terra-xhigh-fast",
+          "name": "GPT-6.1 Terra Extra High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.1-terra-max",
+          "id": "gpt-6.1-terra-max",
+          "name": "GPT-6.1 Terra Max"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6.1-terra-max-fast",
+          "id": "gpt-6.1-terra-max-fast",
+          "name": "GPT-6.1 Terra Max Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-terra-none",
+          "id": "gpt-5.6-terra-none",
+          "name": "GPT-5.6 Terra 1M None"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-terra-none-fast",
+          "id": "gpt-5.6-terra-none-fast",
+          "name": "GPT-5.6 Terra 1M None Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-terra-low",
+          "id": "gpt-5.6-terra-low",
+          "name": "GPT-5.6 Terra 1M Low"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-terra-low-fast",
+          "id": "gpt-5.6-terra-low-fast",
+          "name": "GPT-5.6 Terra 1M Low Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-terra-medium",
+          "id": "gpt-5.6-terra-medium",
+          "name": "GPT-5.6 Terra 1M"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-terra-medium-fast",
+          "id": "gpt-5.6-terra-medium-fast",
+          "name": "GPT-5.6 Terra 1M Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-terra-high",
+          "id": "gpt-5.6-terra-high",
+          "name": "GPT-5.6 Terra 1M High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-terra-high-fast",
+          "id": "gpt-5.6-terra-high-fast",
+          "name": "GPT-5.6 Terra 1M High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-terra-xhigh",
+          "id": "gpt-5.6-terra-xhigh",
+          "name": "GPT-5.6 Terra 1M Extra High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-terra-xhigh-fast",
+          "id": "gpt-5.6-terra-xhigh-fast",
+          "name": "GPT-5.6 Terra 1M Extra High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-terra-max",
+          "id": "gpt-5.6-terra-max",
+          "name": "GPT-5.6 Terra 1M Max"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-terra-max-fast",
+          "id": "gpt-5.6-terra-max-fast",
+          "name": "GPT-5.6 Terra 1M Max Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-sonnet-5-5-low",
+          "id": "claude-sonnet-5-5-low",
+          "name": "Claude Sonnet 5.5 Low"
+        },
+        {
+          "provider": null,
+          "model": "claude-sonnet-5-5-medium",
+          "id": "claude-sonnet-5-5-medium",
+          "name": "Claude Sonnet 5.5 Medium"
+        },
+        {
+          "provider": null,
+          "model": "claude-sonnet-5-5-high",
+          "id": "claude-sonnet-5-5-high",
+          "name": "Claude Sonnet 5.5 High"
+        },
+        {
+          "provider": null,
+          "model": "claude-sonnet-5-5-xhigh",
+          "id": "claude-sonnet-5-5-xhigh",
+          "name": "Claude Sonnet 5.5 Extra High"
+        },
+        {
+          "provider": null,
+          "model": "claude-sonnet-5-5-max",
+          "id": "claude-sonnet-5-5-max",
+          "name": "Claude Sonnet 5.5 Max"
+        },
+        {
+          "provider": null,
+          "model": "muse-wonder-1.0-minimal",
+          "id": "muse-wonder-1.0-minimal",
+          "name": "Muse Wonder Minimal"
+        },
+        {
+          "provider": null,
+          "model": "muse-wonder-1.0-low",
+          "id": "muse-wonder-1.0-low",
+          "name": "Muse Wonder Low"
+        },
+        {
+          "provider": null,
+          "model": "muse-wonder-1.0-medium",
+          "id": "muse-wonder-1.0-medium",
+          "name": "Muse Wonder Medium"
+        },
+        {
+          "provider": null,
+          "model": "muse-wonder-1.0-high",
+          "id": "muse-wonder-1.0-high",
+          "name": "Muse Wonder High"
+        },
+        {
+          "provider": null,
+          "model": "muse-wonder-1.0-xhigh",
+          "id": "muse-wonder-1.0-xhigh",
+          "name": "Muse Wonder Extra High"
+        },
+        {
+          "provider": null,
+          "model": "muse-wonder-1.0-max",
+          "id": "muse-wonder-1.0-max",
+          "name": "Muse Wonder Max"
+        },
+        {
+          "provider": null,
+          "model": "claude-sonnet-5-low",
+          "id": "claude-sonnet-5-low",
+          "name": "Claude Sonnet 5 1M Low"
+        },
+        {
+          "provider": null,
+          "model": "claude-sonnet-5-medium",
+          "id": "claude-sonnet-5-medium",
+          "name": "Claude Sonnet 5 1M Medium"
+        },
+        {
+          "provider": null,
+          "model": "claude-sonnet-5-high",
+          "id": "claude-sonnet-5-high",
+          "name": "Claude Sonnet 5 1M"
+        },
+        {
+          "provider": null,
+          "model": "claude-sonnet-5-xhigh",
+          "id": "claude-sonnet-5-xhigh",
+          "name": "Claude Sonnet 5 1M Extra High"
+        },
+        {
+          "provider": null,
+          "model": "claude-sonnet-5-max",
+          "id": "claude-sonnet-5-max",
+          "name": "Claude Sonnet 5 1M Max"
+        },
+        {
+          "provider": null,
+          "model": "claude-sonnet-5-thinking-low",
+          "id": "claude-sonnet-5-thinking-low",
+          "name": "Claude Sonnet 5 1M Low Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-sonnet-5-thinking-medium",
+          "id": "claude-sonnet-5-thinking-medium",
+          "name": "Claude Sonnet 5 1M Medium Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-sonnet-5-thinking-max",
+          "id": "claude-sonnet-5-thinking-max",
+          "name": "Claude Sonnet 5 1M Max Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-4.6-sonnet-medium",
+          "id": "claude-4.6-sonnet-medium",
+          "name": "Claude Sonnet 4.6 1M"
+        },
+        {
+          "provider": null,
+          "model": "claude-4.6-sonnet-medium-thinking",
+          "id": "claude-4.6-sonnet-medium-thinking",
+          "name": "Claude Sonnet 4.6 1M Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-7-low",
+          "id": "claude-opus-4-7-low",
+          "name": "Claude Opus 4.7 1M Low"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-7-low-fast",
+          "id": "claude-opus-4-7-low-fast",
+          "name": "Claude Opus 4.7 1M Low Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-7-medium",
+          "id": "claude-opus-4-7-medium",
+          "name": "Claude Opus 4.7 1M Medium"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-7-medium-fast",
+          "id": "claude-opus-4-7-medium-fast",
+          "name": "Claude Opus 4.7 1M Medium Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-7-high",
+          "id": "claude-opus-4-7-high",
+          "name": "Claude Opus 4.7 1M High"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-7-high-fast",
+          "id": "claude-opus-4-7-high-fast",
+          "name": "Claude Opus 4.7 1M High Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-7-xhigh",
+          "id": "claude-opus-4-7-xhigh",
+          "name": "Claude Opus 4.7 1M"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-7-xhigh-fast",
+          "id": "claude-opus-4-7-xhigh-fast",
+          "name": "Claude Opus 4.7 1M Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-7-max",
+          "id": "claude-opus-4-7-max",
+          "name": "Claude Opus 4.7 1M Max"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-7-max-fast",
+          "id": "claude-opus-4-7-max-fast",
+          "name": "Claude Opus 4.7 1M Max Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-7-thinking-low",
+          "id": "claude-opus-4-7-thinking-low",
+          "name": "Claude Opus 4.7 1M Low Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-7-thinking-low-fast",
+          "id": "claude-opus-4-7-thinking-low-fast",
+          "name": "Claude Opus 4.7 1M Low Thinking Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-7-thinking-medium",
+          "id": "claude-opus-4-7-thinking-medium",
+          "name": "Claude Opus 4.7 1M Medium Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-7-thinking-medium-fast",
+          "id": "claude-opus-4-7-thinking-medium-fast",
+          "name": "Claude Opus 4.7 1M Medium Thinking Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-7-thinking-high",
+          "id": "claude-opus-4-7-thinking-high",
+          "name": "Claude Opus 4.7 1M High Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-7-thinking-high-fast",
+          "id": "claude-opus-4-7-thinking-high-fast",
+          "name": "Claude Opus 4.7 1M High Thinking Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-7-thinking-xhigh",
+          "id": "claude-opus-4-7-thinking-xhigh",
+          "name": "Claude Opus 4.7 1M Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-7-thinking-xhigh-fast",
+          "id": "claude-opus-4-7-thinking-xhigh-fast",
+          "name": "Claude Opus 4.7 1M Thinking Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-7-thinking-max",
+          "id": "claude-opus-4-7-thinking-max",
+          "name": "Claude Opus 4.7 1M Max Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-opus-4-7-thinking-max-fast",
+          "id": "claude-opus-4-7-thinking-max-fast",
+          "name": "Claude Opus 4.7 1M Max Thinking Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.4-low",
+          "id": "gpt-5.4-low",
+          "name": "GPT-5.4 1M Low"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.4-medium",
+          "id": "gpt-5.4-medium",
+          "name": "GPT-5.4 1M"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.4-medium-fast",
+          "id": "gpt-5.4-medium-fast",
+          "name": "GPT-5.4 Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.4-high",
+          "id": "gpt-5.4-high",
+          "name": "GPT-5.4 1M High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.4-high-fast",
+          "id": "gpt-5.4-high-fast",
+          "name": "GPT-5.4 High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.4-xhigh",
+          "id": "gpt-5.4-xhigh",
+          "name": "GPT-5.4 1M Extra High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.4-xhigh-fast",
+          "id": "gpt-5.4-xhigh-fast",
+          "name": "GPT-5.4 Extra High Fast"
+        },
+        {
+          "provider": null,
+          "model": "claude-4.6-opus-high",
+          "id": "claude-4.6-opus-high",
+          "name": "Claude Opus 4.6 1M"
+        },
+        {
+          "provider": null,
+          "model": "claude-4.6-opus-max",
+          "id": "claude-4.6-opus-max",
+          "name": "Claude Opus 4.6 1M Max"
+        },
+        {
+          "provider": null,
+          "model": "claude-4.6-opus-high-thinking",
+          "id": "claude-4.6-opus-high-thinking",
+          "name": "Claude Opus 4.6 1M Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-4.6-opus-max-thinking",
+          "id": "claude-4.6-opus-max-thinking",
+          "name": "Claude Opus 4.6 1M Max Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-4.5-opus-high",
+          "id": "claude-4.5-opus-high",
+          "name": "Claude Opus 4.5"
+        },
+        {
+          "provider": null,
+          "model": "claude-4.5-opus-high-thinking",
+          "id": "claude-4.5-opus-high-thinking",
+          "name": "Claude Opus 4.5 Thinking"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.2-low",
+          "id": "gpt-5.2-low",
+          "name": "GPT-5.2 Low"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.2-low-fast",
+          "id": "gpt-5.2-low-fast",
+          "name": "GPT-5.2 Low Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.2-fast",
+          "id": "gpt-5.2-fast",
+          "name": "GPT-5.2 Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.2-high",
+          "id": "gpt-5.2-high",
+          "name": "GPT-5.2 High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.2-high-fast",
+          "id": "gpt-5.2-high-fast",
+          "name": "GPT-5.2 High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.2-xhigh",
+          "id": "gpt-5.2-xhigh",
+          "name": "GPT-5.2 Extra High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.2-xhigh-fast",
+          "id": "gpt-5.2-xhigh-fast",
+          "name": "GPT-5.2 Extra High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-luna-none",
+          "id": "gpt-6-luna-none",
+          "name": "GPT-6 Luna None"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-luna-none-fast",
+          "id": "gpt-6-luna-none-fast",
+          "name": "GPT-6 Luna None Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-luna-low",
+          "id": "gpt-6-luna-low",
+          "name": "GPT-6 Luna Low"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-luna-low-fast",
+          "id": "gpt-6-luna-low-fast",
+          "name": "GPT-6 Luna Low Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-luna-medium",
+          "id": "gpt-6-luna-medium",
+          "name": "GPT-6 Luna Medium"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-luna-medium-fast",
+          "id": "gpt-6-luna-medium-fast",
+          "name": "GPT-6 Luna Medium Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-luna-high",
+          "id": "gpt-6-luna-high",
+          "name": "GPT-6 Luna High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-luna-high-fast",
+          "id": "gpt-6-luna-high-fast",
+          "name": "GPT-6 Luna High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-luna-xhigh",
+          "id": "gpt-6-luna-xhigh",
+          "name": "GPT-6 Luna Extra High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-luna-xhigh-fast",
+          "id": "gpt-6-luna-xhigh-fast",
+          "name": "GPT-6 Luna Extra High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-luna-max",
+          "id": "gpt-6-luna-max",
+          "name": "GPT-6 Luna Max"
+        },
+        {
+          "provider": null,
+          "model": "gpt-6-luna-max-fast",
+          "id": "gpt-6-luna-max-fast",
+          "name": "GPT-6 Luna Max Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-luna-none",
+          "id": "gpt-5.6-luna-none",
+          "name": "GPT-5.6 Luna 1M None"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-luna-none-fast",
+          "id": "gpt-5.6-luna-none-fast",
+          "name": "GPT-5.6 Luna 1M None Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-luna-low",
+          "id": "gpt-5.6-luna-low",
+          "name": "GPT-5.6 Luna 1M Low"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-luna-low-fast",
+          "id": "gpt-5.6-luna-low-fast",
+          "name": "GPT-5.6 Luna 1M Low Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-luna-medium",
+          "id": "gpt-5.6-luna-medium",
+          "name": "GPT-5.6 Luna 1M"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-luna-medium-fast",
+          "id": "gpt-5.6-luna-medium-fast",
+          "name": "GPT-5.6 Luna 1M Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-luna-high-fast",
+          "id": "gpt-5.6-luna-high-fast",
+          "name": "GPT-5.6 Luna 1M High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-luna-xhigh",
+          "id": "gpt-5.6-luna-xhigh",
+          "name": "GPT-5.6 Luna 1M Extra High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-luna-xhigh-fast",
+          "id": "gpt-5.6-luna-xhigh-fast",
+          "name": "GPT-5.6 Luna 1M Extra High Fast"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-luna-max",
+          "id": "gpt-5.6-luna-max",
+          "name": "GPT-5.6 Luna 1M Max"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.6-luna-max-fast",
+          "id": "gpt-5.6-luna-max-fast",
+          "name": "GPT-5.6 Luna 1M Max Fast"
+        },
+        {
+          "provider": null,
+          "model": "gemini-3.1-pro",
+          "id": "gemini-3.1-pro",
+          "name": "Gemini 3.1 Pro"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.4-mini-none",
+          "id": "gpt-5.4-mini-none",
+          "name": "GPT-5.4 Mini None"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.4-mini-low",
+          "id": "gpt-5.4-mini-low",
+          "name": "GPT-5.4 Mini Low"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.4-mini-medium",
+          "id": "gpt-5.4-mini-medium",
+          "name": "GPT-5.4 Mini"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.4-mini-high",
+          "id": "gpt-5.4-mini-high",
+          "name": "GPT-5.4 Mini High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.4-mini-xhigh",
+          "id": "gpt-5.4-mini-xhigh",
+          "name": "GPT-5.4 Mini Extra High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.4-nano-none",
+          "id": "gpt-5.4-nano-none",
+          "name": "GPT-5.4 Nano None"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.4-nano-low",
+          "id": "gpt-5.4-nano-low",
+          "name": "GPT-5.4 Nano Low"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.4-nano-medium",
+          "id": "gpt-5.4-nano-medium",
+          "name": "GPT-5.4 Nano"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.4-nano-high",
+          "id": "gpt-5.4-nano-high",
+          "name": "GPT-5.4 Nano High"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.4-nano-xhigh",
+          "id": "gpt-5.4-nano-xhigh",
+          "name": "GPT-5.4 Nano Extra High"
+        },
+        {
+          "provider": null,
+          "model": "claude-haiku-5-5-low",
+          "id": "claude-haiku-5-5-low",
+          "name": "Claude Haiku 5.5 Low No Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-haiku-5-5-medium",
+          "id": "claude-haiku-5-5-medium",
+          "name": "Claude Haiku 5.5 Medium No Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-haiku-5-5-high",
+          "id": "claude-haiku-5-5-high",
+          "name": "Claude Haiku 5.5 High No Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-haiku-5-5-xhigh",
+          "id": "claude-haiku-5-5-xhigh",
+          "name": "Claude Haiku 5.5 Extra High No Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-haiku-5-5-max",
+          "id": "claude-haiku-5-5-max",
+          "name": "Claude Haiku 5.5 Max No Thinking"
+        },
+        {
+          "provider": null,
+          "model": "claude-haiku-5-5-thinking-low",
+          "id": "claude-haiku-5-5-thinking-low",
+          "name": "Claude Haiku 5.5 Low"
+        },
+        {
+          "provider": null,
+          "model": "claude-haiku-5-5-thinking-medium",
+          "id": "claude-haiku-5-5-thinking-medium",
+          "name": "Claude Haiku 5.5 Medium"
+        },
+        {
+          "provider": null,
+          "model": "claude-haiku-5-5-thinking-high",
+          "id": "claude-haiku-5-5-thinking-high",
+          "name": "Claude Haiku 5.5 High"
+        },
+        {
+          "provider": null,
+          "model": "claude-haiku-5-5-thinking-xhigh",
+          "id": "claude-haiku-5-5-thinking-xhigh",
+          "name": "Claude Haiku 5.5 Extra High"
+        },
+        {
+          "provider": null,
+          "model": "claude-haiku-5-5-thinking-max",
+          "id": "claude-haiku-5-5-thinking-max",
+          "name": "Claude Haiku 5.5 Max"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.1-low",
+          "id": "gpt-5.1-low",
+          "name": "GPT-5.1 Low"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.1",
+          "id": "gpt-5.1",
+          "name": "GPT-5.1"
+        },
+        {
+          "provider": null,
+          "model": "gpt-5.1-high",
+          "id": "gpt-5.1-high",
+          "name": "GPT-5.1 High"
+        },
+        {
+          "provider": null,
+          "model": "gemini-3-flash",
+          "id": "gemini-3-flash",
+          "name": "Gemini 3 Flash"
+        },
+        {
+          "provider": null,
+          "model": "gemini-3.5-flash",
+          "id": "gemini-3.5-flash",
+          "name": "Gemini 3.5 Flash"
+        },
+        {
+          "provider": null,
+          "model": "claude-4-sonnet",
+          "id": "claude-4-sonnet",
+          "name": "Claude Sonnet 4"
+        },
+        {
+          "provider": null,
+          "model": "claude-4-sonnet-thinking",
+          "id": "claude-4-sonnet-thinking",
+          "name": "Claude Sonnet 4 Thinking"
+        },
+        {
+          "provider": null,
+          "model": "kimi-k3-low",
+          "id": "kimi-k3-low",
+          "name": "Kimi K3 Low"
+        },
+        {
+          "provider": null,
+          "model": "kimi-k3-high",
+          "id": "kimi-k3-high",
+          "name": "Kimi K3 High"
+        },
+        {
+          "provider": null,
+          "model": "kimi-k3-max",
+          "id": "kimi-k3-max",
+          "name": "Kimi K3"
+        },
+        {
+          "provider": null,
+          "model": "kimi-k2.7-code",
+          "id": "kimi-k2.7-code",
+          "name": "Kimi K2.7 Code"
+        },
+        {
+          "provider": null,
+          "model": "glm-5.2-high",
+          "id": "glm-5.2-high",
+          "name": "GLM 5.2"
+        },
+        {
+          "provider": null,
+          "model": "glm-5.2-max",
+          "id": "glm-5.2-max",
+          "name": "GLM 5.2 Max"
+        },
+        {
+          "provider": null,
+          "model": "glm-5p3-low",
+          "id": "glm-5p3-low",
+          "name": "GLM 5.3 Low"
+        },
+        {
+          "provider": null,
+          "model": "glm-5p3-high",
+          "id": "glm-5p3-high",
+          "name": "GLM 5.3 High"
+        },
+        {
+          "provider": null,
+          "model": "glm-5p3-max",
+          "id": "glm-5p3-max",
+          "name": "GLM 5.3 Max"
+        },
+        {
+          "provider": null,
+          "model": "glm-5p3-flash-low",
+          "id": "glm-5p3-flash-low",
+          "name": "GLM 5.3 Flash Low"
+        },
+        {
+          "provider": null,
+          "model": "glm-5p3-flash-high",
+          "id": "glm-5p3-flash-high",
+          "name": "GLM 5.3 Flash High"
+        },
+        {
+          "provider": null,
+          "model": "glm-5p3-flash-max",
+          "id": "glm-5p3-flash-max",
+          "name": "GLM 5.3 Flash Max"
+        },
+        {
+          "provider": null,
+          "model": "deepseek-v41-flash-1017-none",
+          "id": "deepseek-v41-flash-1017-none",
+          "name": "DeepSeek V4.1 Flash 1017 None"
+        },
+        {
+          "provider": null,
+          "model": "deepseek-v41-flash-1017-low",
+          "id": "deepseek-v41-flash-1017-low",
+          "name": "DeepSeek V4.1 Flash 1017 Low"
+        },
+        {
+          "provider": null,
+          "model": "deepseek-v41-flash-1017-medium",
+          "id": "deepseek-v41-flash-1017-medium",
+          "name": "DeepSeek V4.1 Flash 1017 Medium"
+        },
+        {
+          "provider": null,
+          "model": "deepseek-v41-flash-1017-high",
+          "id": "deepseek-v41-flash-1017-high",
+          "name": "DeepSeek V4.1 Flash 1017 High"
+        },
+        {
+          "provider": null,
+          "model": "deepseek-v41-flash-1017-max",
+          "id": "deepseek-v41-flash-1017-max",
+          "name": "DeepSeek V4.1 Flash 1017 Max"
+        },
+        {
+          "provider": null,
+          "model": "muse-ember-1.1-minimal",
+          "id": "muse-ember-1.1-minimal",
+          "name": "Muse Ember 1.1 Minimal"
+        },
+        {
+          "provider": null,
+          "model": "muse-ember-1.1-low",
+          "id": "muse-ember-1.1-low",
+          "name": "Muse Ember 1.1 Low"
+        },
+        {
+          "provider": null,
+          "model": "muse-ember-1.1-medium",
+          "id": "muse-ember-1.1-medium",
+          "name": "Muse Ember 1.1 Medium"
+        },
+        {
+          "provider": null,
+          "model": "muse-ember-1.1-high",
+          "id": "muse-ember-1.1-high",
+          "name": "Muse Ember 1.1 High"
+        },
+        {
+          "provider": null,
+          "model": "muse-ember-1.1-xhigh",
+          "id": "muse-ember-1.1-xhigh",
+          "name": "Muse Ember 1.1 Extra High"
+        },
+        {
+          "provider": null,
+          "model": "muse-ember-1.1-max",
+          "id": "muse-ember-1.1-max",
+          "name": "Muse Ember 1.1 Max"
+        }
+      ]
+    }
+  }
+}

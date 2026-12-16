@@ -1,0 +1,18 @@
+Your RSVP was received · Musicality, with intention.
+
+Salsa Segura
+
+Your RSVP was received
+
+You are on the main signup list for Musicality, with intention.. This is not artist acceptance or verified payment. Ari Rivera manages admission and confirms acceptance separately.
+No place is confirmed by the artist link. If you are waitlisted or unsure, contact the artist before paying. Salsa Segura does not process or verify external payments.
+Event: Musicality, with intention.
+When: Saturday, December 5, 2099 at 2:00 PM · America/New_York
+Artist: Ari Rivera
+City: new-york-city
+Event details: https://salsasegura.example/events/musicality
+Managing artist: https://salsasegura.example/i/ari-rivera
+Artist payment site: https://artist.example/payment
+
+You received this event notice because of a saved signup or your active managing-artist owner role.
+Signup, artist acceptance and externally handled payment are separate.

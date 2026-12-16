@@ -1,6 +1,6 @@
 # Listening to salsa: clave, tumbao, montuno
 
-This guide is for a beginner who wants to hear the parts of a salsa song, not to play them. It defines each term, says what to listen for and links a few discovery routes. No recording, lyric or transcription is reproduced here.
+You do not need to play an instrument to hear the parts of a salsa song. This guide is for a beginner who wants to listen more closely. It defines each term, says what to listen for and links a few discovery routes. No recording, lyric or transcription is reproduced here.
 
 ## Start with the pulse
 
@@ -69,7 +69,7 @@ How to hear it: keep counting through the silence. The band usually re-enters on
 2. **Clave:** clap five strokes over those two bars.
 3. **Bass and conga:** find the anticipated bass note and the conga's open tones.
 
-Repeat with one song before moving to another. Hearing improves with short, repeated listens.
+Take your time and enjoy the music. Repeat with one song before moving to another; hearing improves with short, repeated listens.
 
 ## Discovery
 

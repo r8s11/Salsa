@@ -4,6 +4,7 @@ import { TOP_FRIEND_LABELS, topFriendHref, type TopFriend } from "../../entities
 import { errorMessage, useTopFriendSearch } from "../hooks/useEntityWorkspace";
 import type { DjProfile, WorkspaceTopFriend } from "../model";
 import WorkspaceField from "./WorkspaceField";
+import { LiquidMetalField } from "@/components/ui/LiquidMetalField";
 import WorkspaceStatus from "./WorkspaceStatus";
 
 const POSITIONS = [1, 2, 3, 4, 5, 6, 7] as const;
@@ -121,7 +122,9 @@ export default function DjTopSevenEditor({ dj, picks, onChange }: { dj: DjProfil
       <form className="ws-top7__search" role="search" onSubmit={runSearch}>
         <WorkspaceField label="Find a profile" hint="Search DJs and venues by name. Your followers are listed below; type to filter them by name or @username.">
           {(control) => (
-            <input {...control} className="admin-input" type="search" value={query} maxLength={80} onChange={(event) => setQuery(event.target.value)} />
+            <LiquidMetalField>
+              <input {...control} className="admin-input" type="search" value={query} maxLength={80} onChange={(event) => setQuery(event.target.value)} />
+            </LiquidMetalField>
           )}
         </WorkspaceField>
         <button type="submit" className="desk__action" disabled={query.trim().length === 1}>

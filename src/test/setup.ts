@@ -11,7 +11,7 @@ if (typeof Element.prototype.scrollIntoView !== "function") {
   Element.prototype.scrollIntoView = vi.fn();
 }
 
-// jsdom has no ResizeObserver; the liquid-glass search observes its field with one.
+// jsdom has no ResizeObserver; directory form fields may observe their box with one.
 // A no-op observer keeps mount effects safe without simulating layout.
 if (typeof window.ResizeObserver !== "function") {
   window.ResizeObserver = class {

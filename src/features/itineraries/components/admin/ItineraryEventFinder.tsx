@@ -1,6 +1,7 @@
 import "temporal-polyfill/global";
 import { useId, useMemo, useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
+import { LiquidMetalField } from "@/components/ui/LiquidMetalField";
 import { EVENT_TYPE_LABELS, getEventTypes } from "../../../events/model/types";
 import { neighborhoodLabel } from "../../../metros/model/neighborhood";
 import type { DatabaseEvent } from "../../../../types/events";
@@ -152,7 +153,7 @@ export default function ItineraryEventFinder({
       <div className="itinerary-finder__filters">
         <div className="admin-field itinerary-finder__search">
           <label htmlFor={`${idPrefix}-query`}>Search</label>
-          <div className="itinerary-finder__search-input">
+          <LiquidMetalField className="itinerary-finder__search-input">
             <Search size={16} aria-hidden="true" />
             <input
               id={`${idPrefix}-query`}
@@ -162,7 +163,7 @@ export default function ItineraryEventFinder({
               value={filters.query}
               onChange={(event) => set("query")(event.target.value)}
             />
-          </div>
+          </LiquidMetalField>
         </div>
         {select("style", "Style", "All styles", options.style)}
         {select("venue", "Venue", "All venues", options.venue)}

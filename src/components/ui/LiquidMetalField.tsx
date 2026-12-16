@@ -1,5 +1,5 @@
 import { useState, type HTMLAttributes } from "react";
-import { LiquidMetalBorder } from "./liquid-metal-border";
+import { LiquidMetalBorder } from "./LiquidMetalBorder";
 
 /**
  * Focus wrapper for one search field. It tracks focus inside the wrapper and

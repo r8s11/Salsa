@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen, within, type RenderResult } from "@testing-library/react";
+import { act, screen, within, type RenderResult } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Route, Routes } from "react-router-dom";
+import { renderRoutes } from "../test/renderRoutes";
 import AdminLayout from "./AdminLayout";
 
 const scrollIntoViewDescriptor = Object.getOwnPropertyDescriptor(Element.prototype, "scrollIntoView");
@@ -44,68 +44,60 @@ vi.mock("../contexts/useAuth", () => ({
   }),
 }));
 
-function makeTestQueryClient() {
-  return new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
+/** The account disclosure that wraps the trigger, opened or not. */
+function accountPanel() {
+  return screen.getByRole("button", { name: "Account menu" }).closest("details")!;
+}
+
+/** The topbar's account menu, the only scope that holds the operator controls. */
+function topbarMenu() {
+  return within(document.querySelector(".admin-topbar") as HTMLElement);
 }
 
 function renderLayout() {
-  const queryClient = makeTestQueryClient();
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={["/admin"]}>
-        <Routes>
-          <Route path="/admin" element={<AdminLayout />}>
-            <Route index element={<p>Dashboard content</p>} />
-          </Route>
-          <Route path="/account" element={<p>Account settings</p>} />
-        </Routes>
-      </MemoryRouter>
-    </QueryClientProvider>
+  return renderRoutes(
+    "/admin",
+    <Routes>
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<p>Dashboard content</p>} />
+      </Route>
+      <Route path="/account" element={<p>Account settings</p>} />
+    </Routes>
   );
 }
 
 function renderLayoutAt(path: string) {
-  const queryClient = makeTestQueryClient();
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[path]}>
-        <Routes>
-          <Route path="/admin" element={<AdminLayout />}>
-            <Route index element={<p>Dashboard content</p>} />
-            <Route path="*" element={<p>Workspace content</p>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>
-    </QueryClientProvider>
+  return renderRoutes(
+    path,
+    <Routes>
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<p>Dashboard content</p>} />
+        <Route path="*" element={<p>Workspace content</p>} />
+      </Route>
+    </Routes>
   );
 }
 
 function renderHostLayoutAt(path: string) {
-  const queryClient = makeTestQueryClient();
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[path]}>
-        <Routes>
-          <Route path="/host" element={<AdminLayout />}>
-            <Route index element={<p>Host dashboard</p>} />
-            <Route path="events" element={<p>Host events</p>} />
-            <Route path="events/new" element={<p>Host create event</p>} />
-            <Route path="events/import" element={<p>Host import</p>} />
-            <Route path="events/:eventId" element={<p>Host event detail</p>} />
-            <Route path="events/:eventId/edit" element={<p>Host edit event</p>} />
-            <Route path="events/:eventId/attendees" element={<p>Host attendees</p>} />
-            <Route path="events/:eventId/check-in" element={<p>Host check-in</p>} />
-            <Route path="organization" element={<p>Host organization</p>} />
-            <Route path=":segment/:id" element={<p>Host listing</p>} />
-            <Route path=":segment/:id/:section" element={<p>Host listing section</p>} />
-            <Route path="instructors/:id/events/:eventId" element={<p>Artist event editor</p>} />
-            <Route path="instructors/:id/events/:eventId/rsvps" element={<p>Artist roster</p>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>
-    </QueryClientProvider>
+  return renderRoutes(
+    path,
+    <Routes>
+      <Route path="/host" element={<AdminLayout />}>
+        <Route index element={<p>Host dashboard</p>} />
+        <Route path="events" element={<p>Host events</p>} />
+        <Route path="events/new" element={<p>Host create event</p>} />
+        <Route path="events/import" element={<p>Host import</p>} />
+        <Route path="events/:eventId" element={<p>Host event detail</p>} />
+        <Route path="events/:eventId/edit" element={<p>Host edit event</p>} />
+        <Route path="events/:eventId/attendees" element={<p>Host attendees</p>} />
+        <Route path="events/:eventId/check-in" element={<p>Host check-in</p>} />
+        <Route path="organization" element={<p>Host organization</p>} />
+        <Route path=":segment/:id" element={<p>Host listing</p>} />
+        <Route path=":segment/:id/:section" element={<p>Host listing section</p>} />
+        <Route path="instructors/:id/events/:eventId" element={<p>Artist event editor</p>} />
+        <Route path="instructors/:id/events/:eventId/rsvps" element={<p>Artist roster</p>} />
+      </Route>
+    </Routes>
   );
 }
 
@@ -420,7 +412,7 @@ describe("AdminLayout", () => {
   it("account menu shows Appearance with System checked by default", async () => {
     const user = userEvent.setup();
     renderLayout();
-    const topbar = within(document.querySelector(".admin-topbar") as HTMLElement);
+    const topbar = topbarMenu();
     await user.click(topbar.getByRole("button", { name: "Account menu" }));
     await user.click(topbar.getByText("Appearance"));
     const systemOption = topbar.getByRole("radio", { name: "System" });
@@ -432,7 +424,7 @@ describe("AdminLayout", () => {
     vi.mocked(useTheme).mockReturnValue({ theme: "system", effectiveTheme: "light", setTheme });
     const user = userEvent.setup();
     renderLayout();
-    const topbar = within(document.querySelector(".admin-topbar") as HTMLElement);
+    const topbar = topbarMenu();
     await user.click(topbar.getByRole("button", { name: "Account menu" }));
     await user.click(topbar.getByText("Appearance"));
     await user.click(topbar.getByRole("radio", { name: "Dark" }));
@@ -444,33 +436,31 @@ describe("AdminLayout", () => {
     renderLayout();
     const trigger = screen.getByRole("button", { name: "Account menu" });
     await user.click(trigger);
-    await user.click(within(trigger.closest("details")!).getByText("Appearance"));
+    await user.click(within(accountPanel()).getByText("Appearance"));
     await user.tab();
     await user.keyboard("{Escape}");
-    expect(trigger.closest("details")).not.toHaveAttribute("open");
+    expect(accountPanel()).not.toHaveAttribute("open");
     expect(trigger).toHaveFocus();
   });
 
   it("dismisses on outside interaction without stealing focus and leaves inside controls usable", async () => {
     const user = userEvent.setup();
     renderLayout();
-    const trigger = screen.getByRole("button", { name: "Account menu" });
-    await user.click(trigger);
-    await user.click(within(trigger.closest("details")!).getByText("Appearance"));
-    await user.click(within(trigger.closest("details")!).getByRole("radio", { name: "Dark" }));
-    expect(trigger.closest("details")).toHaveAttribute("open");
+    await user.click(screen.getByRole("button", { name: "Account menu" }));
+    await user.click(within(accountPanel()).getByText("Appearance"));
+    await user.click(within(accountPanel()).getByRole("radio", { name: "Dark" }));
+    expect(accountPanel()).toHaveAttribute("open");
     const outside = screen.getByRole("button", { name: /^(Collapse|Expand) sidebar$/ });
     await user.click(outside);
-    expect(trigger.closest("details")).not.toHaveAttribute("open");
+    expect(accountPanel()).not.toHaveAttribute("open");
     expect(outside).toHaveFocus();
   });
 
   it("takes the Account action to the existing settings route", async () => {
     const user = userEvent.setup();
     renderLayout();
-    const trigger = screen.getByRole("button", { name: "Account menu" });
-    await user.click(trigger);
-    await user.click(within(trigger.closest("details")!).getByRole("link", { name: "Account" }));
+    await user.click(screen.getByRole("button", { name: "Account menu" }));
+    await user.click(within(accountPanel()).getByRole("link", { name: "Account" }));
     expect(screen.getByText("Account settings")).toBeInTheDocument();
   });
 
@@ -493,9 +483,7 @@ describe("AdminLayout", () => {
       expect(signOut).toHaveBeenCalledTimes(2);
       expect(signOut).toHaveBeenLastCalledWith("global");
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-      expect(
-        screen.getByRole("button", { name: "Account menu" }).closest("details")
-      ).not.toHaveAttribute("open");
+      expect(accountPanel()).not.toHaveAttribute("open");
     }
   );
 

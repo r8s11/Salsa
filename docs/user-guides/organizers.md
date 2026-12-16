@@ -1,6 +1,6 @@
 # Organizers
 
-Create and maintain event listings, review your submissions, and use the Host desk's organizer tools. Last checked locally November 9, 2026; release requires the migrations listed in [implementation status](improvements.md#verification-and-rollout).
+Use this guide to create and manage events for an organizer, review submissions, and work in the Host desk. Last checked locally November 9, 2026. Release requires the listed migrations before rollout.
 
 ## Get organizer access
 
@@ -137,7 +137,7 @@ Use this screen for the organizer's public/business information, not the persona
 
 ## Attendees and the door
 
-These tools apply to event records you are authorized to manage. They do not automatically import customers from the external ticket/RSVP link.
+Welcoming guests is easier when the roster is current. These tools apply to event records you are authorized to manage. They do not automatically import customers from the external ticket/RSVP link.
 
 ### Add to the roster
 
@@ -183,13 +183,15 @@ Keep the roster and these contact details private, and do not ask for sensitive 
 
 ## Share, cancel, or remove an event
 
-For a published event, use its public link and sharing controls to send it to dancers. [The dancer guide](dancers.md#tickets-calendars-and-sharing) explains posters, links, and calendars.
+Sharing your event helps it reach dancers. For a published event, use its public link and sharing controls to send it to dancers. [The dancer guide](dancers.md#tickets-calendars-and-sharing) explains posters, links, and calendars.
 
 For a cancellation or status change not offered in Host, contact Salsa Segura promptly with the event link and the cancellation details. **Cancel** beside a form normally leaves that form; it is not an event-cancellation action.
 
 **Delete Event** is destructive. Its confirmation states that it permanently removes the event and attendee records. Do not use deletion as a substitute for recording a cancellation or keeping historical information.
 
 ## If you are blocked
+
+If something is stopping you, these checks can help.
 
 - **No Create event or Import action:** check your active organizer membership and role. A personal account, listing claim, or organizer label alone is not enough.
 - **An event cannot be edited:** confirm it belongs to an organizer you actively own or manage.

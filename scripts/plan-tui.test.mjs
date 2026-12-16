@@ -780,7 +780,7 @@ describe('dependency view', () => {
   });
 });
 
-describe('id coverage 0-500', () => {
+describe('id coverage 0-1000', () => {
   const SESSION_DATA = {
     entries: {
       backlog: [entry({ id: 20, title: 'School offers', status: 'todo', needs: '10' })],
@@ -848,20 +848,20 @@ describe('id coverage 0-500', () => {
     expect(text).toContain('blocks — what waits for this task (0)');
     const unknown = applyKey(createState(), 'd', SESSION_DATA, SIZE).state;
     expect(renderFrame({ ...unknown, deps: { id: 500, cursor: 0 } }, SESSION_DATA, SIZE).join('\n'))
-      .toContain('ids 0–500');
+      .toContain('ids 0–1000');
   });
 
-  realPlan('covers the whole 0-500 range of the real plan', () => {
+  realPlan('covers the whole 0-1000 range of the real plan', () => {
     const data = loadPlanData();
     const report = coverage(data);
-    expect(report.total).toBe(501);
-    expect(report.indexed.length + report.fileOnly.length + report.absent.length).toBe(501);
+    expect(report.total).toBe(1001);
+    expect(report.indexed.length + report.fileOnly.length + report.absent.length).toBe(1001);
     expect(report.indexed).toContain(114);
     expect(report.fileOnly).toContain(1);
     expect(report.fileOnly.length).toBeGreaterThan(0);
     expect(report.fileOnly.every((id) => data.sessions.some((item) => item.id === id))).toBe(true);
     expect(report.absent).toContain(0);
-    expect(report.absent).toContain(500);
+    expect(report.absent.length).toBeGreaterThan(0);
     expect(data.sessions.length).toBeGreaterThan(400);
     expect(data.sessions.every((item) => item.title)).toBe(true);
   });
@@ -1012,13 +1012,13 @@ describe('model group picker', () => {
   });
 });
 
-describe('id list 0-500', () => {
+describe('id list 0-1000', () => {
   const data = loadPlanData();
 
   it('holds one row for every id, in order', () => {
-    expect(data.entries.ids).toHaveLength(501);
+    expect(data.entries.ids).toHaveLength(1001);
     expect(data.entries.ids[0].id).toBe(0);
-    expect(data.entries.ids[500].id).toBe(500);
+    expect(data.entries.ids[1000].id).toBe(1000);
     expect(data.entries.ids.every((item, index) => item.id === index)).toBe(true);
   });
 
@@ -1026,7 +1026,7 @@ describe('id list 0-500', () => {
     const known = data.entries.ids.find((item) => item.id === 114);
     expect(known.title).not.toBe('');
     expect(known.status).not.toBe('absent');
-    const absent = data.entries.ids.find((item) => item.id === 500);
+    const absent = data.entries.ids.find((item) => item.status === 'absent');
     expect(absent.status).toBe('absent');
     expect(absent.title).toBe('no task and no session file');
   });
@@ -1034,19 +1034,19 @@ describe('id list 0-500', () => {
   it('switches to the id list with 3 and opens the graph with Enter', () => {
     const switched = applyKey(createState(), '3', data, SIZE).state;
     expect(switched.source).toBe('ids');
-    expect(visibleEntries(data, switched)).toHaveLength(501);
+    expect(visibleEntries(data, switched)).toHaveLength(1001);
     const moved = applyKey(applyKey(switched, 'G', data, SIZE).state, 'k', data, SIZE).state;
-    expect(moved.cursor).toBe(499);
+    expect(moved.cursor).toBe(999);
     const opened = applyKey(switched, 'return', data, SIZE).state;
     expect(opened.mode).toBe('deps');
     const text = renderFrame(switched, data, SIZE).join('\n');
-    expect(text).toContain('IDs 0-500');
-    expect(text).toContain('501 ids');
+    expect(text).toContain('IDs 0-1000');
+    expect(text).toContain('1001 ids');
   });
 
   it('prints the id list as plain text', () => {
     const text = plainOutput(data, { source: 'ids' });
-    expect(text.split('\n')[0]).toBe('# Session ids 0-500 (501 of 501, document order)');
+    expect(text.split('\n')[0]).toBe('# Session ids 0-1000 (1001 of 1001, document order)');
     expect(text).toContain('no task and no session file');
   });
 });

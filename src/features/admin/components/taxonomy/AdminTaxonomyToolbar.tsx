@@ -1,4 +1,5 @@
 import { ChevronDown } from "lucide-react";
+import { LiquidMetalField } from "@/components/ui/LiquidMetalField";
 import type {
   TaxonomyCategory,
   TaxonomyFilters,
@@ -22,13 +23,15 @@ export default function AdminTaxonomyToolbar({
         <label className="admin-visually-hidden" htmlFor="taxonomy-search">
           Search taxonomy
         </label>
-        <input
-          id="taxonomy-search"
-          className="admin-input"
-          placeholder="Search taxonomy…"
-          value={filters.search}
-          onChange={(event) => update("search", event.target.value)}
-        />
+        <LiquidMetalField>
+          <input
+            id="taxonomy-search"
+            className="admin-input"
+            placeholder="Search taxonomy…"
+            value={filters.search}
+            onChange={(event) => update("search", event.target.value)}
+          />
+        </LiquidMetalField>
       </div>
 
       <label className="admin-field admin-taxonomy-toolbar__field">

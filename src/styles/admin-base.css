@@ -421,6 +421,25 @@ html:has(.admin-shell),
   color: var(--admin-text-strong);
 }
 
+/* Helper and error lines under the control. Margin stays 0: the field's
+   flex gap owns the spacing, in every admin form and dialog alike.
+   `admin-form__helper` is the same helper line outside AdminField
+   (taxonomy and venue forms, entity image field). */
+.admin-shell .admin-field__helper,
+.admin-shell .admin-form__helper {
+  margin: 0;
+  color: var(--admin-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.admin-shell .admin-field__error {
+  margin: 0;
+  color: var(--admin-danger-strong);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
 /* AdminEntityImageField: one intake surface (drop, paste, picker) and the
    current image beside its facts and action, so nothing staged ever scrolls
    away from the control that produced it. */
@@ -538,6 +557,25 @@ html:has(.admin-shell),
   color: var(--admin-text-primary);
   font-family: var(--font-body);
   font-size: 0.875rem;
+}
+
+/* The UA placeholder is #a9a9a9: 2.25:1 on the field ground. Muted ink measures 5.4:1. */
+.admin-shell .admin-input::placeholder,
+.admin-shell .admin-textarea::placeholder {
+  color: var(--admin-text-muted);
+  opacity: 1;
+}
+
+/* A value that cannot be edited reads as a record, not a field: quieter ground and ink,
+   default cursor. It stays focusable so the value can still be selected and copied. */
+.admin-shell .admin-input[readonly] {
+  background: var(--admin-surface-secondary);
+  color: var(--admin-text-muted);
+  cursor: default;
+}
+
+.admin-shell .liquid-metal-field {
+  border-radius: var(--admin-radius);
 }
 
 .admin-shell .admin-textarea {

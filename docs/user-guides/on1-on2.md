@@ -1,6 +1,6 @@
 # Salsa On1 and On2: what the difference is, and where to learn each
 
-Both are salsa. The difference is which beat you step on when you break, and that changes how the dance feels against the music.
+Both are salsa. The difference is which beat you step on when you break, and that changes how the dance feels against the music. Whichever style you meet first, you are learning salsa.
 
 ## The count
 
@@ -21,9 +21,9 @@ Counting out loud is the same `1-2-3 (pause) 5-6-7 (pause)`; only where you brea
 
 ## Where to learn each
 
-Salsa Segura does not currently tag events or schools by On1 or On2. The dance-style terms in the directory are Salsa, Bachata, Cha-Cha, Afro-Cuban, Merengue, Kizomba and Zouk, and 0 approved events carry an On1 or On2 tag as of December 12, 2026. So this page does not name a school as teaching either style: that would be a guess.
+Salsa Segura does not tag events or schools by On1 or On2. The dance-style terms in the directory are Salsa, Bachata, Cha-Cha, Afro-Cuban, Merengue, Kizomba and Zouk. As of December 12, 2026, approved event listings did not carry an On1 or On2 tag. So this page does not name a school as teaching either style: that would be a guess.
 
-To find a class:
+Ready to find a class? Here is a simple way to start:
 
 1. Open the [calendar](https://www.salsasegura.com/calendar) and choose the class filter, or pick your city on the [New York City events page](https://www.salsasegura.com/events/new-york-city).
 2. Read the class description: many say "On1" or "On2" even when the tag does not exist.

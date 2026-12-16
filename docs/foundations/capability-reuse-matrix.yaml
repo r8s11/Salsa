@@ -932,7 +932,7 @@ capabilities:
     documentation_references:
       - DESIGN.md
       - docs/foundations/media-access-contract.md
-      - docs/plans/sessions/170-entity-profile-gallery-decision.md
+      - docs/plans/sessions/completed/170-entity-profile-gallery-decision.md
     consumers: [308]
     potential_consuming_sessions: [419, 420, 425]
     ownership:
@@ -980,7 +980,7 @@ capabilities:
       - scripts/storage-acceptance/verify.mjs
     documentation_references:
       - docs/foundations/media-access-contract.md
-      - docs/plans/sessions/409-media-ownership-consent-access.md
+      - docs/plans/sessions/completed/409-media-ownership-consent-access.md
     consumers: [69, 161]
     potential_consuming_sessions: [409, 421, 422, 426]
     ownership:

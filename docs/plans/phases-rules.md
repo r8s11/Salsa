@@ -6,7 +6,7 @@ Read your record in [`backlog.yaml`](backlog.yaml) and your existing session pla
 
 - [`backlog.yaml`](backlog.yaml) is canonical for approved open sessions: one record per existing number. `needs` owns prerequisite IDs; `playbook` points to execution steps, acceptance, and evidence. Keep approved decisions and model guidance in these rules or their linked specs; keep history in the existing archive and completed handoffs.
 - [`phases.md`](phases.md) is the human tracker. Update the backlog first, then mirror scope labels, `needs`, status, and execution metadata in the matching row. Once completion and the mirror row are recorded, remove the completed record from the open backlog; retain its tracker/archive row and handoff.
-- Root `Findings.md` stays the append-only closeout inbox. Parked and advisory items stay non-runnable. On explicit triage, put approved work in the backlog first, then update the tracker and link an existing playbook or add a new numbered one. Preserve existing IDs and paths.
+- Root `Findings.md` stays the append-only closeout inbox. Parked and advisory items stay non-runnable. On explicit triage, put approved work in the backlog first, then update the tracker and link an existing playbook or add a new numbered one. Preserve existing IDs and paths. Completed session playbooks and handoffs live in `docs/plans/sessions/completed/`.
 
 ## Record ownership
 

@@ -11,6 +11,7 @@ import type { SortDir } from "../../model/listState";
 import { toggleArrayItem } from "../../../../shared/utils/toggleArrayItem";
 import { useDebouncedSearch } from "../../../../shared/hooks/useDebouncedSearch";
 import { useDropdown } from "../../../../shared/hooks/useDropdown";
+import { LiquidMetalField } from "@/components/ui/LiquidMetalField";
 import "./AdminUsersToolbar.css";
 
 const ROLE_OPTIONS: { value: UserRole; label: string }[] = [
@@ -90,7 +91,7 @@ export default function AdminUsersToolbar({
   return (
     <div className="admin-users-toolbar">
       <div className="admin-users-toolbar__row">
-        <div className="admin-users-toolbar__search">
+        <LiquidMetalField className="admin-users-toolbar__search">
           <Search size={16} />
           <input
             type="search"
@@ -100,7 +101,7 @@ export default function AdminUsersToolbar({
             value={searchInput}
             onChange={(event) => handleSearchInput(event.target.value)}
           />
-        </div>
+        </LiquidMetalField>
 
         <div className="admin-users-toolbar__role" ref={roleWrapRef}>
           <button

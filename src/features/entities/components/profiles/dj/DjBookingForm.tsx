@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Send } from "lucide-react";
 import { DJ_BOOKING_EVENT_TYPES, DjBookingError, submitDjBookingInquiry, type DjBookingEventType } from "../../../api/djBooking";
 
@@ -8,6 +8,17 @@ function localDate(offsetDays = 0): string {
   const date = new Date();
   date.setDate(date.getDate() + offsetDays);
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+/** One labelled control; the hint shares the control's id, so the input can describe it. */
+function Field({ id, label, hint, children }: { id: string; label: ReactNode; hint?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="dj-book__field">
+      <label htmlFor={id}>{label}</label>
+      {children}
+      {hint && <span id={`${id}-hint`} className="dj-book__hint">{hint}</span>}
+    </div>
+  );
 }
 
 /**
@@ -61,42 +72,33 @@ export function DjBookingForm({ slug, name }: { slug: string; name: string }) {
         <form className="dj-book__form" onSubmit={(event) => void submit(event)} aria-labelledby="dj-book" aria-describedby={`${id}-privacy`}>
           <p className="dj-book__intro">Planning a night? Tell {name} about it.</p>
           <div className="dj-book__pair">
-            <div className="dj-book__field">
-              <label htmlFor={`${id}-name`}>Your name</label>
+            <Field id={`${id}-name`} label="Your name">
               <input id={`${id}-name`} name="name" autoComplete="name" required maxLength={120} value={fields.name} onChange={set("name")} />
-            </div>
-            <div className="dj-book__field">
-              <label htmlFor={`${id}-email`}>Email</label>
+            </Field>
+            <Field id={`${id}-email`} label="Email">
               <input id={`${id}-email`} name="email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} required maxLength={254} value={fields.email} onChange={set("email")} />
-            </div>
+            </Field>
           </div>
-          <div className="dj-book__field">
-            <label htmlFor={`${id}-org`}>Organization <span className="dj-book__optional">(optional)</span></label>
+          <Field id={`${id}-org`} label={<>Organization <span className="dj-book__optional">(optional)</span></>}>
             <input id={`${id}-org`} name="organization" autoComplete="organization" maxLength={160} value={fields.organization} onChange={set("organization")} />
-          </div>
+          </Field>
           <div className="dj-book__pair">
-            <div className="dj-book__field">
-              <label htmlFor={`${id}-date`}>Event date</label>
+            <Field id={`${id}-date`} label="Event date">
               <input id={`${id}-date`} name="event_date" type="date" required min={localDate()} max={localDate(729)} value={fields.event_date} onChange={set("event_date")} />
-            </div>
-            <div className="dj-book__field">
-              <label htmlFor={`${id}-type`}>Event type</label>
+            </Field>
+            <Field id={`${id}-type`} label="Event type">
               <select id={`${id}-type`} name="event_type" required value={fields.event_type} onChange={set("event_type")}>
                 <option value="" disabled>Choose one</option>
                 {DJ_BOOKING_EVENT_TYPES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>
-            </div>
+            </Field>
           </div>
-          <div className="dj-book__field">
-            <label htmlFor={`${id}-where`}>Event location</label>
+          <Field id={`${id}-where`} label="Event location" hint="Venue, neighborhood or city.">
             <input id={`${id}-where`} name="event_location" required minLength={2} maxLength={200} aria-describedby={`${id}-where-hint`} value={fields.event_location} onChange={set("event_location")} />
-            <span id={`${id}-where-hint`} className="dj-book__hint">Venue, neighborhood or city.</span>
-          </div>
-          <div className="dj-book__field">
-            <label htmlFor={`${id}-message`}>Message</label>
+          </Field>
+          <Field id={`${id}-message`} label="Message" hint={<>Set times, music, budget. 20 to 2,000 characters · {fields.message.length}/2000</>}>
             <textarea id={`${id}-message`} name="message" required minLength={20} maxLength={2000} rows={5} aria-describedby={`${id}-message-hint`} value={fields.message} onChange={set("message")} />
-            <span id={`${id}-message-hint`} className="dj-book__hint">Set times, music, budget. 20 to 2,000 characters · {fields.message.length}/2000</span>
-          </div>
+          </Field>
           {/* Spam trap: hidden from people and assistive technology, filled only by scripts. */}
           <div className="dj-book__trap" aria-hidden="true">
             <label htmlFor={`${id}-website`}>Website</label>

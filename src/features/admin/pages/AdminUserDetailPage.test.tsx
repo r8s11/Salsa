@@ -219,7 +219,10 @@ describe("AdminUserDetailPage", () => {
     });
     renderAt("organizer-1");
 
-    expect(screen.getByRole("status")).toHaveTextContent("Invitation resent to maria@salsa.test");
+    const status = screen
+      .getAllByRole("status")
+      .find((element) => element.textContent?.includes("Invitation resent to maria@salsa.test"));
+    expect(status).toBeDefined();
   });
 
   it("surfaces a resend failure as an alert and keeps the button available", () => {

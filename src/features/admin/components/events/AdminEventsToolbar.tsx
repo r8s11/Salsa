@@ -3,6 +3,7 @@ import { Search, SlidersHorizontal, ChevronDown, ArrowUp, ArrowDown } from "luci
 import type { EventFilters, SortKey } from "../../model/eventsQuery";
 import type { SortDir } from "../../model/listState";
 import { useDebouncedSearch } from "../../../../shared/hooks/useDebouncedSearch";
+import { LiquidMetalField } from "@/components/ui/LiquidMetalField";
 import "./AdminEventsToolbar.css";
 
 const SORT_OPTIONS: { key: SortKey; label: string }[] = [
@@ -106,7 +107,7 @@ export default function AdminEventsToolbar({
   return (
     <div className="admin-events-toolbar">
       <div className="admin-events-toolbar__row">
-        <div className="admin-events-toolbar__search">
+        <LiquidMetalField className="admin-events-toolbar__search">
           <Search size={16} />
           <input
             type="search"
@@ -116,7 +117,7 @@ export default function AdminEventsToolbar({
             value={searchInput}
             onChange={(event) => handleSearchInput(event.target.value)}
           />
-        </div>
+        </LiquidMetalField>
 
         <div className="admin-field admin-events-toolbar__date">
           <div className="admin-select-wrap">

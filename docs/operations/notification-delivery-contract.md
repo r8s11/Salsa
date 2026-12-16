@@ -37,6 +37,7 @@ recheck → send → finish with the token.
 | `member_digest_deliveries` | `send-member-digest` | `member_digest_due`, `member_digest_claim`, `member_digest_allowed`, `member_digest_prepare`, `member_digest_finish` | category-gated digest |
 | `admin_analytics_notification_deliveries` | `admin-analytics-monitor` | `admin_analytics_due_deliveries`, `admin_analytics_claim_delivery`, `admin_analytics_delivery_allowed` | operator alerts (admin preferences) |
 | `founder_request_notification_attempts` | `send-founder-invitation`, `send-founder-welcome-email` | `claim_founder_request_notification_attempt`, `complete_founder_request_notification_attempt`, `claim_founder_welcome_email`, `complete_founder_welcome_email` | transactional |
+| `event_registration_notifications` | `event-registration-notifications` | `event_registration_notifications_due`, `event_registration_notification_claim`, `event_registration_notification_finish` | transactional |
 
 The submission email (`send-submission-email`, `claim_submission_email_attempt`,
 `complete_submission_email_attempt`) and auth email (`send-auth-email`) follow

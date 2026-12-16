@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Button from "../../../components/ui/Button";
+import { LiquidMetalField } from "@/components/ui/LiquidMetalField";
 import { fetchEntityDirectory } from "../../entities/api/entitiesRepo";
 import type { PublicEntityRef } from "../../entities/model";
 import {
@@ -111,14 +112,16 @@ export default function EventCreditRequestsPanel({ eventId }: { eventId: string 
         </div>
         <div className="form-group">
           <label htmlFor={searchId}>Find a listed participant</label>
-          <input
-            id={searchId}
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            autoComplete="off"
-            maxLength={80}
-          />
+          <LiquidMetalField>
+            <input
+              id={searchId}
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              autoComplete="off"
+              maxLength={80}
+            />
+          </LiquidMetalField>
         </div>
         <Button type="submit" variant="secondary" disabled={query.trim().length < 2}>Search listings</Button>
       </form>

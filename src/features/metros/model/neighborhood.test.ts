@@ -18,7 +18,7 @@ describe("curated neighborhood hierarchy", () => {
     expect(queens.map((entry) => entry.slug)).toContain("astoria");
     expect(queens.map((entry) => entry.slug)).not.toContain("bushwick");
     expect(neighborhoodsForLocation("new-york-city", null)).toEqual([]);
-    expect(neighborhoodsForLocation("texas", null)).toEqual([]);
+    expect(neighborhoodsForLocation("austin", null)).toEqual([]);
   });
 
   it("keeps neighborhood slugs unambiguous for storage and URLs", () => {

@@ -33,6 +33,8 @@ colors:
   red-border: "rgba(225, 29, 72, 0.35)"
   surface-action: "#281b31"
   gold-dim: "rgba(233, 195, 73, 0.15)"
+  gold-glow: "rgba(233, 195, 73, 0.25)"
+  success: "#34d399"
   tertiary-dim: "rgba(255, 182, 144, 0.15)"
   tertiary-hover-soft: "rgba(255, 182, 144, 0.22)"
   tertiary-hover: "rgba(255, 182, 144, 0.24)"
@@ -185,7 +187,7 @@ typography:
     fontFamily: Be Vietnam Pro
     fontSize: 16px
     fontWeight: "400"
-    lineHeight: "1.6"
+    lineHeight: "1.65"
   label-lg:
     fontFamily: Epilogue
     fontSize: 14px
@@ -203,12 +205,7 @@ typography:
     fontWeight: "900"
     lineHeight: "0.92"
     letterSpacing: -0.02em
-  retail-display:
-    fontFamily: Barlow Condensed
-    fontSize: "clamp(5rem, 9.4vw, 9.5rem)"
-    fontWeight: "700"
-    lineHeight: "0.88"
-    letterSpacing: -0.035em
+
   desk-agate:
     fontFamily: Be Vietnam Pro
     fontSize: 0.8125rem
@@ -260,13 +257,14 @@ typography:
     fontSize: "0.625rem"
   section-title:
     fontFamily: Epilogue
-    fontSize: "1.75rem"
+    fontSize: "clamp(2rem, 4vw, 3rem)"
+    fontWeight: "800"
+    letterSpacing: -0.02em
   event-display:
     fontFamily: Epilogue
-    fontSize: 2.5rem
-  section-display:
-    fontFamily: Epilogue
-    fontSize: "2.25rem"
+    fontSize: "clamp(1.75rem, 3.4vw, 2.5rem)"
+    fontWeight: "800"
+    letterSpacing: -0.02em
   lead:
     fontFamily: Be Vietnam Pro
     fontSize: "1.25rem"
@@ -279,9 +277,7 @@ typography:
   retail-masthead:
     fontFamily: Barlow Condensed
     fontSize: "clamp(4.25rem, 7.4vw, 6rem)"
-  missing-page:
-    fontFamily: Epilogue
-    fontSize: "clamp(5rem, 15vw, 9rem)"
+
   vinyl-title:
     fontFamily: Epilogue
     fontSize: "6.6px"
@@ -294,9 +290,6 @@ typography:
   export-condensed:
     fontFamily: Poster Condensed
     fontSize: "34px"
-  export-fine:
-    fontFamily: Poster Condensed
-    fontSize: "25px"
   export-caption:
     fontFamily: Poster Condensed
     fontSize: "26px"
@@ -354,25 +347,25 @@ components:
     textColor: "{colors.on-surface}"
     height: 44px
   chip-dance-style:
-    backgroundColor: "#302b36"
+    backgroundColor: "{colors.tertiary-dim}"
     textColor: "#ffffff"
     rounded: "{rounded.full}"
   badge-event-social:
     backgroundColor: "{colors.red-deep}"
     textColor: "{colors.on-surface}"
-    rounded: "{rounded.full}"
+    rounded: "{rounded.sm}"
   badge-event-class:
     backgroundColor: "{colors.blue-deep}"
     textColor: "{colors.on-surface}"
-    rounded: "{rounded.full}"
+    rounded: "{rounded.sm}"
   badge-event-workshop:
     backgroundColor: "{colors.secondary}"
     textColor: "{colors.on-secondary}"
-    rounded: "{rounded.full}"
+    rounded: "{rounded.sm}"
   badge-event-live-music:
     backgroundColor: "{colors.tertiary}"
     textColor: "{colors.surface-container-low}"
-    rounded: "{rounded.full}"
+    rounded: "{rounded.sm}"
   desk-action-set:
     backgroundColor: "{colors.admin-surface}"
     textColor: "{colors.desk-set}"
@@ -426,7 +419,19 @@ components:
 
 Ritmo Vivo serves dancers in the public guide and shop. The Listings Desk is the work surface for operators. The Sleeve is exported artwork, not a site UI theme.
 
+The split exists because each surface is read in a different room. Ritmo Vivo is read on a phone in a dark club or a bright kitchen, so it keeps deep navy grounds, warm stage-light accents and glass over flat colour. The Desk is read for hours by an operator making decisions, so it prefers agate rows, state marks and border-only records over cards. A poster is judged against other posters in a story or a group chat, not against the site around it, so the Sleeve prints flat spot colour.
+
+**Key Characteristics:**
+
+- Deep navy public grounds (`#0b1326`) with rose action, gold wayfinding and warm tertiary hover tints.
+- Epilogue for display and labels, Be Vietnam Pro for reading; large type tracked tight, small uppercase labels tracked wide.
+- Restrained glass and glow in Ritmo Vivo; rules and flat surfaces in the Desk; flat print in the Sleeve.
+- Four event-type hues reused from one config, always paired with a text label.
+- One shared accessible control set; expression follows the surface's job.
+
 The [full design reference](.impeccable/design-full.md) preserves detailed rules and component guidance. Its historical Stitch palette is reference material; the frontmatter here and the live token sources below describe the implemented palette.
+
+**The Boundary Rule.** A surface keeps its own visual language. The Sleeve appears only as exported poster or itinerary artwork and its explicit preview thumbnails, never as site chrome. Ritmo Vivo's glass and glow never enter the poster. The Sleeve's flat spot-colour fields never leak back into Ritmo Vivo. The Desk never takes public glow, gradients or nested cards. Operator state marks never decorate a public page.
 
 ## Colors
 
@@ -434,10 +439,10 @@ The [full design reference](.impeccable/design-full.md) preserves detailed rules
 - **Event types:** reuse the color families in [`calendarsConfig.ts`](src/features/events/model/calendarsConfig.ts). Keep a visible text label alongside color.
 - **Listings Desk:** use [`admin.css`](src/styles/admin.css) for operator surfaces and state colors. Reserve state colors for their named states. Row selection is the operator's own choice, not a state an entry reports, so it takes `--admin-selection-tint` (brand rose) rather than a status tint; the bulk bar wears the same tint while a selection exists.
 - **The Sleeve:** use the [poster palette](src/features/events/components/event-modal/ShareableEventPoster.css) for export artwork only. Keep its dark, cream, rose, and mustard fields out of app controls.
-- **Confirmation and focus:** `--success` (confirmation text) and `--gold-glow` (field focus ring) in `src/styles/global.css`.
+- **Confirmation and focus:** `--success` (confirmation text) and `--gold-glow` (the 3px gold focus ring on inquiry surfaces) in `src/styles/global.css`.
 - **Form feedback:** use `--field-glass` for input fill, `--error-notice-fill` and `--error-notice-border` for error notices, and `--skeleton-highlight` and `--skeleton-base` for loading placeholders.
 - **Vinyl label gradient:** `--gradient-vinyl-label` in `src/styles/global.css`; shared by the About disc and home hero record.
-- **Hero scrims:** `--gradient-hero-scrim` (wide) and `--gradient-hero-scrim-narrow` (860px and below) in `src/styles/global.css` — `--bg` at four alphas over a profile photo. Keep them behind text, never over a control.
+- **Hero scrims:** `--gradient-hero-scrim` (wide, left-to-right) and `--gradient-hero-scrim-narrow` (portrait and narrow screens, bottom-to-top) in `src/styles/global.css` — `--bg` at alpha over a profile photo, so the name stays legible. Keep them behind text, never over a control.
 - **White text:** `--text-bright` for the brightest text on dark grounds (section headings, date tiles, hovered rows) and `--on-rose` for text on `--red` or `--red-deep` (AA, 4.70:1 and 5.92:1). Both resolve to white; choose by the ground, not by taste.
 - **Hover tints:** step up from `--tertiary-dim` with `--tertiary-hover-soft` (0.22, artist tile), `--tertiary-hover` (0.24, pill) and `--tertiary-hover-strong` (0.28, dance-style chip). List rows use `--row-hover` (0.05) or `--row-hover-subtle` (0.04); a white layer over an accent card uses `--glass-on-accent` (0.16). The three tertiary strengths are preserved as designed — collapsing them is a visible change and needs an owner decision.
 - **Rose hairline:** `--red-border` (primary red at 35%) for a date tile on `--red-dim`. `--red-line` is the deep-red variant; do not substitute one for the other.
@@ -448,22 +453,56 @@ The [full design reference](.impeccable/design-full.md) preserves detailed rules
 Epilogue carries display type and interface labels; Be Vietnam Pro carries body copy. Barlow Condensed and Shrikhand serve the retail or poster roles listed in frontmatter. Great Vibes is reserved for the wordmark.
 
 - Map display headings to the nearest `display-lg` (72px), `display-md` (48px), or `headline-lg` (32px) typography step; do not invent intermediate ramps.
-- The DJ page's two sleeve themes set panel headings in Georgia. It is the one serif in the app; see [DJ profile exceptions](#dj-profile-soft-retro-exceptions).
+- UI type sits on the rem ramp in use: 0.6875 / 0.75 / 0.8125 / 0.875 / 0.9375 / 1 / 1.375 / 1.5. Above that, each surface composes its own display size from `clamp()` and documents it as a named role (`hero-display`, `section-title`, `event-display`, the retail roles). A one-off clamp on one component is drift, not a new step.
+- The DJ page sets classic-vinyl and golden-era panel headings in `--font-display`; the 2026-12-12 alignment brief replaced Georgia. No serif face is in use. See [DJ profile exceptions](#dj-profile-soft-retro-exceptions).
+
+**The Two-Tracking Rule.** Large display type is tracked tight (`-0.02em`, hero and section titles); small uppercase labels are tracked wide (`0.08em` desk counts, `0.1em` buttons, `0.14em` desk labels). A label that reads as a word rather than a tag drops to the tight end.
+
+**The Self-Hosted Rule.** Retail display (Barlow Condensed) and the Sleeve's faces (Shrikhand, Barlow Condensed as "Poster Lettering"/"Poster Condensed") load only where they are used, from `@fontsource` packages. Never add them to the global stack.
 
 ## Layout
 
 Public discovery keeps city context visible. On narrow screens and coarse pointers, use the calendar's responsive view defaults. Operator screens keep decisions close to the listing.
+
+- **Public shell:** `--container-max` (1280px) for page content; the legacy `.container` utility is 1300px (`--container-utility-max`). Gutter `--gutter` (24px). Sticky header 68px, condensing to 80% of that on scroll (only from 375px up), with `--site-header-offset` feeding scroll padding. The phone dock occupies `--tab-bar-h` (78px plus the bottom safe-area inset below 640px, 0 above).
+- **Operate shell:** `--admin-sidebar-w` (clamp 260px–360px), an `--admin-rail-w` of 72px, `--admin-content-max` of 1440px, and a 64px admin header.
+- **Spacing rhythm:** the 4px base scale (`--space-xs` 4 through `--space-xxl` 80), with sections padded `--section-pad` (80px 0).
+- **Breakpoints in practice:** 640px (phone), 768px (admin tablet), 1024px (public desktop), plus pointer (`coarse`) and `prefers-reduced-motion` queries. Add a breakpoint only when an existing one cannot express the change.
 
 ## Elevation & Depth
 
 Ritmo Vivo may use tonal layers and restrained glass. The Desk uses rules and flat surfaces, not stacked cards. The Sleeve prints flat without shadows.
 Use the onboarding card's border as its only elevation cue. `--shadow-primary-rest` is for the primary action, not the card.
 
+**Shadow Vocabulary** (all in `src/styles/global.css` unless noted):
+
+| Token | Value | Usage |
+|---|---|---|
+| `--shadow-primary-rest` | `0 2px 8px rgba(168, 38, 57, 0.35)` | Primary rose action at rest. |
+| `--glow-primary` | `0 0 24px rgba(225, 29, 72, 0.3)` | Primary action hover, and lifted public cards on hover. |
+| `--shadow-soft` / `--shadow-panel` | black at 0.3 / 0.45 | Light panels and overlays on dark grounds. |
+| `--shadow-deep` | black at 0.6 | Media and modal depth over imagery. |
+| `--admin-shadow-sm` / `-md` | hairline and 12px blur, slate-tinted | Desk toolbars, toasts and dialogs; the Desk's only elevation. |
+
+**The Flat Print Rule.** The Sleeve declares no `box-shadow`. Depth in a poster comes from overlapping solid fields and rules, never from blur.
+
+**The One Elevation Rule.** A surface has one depth cue. Do not stack a border, a shadow and a glow on the same element.
+
+
 ## Shapes
 
 Use the radius scale in frontmatter. Reserve pill shapes for controls and chips, not page scaffolding.
 
-Profile body cards (`.profile__card`, `.profile__places`) use `--radius-lg`; `--radius-xl` is reserved for the hero. Snap entity and workspace corners to `--radius-sm`, `--radius` or `--radius-md` (and `--admin-radius` on admin surfaces) — never bare `px`.
+- `--radius-sm` (4px): badges, small chips, inline tags.
+- `--radius` (8px, `--admin-radius`): admin controls, buttons inside records.
+- `--radius-md` (12px): cards inside workspaces, DJ panels.
+- `--radius-lg` (16px): public cards, glass panels, profile sections.
+- `--radius-xl` (24px): primary and secondary actions, the profile hero.
+- `--radius-full`: pills, avatars, count bubbles.
+
+**The Square Scaffold Rule.** Page-level containers and the Desk's record surfaces are rectangles with rules. Radius is earned by an interactive or card-like element, not applied to layout.
+
+Profile body cards (`.pf-card`) and profile rows use `--radius-lg`; the profile hero takes `--radius-xl`, the same 24px corner as the primary and secondary action buttons. Snap entity and workspace corners to `--radius-sm`, `--radius` or `--radius-md` (and `--admin-radius` on admin surfaces) — never bare `px`.
 
 The DJ profile keeps four off-scale radii as documented local exceptions; see [DJ profile exceptions](#dj-profile-soft-retro-exceptions). They are not tokens: do not copy them to other surfaces, and do not "fix" them to the scale.
 
@@ -482,9 +521,34 @@ The 2026-12-12 design alignment brief replaces Georgia with `--font-display` for
 
 ## Components
 
-- Reuse shared buttons, links, and inputs before styling local variants. Use [`RubberSegment`](src/components/ui/RubberSegment.tsx) for the existing segmented pattern.
+- Reuse shared buttons, links, and inputs before styling local variants. Use [`RubberSegment`](src/components/ui/RubberSegment.tsx) for the existing segmented pattern. The public control kit, with its catalogue, props and states, is [`src/components/ui/README.md`](src/components/ui/README.md).
 - Reuse [Desk primitives](src/components/desk/) for operator workflows.
 - Check the [component library](design/components/README.md) for examples. Import the live source, not the reference snapshots.
+
+### Shared controls
+
+The base set lives in [`global.css`](src/styles/global.css). Every variant is 44px tall, uppercase Epilogue 700 at 0.8125rem with `0.1em` tracking, and takes `--radius-xl` (24px).
+
+| Control | Surface | Colour | Hover | Character |
+|---|---|---|---|---|
+| `.btn-primary` | filled | `--gradient-primary` (rose gloss), white label | rose-deep fill slides in from the left, plus `--glow-primary` | The one high-priority public action. |
+| `.btn-secondary` | outlined | transparent, 1px `--gold`, `--gold` label | `--gold-dim` fill, `--gold-light` label | An alternative public action. |
+| `.btn-ghost` | text only | `--text` | 2px `--red-bright` underline scales in from the left | Low-emphasis action. |
+| `.btn-danger` | outlined | transparent, 1px `--red-bright` | `--red-dim` fill | Destructive action; never the default. |
+
+Disabled buttons drop to `opacity: 0.55` with a not-allowed cursor. Focus is always visible: `:focus-visible` draws a 2px `--red-bright` outline at 3px offset (2px on buttons), `--gold-light` on the skip link and logo, and the Desk uses `2px solid CanvasText` at 3px offset so it survives both admin themes.
+
+Chips and badges are pills or small squares, never buttons: `.style-chip` (dance style) is `--tertiary-dim` with white uppercase 0.6875rem, `--radius-full`. Event-type badges (`.event-type` in [`Events.css`](src/features/events/components/Events.css)) are `--radius-sm` with `3px 9px` padding and pair their hue with a written label.
+
+### Listings Desk controls
+
+Desk actions (`.desk__action` in [`desk.css`](src/components/desk/desk.css)) are 34px tall, `--admin-radius`, 1px `--desk-rule-strong`, uppercase 0.75rem Epilogue 700 at `0.06em`. The primary action fills `--admin-brand` with white; set and kill actions outline in their state colour and tint on hover. Under `pointer: coarse`, small admin buttons, inputs, selects and icon buttons grow to a 44px target ([`admin-base.css`](src/styles/admin-base.css)).
+
+The desk's five state colours (`--desk-unset`, `--desk-set`, `--desk-killed`, `--desk-standing`, `--desk-tonight`) paint margin marks, count figures and status text only, with brighter dark-theme values. Review counts borrow `--admin-information`. Never decorate with them.
+
+### Motion
+
+Two named easings carry the app: `--ease-out` (`cubic-bezier(0.23, 1, 0.32, 1)`) for entrances and fill reveals, `--ease-out-soft` (`cubic-bezier(0.16, 1, 0.3, 1)`) for gentler settles. The standard duration is `0.25s` for colour, border and shadow transitions; `0.2s` and `0.3s` are in use nearby. Every animated surface must honour `prefers-reduced-motion: reduce` by dropping to no transition; the desk, calendar and admin skeletons already do.
 
 ### Inline media rails
 
@@ -519,10 +583,22 @@ Each condition is observable on desktop (1280, fine pointer) and mobile (390, co
 
 ## Do's and Don'ts
 
-- Keep discovery read-only and submission behind its existing protected flow.
-- Follow the dance-night date rule: starts before 05:00 local belong to the previous dance night.
-- Do not use color alone to distinguish event types or review states.
-- Do not use glyphs or emoji in place of drawn icons.
-- Do not nest operator cards or apply public glow and gradients to the Desk.
-- Never ask users to enter comma-separated values. Let them add, select, and remove items individually.
-- Never ask users to enter an image URL. Offer file upload or a picker for existing images.
+### Do:
+
+- **Do** keep discovery read-only and submission behind its existing protected flow.
+- **Do** follow the dance-night date rule: starts before 05:00 local belong to the previous dance night.
+- **Do** pair every event-type or review-state colour with a text label.
+- **Do** use the shared focus treatment (`2px` outline, `--red-bright`, offset 2–3px) on anything interactive, and keep a 44px target on coarse pointers.
+- **Do** reuse a token from frontmatter or a source file before writing a literal value.
+- **Do** keep content text in `--text`, with `--text-bright` for the brightest headings and `--on-rose` on rose fills.
+- **Do** honour `prefers-reduced-motion` and let the rail inline-browse without a fullscreen viewer.
+
+### Don't:
+
+- **Don't** use color alone to distinguish event types or review states.
+- **Don't** use glyphs or emoji in place of drawn icons.
+- **Don't** nest operator cards or apply public glow and gradients to the Desk.
+- **Don't** apply desk state colours decoratively, or reuse a state hue for row selection (it takes `--admin-selection-tint`).
+- **Don't** ever ask users to enter comma-separated values. Let them add, select, and remove items individually.
+- **Don't** ever ask users to enter an image URL. Offer file upload or a picker for existing images.
+- **Don't** add a competing convention where one exists: a second button variant, a second radius, a second hover tint.

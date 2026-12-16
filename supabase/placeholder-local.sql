@@ -370,7 +370,7 @@ insert into placeholder_metro_kit values
   ('atlanta',       'dddddddd-0001-4000-8000-000000000017', 'dddddddd-0001-4000-8000-000000000018', 'dddddddd-0003-4000-8000-000000000014'),
   ('washington-dc', 'dddddddd-0001-4000-8000-000000000019', 'dddddddd-0001-4000-8000-000000000020', 'dddddddd-0003-4000-8000-000000000015'),
   ('san-francisco', 'dddddddd-0001-4000-8000-000000000021', 'dddddddd-0001-4000-8000-000000000022', 'dddddddd-0003-4000-8000-000000000016'),
-  ('texas',         'dddddddd-0001-4000-8000-000000000023', 'dddddddd-0001-4000-8000-000000000024', 'dddddddd-0003-4000-8000-000000000017');
+  ('austin',        'dddddddd-0001-4000-8000-000000000023', 'dddddddd-0001-4000-8000-000000000024', 'dddddddd-0003-4000-8000-000000000017');
 
 -- Same weekly shape in each new metro; {venue} and {school} are filled in.
 insert into placeholder_events

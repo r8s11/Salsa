@@ -54,6 +54,10 @@
   margin-bottom: 0.5rem;
 }
 
+.submit-form .form-group .liquid-metal-field {
+  border-radius: var(--radius-sm);
+}
+
 .submit-form .form-group input,
 .submit-form .form-group select,
 .submit-form .form-group textarea {

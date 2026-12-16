@@ -15,7 +15,7 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
   {
     id: "start-here",
     label: "Start here",
-    slugs: ["dancers", "primera-noche"],
+    slugs: ["faq", "dancers", "primera-noche"],
   },
   {
     id: "your-listing",

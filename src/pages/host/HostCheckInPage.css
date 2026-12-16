@@ -34,6 +34,12 @@
   flex-shrink: 0;
 }
 
+.host-checkin__search-bar > .liquid-metal-field {
+  flex: 1;
+  min-width: 200px;
+  border-radius: var(--admin-radius);
+}
+
 .host-checkin__search-input {
   flex: 1;
   min-width: 200px;

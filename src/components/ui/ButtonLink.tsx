@@ -1,9 +1,7 @@
 import { type AnchorHTMLAttributes, type MouseEvent, type ReactNode, type Ref } from "react";
 import { Link, type LinkProps } from "react-router-dom";
+import { buttonClassName, type ButtonSize, type ButtonVariant } from "./buttonStyles";
 import "./Button.css";
-
-type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
-type ButtonSize = "md" | "compact";
 
 interface ButtonLinkBaseProps {
   variant?: ButtonVariant;
@@ -45,15 +43,7 @@ function ButtonLink({
   onClick,
   ...rest
 }: ButtonLinkProps) {
-  const classes = [
-    "ui-button",
-    `ui-button--${variant}`,
-    size !== "md" && `ui-button--${size}`,
-    block && "ui-button--block",
-    className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const classes = buttonClassName({ variant, size, block, className });
 
   if ("href" in rest && rest.href) {
     const { href, external, ...linkRest } = rest as ButtonLinkExternalProps & {

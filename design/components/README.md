@@ -19,6 +19,9 @@ These files are **snapshots**, not imports. The app never imports from `design/`
 | Component | Canonical source | Used by | Snapshot |
 |-----------|------------------|---------|----------|
 | [VenueMapCard](VenueMapCard/README.md) | `src/features/events/components/VenueMapCard.tsx` | Event detail sidebar, school profile | 2026-11-27 |
+| [ControlKit](ControlKit/README.md) | `src/components/ui/` | Public controls: actions, selection, identity, calendar toolbar | 2026-12-14 |
+| [CircularGallery](CircularGallery/README.md) | `src/components/CircularGallery.jsx` | Draggable WebGL2 image carousel for profile and event media | 2026-12-14 |
+| [LightPillar](LightPillar/README.md) | `src/components/LightPillar.jsx` | Animated WebGL2 light pillar background for hero sections | 2026-12-14 |
 
 Run `npm run storybook` and open **Salsa Segura → VenueMapCard** to preview the
 [live component](../../src/stories/VenueMapCard.stories.tsx) in its event detail and

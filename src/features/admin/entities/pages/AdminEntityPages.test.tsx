@@ -160,6 +160,40 @@ describe("AdminEntity creation", () => {
     }));
   });
 
+  it("stages entities in a queue and creates them together", async () => {
+    const user = userEvent.setup();
+    mocks.saveEntity.mockResolvedValue({ id: "school-9" });
+    renderCreate("school");
+    const name = screen.getByRole("textbox", { name: "Name" });
+    await user.type(name, "Salsa Lab");
+    await user.click(screen.getByRole("button", { name: "Add to queue" }));
+    await waitFor(() => expect(name).toHaveValue(""));
+    expect(name).toHaveFocus();
+    await user.type(name, "Candela Studio");
+    await user.click(screen.getByRole("button", { name: "Add to queue (1)" }));
+    const queue = screen.getByRole("region", { name: /Ready to create/ });
+    expect(within(queue).getByText("Salsa Lab")).toBeVisible();
+    expect(within(queue).getByText("Candela Studio")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Create all 2" }));
+    await waitFor(() => expect(mocks.saveEntity).toHaveBeenCalledTimes(2));
+    expect(mocks.saveEntity).toHaveBeenNthCalledWith(1, { id: null, payload: expect.objectContaining({ name: "Salsa Lab" }) });
+    expect(mocks.saveEntity).toHaveBeenNthCalledWith(2, { id: null, payload: expect.objectContaining({ name: "Candela Studio" }) });
+    expect(screen.queryByRole("region", { name: /Ready to create/ })).not.toBeInTheDocument();
+  });
+
+  it("flags a repeated entry inside the queue", async () => {
+    const user = userEvent.setup();
+    renderCreate("school");
+    const name = screen.getByRole("textbox", { name: "Name" });
+    await user.type(name, "Salsa Lab");
+    await user.click(screen.getByRole("button", { name: "Add to queue" }));
+    await waitFor(() => expect(name).toHaveValue(""));
+    await user.type(name, "salsa  lab");
+    await user.click(screen.getByRole("button", { name: "Add to queue (1)" }));
+    const queue = screen.getByRole("region", { name: /Ready to create/ });
+    expect(within(queue).getByText(/repeats an earlier entry/)).toBeVisible();
+  });
+
   it("picks the city from registered metros and sends its slug", () => {
     mocks.saveEntity.mockResolvedValue({ id: "series-9" });
     renderCreate("series");

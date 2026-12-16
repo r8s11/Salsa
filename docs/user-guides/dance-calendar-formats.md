@@ -1,78 +1,40 @@
 # Event formats: socials, classes, festivals
 
-Dance listings may use more than one event type. Read the listing for the exact schedule, level and entry details.
+Whether you want to dance, learn, or watch, there is a format that fits. Dance listings may use more than one event type, so read the listing for the exact schedule, level and entry details.
 
 ## Social
 
-A social is open partner dancing. Many socials include a beginner lesson, but the lesson and social can start at different times.
+A social is open partner dancing. You dance with different partners and take breaks when you like. Many open socials need no partner, and the room usually mixes abilities. Many socials include a beginner lesson, but the lesson and social can start at different times.
 
-Typical participation:
-
-- dancing with different partners;
-- no need to bring a partner for many open socials;
-- breaks, conversation and mixed ability levels.
-
-Example listing language: "Beginner lesson at 8:00; social dancing at 9:00."
-
-This is an example format, not a promise that every social follows that timetable.
+A listing may say: "Beginner lesson at 8:00; social dancing at 9:00." That is one example. Each social sets its own timetable.
 
 ## Class
 
-A class is a lesson in one or more taught skills. The organizer may repeat it weekly or run it as a short series.
+A class is a lesson in one or more taught skills. The organizer may repeat it weekly or run it as a short series. Expect a stated level or teaching goal and a time range for the lesson. Some classes rotate partners; others practise in pairs and do not rotate.
 
-Typical participation:
-
-- a defined level or teaching goal;
-- partner rotation or separate practice, depending on the class;
-- a time range for the lesson.
-
-Ask whether partner and level labels match your experience. A class is not automatically for beginners.
+Ask whether the partner and level labels match your experience. A class is not automatically for beginners.
 
 ## Workshop
 
-A workshop is a focused, usually longer teaching block. It may cover one topic, such as turns, footwork or musicality.
-
-Typical participation:
-
-- one theme;
-- a longer session than a standard class;
-- one or several workshop periods.
+A workshop is a focused teaching block, usually longer than a class. It covers one topic, such as turns, footwork or musicality. Some events run one workshop period and some run several.
 
 Confirm what is included, whether the event continues into a social, and whether a partner is required.
 
 ## Live music night
 
-A live-music night features a live band or music act. It may include salsa or bachata dancing, a class or a separate social.
-
-Typical participation:
-
-- listening to live performance;
-- dancing when floor time is offered;
-- a schedule that can differ from a normal social.
+A live-music night features a live band or music act. You listen to the performance and dance when the event offers floor time. The schedule can differ from a normal social, and the night may include a class or a separate social.
 
 The event type is live music, not a guarantee that every song is danceable or that dancing is continuous.
 
 ## Concert
 
-A concert is primarily a performance. Some concerts include a party or dance period, while others do not.
-
-Typical participation:
-
-- audience-style viewing;
-- seated or standing arrangements;
-- different entry, re-entry or photography rules.
+A concert is primarily a performance. You watch from the audience, seated or standing. Entry, re-entry and photography rules can differ from a social too. Some concerts include a party or dance period, while others do not.
 
 Check the listing rather than assuming a concert includes partner dancing.
 
 ## Festival
 
-The Salsa Segura calendar does not use `festival` as a separate event type. A festival or congress may combine classes, workshops, performances, socials and live music, and it may appear under the categories the host selected.
-
-Typical participation:
-
-- a multi-day or multi-section schedule;
-- several tickets or pass types;
-- workshops, shows and social dancing.
+The Salsa Segura calendar does not use `festival` as a separate event type. A festival or congress may combine classes, workshops, performances, socials and live music, so it appears under the categories the host selected. Expect a multi-day or multi-section schedule and several ticket or pass types.
 
 Open every section of the listing and confirm admission, schedule and location. A festival pass does not automatically include every workshop or party.
 
@@ -100,7 +62,7 @@ No format label guarantees partner availability, skill level, price, admission o
 
 ## Find listings
 
-Open the [Salsa Segura calendar](https://www.salsasegura.com/calendar), choose a city, and filter by event type.
+Open the [Salsa Segura calendar](https://www.salsasegura.com/calendar), choose a city, and filter by event type to find a night that suits you.
 
 - [All social listings](https://www.salsasegura.com/calendar)
 - [All class listings](https://www.salsasegura.com/calendar)

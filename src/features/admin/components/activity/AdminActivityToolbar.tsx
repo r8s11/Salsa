@@ -11,6 +11,7 @@ import { toggleArrayItem } from "../../../../shared/utils/toggleArrayItem";
 import { useDebouncedSearch } from "../../../../shared/hooks/useDebouncedSearch";
 import { useDropdown } from "../../../../shared/hooks/useDropdown";
 import AdminViewTabs from "../shell/AdminViewTabs";
+import { LiquidMetalField } from "@/components/ui/LiquidMetalField";
 import "./AdminActivityToolbar.css";
 
 interface AdminActivityToolbarProps {
@@ -77,7 +78,7 @@ export default function AdminActivityToolbar({
   return (
     <div className="admin-activity-toolbar">
       <div className="admin-activity-toolbar__row">
-        <div className="admin-activity-toolbar__search">
+        <LiquidMetalField className="admin-activity-toolbar__search">
           <Search size={16} />
           <input
             type="search"
@@ -87,7 +88,7 @@ export default function AdminActivityToolbar({
             value={searchInput}
             onChange={(event) => handleSearchInput(event.target.value)}
           />
-        </div>
+        </LiquidMetalField>
 
         <div className="admin-activity-toolbar__date">
           <input

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../../contexts/useAuth";
+import AuthChecking from "./AuthChecking";
 
 /**
  * Protects a route by requiring an authenticated session AND the admin
@@ -11,20 +12,7 @@ export default function RequireReviewer({ children }: { children: ReactNode }) {
   const location = useLocation();
 
   if (loading) {
-    return (
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          minHeight: "40vh",
-          fontSize: "1.1rem",
-          color: "var(--text-dim)",
-        }}
-      >
-        Checking session…
-      </div>
-    );
+    return <AuthChecking />;
   }
 
   if (!user) {

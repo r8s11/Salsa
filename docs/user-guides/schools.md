@@ -1,8 +1,10 @@
 # School owners and managers
 
-Maintain your school listing, weekly timetable, private lessons, and prices. Last checked locally December 3, 2026; see [implementation status](improvements.md#verification-and-rollout) for rollout prerequisites.
+Use this guide to keep your school's page, weekly timetable, private lessons, and prices up to date. Last checked locally December 3, 2026. Rollout prerequisites apply before release.
 
 ## Your first job
+
+Here is how to get your school set up and ready for students.
 
 1. **Get access.** [Claim the school](listing-access.md#submit-a-claim) (**I own it**, **I manage it** or **I work there**) from its page in [Schools](https://www.salsasegura.com/schools). Not listed? [Request it](listing-access.md#request-a-missing-listing) and claim it once added. Review is manual; a pending claim grants nothing.
 2. **Open the workspace** with **Manage this listing** on the school's page, or from **Your listings** on your profile (**Me**) or the [Host desk](https://www.salsasegura.com/host). The top shows **Your role** and whether the listing is **Published**.
@@ -143,7 +145,7 @@ Only artists with a public Salsa Segura listing appear in the search. If the tea
 
 ## Check the public result
 
-After important changes:
+After important changes, take a moment to check what students see:
 
 1. Open the school's public page using its existing link from the workspace.
 2. Check **Weekly classes**, **Private lessons**, and **Prices**. Only active offerings should appear.
@@ -154,6 +156,8 @@ After important changes:
 An empty offerings section can disappear entirely when all its entries are paused or removed. One-off dated events at the school are separate posts; classes on the calendar come from the timetable.
 
 ## Troubleshooting
+
+If something does not match what you expected, these checks can help.
 
 | Problem | What to check |
 | --- | --- |

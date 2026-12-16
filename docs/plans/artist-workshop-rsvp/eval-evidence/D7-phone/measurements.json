@@ -1,0 +1,136 @@
+{
+  "measurements": [
+    {
+      "surface": "roster",
+      "width": 390,
+      "scroll": 390,
+      "buttons": [
+        {
+          "label": "Reopen new signups",
+          "height": 44,
+          "minHeight": "44px"
+        },
+        {
+          "label": "Save signup",
+          "height": 44,
+          "minHeight": "44px"
+        },
+        {
+          "label": "Remove signup",
+          "height": 44,
+          "minHeight": "44px"
+        }
+      ]
+    },
+    {
+      "surface": "roster",
+      "width": 320,
+      "scroll": 320,
+      "buttons": [
+        {
+          "label": "Reopen new signups",
+          "height": 44,
+          "minHeight": "44px"
+        },
+        {
+          "label": "Save signup",
+          "height": 44,
+          "minHeight": "44px"
+        },
+        {
+          "label": "Remove signup",
+          "height": 44,
+          "minHeight": "44px"
+        }
+      ]
+    },
+    {
+      "surface": "public",
+      "width": 390,
+      "scroll": 390,
+      "targets": [
+        {
+          "label": "guest-rsvp-name",
+          "height": 52.390625
+        },
+        {
+          "label": "guest-rsvp-email",
+          "height": 52.390625
+        },
+        {
+          "label": "Leader",
+          "height": 44.390625
+        },
+        {
+          "label": "Follower",
+          "height": 44.390625
+        },
+        {
+          "label": "Undecided",
+          "height": 44.390625
+        },
+        {
+          "label": "Save my RSVP",
+          "height": 48
+        }
+      ]
+    },
+    {
+      "surface": "public",
+      "width": 320,
+      "scroll": 320,
+      "targets": [
+        {
+          "label": "guest-rsvp-name",
+          "height": 52.390625
+        },
+        {
+          "label": "guest-rsvp-email",
+          "height": 52.39068603515625
+        },
+        {
+          "label": "Leader",
+          "height": 44.390625
+        },
+        {
+          "label": "Follower",
+          "height": 44.390625
+        },
+        {
+          "label": "Undecided",
+          "height": 44.390625
+        },
+        {
+          "label": "Save my RSVP",
+          "height": 48
+        }
+      ]
+    }
+  ],
+  "keyboard": [
+    {
+      "tag": "INPUT",
+      "id": "guest-rsvp-name",
+      "type": "text",
+      "value": ""
+    },
+    {
+      "tag": "INPUT",
+      "id": "guest-rsvp-email",
+      "type": "email",
+      "value": ""
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "type": "radio",
+      "value": "undecided"
+    },
+    {
+      "tag": "BUTTON",
+      "id": "",
+      "type": "submit",
+      "value": ""
+    }
+  ]
+}

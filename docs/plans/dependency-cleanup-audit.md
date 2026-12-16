@@ -15,7 +15,7 @@ restriction or acceptance criterion changed.
 | Dependent | Removed need | Class | Justification |
 | --- | --- | --- | --- |
 | 164 | 62 | historical/obsolete | 62 was member-posting verification and a shipped copy fix (`sessions/062-*.md:17`). 164 re-walks live artist/DJ behavior and never consumes 62's output. A residual DJ `entity_workspace` bug is a separate finding, not a prerequisite. |
-| 79 | 69, 72, 77 | historical/obsolete | No playbooks remain; 79's handoff records the guide shipped in `549b446` (`sessions/079-organizer-poster-quickstart.md:17`). Historical same-phase grouping only. |
+| 79 | 69, 72, 77 | historical/obsolete | No playbooks remain; 79's handoff records the guide shipped in `549b446` (`sessions/completed/079-organizer-poster-quickstart.md:17`). Historical same-phase grouping only. |
 | 79 | 157 | administrative | 157 is `done` in tracker (`phases.md:184`) and 79's handoff states so (`079:17`). Stale satisfied edge; its public flyer review contract remains described in the guide. |
 | 80 | 66, 74, 75, 76, 78 | historical/obsolete | 80's handoff verifies all five guides, links and anchors against shipped screens (`080:15-22`). 66/76 are already done; 74/75 have no remaining playbook. Historical grouping, not required output. |
 | 91 | 82 | incorrectly-grouped-independent | 82 owns partner-kit copy and activation definition; 91 drafts a QR kit with its own CTA, parameters and scan evidence (`091:6-7,13`). Same phase, no consumed output. |

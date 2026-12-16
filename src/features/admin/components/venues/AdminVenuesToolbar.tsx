@@ -12,6 +12,7 @@ import { toggleArrayItem } from "../../../../shared/utils/toggleArrayItem";
 import { useDebouncedSearch } from "../../../../shared/hooks/useDebouncedSearch";
 import { useDropdown } from "../../../../shared/hooks/useDropdown";
 import AdminViewTabs from "../shell/AdminViewTabs";
+import { LiquidMetalField } from "@/components/ui/LiquidMetalField";
 import "./AdminVenuesToolbar.css";
 
 interface AdminVenuesToolbarProps {
@@ -62,7 +63,7 @@ export default function AdminVenuesToolbar({
   return (
     <div className="admin-venues-toolbar">
       <div className="admin-venues-toolbar__row">
-        <div className="admin-venues-toolbar__search">
+        <LiquidMetalField className="admin-venues-toolbar__search">
           <Search size={16} />
           <input
             type="search"
@@ -72,7 +73,7 @@ export default function AdminVenuesToolbar({
             value={searchInput}
             onChange={(event) => handleSearchInput(event.target.value)}
           />
-        </div>
+        </LiquidMetalField>
 
         <div className="admin-venues-toolbar__status" ref={statusWrapRef}>
           <button

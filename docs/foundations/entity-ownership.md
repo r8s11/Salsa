@@ -339,8 +339,8 @@ Performance teams and entity media are defined as an association contract only. 
 **Role independence**: DJ, instructor, musical artist and organizer are additive independent roles. One account may hold memberships across multiple kinds simultaneously through the existing polymorphic `entity_members` pattern. No separate individual dancer identity or profile activation is created — the profile remains one `profiles` row.
 
 **Association contract consumers**:
-- Session 421 (`docs/plans/sessions/421-canonical-media-data-contract.md`): receives this contract as its media data input; uses it to resolve entity → media mappings
-- Session 424 (`docs/plans/sessions/424-member-media-integration-contract.md`): receives the identity portion (owner/subject/consent) for profile media integration
+- Session 421 (`docs/plans/sessions/completed/421-canonical-media-data-contract.md`): receives this contract as its media data input; uses it to resolve entity → media mappings
+- Session 424 (`docs/plans/sessions/completed/424-member-media-integration-contract.md`): receives the identity portion (owner/subject/consent) for profile media integration
 
 Recorded: 2026-12-13, session 173.
 

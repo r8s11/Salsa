@@ -1,0 +1,251 @@
+{
+  "feature": "Artist events and workshop RSVPs",
+  "evalHash": "5bff6923c0fb84ff",
+  "cases": {
+    "U1": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:13:27.305Z",
+      "output": "ion \"public.event_submissions\" does not exist, skipping\nNOTICE:  trigger \"events_sync_event_flyers\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_image_urls_check\" of relation \"events\" does not exist, skipping\nNOTICE:  constraint \"events_image_url_primary_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"event_submissions_ab_normalize_flyers\" for relation \"public.event_submissions\" does not exist, skipping\nNOTICE:  constraint \"events_sublocation_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_sublocation\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_neighborhood_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_neighborhood_validate\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_validate_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_guard_featured_at\" for relation \"public.events\" does not exist, skipping\nNOTICE:  policy \"Curators read itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators insert itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators update itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators delete itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  trigger \"event_attendees_set_actor\" for relation \"public.event_attendees\" does not exist, skipping\nNOTICE:  trigger \"event_check_ins_set_actor\" for relation \"public.event_check_ins\" does not exist, skipping\nNOTICE:  constraint \"venues_description_length_check\" of relation \"venues\" does not exist, skipping\nNOTICE:  constraint \"venues_image_url_https_check\" of relation \"venues\" does not exist, skipping\n"
+    },
+    "U2": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:13:30.069Z",
+      "output": "\n RUN  v5.0.4 /Volumes/SANDISK USB/work/Salsa\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  04:13:28\n   Duration  1.87s (environment 51%, tests 20%, import 15%, setup 9%, transform 6%)\n\nnpm warn Unknown user config \"allow-scripts\". This will stop working in the next major version of npm.\n"
+    },
+    "U3": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:13:30.738Z",
+      "output": "\n RUN  v5.0.4 /Volumes/SANDISK USB/work/Salsa\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  04:13:30\n   Duration  349ms (environment 71%, import 12%, setup 9%, transform 6%, tests 1%, worker 1%)\n\nnpm warn Unknown user config \"allow-scripts\". This will stop working in the next major version of npm.\n"
+    },
+    "U4": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:13:33.037Z",
+      "output": "\n RUN  v5.0.4 /Volumes/SANDISK USB/work/Salsa\n\n\n Test Files  3 passed (3)\n      Tests  3 passed | 50 skipped (53)\n   Start at  04:13:31\n   Duration  1.98s (tests 40%, environment 34%, import 15%, setup 6%, transform 4%)\n\n    Isolate  3 workers spawned · ~255ms startup each (spawn + environment, per file)\n             at least ~510ms faster with isolate: false — reuses workers across files instead of one per file\n\nnpm warn Unknown user config \"allow-scripts\". This will stop working in the next major version of npm.\n"
+    },
+    "U5": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:13:36.297Z",
+      "output": "ion \"public.event_submissions\" does not exist, skipping\nNOTICE:  trigger \"events_sync_event_flyers\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_image_urls_check\" of relation \"events\" does not exist, skipping\nNOTICE:  constraint \"events_image_url_primary_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"event_submissions_ab_normalize_flyers\" for relation \"public.event_submissions\" does not exist, skipping\nNOTICE:  constraint \"events_sublocation_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_sublocation\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_neighborhood_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_neighborhood_validate\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_validate_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_guard_featured_at\" for relation \"public.events\" does not exist, skipping\nNOTICE:  policy \"Curators read itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators insert itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators update itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators delete itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  trigger \"event_attendees_set_actor\" for relation \"public.event_attendees\" does not exist, skipping\nNOTICE:  trigger \"event_check_ins_set_actor\" for relation \"public.event_check_ins\" does not exist, skipping\nNOTICE:  constraint \"venues_description_length_check\" of relation \"venues\" does not exist, skipping\nNOTICE:  constraint \"venues_image_url_https_check\" of relation \"venues\" does not exist, skipping\n"
+    },
+    "U6": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:13:37.392Z",
+      "output": "\n RUN  v5.0.4 /Volumes/SANDISK USB/work/Salsa\n\n\n Test Files  1 passed (1)\n      Tests  2 passed | 2 skipped (4)\n   Start at  04:13:36\n   Duration  757ms (tests 44%, environment 35%, import 11%, transform 5%, setup 4%)\n\nnpm warn Unknown user config \"allow-scripts\". This will stop working in the next major version of npm.\n"
+    },
+    "U7": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:13:38.340Z",
+      "output": "\n RUN  v5.0.4 /Volumes/SANDISK USB/work/Salsa\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 2 skipped (3)\n   Start at  04:13:37\n   Duration  618ms (environment 39%, tests 34%, import 17%, setup 5%, transform 5%)\n\nnpm warn Unknown user config \"allow-scripts\". This will stop working in the next major version of npm.\n"
+    },
+    "U8": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:13:41.811Z",
+      "output": "ion \"public.event_submissions\" does not exist, skipping\nNOTICE:  trigger \"events_sync_event_flyers\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_image_urls_check\" of relation \"events\" does not exist, skipping\nNOTICE:  constraint \"events_image_url_primary_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"event_submissions_ab_normalize_flyers\" for relation \"public.event_submissions\" does not exist, skipping\nNOTICE:  constraint \"events_sublocation_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_sublocation\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_neighborhood_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_neighborhood_validate\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_validate_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_guard_featured_at\" for relation \"public.events\" does not exist, skipping\nNOTICE:  policy \"Curators read itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators insert itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators update itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators delete itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  trigger \"event_attendees_set_actor\" for relation \"public.event_attendees\" does not exist, skipping\nNOTICE:  trigger \"event_check_ins_set_actor\" for relation \"public.event_check_ins\" does not exist, skipping\nNOTICE:  constraint \"venues_description_length_check\" of relation \"venues\" does not exist, skipping\nNOTICE:  constraint \"venues_image_url_https_check\" of relation \"venues\" does not exist, skipping\n"
+    },
+    "U9": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:13:45.275Z",
+      "output": "ion \"public.event_submissions\" does not exist, skipping\nNOTICE:  trigger \"events_sync_event_flyers\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_image_urls_check\" of relation \"events\" does not exist, skipping\nNOTICE:  constraint \"events_image_url_primary_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"event_submissions_ab_normalize_flyers\" for relation \"public.event_submissions\" does not exist, skipping\nNOTICE:  constraint \"events_sublocation_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_sublocation\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_neighborhood_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_neighborhood_validate\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_validate_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_guard_featured_at\" for relation \"public.events\" does not exist, skipping\nNOTICE:  policy \"Curators read itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators insert itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators update itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators delete itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  trigger \"event_attendees_set_actor\" for relation \"public.event_attendees\" does not exist, skipping\nNOTICE:  trigger \"event_check_ins_set_actor\" for relation \"public.event_check_ins\" does not exist, skipping\nNOTICE:  constraint \"venues_description_length_check\" of relation \"venues\" does not exist, skipping\nNOTICE:  constraint \"venues_image_url_https_check\" of relation \"venues\" does not exist, skipping\n"
+    },
+    "U10": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:13:48.705Z",
+      "output": "ion \"public.event_submissions\" does not exist, skipping\nNOTICE:  trigger \"events_sync_event_flyers\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_image_urls_check\" of relation \"events\" does not exist, skipping\nNOTICE:  constraint \"events_image_url_primary_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"event_submissions_ab_normalize_flyers\" for relation \"public.event_submissions\" does not exist, skipping\nNOTICE:  constraint \"events_sublocation_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_sublocation\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_neighborhood_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_neighborhood_validate\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_validate_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_guard_featured_at\" for relation \"public.events\" does not exist, skipping\nNOTICE:  policy \"Curators read itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators insert itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators update itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators delete itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  trigger \"event_attendees_set_actor\" for relation \"public.event_attendees\" does not exist, skipping\nNOTICE:  trigger \"event_check_ins_set_actor\" for relation \"public.event_check_ins\" does not exist, skipping\nNOTICE:  constraint \"venues_description_length_check\" of relation \"venues\" does not exist, skipping\nNOTICE:  constraint \"venues_image_url_https_check\" of relation \"venues\" does not exist, skipping\n"
+    },
+    "U11": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:13:49.253Z",
+      "output": "running 1 test from ./supabase/functions/_shared/artistRsvpWorker.test.ts\nU11 recipients and factual mail dispatch only stored guests and currently authorized owners ... ok (44ms)\n\nok | 1 passed | 0 failed | 1 filtered out (47ms)\n\nCheck file:///Volumes/SANDISK USB/work/Salsa/supabase/functions/_shared/artistRsvpWorker.test.ts\n"
+    },
+    "U12": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:13:52.696Z",
+      "output": "ion \"public.event_submissions\" does not exist, skipping\nNOTICE:  trigger \"events_sync_event_flyers\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_image_urls_check\" of relation \"events\" does not exist, skipping\nNOTICE:  constraint \"events_image_url_primary_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"event_submissions_ab_normalize_flyers\" for relation \"public.event_submissions\" does not exist, skipping\nNOTICE:  constraint \"events_sublocation_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_sublocation\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_neighborhood_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_neighborhood_validate\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_validate_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_guard_featured_at\" for relation \"public.events\" does not exist, skipping\nNOTICE:  policy \"Curators read itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators insert itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators update itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators delete itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  trigger \"event_attendees_set_actor\" for relation \"public.event_attendees\" does not exist, skipping\nNOTICE:  trigger \"event_check_ins_set_actor\" for relation \"public.event_check_ins\" does not exist, skipping\nNOTICE:  constraint \"venues_description_length_check\" of relation \"venues\" does not exist, skipping\nNOTICE:  constraint \"venues_image_url_https_check\" of relation \"venues\" does not exist, skipping\n"
+    },
+    "F1": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:13:55.990Z",
+      "output": "ion \"public.event_submissions\" does not exist, skipping\nNOTICE:  trigger \"events_sync_event_flyers\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_image_urls_check\" of relation \"events\" does not exist, skipping\nNOTICE:  constraint \"events_image_url_primary_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"event_submissions_ab_normalize_flyers\" for relation \"public.event_submissions\" does not exist, skipping\nNOTICE:  constraint \"events_sublocation_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_sublocation\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_neighborhood_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_neighborhood_validate\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_validate_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_guard_featured_at\" for relation \"public.events\" does not exist, skipping\nNOTICE:  policy \"Curators read itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators insert itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators update itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators delete itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  trigger \"event_attendees_set_actor\" for relation \"public.event_attendees\" does not exist, skipping\nNOTICE:  trigger \"event_check_ins_set_actor\" for relation \"public.event_check_ins\" does not exist, skipping\nNOTICE:  constraint \"venues_description_length_check\" of relation \"venues\" does not exist, skipping\nNOTICE:  constraint \"venues_image_url_https_check\" of relation \"venues\" does not exist, skipping\n"
+    },
+    "F2": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:13:59.355Z",
+      "output": "ion \"public.event_submissions\" does not exist, skipping\nNOTICE:  trigger \"events_sync_event_flyers\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_image_urls_check\" of relation \"events\" does not exist, skipping\nNOTICE:  constraint \"events_image_url_primary_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"event_submissions_ab_normalize_flyers\" for relation \"public.event_submissions\" does not exist, skipping\nNOTICE:  constraint \"events_sublocation_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_sublocation\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_neighborhood_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_neighborhood_validate\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_validate_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_guard_featured_at\" for relation \"public.events\" does not exist, skipping\nNOTICE:  policy \"Curators read itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators insert itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators update itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators delete itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  trigger \"event_attendees_set_actor\" for relation \"public.event_attendees\" does not exist, skipping\nNOTICE:  trigger \"event_check_ins_set_actor\" for relation \"public.event_check_ins\" does not exist, skipping\nNOTICE:  constraint \"venues_description_length_check\" of relation \"venues\" does not exist, skipping\nNOTICE:  constraint \"venues_image_url_https_check\" of relation \"venues\" does not exist, skipping\n"
+    },
+    "F3": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:13:59.637Z",
+      "output": "running 1 test from ./supabase/functions/_shared/artistRsvpSubmit.test.ts\nF3 request boundary rejects invalid data before persistence and hashes trusted inputs ... ok (13ms)\n\nok | 1 passed | 0 failed (15ms)\n\nCheck file:///Volumes/SANDISK USB/work/Salsa/supabase/functions/_shared/artistRsvpSubmit.test.ts\n"
+    },
+    "F4": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:14:02.912Z",
+      "output": "ion \"public.event_submissions\" does not exist, skipping\nNOTICE:  trigger \"events_sync_event_flyers\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_image_urls_check\" of relation \"events\" does not exist, skipping\nNOTICE:  constraint \"events_image_url_primary_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"event_submissions_ab_normalize_flyers\" for relation \"public.event_submissions\" does not exist, skipping\nNOTICE:  constraint \"events_sublocation_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_sublocation\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_neighborhood_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_neighborhood_validate\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_validate_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_guard_featured_at\" for relation \"public.events\" does not exist, skipping\nNOTICE:  policy \"Curators read itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators insert itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators update itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators delete itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  trigger \"event_attendees_set_actor\" for relation \"public.event_attendees\" does not exist, skipping\nNOTICE:  trigger \"event_check_ins_set_actor\" for relation \"public.event_check_ins\" does not exist, skipping\nNOTICE:  constraint \"venues_description_length_check\" of relation \"venues\" does not exist, skipping\nNOTICE:  constraint \"venues_image_url_https_check\" of relation \"venues\" does not exist, skipping\n"
+    },
+    "F5": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:14:05.018Z",
+      "output": "\n RUN  v5.0.4 /Volumes/SANDISK USB/work/Salsa\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 3 skipped (4)\n   Start at  04:14:03\n   Duration  1.46s (environment 60%, tests 14%, import 13%, setup 10%, transform 3%)\n\nnpm warn Unknown user config \"allow-scripts\". This will stop working in the next major version of npm.\n"
+    },
+    "F6": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:14:08.530Z",
+      "output": "ion \"public.event_submissions\" does not exist, skipping\nNOTICE:  trigger \"events_sync_event_flyers\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_image_urls_check\" of relation \"events\" does not exist, skipping\nNOTICE:  constraint \"events_image_url_primary_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"event_submissions_ab_normalize_flyers\" for relation \"public.event_submissions\" does not exist, skipping\nNOTICE:  constraint \"events_sublocation_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_sublocation\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_neighborhood_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_neighborhood_validate\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_validate_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_guard_featured_at\" for relation \"public.events\" does not exist, skipping\nNOTICE:  policy \"Curators read itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators insert itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators update itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators delete itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  trigger \"event_attendees_set_actor\" for relation \"public.event_attendees\" does not exist, skipping\nNOTICE:  trigger \"event_check_ins_set_actor\" for relation \"public.event_check_ins\" does not exist, skipping\nNOTICE:  constraint \"venues_description_length_check\" of relation \"venues\" does not exist, skipping\nNOTICE:  constraint \"venues_image_url_https_check\" of relation \"venues\" does not exist, skipping\n"
+    },
+    "F7": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:14:11.810Z",
+      "output": "ion \"public.event_submissions\" does not exist, skipping\nNOTICE:  trigger \"events_sync_event_flyers\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_image_urls_check\" of relation \"events\" does not exist, skipping\nNOTICE:  constraint \"events_image_url_primary_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"event_submissions_ab_normalize_flyers\" for relation \"public.event_submissions\" does not exist, skipping\nNOTICE:  constraint \"events_sublocation_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_sublocation\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_neighborhood_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_neighborhood_validate\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_validate_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_guard_featured_at\" for relation \"public.events\" does not exist, skipping\nNOTICE:  policy \"Curators read itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators insert itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators update itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators delete itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  trigger \"event_attendees_set_actor\" for relation \"public.event_attendees\" does not exist, skipping\nNOTICE:  trigger \"event_check_ins_set_actor\" for relation \"public.event_check_ins\" does not exist, skipping\nNOTICE:  constraint \"venues_description_length_check\" of relation \"venues\" does not exist, skipping\nNOTICE:  constraint \"venues_image_url_https_check\" of relation \"venues\" does not exist, skipping\n"
+    },
+    "F8": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:14:15.411Z",
+      "output": "s not exist, skipping\nNOTICE:  constraint \"events_image_urls_check\" of relation \"events\" does not exist, skipping\nNOTICE:  constraint \"events_image_url_primary_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"event_submissions_ab_normalize_flyers\" for relation \"public.event_submissions\" does not exist, skipping\nNOTICE:  constraint \"events_sublocation_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_sublocation\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_neighborhood_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_neighborhood_validate\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_validate_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_guard_featured_at\" for relation \"public.events\" does not exist, skipping\nNOTICE:  policy \"Curators read itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators insert itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators update itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators delete itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  trigger \"event_attendees_set_actor\" for relation \"public.event_attendees\" does not exist, skipping\nNOTICE:  trigger \"event_check_ins_set_actor\" for relation \"public.event_check_ins\" does not exist, skipping\nNOTICE:  constraint \"venues_description_length_check\" of relation \"venues\" does not exist, skipping\nNOTICE:  constraint \"venues_image_url_https_check\" of relation \"venues\" does not exist, skipping\nERROR:  Remove existing artist signups before deleting this event.\nCONTEXT:  PL/pgSQL function artist_event_guard() line 5 at RAISE\n"
+    },
+    "F9": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:14:15.756Z",
+      "output": "running 1 test from ./supabase/functions/_shared/artistRsvpWorker.test.ts\nF9 leases and idempotency fail closed and preserve keys through ambiguous outcomes ... ok (14ms)\n\nok | 1 passed | 0 failed | 1 filtered out (15ms)\n\nCheck file:///Volumes/SANDISK USB/work/Salsa/supabase/functions/_shared/artistRsvpWorker.test.ts\n"
+    },
+    "F10": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:14:19.543Z",
+      "output": "ion \"public.event_submissions\" does not exist, skipping\nNOTICE:  trigger \"events_sync_event_flyers\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_image_urls_check\" of relation \"events\" does not exist, skipping\nNOTICE:  constraint \"events_image_url_primary_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"event_submissions_ab_normalize_flyers\" for relation \"public.event_submissions\" does not exist, skipping\nNOTICE:  constraint \"events_sublocation_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_sublocation\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_neighborhood_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_neighborhood_validate\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_validate_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_guard_featured_at\" for relation \"public.events\" does not exist, skipping\nNOTICE:  policy \"Curators read itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators insert itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators update itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators delete itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  trigger \"event_attendees_set_actor\" for relation \"public.event_attendees\" does not exist, skipping\nNOTICE:  trigger \"event_check_ins_set_actor\" for relation \"public.event_check_ins\" does not exist, skipping\nNOTICE:  constraint \"venues_description_length_check\" of relation \"venues\" does not exist, skipping\nNOTICE:  constraint \"venues_image_url_https_check\" of relation \"venues\" does not exist, skipping\n"
+    },
+    "F11": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:14:21.560Z",
+      "output": "\n RUN  v5.0.4 /Volumes/SANDISK USB/work/Salsa\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 2 skipped (3)\n   Start at  04:14:20\n   Duration  1.36s (environment 63%, import 16%, setup 10%, tests 5%, transform 4%)\n\nnpm warn Unknown user config \"allow-scripts\". This will stop working in the next major version of npm.\n"
+    },
+    "R1": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:17:41.164Z",
+      "output": "\n RUN  v5.0.4 /Volumes/SANDISK USB/work/Salsa\n\n\n Test Files  315 passed (315)\n      Tests  3548 passed (3548)\n   Start at  04:14:21\n   Duration  199.23s (tests 48%, environment 37%, import 9%, setup 5%, transform 1%)\n\nEnvironment  jsdom was created 315 times · 67.13s total, 37% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\nnpm warn Unknown user config \"allow-scripts\". This will stop working in the next major version of npm.\nNot implemented: navigation to another Document\nNot implemented: navigation to another Document\nNot implemented: navigation to another Document\n"
+    },
+    "R2": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:18:55.505Z",
+      "output": "     21.98 kB │ gzip:   5.86 kB\ndist/assets/browser-Cy7mrDLB.js                                       23.46 kB │ gzip:   8.86 kB\ndist/assets/AdminUsersPage-BohysEJ4.js                                26.21 kB │ gzip:   6.95 kB\ndist/assets/dist-BP6ddEBx.js                                          29.56 kB │ gzip:   8.94 kB\ndist/assets/csvImportDuplicates-B6xHrVrg.js                           30.00 kB │ gzip:  11.01 kB\ndist/assets/PublicEntityPage-B0en5wZB.js                              33.77 kB │ gzip:   7.90 kB\ndist/assets/AdminItineraryEditorPage-CWCGCgOM.js                      39.87 kB │ gzip:  11.75 kB\ndist/assets/chunk-OB3PAWPO-DY3VecOX.js                                40.64 kB │ gzip:  14.59 kB\ndist/assets/MarkdownBlocks-rEFhO5TY.js                                51.90 kB │ gzip:  15.88 kB\ndist/assets/classApi-C7im5fsn.js                                      57.02 kB │ gzip:  20.55 kB\ndist/assets/AdminEventsPage-Bt-5CkMV.js                               81.87 kB │ gzip:  23.29 kB\ndist/assets/AdminAnalyticsPage-D-w9L53F.js                            98.41 kB │ gzip:  23.81 kB\ndist/assets/supabase-BnUkL6C2.js                                     214.48 kB │ gzip:  55.20 kB\ndist/assets/CalendarPage-Bo7rtQVy.js                                 249.91 kB │ gzip:  69.73 kB\ndist/assets/index-ChAd8W_f.js                                      1,108.66 kB │ gzip: 365.05 kB\n\n✓ built in 1.59s\n\n> salsa-segura@1.0.0 postbuild\n> node scripts/generate-sitemap.mjs && node scripts/prerender-routes.mjs\n\nPrerendered 56 routes.\nnpm warn Unknown user config \"allow-scripts\". This will stop working in the next major version of npm.\n[plugin builtin:vite-reporter] \n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\n"
+    },
+    "R3": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:17:54.918Z",
+      "output": "\n RUN  v5.0.4 /Volumes/SANDISK USB/work/Salsa\n\n\n Test Files  1 passed (1)\n      Tests  4 passed (4)\n   Start at  04:17:53\n   Duration  1.06s (environment 85%, setup 14%, transform 1%)\n\nnpm warn Unknown user config \"allow-scripts\". This will stop working in the next major version of npm.\n"
+    },
+    "R4": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:17:57.765Z",
+      "output": "\n RUN  v5.0.4 /Volumes/SANDISK USB/work/Salsa\n\n\n Test Files  2 passed (2)\n      Tests  79 passed (79)\n   Start at  04:17:55\n   Duration  2.52s (tests 65%, environment 17%, import 12%, transform 4%, setup 2%)\n\n    Isolate  2 workers spawned · ~254ms startup each (spawn + environment, per file)\n             at least ~254ms faster with isolate: false — reuses workers across files instead of one per file\n\nnpm warn Unknown user config \"allow-scripts\". This will stop working in the next major version of npm.\n"
+    },
+    "R5": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:18:00.242Z",
+      "output": "\n RUN  v5.0.4 /Volumes/SANDISK USB/work/Salsa\n\n\n Test Files  4 passed (4)\n      Tests  60 passed (60)\n   Start at  04:17:58\n   Duration  2.13s (environment 43%, tests 40%, import 7%, setup 6%, transform 4%, worker 1%)\n\n    Isolate  4 workers spawned · ~253ms startup each (spawn + environment, per file)\n             at least ~759ms faster with isolate: false — reuses workers across files instead of one per file\n\nnpm warn Unknown user config \"allow-scripts\". This will stop working in the next major version of npm.\n"
+    },
+    "R6": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:18:04.281Z",
+      "output": "ion \"public.event_submissions\" does not exist, skipping\nNOTICE:  trigger \"events_sync_event_flyers\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_image_urls_check\" of relation \"events\" does not exist, skipping\nNOTICE:  constraint \"events_image_url_primary_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"event_submissions_ab_normalize_flyers\" for relation \"public.event_submissions\" does not exist, skipping\nNOTICE:  constraint \"events_sublocation_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_sublocation\" for relation \"public.events\" does not exist, skipping\nNOTICE:  constraint \"events_neighborhood_check\" of relation \"events\" does not exist, skipping\nNOTICE:  trigger \"events_neighborhood_validate\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_validate_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_normalize_neighborhood\" for relation \"public.events\" does not exist, skipping\nNOTICE:  trigger \"events_guard_featured_at\" for relation \"public.events\" does not exist, skipping\nNOTICE:  policy \"Curators read itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators insert itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators update itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  policy \"Curators delete itinerary covers\" for relation \"storage.objects\" does not exist, skipping\nNOTICE:  trigger \"event_attendees_set_actor\" for relation \"public.event_attendees\" does not exist, skipping\nNOTICE:  trigger \"event_check_ins_set_actor\" for relation \"public.event_check_ins\" does not exist, skipping\nNOTICE:  constraint \"venues_description_length_check\" of relation \"venues\" does not exist, skipping\nNOTICE:  constraint \"venues_image_url_https_check\" of relation \"venues\" does not exist, skipping\n"
+    },
+    "D1": {
+      "status": "pass",
+      "kind": "manual",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:12:58.385Z",
+      "evidence": "Actual local application and rendered-mail observations, limitations and screenshots: eval-evidence/verification.md"
+    },
+    "D2": {
+      "status": "pass",
+      "kind": "manual",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:12:58.483Z",
+      "evidence": "Actual local application and rendered-mail observations, limitations and screenshots: eval-evidence/verification.md"
+    },
+    "D3": {
+      "status": "pass",
+      "kind": "manual",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:12:58.577Z",
+      "evidence": "Actual local application and rendered-mail observations, limitations and screenshots: eval-evidence/verification.md"
+    },
+    "D5": {
+      "status": "pass",
+      "kind": "manual",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:12:58.663Z",
+      "evidence": "Actual local application and rendered-mail observations, limitations and screenshots: eval-evidence/verification.md"
+    },
+    "D6": {
+      "status": "pass",
+      "kind": "manual",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:12:58.747Z",
+      "evidence": "Actual local application and rendered-mail observations, limitations and screenshots: eval-evidence/verification.md"
+    },
+    "D8": {
+      "status": "pass",
+      "kind": "manual",
+      "workspace": "83b838b468b484ca",
+      "at": "2026-11-15T09:12:58.869Z",
+      "evidence": "Actual local application and rendered-mail observations, limitations and screenshots: eval-evidence/verification.md"
+    }
+  }
+}

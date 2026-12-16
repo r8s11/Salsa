@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { X } from "lucide-react";
 import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog";
+import { LiquidMetalField } from "@/components/ui/LiquidMetalField";
 import "./AdminDialog.css";
 import "./AdminFilterDrawer.css";
 
@@ -122,14 +123,16 @@ function renderSection(section: FilterSection) {
       return (
         <div className="admin-filter-drawer__field admin-field" key={section.id}>
           <label htmlFor={section.id}>{section.label}</label>
-          <input
-            id={section.id}
-            type="search"
-            className="admin-input"
-            value={section.value}
-            placeholder={section.placeholder}
-            onChange={(e) => section.onChange(e.target.value)}
-          />
+          <LiquidMetalField>
+            <input
+              id={section.id}
+              type="search"
+              className="admin-input"
+              value={section.value}
+              placeholder={section.placeholder}
+              onChange={(e) => section.onChange(e.target.value)}
+            />
+          </LiquidMetalField>
         </div>
       );
 

@@ -27,7 +27,7 @@ import { useActiveMetros, useMetroName } from "../metros/hooks/useMetros";
 import EventModal from "../events/components/event-modal/EventModal";
 import EventCard from "../events/components/EventCard";
 import CalendarListView from "./components/CalendarListView";
-import { EventManager, type CalendarView } from "../../components/ui/event-manager";
+import { EventManager, type CalendarView } from "../../components/ui/EventManager";
 import RubberSegment from "../../components/ui/RubberSegment";
 import CalendarSubmissionDialog from "./components/CalendarSubmissionDialog";
 import { useEvents } from "../events/hooks/useEvent";

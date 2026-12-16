@@ -79,6 +79,15 @@ export const ENTITY_LABELS: Record<EntityKind, { singular: string; plural: strin
   dj: { singular: "DJ", plural: "DJs" },
 };
 
+/** Record-sheet field labels each quality issue points at, so a placeholder can say it is flagged. */
+export const QUALITY_ISSUE_FIELDS: Record<string, string[]> = {
+  missing_city: ["City", "Address city / locality"],
+  missing_description: ["Description"],
+  missing_image: ["Image", "Logo"],
+  missing_website: ["Website"],
+  missing_organization: ["Organization"],
+};
+
 export const QUALITY_ISSUE_LABELS: Record<string, string> = {
   missing_city: "Missing city",
   missing_description: "Missing description",
@@ -132,6 +141,14 @@ export function buildEntityForm(row?: AdminEntityRow | null): EntityForm {
 
 const trimmed = (value: string | null | undefined) => value?.trim() || null;
 
+/** A pasted bare domain saves as a working link: schemeless input gains https://. */
+const withHttps = (value: string | null | undefined) => {
+  const text = value?.trim() || "";
+  if (!text) return null;
+  if (/^https?:\/\//i.test(text)) return text;
+  return text.startsWith("//") ? `https:${text}` : `https://${text}`;
+};
+
 /**
  * The RPC payload for one kind. Every kind sends the shared identity fields; each
  * branch adds only the fields that kind owns, so an absent field is never sent.
@@ -142,9 +159,9 @@ export function entityPayload(kind: EntityKind, form: EntityForm): Record<string
     slug: trimmed(form.slug),
     status: form.status,
     description: trimmed(form.description),
-    image_url: trimmed(form.image_url),
+    image_url: withHttps(form.image_url),
     city: trimmed(form.city),
-    website: trimmed(form.website),
+    website: withHttps(form.website),
     instagram: trimmed(form.instagram),
   };
   const located = { state_region: trimmed(form.state_region), country: trimmed(form.country) };
@@ -164,10 +181,44 @@ export function entityPayload(kind: EntityKind, form: EntityForm): Record<string
   return { ...common, ...located, organization: trimmed(form.organization) };
 }
 
+/** "Salsa Lab" → "salsa-lab": the slug the server generates when the field is left blank. */
+export function slugPreview(name: string): string {
+  return name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+const identityName = (name: string) => name.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ");
+
+/**
+ * Rows that look like the one being typed: the same name (exact after
+ * normalizing case and spacing) or a shared slug. `rows` is the kind's full
+ * directory; `slug` is the public URL that will be taken.
+ */
+export function findEntityDuplicates(rows: AdminEntityRow[], form: EntityForm, excludeId?: string | null): AdminEntityRow[] {
+  const name = identityName(form.name);
+  const slug = (form.slug.trim() || slugPreview(form.name)).toLowerCase();
+  if (!name && !slug) return [];
+  return rows.filter((row) => {
+    if (row.id === excludeId) return false;
+    return (name && identityName(row.name) === name) || (slug && row.slug?.toLowerCase() === slug);
+  });
+}
+
 export function validateEntityForm(form: EntityForm) {
   if (!form.name.trim()) return { field: "name", message: "Name is required." };
+  if (form.slug.trim() && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(form.slug.trim())) {
+    return { field: "slug", message: "Use lowercase letters, numbers, and hyphens only." };
+  }
   for (const [field, label, value] of [["website", "Website", form.website], ["image", "Image URL", form.image_url]] as const) {
-    if (value.trim() && !/^https?:\/\/\S+$/.test(value.trim())) return { field, message: `${label} must be a valid HTTP or HTTPS URL.` };
+    const raw = value.trim();
+    // A bare domain is fine (the payload adds https://); another scheme or
+    // whitespace makes it unusable as a link.
+    const otherScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(raw) && !/^https?:\/\//i.test(raw);
+    if (raw && (otherScheme || !/^https?:\/\/\S+$/.test(withHttps(raw) ?? ""))) return { field, message: `${label} must be a valid HTTP or HTTPS URL.` };
   }
   return null;
 }

@@ -1,6 +1,6 @@
 # Tu primera noche de salsa o bachata
 
-Esta guía rápida explica cómo encontrar tu primera clase o social en Salsa Segura. El resto del sitio, incluidos los menús, los botones y los anuncios de eventos, puede estar en inglés. No necesitas una cuenta para buscar eventos ni para leer esta guía.
+Esta guía rápida te ayuda a encontrar tu primera clase o social en Salsa Segura. ¡Te damos la bienvenida al baile! El resto del sitio, incluidos los menús, los botones y los anuncios de eventos, puede estar en inglés. No necesitas una cuenta para buscar eventos ni para leer esta guía.
 
 ## Elige tu ciudad
 
@@ -23,7 +23,7 @@ Esta guía rápida explica cómo encontrar tu primera clase o social en Salsa Se
 ## Tu primera noche
 
 - Lleva ropa cómoda y zapatos que te permitan girar. Si no conoces el código de vestimenta, pregunta al organizador.
-- Puedes ir solo o sola. No necesitas llevar pareja. Pregunta con sencillez: «¿Bailamos?»
+- Ven como estés: puedes ir solo o sola. No necesitas llevar pareja. Pregunta con sencillez: «¿Bailamos?»
 - Cuando termine la canción, agradece a tu pareja. Si quieres descansar, puedes decir «Gracias, voy a tomar un descanso».
 - Al salir, puedes despedirte con «Gracias, me voy».
 

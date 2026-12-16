@@ -1,0 +1,19 @@
+A guest joined your waitlist · Musicality, with intention.
+
+Salsa Segura
+
+A guest joined your waitlist
+
+A new guest is waiting for a main-list place. Review the private roster; existing waiting guests take priority over newcomers.
+Promote only when space is available, then contact the guest manually. Promotion does not send acceptance.
+Event: Musicality, with intention.
+When: Saturday, December 5, 2099 at 2:00 PM · America/New_York
+Artist: Ari Rivera
+City: new-york-city
+Event details: https://salsasegura.example/events/musicality
+Managing artist: https://salsasegura.example/i/ari-rivera
+
+Open private RSVP roster: https://salsasegura.example/host/instructors/artist/events/event/rsvps
+
+You received this event notice because of a saved signup or your active managing-artist owner role.
+Signup, artist acceptance and externally handled payment are separate.

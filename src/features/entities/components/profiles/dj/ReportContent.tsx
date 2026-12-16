@@ -2,7 +2,7 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import Button from "../../../../../components/ui/Button";
 import { useAccessibleDialog } from "../../../../../shared/a11y/useAccessibleDialog";
 import { submitContentReport, type ReportReason } from "../../../api/contentReports";
-import "../../../../workspaces/components/public/EntityClaimDialog.css";
+import { EntityClaimDialogShell } from "../../../../workspaces/components/public/EntityClaimDialogShell";
 
 export function ReportContent({ kind, id }: { kind: "dj" | "comment"; id: string }) {
   const [open, setOpen] = useState(false);
@@ -27,9 +27,7 @@ export function ReportContent({ kind, id }: { kind: "dj" | "comment"; id: string
   }
   return <>
     <button type="button" className="dj-retro__button" onClick={() => setOpen(true)}>Report {kind === "dj" ? "profile" : "comment"}</button>
-    {open && <div className="entity-claim-dialog__overlay" onClick={onBackdropClick}>
-      <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby={title} className="entity-claim-dialog" onKeyDown={onKeyDown} onClick={onDialogClick}>
-        <header className="entity-claim-dialog__header"><h2 id={title}>Report {kind === "dj" ? "profile" : "comment"}</h2><p className="entity-claim-dialog__subtitle">Our moderation team will review your report.</p></header>
+    {open && <EntityClaimDialogShell titleId={title} title={`Report ${kind === "dj" ? "profile" : "comment"}`} subtitle="Our moderation team will review your report." dialogRef={dialog} onKeyDown={onKeyDown} onBackdropClick={onBackdropClick} onDialogClick={onDialogClick}>
         {sent ? <div className="entity-claim-dialog__success" role="status"><p>Report submitted.</p><Button onClick={close}>Close</Button></div> :
           <form className="entity-claim-dialog__form" onSubmit={submit}>
             <fieldset className="entity-claim-dialog__fieldset" disabled={busy}><legend className="entity-claim-dialog__legend">Reason</legend><div className="entity-claim-dialog__radios">
@@ -39,7 +37,6 @@ export function ReportContent({ kind, id }: { kind: "dj" | "comment"; id: string
             {error && <p role="alert" className="entity-claim-dialog__error">{error}</p>}
             <div className="entity-claim-dialog__actions"><Button variant="secondary" disabled={busy} onClick={close}>Cancel</Button><Button type="submit" disabled={busy}>{busy ? "Submitting…" : "Submit report"}</Button></div>
           </form>}
-      </div>
-    </div>}
+    </EntityClaimDialogShell>}
   </>;
 }

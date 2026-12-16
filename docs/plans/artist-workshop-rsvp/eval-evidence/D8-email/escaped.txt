@@ -1,0 +1,14 @@
+Salsa Segura
+
+The artist confirmed your acceptance
+
+Ari & Friends has confirmed your acceptance for <script>alert("x")</script>. This records the artist’s decision, not verified payment. Any payment or other arrangement stays with the artist.
+Event: <script>alert("x")</script>
+When: Saturday, December 5, 2099 at 2:00 PM · America/New_York
+Artist: Ari & Friends
+City: new-york-city
+Event details: https://salsasegura.example/events/musicality
+Managing artist: https://salsasegura.example/i/ari-rivera
+
+You received this event notice because of a saved signup or your active managing-artist owner role.
+Signup, artist acceptance and externally handled payment are separate.

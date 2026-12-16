@@ -1,0 +1,97 @@
+{
+  "feature": "Owner controls in plan review",
+  "evalHash": "e484e9358250ba9d",
+  "cases": {
+    "U1": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "bf75e2ec9c4c915b",
+      "at": "2026-12-11T02:40:08.636Z",
+      "output": "\n RUN  v5.0.4 /Volumes/SANDISK USB/work/Salsa\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 25 skipped (26)\n   Start at  21:40:07\n   Duration  1.40s (environment 76%, setup 13%, transform 6%, import 2%, tests 1%, worker 1%)\n\n"
+    },
+    "U2": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "bf75e2ec9c4c915b",
+      "at": "2026-12-11T02:40:09.853Z",
+      "output": "\n RUN  v5.0.4 /Volumes/SANDISK USB/work/Salsa\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 25 skipped (26)\n   Start at  21:40:09\n   Duration  592ms (environment 77%, setup 10%, import 5%, tests 4%, transform 3%, worker 1%)\n\n"
+    },
+    "U3": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "bf75e2ec9c4c915b",
+      "at": "2026-12-11T02:40:11.199Z",
+      "output": "\n RUN  v5.0.4 /Volumes/SANDISK USB/work/Salsa\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 25 skipped (26)\n   Start at  21:40:10\n   Duration  641ms (environment 76%, setup 11%, import 5%, transform 4%, tests 3%, worker 1%)\n\n"
+    },
+    "U4": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "bf75e2ec9c4c915b",
+      "at": "2026-12-11T02:40:12.423Z",
+      "output": "\n RUN  v5.0.4 /Volumes/SANDISK USB/work/Salsa\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 25 skipped (26)\n   Start at  21:40:11\n   Duration  594ms (environment 72%, tests 10%, setup 10%, import 4%, transform 3%, worker 1%)\n\n"
+    },
+    "U5": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "bf75e2ec9c4c915b",
+      "at": "2026-12-11T02:40:13.700Z",
+      "output": "\n RUN  v5.0.4 /Volumes/SANDISK USB/work/Salsa\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 25 skipped (26)\n   Start at  21:40:13\n   Duration  643ms (environment 69%, tests 13%, setup 10%, import 4%, transform 3%, worker 1%)\n\n"
+    },
+    "F1": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "bf75e2ec9c4c915b",
+      "at": "2026-12-11T02:40:14.967Z",
+      "output": "\n RUN  v5.0.4 /Volumes/SANDISK USB/work/Salsa\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 25 skipped (26)\n   Start at  21:40:14\n   Duration  585ms (environment 79%, setup 10%, import 4%, transform 3%, tests 3%, worker 1%)\n\n"
+    },
+    "F2": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "bf75e2ec9c4c915b",
+      "at": "2026-12-11T02:40:17.164Z",
+      "output": "\n RUN  v5.0.4 /Volumes/SANDISK USB/work/Salsa\n\n\n Test Files  2 passed (2)\n      Tests  2 passed | 92 skipped (94)\n   Start at  21:40:15\n   Duration  1.54s (environment 61%, import 29%, setup 7%, tests 1%, transform 1%, worker 1%)\n\n    Isolate  2 workers spawned · ~500ms startup each (spawn + environment, per file)\n             at least ~500ms faster with isolate: false — reuses workers across files instead of one per file\n\n"
+    },
+    "F3": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "bf75e2ec9c4c915b",
+      "at": "2026-12-11T02:40:18.355Z",
+      "output": "\n RUN  v5.0.4 /Volumes/SANDISK USB/work/Salsa\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 25 skipped (26)\n   Start at  21:40:17\n   Duration  564ms (environment 76%, setup 10%, import 5%, tests 4%, transform 3%, worker 1%)\n\n"
+    },
+    "F4": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "bf75e2ec9c4c915b",
+      "at": "2026-12-11T02:40:19.797Z",
+      "output": "\n RUN  v5.0.4 /Volumes/SANDISK USB/work/Salsa\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 25 skipped (26)\n   Start at  21:40:18\n   Duration  790ms (environment 53%, tests 32%, setup 8%, import 4%, transform 2%, worker 1%)\n\n"
+    },
+    "F5": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "bf75e2ec9c4c915b",
+      "at": "2026-12-11T02:40:21.024Z",
+      "output": "\n RUN  v5.0.4 /Volumes/SANDISK USB/work/Salsa\n\n\n Test Files  1 passed (1)\n      Tests  1 passed | 25 skipped (26)\n   Start at  21:40:20\n   Duration  557ms (environment 78%, setup 10%, import 5%, tests 3%, transform 3%, worker 1%)\n\n"
+    },
+    "R1": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "bf75e2ec9c4c915b",
+      "at": "2026-12-11T02:40:31.103Z",
+      "output": "\n RUN  v5.0.4 /Volumes/SANDISK USB/work/Salsa\n\n\n Test Files  5 passed (5)\n      Tests  171 passed (171)\n   Start at  21:40:21\n   Duration  9.46s (tests 74%, environment 20%, setup 3%, import 2%)\n\n    Isolate  5 workers spawned · ~456ms startup each (spawn + environment, per file)\n             at least ~1.83s faster with isolate: false — reuses workers across files instead of one per file\n\n"
+    },
+    "R2": {
+      "status": "pass",
+      "kind": "auto",
+      "workspace": "bf75e2ec9c4c915b",
+      "at": "2026-12-11T02:40:32.251Z",
+      "output": "\n> salsa-segura@1.0.0 check:plan\n> node scripts/check-plan.mjs\n\nPlan records are consistent: 33 open tasks.\n\n> salsa-segura@1.0.0 check:docs\n> node scripts/check-docs.mjs\n\nDocumentation checks passed.\n"
+    },
+    "U6": {
+      "status": "pass",
+      "kind": "manual",
+      "workspace": "bf75e2ec9c4c915b",
+      "at": "2026-12-11T02:40:42.973Z",
+      "evidence": "eval-evidence/U6.txt"
+    }
+  }
+}

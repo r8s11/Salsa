@@ -1,0 +1,17 @@
+Your event date or time changed · Musicality, with intention.
+
+Salsa Segura
+
+Your event date or time changed
+
+The date, time or effective time zone for Musicality, with intention. changed. The current schedule is shown below. Your signup placement and artist acceptance have not changed.
+Contact the artist if the new schedule does not work for you. This notice does not process or promise a refund.
+Event: Musicality, with intention.
+When: Saturday, December 5, 2099 at 2:00 PM · America/New_York
+Artist: Ari Rivera
+City: new-york-city
+Event details: https://salsasegura.example/events/musicality
+Managing artist: https://salsasegura.example/i/ari-rivera
+
+You received this event notice because of a saved signup or your active managing-artist owner role.
+Signup, artist acceptance and externally handled payment are separate.

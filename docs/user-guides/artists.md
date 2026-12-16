@@ -1,8 +1,8 @@
 # Artists and instructors
 
-Maintain your teaching profile, publish dated artist events, and manage private RSVPs. Last checked locally December 3, 2026; production rollout and live email remain unverified. See [implementation status](improvements.md#verification-and-rollout).
+Use this guide to manage your artist page, publish dated events, and handle private RSVPs. Last checked locally December 3, 2026. Production rollout and live email remain unverified.
 
-Salsa Segura uses **Artist** for this listing type in the workspace, while the directory and some links use **instructor**. This is separate from your personal account profile.
+In the workspace this listing type is called **Artist**. Some directory pages and links use **instructor**. An artist listing is separate from your personal account profile.
 
 ## Your first job
 
@@ -11,8 +11,6 @@ Salsa Segura uses **Artist** for this listing type in the workspace, while the d
 3. **[Fill in your profile](#update-your-public-information)** (Owner or Manager) and select **Save profile**. It is public only once the listing is **Published**.
 4. **Check your public page** on a phone, then [check where you are listed](#check-where-you-are-listed).
 5. **Optional:** [publish a dated artist event](#create-and-publish-an-artist-event), [ask to be credited on a night](#lineups-and-profile-links), or let an Owner add a Manager from **Team** ([steps](listing-access.md#add-a-teammate)).
-
-Boundaries that save a wrong turn:
 
 - **Roster.** Only active Owners and Managers of the artist that owns an event see its private RSVPs. Posters, editors, lineup credits and school managers do not.
 - **Workshops.** A workshop you publish from the artist workspace must collect website-managed RSVPs, and its publish requirements are listed on the form. A workshop posted elsewhere is not yours to publish.
@@ -37,7 +35,7 @@ Owner and Manager members can edit the artist profile.
 3. Select **Save profile** and wait for **Saved.**
 4. Return to the public artist page. Check the displayed bio, portrait, and links.
 
-The name, city, public page address, and listing status are controlled by Salsa Segura. To correct the name, city, or page address, select **Request a change** on the Profile page, or open **Requests** and use **Ask for a change to name, city or page address**. Editing your personal display name does not change the artist listing. Not every saved field has a separate label on the current public page.
+The name, city, public page address, and listing status are controlled by Salsa Segura. To correct the name, city, or page address, select **Request a change** on the Profile page, or open **Requests** and use **Ask for a change to name, city or page address**. Editing your personal display name does not change the artist listing. Not every saved field has a separate label on the public page.
 
 ## Check where you are listed
 
@@ -118,9 +116,11 @@ Follow [the team instructions](listing-access.md#add-a-teammate). If you also ow
 
 ## Bookings and lesson enquiries
 
-Keep your website and Instagram current so students can reach you through the channels shown on your public page. An artist listing does not itself reserve lesson times, take payments, or confirm a student's booking.
+Keep your website and Instagram current so students can reach you through the channels shown on your public page. That makes it easier for students to ask about lessons. An artist listing does not itself reserve lesson times, take payments, or confirm a student's booking.
 
 ## Before sharing your profile
+
+Take a moment to check your page before you share it.
 
 Check your portrait and links on a phone, make sure upcoming events belong to you, and report missing or wrong associations with the relevant page links. If **Profile** is missing from the workspace, confirm your role with the listing's Owner.
 

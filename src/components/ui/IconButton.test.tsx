@@ -96,4 +96,34 @@ describe("IconButton", () => {
     );
     expect(screen.getByRole("button")).toHaveAttribute("type", "submit");
   });
+
+  it("renders the compact size class only when asked", () => {
+    const { rerender } = render(
+      <IconButton aria-label="Test">
+        <span>Icon</span>
+      </IconButton>
+    );
+    expect(screen.getByRole("button")).not.toHaveClass("ui-icon-button--compact");
+
+    rerender(
+      <IconButton size="compact" aria-label="Test">
+        <span>Icon</span>
+      </IconButton>
+    );
+    expect(screen.getByRole("button")).toHaveClass("ui-icon-button--compact");
+  });
+
+  it("shows a spinner, disables itself and swaps the label while loading", () => {
+    render(
+      <IconButton loading loadingLabel="Saving" aria-label="Save">
+        <span>Disk</span>
+      </IconButton>
+    );
+    const button = screen.getByRole("button");
+    expect(button).toBeDisabled();
+    expect(button).toHaveClass("ui-icon-button--loading");
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("button", { name: "Saving" })).toBe(button);
+    expect(button.querySelector(".ui-icon-button__spinner")).not.toBeNull();
+  });
 });

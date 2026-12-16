@@ -1,6 +1,7 @@
 import manifest from "../../content/help/guides.json";
 
 export type GuideSlug =
+  | "faq"
   | "dancers"
   | "djs"
   | "venues"
@@ -41,7 +42,7 @@ export function guidePath(slug?: GuideSlug, anchor?: string): string {
 // Loaded eagerly: the directory searches guide bodies, so every guide's words
 // must be available in the same pass that renders the list.
 const sources = import.meta.glob<string>(
-  "/docs/user-guides/{README,dancers,djs,venues,organizers,artists,schools,listing-access,primera-noche,affordable-dance,dancing-alone,on1-on2,salsa-social-etiquette,dance-shoes,dance-vocabulary,listing-methodology,metro-scene-snapshot,recurring-nights,venue-floor-guide,dance-calendar-formats,salsa-music-listening-guide,congress-planning-guide}.md",
+  "/docs/user-guides/{README,faq,dancers,djs,venues,organizers,artists,schools,listing-access,primera-noche,affordable-dance,dancing-alone,on1-on2,salsa-social-etiquette,dance-shoes,dance-vocabulary,listing-methodology,metro-scene-snapshot,recurring-nights,venue-floor-guide,dance-calendar-formats,salsa-music-listening-guide,congress-planning-guide}.md",
   { query: "?raw", import: "default", eager: true }
 );
 
@@ -78,6 +79,7 @@ export async function loadGuideSource(slug: GuideSlug | "index"): Promise<string
       // guide's own honesty. Only the internal pointer sentence goes, because
       // `improvements.md` is not a public page.
       .replace(/ See \[implementation status\]\(improvements\.md#[^)]*\)\./gu, "")
+      .replace(/ See \[implementation status\]\(improvements\.md#[^)]*\) for [^.]*\./gu, "")
       .replace(/; see \[implementation status\]\(improvements\.md#[^)]*\) for [^.]*\./gu, "")
       .replace(
         /; release requires the migrations listed in \[implementation status\]\(improvements\.md#[^)]*\)\./gu,
@@ -89,7 +91,7 @@ export async function loadGuideSource(slug: GuideSlug | "index"): Promise<string
       .replace(/\]\(README\.md\)/gu, "](/help)")
       .replace(/^## Choose your guide\n[\s\S]*?(?=^## One account)/mu, "")
       .replace(
-        /\]\((dancers|djs|venues|organizers|artists|schools|listing-access|primera-noche|affordable-dance|dancing-alone|on1-on2|salsa-social-etiquette|dance-shoes|dance-vocabulary|listing-methodology|metro-scene-snapshot|recurring-nights|venue-floor-guide|dance-calendar-formats|salsa-music-listening-guide|congress-planning-guide)\.md(#[^)]*)?\)/gu,
+        /\]\((faq|dancers|djs|venues|organizers|artists|schools|listing-access|primera-noche|affordable-dance|dancing-alone|on1-on2|salsa-social-etiquette|dance-shoes|dance-vocabulary|listing-methodology|metro-scene-snapshot|recurring-nights|venue-floor-guide|dance-calendar-formats|salsa-music-listening-guide|congress-planning-guide)\.md(#[^)]*)?\)/gu,
         "](/help/$1$2)"
       )
   );

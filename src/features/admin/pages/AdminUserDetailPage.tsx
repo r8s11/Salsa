@@ -12,7 +12,9 @@ import {
   identityLineFor,
   rowActionItems,
   ROLE_LABEL,
+  ACCOUNT_STATUS_LABEL,
   type AdminUserRow,
+  type UserRole,
   type UserRowAction,
 } from "../model/usersQuery";
 import AdminUserAvatar from "../components/users/AdminUserAvatar";
@@ -58,7 +60,12 @@ export default function AdminUserDetailPage() {
     [users, id]
   );
 
-  const { events: queriedEvents } = useAdminEvents();
+  const {
+    events: queriedEvents,
+    isLoading: isEventsLoading,
+    error: eventsError,
+    refetch: refetchEvents,
+  } = useAdminEvents();
   const events = useMemo(() => queriedEvents ?? [], [queriedEvents]);
 
   const {
@@ -84,8 +91,7 @@ export default function AdminUserDetailPage() {
     | { kind: "unflag" }
     | null;
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
-  const [pendingPasswordAction, setPendingPasswordAction] = useState<UserRowAction | null>(null);
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [announcement, setAnnouncement] = useState("");
   const submitterValue = user?.kind === "guest" ? user.email : user?.user_id;
   const userEvents = useMemo(() => {
     if (!submitterValue) return [];
@@ -111,10 +117,6 @@ export default function AdminUserDetailPage() {
 
   const handleAction = (action: UserRowAction, targetUser = user) => {
     if (!targetUser) return;
-    if (!isAdmin && action !== "view-contributions") {
-      setPendingPasswordAction(action);
-      return;
-    }
     switch (action) {
       case "change-role":
         setPendingAction({ kind: "role" });
@@ -142,10 +144,16 @@ export default function AdminUserDetailPage() {
     }
   };
 
-  const closeDialog = () => {
-    setPendingAction(null);
-    setPendingPasswordAction(null);
-    setConfirmPassword('');
+  const closeDialog = () => setPendingAction(null);
+
+  const announceRoleChange = (role: UserRole) => {
+    setAnnouncement(`Role changed to ${ROLE_LABEL[role]}.`);
+    closeDialog();
+  };
+
+  const announceStatusChange = (status: "flagged" | "suspended" | "banned" | "active") => {
+    setAnnouncement(`Account status changed to ${ACCOUNT_STATUS_LABEL[status]}.`);
+    closeDialog();
   };
 
   if (isLoading) {
@@ -180,6 +188,10 @@ export default function AdminUserDetailPage() {
 
   return (
     <div className="admin-user-detail-page">
+      <p role="status" className="admin-visually-hidden">
+        {announcement}
+      </p>
+
       <Link to="/admin/users" className="admin-user-detail-page__back" aria-label="Back to users">
         <ArrowLeft size={20} aria-hidden="true" />
         Users
@@ -226,25 +238,52 @@ export default function AdminUserDetailPage() {
               )}
               <AdminDetailField label="Contributions">{user.contributions}</AdminDetailField>
               <AdminDetailField label="Pending">{user.pending_count}</AdminDetailField>
+              <AdminDetailField label={user.kind === "guest" ? "First activity" : "Joined"}>
+                {formatAdminDate(user.created_at)}
+              </AdminDetailField>
+              <AdminDetailField label="Last active">
+                {formatAdminDate(user.last_active_at)}
+              </AdminDetailField>
             </AdminDetailList>
           </section>
 
           <article className="admin-card admin-user-detail-page__events">
             <h2>Events &amp; Contributions</h2>
-            {userEvents.length === 0 ? (
-              <p>No events yet.</p>
+            {isEventsLoading ? (
+              <p role="status">Loading events…</p>
+            ) : eventsError ? (
+              <div>
+                <p role="alert">We couldn&apos;t load this person&apos;s events.</p>
+                <button
+                  type="button"
+                  className="admin-btn admin-btn--secondary"
+                  onClick={() => refetchEvents()}
+                >
+                  Try Again
+                </button>
+              </div>
+            ) : userEvents.length === 0 ? (
+              <p>No submissions in the last 10 days.</p>
             ) : (
               <ul className="admin-user-detail-page__events-list" role="list">
                 {userEvents.map((event) => (
                   <li key={event.id}>
                     <Link to={`/admin/events?edit=${event.id}`}>{event.title}</Link>
-                    <AdminStatusBadge status={event.status} />
+                    <span className="admin-user-detail-page__event-meta">
+                      <time dateTime={event.event_date}>
+                        {formatAdminDate(event.event_date)}
+                      </time>
+                      <AdminStatusBadge status={event.status} />
+                    </span>
                   </li>
                 ))}
               </ul>
             )}
-            <Link to={`/admin/events?submitter=${encodeURIComponent(submitterValue ?? "")}`}>
-              <ArrowRight size={20} aria-hidden="true" /> View all in Events
+            <Link
+              className="admin-user-detail-page__view-all"
+              to={`/admin/events?submitter=${encodeURIComponent(submitterValue ?? "")}`}
+            >
+              View all in Events <ArrowRight size={20} aria-hidden="true" />
             </Link>
           </article>
 
@@ -288,7 +327,16 @@ export default function AdminUserDetailPage() {
             {user.status === "active" ? (
               <p>No moderation concerns.</p>
             ) : (
-              <AdminAccountStatusBadge status={user.status} reason={user.status_reason} />
+              <>
+                <p>
+                  <AdminAccountStatusBadge status={user.status} reason={user.status_reason} />
+                </p>
+                {user.status_reason && (
+                  <p className="admin-user-detail-page__moderation-reason">
+                    Reason: {user.status_reason}
+                  </p>
+                )}
+              </>
             )}
           </article>
 
@@ -319,31 +367,30 @@ export default function AdminUserDetailPage() {
 
           <article className="admin-card admin-user-detail-page__actions">
             <h2>Administrative Actions</h2>
-            {onlyAdminBanner ? (
+            {onlyAdminBanner && (
               <div className="admin-banner">
                 <p>You are the only administrator.</p>
                 <p>Add another Admin before removing your Admin role.</p>
               </div>
-            ) : (
-              <div className="admin-user-detail-page__action-buttons">
-                {rowActionItems(user, authUser?.id ?? null, adminCount, isAdmin, handleAction).map(
-                  (item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className={
-                        item.tone === "danger"
-                          ? "admin-btn admin-btn--danger"
-                          : "admin-btn admin-btn--secondary"
-                      }
-                      onClick={item.onSelect}
-                    >
-                      {item.label}
-                    </button>
-                  )
-                )}
-              </div>
             )}
+            <div className="admin-user-detail-page__action-buttons">
+              {rowActionItems(user, authUser?.id ?? null, adminCount, isAdmin, handleAction).map(
+                (item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={
+                      item.tone === "danger"
+                        ? "admin-btn admin-btn--danger"
+                        : "admin-btn admin-btn--secondary"
+                    }
+                    onClick={item.onSelect}
+                  >
+                    {item.label}
+                  </button>
+                )
+              )}
+            </div>
           </article>
         </aside>
       </div>
@@ -353,7 +400,9 @@ export default function AdminUserDetailPage() {
           user={user}
           isBusy={settingRoleId === user.id}
           error={roleErrorId === user.id ? roleError : null}
-          onConfirm={(role) => setRole({ id: user.id, role }, { onSuccess: closeDialog })}
+          onConfirm={(role) =>
+            setRole({ id: user.id, role }, { onSuccess: () => announceRoleChange(role) })
+          }
           onCancel={closeDialog}
         />
       )}
@@ -364,7 +413,7 @@ export default function AdminUserDetailPage() {
           isBusy={settingStatusId === user.id}
           error={statusErrorId === user.id ? statusError : null}
           onConfirm={(reason) =>
-            setStatus({ id: user.id, status: "flagged", reason }, { onSuccess: closeDialog })
+            setStatus({ id: user.id, status: "flagged", reason }, { onSuccess: () => announceStatusChange("flagged") })
           }
           onCancel={closeDialog}
         />
@@ -380,7 +429,7 @@ export default function AdminUserDetailPage() {
           isBusy={settingStatusId === user.id}
           error={statusErrorId === user.id ? statusError : null}
           onConfirm={(reason) =>
-            setStatus({ id: user.id, status: "suspended", reason }, { onSuccess: closeDialog })
+            setStatus({ id: user.id, status: "suspended", reason }, { onSuccess: () => announceStatusChange("suspended") })
           }
           onCancel={closeDialog}
         />
@@ -396,7 +445,7 @@ export default function AdminUserDetailPage() {
           isBusy={settingStatusId === user.id}
           error={statusErrorId === user.id ? statusError : null}
           onConfirm={(reason) =>
-            setStatus({ id: user.id, status: "banned", reason }, { onSuccess: closeDialog })
+            setStatus({ id: user.id, status: "banned", reason }, { onSuccess: () => announceStatusChange("banned") })
           }
           onCancel={closeDialog}
         />
@@ -410,7 +459,9 @@ export default function AdminUserDetailPage() {
           tone="neutral"
           isBusy={settingStatusId === user.id}
           error={statusErrorId === user.id ? statusError : null}
-          onConfirm={() => setStatus({ id: user.id, status: "active" }, { onSuccess: closeDialog })}
+          onConfirm={() =>
+            setStatus({ id: user.id, status: "active" }, { onSuccess: () => announceStatusChange("active") })
+          }
           onCancel={closeDialog}
         />
       )}
@@ -423,67 +474,11 @@ export default function AdminUserDetailPage() {
           tone="neutral"
           isBusy={settingStatusId === user.id}
           error={statusErrorId === user.id ? statusError : null}
-          onConfirm={() => setStatus({ id: user.id, status: "active" }, { onSuccess: closeDialog })}
+          onConfirm={() =>
+            setStatus({ id: user.id, status: "active" }, { onSuccess: () => announceStatusChange("active") })
+          }
           onCancel={closeDialog}
         />
-      )}
-      {pendingPasswordAction && (
-        <form
-          className="admin-user-detail-page__password-confirm"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const action = pendingPasswordAction;
-            setPendingPasswordAction(null);
-            setConfirmPassword('');
-            switch (action) {
-              case "change-role":
-                setPendingAction({ kind: "role" });
-                break;
-              case "flag":
-                setPendingAction({ kind: "flag" });
-                break;
-              case "unflag":
-                setPendingAction({ kind: "unflag" });
-                break;
-              case "suspend":
-                setPendingAction({ kind: "suspend" });
-                break;
-              case "ban":
-                setPendingAction({ kind: "ban" });
-                break;
-              case "restore":
-                setPendingAction({ kind: "restore" });
-                break;
-            }
-          }}
-        >
-          <h2>Confirm your password</h2>
-          <p>
-            Enter your password to confirm this administrative action.
-          </p>
-          <label htmlFor="confirm-password">Password</label>
-          <input
-            id="confirm-password"
-            name="confirm-password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
-          />
-          <div className="admin-user-detail-page__password-actions">
-            <button type="submit" className="admin-btn admin-btn--secondary">
-              Confirm
-            </button>
-            <button
-              type="button"
-              className="admin-btn admin-btn--secondary"
-              onClick={closeDialog}
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
       )}
     </div>
   );

@@ -1,6 +1,6 @@
 # Choosing shoes for a salsa social
 
-The right shoe depends on the floor, the venue's rules, and how you move. No shoe is universally safe or suitable. Check the venue before you buy or bring a pair.
+The best shoe depends on the floor, the venue's rules, and how you move. Comfort, safety, and the venue's rules come first. No shoe is universally safe or suitable, so check the venue before you buy or bring a pair.
 
 ## Start with the floor
 
@@ -62,4 +62,4 @@ The rule belongs to that venue, not every salsa social. A listing may omit footw
 
 ## Find a venue
 
-Browse [Salsa Segura venues](https://www.salsasegura.com/venues), open a public venue page, and confirm floor, address, and contact details. You can also open the [Salsa Segura event calendar](https://www.salsasegura.com/calendar) and ask the host before travelling.
+Choose what feels safe and comfortable for you. Browse [Salsa Segura venues](https://www.salsasegura.com/venues), open a public venue page, and confirm floor, address, and contact details. You can also open the [Salsa Segura event calendar](https://www.salsasegura.com/calendar) and ask the host before travelling.

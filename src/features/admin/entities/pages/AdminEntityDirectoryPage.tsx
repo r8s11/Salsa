@@ -6,6 +6,7 @@ import AdminPageHeader from "../../components/shell/AdminPageHeader";
 import AdminEmptyState from "../../components/common/AdminEmptyState";
 import AdminErrorBanner from "../../components/common/AdminErrorBanner";
 import AdminTableSkeleton from "../../components/common/AdminTableSkeleton";
+import { LiquidMetalField } from "@/components/ui/LiquidMetalField";
 import "./AdminEntityPages.css";
 
 const STATUS_OPTIONS: { value: EntityStatus | ""; label: string }[] = [
@@ -58,7 +59,9 @@ export default function AdminEntityDirectoryPage({ kind }: { kind: EntityKind })
         <form className="admin-entity-page__filters" role="search" aria-label={`${labels.plural} filters`} onSubmit={(event) => { event.preventDefault(); change("q", (event.currentTarget.elements.namedItem("q") as HTMLInputElement).value.trim()); }}>
           <label>
             <span>Search {plural}</span>
-            <input key={query} name="q" className="admin-input" type="search" role="searchbox" aria-label={`Search ${plural}`} placeholder="Name or URL slug" defaultValue={query} />
+            <LiquidMetalField>
+              <input key={query} name="q" className="admin-input" type="search" role="searchbox" aria-label={`Search ${plural}`} placeholder="Name or URL slug" defaultValue={query} />
+            </LiquidMetalField>
           </label>
           <label>
             <span>Status</span>

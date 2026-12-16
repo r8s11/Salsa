@@ -1,6 +1,6 @@
 # DJs
 
-Maintain your DJ listing, help dancers find your music and links, list your residencies, take booking inquiries, and check the performances associated with your profile. Last checked December 3, 2026.
+Use this guide to maintain your DJ listing, share your music and links, list residencies, manage booking inquiries, and review linked performances. Last checked December 3, 2026.
 
 Your DJ listing is separate from your personal Salsa Segura account. Editing your personal profile does not update the DJ page.
 
@@ -70,7 +70,7 @@ Your public profile shows:
 
 A weekly event shows once, as **Every Thursday · next Thu, Dec 3**, for the same 12 weeks the calendar shows it. Times are the event's local time, not the visitor's.
 
-These sections list approved events that link your DJ profile, and nothing else. When Salsa Segura links you to an approved event, it appears on your profile straight away; when the link is removed, it disappears. Mentioning a night in your bio does not add it.
+These sections list only approved events that link your DJ profile. When Salsa Segura links you to an approved event, it appears on your profile straight away; when the link is removed, it disappears. Mentioning a night in your bio does not add it.
 
 The workspace **Overview** also lists **Upcoming nights** linked to the profile. Open a night to inspect its public event details.
 
@@ -120,7 +120,7 @@ New residencies show as **Reported by** you. A Salsa Segura administrator can ch
 
 ## Take booking inquiries
 
-**Book This DJ** lets organizers send you an inquiry from your public profile. Only the verified Owner can turn it on and read inquiries; managers and administrators cannot.
+**Book This DJ** lets organizers send you an inquiry from your public profile, giving them a direct way to reach you. Only the verified Owner can turn it on and read inquiries; managers and administrators cannot.
 
 1. Open the listing workspace and select **Bookings**.
 2. Select **Accept booking inquiries on my public profile**. Your profile then shows **Book This DJ** in **Contacting** and a booking form.
@@ -150,6 +150,8 @@ Claim approval does not grant organizer event access, and a DJ workspace is not 
 If you also teach under a separate artist listing, that artist's active Owners and Managers may [publish artist-owned events and manage RSVPs](artists.md#create-and-publish-an-artist-event). DJ membership or being credited on an event does not grant that artist's private roster access.
 
 ## Before sharing your page
+
+Take a minute to check your page before you share it with dancers and hosts.
 
 - Check that the portrait and cover load on your phone and are yours to use.
 - Open your website, Instagram, social and music links, and load each music player once.

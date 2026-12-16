@@ -1,10 +1,22 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-28T01:32:22Z",
+  "generatedAt": "2026-12-14T00:00:00Z",
   "title": "Design System: Salsa Segura",
   "extensions": {
-    "shadows": [{ "name": "glow-primary", "value": "var(--glow-primary)", "purpose": "Primary action hover in Ritmo Vivo." }],
-    "motion": [{ "name": "button-reveal", "value": "cubic-bezier(0.23, 1, 0.32, 1)", "purpose": "Shared button fill and underline transitions." }]
+    "shadows": [
+      {
+        "name": "glow-primary",
+        "value": "var(--glow-primary)",
+        "purpose": "Primary action hover in Ritmo Vivo."
+      }
+    ],
+    "motion": [
+      {
+        "name": "button-reveal",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Shared button fill and underline transitions."
+      }
+    ]
   },
   "components": [
     {
@@ -34,10 +46,63 @@
   ],
   "narrative": {
     "northStar": "Three worlds, one dance publication",
-    "overview": "Ritmo Vivo serves dancers in the public guide and shop. The Listings Desk is the work surface for operators. The Sleeve is exported artwork, not a site UI theme.",
+    "overview": "Ritmo Vivo serves dancers in the public guide and shop. The Listings Desk is the work surface for operators. The Sleeve is exported artwork, not a site UI theme. The split exists because each surface is read in a different room. Ritmo Vivo is read on a phone in a dark club or a bright kitchen, so it keeps deep navy grounds, warm stage-light accents and glass over flat colour. The Desk is read for hours by an operator making decisions, so it prefers agate rows, state marks and border-only records over cards. A poster is judged against other posters in a story or a group chat, not against the site around it, so the Sleeve prints flat spot colour.",
+    "keyCharacteristics": [
+      "Deep navy public grounds (`#0b1326`) with rose action, gold wayfinding and warm tertiary hover tints.",
+      "Epilogue for display and labels, Be Vietnam Pro for reading; large type tracked tight, small uppercase labels tracked wide.",
+      "Restrained glass and glow in Ritmo Vivo; rules and flat surfaces in the Desk; flat print in the Sleeve.",
+      "Four event-type hues reused from one config, always paired with a text label.",
+      "One shared accessible control set; expression follows the surface's job."
+    ],
+    "rules": [
+      {
+        "name": "The Boundary Rule",
+        "body": "A surface keeps its own visual language. The Sleeve appears only as exported poster or itinerary artwork and its explicit preview thumbnails, never as site chrome. Ritmo Vivo's glass and glow never enter the poster. The Sleeve's flat spot-colour fields never leak back into Ritmo Vivo. The Desk never takes public glow, gradients or nested cards. Operator state marks never decorate a public page.",
+        "section": "overview"
+      },
+      {
+        "name": "The Two-Tracking Rule",
+        "body": "Large display type is tracked tight (`-0.02em`, hero and section titles); small uppercase labels are tracked wide (`0.08em` desk counts, `0.1em` buttons, `0.14em` desk labels). A label that reads as a word rather than a tag drops to the tight end.",
+        "section": "typography"
+      },
+      {
+        "name": "The Self-Hosted Rule",
+        "body": "Retail display (Barlow Condensed) and the Sleeve's faces (Shrikhand, Barlow Condensed as \"Poster Lettering\"/\"Poster Condensed\") load only where they are used, from `@fontsource` packages. Never add them to the global stack.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Print Rule",
+        "body": "The Sleeve declares no `box-shadow`. Depth in a poster comes from overlapping solid fields and rules, never from blur.",
+        "section": "elevation & depth"
+      },
+      {
+        "name": "The One Elevation Rule",
+        "body": "A surface has one depth cue. Do not stack a border, a shadow and a glow on the same element.",
+        "section": "elevation & depth"
+      },
+      {
+        "name": "The Square Scaffold Rule",
+        "body": "Page-level containers and the Desk's record surfaces are rectangles with rules. Radius is earned by an interactive or card-like element, not applied to layout.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do keep discovery read-only and submission behind its existing protected flow.",
+      "Do follow the dance-night date rule: starts before 05:00 local belong to the previous dance night.",
+      "Do pair every event-type or review-state colour with a text label.",
+      "Do use the shared focus treatment (`2px` outline, `--red-bright`, offset 2–3px) on anything interactive, and keep a 44px target on coarse pointers.",
+      "Do reuse a token from frontmatter or a source file before writing a literal value.",
+      "Do keep content text in `--text`, with `--text-bright` for the brightest headings and `--on-rose` on rose fills.",
+      "Do honour `prefers-reduced-motion` and let the rail inline-browse without a fullscreen viewer."
+    ],
     "donts": [
-      "Never ask users to enter comma-separated values. Let them add, select, and remove items individually.",
-      "Never ask users to enter an image URL. Offer file upload or a picker for existing images."
+      "Don’t use color alone to distinguish event types or review states.",
+      "Don’t use glyphs or emoji in place of drawn icons.",
+      "Don’t nest operator cards or apply public glow and gradients to the Desk.",
+      "Don’t apply desk state colours decoratively, or reuse a state hue for row selection (it takes `--admin-selection-tint`).",
+      "Don’t ever ask users to enter comma-separated values. Let them add, select, and remove items individually.",
+      "Don’t ever ask users to enter an image URL. Offer file upload or a picker for existing images.",
+      "Don’t add a competing convention where one exists: a second button variant, a second radius, a second hover tint."
     ]
   }
 }

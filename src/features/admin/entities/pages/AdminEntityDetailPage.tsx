@@ -11,12 +11,14 @@ import AdminErrorBanner from "../../components/common/AdminErrorBanner";
 import AdminLoadingState from "../../components/common/AdminLoadingState";
 import AdminPageHeader from "../../components/shell/AdminPageHeader";
 import { useAdminEntityImage } from "../hooks/useAdminEntityImage";
+import { uploadAdminEntityImage } from "../api/entitiesRepo";
 import { useAdminEntity, useAdminEntityActions, useAdminEntityDirectory, useAdminVenueOptions } from "../hooks/useAdminEntities";
 import {
   buildEntityForm,
   entityPayload,
   ENTITY_LABELS,
   entityAdminPath,
+  findEntityDuplicates,
   qualityIssueLabel,
   statusText,
   validateEntityForm,
@@ -26,6 +28,8 @@ import {
 import "./AdminEntityPages.css";
 import { AdminRecordBody, type RecordField } from "./AdminRecordBody";
 import { AdminEntityForm } from "./AdminEntityForm";
+import { AdminEntityQueue } from "../components/AdminEntityQueue";
+import { useEntityDraftQueue } from "../hooks/useEntityDraftQueue";
 import { AdminEntityMergeDialog } from "./AdminEntityMergeDialog";
 
 export type PendingAction = "create" | "archive" | "merge" | null;
@@ -45,12 +49,16 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
     kind === "series"
   );
   const venues = useAdminVenueOptions(kind === "series");
+  // Instructor forms offer the active schools for the organization field; only fetched for that kind.
+  const { rows: schools = [] } = useAdminEntityDirectory("school", "", "active", kind === "instructor");
   const { metros } = useMetros();
   const cityOptions = [...metros].sort((a, b) => a.name.localeCompare(b.name));
   const [editing, setEditing] = useState(creating);
   const [form, setForm] = useState<EntityForm>(() => buildEntityForm(entity));
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [mergeId, setMergeId] = useState("");
+  const queue = useEntityDraftQueue();
+  const [queuedError, setQueuedError] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<{ field: string; message: string } | null>(null);
   const image = useAdminEntityImage();
   const [savingImage, setSavingImage] = useState(false);
@@ -98,15 +106,28 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
     setEditing(false);
   };
   const update = (field: keyof EntityForm, value: string) => setForm((current) => ({ ...current, [field]: value }));
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (savingEntity) return;
-    const invalid = validateEntityForm(form) ?? (unregisteredCity ? {
+  const formInvalid = () => validateEntityForm(form) ?? (unregisteredCity ? {
       field: kind === "school" ? "metro" : "city",
       message: kind === "school"
         ? `“${unregisteredCity}” is not a registered metropolitan area. Choose an available metro or leave it unassigned.`
         : `“${unregisteredCity}” is not a registered city. Choose one from the list or No city.`,
     } : null);
+  const stageEntity = () => {
+    const invalid = formInvalid();
+    if (invalid) {
+      setValidationError(invalid);
+      return;
+    }
+    setValidationError(null);
+    queue.stage(form, image.file);
+    setForm(buildEntityForm(null));
+    image.choose(null);
+    nameInput.current?.focus();
+  };
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (savingEntity) return;
+    const invalid = formInvalid();
     if (invalid) {
       setValidationError(invalid);
       return;
@@ -143,6 +164,27 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
       setSavingImage(false);
     }
   }
+  /** Saves every staged entity in order, then empties the queue. One failure stops the run and says which stayed. */
+  async function createQueued() {
+    if (savingEntity || !queue.staged.length) return;
+    setQueuedError(null);
+    const remaining = [...queue.staged];
+    for (const [index, item] of remaining.entries()) {
+      try {
+        const imageUrl = item.file ? await uploadAdminEntityImage(item.file) : item.form.image_url;
+        await actions.save({ id: null, payload: entityPayload(kind, { ...item.form, image_url: imageUrl }) });
+      } catch (error) {
+        const left = remaining.slice(index);
+        setQueuedError(`Stopped at “${item.name}”: ${error instanceof Error ? error.message : "the save failed"}. ${left.length > 1 ? `${left.length} entries are still in the queue.` : "It is still in the queue."}`);
+        queue.clear();
+        left.forEach((entry) => queue.stage(entry.form, entry.file));
+        return;
+      }
+      queue.remove(item.id);
+    }
+    setForm(buildEntityForm(null));
+    nameInput.current?.focus();
+  }
   const confirmAction = () => {
     if (pendingAction === "create") {
       void saveEntity(null);
@@ -167,6 +209,8 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
     </div>
   );
   const current = entity;
+  // The directory is already loaded for the merge picker; the create form uses the same rows to warn about a second record.
+  const duplicateMatches = findEntityDuplicates(candidates, form, current?.id);
   const values = buildEntityForm(current);
   const located = kind === "organizer" || kind === "school" || kind === "instructor" || kind === "dj";
   // Rows follow the edit form's field order so view and edit read the same way.
@@ -211,10 +255,12 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
           </footer>}
         </aside>}
         <div className="admin-entity-page__main">
-          {editing ? <AdminEntityForm formRef={formRef} submit={submit} savingEntity={savingEntity} validationError={validationError} setValidationError={setValidationError} labels={labels} fieldError={fieldError} nameInput={nameInput} form={form} update={update} creating={creating} current={current} kind={kind} setForm={setForm} unregisteredCity={unregisteredCity} cityOptions={cityOptions} located={located} venues={venues} organizers={organizers} image={image} setImageError={setImageError} pendingAction={pendingAction} imageError={imageError} actions={actions} cancelEdit={cancelEdit} /> : current && <AdminRecordBody fields={fields} kind={kind} current={current} labels={labels} />}
+          {creating && <AdminEntityQueue items={queue.staged} onRemove={queue.remove} onClear={queue.clear} />}
+          {queuedError && <p className="admin-field__error" role="alert">{queuedError}</p>}
+          {editing ? <AdminEntityForm formRef={formRef} submit={submit} savingEntity={savingEntity} validationError={validationError} setValidationError={setValidationError} fieldError={fieldError} labels={labels} nameInput={nameInput} form={form} update={update} creating={creating} current={current} kind={kind} setForm={setForm} unregisteredCity={unregisteredCity} cityOptions={cityOptions} located={located} venues={venues} organizers={organizers} duplicates={candidates} schools={kind === "instructor" ? schools : undefined} entityPath={basePath} image={image} setImageError={setImageError} pendingAction={pendingAction} imageError={imageError} onStage={creating ? stageEntity : undefined} stagedCount={queue.staged.length} onCreateAll={creating && queue.staged.length ? () => void createQueued() : undefined} actions={actions} cancelEdit={cancelEdit} /> : current && <AdminRecordBody fields={fields} kind={kind} current={current} labels={labels} />}
         </div>
       </div>
-      {pendingAction === "create" && <AdminConfirmDialog title={`Create ${labels.singular.toLowerCase()}?`} body={`Create “${form.name.trim()}” as an explicit ${labels.singular.toLowerCase()} record? No account or membership will be created.`} confirmLabel={`Create ${labels.singular.toLowerCase()}`} busyLabel="Creating…" isBusy={savingEntity} tone="neutral" error={imageError || actions.error} onConfirm={confirmAction} onCancel={() => { setPendingAction(null); setImageError(null); }} />}
+      {pendingAction === "create" && <AdminConfirmDialog title={`Create ${labels.singular.toLowerCase()}?`} body={`Create “${form.name.trim()}” as an explicit ${labels.singular.toLowerCase()} record? No account or membership will be created.${duplicateMatches.length ? ` ⚠ ${duplicateMatches.length === 1 ? "A record" : `${duplicateMatches.length} records`} with this name or URL ${duplicateMatches.length === 1 ? "already exists" : "already exist"}: ${duplicateMatches.map((row) => row.name).join(", ")}.` : ""}`} confirmLabel={`Create ${labels.singular.toLowerCase()}`} busyLabel="Creating…" isBusy={savingEntity} tone="neutral" error={imageError || actions.error} onConfirm={confirmAction} onCancel={() => { setPendingAction(null); setImageError(null); }} />}
       {pendingAction === "archive" && current && <AdminConfirmDialog title={`Archive ${labels.singular.toLowerCase()}?`} body={`Archive “${current.name}”? This keeps the record and linked events but removes it from public active listings.`} confirmLabel={`Archive ${labels.singular.toLowerCase()}`} isBusy={actions.isSaving} error={actions.error} onConfirm={confirmAction} onCancel={() => setPendingAction(null)} />}
       {pendingAction === "merge" && current && <AdminEntityMergeDialog mergeDialog={mergeDialog} mergeDialogRef={mergeDialogRef} labels={labels} current={current} mergeId={mergeId} setMergeId={setMergeId} actions={actions} candidates={candidates} mergeCancelRef={mergeCancelRef} onClose={() => setPendingAction(null)} confirmAction={confirmAction} />}
     </div>

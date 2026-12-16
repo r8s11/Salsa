@@ -1,8 +1,8 @@
 # Claim a listing and manage its team
 
-For school owners, venue owners and managers, artists, DJs, and the people who manage their listings. Last checked locally December 3, 2026.
+Use this guide to claim a school, venue, artist, or DJ listing and manage the people who work on it. Last checked locally December 3, 2026.
 
-A listing workspace is separate from your personal profile and organizer membership. For organizer-owned events, use the [organizer guide](organizers.md). Active artist Owners and Managers can also [publish their own artist events and manage private RSVPs](artists.md#create-and-publish-an-artist-event) without organizer membership; production availability depends on rollout.
+A listing workspace is separate from your personal profile and organizer membership. It gives you access to one listing only. For organizer-owned events, use the [organizer guide](organizers.md). Active artist Owners and Managers can also [publish their own artist events and manage private RSVPs](artists.md#create-and-publish-an-artist-event) without organizer membership; production availability depends on rollout.
 
 ## First job: get access to your listing
 
@@ -12,7 +12,7 @@ A listing workspace is separate from your personal profile and organizer members
 4. Once a claim is **Approved**, select **Open workspace** there, or **Manage this listing** at the top of the public page. Your listing also appears under **Your listings** on your profile (**Me**) and on the [Host desk](https://www.salsasegura.com/host).
 5. Owners add colleagues from **Team** ([steps](#add-a-teammate)). Then follow the guide for your listing: [schools](schools.md#your-first-job), [venues](venues.md#your-first-job), [artists](artists.md#your-first-job) or [DJs](djs.md#your-first-job).
 
-Access to a listing does not give you control of anyone's events, take payments, reserve places for dancers or approve itself. The next sections cover the details and the exceptions.
+Access to a listing does not give you control of anyone's events, take payments, reserve places for dancers or approve itself.
 
 ## Find the right listing
 
@@ -88,7 +88,7 @@ On the **Profile** page, **Saved.** with a **View your public page** link means 
 
 ## Understand listing permissions
 
-These permissions apply to a school, venue, artist, or DJ listing—not to an organizer's events.
+These permissions apply to a school, venue, artist or DJ listing. They do not apply to an organizer's events.
 
 | Task | Owner | Manager | Editor |
 | --- | --- | --- | --- |
@@ -149,6 +149,8 @@ Owners and Managers have a **Requests** section in the listing workspace. Editor
 You can have 10 requests waiting for review at a time. Withdraw one or wait for a decision before sending another. A repeat of a request that is still waiting is refused.
 
 ## When something is not available
+
+If an option is missing, this table points to the next step.
 
 | What you see | What to do |
 | --- | --- |

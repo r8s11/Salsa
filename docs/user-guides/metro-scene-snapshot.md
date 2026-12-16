@@ -2,7 +2,7 @@
 
 As of December 12, 2026, the approved public listings cover 72 upcoming salsa and bachata events in Boston and New York City: 36 in each city.
 
-This snapshot counts public listing coverage. It does not count attendance, venues, organizers, or popularity.
+This snapshot shares what the public record shows so dancers and scene partners can see the same facts. It counts public listing coverage. It does not count attendance, venues, organizers, or popularity.
 
 ## Boston
 
@@ -68,10 +68,10 @@ The reproducible export command is:
 
 `npm run snapshot:scene -- --as-of 2026-12-12T23:41:34Z --markdown`
 
-The command filters approved listings from Boston and New York City where `event_date` is at or after the snapshot timestamp. It counts the primary format and active dance-style taxonomy terms, reports missing fields, and suppresses style groups below 5 listings.
+The command filters approved listings from Boston and New York City where `event_date` is at or after the snapshot timestamp. It counts the primary format and active dance-style taxonomy terms, reports missing fields, and suppresses small style groups.
 
 The source changes as the public directory changes. Re-run the command with a current timestamp for a later snapshot.
 
 ## Find a night
 
-Browse the [Boston calendar](https://www.salsasegura.com/events/boston), [New York City calendar](https://www.salsasegura.com/events/new-york-city), or the [Salsa Segura calendar](https://www.salsasegura.com/calendar).
+Choose a city and find a night that fits. Browse the [Boston calendar](https://www.salsasegura.com/events/boston), [New York City calendar](https://www.salsasegura.com/events/new-york-city), or the [Salsa Segura calendar](https://www.salsasegura.com/calendar).

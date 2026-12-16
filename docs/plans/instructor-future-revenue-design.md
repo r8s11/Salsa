@@ -14,7 +14,7 @@ Design only. Nothing is scheduled or authorized for commercial implementation. T
 
 ## Entry gate
 
-Useful connections are **not demonstrated**. [Session 118](sessions/118-verified-usefulness-gate.md) records no real exchange, instructor usefulness feedback, or student continuation. Disposable delegation proof does not substitute for a real useful connection. Session 133's Phase 12 report has technical tests but no observed production baseline; its counters were not armed. The session 110 release report was unavailable. Before proposing any item, require documented 118 useful-connection evidence and an observed 133 baseline, written product-owner approval of that item, and a fresh session plan. Never start commerce from the current record.
+Useful connections are **not demonstrated**. [Session 118](sessions/completed/118-verified-usefulness-gate.md) records no real exchange, instructor usefulness feedback, or student continuation. Disposable delegation proof does not substitute for a real useful connection. Session 133's Phase 12 report has technical tests but no observed production baseline; its counters were not armed. The session 110 release report was unavailable. Before proposing any item, require documented 118 useful-connection evidence and an observed 133 baseline, written product-owner approval of that item, and a fresh session plan. Never start commerce from the current record.
 
 For each item below, every reference is optional and one-way: commercial record → existing ID. No item may change eligibility, organic ranking, listing ownership, inbox authorization, or public profile visibility. Those protections apply to all ten items without exception.
 

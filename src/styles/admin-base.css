@@ -423,6 +423,113 @@ html:has(.admin-shell),
 
   font-variant-numeric: tabular-nums;
   text-wrap: pretty;
+
+/* AdminEntityImageField: one intake surface (drop, paste, picker) and the
+   current image beside its facts and action, so nothing staged ever scrolls
+   away from the control that produced it. */
+.admin-shell .admin-entity-image-field__surface {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px dashed var(--admin-border-md);
+  border-radius: var(--admin-radius);
+  background: var(--admin-surface-subtle);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.admin-shell .admin-entity-image-field__surface:focus-within {
+  outline: 2px solid var(--admin-brand-ring);
+  outline-offset: 2px;
+}
+
+.admin-shell .admin-entity-image-field__surface[data-drag-over="true"] {
+  border-color: var(--admin-brand);
+  border-style: solid;
+  background: var(--admin-brand-tint);
+}
+
+.admin-shell .admin-entity-image-field__surface[data-disabled="true"] {
+  opacity: 0.6;
+}
+
+.admin-shell .admin-entity-image-field__prompt {
+  display: inline-flex;
+  flex: 1 1 12rem;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  min-width: 0;
+  color: var(--admin-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.admin-shell .admin-entity-image-field__current {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.admin-shell .admin-entity-image-field__meta {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+  min-width: 0;
+}
+
+.admin-shell .admin-entity-image-field__current p {
+  margin: 0;
+  min-width: 0;
+  color: var(--admin-text-primary);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.admin-shell .admin-entity-image-field__current .admin-entity-image-field__warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.3rem;
+  color: var(--admin-warning);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.admin-shell .admin-entity-image-field__warning svg {
+  flex: 0 0 auto;
+  margin-top: 0.15em;
+}
+
+.admin-shell .admin-entity-image-field__thumb {
+  display: block;
+  flex: 0 0 auto;
+  inline-size: 96px;
+  block-size: 56px;
+  object-fit: cover;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  background: var(--admin-surface-secondary);
+}
+
+.admin-shell .admin-entity-image-field__thumb--empty {
+  display: grid;
+  place-items: center;
+  color: var(--admin-text-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-shell .admin-entity-image-field__surface {
+    transition: none;
+  }
+}
+
 .admin-shell .admin-input,
 .admin-shell .admin-select,
 .admin-shell .admin-textarea {

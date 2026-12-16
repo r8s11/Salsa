@@ -12,6 +12,7 @@ import {
   buildCsvTemplate,
   downloadCsv,
 } from "../model/csvImportTemplate";
+import { formatBytes } from "../../../shared/utils/formatBytes";
 import "./AdminImportEventsPage.css";
 
 const STATUS_LABEL: Record<CsvRowStatus, string> = {
@@ -20,11 +21,6 @@ const STATUS_LABEL: Record<CsvRowStatus, string> = {
   invalid: "Invalid",
 };
 
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
 
 function StatusBadge({ status }: { status: CsvRowStatus }) {
   return (

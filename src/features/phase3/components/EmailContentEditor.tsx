@@ -21,7 +21,6 @@ export interface EmailContentEditorProps {
   error?: string | null;
 }
 
-
 function fits(value: string, max?: number): boolean {
   return max === undefined || value.length <= max;
 }

@@ -7,7 +7,16 @@ const wrap = (ui: ReactElement) => render(<table><tbody>{ui}</tbody></table>);
 
 describe("AttendeeRow", () => {
   it("shows permitted fields with the shared status badge", () => {
-    wrap(<AttendeeRow name="Ana" email="ana@example.com" ticketType="VIP" registration="confirmed" attendance="checked-in" timestampLabel="Checked in 9:12 PM" />);
+    wrap(
+      <AttendeeRow
+        name="Ana"
+        email="ana@example.com"
+        ticketType="VIP"
+        registration="confirmed"
+        attendance="checked-in"
+        timestampLabel="Checked in 9:12 PM"
+      />
+    );
     expect(screen.getByText("Ana")).toBeInTheDocument();
     expect(screen.getByText("ana@example.com")).toBeInTheDocument();
     expect(screen.getByText("VIP")).toBeInTheDocument();
@@ -22,7 +31,16 @@ describe("AttendeeRow", () => {
   });
 
   it("drops the extra columns in a compact layout", () => {
-    wrap(<AttendeeRow name="Ana" email="ana@example.com" ticketType="VIP" timestampLabel="9 PM" compact registration="confirmed" />);
+    wrap(
+      <AttendeeRow
+        name="Ana"
+        email="ana@example.com"
+        ticketType="VIP"
+        timestampLabel="9 PM"
+        compact
+        registration="confirmed"
+      />
+    );
     expect(screen.queryByText("ana@example.com")).not.toBeInTheDocument();
     expect(screen.getByText("Registered")).toBeInTheDocument();
   });
@@ -30,7 +48,14 @@ describe("AttendeeRow", () => {
   it("offers selection and actions as slots", () => {
     const onSelect = vi.fn();
     const onAction = vi.fn();
-    wrap(<AttendeeRow name="Ana" selected={false} onSelect={onSelect} actions={[{ label: "Check in", onAction }]} />);
+    wrap(
+      <AttendeeRow
+        name="Ana"
+        selected={false}
+        onSelect={onSelect}
+        actions={[{ label: "Check in", onAction }]}
+      />
+    );
     fireEvent.click(screen.getByLabelText("Select Ana"));
     fireEvent.click(screen.getByRole("button", { name: "Check in" }));
     expect(onSelect).toHaveBeenCalled();

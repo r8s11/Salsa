@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type InputHTMLAttributes, type KeyboardEvent } from "react";
 import { suggestAddresses, type AddressSuggestion } from "../../features/metros/model/addressSuggestions";
 import type { CityLookupEntry } from "../../features/metros/model/cityLookup";
 import "./AddressAutocomplete.css";
@@ -16,6 +16,11 @@ interface AddressAutocompleteProps {
   onChange: (value: string) => void;
   /** Optional helper under the input. */
   hint?: string;
+  /** Stable field id and error description supplied by an enclosing form. */
+  inputProps?: Pick<
+    InputHTMLAttributes<HTMLInputElement>,
+    "id" | "aria-invalid" | "aria-describedby"
+  >;
   disabled?: boolean;
 }
 
@@ -36,11 +41,16 @@ export default function AddressAutocomplete({
   value,
   onChange,
   hint,
+  inputProps,
   disabled = false,
 }: AddressAutocompleteProps) {
   const id = useId();
   const listId = `${id}-list`;
   const hintId = `${id}-hint`;
+  const inputId = inputProps?.id ?? `${id}-input`;
+  const describedBy = [inputProps?.["aria-describedby"], hint ? hintId : null]
+    .filter(Boolean)
+    .join(" ");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -78,11 +88,13 @@ export default function AddressAutocomplete({
 
   return (
     <div className="address-autocomplete">
-      <label htmlFor={`${id}-input`} className="address-autocomplete__label">
+      <label htmlFor={inputId} className="address-autocomplete__label">
         {label}
       </label>
       <input
-        id={`${id}-input`}
+        {...inputProps}
+        id={inputId}
+        aria-describedby={describedBy || undefined}
         ref={inputRef}
         className="address-autocomplete__input"
         role="combobox"
@@ -90,7 +102,6 @@ export default function AddressAutocomplete({
         aria-expanded={open && suggestions.length > 0}
         aria-controls={listId}
         aria-activedescendant={active >= 0 ? `${id}-option-${active}` : undefined}
-        aria-describedby={hint ? hintId : undefined}
         autoComplete="off"
         value={value}
         disabled={disabled}

@@ -90,4 +90,32 @@ describe("AddressAutocomplete", () => {
     expect(input).toHaveValue("Salem, Mass");
     expect(screen.queryAllByRole("option")).toHaveLength(0);
   });
+
+  it("preserves the caller's input id and merges error and hint descriptions", () => {
+    render(
+      <>
+        <p id="address-error">Choose a listed place or keep typing.</p>
+        <AddressAutocomplete
+          label="Address"
+          catalog={catalog}
+          value=""
+          onChange={() => {}}
+          onSelect={() => {}}
+          hint="Start typing a city."
+          inputProps={{
+            id: "event-address",
+            "aria-invalid": "true",
+            "aria-describedby": "address-error",
+          }}
+        />
+      </>
+    );
+
+    const input = screen.getByRole("combobox", { name: "Address" });
+    expect(input).toHaveAttribute("id", "event-address");
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(input).toHaveAccessibleDescription(
+      "Choose a listed place or keep typing. Start typing a city."
+    );
+  });
 });

@@ -2087,3 +2087,9 @@ Checks still owed:
 ## 2026-12-15 — Session 457 geographic data integrity
 
 - Added `supabase/migrations/20261215000400_geographic_data_integrity.sql`: a partial unique index on canonical metro identity (archived rows exempt), a lookup index, a catalog check that every metro reference column has its FK, and a pre-index merge that moves every dependent reference to the keeper before archiving a duplicate. Verified by full migration replay (`DB01 PASS`) and a temporary SQL probe (duplicate refused, different region allowed, merge repoints an event to the keeper). `npm run check:docs` passes. No production change.
+
+## 2026-12-16 — Session 803: Wire address autocomplete into event submission
+
+**Result:** Implementation verified. The public submission form uses the existing local address combobox. A chosen suggestion fills the event address and updates metro only when assignment resolves. Manual corrections remain available; ambiguous suggestions do not infer metro, borough, or neighborhood.
+
+**Evidence:** Session 803 handoff records 153 passing tests, focused ESLint, production build, and documentation checks.

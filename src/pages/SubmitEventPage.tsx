@@ -22,6 +22,7 @@ import { checkSubmissionQuality } from "../features/admin/model/quality";
 import { publishingReadiness } from "../features/admin/model/publishingReadiness";
 import type { EventSubmission } from "../features/admin/model/submissions";
 import { useDanceStyleOptions } from "../features/workspaces/hooks/useDanceStyleOptions";
+import { useMetros } from "../features/metros/hooks/useMetros";
 import type { SubmitFieldName } from "../features/submit-event/model/validation";
 import FormErrorSummary from "../shared/forms/FormErrorSummary";
 import Button from "../components/ui/Button";
@@ -56,6 +57,7 @@ export default function SubmitEventPage() {
   // The same active style list the admin composer uses, so both forms offer
   // one vocabulary instead of the public page's fallback chips.
   const danceStyleOptions = useDanceStyleOptions();
+  const { metros } = useMetros();
   const { profile } = useOwnProfile(user?.id);
   const authenticatedSubmitterName = user
     ? profile
@@ -363,6 +365,7 @@ export default function SubmitEventPage() {
                   draft={form}
                   onChange={onChange}
                   capabilities={CAPABILITIES.submit}
+                  addressCatalog={metros}
                   taxonomyTerms={danceStyleOptions.data ? {
                     danceStyles: danceStyleOptions.data.map((term) => ({
                       id: term.id, name: term.name, slug: term.slug,

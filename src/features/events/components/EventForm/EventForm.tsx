@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import AddressAutocomplete from "../../../../components/forms/AddressAutocomplete";
 import { EVENT_TYPES, EVENT_TYPE_LABELS, type EventTaxonomyTerm } from "../../model/types";
 import { selectedEventTypes, supportsDanceAttributes, toggleEventType } from "../../model/eventTypeSelection";
 import type { EventFormCapabilities, EventFormDraft } from "./types";
@@ -7,6 +8,8 @@ import { TIME_ZONE_OPTIONS } from "../../../../shared/utils/timezone";
 import type { SubmitFieldErrors } from "../../../submit-event/model/validation";
 import { useMetros } from "../../../metros/hooks/useMetros";
 import { NEIGHBORHOODS, neighborhoodsForLocation, normalizeNeighborhood } from "../../../metros/model/neighborhood";
+import { locationFromSuggestion } from "../../../metros/model/addressSuggestions";
+import type { CityLookupEntry } from "../../../metros/model/cityLookup";
 import FormFieldError from "../../../../shared/forms/FormFieldError";
 import { isSubLocation, normalizeSubLocation, subLocationsForCity } from "../../../metros/model/sublocation";
 import { fieldErrorProps } from "../../../../shared/forms/fieldErrorProps";
@@ -24,6 +27,8 @@ type Props = {
    * host) so a surface can offer listed matches. Absent means plain text.
    */
   renderFieldAssist?: (field: "location" | "host") => ReactNode;
+  /** Enables city suggestions for the address field on public submission. */
+  addressCatalog?: ReadonlyArray<CityLookupEntry>;
   taxonomyTerms?: {
     danceStyles: EventTaxonomyTerm[];
     attributes: EventTaxonomyTerm[];
@@ -72,6 +77,7 @@ export default function EventForm({
   renderFlyerField,
   renderRsvpField,
   renderFieldAssist,
+  addressCatalog,
   taxonomyTerms,
   requireSubmitterContact = false,
   authenticatedSubmitterName = null,
@@ -94,6 +100,8 @@ export default function EventForm({
     : FALLBACK_STYLES;
   const update = <K extends keyof EventFormDraft>(key: K, value: EventFormDraft[K]) =>
     onChange({ ...draft, [key]: value });
+  const changeCity = (city: string) =>
+    onChange({ ...draft, city, sublocation: "", neighborhood: null });
   const toggleStyle = (style: string) =>
     update(
       "dance_styles",
@@ -213,14 +221,7 @@ export default function EventForm({
             id="event-city"
             value={draft.city}
             // Parent changes drop dependent geography.
-            onChange={(event) =>
-              onChange({
-                ...draft,
-                city: event.target.value,
-                sublocation: "",
-                neighborhood: null,
-              })
-            }
+            onChange={(event) => changeCity(event.target.value)}
             required
             aria-required="true"
             {...fieldErrorProps("event-city-error", errors.city)}
@@ -469,13 +470,44 @@ export default function EventForm({
               <FormFieldError id="event-location-error" message={errors.location} />
             </div>
             <div className="event-form__field">
-              <label htmlFor="event-address">Address</label>
-              <input
-                id="event-address"
-                value={draft.address}
-                onChange={(event) => update("address", event.target.value)}
-                {...fieldErrorProps("event-address-error", errors.address)}
-              />
+              {!addressCatalog && <label htmlFor="event-address">Address</label>}
+              {addressCatalog ? (
+                <AddressAutocomplete
+                  label="Address"
+                  catalog={addressCatalog}
+                  preferredMetro={draft.city}
+                  value={draft.address}
+                  onChange={(value) => update("address", value)}
+                  onSelect={(suggestion) => {
+                    const address = locationFromSuggestion(suggestion);
+                    onChange({
+                      ...draft,
+                      address: [address.city, address.region, address.country?.toUpperCase()]
+                        .filter(Boolean)
+                        .join(", "),
+                      ...(address.metroSlug && address.metroSlug !== draft.city
+                        ? {
+                            city: address.metroSlug,
+                            sublocation: "",
+                            neighborhood: null,
+                          }
+                        : {}),
+                    });
+                  }}
+                  hint="Choose a city suggestion or keep entering the address manually."
+                  inputProps={{
+                    id: "event-address",
+                    ...fieldErrorProps("event-address-error", errors.address),
+                  }}
+                />
+              ) : (
+                <input
+                  id="event-address"
+                  value={draft.address}
+                  onChange={(event) => update("address", event.target.value)}
+                  {...fieldErrorProps("event-address-error", errors.address)}
+                />
+              )}
               <FormFieldError id="event-address-error" message={errors.address} />
             </div>
           </div>

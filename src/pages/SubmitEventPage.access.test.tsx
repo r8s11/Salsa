@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import type { User } from "@supabase/supabase-js";
+import { createSubmission } from "../features/admin/api/submissionsRepo";
 import { CityProvider } from "../contexts/CityContext";
 vi.mock("../features/metros/hooks/useMetros", () => import("../test/mockMetros"));
 vi.mock("../features/workspaces/hooks/useDanceStyleOptions", () => ({ useDanceStyleOptions: () => ({ data: undefined }) }));
@@ -165,5 +166,42 @@ describe("SubmitEventPage authenticated access contract", () => {
     expect(screen.getByText(/Submitting as/i)).toHaveTextContent("Maria Santos");
     expect(screen.queryByLabelText(/Your name/i)).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/^Email$/i)).not.toBeInTheDocument();
+  });
+});
+
+describe("SubmitEventPage address autocomplete", () => {
+  it("submits the selected address and resolved metro", async () => {
+    vi.mocked(createSubmission).mockResolvedValueOnce("submission-id");
+    renderSubmission();
+
+    fireEvent.change(screen.getByLabelText(/Event Title \*/i), {
+      target: { value: "Miami Salsa Social" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Social" }));
+    fireEvent.change(screen.getByLabelText(/Date \*/i), {
+      target: { value: "2026-12-20" },
+    });
+    fireEvent.change(screen.getByLabelText("Your name"), {
+      target: { value: "Maria Santos" },
+    });
+    fireEvent.change(screen.getByLabelText("Email"), {
+      target: { value: "maria@example.com" },
+    });
+
+    const address = screen.getByRole("combobox", { name: "Address" });
+    fireEvent.change(address, { target: { value: "Miami" } });
+    fireEvent.click(screen.getByRole("option", { name: "Miami, FL" }));
+    fireEvent.click(screen.getByRole("button", { name: "Submit Event" }));
+
+    await waitFor(() =>
+      expect(createSubmission).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: "Miami Salsa Social",
+          city: "miami",
+          address: "Miami, FL, US",
+        }),
+        undefined
+      )
+    );
   });
 });

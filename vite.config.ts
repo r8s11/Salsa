@@ -102,7 +102,7 @@ const nodeTests = [
 // block localhost pages calling LAN IPs (ERR_ADDRESS_UNREACHABLE), so when
 // SUPABASE_PROXY_TARGET is set, point VITE_SUPABASE_URL at the dev server
 // origin and let Vite forward /auth /rest /storage /realtime server-side.
-const supabaseProxyTarget = loadEnv("development", process.cwd(), "").SUPABASE_PROXY_TARGET;
+const supabaseProxyTarget = loadEnv("development", projectRoot, "").SUPABASE_PROXY_TARGET;
 const supabaseProxy = supabaseProxyTarget
   ? {
       "/auth/v1": { target: supabaseProxyTarget, changeOrigin: true },
@@ -118,7 +118,12 @@ export default defineConfig({
   // Worktrees may symlink node_modules to the primary checkout. Vite's test
   // asset loader needs access to that real path for self-hosted font URLs.
   server: {
-    fs: { allow: [searchForWorkspaceRoot(projectRoot), realpathSync(resolve(projectRoot, "node_modules"))] },
+    fs: {
+      allow: [
+        searchForWorkspaceRoot(projectRoot),
+        realpathSync(resolve(projectRoot, "node_modules")),
+      ],
+    },
     proxy: supabaseProxy,
   },
   preview: { proxy: supabaseProxy },

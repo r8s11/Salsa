@@ -122,7 +122,7 @@ export default function EventForm({
     { id: "event-form-practical", label: "Practical details" },
     ...(showArtwork && !flyerFirst ? [{ id: "event-form-artwork", label: "Artwork" }] : []),
     ...(capabilities.hostAndContact ? [{ id: "event-form-host", label: "Host & contact" }] : []),
-    ...(capabilities.submitterInfo ? [{ id: "event-form-submitter", label: "Your info" }] : []),
+    ...(capabilities.submitterInfo ? [{ id: "event-form-submitter", label: "Contact info" }] : []),
   ];
 
   const artworkSection = showArtwork ? (

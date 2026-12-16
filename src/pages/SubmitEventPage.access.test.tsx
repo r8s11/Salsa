@@ -91,6 +91,11 @@ describe("SubmitEventPage anonymous access contract", () => {
   it("renders required name and email inputs for a confirmed anonymous visitor", () => {
     renderSubmission();
 
+    expect(screen.getAllByText("Your info")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Contact info" })).toHaveAttribute(
+      "href",
+      "#event-form-submitter"
+    );
     expect(screen.getByLabelText(/Your name/i)).toBeRequired();
     expect(screen.getByLabelText(/^Email$/i)).toBeRequired();
     expect(screen.queryByText(/Submitting as/i)).not.toBeInTheDocument();
@@ -150,6 +155,11 @@ describe("SubmitEventPage authenticated access contract", () => {
       refetch: vi.fn(),
     });
     renderSubmission();
+    expect(screen.getAllByText("Your info")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Contact info" })).toHaveAttribute(
+      "href",
+      "#event-form-submitter"
+    );
     expect(screen.getByRole("heading", { name: "Your info" })).toBeInTheDocument();
 
     expect(screen.getByText(/Submitting as/i)).toHaveTextContent("Maria Santos");

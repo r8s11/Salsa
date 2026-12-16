@@ -1,5 +1,23 @@
 import { fromEventDateInstant, formatTimeLabel } from "../../events/model/eventDateTime";
 import { DatabaseEvent } from "../../events/model/types";
+import type { DeskState } from "../../../components/desk/deskModel";
+
+/**
+ * The desk state a host event's status reads as. One mapping for every host
+ * surface, so a mark on the ledger and a mark on the dashboard never disagree.
+ */
+export function hostDeskState(status: DatabaseEvent["status"]): DeskState {
+  switch (status) {
+    case "draft":
+      return "standing";
+    case "pending":
+      return "unset";
+    case "approved":
+      return "set";
+    default:
+      return "killed";
+  }
+}
 
 export interface HostEventRow {
   event: DatabaseEvent;

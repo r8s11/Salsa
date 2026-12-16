@@ -123,6 +123,28 @@
   font-weight: 700;
 }
 
+/* Host entries are the person's own listings, so their current entry also
+   carries a proof mark in the margin: the desk's state vocabulary at nav
+   scale, not a second highlight. */
+.admin-sidebar[data-mode="host"] .admin-nav__link--active::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--admin-brand-text);
+  transform: translateY(-50%);
+}
+
+@media (min-width: 1024px) {
+  .admin-sidebar[data-variant="fixed"][data-collapsed="true"][data-mode="host"]
+    .admin-nav__link--active::before {
+    left: 4px;
+  }
+}
+
 .admin-nav__link--active svg {
   color: var(--admin-brand-text);
   stroke-width: 2.25;

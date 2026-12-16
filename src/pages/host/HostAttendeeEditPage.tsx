@@ -86,44 +86,42 @@ export default function HostAttendeeEditPage() {
   const attendee = attendees.find((a) => a.id === attendeeId && a.eventId === eventId);
 
   return (
-    <div className="admin-shell">
-      <div className="host-attendee-edit">
-        <HostBackLink to={rosterPath}>Back to Attendees</HostBackLink>
+    <div className="host-attendee-edit">
+      <HostBackLink to={rosterPath}>Back to Attendees</HostBackLink>
 
-        <h1 className="host-attendee-edit__title">Edit Attendee</h1>
+      <h1 className="host-attendee-edit__title">Edit Attendee</h1>
 
-        {isLoading && <AdminLoadingState message="Loading attendee…" />}
+      {isLoading && <AdminLoadingState message="Loading attendee…" />}
 
-        {error && <AdminErrorBanner message={error} onRetry={() => refetch()} />}
+      {error && <AdminErrorBanner message={error} onRetry={() => refetch()} />}
 
-        {!isLoading && !error && !attendee && (
-          <HostEmptyState
-            title="Attendee not found"
-            action={
-              <Link to={rosterPath} className="admin-btn admin-btn--secondary">
-                Back to roster
-              </Link>
-            }
-          >
-            <p>
-              This attendee is not on this event&apos;s roster, or you do not have access to it.
-            </p>
-          </HostEmptyState>
-        )}
+      {!isLoading && !error && !attendee && (
+        <HostEmptyState
+          title="Attendee not found"
+          action={
+            <Link to={rosterPath} className="admin-btn admin-btn--secondary">
+              Back to roster
+            </Link>
+          }
+        >
+          <p>
+            This attendee is not on this event&apos;s roster, or you do not have access to it.
+          </p>
+        </HostEmptyState>
+      )}
 
-        {!isLoading && !error && attendee && (
-          <EditAttendeeForm
-            key={attendee.id}
-            attendee={attendee}
-            rosterPath={rosterPath}
-            isSaving={isUpdating}
-            onSave={async (updates) => {
-              await updateAttendee({ attendeeId: attendee.id, updates });
-              navigate(rosterPath);
-            }}
-          />
-        )}
-      </div>
+      {!isLoading && !error && attendee && (
+        <EditAttendeeForm
+          key={attendee.id}
+          attendee={attendee}
+          rosterPath={rosterPath}
+          isSaving={isUpdating}
+          onSave={async (updates) => {
+            await updateAttendee({ attendeeId: attendee.id, updates });
+            navigate(rosterPath);
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -7,6 +7,12 @@
   transition: color 0.15s;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .host-back-link {
+    transition: none;
+  }
+}
+
 .host-back-link--muted {
   margin-bottom: 16px;
   color: var(--admin-text-muted);

@@ -171,24 +171,16 @@
 
 /* ── Remove attendee confirmation dialog ── */
 
+/* The scrim and dialog chrome are the shared admin primitives
+   (.admin-dialog-overlay, .admin-card); this page only stacks the dialog. */
 .attendee-remove-overlay {
-  position: fixed;
-  inset: 0;
   z-index: 70;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(15, 23, 42, 0.55);
 }
 
-.attendee-remove-dialog {
-  width: 100%;
-  max-width: 420px;
-  padding: 24px;
-  background: var(--admin-surface);
-  border: 1px solid var(--admin-border);
-  border-radius: var(--admin-radius-lg);
+@media (prefers-reduced-motion: reduce) {
+  .attendee-action-btn {
+    transition: none;
+  }
 }
 
 .attendee-remove-dialog h2 {

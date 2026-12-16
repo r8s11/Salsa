@@ -55,6 +55,13 @@
   transition: border-color 0.15s;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .attendee-form__input,
+  .attendee-form__select {
+    transition: none;
+  }
+}
+
 .attendee-form__input:focus,
 .attendee-form__select:focus {
   border-color: var(--admin-brand);

@@ -9,6 +9,8 @@ import { deriveHostEventRows, hostEventDateLabels } from "../../features/host/mo
 import { getEventTypes, type DatabaseEvent } from "../../features/events/model/types";
 import { eventTypeLabels } from "../../features/events/model/eventTypeDisplay";
 import AdminStatusBadge from "../../features/admin/components/common/AdminStatusBadge";
+import MarginMark from "../../components/desk/MarginMark";
+import { hostDeskState } from "../../features/host/model/hostEvents";
 import AdminErrorBanner from "../../features/admin/components/common/AdminErrorBanner";
 import AdminLoadingState from "../../features/admin/components/common/AdminLoadingState";
 import HostBackLink from "../../features/host/components/HostBackLink";
@@ -59,7 +61,7 @@ const STATUS_MESSAGE: Partial<Record<DatabaseEvent["status"], string>> = {
   draft: "Saved as a draft. It stays private until you publish it.",
   pending: "Awaiting review. You can update or withdraw this submission.",
   rejected: "This submission was not approved. You can revise it.",
-  approved: "Published on SalsaSegura. You can view and share the public event.",
+  approved: "Published on Salsa Segura. You can view and share the public event.",
 };
 
 /* ── Component ── */
@@ -184,9 +186,17 @@ export default function HostEventDetailPage() {
       {/* ── Header ── */}
       <header className="host-event-detail__header">
         <div className="host-event-detail__title-row">
+          <span className="host-event-detail__title-mark">
+            <MarginMark state={hostDeskState(event.status)} />
+          </span>
           <AdminStatusBadge status={event.status} />
         </div>
-        <h1 className="host-event-detail__event-title">{event.title}</h1>
+        <h1
+          className="host-event-detail__event-title"
+          style={{ viewTransitionName: `host-event-title-${event.id}` }}
+        >
+          {event.title}
+        </h1>
         <p className="host-event-detail__meta">
           <Calendar size={14} aria-hidden="true" />
           {dateDisplay}

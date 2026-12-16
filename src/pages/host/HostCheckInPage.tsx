@@ -100,8 +100,7 @@ export default function HostCheckInPage() {
   }
 
   return (
-    <div className="admin-shell">
-      <div className="host-checkin">
+    <div className="host-checkin">
         <HostBackLink to={`/host/events/${eventId}`}>Back to Event</HostBackLink>
 
         <h1 className="host-checkin__title">Door Check-in</h1>
@@ -216,7 +215,6 @@ export default function HostCheckInPage() {
             )}
           </>
         )}
-      </div>
     </div>
   );
 }

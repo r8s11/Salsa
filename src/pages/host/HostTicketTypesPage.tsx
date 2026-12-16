@@ -216,8 +216,7 @@ export default function HostTicketTypesPage() {
   }
 
   return (
-    <div className="admin-shell">
-      <div className="host-ticket-types">
+    <div className="host-ticket-types">
         <HostBackLink to={`/host/events/${eventId}`}>Back to Event</HostBackLink>
 
         <div className="host-ticket-types__header">
@@ -307,7 +306,6 @@ export default function HostTicketTypesPage() {
             ))}
           </div>
         )}
-      </div>
     </div>
   );
 }

@@ -213,7 +213,7 @@ describe("HostEventDetailPage — Operations Dashboard", () => {
     renderDetail("approved-1");
 
     expect(await screen.findByText("Published")).toBeInTheDocument();
-    expect(screen.getByText(/published on salsasegura/i)).toBeInTheDocument();
+    expect(screen.getByText(/published on salsa segura/i)).toBeInTheDocument();
   });
 
   it("shows rejected status message", async () => {

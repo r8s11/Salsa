@@ -204,6 +204,12 @@
   border-bottom: 0;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .host-import-page__table tbody tr {
+    transition: none;
+  }
+}
+
 .host-import-page__table tbody tr:hover {
   background: var(--admin-surface-subtle);
 }

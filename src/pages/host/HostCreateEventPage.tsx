@@ -308,7 +308,6 @@ export default function HostCreateEventPage() {
           My Events
         </HostBackLink>
         <article className="admin-card host-create-event__empty">
-          <p className="host-dashboard__eyebrow">Create event</p>
           <h1>{hasMembership ? "You don't have create access" : "Create an Organizer first"}</h1>
           <p>
             {hasMembership
@@ -336,7 +335,6 @@ export default function HostCreateEventPage() {
         My Events
       </HostBackLink>
       <header className="host-create-event__header">
-        <p className="host-dashboard__eyebrow">Create event</p>
         <h1>Create an event</h1>
         <p>Add the details dancers need to discover and attend your event.</p>
       </header>

@@ -3314,3 +3314,41 @@ Checks: tsc (only pre-existing EmailContentEditor.test.tsx error), eslint exit 0
 ## 2026-12-16 — Session 802 integration-readiness baseline
 
 Audited IR2 v2 against the claimed and current checkout. Complete queue, recurrence/schedule, and submission-test items remain excluded from implementation. Remaining gaps, exact evidence, dependencies, and in-progress file conflicts: `docs/audits/integration-readiness-v2-baseline-2026-12-16.md`. Submission “Your info” ambiguity traced to shared EventForm navigation label plus heading; fixed and verified in commit `16c7a512` on `origin/main`.
+
+## 2026-12-16 — Session 803: Wire address autocomplete into event submission
+
+**Result:** Implementation verified. The public submission form uses the existing local address combobox. A chosen suggestion fills the event address and updates metro only when assignment resolves. Manual corrections remain available; ambiguous suggestions do not infer metro, borough, or neighborhood.
+
+**Evidence:** `docs/plans/sessions/803-address-autocomplete-event-submission.md` records the passing component, form, public-submission, lint, build, and documentation checks.
+
+## 2026-12-16 — impeccable overdrive ×3: host events path + shell (Host Ledger)
+
+Direction chosen by the owner: Host Ledger (listings-desk language), events path leading.
+
+1. P1 My Events rows are a ledger: ruled rows (`mark · flyer thumb · body · actions`), state mark from the shared `hostDeskState` mapping, actions in the row (quiet text controls, 44px touch targets), sticky ruled group heads. `HostEventListItem` rewritten; `host-my-events__card-btn` retired.
+2. P1 Composition defect found by measurement: at viewport 1024 the actions column squeezed the body to 14px (row 564px tall), because the breakpoint keyed on the viewport while the shell spends 260px on the sidebar. The list is now a container (`host-ledger`) and the narrow layout is a `@container` query; measured row 564 → 155px at 1024.
+3. P1 Event record reads as one ruled page: fact ledger (label in hanging margin, tabular values), operations as ruled rows instead of nested cards, masthead carries the state mark.
+4. P2 Edit Event now renders per-field errors (`validateSubmitFormFields` → `EventForm errors`), matching /submit and the create page, instead of one banner only.
+5. P2 Row → record View Transition: `navigateWithViewTransition` (`features/host/model/viewTransition.ts`) morphs the row title into the record heading. React Router's `Link viewTransition` is data-router-only and this app uses declarative `BrowserRouter`, so it follows the shop's `ProductLink` precedent. Enhancement only: plain navigation without support or reduced motion; the settle class is removed on route change or a 2s timeout.
+6. P3 Shell: host nav's current entry carries a margin tick in addition to the tint.
+
+Checks: tsc clean; eslint exit 0; host/shell/layout suites 422 passed; rendered harness at 1280/768/390/320 with no horizontal overflow; contrast measured in both themes (lowest 4.84 pending badge, 5.17 date); detector leaves only the pre-existing HostTicketTypesPage advisory.
+
+## 2026-12-16 — impeccable polish ×3: shell and src/pages/host (Pass 2)
+
+Three rounds over the whole host surface and shell, after the earlier Host Ledger overdrive.
+
+**Round 1 · tokens and primitives**
+1. P1 `HostEventDetailPage.css` free-registration switch read `--border`, `--surface`, `--text`, `--radius-md`, `--accent`: public-surface tokens never declared inside the admin shell, so the pressed state was invisible. Now the desk tokens, with a brand-tint pressed state.
+2. P1 `HostAttendeeListPage` remove dialog hand-rolled a scrim (`rgba(15, 23, 42, 0.55)`) and dialog chrome next to the shared `.admin-dialog-overlay`. Reuses the primitive; only `z-index: 70` remains local, and `AdminDialog.css` is imported by the page (no sibling import to lean on).
+3. P2 Reduced-motion guards added where a transition had none: attendee action buttons, attendee form controls (exact selectors, not a descendant guess), back link, import table rows, status filter.
+
+**Round 2 · structure and copy**
+4. P1 Seven host pages nested their own `<div className="admin-shell">` inside the shell `AdminLayout` already renders (no admin page does). Removed from the attendee list/edit, check-in, ticket types and organization pages; the organization page's early returns are fragments now.
+5. P2 Three eyebrow paragraphs used `host-dashboard__eyebrow`, a class with no rule in any stylesheet. Deleted; the headings already open each page.
+6. P2 Brand spelling "SalsaSegura" corrected to "Salsa Segura" (PRODUCT.md) in the approved status message and the empty state; the detail test assertion follows the copy.
+7. P3 Ticket type name moved from 1.0625rem/600 to the documented 1rem/700 ramp.
+
+**Round 3 · verify**
+- Rendered all five wrapper-removed pages inside the real layout: one `.admin-shell`, one `<main>`, topbar present, no console error, no horizontal overflow at 1280, 390 and 320.
+- tsc clean, eslint exit 0, host + shell + layout suites 371 passed, detector `[]` over `src/pages/host/`, `src/features/host/`, `src/layouts/` and the shell components.

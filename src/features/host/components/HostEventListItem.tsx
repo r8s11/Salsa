@@ -1,9 +1,12 @@
 import { ImageOff, Calendar, MapPin, Users, QrCode } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { navigateWithViewTransition } from "../model/viewTransition";
 import AdminStatusBadge from "../../admin/components/common/AdminStatusBadge";
 import EventShareControls from "../../events/components/EventShareControls";
 import { buildPublicEventUrl } from "../../events/model/eventSharing";
 import type { DatabaseEvent } from "../../events/model/types";
+import MarginMark from "../../../components/desk/MarginMark";
+import { hostDeskState } from "../model/hostEvents";
 
 export interface HostEventListItemProps {
   event: DatabaseEvent;
@@ -19,6 +22,11 @@ export interface HostEventListItemProps {
   deleting: boolean | undefined;
 }
 
+/**
+ * One entry on the host's ledger. The row is ruled, not carded: the state
+ * mark hangs in the margin, the flyer is a thumb, and the actions sit in the
+ * row they act on so a night never scrolls away from its controls.
+ */
 export function HostEventListItem({
   event,
   canManage,
@@ -33,8 +41,15 @@ export function HostEventListItem({
   deleting,
 }: HostEventListItemProps) {
   const hasAttendanceData = attendeeCount !== null;
+  const titleTo = canManage ? `/host/events/${event.id}` : `/events/${event.id}`;
+  const navigate = useNavigate();
+
   return (
     <li className="host-my-events__card">
+      <span className="host-my-events__card-mark">
+        <MarginMark state={hostDeskState(event.status)} />
+      </span>
+
       {/* Flyer */}
       <div className="host-my-events__card-flyer">
         {event.image_url ? (
@@ -42,10 +57,11 @@ export function HostEventListItem({
             src={event.image_url}
             alt={`${event.title} flyer`}
             className="host-my-events__card-flyer-img"
+            loading="lazy"
           />
         ) : (
           <div className="host-my-events__card-flyer-fallback">
-            <ImageOff className="host-my-events__card-flyer-icon" size={22} aria-hidden="true" />
+            <ImageOff className="host-my-events__card-flyer-icon" size={18} aria-hidden="true" />
           </div>
         )}
       </div>
@@ -53,14 +69,26 @@ export function HostEventListItem({
       {/* Content */}
       <div className="host-my-events__card-body">
         <div className="host-my-events__card-header">
+          <h3
+            className="host-my-events__card-title"
+            style={canManage ? { viewTransitionName: `host-event-title-${event.id}` } : undefined}
+          >
+            <Link
+              to={titleTo}
+              onClick={(click) => {
+                // A plain click on a managed event morphs the title into the
+                // record's heading; modified clicks keep the browser's own
+                // open-in-new-tab behaviour.
+                if (!canManage || click.button !== 0 || click.metaKey || click.ctrlKey || click.shiftKey || click.altKey) return;
+                click.preventDefault();
+                navigateWithViewTransition((to) => navigate(to), titleTo);
+              }}
+            >
+              {event.title}
+            </Link>
+          </h3>
           <AdminStatusBadge status={event.status} />
         </div>
-
-        <h3 className="host-my-events__card-title">
-          <Link to={canManage ? `/host/events/${event.id}` : `/events/${event.id}`}>
-            {event.title}
-          </Link>
-        </h3>
 
         <div className="host-my-events__card-meta">
           <span className="host-my-events__card-date">
@@ -77,7 +105,7 @@ export function HostEventListItem({
         </div>
 
         {/* Attendance summary */}
-        {hasAttendanceData && (
+        {hasAttendanceData ? (
           <div className="host-my-events__card-attendance">
             {attendeeCount === 0 && checkedInCount === 0 ? (
               <span className="host-my-events__card-attendance-empty">No attendees yet</span>
@@ -96,61 +124,57 @@ export function HostEventListItem({
               </>
             )}
           </div>
-        )}
-
-        {!hasAttendanceData && (
+        ) : (
           <div className="host-my-events__card-attendance">
             <span className="host-my-events__card-attendance-empty">Attendance unavailable</span>
           </div>
         )}
+      </div>
 
-        {/* Actions */}
-        <div className="host-my-events__card-actions">
-          {canManage ? (
-            <Link
-              to={`/host/events/${event.id}`}
-              className="admin-btn admin-btn--primary host-my-events__card-btn"
-            >
-              Manage Event
-            </Link>
-          ) : (
-            <Link
-              to={`/events/${event.id}`}
-              className="admin-btn admin-btn--secondary host-my-events__card-btn"
-            >
-              View Event
-            </Link>
-          )}
-          {canManage && onDuplicate && event.organizer_id && (
-            <button
-              type="button"
-              className="admin-btn admin-btn--secondary host-my-events__card-btn"
-              onClick={() => onDuplicate(event)}
-              disabled={duplicating}
-            >
-              {duplicating ? "Copying…" : "Duplicate as draft"}
-            </button>
-          )}
-          {isDraft && canManage && onDeleteDraft && (
-            <button
-              type="button"
-              className="admin-btn admin-btn--secondary host-my-events__card-btn"
-              onClick={() => onDeleteDraft(event)}
-              disabled={deleting}
-            >
-              {deleting ? "Deleting…" : "Delete draft"}
-            </button>
-          )}
-          {event.status === "approved" && (
-            <EventShareControls
-              compact
-              url={buildPublicEventUrl(event.id)}
-              title={event.title}
-              dateLabel={dateLabel}
-              location={event.location}
-            />
-          )}
-        </div>
+      {/* Actions */}
+      <div className="host-my-events__card-actions">
+        {canManage ? (
+          <Link
+            to={`/host/events/${event.id}`}
+            className="host-my-events__row-action host-my-events__row-action--primary"
+            viewTransition
+          >
+            Manage Event
+          </Link>
+        ) : (
+          <Link to={`/events/${event.id}`} className="host-my-events__row-action">
+            View Event
+          </Link>
+        )}
+        {canManage && onDuplicate && event.organizer_id && (
+          <button
+            type="button"
+            className="host-my-events__row-action"
+            onClick={() => onDuplicate(event)}
+            disabled={duplicating}
+          >
+            {duplicating ? "Copying…" : "Duplicate as draft"}
+          </button>
+        )}
+        {isDraft && canManage && onDeleteDraft && (
+          <button
+            type="button"
+            className="host-my-events__row-action host-my-events__row-action--danger"
+            onClick={() => onDeleteDraft(event)}
+            disabled={deleting}
+          >
+            {deleting ? "Deleting…" : "Delete draft"}
+          </button>
+        )}
+        {event.status === "approved" && (
+          <EventShareControls
+            compact
+            url={buildPublicEventUrl(event.id)}
+            title={event.title}
+            dateLabel={dateLabel}
+            location={event.location}
+          />
+        )}
       </div>
     </li>
   );

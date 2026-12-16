@@ -1,4 +1,7 @@
-/* ── Host Event Detail — Operations Dashboard ── */
+/* ── Host Event Detail — Operations Dashboard ──
+   The record reads as one ruled page: a masthead, then facts set as a
+   ledger (label in the hanging margin, value in tabular figures), then the
+   work surfaces. Nothing here is a card inside a card. */
 
 /* Back link: the shared HostBackLink, set heavier because the record page leads with it. */
 .host-event-detail__back {
@@ -18,13 +21,20 @@
   margin-bottom: 4px;
 }
 
+.host-event-detail__title-mark {
+  display: inline-flex;
+  padding-top: 2px;
+}
+
 .host-event-detail__event-title {
   margin: 8px 0 0;
   color: var(--admin-text-strong);
   font-family: var(--font-display);
-  font-size: 1.75rem;
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .host-event-detail__meta {
@@ -33,8 +43,9 @@
   flex-wrap: wrap;
   gap: 6px;
   margin: 8px 0 0;
-  color: var(--admin-text-muted);
-  font-size: 0.9375rem;
+  color: var(--admin-text-secondary);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .host-event-detail__meta-sep {
@@ -43,20 +54,17 @@
 
 .host-event-detail__organizer-context {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
-  margin-top: 12px;
-  padding: 6px 12px;
-  background: var(--admin-surface-secondary);
-  border-radius: var(--admin-radius);
+  margin-top: 10px;
   font-size: 0.8125rem;
 }
 
 .host-event-detail__organizer-label {
   color: var(--admin-text-muted);
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.12em;
   font-size: 0.6875rem;
 }
 
@@ -151,11 +159,26 @@
   text-transform: uppercase;
 }
 
-/* Overview dl */
+/* Overview: a fact ledger. Each fact is one ruled row, label in the
+   hanging margin, value set in tabular figures so dates and prices align
+   down the column. */
 .host-event-detail__overview dl {
   display: grid;
-  gap: 16px;
+  gap: 0;
   margin: 0;
+}
+
+.host-event-detail__overview dl > div {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 9rem) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.host-event-detail__overview dl > div:last-child {
+  border-bottom: none;
 }
 
 .host-event-detail__overview dt {
@@ -167,9 +190,11 @@
 }
 
 .host-event-detail__overview dd {
-  margin: 2px 0 0;
+  margin: 0;
   color: var(--admin-text-primary);
   font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .host-event-detail__venue {
@@ -297,24 +322,37 @@
   font-style: italic;
 }
 
-/* Operations */
+/* Operations: ruled rows that open the work surfaces, not nested cards.
+   Each row is the whole target, so the link area is the row. */
 .host-event-detail__operations {
   padding: 20px;
 }
 
 .host-event-detail__operations-grid {
   display: grid;
-  gap: 12px;
+  gap: 0;
 }
 
 .host-event-detail__operation-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 16px;
-  background: var(--admin-surface-subtle);
-  border: 1px solid var(--admin-border);
-  border-radius: var(--admin-radius);
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px 14px;
+  padding: 14px 8px;
+  border-bottom: 1px solid var(--admin-border);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 140ms var(--ease-out);
+}
+
+.host-event-detail__operation-card:last-child {
+  border-bottom: none;
+}
+
+@media (hover: hover) {
+  .host-event-detail__operation-card:hover {
+    background: var(--admin-surface-subtle);
+  }
 }
 
 .host-event-detail__operation-card--coming-soon {
@@ -322,15 +360,15 @@
 }
 
 .host-event-detail__operation-icon {
-  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius);
-  background: var(--admin-surface-secondary);
-  color: var(--admin-text-muted);
+  background: var(--admin-surface);
+  color: var(--admin-text-secondary);
 }
 
 .host-event-detail__operation-content {
@@ -374,35 +412,34 @@
   .host-event-detail__links-grid {
     grid-template-columns: 1fr 1fr;
   }
+}
 
-  .host-event-detail__operations-grid {
-    grid-template-columns: 1fr 1fr;
+@media (prefers-reduced-motion: reduce) {
+  .host-event-detail__operation-card {
+    transition: none;
   }
 }
 
-@media (min-width: 1024px) {
-  .host-event-detail__event-title {
-    font-size: 2rem;
-  }
-}
-
-/* Free registration switch: a plain pressed-state button inside the card. */
+/* Free registration switch: a plain pressed-state button inside the row.
+   It reads the desk's own tokens; the public surface tokens (--surface,
+   --accent) are not declared inside the admin shell. */
 .host-event-detail__operation-action {
   min-height: 36px;
   margin-top: 6px;
   padding: 6px 12px;
   font: inherit;
   font-weight: 600;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md, 8px);
-  background: var(--surface);
-  color: var(--text);
+  border: 1px solid var(--admin-border-md);
+  border-radius: var(--admin-radius);
+  background: var(--admin-surface);
+  color: var(--admin-text-primary);
   cursor: pointer;
 }
 
 .host-event-detail__operation-action[aria-pressed="true"] {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--admin-brand);
+  color: var(--admin-brand-text);
+  background: var(--admin-brand-tint);
 }
 
 .host-event-detail__operation-action[disabled] {

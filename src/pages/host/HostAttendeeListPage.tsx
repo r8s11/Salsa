@@ -18,6 +18,7 @@ import AdminErrorBanner from "../../features/admin/components/common/AdminErrorB
 import AdminLoadingState from "../../features/admin/components/common/AdminLoadingState";
 import { useAccessibleDialog } from "../../shared/a11y/useAccessibleDialog";
 import "../../styles/admin.css";
+import "../../features/admin/components/common/AdminDialog.css";
 import "./HostAttendeeListPage.css";
 import { HostAttendeeTable } from "../../features/host/components/HostAttendeeTable";
 
@@ -120,99 +121,97 @@ export default function HostAttendeeListPage() {
   }
 
   return (
-    <div className="admin-shell">
-      <div className="host-attendee-list">
-        <HostBackLink to={`/host/events/${eventId}`}>Back to Event</HostBackLink>
+    <div className="host-attendee-list">
+      <HostBackLink to={`/host/events/${eventId}`}>Back to Event</HostBackLink>
 
-        <h1 className="host-attendee-list__title">Event Attendees</h1>
-        <ContextHelp context={{ surface: "host-door" }} />
-        <p className="host-attendee-list__subtitle">
-          {filtering ? `${visible.length} of ${attendees.length}` : attendees.length}{" "}
-          {attendees.length === 1 ? "entry" : "entries"}
-          {totalPartySize > 0 && ` · ${totalPartySize} total headcount`}
-        </p>
+      <h1 className="host-attendee-list__title">Event Attendees</h1>
+      <ContextHelp context={{ surface: "host-door" }} />
+      <p className="host-attendee-list__subtitle">
+        {filtering ? `${visible.length} of ${attendees.length}` : attendees.length}{" "}
+        {attendees.length === 1 ? "entry" : "entries"}
+        {totalPartySize > 0 && ` · ${totalPartySize} total headcount`}
+      </p>
 
-        {attendees.length > 0 && (
-          <div className="attendee-filters" role="search" aria-label="Find an attendee">
-            <label className="attendee-filters__field" htmlFor={`${filterId}-query`}>
-              Search
-              <input
-                id={`${filterId}-query`}
-                type="search"
-                value={query}
-                placeholder="Name, email or note"
-                onChange={(event) => setQuery(event.target.value)}
-              />
-            </label>
-            <label className="attendee-filters__field" htmlFor={`${filterId}-category`}>
-              Category
-              <select
-                id={`${filterId}-category`}
-                value={category}
-                onChange={(event) => setCategory(event.target.value as AttendeeCategory | "all")}
-              >
-                <option value="all">All categories</option>
-                {(
-                  [
-                    "registered",
-                    "guest",
-                    "comp",
-                    "staff",
-                    "performer",
-                    "instructor",
-                    "walk_in",
-                  ] as const
-                ).map((value) => (
-                  <option key={value} value={value}>
-                    {formatAttendeeCategory(value)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-        )}
-
-        <AddAttendeeForm onAdd={addAttendee} isAdding={isAdding} />
-
-        {isLoading && <AdminLoadingState message="Loading attendees…" />}
-
-        {error && <AdminErrorBanner message={error} onRetry={() => refetch()} />}
-
-        {!isLoading && !error && attendees.length === 0 && (
-          <HostEmptyState>
-            <p>No attendees yet. Add your first attendee above.</p>
-          </HostEmptyState>
-        )}
-
-        {!isLoading && !error && attendees.length > 0 && visible.length === 0 && (
-          <p className="host-attendee-list__no-match" role="status">
-            No attendees match this search. Clear it to see all {attendees.length}.
-          </p>
-        )}
-
-        {!isLoading && visible.length > 0 && (
-          <div className="attendee-table-wrap">
-            <HostAttendeeTable
-              visible={visible}
-              eventId={eventId}
-              setRemoveTarget={setRemoveTarget}
-              pendingRemoveId={pendingRemoveId}
+      {attendees.length > 0 && (
+        <div className="attendee-filters" role="search" aria-label="Find an attendee">
+          <label className="attendee-filters__field" htmlFor={`${filterId}-query`}>
+            Search
+            <input
+              id={`${filterId}-query`}
+              type="search"
+              value={query}
+              placeholder="Name, email or note"
+              onChange={(event) => setQuery(event.target.value)}
             />
-          </div>
-        )}
-        {removeTarget && (
-          <RemoveAttendeeDialog
-            displayName={removeTarget.displayName}
-            isBusy={pendingRemoveId === removeTarget.id}
-            error={removeError}
-            onConfirm={confirmRemove}
-            onCancel={() => {
-              setRemoveTarget(null);
-              setRemoveError(null);
-            }}
+          </label>
+          <label className="attendee-filters__field" htmlFor={`${filterId}-category`}>
+            Category
+            <select
+              id={`${filterId}-category`}
+              value={category}
+              onChange={(event) => setCategory(event.target.value as AttendeeCategory | "all")}
+            >
+              <option value="all">All categories</option>
+              {(
+                [
+                  "registered",
+                  "guest",
+                  "comp",
+                  "staff",
+                  "performer",
+                  "instructor",
+                  "walk_in",
+                ] as const
+              ).map((value) => (
+                <option key={value} value={value}>
+                  {formatAttendeeCategory(value)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
+
+      <AddAttendeeForm onAdd={addAttendee} isAdding={isAdding} />
+
+      {isLoading && <AdminLoadingState message="Loading attendees…" />}
+
+      {error && <AdminErrorBanner message={error} onRetry={() => refetch()} />}
+
+      {!isLoading && !error && attendees.length === 0 && (
+        <HostEmptyState>
+          <p>No attendees yet. Add your first attendee above.</p>
+        </HostEmptyState>
+      )}
+
+      {!isLoading && !error && attendees.length > 0 && visible.length === 0 && (
+        <p className="host-attendee-list__no-match" role="status">
+          No attendees match this search. Clear it to see all {attendees.length}.
+        </p>
+      )}
+
+      {!isLoading && visible.length > 0 && (
+        <div className="attendee-table-wrap">
+          <HostAttendeeTable
+            visible={visible}
+            eventId={eventId}
+            setRemoveTarget={setRemoveTarget}
+            pendingRemoveId={pendingRemoveId}
           />
-        )}
-      </div>
+        </div>
+      )}
+      {removeTarget && (
+        <RemoveAttendeeDialog
+          displayName={removeTarget.displayName}
+          isBusy={pendingRemoveId === removeTarget.id}
+          error={removeError}
+          onConfirm={confirmRemove}
+          onCancel={() => {
+            setRemoveTarget(null);
+            setRemoveError(null);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -242,9 +241,9 @@ function RemoveAttendeeDialog({
   });
 
   return (
-    <div className="attendee-remove-overlay" onClick={onBackdropClick} role="presentation">
+    <div className="admin-dialog-overlay attendee-remove-overlay" onClick={onBackdropClick} role="presentation">
       <div
-        className="attendee-remove-dialog"
+        className="admin-card attendee-remove-dialog"
         ref={dialogRef}
         onClick={onDialogClick}
         onKeyDown={onKeyDown}

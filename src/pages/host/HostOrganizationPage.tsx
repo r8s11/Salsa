@@ -206,19 +206,19 @@ export default function HostOrganizationPage() {
 
   if (isLoading) {
     return (
-      <div className="admin-shell">
+      <>
         <AdminPageHeader
           title="Organization"
           description="View and manage your organizer identity."
         />
         <AdminLoadingState message="Checking organizer access…" />
-      </div>
+      </>
     );
   }
 
   if (organizersError) {
     return (
-      <div className="admin-shell">
+      <>
         <AdminPageHeader
           title="Organization"
           description="View and manage your organizer identity."
@@ -227,13 +227,13 @@ export default function HostOrganizationPage() {
           message="We couldn't load your organizers."
           onRetry={() => void refetch()}
         />
-      </div>
+      </>
     );
   }
 
   if (activeOrganizers.length === 0) {
     return (
-      <div className="admin-shell">
+      <>
         <AdminPageHeader
           title="Organization"
           description="View and manage your organizer identity."
@@ -247,12 +247,12 @@ export default function HostOrganizationPage() {
             Back to Dashboard
           </Link>
         </div>
-      </div>
+      </>
     );
   }
 
   return (
-    <div className="admin-shell">
+    <>
       <AdminPageHeader
         title="Organization"
         description={
@@ -441,6 +441,6 @@ export default function HostOrganizationPage() {
           </div>
         </form>
       )}
-    </div>
+    </>
   );
 }

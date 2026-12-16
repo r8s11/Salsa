@@ -3,6 +3,10 @@ import {
   emptyEventResponsibilityAck,
   hasEventResponsibilityAck,
 } from "../../features/events/model/eventResponsibility";
+import {
+  validateSubmitFormFields,
+  type SubmitFieldErrors,
+} from "../../features/submit-event/model/validation";
 import { useState, useEffect, useMemo } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -103,6 +107,13 @@ export default function HostEditEventPage() {
   // Set when the publish call returned but a reread did not show the event as public.
   const [publishUnconfirmed, setPublishUnconfirmed] = useState(false);
   const [acknowledgement, setAcknowledgement] = useState(emptyEventResponsibilityAck);
+  // Per-field errors, shown beside the fields they name (the same contract
+  // /submit and the create page use), not only as one banner.
+  const [fieldErrors, setFieldErrors] = useState<SubmitFieldErrors>({});
+  const updateForm = (next: EventFormDraft) => {
+    setForm(next);
+    if (Object.keys(fieldErrors).length > 0) setFieldErrors(validateSubmitFormFields(next));
+  };
 
   const accessDenied = useMemo(() => {
     if (!event) return false;
@@ -142,9 +153,11 @@ export default function HostEditEventPage() {
     setError(null);
     const validationError = validateAdminEventForm(form);
     if (validationError) {
+      setFieldErrors(validateSubmitFormFields(form));
       setError(validationError);
       return;
     }
+    setFieldErrors({});
 
     setIsSaving(true);
     try {
@@ -341,7 +354,6 @@ export default function HostEditEventPage() {
       </HostBackLink>
 
       <header className="host-edit-event__header">
-        <p className="host-dashboard__eyebrow">Edit event</p>
         <h1>Edit event</h1>
         {organizer && <p className="host-edit-event__organizer-name">{organizer.organizerName}</p>}
         <p className="host-edit-event__event-title">{event.title}</p>
@@ -386,8 +398,9 @@ export default function HostEditEventPage() {
         {form && (
           <EventForm
             draft={form}
-            onChange={setForm}
+            onChange={updateForm}
             capabilities={CAPABILITIES.organizerEdit}
+            errors={fieldErrors}
             renderFlyerField={() => (
               <EventFlyersField
                 items={flyers.items}

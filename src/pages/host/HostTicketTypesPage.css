@@ -48,9 +48,9 @@
 
 .host-ticket-type-card__name {
   margin: 0;
-  color: var(--admin-text-primary);
-  font-size: 1.0625rem;
-  font-weight: 600;
+  color: var(--admin-text-strong);
+  font-size: 1rem;
+  font-weight: 700;
 }
 
 .host-ticket-type-card__price {

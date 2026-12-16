@@ -425,7 +425,7 @@ export default function HostMyEventsPage() {
           <h2 className="host-my-events__empty-title">No events yet</h2>
           <p>
             {canCreate
-              ? "Create your first SalsaSegura event and start managing it from your Host workspace."
+              ? "Create your first Salsa Segura event and start managing it from your Host workspace."
               : "No events are available for this Organizer yet."}
           </p>
           {canCreate && (

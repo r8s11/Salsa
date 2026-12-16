@@ -1,0 +1,3277 @@
+{
+  "metrics": {
+    "pages": 29,
+    "lines": 9815,
+    "max": 978,
+    "median": 302,
+    "shared": 43,
+    "functions": 5,
+    "css": 149,
+    "cycles": 0
+  },
+  "rows": [
+    {
+      "p": "src/features/admin/pages/AdminEventsPage.tsx",
+      "name": "AdminEventsPage",
+      "lines": 978,
+      "locals": [
+        "AdminEventsPage"
+      ],
+      "state": 18,
+      "effects": [
+        "useEffect"
+      ],
+      "hooks": [
+        "useQueryClient",
+        "useCity",
+        "useMetros",
+        "useMetroName",
+        "useMemo",
+        "usePlatformSettings",
+        "useAdminEvents",
+        "useSearchParams",
+        "useRef",
+        "useRef",
+        "useRef",
+        "useRef",
+        "useMemo",
+        "useLocation",
+        "useMemo",
+        "useListState",
+        "useMemo",
+        "usePagedList",
+        "useMemo",
+        "useMemo",
+        "useMemo",
+        "useMemo",
+        "useRef"
+      ],
+      "actions": [
+        "setResolvedEditId",
+        "setResolvedEditId",
+        "next.delete",
+        "filters.submitter.toLowerCase",
+        "event.submitter_email?.toLowerCase",
+        "next.delete",
+        "next.delete",
+        "next.delete",
+        "remove",
+        "setPendingRemoveFlyer",
+        "updateEventFlyers",
+        "removeEventFlyer",
+        "removeEventFlyer",
+        "setPendingRemoveFlyer",
+        "updateEventFlyer",
+        "removeEventFlyer",
+        "saveComposerEvent",
+        "setBulkRejectOpen",
+        "setBulkRejectOpen",
+        "setBulkRejectOpen",
+        "setPendingRemoveFlyer"
+      ],
+      "forms": [
+        "input"
+      ],
+      "validation": [
+        "queryClient.invalidateQueries",
+        "validateEventFlyer",
+        "queryClient.invalidateQueries"
+      ],
+      "guard": "R",
+      "checks": "—",
+      "imports": [
+        "react",
+        "react-router-dom",
+        "../hooks/useAdminEvents",
+        "@tanstack/react-query",
+        "../api/eventComposerRepo",
+        "../../events/api/eventFlyers",
+        "../../events/api/eventsRepo",
+        "../../events/model/eventFlyers",
+        "../../../contexts/useCity",
+        "../../metros/hooks/useMetros",
+        "../hooks/usePlatformSettings",
+        "../../events/model/eventDateTime",
+        "../../events/components/EventForm",
+        "../model/overviewMetrics",
+        "../model/eventsQuery",
+        "../hooks/useListState",
+        "../hooks/usePagedList",
+        "../model/adminEventForm",
+        "../components/events/AdminEventsHeader",
+        "../components/events/AdminEventsTableCard",
+        "../components/events/AdminEventDecisionDialog",
+        "../components/shell/AdminViewTabs",
+        "../components/events/AdminEventsFilterBar",
+        "../components/events/AdminEventsDock",
+        "../components/events/AdminEventsFilterDrawer",
+        "../components/events/AdminEventEditor",
+        "../components/events/AdminEventsDialogs",
+        "../components/common/AdminErrorBanner",
+        "../model/dateFormat",
+        "./AdminEventsPage.css",
+        "../components/common/AdminPage.css"
+      ],
+      "styles": [
+        "./AdminEventsPage.css",
+        "../components/common/AdminPage.css"
+      ],
+      "tests": [
+        "src/features/admin/pages/AdminEventsPage.test.tsx"
+      ],
+      "depth": 2,
+      "ui": [
+        "AdminEventEditor",
+        "AdminEventsHeader",
+        "AdminErrorBanner",
+        "AdminViewTabs",
+        "AdminEventsFilterBar",
+        "AdminEventsTableCard",
+        "AdminEventsDock",
+        "AdminEventsFilterDrawer",
+        "AdminEventDecisionDialog",
+        "AdminEventsDialogs"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminAnalyticsPage.tsx",
+      "name": "AdminAnalyticsPage",
+      "lines": 745,
+      "locals": [
+        "AdminAnalyticsPage",
+        "GrowthSection",
+        "UnavailableInline",
+        "SubmissionsSection",
+        "GeographySection",
+        "StylesSection",
+        "InsightSection",
+        "StatusValue",
+        "Comparison",
+        "EngagementSection",
+        "Metric"
+      ],
+      "state": 4,
+      "effects": [],
+      "hooks": [
+        "useSearchParams",
+        "useAdminAnalytics",
+        "useQuery"
+      ],
+      "actions": [
+        "next.delete",
+        "next.delete",
+        "next.delete"
+      ],
+      "forms": [
+        "select"
+      ],
+      "validation": [],
+      "guard": "A",
+      "checks": "—",
+      "imports": [
+        "react",
+        "@tanstack/react-query",
+        "react-router-dom",
+        "lucide-react",
+        "../components/shell/AdminPageHeader",
+        "../components/analytics/AdminMetricCard",
+        "../components/analytics/AdminAnalyticsFilters",
+        "../components/analytics/AnalyticsInsightChart",
+        "../components/analytics/EntityIntelligenceSection",
+        "../components/analytics/OperationalInsights",
+        "../components/analytics/AnalyticsReporting",
+        "../components/analytics/AnalyticsMonitoring",
+        "../components/analytics/CoverageSection",
+        "../../../components/desk/InstructorMetricList",
+        "../api/analyticsRepo",
+        "../model/operationalAnalytics",
+        "../hooks/useAdminAnalytics",
+        "../model/analyticsQuery",
+        "./AdminAnalyticsPage.css"
+      ],
+      "styles": [
+        "./AdminAnalyticsPage.css"
+      ],
+      "tests": [
+        "src/features/admin/pages/AdminAnalyticsPage.test.tsx"
+      ],
+      "depth": 6,
+      "ui": [
+        "AdminPageHeader",
+        "AdminAnalyticsFilters",
+        "AdminMetricCard",
+        "AdminMetricCard"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminSettingsPage.tsx",
+      "name": "AdminSettingsPage",
+      "lines": 717,
+      "locals": [
+        "AdminSettingsPage",
+        "SettingsTextField",
+        "ReadonlySetting",
+        "CardActions",
+        "DirtyCardActions",
+        "SubmissionSwitch"
+      ],
+      "state": 11,
+      "effects": [
+        "useEffect",
+        "useEffect",
+        "window.addEventListener",
+        "document.addEventListener"
+      ],
+      "hooks": [
+        "useMetros",
+        "usePlatformSettings",
+        "useRef",
+        "useId"
+      ],
+      "actions": [
+        "window.confirm",
+        "window.removeEventListener",
+        "document.removeEventListener",
+        "setGeneralSaveError",
+        "update.mutateAsync",
+        "setSavedCard",
+        "setGeneralSaveError",
+        "setDefaultsSaveError",
+        "update.mutateAsync",
+        "setSavedCard",
+        "setDefaultsSaveError",
+        "setSubmissionSaveError",
+        "submissionConfirmLabel",
+        "update.mutateAsync",
+        "setSavedCard",
+        "setSubmissionSaveError",
+        "setGeneralSaveError",
+        "setDefaultsSaveError",
+        "submissionConfirmLabel",
+        "submissionConfirmationBody",
+        "submissionConfirmLabel"
+      ],
+      "forms": [
+        "select",
+        "form",
+        "form",
+        "select",
+        "input",
+        "input",
+        "input"
+      ],
+      "validation": [
+        "validateGeneralSettings",
+        "validateEventDefaults"
+      ],
+      "guard": "A",
+      "checks": "—",
+      "imports": [
+        "react",
+        "react-router-dom",
+        "../components/common/AdminConfirmDialog",
+        "../components/shell/AdminPageHeader",
+        "../hooks/usePlatformSettings",
+        "../model/platformSettings",
+        "../../metros/hooks/useMetros",
+        "./AdminSettingsPage.css"
+      ],
+      "styles": [
+        "./AdminSettingsPage.css"
+      ],
+      "tests": [
+        "src/features/admin/pages/AdminSettingsPage.test.tsx"
+      ],
+      "depth": 5,
+      "ui": [
+        "AdminPageHeader",
+        "AdminPageHeader",
+        "AdminPageHeader",
+        "AdminPageHeader",
+        "AdminConfirmDialog"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminItineraryEditorPage.tsx",
+      "name": "AdminItineraryEditorPage",
+      "lines": 596,
+      "locals": [
+        "AdminItineraryEditorPage",
+        "ItineraryEditor"
+      ],
+      "state": 11,
+      "effects": [
+        "useEffect",
+        "useEffect",
+        "window.addEventListener"
+      ],
+      "hooks": [
+        "useParams",
+        "useCity",
+        "useItineraryDraft",
+        "useId",
+        "useNavigate",
+        "useLocation",
+        "useQueryClient",
+        "useMetroName",
+        "useMetros",
+        "usePublishItinerary",
+        "useWeekEvents",
+        "useMemo",
+        "useQuery",
+        "useMemo",
+        "useMemo",
+        "useMemo",
+        "useMemo",
+        "useMemo"
+      ],
+      "actions": [
+        "usePublishItinerary",
+        "fetchApprovedEventsByIds",
+        "savedInputs.nights.some",
+        "window.removeEventListener",
+        "saveItinerary",
+        "setSaveError",
+        "setSaveError",
+        "setSaveError",
+        "setPublishError",
+        "publish",
+        "setConfirming",
+        "setPublishRequested",
+        "setPublishError",
+        "save",
+        "setPublishError",
+        "setConfirming",
+        "confirmPublish",
+        "setConfirming",
+        "setPublishRequested"
+      ],
+      "forms": [
+        "select",
+        "input",
+        "input",
+        "textarea",
+        "textarea"
+      ],
+      "validation": [
+        "Date.parse",
+        "Date.parse",
+        "queryClient.invalidateQueries"
+      ],
+      "guard": "R",
+      "checks": "canPublish",
+      "imports": [
+        "temporal-polyfill/global",
+        "react",
+        "react-router-dom",
+        "@tanstack/react-query",
+        "lucide-react",
+        "../../../contexts/useCity",
+        "../../events/api/eventsRepo",
+        "../../itineraries/api/itinerariesRepo",
+        "../../itineraries/components/admin/ItineraryEventFinder",
+        "../../itineraries/components/admin/ItinerarySchedule",
+        "../../itineraries/components/admin/ItinerarySharePanel",
+        "../../itineraries/components/ItineraryView",
+        "../../itineraries/hooks/useItineraryQueries",
+        "../../itineraries/hooks/usePublishItinerary",
+        "../../itineraries/model/schedule",
+        "../../itineraries/model/week",
+        "../../metros/hooks/useMetros",
+        "../components/common/AdminConfirmDialog",
+        "../components/common/AdminToast",
+        "../components/shell/AdminPageHeader",
+        "./AdminItineraryEditorPage.css"
+      ],
+      "styles": [
+        "./AdminItineraryEditorPage.css"
+      ],
+      "tests": [
+        "src/features/admin/pages/AdminItineraryEditorPage.test.tsx"
+      ],
+      "depth": 9,
+      "ui": [
+        "AdminPageHeader",
+        "AdminConfirmDialog",
+        "AdminToast"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminOrganizerRequestDetailPage.tsx",
+      "name": "AdminOrganizerRequestDetailPage",
+      "lines": 579,
+      "locals": [
+        "AdminOrganizerRequestDetailPage"
+      ],
+      "state": 3,
+      "effects": [],
+      "hooks": [
+        "useParams",
+        "useNavigate",
+        "useOrganizerRequest",
+        "useOrganizerRequests",
+        "useAdminEvents",
+        "useMemo",
+        "useResolvedRecord",
+        "useMemo",
+        "useMemo",
+        "useMemo",
+        "useMemo",
+        "useMemo"
+      ],
+      "actions": [
+        "useResolvedRecord",
+        "reject",
+        "directoryRequests\n      .filter(\n        (r) =>\n          r.id !== resolvedReque",
+        "directoryRequests\n      .filter(\n        (r) =>\n          r.id !== resolvedReque",
+        "approve",
+        "revoke"
+      ],
+      "forms": [
+        "textarea"
+      ],
+      "validation": [
+        "Date.parse",
+        "Date.parse",
+        "Date.parse",
+        "Date.parse"
+      ],
+      "guard": "A",
+      "checks": "—",
+      "imports": [
+        "react",
+        "lucide-react",
+        "react-router-dom",
+        "../hooks/useOrganizerRequests",
+        "../hooks/useAdminEvents",
+        "../hooks/useResolvedRecord",
+        "../model/eventsQuery",
+        "../model/usersQuery",
+        "../model/organizerRequestsQuery",
+        "../components/users/AdminUserAvatar",
+        "../components/users/AdminRoleBadge",
+        "../components/users/AdminAccountStatusBadge",
+        "../components/users/AdminEmailVerification",
+        "../components/organizers/AdminRequestStatusBadge",
+        "../components/common/AdminStatusBadge",
+        "../components/common/AdminActionMenu",
+        "../components/common/AdminConfirmDialog",
+        "../components/common/AdminDetailList",
+        "../components/common/AdminEmptyState",
+        "../components/common/AdminErrorBanner",
+        "../components/common/AdminLoadingState",
+        "../components/organizers/AdminRejectOrganizerDialog",
+        "../model/dateFormat",
+        "./AdminOrganizerRequestDetailPage.css"
+      ],
+      "styles": [
+        "./AdminOrganizerRequestDetailPage.css"
+      ],
+      "tests": [],
+      "depth": 7,
+      "ui": [
+        "AdminLoadingState",
+        "AdminErrorBanner",
+        "AdminEmptyState",
+        "AdminUserAvatar",
+        "AdminRoleBadge",
+        "AdminAccountStatusBadge",
+        "AdminRequestStatusBadge",
+        "AdminActionMenu",
+        "AdminDetailList",
+        "AdminDetailField",
+        "AdminEmailVerification",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailList",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailList",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminStatusBadge",
+        "AdminRequestStatusBadge",
+        "AdminRequestStatusBadge",
+        "AdminAccountStatusBadge",
+        "AdminConfirmDialog",
+        "AdminRejectOrganizerDialog",
+        "AdminConfirmDialog"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminVenueDetailPage.tsx",
+      "name": "AdminVenueDetailPage",
+      "lines": 566,
+      "locals": [
+        "AdminVenueDetailPage"
+      ],
+      "state": 1,
+      "effects": [],
+      "hooks": [
+        "useParams",
+        "useAdminVenue",
+        "useAdminVenues",
+        "useAdminEvents",
+        "useMemo",
+        "useVenueEventCount",
+        "useVenueAuditLog",
+        "useResolvedRecord",
+        "useMemo",
+        "useMemo",
+        "useMemo",
+        "useMemo"
+      ],
+      "actions": [
+        "useResolvedRecord",
+        "events\n      .filter((event) => event.venue_id === resolvedVenue.id)\n      .sort",
+        "update",
+        "archive",
+        "restore",
+        "deleteVenue"
+      ],
+      "forms": [
+        "AdminVenueForm"
+      ],
+      "validation": [
+        "Date.parse",
+        "Date.parse"
+      ],
+      "guard": "A",
+      "checks": "—",
+      "imports": [
+        "react",
+        "react-router-dom",
+        "../hooks/useAdminVenues",
+        "../hooks/useAdminEvents",
+        "../hooks/useResolvedRecord",
+        "../model/venuesQuery",
+        "../components/venues/AdminVenueStatusBadge",
+        "../components/common/AdminQualityBadge",
+        "../components/common/AdminActionMenu",
+        "../components/common/AdminConfirmDialog",
+        "../components/common/AdminDetailList",
+        "../components/common/AdminEmptyState",
+        "../components/common/AdminErrorBanner",
+        "../components/common/AdminLoadingState",
+        "../components/venues/AdminVenueForm",
+        "../entities/components/AdminEntityTeamSection",
+        "../model/auditLog",
+        "../model/dateFormat",
+        "./AdminVenueDetailPage.css"
+      ],
+      "styles": [
+        "./AdminVenueDetailPage.css"
+      ],
+      "tests": [
+        "src/features/admin/pages/AdminVenueDetailPage.test.tsx"
+      ],
+      "depth": 7,
+      "ui": [
+        "AdminLoadingState",
+        "AdminErrorBanner",
+        "AdminEmptyState",
+        "AdminVenueStatusBadge",
+        "AdminQualityBadge",
+        "AdminActionMenu",
+        "AdminDetailList",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminQualityBadge",
+        "AdminDetailList",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminEntityTeamSection",
+        "AdminVenueStatusBadge",
+        "AdminVenueForm",
+        "AdminConfirmDialog",
+        "AdminConfirmDialog",
+        "AdminConfirmDialog",
+        "AdminConfirmDialog"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminUserDetailPage.tsx",
+      "name": "AdminUserDetailPage",
+      "lines": 490,
+      "locals": [
+        "AdminUserDetailPage"
+      ],
+      "state": 3,
+      "effects": [],
+      "hooks": [
+        "useParams",
+        "useAuth",
+        "useNavigate",
+        "useAdminUsers",
+        "useMemo",
+        "useMemo",
+        "useMemo",
+        "useAdminEvents",
+        "useMemo",
+        "useUserAuditLog",
+        "useResendOrganizerInvitation",
+        "useMemo"
+      ],
+      "actions": [
+        "setConfirmPassword",
+        "setConfirmPassword",
+        "setConfirmPassword"
+      ],
+      "forms": [
+        "form",
+        "input"
+      ],
+      "validation": [
+        "Date.parse",
+        "Date.parse"
+      ],
+      "guard": "A",
+      "checks": "isAdmin",
+      "imports": [
+        "react",
+        "react-router-dom",
+        "lucide-react",
+        "../hooks/useAdminUsers",
+        "../hooks/useAdminEvents",
+        "../hooks/useUserAuditLog",
+        "../../../contexts/useAuth",
+        "../model/eventsQuery",
+        "../model/auditLog",
+        "../model/usersQuery",
+        "../components/users/AdminUserAvatar",
+        "../components/users/AdminRoleBadge",
+        "../components/users/AdminAccountStatusBadge",
+        "../components/users/AdminEmailVerification",
+        "../components/common/AdminStatusBadge",
+        "../components/users/AdminRoleChangeDialog",
+        "../components/users/AdminFlagUserDialog",
+        "../components/common/AdminConfirmDialog",
+        "../components/common/AdminDetailList",
+        "../components/common/AdminEmptyState",
+        "../components/common/AdminErrorBanner",
+        "../components/common/AdminLoadingState",
+        "../components/organizers/UserOrganizerAccessPanel",
+        "../hooks/useResendOrganizerInvitation",
+        "../model/dateFormat",
+        "./AdminUserDetailPage.css"
+      ],
+      "styles": [
+        "./AdminUserDetailPage.css"
+      ],
+      "tests": [
+        "src/layouts/AdminLayout.adminLandmarks.test.tsx",
+        "src/features/admin/pages/AdminUserDetailPage.test.tsx"
+      ],
+      "depth": 7,
+      "ui": [
+        "AdminLoadingState",
+        "AdminErrorBanner",
+        "AdminEmptyState",
+        "AdminUserAvatar",
+        "AdminRoleBadge",
+        "AdminAccountStatusBadge",
+        "AdminDetailList",
+        "AdminDetailField",
+        "AdminEmailVerification",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminEmailVerification",
+        "AdminDetailField",
+        "AdminDetailField",
+        "AdminStatusBadge",
+        "AdminAccountStatusBadge",
+        "AdminRoleChangeDialog",
+        "AdminFlagUserDialog",
+        "AdminConfirmDialog",
+        "AdminConfirmDialog",
+        "AdminConfirmDialog",
+        "AdminConfirmDialog"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminUsersPage.tsx",
+      "name": "AdminUsersPage",
+      "lines": 470,
+      "locals": [
+        "AdminUsersPage"
+      ],
+      "state": 6,
+      "effects": [],
+      "hooks": [
+        "useAuth",
+        "useNavigate",
+        "useAdminUsers",
+        "useMemo",
+        "useListState",
+        "useMemo",
+        "usePagedList",
+        "useMemo",
+        "useMemo"
+      ],
+      "actions": [
+        "setShowCreateDialog",
+        "confirmStatusChange",
+        "confirmStatusChange",
+        "confirmStatusChange",
+        "confirmStatusChange",
+        "createUser",
+        "setShowCreateDialog",
+        "setCreatedUser",
+        "setShowCreateDialog",
+        "setCreatedUser"
+      ],
+      "forms": [
+        "AdminUserForm"
+      ],
+      "validation": [],
+      "guard": "A",
+      "checks": "isAdmin",
+      "imports": [
+        "react",
+        "react-router-dom",
+        "../hooks/useAdminUsers",
+        "../components/users/AdminUserForm",
+        "../../../contexts/useAuth",
+        "../model/usersQuery",
+        "../hooks/useListState",
+        "../hooks/usePagedList",
+        "../components/shell/AdminPageHeader",
+        "../components/shell/AdminViewTabs",
+        "../components/users/AdminUsersToolbar",
+        "../components/users/AdminUsersFilterDrawer",
+        "../components/users/AdminUsersTable",
+        "../components/common/AdminPagination",
+        "../components/common/AdminConfirmDialog",
+        "../components/common/AdminEmptyState",
+        "../components/common/AdminErrorBanner",
+        "../components/common/AdminFilterChips",
+        "../components/common/AdminTableSkeleton",
+        "../model/dateFormat",
+        "../components/users/AdminRoleChangeDialog",
+        "../components/users/AdminFlagUserDialog",
+        "./AdminUsersPage.css"
+      ],
+      "styles": [
+        "./AdminUsersPage.css"
+      ],
+      "tests": [
+        "src/features/admin/pages/AdminUsersPage.test.tsx"
+      ],
+      "depth": 2,
+      "ui": [
+        "AdminPageHeader",
+        "AdminErrorBanner",
+        "AdminViewTabs",
+        "AdminUsersToolbar",
+        "AdminFilterChips",
+        "AdminTableSkeleton",
+        "AdminEmptyState",
+        "AdminEmptyState",
+        "AdminEmptyState",
+        "AdminEmptyState",
+        "AdminEmptyState",
+        "AdminEmptyState",
+        "AdminEmptyState",
+        "AdminUsersTable",
+        "AdminPagination",
+        "AdminUsersFilterDrawer",
+        "AdminRoleChangeDialog",
+        "AdminFlagUserDialog",
+        "AdminConfirmDialog",
+        "AdminConfirmDialog",
+        "AdminConfirmDialog",
+        "AdminConfirmDialog",
+        "AdminUserForm"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminSubmissionDetailPage.tsx",
+      "name": "AdminSubmissionDetailPage",
+      "lines": 406,
+      "locals": [
+        "AdminSubmissionDetailPage"
+      ],
+      "state": 3,
+      "effects": [],
+      "hooks": [
+        "useParams",
+        "useNavigate",
+        "useLocation",
+        "useAdminSubmissions",
+        "useActiveTaxonomyTerms",
+        "useMemo",
+        "useMemo",
+        "useMemo"
+      ],
+      "actions": [
+        "submission.submitted_data.dance_styles.filter",
+        "updateSubmissionAsync",
+        "approveSubmissionWithTaxonomy",
+        "notifySubmissionApproved",
+        "updateSubmission",
+        "notifySubmissionRejected",
+        "resolveEventFlyer",
+        "new Date(submission.submitted_at).toLocaleString",
+        "approve",
+        "setRejectDialogOpen",
+        "setRejectDialogOpen"
+      ],
+      "forms": [
+        "input"
+      ],
+      "validation": [],
+      "guard": "R",
+      "checks": "—",
+      "imports": [
+        "react",
+        "../../../shared/analytics/posthog",
+        "react-router-dom",
+        "lucide-react",
+        "../hooks/useAdminTaxonomy",
+        "../hooks/useAdminSubmissionList",
+        "../components/submissions/AdminRejectSubmissionDialog",
+        "../components/submissions/AdminSubmissionStatusBadge",
+        "../../events/components/event-modal/eventModalImage",
+        "../../entity-matching/EntityReviewSection",
+        "../../entity-matching/EntityLinkSummary",
+        "../../entity-matching/entityReviewState",
+        "../../submit-event/api/submissionNotification",
+        "./AdminSubmissionDetailPage.css",
+        "../components/common/AdminLoadingState"
+      ],
+      "styles": [
+        "./AdminSubmissionDetailPage.css"
+      ],
+      "tests": [
+        "src/features/admin/pages/AdminSubmissionDetailPage.test.tsx"
+      ],
+      "depth": 7,
+      "ui": [
+        "AdminLoadingState",
+        "AdminSubmissionStatusBadge",
+        "AdminRejectSubmissionDialog"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminListingRequestsPage.tsx",
+      "name": "AdminListingRequestsPage",
+      "lines": 391,
+      "locals": [
+        "AdminListingRequestsPage",
+        "Sep",
+        "MetaLine",
+        "CreatedListingSelect"
+      ],
+      "state": 5,
+      "effects": [],
+      "hooks": [
+        "useSearchParams",
+        "useAdminListingRequests",
+        "useRef",
+        "useAdminEntityDirectory",
+        "useAdminVenueOptions"
+      ],
+      "actions": [
+        "setCreated"
+      ],
+      "forms": [
+        "CreatedListingSelect",
+        "select"
+      ],
+      "validation": [],
+      "guard": "A",
+      "checks": "—",
+      "imports": [
+        "react",
+        "react-router-dom",
+        "../../../components/desk/Desk",
+        "../../../components/desk/MarginMark",
+        "../../listingRequests/model",
+        "../../workspaces/model",
+        "../components/common/AdminConfirmDialog",
+        "../components/shell/AdminPageHeader",
+        "../components/shell/AdminViewTabs",
+        "../entities/hooks/useAdminEntities",
+        "../hooks/useAdminListingRequests",
+        "./AdminListingRequestsPage.css"
+      ],
+      "styles": [
+        "./AdminListingRequestsPage.css"
+      ],
+      "tests": [
+        "src/features/admin/pages/AdminListingRequestsPage.test.tsx"
+      ],
+      "depth": 7,
+      "ui": [
+        "AdminPageHeader",
+        "AdminViewTabs",
+        "AdminConfirmDialog"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminImportEventsPage.tsx",
+      "name": "AdminImportEventsPage",
+      "lines": 366,
+      "locals": [
+        "StatusBadge",
+        "RowIssues",
+        "AdminImportEventsPage"
+      ],
+      "state": 0,
+      "effects": [],
+      "hooks": [
+        "useCsvEventImport"
+      ],
+      "actions": [
+        "useCsvEventImport",
+        "importResult.rows\n                  .filter((row) => row.outcome === \"failed\")\n ",
+        "importResult.rows\n                  .filter"
+      ],
+      "forms": [
+        "input"
+      ],
+      "validation": [],
+      "guard": "R",
+      "checks": "—",
+      "imports": [
+        "react-router-dom",
+        "../components/shell/AdminPageHeader",
+        "../components/import/AdminImportDropzone",
+        "../hooks/useCsvEventImport",
+        "../model/csvImportTemplate",
+        "./AdminImportEventsPage.css"
+      ],
+      "styles": [
+        "./AdminImportEventsPage.css"
+      ],
+      "tests": [
+        "src/features/admin/pages/AdminImportEventsPage.permissions.test.tsx",
+        "src/features/admin/pages/AdminImportEventsPage.test.tsx"
+      ],
+      "depth": 7,
+      "ui": [
+        "AdminPageHeader",
+        "AdminImportDropzone"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminItinerariesPage.tsx",
+      "name": "AdminItinerariesPage",
+      "lines": 344,
+      "locals": [
+        "AdminItinerariesPage"
+      ],
+      "state": 4,
+      "effects": [],
+      "hooks": [
+        "useAdminItineraries",
+        "useMetroName",
+        "useNavigate",
+        "useQueryClient",
+        "useListState",
+        "useMemo",
+        "useMemo",
+        "usePageWindow"
+      ],
+      "actions": [
+        "setArchiveError",
+        "setArchiveError",
+        "fetchApprovedEventsBetween",
+        "fetchApprovedEventsByIds",
+        "saveItinerary",
+        "createNextWeek",
+        "setArchiveError",
+        "confirmArchive"
+      ],
+      "forms": [],
+      "validation": [
+        "queryClient.invalidateQueries"
+      ],
+      "guard": "R",
+      "checks": "—",
+      "imports": [
+        "temporal-polyfill/global",
+        "react",
+        "react-router-dom",
+        "@tanstack/react-query",
+        "lucide-react",
+        "../../itineraries/hooks/useItineraryQueries",
+        "../../itineraries/api/itinerariesRepo",
+        "../components/common/AdminLoadingState",
+        "../../events/api/eventsRepo",
+        "../../itineraries/model/matchNextWeek",
+        "../../itineraries/model/week",
+        "../../itineraries/model/itinerarySharing",
+        "../../metros/hooks/useMetros",
+        "../components/shell/AdminPageHeader",
+        "../components/shell/AdminViewTabs",
+        "../components/common/AdminStatusBadge",
+        "../components/common/AdminActionMenu",
+        "../components/common/AdminConfirmDialog",
+        "../components/common/AdminToast",
+        "../components/common/AdminPagination",
+        "../hooks/useListState",
+        "../model/listState",
+        "./AdminItinerariesPage.css"
+      ],
+      "styles": [
+        "./AdminItinerariesPage.css"
+      ],
+      "tests": [
+        "src/features/admin/pages/AdminItinerariesPage.test.tsx"
+      ],
+      "depth": 8,
+      "ui": [
+        "AdminPageHeader",
+        "AdminViewTabs",
+        "AdminLoadingState",
+        "AdminStatusBadge",
+        "AdminActionMenu",
+        "AdminPagination",
+        "AdminConfirmDialog",
+        "AdminToast"
+      ]
+    },
+    {
+      "p": "src/features/admin/entities/pages/AdminEntityDetailPage.tsx",
+      "name": "AdminEntityDetailPage",
+      "lines": 332,
+      "locals": [
+        "FieldValue",
+        "AdminEntityDetailPage"
+      ],
+      "state": 7,
+      "effects": [
+        "useLayoutEffect",
+        "useLayoutEffect"
+      ],
+      "hooks": [
+        "useParams",
+        "useNavigate",
+        "useAdminEntity",
+        "useAdminEntityActions",
+        "useAdminEntityDirectory",
+        "useAdminEntityDirectory",
+        "useAdminVenueOptions",
+        "useMetros",
+        "useAdminEntityImage",
+        "useRef",
+        "useRef",
+        "useRef",
+        "useRef",
+        "useRef",
+        "useRef",
+        "useAccessibleDialog"
+      ],
+      "actions": [
+        "saveEntity",
+        "image.resolve",
+        "actions.save",
+        "saveEntity",
+        "actions.archive(id).then(() => setPendingAction(null)).catch",
+        "actions.archive(id).then",
+        "actions.archive",
+        "update",
+        "update",
+        "update",
+        "update",
+        "update",
+        "update",
+        "update",
+        "update",
+        "update",
+        "update",
+        "update",
+        "update",
+        "update",
+        "update",
+        "update",
+        "update",
+        "update",
+        "update"
+      ],
+      "forms": [
+        "form",
+        "input",
+        "input",
+        "AdminEntitySelect",
+        "AdminEntitySelect",
+        "input",
+        "AdminEntitySelect",
+        "AdminEntitySelect",
+        "textarea",
+        "input",
+        "input",
+        "AdminEntitySelect",
+        "AdminEntitySelect",
+        "input",
+        "input",
+        "input",
+        "input",
+        "input",
+        "input",
+        "AdminEntitySelect"
+      ],
+      "validation": [
+        "formRef.current?.querySelector<HTMLElement>(`#entity-${validationError.field}`)?",
+        "validateEntityForm",
+        "validationProps",
+        "validationProps",
+        "validationProps",
+        "validationProps"
+      ],
+      "guard": "A",
+      "checks": "—",
+      "imports": [
+        "react",
+        "react-router-dom",
+        "../../../../shared/a11y/useAccessibleDialog",
+        "../../../metros/hooks/useMetros",
+        "../../../metros/model/sublocation",
+        "../../components/common/AdminConfirmDialog",
+        "../../components/common/AdminEmptyState",
+        "../../components/common/AdminErrorBanner",
+        "../../components/common/AdminLoadingState",
+        "../../components/common/AdminSectionCard",
+        "../../components/shell/AdminPageHeader",
+        "../../model/dateFormat",
+        "../components/AdminDjGigsSection",
+        "../components/AdminEntityTeamSection",
+        "../components/AdminPendingListingRequestsNote",
+        "../components/AdminEntityPendingSubmissions",
+        "../components/AdminEntitySelect",
+        "../components/AdminEntityImageField",
+        "../hooks/useAdminEntityImage",
+        "../hooks/useAdminEntities",
+        "../model",
+        "./AdminEntityPages.css"
+      ],
+      "styles": [
+        "./AdminEntityPages.css"
+      ],
+      "tests": [
+        "src/features/admin/entities/pages/AdminEntityPages.test.tsx"
+      ],
+      "depth": 9,
+      "ui": [
+        "AdminLoadingState",
+        "AdminErrorBanner",
+        "AdminEmptyState",
+        "AdminPageHeader",
+        "AdminEntitySelect",
+        "AdminEntitySelect",
+        "AdminEntitySelect",
+        "AdminEntitySelect",
+        "AdminEntitySelect",
+        "AdminEntitySelect",
+        "AdminEntityImageField",
+        "AdminPendingListingRequestsNote",
+        "AdminDjGigsSection",
+        "AdminSectionCard",
+        "AdminEntityPendingSubmissions",
+        "AdminEntityTeamSection",
+        "AdminConfirmDialog",
+        "AdminConfirmDialog",
+        "AdminEntitySelect"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminEntityClaimsPage.tsx",
+      "name": "AdminEntityClaimsPage",
+      "lines": 317,
+      "locals": [
+        "AdminEntityClaimsPage"
+      ],
+      "state": 6,
+      "effects": [],
+      "hooks": [
+        "useSearchParams",
+        "useAdminEntityClaims",
+        "useRef"
+      ],
+      "actions": [
+        "setRejectError",
+        "setRejecting",
+        "setRejectError",
+        "setRejectError",
+        "setRejecting",
+        "approve",
+        "reject",
+        "setRejecting"
+      ],
+      "forms": [],
+      "validation": [],
+      "guard": "A",
+      "checks": "—",
+      "imports": [
+        "react",
+        "react-router-dom",
+        "../../../components/desk/Desk",
+        "../../../components/desk/MarginMark",
+        "../components/shell/AdminPageHeader",
+        "../components/shell/AdminViewTabs",
+        "../components/common/AdminConfirmDialog",
+        "../hooks/useAdminEntityClaims",
+        "../../workspaces/model",
+        "./AdminEntityClaimsPage.css"
+      ],
+      "styles": [
+        "./AdminEntityClaimsPage.css"
+      ],
+      "tests": [
+        "src/features/admin/pages/AdminEntityClaimsPage.test.tsx"
+      ],
+      "depth": 7,
+      "ui": [
+        "AdminPageHeader",
+        "AdminViewTabs",
+        "AdminConfirmDialog",
+        "AdminConfirmDialog"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminActivityDetailPage.tsx",
+      "name": "AdminActivityDetailPage",
+      "lines": 302,
+      "locals": [
+        "AdminActivityDetailPage"
+      ],
+      "state": 0,
+      "effects": [],
+      "hooks": [
+        "useParams",
+        "useNavigate",
+        "useAdminActivityDetail"
+      ],
+      "actions": [],
+      "forms": [],
+      "validation": [],
+      "guard": "A",
+      "checks": "—",
+      "imports": [
+        "react-router-dom",
+        "../hooks/useAdminActivity",
+        "../model/auditActivityQuery",
+        "../components/common/AdminLoadingState",
+        "../components/common/AdminErrorBanner",
+        "./AdminActivityDetailPage.css"
+      ],
+      "styles": [
+        "./AdminActivityDetailPage.css"
+      ],
+      "tests": [
+        "src/features/admin/pages/AdminActivityDetailPage.test.tsx"
+      ],
+      "depth": 8,
+      "ui": [
+        "AdminLoadingState",
+        "AdminErrorBanner"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminOrganizerRequestsPage.tsx",
+      "name": "AdminOrganizerRequestsPage",
+      "lines": 295,
+      "locals": [
+        "AdminOrganizerRequestsPage"
+      ],
+      "state": 3,
+      "effects": [],
+      "hooks": [
+        "useOrganizerRequests",
+        "useMemo",
+        "useListState",
+        "useMemo",
+        "usePagedList",
+        "useMemo"
+      ],
+      "actions": [
+        "approveRequest",
+        "rejectRequest"
+      ],
+      "forms": [],
+      "validation": [],
+      "guard": "A",
+      "checks": "—",
+      "imports": [
+        "react",
+        "../hooks/useOrganizerRequests",
+        "../hooks/useListState",
+        "../hooks/usePagedList",
+        "../model/organizerRequestsQuery",
+        "../components/shell/AdminPageHeader",
+        "../components/shell/AdminViewTabs",
+        "../components/organizers/AdminOrganizerRequestsToolbar",
+        "../components/organizers/AdminOrganizerRequestsFilterDrawer",
+        "../components/organizers/AdminOrganizerRequestsTable",
+        "../components/common/AdminPagination",
+        "../components/common/AdminConfirmDialog",
+        "../components/common/AdminEmptyState",
+        "../components/common/AdminErrorBanner",
+        "../components/common/AdminFilterChips",
+        "../components/common/AdminTableSkeleton",
+        "../components/organizers/AdminRejectOrganizerDialog",
+        "./AdminOrganizerRequestsPage.css"
+      ],
+      "styles": [
+        "./AdminOrganizerRequestsPage.css"
+      ],
+      "tests": [],
+      "depth": 2,
+      "ui": [
+        "AdminPageHeader",
+        "AdminErrorBanner",
+        "AdminViewTabs",
+        "AdminOrganizerRequestsToolbar",
+        "AdminFilterChips",
+        "AdminTableSkeleton",
+        "AdminEmptyState",
+        "AdminEmptyState",
+        "AdminOrganizerRequestsTable",
+        "AdminPagination",
+        "AdminOrganizerRequestsFilterDrawer",
+        "AdminConfirmDialog",
+        "AdminRejectOrganizerDialog"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminVenuesPage.tsx",
+      "name": "AdminVenuesPage",
+      "lines": 278,
+      "locals": [
+        "AdminVenuesPage"
+      ],
+      "state": 3,
+      "effects": [],
+      "hooks": [
+        "useAdminVenues",
+        "useNavigate",
+        "useMemo",
+        "useListState",
+        "useMemo",
+        "usePagedList",
+        "useMemo"
+      ],
+      "actions": [
+        "resetArchive",
+        "archiveVenue"
+      ],
+      "forms": [],
+      "validation": [],
+      "guard": "A",
+      "checks": "—",
+      "imports": [
+        "react",
+        "react-router-dom",
+        "../hooks/useAdminVenues",
+        "../hooks/useListState",
+        "../hooks/usePagedList",
+        "../model/venuesQuery",
+        "../components/shell/AdminPageHeader",
+        "../components/venues/AdminVenuesToolbar",
+        "../components/venues/AdminVenuesFilterDrawer",
+        "../components/venues/AdminVenuesTable",
+        "../components/common/AdminPagination",
+        "../components/common/AdminConfirmDialog",
+        "../components/common/AdminEmptyState",
+        "../components/common/AdminErrorBanner",
+        "../components/common/AdminFilterChips",
+        "../components/common/AdminTableSkeleton",
+        "./AdminVenuesPage.css"
+      ],
+      "styles": [
+        "./AdminVenuesPage.css"
+      ],
+      "tests": [],
+      "depth": 2,
+      "ui": [
+        "AdminPageHeader",
+        "AdminErrorBanner",
+        "AdminVenuesToolbar",
+        "AdminFilterChips",
+        "AdminTableSkeleton",
+        "AdminEmptyState",
+        "AdminEmptyState",
+        "AdminVenuesTable",
+        "AdminPagination",
+        "AdminVenuesFilterDrawer",
+        "AdminConfirmDialog"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminFounderRequestDetailPage.tsx",
+      "name": "AdminFounderRequestDetailPage",
+      "lines": 272,
+      "locals": [
+        "AdminFounderRequestDetailPage"
+      ],
+      "state": 2,
+      "effects": [],
+      "hooks": [
+        "useParams",
+        "useFounderRequests",
+        "useFounderRequest",
+        "useFounderHostState"
+      ],
+      "actions": [
+        "approveAndSendInvitation",
+        "setShowApproveDialog",
+        "rejectRequest",
+        "setShowRejectDialog",
+        "setShowRejectDialog",
+        "setShowApproveDialog",
+        "setShowApproveDialog",
+        "setShowRejectDialog"
+      ],
+      "forms": [],
+      "validation": [],
+      "guard": "R",
+      "checks": "isAdmin",
+      "imports": [
+        "react",
+        "react-router-dom",
+        "lucide-react",
+        "../components/founders/AdminApproveDialog",
+        "../components/founders/AdminRejectFounderDialog",
+        "../components/founders/AdminFounderInvitationSection",
+        "../components/common/AdminEmptyState",
+        "../components/common/AdminErrorBanner",
+        "../components/common/AdminLoadingState",
+        "../components/organizers/AdminRequestStatusBadge",
+        "../hooks/useFounderRequests",
+        "../model/dateFormat",
+        "../model/founderRequestsQuery",
+        "./AdminFounderRequestDetailPage.css"
+      ],
+      "styles": [
+        "./AdminFounderRequestDetailPage.css"
+      ],
+      "tests": [],
+      "depth": 7,
+      "ui": [
+        "AdminLoadingState",
+        "AdminErrorBanner",
+        "AdminEmptyState",
+        "AdminRequestStatusBadge",
+        "AdminFounderInvitationSection",
+        "AdminApproveDialog",
+        "AdminRejectFounderDialog"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminSubmissionsPage.tsx",
+      "name": "AdminSubmissionsPage",
+      "lines": 232,
+      "locals": [
+        "AdminSubmissionsPage"
+      ],
+      "state": 3,
+      "effects": [],
+      "hooks": [
+        "useNavigate",
+        "useAdminSubmissions",
+        "useLocation"
+      ],
+      "actions": [
+        "updateQueue",
+        "updateQueue",
+        "setRejectingSubmission",
+        "updateSubmission",
+        "notifySubmissionRejected",
+        "setRejectingSubmission",
+        "rejectionErrorMessage",
+        "rejectionErrorMessage",
+        "setRejectingSubmission"
+      ],
+      "forms": [],
+      "validation": [],
+      "guard": "R",
+      "checks": "—",
+      "imports": [
+        "react",
+        "react-router-dom",
+        "lucide-react",
+        "../../../components/desk/Desk",
+        "../components/shell/AdminPageHeader",
+        "../components/shell/AdminViewTabs",
+        "../components/submissions/AdminSubmissionsTable",
+        "../components/submissions/AdminSubmissionsFilterDrawer",
+        "../components/submissions/AdminRejectSubmissionDialog",
+        "../hooks/useAdminSubmissionList",
+        "../model/submissions",
+        "../../submit-event/api/submissionNotification",
+        "./AdminSubmissionsPage.css"
+      ],
+      "styles": [
+        "./AdminSubmissionsPage.css"
+      ],
+      "tests": [
+        "src/features/admin/pages/AdminSubmissionsPage.test.tsx"
+      ],
+      "depth": 5,
+      "ui": [
+        "AdminPageHeader",
+        "AdminViewTabs",
+        "AdminSubmissionsTable",
+        "AdminSubmissionsFilterDrawer",
+        "AdminRejectSubmissionDialog"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminActivityPage.tsx",
+      "name": "AdminActivityPage",
+      "lines": 227,
+      "locals": [
+        "AdminActivityPage"
+      ],
+      "state": 1,
+      "effects": [],
+      "hooks": [
+        "useNavigate",
+        "useListState",
+        "useMemo",
+        "useAdminActivity",
+        "useMemo",
+        "usePageWindow",
+        "useMemo"
+      ],
+      "actions": [],
+      "forms": [],
+      "validation": [],
+      "guard": "A",
+      "checks": "—",
+      "imports": [
+        "react",
+        "react-router-dom",
+        "../components/shell/AdminPageHeader",
+        "../components/activity/AdminActivityToolbar",
+        "../components/activity/AdminActivityFilterDrawer",
+        "../components/activity/AdminActivityTable",
+        "../components/common/AdminPagination",
+        "../components/common/AdminEmptyState",
+        "../components/common/AdminErrorBanner",
+        "../components/common/AdminFilterChips",
+        "../components/common/AdminTableSkeleton",
+        "../hooks/useAdminActivity",
+        "../hooks/useListState",
+        "../model/auditActivityQuery",
+        "./AdminActivityPage.css",
+        "../components/common/AdminPage.css"
+      ],
+      "styles": [
+        "./AdminActivityPage.css",
+        "../components/common/AdminPage.css"
+      ],
+      "tests": [
+        "src/features/admin/pages/AdminActivityPage.test.tsx"
+      ],
+      "depth": 1,
+      "ui": [
+        "AdminPageHeader",
+        "AdminErrorBanner",
+        "AdminActivityToolbar",
+        "AdminFilterChips",
+        "AdminTableSkeleton",
+        "AdminEmptyState",
+        "AdminActivityTable",
+        "AdminPagination",
+        "AdminActivityFilterDrawer"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminTagsPage.tsx",
+      "name": "AdminTagsPage",
+      "lines": 204,
+      "locals": [
+        "AdminTagsPage"
+      ],
+      "state": 2,
+      "effects": [],
+      "hooks": [
+        "useSearchParams",
+        "useAdminTaxonomy",
+        "useMemo",
+        "useMemo",
+        "useMemo"
+      ],
+      "actions": [
+        "mutation.mutate",
+        "updateFilters",
+        "restore.mutate",
+        "taxonomyArchiveCopy",
+        "taxonomyDeleteCopy"
+      ],
+      "forms": [],
+      "validation": [
+        "parseFilters"
+      ],
+      "guard": "R",
+      "checks": "—",
+      "imports": [
+        "react",
+        "react-router-dom",
+        "../components/shell/AdminPageHeader",
+        "../components/shell/AdminViewTabs",
+        "../components/taxonomy/AdminTaxonomyToolbar",
+        "../components/taxonomy/AdminTaxonomyTable",
+        "../components/common/AdminConfirmDialog",
+        "../components/common/AdminEmptyState",
+        "../components/common/AdminErrorBanner",
+        "../components/common/AdminTableSkeleton",
+        "../hooks/useAdminTaxonomy",
+        "../model/taxonomy",
+        "../model/taxonomyConfirmCopy",
+        "./AdminTagsPage.css"
+      ],
+      "styles": [
+        "./AdminTagsPage.css"
+      ],
+      "tests": [
+        "src/features/admin/pages/AdminTagsPage.test.tsx"
+      ],
+      "depth": 2,
+      "ui": [
+        "AdminPageHeader",
+        "AdminErrorBanner",
+        "AdminViewTabs",
+        "AdminTaxonomyToolbar",
+        "AdminTableSkeleton",
+        "AdminEmptyState",
+        "AdminTaxonomyTable",
+        "AdminConfirmDialog"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminFounderRequestsPage.tsx",
+      "name": "AdminFounderRequestsPage",
+      "lines": 198,
+      "locals": [
+        "AdminFounderRequestsPage"
+      ],
+      "state": 7,
+      "effects": [],
+      "hooks": [
+        "useNavigate",
+        "useFounderRequests"
+      ],
+      "actions": [
+        "setShowApproveDialog",
+        "setShowRejectDialog",
+        "approveAndSendInvitation",
+        "setShowApproveDialog",
+        "rejectRequest",
+        "setShowRejectDialog",
+        "setShowApproveDialog",
+        "setShowRejectDialog"
+      ],
+      "forms": [],
+      "validation": [],
+      "guard": "R",
+      "checks": "isAdmin",
+      "imports": [
+        "react",
+        "lucide-react",
+        "react-router-dom",
+        "../components/founders/AdminFounderRequestsTable",
+        "../components/founders/AdminFounderRequestsFilterDrawer",
+        "../components/founders/AdminApproveDialog",
+        "../components/founders/AdminRejectFounderDialog",
+        "../components/shell/AdminPageHeader",
+        "../components/shell/AdminViewTabs",
+        "../components/common/AdminEmptyState",
+        "../components/common/AdminErrorBanner",
+        "../components/common/AdminLoadingState",
+        "../hooks/useFounderRequests",
+        "../model/founderRequestsQuery"
+      ],
+      "styles": [],
+      "tests": [],
+      "depth": 3,
+      "ui": [
+        "AdminPageHeader",
+        "AdminViewTabs",
+        "AdminErrorBanner",
+        "AdminLoadingState",
+        "AdminFounderRequestsTable",
+        "AdminEmptyState",
+        "AdminFounderRequestsFilterDrawer",
+        "AdminApproveDialog",
+        "AdminRejectFounderDialog"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminTaxonomyDetailPage.tsx",
+      "name": "AdminTaxonomyDetailPage",
+      "lines": 166,
+      "locals": [
+        "AdminTaxonomyDetailPage"
+      ],
+      "state": 2,
+      "effects": [],
+      "hooks": [
+        "useParams",
+        "useNavigate",
+        "useAdminTaxonomyTerm",
+        "useAdminTaxonomy"
+      ],
+      "actions": [
+        "actions.archive.mutate",
+        "actions.remove.mutate",
+        "actions.update.mutate",
+        "actions.restore.mutate",
+        "actions.merge.mutate",
+        "taxonomyArchiveCopy",
+        "taxonomyDeleteCopy"
+      ],
+      "forms": [
+        "AdminTaxonomyForm"
+      ],
+      "validation": [],
+      "guard": "R",
+      "checks": "—",
+      "imports": [
+        "react",
+        "react-router-dom",
+        "../components/common/AdminConfirmDialog",
+        "../components/common/AdminEmptyState",
+        "../components/taxonomy/AdminMergeTaxonomyDialog",
+        "../components/common/AdminErrorBanner",
+        "../components/taxonomy/AdminTaxonomyForm",
+        "../hooks/useAdminTaxonomy",
+        "../model/taxonomy",
+        "../model/taxonomyConfirmCopy",
+        "../components/common/AdminLoadingState"
+      ],
+      "styles": [],
+      "tests": [
+        "src/features/admin/pages/AdminTaxonomyDetailPage.test.tsx"
+      ],
+      "depth": 2,
+      "ui": [
+        "AdminLoadingState",
+        "AdminErrorBanner",
+        "AdminEmptyState",
+        "AdminTaxonomyForm",
+        "AdminMergeTaxonomyDialog",
+        "AdminConfirmDialog"
+      ]
+    },
+    {
+      "p": "src/features/admin/entities/pages/AdminEntityDirectoryPage.tsx",
+      "name": "AdminEntityDirectoryPage",
+      "lines": 128,
+      "locals": [
+        "AdminEntityDirectoryPage"
+      ],
+      "state": 0,
+      "effects": [],
+      "hooks": [
+        "useSearchParams",
+        "useAdminEntityDirectory"
+      ],
+      "actions": [
+        "next.delete"
+      ],
+      "forms": [
+        "form",
+        "input",
+        "AdminEntitySelect"
+      ],
+      "validation": [],
+      "guard": "A",
+      "checks": "—",
+      "imports": [
+        "react-router-dom",
+        "../components/AdminEntitySelect",
+        "../hooks/useAdminEntities",
+        "../model",
+        "../../components/shell/AdminPageHeader",
+        "../../components/common/AdminEmptyState",
+        "../../components/common/AdminErrorBanner",
+        "../../components/common/AdminTableSkeleton",
+        "./AdminEntityPages.css"
+      ],
+      "styles": [
+        "./AdminEntityPages.css"
+      ],
+      "tests": [
+        "src/features/admin/entities/pages/AdminEntityPages.test.tsx"
+      ],
+      "depth": 8,
+      "ui": [
+        "AdminPageHeader",
+        "AdminErrorBanner",
+        "AdminEntitySelect",
+        "AdminTableSkeleton",
+        "AdminEmptyState",
+        "AdminEmptyState"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminItineraryPreviewPage.tsx",
+      "name": "AdminItineraryPreviewPage",
+      "lines": 62,
+      "locals": [
+        "AdminItineraryPreviewPage"
+      ],
+      "state": 0,
+      "effects": [],
+      "hooks": [
+        "useParams",
+        "useMetroName",
+        "useItineraryDraft",
+        "useMemo",
+        "useQuery",
+        "useMemo"
+      ],
+      "actions": [
+        "fetchApprovedEventsByIds"
+      ],
+      "forms": [],
+      "validation": [],
+      "guard": "R",
+      "checks": "—",
+      "imports": [
+        "react",
+        "react-router-dom",
+        "@tanstack/react-query",
+        "lucide-react",
+        "../../events/api/eventsRepo",
+        "../../itineraries/components/ItineraryView",
+        "../../itineraries/hooks/useItineraryQueries",
+        "../../itineraries/model/schedule",
+        "../../metros/hooks/useMetros"
+      ],
+      "styles": [],
+      "tests": [
+        "src/features/admin/pages/AdminItineraryEditorPage.test.tsx"
+      ],
+      "depth": 2,
+      "ui": []
+    },
+    {
+      "p": "src/features/admin/pages/AdminOverviewPage.tsx",
+      "name": "AdminOverviewPage",
+      "lines": 61,
+      "locals": [
+        "AdminOverviewPage",
+        "ModeratorOverviewWrapper"
+      ],
+      "state": 0,
+      "effects": [],
+      "hooks": [
+        "useAuth",
+        "useAdminEvents",
+        "useAdminUsers",
+        "useOrganizerRequests",
+        "useAdminVenues",
+        "useMemo",
+        "useMemo",
+        "useMemo"
+      ],
+      "actions": [],
+      "forms": [
+        "PlatformAdminOverview"
+      ],
+      "validation": [],
+      "guard": "R",
+      "checks": "—",
+      "imports": [
+        "react",
+        "../../../contexts/useAuth",
+        "../components/overview/ModeratorOverview",
+        "../components/overview/PlatformAdminOverview",
+        "../hooks/useAdminEvents",
+        "../hooks/useAdminUsers",
+        "../hooks/useAdminVenues",
+        "../hooks/useOrganizerRequests",
+        "../model/overviewMetrics"
+      ],
+      "styles": [],
+      "tests": [
+        "src/features/admin/pages/AdminOverviewPage.test.tsx"
+      ],
+      "depth": 0,
+      "ui": []
+    },
+    {
+      "p": "src/features/admin/pages/AdminContentReportsPage.tsx",
+      "name": "AdminContentReportsPage",
+      "lines": 38,
+      "locals": [
+        "AdminContentReportsPage"
+      ],
+      "state": 2,
+      "effects": [],
+      "hooks": [
+        "useQueryClient",
+        "useQuery",
+        "useMutation"
+      ],
+      "actions": [
+        "resolveContentReport",
+        "new Date(report.created_at).toLocaleDateString",
+        "resolve.reset",
+        "resolve.reset",
+        "resolve.mutate"
+      ],
+      "forms": [],
+      "validation": [
+        "client.invalidateQueries"
+      ],
+      "guard": "A",
+      "checks": "—",
+      "imports": [
+        "react",
+        "react-router-dom",
+        "@tanstack/react-query",
+        "../../../components/desk/Desk",
+        "../components/shell/AdminPageHeader",
+        "../components/common/AdminConfirmDialog",
+        "../api/contentReportsRepo",
+        "../../workspaces/components/workspace.css",
+        "./AdminContentReportsPage.css"
+      ],
+      "styles": [
+        "../../workspaces/components/workspace.css",
+        "./AdminContentReportsPage.css"
+      ],
+      "tests": [
+        "src/features/admin/pages/AdminContentReportsPage.test.tsx"
+      ],
+      "depth": 6,
+      "ui": [
+        "AdminPageHeader",
+        "AdminConfirmDialog"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminVenueCreatePage.tsx",
+      "name": "AdminVenueCreatePage",
+      "lines": 29,
+      "locals": [
+        "AdminVenueCreatePage"
+      ],
+      "state": 0,
+      "effects": [],
+      "hooks": [
+        "useNavigate",
+        "useAdminVenues"
+      ],
+      "actions": [
+        "create"
+      ],
+      "forms": [
+        "AdminVenueForm"
+      ],
+      "validation": [],
+      "guard": "A",
+      "checks": "—",
+      "imports": [
+        "react-router-dom",
+        "../components/shell/AdminPageHeader",
+        "../components/venues/AdminVenueForm",
+        "../hooks/useAdminVenues",
+        "./AdminVenueCreatePage.css"
+      ],
+      "styles": [
+        "./AdminVenueCreatePage.css"
+      ],
+      "tests": [
+        "src/features/admin/pages/AdminVenueCreatePage.test.tsx"
+      ],
+      "depth": 2,
+      "ui": [
+        "AdminPageHeader",
+        "AdminVenueForm"
+      ]
+    },
+    {
+      "p": "src/features/admin/pages/AdminTaxonomyNewPage.tsx",
+      "name": "AdminTaxonomyNewPage",
+      "lines": 26,
+      "locals": [
+        "AdminTaxonomyNewPage"
+      ],
+      "state": 0,
+      "effects": [],
+      "hooks": [
+        "useNavigate",
+        "useSearchParams",
+        "useAdminTaxonomy"
+      ],
+      "actions": [
+        "create.mutate"
+      ],
+      "forms": [
+        "AdminTaxonomyForm"
+      ],
+      "validation": [],
+      "guard": "R",
+      "checks": "—",
+      "imports": [
+        "react-router-dom",
+        "../components/taxonomy/AdminTaxonomyForm",
+        "../hooks/useAdminTaxonomy",
+        "../model/taxonomy"
+      ],
+      "styles": [],
+      "tests": [
+        "src/features/admin/pages/AdminTaxonomyNewPage.test.tsx"
+      ],
+      "depth": 0,
+      "ui": [
+        "AdminTaxonomyForm"
+      ]
+    }
+  ],
+  "dups": [
+    [
+      "display: inline-block; margin-bottom: 16px; font-size: 0.875rem; color: var(--admin-text-muted); text-decoration: none;",
+      [
+        "src/features/admin/pages/AdminActivityDetailPage.css",
+        "src/features/admin/components/common/AdminPage.css"
+      ]
+    ],
+    [
+      "display: flex; flex-direction: column; gap: 16px;",
+      [
+        "src/features/admin/pages/AdminActivityDetailPage.css",
+        "src/features/admin/components/common/AdminFilterDrawer.css",
+        "src/features/admin/components/organizers/AssignOrganizerMemberDialog.css"
+      ]
+    ],
+    [
+      "margin: 0 0 16px; font-size: 1.125rem; color: var(--admin-text-strong);",
+      [
+        "src/features/admin/pages/AdminActivityDetailPage.css",
+        "src/features/admin/pages/AdminImportEventsPage.css",
+        "src/features/admin/pages/AdminImportEventsPage.css"
+      ]
+    ],
+    [
+      "width: 100%; table-layout: fixed; font-size: 0.875rem; border-collapse: collapse;",
+      [
+        "src/features/admin/pages/AdminActivityDetailPage.css",
+        "src/features/admin/pages/AdminActivityDetailPage.css"
+      ]
+    ],
+    [
+      "margin: 0; color: var(--admin-text-strong); font-size: 1.125rem;",
+      [
+        "src/features/admin/pages/AdminAnalyticsPage.css",
+        "src/features/admin/components/common/AdminPage.css"
+      ]
+    ],
+    [
+      "margin: 6px 0 0; color: var(--admin-text-muted); font-size: 0.875rem; line-height: 1.5;",
+      [
+        "src/features/admin/pages/AdminAnalyticsPage.css",
+        "src/features/admin/components/common/AdminPage.css"
+      ]
+    ],
+    [
+      "display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 28px;",
+      [
+        "src/features/admin/pages/AdminAnalyticsPage.css",
+        "src/features/admin/components/common/AdminPage.css"
+      ]
+    ],
+    [
+      "display: block; height: 100%; min-width: 2px; border-radius: inherit; background: var(--admin-brand);",
+      [
+        "src/features/admin/pages/AdminAnalyticsPage.css",
+        "src/features/admin/pages/AdminAnalyticsPage.css"
+      ]
+    ],
+    [
+      "color: var(--admin-text-muted); font-size: 0.875rem;",
+      [
+        "src/features/admin/pages/AdminAnalyticsPage.css",
+        "src/features/admin/pages/AdminOrganizerRequestDetailPage.css",
+        "src/features/admin/pages/AdminVenueDetailPage.css",
+        "src/features/admin/components/activity/AdminActivityTable.css",
+        "src/features/admin/components/activity/AdminActivityToolbar.css",
+        "src/features/admin/components/events/EventOrganizerPanel.css",
+        "src/features/admin/components/organizers/UserOrganizerAccessPanel.css",
+        "src/features/admin/components/users/AdminUsersToolbar.css",
+        "src/features/admin/components/venues/AdminVenuesTable.css"
+      ]
+    ],
+    [
+      "display: grid; gap: 20px; min-width: 0; margin-top: 28px;",
+      [
+        "src/features/admin/pages/AdminAnalyticsPage.css",
+        "src/features/admin/components/analytics/EntityIntelligenceSection.css"
+      ]
+    ],
+    [
+      "color: var(--admin-text-secondary); font-size: 0.8125rem; overflow-wrap: anywhere;",
+      [
+        "src/features/admin/pages/AdminAnalyticsPage.css",
+        "src/features/admin/pages/AdminAnalyticsPage.css"
+      ]
+    ],
+    [
+      "display: block; height: 100%; border-radius: inherit; background: var(--admin-brand);",
+      [
+        "src/features/admin/pages/AdminAnalyticsPage.css",
+        "src/features/admin/components/analytics/AnalyticsInsightChart.css"
+      ]
+    ],
+    [
+      "font-variant-numeric: tabular-nums; text-align: right;",
+      [
+        "src/features/admin/pages/AdminAnalyticsPage.css",
+        "src/features/admin/components/analytics/AnalyticsInsightChart.css",
+        "src/features/admin/components/analytics/EntityIntelligenceSection.css"
+      ]
+    ],
+    [
+      "color: var(--admin-text-secondary); font-size: 0.8125rem;",
+      [
+        "src/features/admin/pages/AdminAnalyticsPage.css",
+        "src/features/admin/components/analytics/AnalyticsMonitoring.css",
+        "src/features/admin/components/analytics/EntityIntelligenceSection.css",
+        "src/features/admin/components/analytics/OperationalInsights.css",
+        "src/features/admin/components/events/ComposerEntitySelect.css"
+      ]
+    ],
+    [
+      "margin-top: 1rem; border-top: 2px solid var(--desk-rule-strong, var(--admin-border-md));",
+      [
+        "src/features/admin/pages/AdminEntityClaimsPage.css",
+        "src/features/admin/pages/AdminListingRequestsPage.css"
+      ]
+    ],
+    [
+      "margin: 6px 0 0; padding-left: 10px; border-left: 2px solid var(--desk-rule-strong, var(--admin-border-md)); color: var(--admin-text-primary); font-size: var(--desk-agate, 0.8125rem); line-height: var(--desk-agate-lh, 1.35); white-space: pre-wrap; overflow-wrap: anywhere;",
+      [
+        "src/features/admin/pages/AdminEntityClaimsPage.css",
+        "src/features/admin/pages/AdminListingRequestsPage.css"
+      ]
+    ],
+    [
+      "margin: 6px 0 0; color: var(--desk-killed); font-size: var(--desk-agate, 0.8125rem); font-weight: 600;",
+      [
+        "src/features/admin/pages/AdminEntityClaimsPage.css",
+        "src/features/admin/pages/AdminListingRequestsPage.css"
+      ]
+    ],
+    [
+      "display: inline-block; padding-block: 10px;",
+      [
+        "src/features/admin/pages/AdminEntityClaimsPage.css",
+        "src/features/admin/pages/AdminListingRequestsPage.css"
+      ]
+    ],
+    [
+      "background: var(--admin-brand-tint); color: var(--admin-brand-text);",
+      [
+        "src/features/admin/pages/AdminEventsPage.css",
+        "src/features/admin/components/common/AdminPage.css"
+      ]
+    ],
+    [
+      "background: var(--admin-success-tint); color: var(--admin-success);",
+      [
+        "src/features/admin/pages/AdminEventsPage.css",
+        "src/features/admin/components/common/AdminPage.css",
+        "src/features/admin/components/founders/AdminFounderRequestsTable.css"
+      ]
+    ],
+    [
+      "background: var(--admin-warning-tint); color: var(--admin-warning);",
+      [
+        "src/features/admin/pages/AdminEventsPage.css",
+        "src/features/admin/components/analytics/AdminMetricCard.css",
+        "src/features/admin/components/common/AdminPage.css",
+        "src/features/admin/components/founders/AdminFounderRequestsTable.css",
+        "src/features/admin/components/submissions/AdminSubmissionQualityPanel.css"
+      ]
+    ],
+    [
+      "color: var(--admin-text-strong); text-decoration: underline;",
+      [
+        "src/features/admin/pages/AdminFounderRequestDetailPage.css",
+        "src/features/admin/pages/AdminOrganizerRequestDetailPage.css"
+      ]
+    ],
+    [
+      "font-size: 0.8125rem; color: var(--admin-text-muted);",
+      [
+        "src/features/admin/pages/AdminFounderRequestDetailPage.css",
+        "src/features/admin/pages/AdminVenueDetailPage.css",
+        "src/features/admin/components/analytics/AdminMetricCard.css"
+      ]
+    ],
+    [
+      "color: var(--admin-brand-text); text-decoration: none;",
+      [
+        "src/features/admin/pages/AdminFounderRequestDetailPage.css",
+        "src/features/admin/entities/pages/AdminEntityPages.css"
+      ]
+    ],
+    [
+      "opacity: 0.6; cursor: not-allowed;",
+      [
+        "src/features/admin/pages/AdminFounderRequestDetailPage.css",
+        "src/features/admin/components/analytics/AnalyticsMonitoring.css",
+        "src/features/admin/components/analytics/OperationalInsights.css",
+        "src/features/admin/components/founders/AdminApproveDialog.css",
+        "src/features/admin/components/founders/AdminRejectFounderDialog.css"
+      ]
+    ],
+    [
+      "font-size: 0.875rem; color: var(--admin-text-muted);",
+      [
+        "src/features/admin/pages/AdminFounderRequestDetailPage.css",
+        "src/features/admin/components/submissions/AdminVenueMatchPanel.css",
+        "src/features/admin/components/venues/AdminVenuesToolbar.css"
+      ]
+    ],
+    [
+      "display: flex; gap: 8px; align-items: center;",
+      [
+        "src/features/admin/pages/AdminFounderRequestDetailPage.css",
+        "src/features/admin/pages/AdminVenueDetailPage.css"
+      ]
+    ],
+    [
+      "padding: 12px 0; border-bottom: 1px solid var(--admin-border);",
+      [
+        "src/features/admin/pages/AdminFounderRequestDetailPage.css",
+        "src/features/admin/components/analytics/EntityIntelligenceSection.css"
+      ]
+    ],
+    [
+      "color: var(--admin-text-muted); font-size: 0.8125rem;",
+      [
+        "src/features/admin/pages/AdminFounderRequestDetailPage.css",
+        "src/features/admin/components/events/AdminEventsToolbar.css",
+        "src/features/admin/components/organizers/AdminOrganizerRequestsTable.css"
+      ]
+    ],
+    [
+      "margin: 0; font-weight: 600; color: var(--admin-text-strong);",
+      [
+        "src/features/admin/pages/AdminImportEventsPage.css",
+        "src/features/admin/pages/AdminItineraryEditorPage.css",
+        "src/features/admin/components/taxonomy/AdminTaxonomyTable.css",
+        "src/features/admin/components/users/AdminRoleChangeDialog.css"
+      ]
+    ],
+    [
+      "display: flex; gap: 8px; flex-wrap: wrap;",
+      [
+        "src/features/admin/pages/AdminImportEventsPage.css",
+        "src/features/admin/components/events/AdminDuplicateEventDialog.css"
+      ]
+    ],
+    [
+      "display: block; overflow-x: auto;",
+      [
+        "src/features/admin/pages/AdminImportEventsPage.css",
+        "src/features/admin/components/activity/AdminActivityTable.css"
+      ]
+    ],
+    [
+      "width: 100%; min-width: 0; border-collapse: collapse;",
+      [
+        "src/features/admin/pages/AdminImportEventsPage.css",
+        "src/features/admin/components/activity/AdminActivityTable.css",
+        "src/features/admin/components/common/AdminTableLoading.css",
+        "src/features/admin/components/events/AdminEventsTable.css",
+        "src/features/admin/components/taxonomy/AdminTaxonomyTable.css",
+        "src/features/admin/components/users/AdminUsersTable.css"
+      ]
+    ],
+    [
+      "background: var(--admin-surface-subtle); border-bottom: 1px solid var(--admin-border);",
+      [
+        "src/features/admin/pages/AdminImportEventsPage.css",
+        "src/features/admin/pages/AdminItinerariesPage.css",
+        "src/features/admin/components/activity/AdminActivityTable.css",
+        "src/features/admin/components/events/AdminEventsTable.css",
+        "src/features/admin/components/taxonomy/AdminTaxonomyTable.css",
+        "src/features/admin/components/users/AdminUsersTable.css"
+      ]
+    ],
+    [
+      "border-bottom: 1px solid var(--admin-border); transition: background-color 0.15s ease;",
+      [
+        "src/features/admin/pages/AdminImportEventsPage.css",
+        "src/features/admin/components/activity/AdminActivityTable.css"
+      ]
+    ],
+    [
+      "font-weight: 600; color: var(--admin-text-strong);",
+      [
+        "src/features/admin/pages/AdminImportEventsPage.css",
+        "src/features/admin/pages/AdminItineraryEditorPage.css",
+        "src/features/admin/components/organizers/UserOrganizerAccessPanel.css",
+        "src/features/admin/components/organizers/UserOrganizerAccessPanel.css"
+      ]
+    ],
+    [
+      "padding: 12px 16px; vertical-align: middle; font-size: 0.875rem; color: var(--admin-text-primary);",
+      [
+        "src/features/admin/pages/AdminItinerariesPage.css",
+        "src/features/admin/components/activity/AdminActivityTable.css",
+        "src/features/admin/components/events/AdminEventsTable.css",
+        "src/features/admin/components/taxonomy/AdminTaxonomyTable.css",
+        "src/features/admin/components/users/AdminUsersTable.css"
+      ]
+    ],
+    [
+      "font-weight: 600; color: var(--admin-text-strong); text-decoration: none;",
+      [
+        "src/features/admin/pages/AdminItinerariesPage.css",
+        "src/features/admin/components/organizers/AdminOrganizerRequestsTable.css"
+      ]
+    ],
+    [
+      "display: grid; gap: 16px;",
+      [
+        "src/features/admin/pages/AdminItineraryEditorPage.css",
+        "src/features/admin/pages/AdminSubmissionDetailPage.css",
+        "src/features/admin/components/events/AdminEventEditor.css",
+        "src/features/admin/components/events/AdminEventEditor.css"
+      ]
+    ],
+    [
+      "margin: 0; font-size: 0.8125rem; color: var(--admin-text-muted);",
+      [
+        "src/features/admin/pages/AdminItineraryEditorPage.css",
+        "src/features/admin/components/common/AdminFilterDrawer.css"
+      ]
+    ],
+    [
+      "background: var(--admin-surface); color: var(--admin-text-strong); box-shadow: inset 0 0 0 1px var(--admin-border);",
+      [
+        "src/features/admin/pages/AdminItineraryEditorPage.css",
+        "src/features/admin/pages/AdminItineraryEditorPage.css"
+      ]
+    ],
+    [
+      "color: var(--admin-danger-strong); font-weight: 600;",
+      [
+        "src/features/admin/pages/AdminItineraryEditorPage.css",
+        "src/features/admin/pages/AdminItineraryEditorPage.css"
+      ]
+    ],
+    [
+      "position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--admin-text-subtle); pointer-events: none;",
+      [
+        "src/features/admin/pages/AdminItineraryEditorPage.css",
+        "src/features/admin/components/common/AdminToolbar.css"
+      ]
+    ],
+    [
+      "display: grid; margin: 0; padding: 0; list-style: none;",
+      [
+        "src/features/admin/pages/AdminItineraryEditorPage.css",
+        "src/features/admin/entities/components/AdminDjGigsSection.css",
+        "src/features/admin/entities/pages/AdminEntityPages.css"
+      ]
+    ],
+    [
+      "width: 16px; height: 16px; accent-color: var(--admin-brand);",
+      [
+        "src/features/admin/pages/AdminItineraryEditorPage.css",
+        "src/features/admin/components/common/AdminFilterDrawer.css"
+      ]
+    ],
+    [
+      "outline: 2px solid var(--admin-brand-ring); outline-offset: 2px;",
+      [
+        "src/features/admin/pages/AdminItineraryEditorPage.css",
+        "src/features/admin/components/shell/EntitySwitcher.css"
+      ]
+    ],
+    [
+      "flex: 1; min-width: 0;",
+      [
+        "src/features/admin/pages/AdminOrganizerRequestDetailPage.css",
+        "src/features/admin/components/organizers/AdminOrganizerRequestsTable.css",
+        "src/features/admin/components/shell/EntitySwitcher.css",
+        "src/features/admin/components/venues/AdminVenueForm.css",
+        "src/features/admin/components/venues/AdminVenuesTable.css"
+      ]
+    ],
+    [
+      "margin: 0 0 12px; font-size: 0.875rem; color: var(--admin-text-muted);",
+      [
+        "src/features/admin/pages/AdminOrganizerRequestDetailPage.css",
+        "src/features/admin/components/common/AdminPage.css",
+        "src/features/admin/components/common/AdminTableSkeleton.css"
+      ]
+    ],
+    [
+      "display: flex; justify-content: flex-end;",
+      [
+        "src/features/admin/pages/AdminOrganizerRequestDetailPage.css",
+        "src/features/admin/components/founders/AdminFounderRequestsTable.css",
+        "src/features/admin/components/organizers/AdminOrganizerRequestsTable.css"
+      ]
+    ],
+    [
+      "display: flex; align-items: center; gap: 12px;",
+      [
+        "src/features/admin/pages/AdminOrganizerRequestDetailPage.css",
+        "src/features/admin/components/events/AdminEventsTable.css",
+        "src/features/admin/components/users/AdminUsersTable.css"
+      ]
+    ],
+    [
+      "width: 100%; border-collapse: collapse; font-size: 0.875rem;",
+      [
+        "src/features/admin/pages/AdminOrganizerRequestDetailPage.css",
+        "src/features/admin/components/organizers/AdminOrganizerRequestsTable.css",
+        "src/features/admin/components/venues/AdminVenuesTable.css"
+      ]
+    ],
+    [
+      "font-size: 0.75rem; font-weight: 700; color: var(--admin-text-muted); text-transform: uppercase; letter-spacing: 0.04em;",
+      [
+        "src/features/admin/pages/AdminOrganizerRequestDetailPage.css",
+        "src/features/admin/components/organizers/AdminOrganizerRequestsTable.css"
+      ]
+    ],
+    [
+      "margin-bottom: 20px; padding: 24px;",
+      [
+        "src/features/admin/pages/AdminSettingsPage.css",
+        "src/features/admin/pages/AdminSettingsPage.css"
+      ]
+    ],
+    [
+      "color: var(--admin-text-secondary); margin: 6px 0 0;",
+      [
+        "src/features/admin/pages/AdminSettingsPage.css",
+        "src/features/admin/pages/AdminSettingsPage.css"
+      ]
+    ],
+    [
+      "font-size: 0.875rem; font-weight: 600; margin: 0;",
+      [
+        "src/features/admin/pages/AdminSettingsPage.css",
+        "src/features/admin/components/submissions/AdminSubmissionQualityPanel.css"
+      ]
+    ],
+    [
+      "display: grid; gap: 1rem;",
+      [
+        "src/features/admin/pages/AdminSubmissionDetailPage.css",
+        "src/features/admin/pages/AdminUserDetailPage.css"
+      ]
+    ],
+    [
+      "display: flex; flex-wrap: wrap; gap: 0.5rem;",
+      [
+        "src/features/admin/pages/AdminSubmissionDetailPage.css",
+        "src/features/admin/components/common/AdminSectionCard.css",
+        "src/features/admin/components/submissions/AdminDuplicateCheckPanel.css"
+      ]
+    ],
+    [
+      "align-items: stretch; flex-direction: column;",
+      [
+        "src/features/admin/pages/AdminSubmissionDetailPage.css",
+        "src/features/admin/components/analytics/AdminAnalyticsFilters.css"
+      ]
+    ],
+    [
+      "display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--radius-full); background: var(--admin-brand); color: var(--admin-text-on-brand); font-size: 0.6875rem; font-weight: 700;",
+      [
+        "src/features/admin/pages/AdminSubmissionsPage.css",
+        "src/features/admin/components/activity/AdminActivityToolbar.css",
+        "src/features/admin/components/users/AdminUsersToolbar.css"
+      ]
+    ],
+    [
+      "margin: 0 0 8px; color: var(--admin-text-muted); font-size: 0.875rem;",
+      [
+        "src/features/admin/pages/AdminSubmissionsPage.css",
+        "src/features/admin/pages/AdminUsersPage.css"
+      ]
+    ],
+    [
+      "display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 48px 32px;",
+      [
+        "src/features/admin/pages/AdminSubmissionsPage.css",
+        "src/features/admin/components/common/AdminEmptyState.css",
+        "src/features/admin/components/common/AdminPage.css"
+      ]
+    ],
+    [
+      "width: 100%; min-height: 36px;",
+      [
+        "src/features/admin/pages/AdminTagsPage.css",
+        "src/features/admin/pages/AdminTagsPage.css"
+      ]
+    ],
+    [
+      "outline: 2px solid var(--admin-brand); outline-offset: 2px;",
+      [
+        "src/features/admin/pages/AdminUserDetailPage.css",
+        "src/features/admin/components/activity/AdminActivityToolbar.css",
+        "src/features/admin/components/analytics/AnalyticsInsightChart.css",
+        "src/features/admin/components/events/AdminEventsTable.css",
+        "src/features/admin/components/events/AdminEventsTable.css",
+        "src/features/admin/components/events/AdminEventsTable.css",
+        "src/features/admin/components/events/AdminEventsToolbar.css",
+        "src/features/admin/components/events/AdminUndoNotice.css",
+        "src/features/admin/components/events/ComposerEntitySelect.css",
+        "src/features/admin/components/founders/AdminRejectFounderDialog.css",
+        "src/features/admin/components/founders/AdminRejectFounderDialog.css",
+        "src/features/admin/components/users/AdminUsersToolbar.css",
+        "src/features/admin/components/venues/AdminVenuesToolbar.css"
+      ]
+    ],
+    [
+      "position: sticky; top: calc(var(--admin-header-h) + 1rem);",
+      [
+        "src/features/admin/pages/AdminUserDetailPage.css",
+        "src/features/admin/entities/pages/AdminEntityPages.css"
+      ]
+    ],
+    [
+      "list-style: none; padding: 0;",
+      [
+        "src/features/admin/pages/AdminUserDetailPage.css",
+        "src/features/admin/pages/AdminUserDetailPage.css"
+      ]
+    ],
+    [
+      "list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;",
+      [
+        "src/features/admin/pages/AdminVenueDetailPage.css",
+        "src/features/admin/pages/AdminVenueDetailPage.css"
+      ]
+    ],
+    [
+      "position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--admin-overlay);",
+      [
+        "src/features/admin/pages/AdminVenueDetailPage.css",
+        "src/features/admin/components/users/AdminUserForm.css"
+      ]
+    ],
+    [
+      "padding: 12px 16px; text-align: left; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--admin-text-muted);",
+      [
+        "src/features/admin/components/activity/AdminActivityTable.css",
+        "src/features/admin/components/taxonomy/AdminTaxonomyTable.css",
+        "src/features/admin/components/users/AdminUsersTable.css"
+      ]
+    ],
+    [
+      "display: inline-flex; align-items: center; gap: 4px; border: none; padding: 0; background: transparent; color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer;",
+      [
+        "src/features/admin/components/activity/AdminActivityTable.css",
+        "src/features/admin/components/events/AdminEventsTable.css",
+        "src/features/admin/components/founders/AdminFounderRequestsTable.css",
+        "src/features/admin/components/submissions/AdminSubmissionsTable.css",
+        "src/features/admin/components/taxonomy/AdminTaxonomyTable.css",
+        "src/features/admin/components/users/AdminUsersTable.css"
+      ]
+    ],
+    [
+      "display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none;",
+      [
+        "src/features/admin/components/activity/AdminActivityTable.css",
+        "src/features/admin/components/taxonomy/AdminTaxonomyTable.css",
+        "src/features/admin/components/users/AdminUsersTable.css"
+      ]
+    ],
+    [
+      "display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px;",
+      [
+        "src/features/admin/components/activity/AdminActivityTable.css",
+        "src/features/admin/components/taxonomy/AdminTaxonomyTable.css"
+      ]
+    ],
+    [
+      "display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--admin-border); font-size: 0.875rem;",
+      [
+        "src/features/admin/components/activity/AdminActivityTable.css",
+        "src/features/admin/components/events/AdminEventsTable.css",
+        "src/features/admin/components/users/AdminUsersTable.css"
+      ]
+    ],
+    [
+      "display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;",
+      [
+        "src/features/admin/components/activity/AdminActivityTable.css",
+        "src/features/admin/components/taxonomy/AdminTaxonomyTable.css",
+        "src/features/admin/components/users/AdminUsersTable.css"
+      ]
+    ],
+    [
+      "min-height: 44px; flex: 1 1 auto;",
+      [
+        "src/features/admin/components/activity/AdminActivityTable.css",
+        "src/features/admin/components/events/AdminEventsTable.css",
+        "src/features/admin/components/taxonomy/AdminTaxonomyTable.css",
+        "src/features/admin/components/users/AdminUsersTable.css"
+      ]
+    ],
+    [
+      "display: flex; flex-direction: column; gap: 8px;",
+      [
+        "src/features/admin/components/activity/AdminActivityToolbar.css",
+        "src/features/admin/components/users/AdminUsersToolbar.css"
+      ]
+    ],
+    [
+      "display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px;",
+      [
+        "src/features/admin/components/activity/AdminActivityToolbar.css",
+        "src/features/admin/components/users/AdminUsersToolbar.css"
+      ]
+    ],
+    [
+      "display: flex; align-items: center; gap: 8px; flex: 1 1 240px; min-width: 200px; padding: 0 10px; border: 1px solid var(--admin-border); border-radius: var(--admin-radius); background: var(--admin-surface-elevated); color: var(--admin-text-muted);",
+      [
+        "src/features/admin/components/activity/AdminActivityToolbar.css",
+        "src/features/admin/components/users/AdminUsersToolbar.css"
+      ]
+    ],
+    [
+      "flex: 1; border: none; padding: 8px 0;",
+      [
+        "src/features/admin/components/activity/AdminActivityToolbar.css",
+        "src/features/admin/components/users/AdminUsersToolbar.css"
+      ]
+    ],
+    [
+      "position: relative; flex: 0 0 auto;",
+      [
+        "src/features/admin/components/activity/AdminActivityToolbar.css",
+        "src/features/admin/components/events/AdminEventsToolbar.css"
+      ]
+    ],
+    [
+      "display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 6px; border-radius: var(--radius-sm); font-size: 0.875rem; cursor: pointer;",
+      [
+        "src/features/admin/components/activity/AdminActivityToolbar.css",
+        "src/features/admin/components/users/AdminUsersToolbar.css",
+        "src/features/admin/components/users/AdminUsersToolbar.css"
+      ]
+    ],
+    [
+      "display: flex; align-items: center; justify-content: flex-end; gap: 8px;",
+      [
+        "src/features/admin/components/activity/AdminActivityToolbar.css",
+        "src/features/admin/components/events/AdminEventsTable.css",
+        "src/features/admin/components/users/AdminUsersToolbar.css"
+      ]
+    ],
+    [
+      "background: var(--admin-surface-secondary); color: var(--admin-text-strong);",
+      [
+        "src/features/admin/components/analytics/AdminMetricCard.css",
+        "src/features/admin/components/shell/AdminSidebar.css"
+      ]
+    ],
+    [
+      "outline: 2px solid var(--admin-brand); outline-offset: 3px;",
+      [
+        "src/features/admin/components/analytics/AnalyticsMonitoring.css",
+        "src/features/admin/components/analytics/EntityIntelligenceSection.css",
+        "src/features/admin/components/analytics/OperationalInsights.css",
+        "src/features/admin/components/analytics/OperationalInsights.css"
+      ]
+    ],
+    [
+      "color: var(--admin-text-secondary); font-weight: 600;",
+      [
+        "src/features/admin/components/analytics/EntityIntelligenceSection.css",
+        "src/features/admin/components/analytics/OperationalInsights.css"
+      ]
+    ],
+    [
+      "position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;",
+      [
+        "src/features/admin/components/analytics/EntityIntelligenceSection.css",
+        "src/features/admin/components/analytics/OperationalInsights.css",
+        "src/features/admin/entities/pages/AdminEntityPages.css"
+      ]
+    ],
+    [
+      "width: auto; padding: 6px 0; border: 0;",
+      [
+        "src/features/admin/components/analytics/EntityIntelligenceSection.css",
+        "src/features/admin/components/analytics/OperationalInsights.css"
+      ]
+    ],
+    [
+      "position: relative; display: inline-flex;",
+      [
+        "src/features/admin/components/common/AdminActionMenu.css",
+        "src/features/admin/components/common/AdminQualityBadge.css"
+      ]
+    ],
+    [
+      "width: 44px; height: 44px;",
+      [
+        "src/features/admin/components/common/AdminActionMenu.css",
+        "src/features/admin/components/common/AdminPagination.css"
+      ]
+    ],
+    [
+      "display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: var(--radius-full); font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap;",
+      [
+        "src/features/admin/components/common/AdminBadge.css",
+        "src/features/admin/components/common/AdminBadge.css"
+      ]
+    ],
+    [
+      "color: var(--admin-text-muted); background: var(--admin-surface-secondary);",
+      [
+        "src/features/admin/components/common/AdminBadge.css",
+        "src/features/admin/components/common/AdminBadge.css",
+        "src/features/admin/components/common/AdminBadge.css",
+        "src/features/admin/components/common/AdminBadge.css"
+      ]
+    ],
+    [
+      "content: \"\"; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;",
+      [
+        "src/features/admin/components/common/AdminBadge.css",
+        "src/features/admin/components/common/AdminBadges.css"
+      ]
+    ],
+    [
+      "color: var(--admin-success); background: var(--admin-success-tint);",
+      [
+        "src/features/admin/components/common/AdminBadge.css",
+        "src/features/admin/components/common/AdminBadge.css",
+        "src/features/admin/components/common/AdminBadge.css",
+        "src/features/admin/components/common/AdminBadge.css"
+      ]
+    ],
+    [
+      "content: \"\"; width: 6px; height: 6px; border-radius: 50%; background: var(--admin-success-strong); flex-shrink: 0;",
+      [
+        "src/features/admin/components/common/AdminBadge.css",
+        "src/features/admin/components/common/AdminBadge.css",
+        "src/features/admin/components/common/AdminBadge.css"
+      ]
+    ],
+    [
+      "color: var(--admin-warning); background: var(--admin-warning-tint);",
+      [
+        "src/features/admin/components/common/AdminBadge.css",
+        "src/features/admin/components/common/AdminBadge.css",
+        "src/features/admin/components/common/AdminBadge.css"
+      ]
+    ],
+    [
+      "color: var(--admin-danger-strong); background: var(--admin-danger-tint);",
+      [
+        "src/features/admin/components/common/AdminBadge.css",
+        "src/features/admin/components/common/AdminBadge.css"
+      ]
+    ],
+    [
+      "background: var(--admin-success-tint); color: var(--admin-success); border-color: var(--admin-success-border);",
+      [
+        "src/features/admin/components/common/AdminBadges.css",
+        "src/features/admin/components/common/AdminBadges.css",
+        "src/features/admin/components/common/AdminBadges.css",
+        "src/features/admin/components/common/AdminBadges.css"
+      ]
+    ],
+    [
+      "background: var(--admin-surface-secondary); color: var(--admin-text-muted); border-color: var(--admin-border);",
+      [
+        "src/features/admin/components/common/AdminBadges.css",
+        "src/features/admin/components/common/AdminBadges.css"
+      ]
+    ],
+    [
+      "background: var(--admin-warning-tint); color: var(--admin-warning); border-color: var(--admin-warning-border);",
+      [
+        "src/features/admin/components/common/AdminBadges.css",
+        "src/features/admin/components/common/AdminBadges.css",
+        "src/features/admin/components/common/AdminBadges.css",
+        "src/features/admin/components/common/AdminBadges.css",
+        "src/features/admin/components/common/AdminBadges.css",
+        "src/features/admin/components/common/AdminBadges.css",
+        "src/features/admin/components/common/AdminBadges.css"
+      ]
+    ],
+    [
+      "background: var(--admin-danger-tint); color: var(--admin-danger-strong); border-color: var(--admin-danger-border);",
+      [
+        "src/features/admin/components/common/AdminBadges.css",
+        "src/features/admin/components/common/AdminBadges.css",
+        "src/features/admin/components/common/AdminBadges.css",
+        "src/features/admin/components/common/AdminBadges.css",
+        "src/features/admin/components/common/AdminBadges.css"
+      ]
+    ],
+    [
+      "background: var(--admin-success-tint); color: var(--admin-success-strong); border-color: var(--admin-success-border);",
+      [
+        "src/features/admin/components/common/AdminBadges.css",
+        "src/features/admin/components/common/AdminBadges.css",
+        "src/features/admin/components/common/AdminBadges.css"
+      ]
+    ],
+    [
+      "content: \"\"; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; background: var(--admin-success-strong);",
+      [
+        "src/features/admin/components/common/AdminBadges.css",
+        "src/features/admin/components/common/AdminBadges.css",
+        "src/features/admin/components/common/AdminBadges.css",
+        "src/features/admin/components/common/AdminBadges.css"
+      ]
+    ],
+    [
+      "background: var(--admin-surface-secondary); color: var(--admin-text-subtle); border-color: var(--admin-border);",
+      [
+        "src/features/admin/components/common/AdminBadges.css",
+        "src/features/admin/components/common/AdminBadges.css"
+      ]
+    ],
+    [
+      "position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--admin-overlay);",
+      [
+        "src/features/admin/components/common/AdminConfirmDialog.css",
+        "src/features/admin/components/common/AdminFilterDrawer.css",
+        "src/features/admin/components/events/AdminDuplicateEventDialog.css",
+        "src/features/admin/components/organizers/AssignOrganizerMemberDialog.css",
+        "src/features/admin/components/submissions/AdminRejectSubmissionDialog.css",
+        "src/features/admin/components/users/AdminFlagUserDialog.css",
+        "src/features/admin/components/users/AdminRoleChangeDialog.css"
+      ]
+    ],
+    [
+      "margin: 0 0 8px; font-family: var(--font-display); font-size: 1.375rem; color: var(--admin-text-strong);",
+      [
+        "src/features/admin/components/common/AdminConfirmDialog.css",
+        "src/features/admin/components/founders/AdminApproveDialog.css",
+        "src/features/admin/components/founders/AdminRejectFounderDialog.css"
+      ]
+    ],
+    [
+      "color: var(--admin-danger); font-size: 0.8125rem; margin-top: 4px;",
+      [
+        "src/features/admin/components/common/AdminConfirmDialog.css",
+        "src/features/admin/components/organizers/AdminRejectOrganizerDialog.css"
+      ]
+    ],
+    [
+      "display: flex; justify-content: flex-end; gap: 12px;",
+      [
+        "src/features/admin/components/common/AdminConfirmDialog.css",
+        "src/features/admin/components/events/AdminDuplicateEventDialog.css",
+        "src/features/admin/components/organizers/AdminRejectOrganizerDialog.css",
+        "src/features/admin/components/submissions/AdminRejectSubmissionDialog.css",
+        "src/features/admin/components/taxonomy/AdminMergeTaxonomyDialog.css",
+        "src/features/admin/components/users/AdminFlagUserDialog.css",
+        "src/features/admin/components/users/AdminRoleChangeDialog.css"
+      ]
+    ],
+    [
+      "margin: 0; font-family: var(--font-display); font-size: 1.375rem; color: var(--admin-text-strong);",
+      [
+        "src/features/admin/components/common/AdminEmptyState.css",
+        "src/features/admin/components/common/AdminFilterDrawer.css",
+        "src/features/admin/components/common/AdminPage.css",
+        "src/features/admin/components/events/AdminDuplicateEventDialog.css",
+        "src/features/admin/components/organizers/AdminRejectOrganizerDialog.css",
+        "src/features/admin/components/taxonomy/AdminMergeTaxonomyDialog.css",
+        "src/features/admin/components/users/AdminFlagUserDialog.css",
+        "src/features/admin/components/users/AdminRoleChangeDialog.css"
+      ]
+    ],
+    [
+      "margin: 0; color: var(--admin-text-muted);",
+      [
+        "src/features/admin/components/common/AdminEmptyState.css",
+        "src/features/admin/components/common/AdminPage.css",
+        "src/features/admin/entities/pages/AdminEntityPages.css"
+      ]
+    ],
+    [
+      "display: flex; align-items: center; justify-content: space-between;",
+      [
+        "src/features/admin/components/common/AdminFilterDrawer.css",
+        "src/features/admin/components/organizers/AdminRejectOrganizerDialog.css"
+      ]
+    ],
+    [
+      "display: flex; flex-direction: column; gap: 6px;",
+      [
+        "src/features/admin/components/common/AdminFilterDrawer.css",
+        "src/features/admin/components/submissions/AdminSubmissionQualityPanel.css"
+      ]
+    ],
+    [
+      "display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--admin-border); border-radius: var(--admin-radius); padding: 12px;",
+      [
+        "src/features/admin/components/common/AdminFilterDrawer.css",
+        "src/features/admin/components/common/AdminFilterDrawer.css"
+      ]
+    ],
+    [
+      "font-size: 0.8125rem; font-weight: 700; color: var(--admin-text-muted); padding: 0 4px; text-transform: uppercase; letter-spacing: 0.04em;",
+      [
+        "src/features/admin/components/common/AdminFilterDrawer.css",
+        "src/features/admin/components/common/AdminFilterDrawer.css"
+      ]
+    ],
+    [
+      "margin: 0; color: var(--admin-text-muted); font-size: 0.875rem;",
+      [
+        "src/features/admin/components/common/AdminLoadingState.css",
+        "src/features/admin/components/organizers/AdminRejectOrganizerDialog.css",
+        "src/features/admin/components/organizers/AssignOrganizerMemberDialog.css",
+        "src/features/admin/components/taxonomy/AdminMergeTaxonomyDialog.css",
+        "src/features/admin/components/users/AdminFlagUserDialog.css"
+      ]
+    ],
+    [
+      "display: flex; flex-wrap: wrap; align-items: center; gap: 8px;",
+      [
+        "src/features/admin/components/common/AdminPage.css",
+        "src/features/admin/components/events/AdminUndoNotice.css"
+      ]
+    ],
+    [
+      "background: var(--admin-surface-secondary); color: var(--admin-text-muted);",
+      [
+        "src/features/admin/components/common/AdminPage.css",
+        "src/features/admin/components/submissions/AdminSubmissionQualityPanel.css"
+      ]
+    ],
+    [
+      "color: var(--admin-text-muted); font-weight: 500;",
+      [
+        "src/features/admin/components/common/AdminSectionCard.css",
+        "src/features/admin/components/venues/AdminVenuesTable.css",
+        "src/features/admin/entities/pages/AdminEntityPages.css"
+      ]
+    ],
+    [
+      "padding: 3rem 1rem; text-align: center; color: var(--admin-text-muted);",
+      [
+        "src/features/admin/components/common/AdminTables.css",
+        "src/features/admin/components/founders/AdminFounderRequestsTable.css"
+      ]
+    ],
+    [
+      "display: flex; align-items: center; gap: 8px;",
+      [
+        "src/features/admin/components/common/AdminToolbar.css",
+        "src/features/admin/components/organizers/AdminOrganizerRequestsToolbar.css"
+      ]
+    ],
+    [
+      "display: inline-flex; align-items: center; gap: 6px;",
+      [
+        "src/features/admin/components/common/AdminToolbar.css",
+        "src/features/admin/components/organizers/AdminOrganizerRequestsToolbar.css"
+      ]
+    ],
+    [
+      "margin: 0; color: var(--admin-text-muted); font-size: 0.8125rem;",
+      [
+        "src/features/admin/components/events/AdminDuplicateEventDialog.css",
+        "src/features/admin/components/events/AdminEventsTable.css",
+        "src/features/admin/components/users/AdminRoleChangeDialog.css"
+      ]
+    ],
+    [
+      "margin: 0; font-size: 1.5rem;",
+      [
+        "src/features/admin/components/events/AdminEventEditor.css",
+        "src/features/admin/components/events/AdminEventEditor.css"
+      ]
+    ],
+    [
+      "border-color: var(--admin-danger-border); background: var(--admin-danger-tint); color: var(--admin-danger-strong);",
+      [
+        "src/features/admin/components/events/AdminEventEditor.css",
+        "src/features/admin/entities/pages/AdminEntityPages.css"
+      ]
+    ],
+    [
+      "margin: 0; overflow-wrap: anywhere;",
+      [
+        "src/features/admin/components/events/AdminEventEditor.css",
+        "src/features/admin/components/users/AdminUserForm.css"
+      ]
+    ],
+    [
+      "display: none; overflow-x: auto;",
+      [
+        "src/features/admin/components/events/AdminEventsTable.css",
+        "src/features/admin/components/taxonomy/AdminTaxonomyTable.css",
+        "src/features/admin/components/users/AdminUsersTable.css"
+      ]
+    ],
+    [
+      "display: flex; align-items: center; gap: 4px; margin: 4px 0 0; color: var(--admin-text-muted); font-size: 0.8125rem;",
+      [
+        "src/features/admin/components/events/AdminEventsTable.css",
+        "src/features/admin/components/users/AdminUsersTable.css"
+      ]
+    ],
+    [
+      "padding: 8px 16px; color: var(--admin-danger-strong); font-size: 0.875rem; background: var(--admin-danger-tint);",
+      [
+        "src/features/admin/components/events/AdminEventsTable.css",
+        "src/features/admin/components/users/AdminUsersTable.css"
+      ]
+    ],
+    [
+      "margin: 8px 0 0; padding: 8px 12px; border-radius: var(--admin-radius); background: var(--admin-danger-tint); color: var(--admin-danger-strong); font-size: 0.875rem;",
+      [
+        "src/features/admin/components/events/AdminEventsTable.css",
+        "src/features/admin/components/users/AdminUsersTable.css"
+      ]
+    ],
+    [
+      "display: none; margin: 4px 0 0; color: var(--admin-text-muted); font-size: 0.8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;",
+      [
+        "src/features/admin/components/events/AdminEventsTable.css",
+        "src/features/admin/components/users/AdminUsersTable.css"
+      ]
+    ],
+    [
+      "display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none;",
+      [
+        "src/features/admin/components/events/EventOrganizerPanel.css",
+        "src/features/admin/components/organizers/UserOrganizerAccessPanel.css"
+      ]
+    ],
+    [
+      "opacity: 0; transform: scale(0.95);",
+      [
+        "src/features/admin/components/founders/AdminApproveDialog.css",
+        "src/features/admin/components/founders/AdminRejectFounderDialog.css"
+      ]
+    ],
+    [
+      "opacity: 1; transform: scale(1);",
+      [
+        "src/features/admin/components/founders/AdminApproveDialog.css",
+        "src/features/admin/components/founders/AdminRejectFounderDialog.css"
+      ]
+    ],
+    [
+      "margin: 0 0 16px; color: var(--admin-text-secondary); line-height: 1.6;",
+      [
+        "src/features/admin/components/founders/AdminApproveDialog.css",
+        "src/features/admin/components/founders/AdminRejectFounderDialog.css"
+      ]
+    ],
+    [
+      "display: flex; justify-content: flex-end; gap: 16px; margin-top: 24px;",
+      [
+        "src/features/admin/components/founders/AdminApproveDialog.css",
+        "src/features/admin/components/founders/AdminRejectFounderDialog.css"
+      ]
+    ],
+    [
+      "padding: 8px 24px; font-size: 0.875rem; font-weight: 500; color: var(--admin-text-secondary); background: transparent; border: 1px solid var(--admin-border); border-radius: var(--admin-radius); cursor: pointer; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;",
+      [
+        "src/features/admin/components/founders/AdminApproveDialog.css",
+        "src/features/admin/components/founders/AdminRejectFounderDialog.css"
+      ]
+    ],
+    [
+      "background: var(--admin-surface-secondary); color: var(--admin-text-strong); border-color: var(--admin-text-muted);",
+      [
+        "src/features/admin/components/founders/AdminApproveDialog.css",
+        "src/features/admin/components/founders/AdminRejectFounderDialog.css"
+      ]
+    ],
+    [
+      "font-size: 0.75rem; color: var(--admin-text-muted); line-height: 1.3;",
+      [
+        "src/features/admin/components/founders/AdminFounderRequestsTable.css",
+        "src/features/admin/components/founders/AdminFounderRequestsTable.css"
+      ]
+    ],
+    [
+      "background: var(--admin-danger-tint); color: var(--admin-danger-strong);",
+      [
+        "src/features/admin/components/founders/AdminFounderRequestsTable.css",
+        "src/features/admin/components/submissions/AdminSubmissionQualityPanel.css"
+      ]
+    ],
+    [
+      "border-color: var(--admin-brand); background: var(--admin-brand-tint);",
+      [
+        "src/features/admin/components/import/AdminImportDropzone.css",
+        "src/features/admin/components/import/AdminImportDropzone.css"
+      ]
+    ],
+    [
+      "display: flex; flex-direction: column; gap: 12px;",
+      [
+        "src/features/admin/components/organizers/AdminOrganizerRequestsToolbar.css",
+        "src/features/admin/components/organizers/AdminRejectOrganizerDialog.css",
+        "src/features/admin/components/submissions/AdminSubmissionQualityPanel.css"
+      ]
+    ],
+    [
+      "position: relative; display: inline-block;",
+      [
+        "src/features/admin/components/organizers/AdminOrganizerRequestsToolbar.css",
+        "src/features/admin/components/venues/AdminVenuesToolbar.css"
+      ]
+    ],
+    [
+      "margin: 4px 0 0; color: var(--admin-text-muted); font-size: 0.8125rem;",
+      [
+        "src/features/admin/components/submissions/AdminRejectSubmissionDialog.css",
+        "src/features/admin/components/taxonomy/AdminTaxonomyTable.css"
+      ]
+    ],
+    [
+      "width: 100%; max-width: 420px; padding: 24px; display: flex; flex-direction: column; gap: 16px;",
+      [
+        "src/features/admin/components/taxonomy/AdminMergeTaxonomyDialog.css",
+        "src/features/admin/components/users/AdminFlagUserDialog.css",
+        "src/features/admin/components/users/AdminRoleChangeDialog.css"
+      ]
+    ],
+    [
+      "width: 1%; white-space: nowrap;",
+      [
+        "src/features/admin/components/taxonomy/AdminTaxonomyTable.css",
+        "src/features/admin/entities/pages/AdminEntityPages.css"
+      ]
+    ],
+    [
+      "color: inherit; text-decoration: none;",
+      [
+        "src/features/admin/components/taxonomy/AdminTaxonomyTable.css",
+        "src/features/admin/components/users/AdminUsersTable.css"
+      ]
+    ],
+    [
+      "color: var(--admin-danger); font-size: 0.8125rem; margin: 0;",
+      [
+        "src/features/admin/components/users/AdminFlagUserDialog.css",
+        "src/features/admin/components/users/AdminRoleChangeDialog.css"
+      ]
+    ],
+    [
+      "position: absolute; top: calc(100% + 4px); right: 0; z-index: 15; min-width: 200px; margin: 0; padding: 6px; list-style: none; background: var(--admin-surface-elevated); border: 1px solid var(--admin-border); border-radius: var(--admin-radius); box-shadow: var(--admin-shadow-md);",
+      [
+        "src/features/admin/components/users/AdminUsersToolbar.css",
+        "src/features/admin/components/users/AdminUsersToolbar.css"
+      ]
+    ],
+    [
+      "display: grid; gap: 1rem; min-width: 0; margin: 0; padding: 0; border: 0;",
+      [
+        "src/features/admin/components/venues/AdminVenueForm.css",
+        "src/features/admin/entities/pages/AdminEntityPages.css"
+      ]
+    ],
+    [
+      "min-width: 0; color: var(--admin-text-strong); font-weight: 600; text-decoration: none; overflow-wrap: anywhere;",
+      [
+        "src/features/admin/entities/components/AdminDjGigsSection.css",
+        "src/features/admin/entities/pages/AdminEntityPages.css"
+      ]
+    ],
+    [
+      "color: var(--admin-text-muted); font-size: .8125rem; font-weight: 600;",
+      [
+        "src/features/admin/entities/pages/AdminEntityPages.css",
+        "src/features/admin/entities/pages/AdminEntityPages.css"
+      ]
+    ]
+  ],
+  "utils": [
+    [
+      [
+        "src/features/admin/model/analyticsQuery.ts",
+        "record"
+      ],
+      [
+        "src/features/admin/model/operationalAnalytics.ts",
+        "object"
+      ]
+    ],
+    [
+      [
+        "src/features/admin/model/taxonomy.ts",
+        "canDeleteTaxonomyTerm"
+      ],
+      [
+        "src/features/admin/model/taxonomy.ts",
+        "canChangeTaxonomyCategory"
+      ]
+    ],
+    [
+      [
+        "src/features/admin/pages/AdminOrganizerRequestDetailPage.tsx",
+        "applicantRow"
+      ],
+      [
+        "src/features/admin/components/organizers/AdminOrganizerRequestsTable.tsx",
+        "applicantRow"
+      ]
+    ],
+    [
+      [
+        "src/features/admin/components/founders/AdminFounderRequestsTable.tsx",
+        "formatDateLocal"
+      ],
+      [
+        "src/features/admin/components/submissions/AdminSubmissionsTable.tsx",
+        "formatDate"
+      ]
+    ],
+    [
+      [
+        "src/features/admin/components/organizers/AdminOrganizerRequestsTable.tsx",
+        "formatDate"
+      ],
+      [
+        "src/features/admin/components/users/AdminUsersTable.tsx",
+        "formatJoined"
+      ],
+      [
+        "src/features/admin/components/venues/AdminVenuesTable.tsx",
+        "formatDate"
+      ]
+    ]
+  ],
+  "cycles": []
+}

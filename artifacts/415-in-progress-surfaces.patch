@@ -1,0 +1,84 @@
+--- a/src/components/marketing/CityWeekAnswer.tsx
++++ b/src/components/marketing/CityWeekAnswer.tsx
+@@ -38,10 +38,10 @@
+     return (
+       <section className="city-week" aria-labelledby="city-week-heading">
+         <div className="container city-week__inner">
+-          <p className="city-week__eyebrow">This week in {cityLabel}</p>
+           <h2 id="city-week-heading" className="city-week__title">
+             {answer.count} {noun} ({range}).
+           </h2>
++          <p className="city-week__location">This week in {cityLabel}</p>
+           {answer.next.length > 0 ? (
+             <ul className="city-week__list" aria-label="Coming up this week">
+               {answer.next.map((event) => (
+@@ -69,10 +69,10 @@
+     return (
+       <section className="city-week" aria-labelledby="city-week-heading">
+         <div className="container city-week__inner">
+-          <p className="city-week__eyebrow">This week in {cityLabel}</p>
+           <h2 id="city-week-heading" className="city-week__title">
+             No approved events listed this week ({range}).
+           </h2>
++          <p className="city-week__location">This week in {cityLabel}</p>
+           <p className="city-week__body">
+             Next listed week: {formatWeekRange(answer.nextWeekStart)} — {startLabel(first)}{" "}
+             {first.title}
+@@ -89,10 +89,10 @@
+   return (
+     <section className="city-week" aria-labelledby="city-week-heading">
+       <div className="container city-week__inner">
+-        <p className="city-week__eyebrow">This week in {cityLabel}</p>
+         <h2 id="city-week-heading" className="city-week__title">
+           No approved events listed this week ({range}).
+         </h2>
++        <p className="city-week__location">This week in {cityLabel}</p>
+         <p className="city-week__body">Nothing upcoming is listed yet.</p>
+         <Link to={calendarPath} className="city-week__link">
+           Open the calendar <ArrowRight size={16} aria-hidden="true" />
+--- a/src/components/marketing/CityWeekAnswer.css
++++ b/src/components/marketing/CityWeekAnswer.css
+@@ -19,12 +19,10 @@
+   max-inline-size: 70ch;
+ }
+ 
+-.city-week__eyebrow {
++.city-week__location {
+   margin: 0;
+   color: var(--gold);
+-  font: 700 0.6875rem / 1.2 var(--font-display);
+-  letter-spacing: 0.14em;
+-  text-transform: uppercase;
++  font: 600 0.875rem / 1.4 var(--font-body);
+ }
+ 
+ .city-week__title {
+--- a/src/pages/EventDetailPage.css
++++ b/src/pages/EventDetailPage.css
+@@ -446,7 +446,7 @@
+   border: 1px solid var(--border-md);
+   border-radius: var(--radius-lg);
+   background: var(--surface);
+-  box-shadow: 0 26px 60px rgba(7, 12, 26, 0.55);
++  box-shadow: 0 26px 60px var(--shadow-text);
+ }
+ 
+ .event-page__poster {
+@@ -496,7 +496,7 @@
+   display: grid;
+   place-items: center;
+   padding: 24px;
+-  background: rgba(6, 10, 22, 0.92);
++  background: var(--media-opaque);
+   backdrop-filter: blur(6px);
+   -webkit-backdrop-filter: blur(6px);
+ }
+@@ -507,7 +507,7 @@
+   width: auto;
+   height: auto;
+   border-radius: var(--radius-md);
+-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
++  box-shadow: 0 30px 80px var(--shadow-deep);
+ }
+ 
+ .event-page__lightbox-close {

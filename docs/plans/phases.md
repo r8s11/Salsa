@@ -1325,7 +1325,7 @@ Imported from the Integration & Operational Readiness Prompts (v2) pack, renumbe
 | # | Phase / stage | Session | Needs | Status | Model | Date |
 |---|---|---|---|---|---|---|
 | 802 | P3-IR2 | [Reconcile the backlog against the current repository](sessions/802-reconcile-backlog-baseline.md) | — | done |  |  |
-| 803 | P3-IR2 | [Wire AddressAutocomplete into event submission](sessions/803-address-autocomplete-event-submission.md) | 802 | todo | | |
+| 803 | P3-IR2 | [Wire AddressAutocomplete into event submission](sessions/803-address-autocomplete-event-submission.md) | 802 | done |  |  |
 | 804 | P3-IR2 | [Wire AddressAutocomplete into school and venue location forms](sessions/804-address-autocomplete-school-venue-forms.md) | 802, 803 | todo | | |
 | 805 | P3-IR2 | [Connect geographic suggestions to `/discover`](sessions/805-geographic-suggestions-discover.md) | 802 | todo | | |
 | 806 | P3-IR2 | [Apply discovery-region membership to geographic queries](sessions/806-discovery-region-membership-queries.md) | 805 | todo | | |

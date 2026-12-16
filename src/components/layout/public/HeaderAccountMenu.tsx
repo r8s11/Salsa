@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, ChevronRight, Settings2, UserRound, LogOut } from "lucide-react";
+import { LayoutDashboard, ChevronRight, Settings2, UserRound, PencilLine, LogOut } from "lucide-react";
 import type { User } from "@supabase/auth-js";
 import AccountAvatar from "../AccountAvatar";
 import type { OwnProfile, ResolvedIdentity } from "../../../features/account/model/account";
@@ -9,7 +9,7 @@ export interface HeaderAccountMenuProps {
   user: User;
   identity: ResolvedIdentity;
   roleLabel: "Admin" | "Moderator" | "Organizer" | "Member";
-  dashboardLinks: readonly { to: string; label: string }[];
+  dashboardLinks: readonly { to: string; label: string; detail?: string }[];
   closeNavigation: () => void;
   handleSignOut: () => Promise<void>;
   signOutPending: boolean;
@@ -49,50 +49,67 @@ export function HeaderAccountMenu({
         </div>
       </div>
       {dashboardLinks.length > 0 && (
-        <div className="account-disclosure__dashboards">
-          <span className="account-disclosure__dashboards-label">Dashboard</span>
-          {dashboardLinks.map(({ to, label }) => (
+        <div className="account-menu__group account-menu__group--desk">
+          <span className="account-menu__group-label">Your desk</span>
+          {dashboardLinks.map(({ to, label, detail }) => (
             <NavLink
               key={to}
               to={to}
               className="account-menu__row account-menu__dashboard"
-              aria-label={label}
+              aria-label={`${label} desk`}
               onClick={closeNavigation}
             >
               <LayoutDashboard size={20} aria-hidden="true" />
               <span className="account-menu__row-copy">
-                <strong>{label}</strong>
-                <small>Open your dashboard</small>
+                <strong>{label} desk</strong>
+                <small>{detail ?? "Open your dashboard"}</small>
               </span>
               <ChevronRight size={16} className="account-menu__arrow" aria-hidden="true" />
             </NavLink>
           ))}
         </div>
       )}
-      <div className="account-menu__links">
-        <NavLink
-          to="/account"
-          className="account-menu__row"
-          aria-label="My Account"
-          onClick={closeNavigation}
-        >
-          <Settings2 size={20} aria-hidden="true" />
-          <span className="account-menu__row-copy">
-            <strong>My Account</strong>
-            <small>Settings and preferences</small>
-          </span>
-          <ChevronRight size={16} className="account-menu__arrow" aria-hidden="true" />
-        </NavLink>
+      <div className="account-menu__group">
+        <span className="account-menu__group-label">Your profile</span>
         <NavLink
           to="/profile"
           className="account-menu__row"
-          aria-label="My Profile"
+          aria-label="View my profile"
           onClick={closeNavigation}
         >
           <UserRound size={20} aria-hidden="true" />
           <span className="account-menu__row-copy">
-            <strong>My Profile</strong>
-            <small>Your profile and activity</small>
+            <strong>View profile</strong>
+            <small>What dancers see</small>
+          </span>
+          <ChevronRight size={16} className="account-menu__arrow" aria-hidden="true" />
+        </NavLink>
+        <NavLink
+          to="/profile/edit"
+          className="account-menu__row"
+          aria-label="Edit my profile"
+          onClick={closeNavigation}
+        >
+          <PencilLine size={20} aria-hidden="true" />
+          <span className="account-menu__row-copy">
+            <strong>Edit profile</strong>
+            <small>Photos, about & links</small>
+          </span>
+          <ChevronRight size={16} className="account-menu__arrow" aria-hidden="true" />
+        </NavLink>
+      </div>
+      <div className="account-menu__group">
+        <span className="account-menu__group-label">Your account</span>
+        <NavLink
+          to="/account"
+          className="account-menu__row"
+          aria-label="Account settings"
+          onClick={closeNavigation}
+        >
+          <Settings2 size={20} aria-hidden="true" />
+          <span className="account-menu__row-copy">
+            <strong>Account settings</strong>
+            <small>Notifications, security & sessions</small>
           </span>
           <ChevronRight size={16} className="account-menu__arrow" aria-hidden="true" />
         </NavLink>

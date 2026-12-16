@@ -818,9 +818,55 @@ a.logo:hover .ss-logo__wordmark-accent {
   border-radius: var(--radius-full);
   color: var(--gold-light);
   background: var(--gold-dim);
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.6875rem;
+  font-weight: 700;
   line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.account-menu__group {
+  display: grid;
+  gap: 2px;
+  padding: 12px 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.account-menu__group--desk {
+  background: color-mix(in srgb, var(--gold-dim) 45%, transparent);
+}
+.account-menu__group-label {
+  padding: 0 12px 4px;
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.account-menu__group .account-menu__row {
+  transition:
+    background-color 0.15s ease-out,
+    color 0.15s ease-out;
+}
+.account-menu__arrow {
+  transition: transform 0.15s ease-out;
+}
+.account-menu__row:hover .account-menu__arrow {
+  transform: translateX(2px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .account-disclosure[open] .account-disclosure__menu {
+    animation: account-menu-in 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes account-menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
 .account-disclosure__menu .account-disclosure__dashboards {
   gap: 4px;

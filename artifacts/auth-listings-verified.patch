@@ -1,0 +1,209 @@
+diff --git a/src/contexts/AuthContext.test.tsx b/src/contexts/AuthContext.test.tsx
+index 2b6ac55..45f7a3a 100644
+--- a/src/contexts/AuthContext.test.tsx
++++ b/src/contexts/AuthContext.test.tsx
+@@ -1,5 +1,5 @@
+ import { describe, expect, it, vi, beforeEach } from "vitest";
+-import { useState } from "react";
++import { StrictMode, useState } from "react";
+ import { act, render, screen, waitFor } from "@testing-library/react";
+ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+ import type { Session, User } from "@supabase/supabase-js";
+@@ -465,6 +465,34 @@ describe("AuthContext first-touch attribution", () => {
+   });
+ });
+ 
++it("ignores a late session from a disposed startup effect", async () => {
++  const current = makeSession(makeUser("current"));
++  let finish!: () => void;
++  vi.mocked(supabase.auth.getSession)
++    .mockImplementationOnce(() => new Promise((resolve) => {
++      finish = () => resolve({ data: { session: makeSession(makeUser("old")) }, error: null });
++    }))
++    .mockResolvedValueOnce({ data: { session: current }, error: null });
++  render(
++    <StrictMode>
++      <QueryClientProvider client={new QueryClient()}><AuthProvider><SignInTrigger /></AuthProvider></QueryClientProvider>
++    </StrictMode>,
++  );
++  await waitFor(() => expect(screen.getByTestId("user-id")).toHaveTextContent(current.user.id));
++  await act(async () => finish());
++  expect(screen.getByTestId("user-id")).toHaveTextContent(current.user.id);
++});
++
++it("finishes loading signed out when session restoration rejects", async () => {
++  vi.mocked(supabase.auth.getSession).mockRejectedValueOnce(new Error("Storage unavailable"));
++  function Status() {
++    const { loading, user } = useAuth();
++    return <span>{loading ? "Loading" : user?.id ?? "Signed out"}</span>;
++  }
++  render(<QueryClientProvider client={new QueryClient()}><AuthProvider><Status /></AuthProvider></QueryClientProvider>);
++  expect(await screen.findByText("Signed out")).toBeInTheDocument();
++});
++
+ describe("private scene cache across authentication changes", () => {
+   it("clears cached scene content on account switch and external sign-out", async () => {
+     const first = makeSession(makeUser("first"));
+diff --git a/src/contexts/AuthContext.tsx b/src/contexts/AuthContext.tsx
+index 94de766..8dafab9 100644
+--- a/src/contexts/AuthContext.tsx
++++ b/src/contexts/AuthContext.tsx
+@@ -60,30 +60,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
+   }, [role, user]);
+ 
+   useEffect(() => {
++    let disposed = false;
+     let authEventReceived = false;
+-    const getSession = async () => {
+-      const {
+-        data: { session },
+-      } = await supabase.auth.getSession();
+-      if (authEventReceived) return;
+-      setSceneUser(session?.user.id ?? null);
+-      setSession(session);
+-      setUser(session?.user ?? null);
++    const applySession = (next: Session | null) => {
++      if (disposed) return;
++      setSceneUser(next?.user.id ?? null);
++      setSession(next);
++      setUser(next?.user ?? null);
+       setLoading(false);
+     };
+-    getSession();
++    const restoreSession = async () => {
++      let restored: Session | null = null;
++      try {
++        const { data, error } = await supabase.auth.getSession();
++        if (!error) restored = data.session;
++      } catch {
++        // Storage can reject. Stay signed out unless a newer auth event won.
++      }
++      if (!authEventReceived) applySession(restored);
++    };
++    void restoreSession();
+ 
+     const {
+       data: { subscription },
+     } = supabase.auth.onAuthStateChange((_event, session) => {
+       authEventReceived = true;
+-      setSceneUser(session?.user.id ?? null);
+-      setSession(session);
+-      setUser(session?.user ?? null);
+-      setLoading(false);
++      applySession(session);
+     });
+ 
+-    return () => subscription.unsubscribe();
++    return () => {
++      disposed = true;
++      subscription.unsubscribe();
++    };
+   }, [setSceneUser]);
+ 
+   const signInWithPassword = useCallback(async (email: string, password: string) => {
+diff --git a/src/features/help/guideIntegrity.test.tsx b/src/features/help/guideIntegrity.test.tsx
+index 7be6005..a82e9cc 100644
+--- a/src/features/help/guideIntegrity.test.tsx
++++ b/src/features/help/guideIntegrity.test.tsx
+@@ -737,6 +737,7 @@ const runs: Record<string, Run> = {
+   },
+   'request-listing-send': {
+     render() {
++      h.hooks.useAuth.mockReturnValue(authValue({ user: { id: 'user-1' } }));
+       const mine: unknown[] = [];
+       h.rpc.mockImplementation(async (fn: string, args: { p_name: string }) => {
+         if (fn === 'public_entity_directory') return { data: [], error: null };
+diff --git a/src/features/listingRequests/components/ListingRequestStatusList.test.tsx b/src/features/listingRequests/components/ListingRequestStatusList.test.tsx
+index e0e88f9..d4824f2 100644
+--- a/src/features/listingRequests/components/ListingRequestStatusList.test.tsx
++++ b/src/features/listingRequests/components/ListingRequestStatusList.test.tsx
+@@ -7,6 +7,8 @@ import { eventLinkRequest, listingRequest } from "../listingRequestTestKit";
+ import type { ListingRequest } from "../model";
+ import ListingRequestStatusList from "./ListingRequestStatusList";
+ 
++const auth = vi.hoisted(() => ({ user: { id: "first" } as { id: string } | null }));
++vi.mock("../../../contexts/useAuth", () => ({ useAuth: () => auth }));
+ const rpc = vi.hoisted(() => vi.fn());
+ vi.mock("../../../lib/supabase", () => ({ supabase: { rpc } }));
+ 
+@@ -29,9 +31,33 @@ function renderList(filter?: (request: ListingRequest) => boolean) {
+ 
+ const row = (name: RegExp) => screen.findByRole("listitem", { name });
+ 
+-beforeEach(() => rpc.mockReset());
++beforeEach(() => {
++  rpc.mockReset();
++  auth.user = { id: "first" };
++});
+ 
+ describe("ListingRequestStatusList", () => {
++  it("never reuses fresh requests across accounts or fetches while signed out", async () => {
++    const client = new QueryClient();
++    const list = () => (
++      <QueryClientProvider client={client}>
++        <MemoryRouter><ListingRequestStatusList emptyText="No requests" /></MemoryRouter>
++      </QueryClientProvider>
++    );
++    mockRequests([listingRequest()]);
++    const view = render(list());
++    await row(/Casa Habana/);
++    auth.user = { id: "second" };
++    mockRequests([listingRequest({ proposed_name: "Club Tropical" })]);
++    view.rerender(list());
++    expect(screen.queryByRole("listitem", { name: /Casa Habana/ })).not.toBeInTheDocument();
++    await row(/Club Tropical/);
++    auth.user = null;
++    view.rerender(list());
++    expect(screen.queryByRole("listitem", { name: /Club Tropical/ })).not.toBeInTheDocument();
++    expect(rpc).toHaveBeenCalledTimes(2);
++  });
++
+   it("shows each request with its status word", async () => {
+     mockRequests([
+       listingRequest({ id: "r1" }),
+diff --git a/src/features/listingRequests/hooks/useListingRequests.ts b/src/features/listingRequests/hooks/useListingRequests.ts
+index cd01dce..48111d7 100644
+--- a/src/features/listingRequests/hooks/useListingRequests.ts
++++ b/src/features/listingRequests/hooks/useListingRequests.ts
+@@ -1,4 +1,5 @@
+ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
++import { useAuth } from "../../../contexts/useAuth";
+ import type { ManagedKind } from "../../workspaces/model";
+ import {
+   fetchEventLinkCandidates,
+@@ -16,8 +17,10 @@ export const EVENT_LINK_CANDIDATES_KEY = "listing-request-event-candidates";
+ 
+ /** The caller's own requests, newest first. */
+ export function useMyListingRequests() {
++  const { user } = useAuth();
+   return useQuery({
+-    queryKey: [MY_LISTING_REQUESTS_KEY],
++    queryKey: [MY_LISTING_REQUESTS_KEY, user?.id],
++    enabled: !!user?.id,
+     queryFn: fetchMyListingRequests,
+     staleTime: 30_000,
+   });
+diff --git a/src/features/listingRequests/pages/RequestListingPage.test.tsx b/src/features/listingRequests/pages/RequestListingPage.test.tsx
+index 7460c3f..1c7ed8c 100644
+--- a/src/features/listingRequests/pages/RequestListingPage.test.tsx
++++ b/src/features/listingRequests/pages/RequestListingPage.test.tsx
+@@ -8,6 +8,7 @@ import type { ListingRequest } from "../model";
+ import RequestListingPage from "./RequestListingPage";
+ 
+ const rpc = vi.hoisted(() => vi.fn());
++vi.mock("../../../contexts/useAuth", () => ({ useAuth: () => ({ user: { id: "applicant" } }) }));
+ vi.mock("../../../lib/supabase", () => ({ supabase: { rpc } }));
+ 
+ type Result = { data: unknown; error: { message: string; code?: string } | null };
+diff --git a/src/features/workspaces/pages/EntityWorkspaceRequestsPage.test.tsx b/src/features/workspaces/pages/EntityWorkspaceRequestsPage.test.tsx
+index 663434b..87a6882 100644
+--- a/src/features/workspaces/pages/EntityWorkspaceRequestsPage.test.tsx
++++ b/src/features/workspaces/pages/EntityWorkspaceRequestsPage.test.tsx
+@@ -9,6 +9,7 @@ import EntityWorkspaceRequestsPage from "./EntityWorkspaceRequestsPage";
+ import { member, renderWorkspacePage } from "./workspaceTestKit";
+ 
+ const rpc = vi.hoisted(() => vi.fn());
++vi.mock("../../../contexts/useAuth", () => ({ useAuth: () => ({ user: { id: "applicant" } }) }));
+ vi.mock("../../../lib/supabase", () => ({ supabase: { rpc } }));
+ 
+ type RpcResult = { data: unknown; error: { message: string; code?: string } | null };

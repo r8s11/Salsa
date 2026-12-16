@@ -329,7 +329,7 @@ describe("Header", () => {
       "/submit"
     );
     expect(
-      within(account as HTMLElement).getByRole("link", { name: "My Profile" })
+      within(account as HTMLElement).getByRole("link", { name: "View my profile" })
     ).toHaveAttribute("href", "/profile");
     expect(
       within(account as HTMLElement).getByRole("button", { name: "Sign Out" })
@@ -345,8 +345,8 @@ describe("Header", () => {
 
     renderHeader();
 
-    expect(screen.getAllByRole("link", { name: "Admin" })[0]).toHaveAttribute("href", "/admin");
-    expect(screen.queryByRole("link", { name: "Moderator" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Admin desk" })[0]).toHaveAttribute("href", "/admin");
+    expect(screen.queryByRole("link", { name: "Moderator desk" })).not.toBeInTheDocument();
   });
 
   it("labels a moderator without admin as Moderator", () => {
@@ -357,8 +357,8 @@ describe("Header", () => {
 
     renderHeader();
 
-    expect(screen.getAllByRole("link", { name: "Moderator" })[0]).toHaveAttribute("href", "/admin");
-    expect(screen.queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Moderator desk" })[0]).toHaveAttribute("href", "/admin");
+    expect(screen.queryByRole("link", { name: "Admin desk" })).not.toBeInTheDocument();
   });
 
   it("renders no DASHBOARDS section for a guest", () => {
@@ -368,8 +368,8 @@ describe("Header", () => {
     renderHeader();
 
     expect(screen.queryByText("Dashboard")).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Host" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Host desk" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Admin desk" })).not.toBeInTheDocument();
   });
 
   it("renders no DASHBOARDS section for a regular authenticated user with no role", () => {
@@ -379,8 +379,8 @@ describe("Header", () => {
     renderHeader();
 
     expect(screen.queryByText("Dashboard")).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Host" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Admin" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Host desk" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Admin desk" })).not.toBeInTheDocument();
   });
 
   it("renders the Host dashboard link in both desktop and mobile blocks", async () => {
@@ -394,7 +394,7 @@ describe("Header", () => {
     const desktopAccount = screen
       .getByLabelText("Open account menu")
       .closest("details") as HTMLElement;
-    expect(within(desktopAccount).getByRole("link", { name: "Host" })).toHaveAttribute(
+    expect(within(desktopAccount).getByRole("link", { name: "Host desk" })).toHaveAttribute(
       "href",
       "/host"
     );
@@ -402,7 +402,7 @@ describe("Header", () => {
     await user.click(screen.getByRole("button", { name: "Open menu" }));
     const drawer = document.getElementById("site-navigation") as HTMLElement;
     const mobileAccount = within(drawer).getByRole("region", { name: "Account" });
-    expect(within(mobileAccount).getByRole("link", { name: "Host" })).toHaveAttribute(
+    expect(within(mobileAccount).getByRole("link", { name: "Host desk" })).toHaveAttribute(
       "href",
       "/host"
     );
@@ -418,7 +418,7 @@ describe("Header", () => {
     const user = userEvent.setup();
     const { rerender } = renderHeader();
 
-    expect(screen.getAllByRole("link", { name: "Moderator" }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("link", { name: "Moderator desk" }).length).toBeGreaterThan(0);
 
     await user.click(screen.getAllByRole("button", { name: "Sign Out" })[0]);
     expect(signOut).toHaveBeenCalledWith("global");
@@ -442,7 +442,7 @@ describe("Header", () => {
     );
 
     await waitFor(() =>
-      expect(screen.queryByRole("link", { name: "Moderator" })).not.toBeInTheDocument()
+      expect(screen.queryByRole("link", { name: "Moderator desk" })).not.toBeInTheDocument()
     );
   });
 
@@ -651,11 +651,11 @@ describe("Header", () => {
     const account = within(drawer).getByRole("region", { name: "Account" });
     const city = within(drawer).getByRole("region", { name: "Your city" });
 
-    expect(within(account).getByRole("link", { name: "My Profile" })).toHaveAttribute(
+    expect(within(account).getByRole("link", { name: "View my profile" })).toHaveAttribute(
       "href",
       "/profile"
     );
-    expect(within(account).getByRole("link", { name: "Moderator" })).toHaveAttribute(
+    expect(within(account).getByRole("link", { name: "Moderator desk" })).toHaveAttribute(
       "href",
       "/admin"
     );
@@ -799,11 +799,11 @@ describe("Header", () => {
       .closest("details") as HTMLDetailsElement;
     details.open = true;
 
-    expect(within(details).getByRole("link", { name: "My Account" })).toHaveAttribute(
+    expect(within(details).getByRole("link", { name: "Account settings" })).toHaveAttribute(
       "href",
       "/account"
     );
-    expect(within(details).getByRole("link", { name: "My Profile" })).toHaveAttribute(
+    expect(within(details).getByRole("link", { name: "View my profile" })).toHaveAttribute(
       "href",
       "/profile"
     );
@@ -828,11 +828,11 @@ describe("Header", () => {
     const disclosure = screen.getByLabelText("Open account menu").closest("details")!;
     expect(within(disclosure).getByText("Sofia Martinez")).toBeInTheDocument();
     expect(within(disclosure).getByText("sofia@example.com")).toBeInTheDocument();
-    expect(within(disclosure).getByRole("link", { name: "My Account" })).toHaveAttribute(
+    expect(within(disclosure).getByRole("link", { name: "Account settings" })).toHaveAttribute(
       "href",
       "/account"
     );
-    expect(within(disclosure).getByRole("link", { name: "Admin" })).toHaveAttribute(
+    expect(within(disclosure).getByRole("link", { name: "Admin desk" })).toHaveAttribute(
       "href",
       "/admin"
     );
@@ -846,7 +846,7 @@ describe("Header", () => {
     const trigger = screen.getByLabelText("Open account menu");
     await user.click(trigger);
     const details = trigger.closest("details")!;
-    within(details).getByRole("link", { name: "My Profile" }).focus();
+    within(details).getByRole("link", { name: "View my profile" }).focus();
     await user.keyboard("{Escape}");
     expect(details).not.toHaveAttribute("open");
     expect(trigger).toHaveFocus();

@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, ChevronRight, UserRound, LogOut } from "lucide-react";
+import { LayoutDashboard, ChevronRight, UserRound, PencilLine, LogOut } from "lucide-react";
 import type { User } from "@supabase/auth-js";
 import MetroExplorer from "../../../features/metros/components/MetroExplorer";
 import ButtonLink from "../../ui/ButtonLink";
@@ -11,7 +11,7 @@ export interface HeaderMobileCitySectionProps {
   user: User | null;
   eventCreateTo: string;
   isAdmin: boolean;
-  dashboardLinks: readonly { to: string; label: string }[];
+  dashboardLinks: readonly { to: string; label: string; detail?: string }[];
   profile: OwnProfile | null;
   identity: ResolvedIdentity;
   handleSignOut: () => Promise<void>;
@@ -56,11 +56,14 @@ export function HeaderMobileCitySection({
             </ButtonLink>
             {dashboardLinks.length > 0 && (
               <div className="mobile-nav__dashboards">
-                <span className="mobile-nav__dashboards-label">Dashboard</span>
-                {dashboardLinks.map(({ to, label }) => (
-                  <NavLink key={to} to={to} onClick={closeNavigation}>
+                <span className="mobile-nav__dashboards-label">Your desk</span>
+                {dashboardLinks.map(({ to, label, detail }) => (
+                  <NavLink key={to} to={to} aria-label={`${label} desk`} onClick={closeNavigation}>
                     <LayoutDashboard size={18} aria-hidden="true" />
-                    {label}
+                    <span className="account-menu__row-copy">
+                      <strong>{label} desk</strong>
+                      <small>{detail ?? "Open your dashboard"}</small>
+                    </span>
                     <ChevronRight size={16} className="account-menu__arrow" aria-hidden="true" />
                   </NavLink>
                 ))}
@@ -84,13 +87,26 @@ export function HeaderMobileCitySection({
             <NavLink
               to="/profile"
               className="account-menu__row"
-              aria-label="My Profile"
+              aria-label="View my profile"
               onClick={closeNavigation}
             >
               <UserRound size={20} aria-hidden="true" />
               <span className="account-menu__row-copy">
-                <strong>My Profile</strong>
-                <small>Your profile and activity</small>
+                <strong>View profile</strong>
+                <small>What dancers see</small>
+              </span>
+              <ChevronRight size={16} className="account-menu__arrow" aria-hidden="true" />
+            </NavLink>
+            <NavLink
+              to="/profile/edit"
+              className="account-menu__row"
+              aria-label="Edit my profile"
+              onClick={closeNavigation}
+            >
+              <PencilLine size={20} aria-hidden="true" />
+              <span className="account-menu__row-copy">
+                <strong>Edit profile</strong>
+                <small>Photos, about & links</small>
               </span>
               <ChevronRight size={16} className="account-menu__arrow" aria-hidden="true" />
             </NavLink>

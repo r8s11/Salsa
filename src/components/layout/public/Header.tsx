@@ -86,10 +86,16 @@ function Header() {
 
   // Labelled by which dashboard they open — the group heading already says
   // "Dashboard", so repeating the word in every item reads as a stutter.
-  const dashboardLinks: ReadonlyArray<{ to: string; label: string }> = [
-    ...(hasHostAccess ? [{ to: "/host", label: "Host" }] : []),
-    ...(isAdmin ? [{ to: "/admin", label: "Admin" }] : []),
-    ...(!isAdmin && isModerator ? [{ to: "/admin", label: "Moderator" }] : []),
+  const dashboardLinks: ReadonlyArray<{ to: string; label: string; detail: string }> = [
+    ...(hasHostAccess
+      ? [{ to: "/host", label: "Host", detail: "Your events, listings & guests" }]
+      : []),
+    ...(isAdmin
+      ? [{ to: "/admin", label: "Admin", detail: "Runs Salsa Segura operations" }]
+      : []),
+    ...(!isAdmin && isModerator
+      ? [{ to: "/admin", label: "Moderator", detail: "Review & approve submissions" }]
+      : []),
   ];
 
   const closeNavigation = useCallback(() => {

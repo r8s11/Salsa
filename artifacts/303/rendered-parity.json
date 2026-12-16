@@ -1,0 +1,65 @@
+[
+ {
+  "route": "/v/bachata-garden-hall",
+  "url": "/v/bachata-garden-hall",
+  "title": "Bachata Garden Hall · Venue in Boston, MA | Salsa Segura",
+  "h1": "Bachata Garden Hall",
+  "words": 103
+ },
+ {
+  "route": "/s/atlanta-bachata-collective",
+  "url": "/s/atlanta-bachata-collective",
+  "title": "Atlanta Bachata… · School in Atlanta, GA | Salsa Segura",
+  "h1": "Atlanta Bachata Collective",
+  "words": 269
+ },
+ {
+  "route": "/i/ana-lucia-ferrer",
+  "url": "/i/ana-lucia-ferrer",
+  "title": "Ana Lucía Ferrer · Instructor in Boston, MA | Salsa Segura",
+  "h1": "Ana Lucía Ferrer",
+  "words": 256
+ },
+ {
+  "route": "/dj/dj-bachata",
+  "url": "/dj/dj-bachata",
+  "title": "DJ Bachata · DJ in Boston | Salsa Segura",
+  "h1": "DJ Bachata",
+  "words": 217
+ },
+ {
+  "route": "/o/bachata-boston",
+  "url": "/o/bachata-boston",
+  "title": "Bachata Boston · Organizer in Boston | Salsa Segura",
+  "h1": "Bachata Boston",
+  "words": 354
+ },
+ {
+  "route": "/events/advanced-partnerwork-intensive-b3802394841348628abc521166ee2d3f",
+  "url": "/events/advanced-partnerwork-intensive-b3802394841348628abc521166ee2d3f",
+  "title": "Find Salsa & Bachata Events | Salsa Segura",
+  "h1": null,
+  "words": 51
+ },
+ {
+  "route": "/events/boston",
+  "url": "/events/boston",
+  "title": "Find Salsa & Bachata Events | Salsa Segura",
+  "h1": null,
+  "words": 51
+ },
+ {
+  "route": "/calendar",
+  "url": "/calendar",
+  "title": "Salsa & Bachata Dance Calendar | Salsa Segura",
+  "h1": "Dance calendar.",
+  "words": 768
+ },
+ {
+  "route": "/discover",
+  "url": "/discover",
+  "title": "Discover dance communities | Salsa Segura",
+  "h1": "Discover the scene.",
+  "words": 332
+ }
+]

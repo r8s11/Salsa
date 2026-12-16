@@ -1,5 +1,5 @@
-import markBrand from "../../assets/brand/mark-brand.png";
-import markWhite from "../../assets/brand/mark-white.png";
+import markBrand from "../../../src/assets/brand/mark-brand.png";
+import markWhite from "../../../src/assets/brand/mark-white.png";
 import "./SalsaSeguraLogo.css";
 
 export type LogoVariant = "full" | "mark";

@@ -46,14 +46,56 @@ export function eventFlyerUrls(event) {
   return [...seen];
 }
 
+/** A linked public entity as a schema.org Organization, or null without a name. */
+function organization(ref) {
+  const name = text(ref?.name);
+  if (!name) return null;
+  const hint = entityPathHint(ref);
+  return { "@type": "Organization", name, ...(hint && { url: `${STRUCTURED_DATA_ORIGIN}${hint}` }) };
+}
+
+/** The entity's public path when its kind is routable; empty otherwise. */
+function entityPathHint(ref) {
+  const prefix = ENTITY_PREFIXES[ref?.kind];
+  return prefix && text(ref?.slug) ? `/${prefix}/${ref.slug}` : "";
+}
+
+/** Mirrors ENTITY_PATHS in src/features/entities/model: kind to URL prefix. */
+const ENTITY_PREFIXES = {
+  venue: "v",
+  organizer: "o",
+  school: "s",
+  instructor: "i",
+  artist: "a",
+  dj: "dj",
+  series: "series",
+  city: "events",
+};
+
+/** A currency code only when the row records one: the platform default is never assumed. */
+function currencyCode(value) {
+  const code = text(value).toUpperCase();
+  return /^[A-Z]{3}$/.test(code) ? code : "";
+}
+
 /**
  * The event's graph, or null when it has no name or no usable start date: an
  * event page without those cannot publish a valid DanceEvent.
  *
  * `path` is the canonical route path; omit it when the event has no routable
  * URL, and the `url` key stays absent.
+ *
+ * Only recorded facts are emitted. There is no end time, attendance mode or
+ * currency column on a public event today, so `endDate`, `OnlineEventAttendanceMode`
+ * and `offers` stay absent until a row actually carries them: an offer needs both
+ * an amount and a currency, and a price with no currency is not one.
+ *
+ * A row whose status is surfaced and is not approved has no public page, so it
+ * gets no public graph: a pending, rejected, cancelled or archived event must
+ * never be machine-readable as a scheduled one.
  */
 export function buildEventStructuredData(event, path) {
+  if (event?.status != null && event.status !== "approved") return null;
   const name = text(event?.title);
   const startDate = eventStartInstant(event?.event_date);
   if (!name || !startDate) return null;
@@ -63,10 +105,13 @@ export function buildEventStructuredData(event, path) {
   const address = text(event?.address);
   const images = eventFlyerUrls(event);
   const rsvp = httpUrl(event?.rsvp_link);
+  const currency = currencyCode(event?.price_currency);
   const knownPrice =
-    event?.price_type === "free" ||
-    (event?.price_type === "paid" && typeof event?.price_amount === "number");
+    currency &&
+    (event?.price_type === "free" ||
+      (event?.price_type === "paid" && typeof event?.price_amount === "number"));
   const url = text(path).startsWith("/") ? `${STRUCTURED_DATA_ORIGIN}${path}` : "";
+  const organizer = organization(event?.public_entities?.organizer);
 
   return {
     "@context": "https://schema.org",
@@ -87,13 +132,14 @@ export function buildEventStructuredData(event, path) {
         ...(address && { address: { "@type": "PostalAddress", streetAddress: address } }),
       },
     }),
+    ...(organizer && { organizer }),
     ...(rsvp &&
       knownPrice && {
         offers: {
           "@type": "Offer",
           url: rsvp,
           price: event.price_type === "free" ? 0 : event.price_amount,
-          priceCurrency: "USD",
+          priceCurrency: currency,
         },
       }),
   };

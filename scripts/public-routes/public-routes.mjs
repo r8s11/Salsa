@@ -7,7 +7,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseEnv } from "node:util";
-import { entityPublicPath, eventPublicPath, isPastEvent, isSafeSlug } from "../../src/shared/seo/publicPaths.mjs";
+import { entityPublicPath, isPastEvent, isSafeSlug, publicEventPath } from "../../src/shared/seo/publicPaths.mjs";
 
 export { isPastEvent };
 
@@ -48,8 +48,7 @@ export { isSafeSlug };
  * archived and cancelled never reach the sitemap even if a query returns them).
  */
 export function eventPath(event) {
-  if (event?.status != null && event.status !== "approved") return null;
-  return eventPublicPath(event);
+  return publicEventPath(event);
 }
 
 /** Public entity path. `status` is absent on the public directory refs, so only an explicit non-active row is dropped. */

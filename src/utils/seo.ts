@@ -22,7 +22,7 @@ export function generateEventStructuredData(
     DatabaseEvent,
     "id" | "slug" | "title" | "description" | "event_date" | "location" | "address" | "rsvp_link" | "price_type" | "price_amount"
   > &
-    Partial<Pick<DatabaseEvent, "image_url" | "image_urls">>
+    Partial<Pick<DatabaseEvent, "image_url" | "image_urls" | "public_entities">>
 ): string | null {
   // Same route rule as the sitemap: the slug when routable, else the UUID.
   return eventStructuredDataScript(event, eventPublicPath(event));

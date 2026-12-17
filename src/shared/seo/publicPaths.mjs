@@ -24,6 +24,18 @@ export function eventPublicPath(event) {
   return `/events/${isSafeSlug(event.slug) ? event.slug : event.id}`;
 }
 
+/**
+ * The canonical path of a publicly listed event: `eventPublicPath` for a row
+ * that is approved or carries no status at all. A row whose status the caller
+ * surfaced and that is not approved (pending, rejected, cancelled, archived,
+ * draft, withdrawn) has no public URL, so the sitemap, the prerenderer and the
+ * page's own canonical all agree on excluding it.
+ */
+export function publicEventPath(event) {
+  if (event?.status != null && event.status !== "approved") return null;
+  return eventPublicPath(event);
+}
+
 /** How long a one-off event stays listed after its start: the app's default 4h duration plus slack. */
 const EVENT_LISTING_HOURS = 12;
 

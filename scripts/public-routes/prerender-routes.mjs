@@ -28,11 +28,11 @@ import { profileMedia } from "../../src/features/entities/model/profileMedia.mjs
 import { buildVisitorPlan } from "../../src/features/itineraries/model/visitorPlan.mjs";
 import metroTimeZones from "../../api/src/lib/metroTimeZones.json" with { type: "json" };
 import { eventStructuredDataScript } from "../../src/shared/seo/eventStructuredData.mjs";
+import { eventPageHead } from "../../src/shared/seo/eventPageMeta.mjs";
+import { buildEventAnswers } from "../../src/shared/seo/eventAnswers.mjs";
 import {
   entityMetaDescription,
   entityMetaTitle,
-  eventMetaDescription,
-  eventMetaTitle,
   placeLabel,
 } from "../../src/shared/seo/pageMeta.mjs";
 import { renderDjSleeve, SLEEVE_HEIGHT, SLEEVE_WIDTH } from "../dj-share-sleeve.mjs";
@@ -313,17 +313,28 @@ function eventPage(event, data) {
     ["Dance styles", refLinks(related.styles)],
   ].filter(([, value]) => value);
   const backLink = `<p>${link("/calendar", "Back to the dance calendar")}</p>`;
+  // The same head the client page builds, so title, description, canonical,
+  // robots and social image agree between the static HTML and the loaded page.
+  const head = eventPageHead(event, { now: data.builtAt.getTime() });
+  const answers = buildEventAnswers(event)
+    .filter((answer) => answer.id !== "what")
+    .map((answer) => `<li>${escapeHtml(answer.question)} ${escapeHtml(answer.answer)}</li>`);
+  // The prerendered page keeps its published content; only a page the index
+  // should not hold (past one-off, unroutable) says so in its robots tag.
+  const robots = head.robots === "index, follow" ? undefined : head.robots;
   return {
     path,
-    title: eventMetaTitle(event, TIME_ZONE),
-    description: eventMetaDescription(event, TIME_ZONE),
+    robots,
+    title: head.title,
+    description: head.description,
     imageAlt: event.title,
-    image: [event.image_url, event.poster_image_url].map(httpUrl).find(Boolean),
+    image: head.image,
     eventJsonLd: eventStructuredDataScript(event, path),
     body: pageMain(
       event.title,
       `<ul>${facts.map(([label, value]) => `<li>${label}: ${value}</li>`).join("")}</ul>`,
       paragraphs(event.description),
+      section("What this page answers", answers),
       rsvp
         ? `<p><a href="${escapeHtml(rsvp)}" rel="nofollow noopener noreferrer">RSVP or get tickets</a></p>`
         : "",

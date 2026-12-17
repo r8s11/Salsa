@@ -17,6 +17,7 @@ const event = {
   rsvp_link: "https://tickets.example.com/havana",
   price_type: "paid",
   price_amount: 15,
+  price_currency: "USD",
   image_url: "https://images.example.com/a.jpg",
   image_urls: ["https://images.example.com/a.jpg", "https://images.example.com/b.jpg"],
 };
@@ -46,6 +47,37 @@ describe("buildEventStructuredData", () => {
     });
   });
 
+  it("emits the linked organizer as an Organization with its public page", () => {
+    const graph = buildEventStructuredData(
+      {
+        ...event,
+        public_entities: { organizer: { kind: "organizer", name: "Havana Collective", slug: "havana-collective" } },
+      },
+      path
+    );
+    expect(graph?.organizer).toEqual({
+      "@type": "Organization",
+      name: "Havana Collective",
+      url: `${STRUCTURED_DATA_ORIGIN}/o/havana-collective`,
+    });
+  });
+
+  it("never turns a default into an offer: no currency, no duration, no end date", () => {
+    const graph = buildEventStructuredData({ ...event, price_currency: null }, path);
+    expect(graph).not.toHaveProperty("offers");
+    expect(graph).not.toHaveProperty("endDate");
+    expect(JSON.stringify(graph)).not.toContain("PT4H");
+  });
+
+  it("emits no public graph for a row that is not approved", () => {
+    for (const status of ["pending", "rejected", "cancelled", "archived", "draft"]) {
+      expect(buildEventStructuredData({ ...event, status }, path), status).toBeNull();
+    }
+    expect(buildEventStructuredData({ ...event, status: "approved" }, path)?.eventStatus).toBe(
+      "https://schema.org/EventScheduled"
+    );
+  });
+
   it("omits every key the database does not hold", () => {
     const graph = buildEventStructuredData(
       {
@@ -71,7 +103,7 @@ describe("buildEventStructuredData", () => {
     });
   });
 
-  it("emits a free offer only when the price is known", () => {
+  it("emits an offer only when the amount and the currency are both known", () => {
     const free = buildEventStructuredData(
       { ...event, price_type: "free", price_amount: null },
       path

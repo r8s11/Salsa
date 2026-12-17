@@ -9,7 +9,7 @@ import {
 const event: Pick<
   DatabaseEvent,
   "id" | "title" | "description" | "event_date" | "location" | "address" | "rsvp_link" | "price_type" | "price_amount"
-> = {
+> & { price_currency: string } = {
   id: "2f1d3c4b-5a69-4e8f-9b0c-1d2e3f4a5b6c",
   title: "Havana Nights",
   description: "A real event description.",
@@ -19,6 +19,7 @@ const event: Pick<
   rsvp_link: "https://tickets.example.com/havana",
   price_type: "paid",
   price_amount: 15,
+  price_currency: "USD",
 };
 
 /** Parses a graph the builder emitted, and fails the test when it emitted none. */

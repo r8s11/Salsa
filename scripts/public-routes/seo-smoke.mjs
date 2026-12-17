@@ -22,11 +22,14 @@ function inspectPage(route, html) {
     issues.push(`${route}: missing, duplicate or off-host canonical`);
   }
   for (const script of document.querySelectorAll('script[type="application/ld+json" i]')) {
+    let graph;
     try {
-      JSON.parse(script.textContent);
+      graph = JSON.parse(script.textContent);
     } catch {
       issues.push(`${route}: invalid JSON-LD`);
+      continue;
     }
+    issues.push(...eventGraphIssues(route, graph));
   }
   const title = titles.length === 1 ? titles[0].textContent.trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-US') : '';
   dom.window.close();
@@ -35,6 +38,47 @@ function inspectPage(route, html) {
 
 export function auditPage(route, html) {
   return inspectPage(route, html).issues;
+}
+
+/** A private or unapproved path that must never be listed or return a public page. */
+export const PRIVATE_ROUTES = ["/admin/", "/host/", "/signin", "/auth/", "/founders"];
+
+/** True for a path the public must never be given: a private area or a non-approved event route. */
+export function isPrivatePath(path) {
+  return PRIVATE_ROUTES.some((prefix) => path === prefix.replace(/\/$/, "") || path.startsWith(prefix));
+}
+
+const EVENT_TYPES = new Set(["Event", "DanceEvent", "MusicEvent", "EducationEvent", "SocialEvent"]);
+
+/** The nodes of a JSON-LD value, flattening an array or a @graph. */
+function graphNodes(value) {
+  if (Array.isArray(value)) return value.flatMap(graphNodes);
+  if (!value || typeof value !== "object") return [];
+  return Array.isArray(value["@graph"]) ? [value, ...value["@graph"].flatMap(graphNodes)] : [value];
+}
+
+/**
+ * Event-graph assertions the smoke check can make offline and deterministically:
+ * an Event node has a name and a parseable startDate, and no endDate that is
+ * before it. A page without an Event node has nothing to check.
+ */
+export function eventGraphIssues(route, graph) {
+  const issues = [];
+  for (const node of graphNodes(graph)) {
+    const types = [node["@type"]].flat().filter((type) => typeof type === "string");
+    if (!types.some((type) => EVENT_TYPES.has(type))) continue;
+    if (typeof node.name !== "string" || !node.name.trim()) issues.push(`${route}: Event JSON-LD without a name`);
+    const start = Date.parse(node.startDate ?? "");
+    if (!Number.isFinite(start)) {
+      issues.push(`${route}: Event JSON-LD without a parseable startDate`);
+    } else if (node.endDate != null && !(Date.parse(node.endDate) >= start)) {
+      issues.push(`${route}: Event JSON-LD endDate is not after its startDate`);
+    }
+    if (node.offers && (node.offers.price == null || !node.offers.priceCurrency)) {
+      issues.push(`${route}: Event JSON-LD offer without both price and priceCurrency`);
+    }
+  }
+  return issues;
 }
 
 export async function auditSite(baseUrl, fetcher = fetch) {
@@ -63,6 +107,9 @@ export async function auditSite(baseUrl, fetcher = fetch) {
   }
   sitemap.window.close();
   if (!routes.size) issues.push('/sitemap.xml: no public routes');
+  for (const route of routes) {
+    if (isPrivatePath(route)) issues.push(`/sitemap.xml: private route ${route} must not be listed`);
+  }
   const list = [...routes];
   const seenTitles = new Map();
   for (let i = 0; i < list.length; i += 5) {

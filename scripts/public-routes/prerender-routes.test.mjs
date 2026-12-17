@@ -54,6 +54,7 @@ const event = {
   host: "Roosevelt",
   price_type: "paid",
   price_amount: 15,
+  price_currency: "USD",
   rsvp_link: "https://tickets.example.com/noche",
   image_url: "https://images.example.com/flyer.jpg",
   poster_image_url: null,

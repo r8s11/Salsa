@@ -21,6 +21,9 @@ import {
 } from "../../submit-event/api/submissionNotification";
 import "./AdminSubmissionDetailPage.css";
 import AdminLoadingState from "../components/common/AdminLoadingState";
+import AdminSubmissionReadinessPanel from "../components/submissions/AdminSubmissionReadinessPanel";
+import { evaluateEventReadiness } from "../../../shared/seo/eventReadiness.mjs";
+import { getEffectiveEventData } from "../model/submissionForm";
 
 function textValue(data: Record<string, unknown>, key: string): string | null {
   const value = data[key];
@@ -85,6 +88,42 @@ export default function AdminSubmissionDetailPage() {
       </div>
     );
   if (!submission) return <div className="admin-submission-detail-page">Submission not found.</div>;
+
+  // Recomputed from the latest saved row (submitted plus moderator edits) on
+  // every render, never from a score stored by an earlier review. A pending
+  // submission has no public URL yet, so the route rule does not apply.
+  const effectiveData = getEffectiveEventData(submission);
+  const readiness = evaluateEventReadiness(
+    {
+      ...effectiveData,
+      id: typeof effectiveData.id === "string" ? effectiveData.id : submission.approved_event_id ?? undefined,
+      slug: typeof effectiveData.slug === "string" ? effectiveData.slug : undefined,
+      // A linked record counts only once the moderator holds it as an existing
+      // choice; a pending or new decision is not a link yet.
+      public_entities: review
+        ? {
+            venue:
+              review.venue?.decision === "existing"
+                ? { name: review.venue.candidate?.name, id: review.venue.selected_id ?? undefined }
+                : null,
+            organizer:
+              review.organizer?.decision === "existing"
+                ? { name: review.organizer.candidate?.name, id: review.organizer.selected_id ?? undefined }
+                : null,
+          }
+        : null,
+    },
+    { requireCanonicalPath: Boolean(submission.approved_event_id) }
+  );
+  const fieldTargets: Partial<Record<string, string>> = {
+    title: "#submission-overview-heading",
+    event_date: "#submission-overview-heading",
+    location: "#submission-overview-heading",
+    description: "#submission-overview-heading",
+    host: "#submission-overview-heading",
+    dance_styles: "#submission-taxonomy",
+    image_url: "#submission-overview-heading",
+  };
 
   const rawStyles = Array.isArray(submission.submitted_data.dance_styles)
     ? submission.submitted_data.dance_styles.filter(
@@ -317,7 +356,20 @@ export default function AdminSubmissionDetailPage() {
           </section>
         )}
 
-        <fieldset className="admin-card admin-submission-detail-page__taxonomy">
+        <section
+          className="admin-card admin-submission-detail-page__readiness"
+          aria-labelledby="submission-readiness-heading"
+        >
+          <div className="admin-submission-detail-page__section-heading">
+            <div>
+              <p className="admin-submission-detail-page__eyebrow">SEO and AEO</p>
+              <h2 id="submission-readiness-heading">Will this event publish well?</h2>
+            </div>
+          </div>
+          <AdminSubmissionReadinessPanel readiness={readiness} fieldTargets={fieldTargets} />
+        </section>
+
+        <fieldset id="submission-taxonomy" className="admin-card admin-submission-detail-page__taxonomy">
           <legend>Canonical dance styles</legend>
           <p className="admin-submission-detail-page__muted">
             Select the taxonomy terms that should be attached when this event is approved.

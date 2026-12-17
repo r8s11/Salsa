@@ -211,6 +211,56 @@ when its original artwork source is unchanged. Unavailable, cancelled, moved or
 deleted picks disappear from fresh public reads; stale card URLs are suppressed
 until regeneration. Already-shared JPEGs or messaging-app caches cannot be recalled.
 
+## Event publishing readiness (SEO + AEO)
+
+One rule set decides whether an event may be published and what its public page
+may say: `src/shared/seo/eventReadiness.mjs` (`evaluateEventReadiness`). It reads
+the event's canonical public facts and returns findings with a stable code, a
+severity, the field to fix, a plain explanation and a suggested correction.
+
+| Severity | Meaning | Examples |
+|---|---|---|
+| `blocking` | The listing cannot be published honestly. | `title_missing`, `date_invalid`, `city_missing`, `place_missing`, `canonical_path_missing`, `time_zone_invalid` |
+| `advisory` | The listing can publish; the fix improves it. | `image_missing`, `price_missing`, `description_weak`, `end_time_unknown`, `organizer_missing`, `venue_link_missing` |
+
+An unknown optional fact is never a blocker. The event has no end-time column,
+so the page shows the platform's four-hour display default and the readiness
+list reports `end_time_unknown` as advisory. No currency, partner rule,
+beginner claim or accessibility fact is ever inferred: an offer is emitted only
+when the row records both an amount and a currency.
+
+Where each part is used:
+
+- **Organizer checklist:** `publishingReadiness` (`src/features/admin/model/publishingReadiness.ts`) on the submit page reads the form quality model; the readiness list adds the public-page view of the same record.
+- **Moderator panel:** `AdminSubmissionReadinessPanel` on `/admin/submissions/:id` recomputes from the latest saved submission data (submitted plus moderator edits) on every render. It is informational and has no control that approves, rejects, publishes or rewrites an event.
+- **Server enforcement:** `public.event_payload_readiness_errors(jsonb)` and `public.enforce_event_payload_readiness(jsonb)` are called inside `materialize_event_submission()`, so `approve_event_submission` (moderator) and `publish_own_event_submission` (member self-publish) refuse a blocking defect with SQLSTATE `22023` and the codes in the message. Role checks, audit rows, ownership and the lifecycle are unchanged. Advisory findings never block a server approval.
+
+### Public page, metadata and structured data
+
+- `eventPageHead` (`src/shared/seo/eventPageMeta.mjs`) builds one head for the client page and the prerenderer: title, description, canonical URL, robots directive, social image and answer summary. The display zone is the event's own (event, series, venue, metro), so a non-Eastern event is titled with its own local date. A non-approved event has no canonical, is `noindex, follow`, and gets no public Event graph.
+- `buildEventAnswers` (`src/shared/seo/eventAnswers.mjs`) answers what, when (with the zone), where, cost only when known, type, styles, organizer and access details only when recorded. Unknown answers are omitted, never guessed.
+- `buildEventStructuredData` (`src/shared/seo/eventStructuredData.mjs`) is the one Event JSON-LD builder for both render paths. It emits `offers` only with a known amount and currency, never an inferred end date, attendance mode, performer or image.
+
+### Commands
+
+```sh
+npx vitest run src/shared/seo scripts/public-routes/distribution.test.mjs \
+  scripts/public-routes/publication-freshness.test.mjs scripts/public-routes/seo-smoke.test.mjs
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/event_publishing_readiness_gate.sql
+npm run check:seo -- http://localhost:4173   # after npm run build && npm run preview
+```
+
+`npm run check:seo` stays the single operational SEO entry point: on top of status, title, canonical and JSON-LD parse checks it now also checks that every Event graph has a name, a parseable `startDate`, an `endDate` not before it, and an offer with both `price` and `priceCurrency`, and that the sitemap lists no private route. It needs no network beyond the site under test and makes no ranking claim.
+
+### Indexing freshness and troubleshooting
+
+The public pages are a build-time snapshot: sitemap, `llms.txt` and route HTML are written by `postbuild`, and the deploy workflow rebuilds on every push to `main`. There is no separate scheduler: an approval, edit, cancellation or reschedule appears after the next build, and the app's live data is current immediately. A cancelled event leaves `public_events` (only approved rows are projected), so it disappears from every output instead of being labelled. If an event is missing from search:
+
+1. Confirm it is `approved`, not past (a one-off is dropped 12 hours after its start), and has a routable slug or id.
+2. Run the distribution regressions above; they use the real sitemap, prerender table, `llms.txt` and graph builders.
+3. Run `npm run check:seo` against the deployed origin.
+4. Re-request indexing in Search Console after the deploy that contains the event. Nothing in this repository proves indexing or ranking.
+
 ## AI crawlers and llms.txt
 
 `public/robots.txt` states the crawler policy: named search and AI answer

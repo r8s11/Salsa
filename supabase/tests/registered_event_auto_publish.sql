@@ -44,6 +44,7 @@ begin
     v, p_owner, jsonb_build_object(
       'title', p_title, 'event_type', 'social', 'event_types', jsonb_build_array('social'),
       'city', 'boston', 'event_date', (now() + interval '5 days')::text, 'recurrence', '',
+      'location', 'The Hall', 'address', '1 Main St',
       'rsvp_link', 'https://tickets.example.test/night',
       'dance_styles', jsonb_build_array('salsa', 'Bachata', 'not-a-style'),
       'entity_review', jsonb_build_object('venue', jsonb_build_object('name', 'Spoofed Venue'))) || p_extra));

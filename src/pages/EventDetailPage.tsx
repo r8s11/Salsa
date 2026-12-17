@@ -48,10 +48,10 @@ import ButtonLink from "../components/ui/ButtonLink";
 import NotFoundPage from "./NotFoundPage";
 import EventPageStatus from "../features/events/components/EventPageStatus";
 import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
-import { eventPublicPath, isPastEvent } from "../shared/seo/publicPaths.mjs";
-import { eventMetaDescription, eventMetaTitle } from "../shared/seo/pageMeta.mjs";
+import { eventPageHead } from "../shared/seo/eventPageMeta.mjs";
+import { buildEventAnswers } from "../shared/seo/eventAnswers.mjs";
 import { eventRecovery } from "../features/events/model/eventRecovery";
-import { canonicalUrl, generateEventStructuredData, injectStructuredData } from "../utils/seo";
+import { generateEventStructuredData, injectStructuredData } from "../utils/seo";
 
 import "./EventDetailPage.css";
 import { EventPosterModal } from "../features/events/components/EventPosterModal";
@@ -113,22 +113,18 @@ export default function EventDetailPage() {
 
   useEventViewTouch(event?.id ?? null, event?.city, event?.public_entities?.organizer?.id);
 
-  // The UUID and slug forms of a night both canonicalise to the one sitemap URL.
-  const canonicalPath = event ? eventPublicPath(event) : null;
+  // The prerenderer calls the same builder, so the static HTML and the loaded
+  // page never disagree on the title, description, canonical or robots rule.
   // A one-off night that already happened keeps its page for anyone holding
-  // the link, but it is not a search result: the build drops it from the
-  // sitemap by the same rule. A weekly series stays indexable.
-  const eventIsPast = event ? isPastEvent(event) : false;
-  // The prerenderer calls the same builders, so the static HTML and the loaded
-  // page never disagree on a title or a description.
+  // the link, but it is not a search result.
+  const head = useMemo(() => (event ? eventPageHead(event) : null), [event]);
   useDocumentMeta({
-    title: event ? eventMetaTitle(event) : !isLoading && !error ? "Event not found" : "Dance event",
-    description: event
-      ? eventMetaDescription(event)
-      : "Find salsa, bachata, and Latin dance events by city on Salsa Segura.",
-    canonical: canonicalPath ? canonicalUrl(canonicalPath) : undefined,
-    image: event?.image_url ?? event?.poster_image_url,
-    robots: canonicalPath && !eventIsPast ? "index, follow" : "noindex, follow",
+    title: head ? head.title : !isLoading && !error ? "Event not found" : "Dance event",
+    description:
+      head?.description ?? "Find salsa, bachata, and Latin dance events by city on Salsa Segura.",
+    canonical: head?.canonical,
+    image: head?.image ?? event?.poster_image_url,
+    robots: head?.robots ?? "noindex, follow",
   });
 
   useEffect(() => {
@@ -246,6 +242,16 @@ export default function EventDetailPage() {
   const metroLandingHref = activeMetros.some((metro) => metro.slug === event.city)
     ? `/events/${event.city}`
     : null;
+
+  // From the shared answer model, but only the answers this page does not
+  // already show elsewhere: the strip has the venue, address, time, price and
+  // host, the About tab has the styles, and the practical list has the access
+  // details. What is left is the full date with its zone and the event type.
+  // An unknown fact has no answer, so nothing is ever guessed.
+  const shownElsewhere = new Set([
+    "what", "where", "cost", "styles", "who", "dress", "arrival", "accessibility", "age",
+  ]);
+  const answers = buildEventAnswers(event).filter((answer) => !shownElsewhere.has(answer.id));
 
   const relatedSelection = relatedEventsQuery.data
     ? selectRelatedEvents(event, relatedEventsQuery.data)
@@ -497,6 +503,20 @@ export default function EventDetailPage() {
                 </section>
               );
             })()}
+
+            {answers.length > 0 && (
+              <section className="event-page__answers" aria-labelledby="answers-heading">
+                <h2 id="answers-heading" className="event-page__h2">The essentials</h2>
+                <dl className="event-page__answers-list">
+                  {answers.map((answer) => (
+                    <div key={answer.id} className="event-page__answers-row">
+                      <dt>{answer.question}</dt>
+                      <dd>{answer.answer}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
 
             {practicalFacts.length > 0 && (
               <dl className="event-page__practical" aria-label="Practical details">

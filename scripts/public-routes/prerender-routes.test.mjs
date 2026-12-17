@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { buildEntityStructuredData } from "../../src/shared/seo/entityStructuredData.mjs";
 import { buildPage, renderPage } from "./prerender-routes.mjs";
 import { buildRouteTable, routeMeta } from "./public-routes.mjs";
@@ -8,6 +8,13 @@ import { buildRouteTable, routeMeta } from "./public-routes.mjs";
 const template = await readFile("index.html", "utf8");
 const builtAt = new Date("2026-10-28T16:00:00Z");
 const EVENT_ID = "123e4567-e89b-12d3-a456-426614174000";
+
+// This snapshot is dated Oct 28 2026 and its event night is Oct 31: pin the
+// clock so the past-event filter in buildRouteTable judges it as then, not as today.
+vi.useFakeTimers({ toFake: ["Date"], now: builtAt });
+afterAll(() => {
+  vi.useRealTimers();
+});
 
 const data = (overrides = {}) => ({
   loaded: true,

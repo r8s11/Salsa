@@ -76,6 +76,7 @@ const EVENT_FIELDS = [
   "image_urls",
   "poster_image_url",
   "public_entities",
+  "recurrence",
 ].join(",");
 const EVENT_TYPE_LABELS = {
   social: "Social",

@@ -48,7 +48,7 @@ import ButtonLink from "../components/ui/ButtonLink";
 import NotFoundPage from "./NotFoundPage";
 import EventPageStatus from "../features/events/components/EventPageStatus";
 import { useDocumentMeta } from "../shared/seo/useDocumentMeta";
-import { eventPublicPath } from "../shared/seo/publicPaths.mjs";
+import { eventPublicPath, isPastEvent } from "../shared/seo/publicPaths.mjs";
 import { eventMetaDescription, eventMetaTitle } from "../shared/seo/pageMeta.mjs";
 import { eventRecovery } from "../features/events/model/eventRecovery";
 import { canonicalUrl, generateEventStructuredData, injectStructuredData } from "../utils/seo";
@@ -115,6 +115,10 @@ export default function EventDetailPage() {
 
   // The UUID and slug forms of a night both canonicalise to the one sitemap URL.
   const canonicalPath = event ? eventPublicPath(event) : null;
+  // A one-off night that already happened keeps its page for anyone holding
+  // the link, but it is not a search result: the build drops it from the
+  // sitemap by the same rule. A weekly series stays indexable.
+  const eventIsPast = event ? isPastEvent(event) : false;
   // The prerenderer calls the same builders, so the static HTML and the loaded
   // page never disagree on a title or a description.
   useDocumentMeta({
@@ -124,7 +128,7 @@ export default function EventDetailPage() {
       : "Find salsa, bachata, and Latin dance events by city on Salsa Segura.",
     canonical: canonicalPath ? canonicalUrl(canonicalPath) : undefined,
     image: event?.image_url ?? event?.poster_image_url,
-    robots: canonicalPath ? "index, follow" : "noindex, follow",
+    robots: canonicalPath && !eventIsPast ? "index, follow" : "noindex, follow",
   });
 
   useEffect(() => {

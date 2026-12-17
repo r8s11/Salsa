@@ -24,6 +24,22 @@ export function eventPublicPath(event) {
   return `/events/${isSafeSlug(event.slug) ? event.slug : event.id}`;
 }
 
+/** How long a one-off event stays listed after its start: the app's default 4h duration plus slack. */
+const EVENT_LISTING_HOURS = 12;
+
+/**
+ * True for a one-off event whose date has passed. A weekly series keeps
+ * running from its base row, so it is never past. The build drops past events
+ * from the sitemap and the prerender, and the event page marks itself noindex,
+ * from this one rule.
+ */
+export function isPastEvent(event, now = Date.now()) {
+  if (event?.recurrence === "weekly") return false;
+  const start = Date.parse(event?.event_date ?? "");
+  if (!Number.isFinite(start)) return false;
+  return start + EVENT_LISTING_HOURS * 60 * 60 * 1000 < now;
+}
+
 /** Canonical path for a public entity, or null when its slug is not URL-safe. */
 export function entityPublicPath(prefix, slug) {
   if (typeof prefix !== "string" || !prefix || !isSafeSlug(slug)) return null;

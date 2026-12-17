@@ -7,7 +7,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseEnv } from "node:util";
-import { entityPublicPath, eventPublicPath, isSafeSlug } from "../../src/shared/seo/publicPaths.mjs";
+import { entityPublicPath, eventPublicPath, isPastEvent, isSafeSlug } from "../../src/shared/seo/publicPaths.mjs";
+
+export { isPastEvent };
 
 export const CANONICAL_ORIGIN = "https://www.salsasegura.com";
 
@@ -146,6 +148,9 @@ export function buildRouteTable(meta, events = [], entities = [], activeMetros =
   for (const event of events) {
     const path = eventPath(event);
     if (path && !routes.has(path)) routes.set(path, { path, type: "event", event });
+  }
+  for (const [path, route] of routes) {
+    if (route.type === "event" && isPastEvent(route.event)) routes.delete(path);
   }
   for (const entity of entities) {
     const path = entityPath(entity);

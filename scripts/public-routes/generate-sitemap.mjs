@@ -82,7 +82,7 @@ async function fetchPublicRows() {
   if (!config) return { events: [], entities: [], metros: [] };
   const [events, entities, metros] = await Promise.all([
     // city and the event types decide which metros get an indexable classes page.
-    fetchApprovedEvents(config, "id,slug,status,updated_at,city,event_type,event_types,image_url,image_urls"),
+    fetchApprovedEvents(config, "id,slug,status,updated_at,city,event_type,event_types,image_url,image_urls,event_date,recurrence"),
     fetchPublicEntities(config),
     fetchActiveMetros(config),
   ]);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import metroAliases from "../../api/src/lib/metroAliases.json";
 import { resolveMetroSlug } from "../../src/features/metros/model/metro";
-import { buildRouteTable, classRoutes, envFileValues, eventPath, isIndexable, metroRoutes, routeMeta } from "./public-routes.mjs";
+import { buildRouteTable, classRoutes, envFileValues, eventPath, isIndexable, isPastEvent, metroRoutes, routeMeta } from "./public-routes.mjs";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -82,6 +82,20 @@ describe("metro landing routes", () => {
     const unsafe = { ...event, slug: "Noche Latina" };
     expect(eventPath(unsafe)).toBe(`/events/${event.id}`);
     expect(eventPublicPath(unsafe)).toBe(`/events/${event.id}`);
+  });
+
+  it("drops a one-off event whose night has passed but keeps a weekly series", () => {
+    const now = Date.parse("2026-12-17T12:00:00Z");
+    const past = { id: "123e4567-e89b-42d3-a456-426614174000", slug: "old-night", status: "approved", event_date: "2026-11-01T23:00:00Z" };
+    const weekly = { ...past, id: "223e4567-e89b-42d3-a456-426614174000", slug: "weekly-social", recurrence: "weekly" };
+    const tonight = { ...past, id: "323e4567-e89b-42d3-a456-426614174000", slug: "tonight", event_date: "2026-12-17T20:00:00Z" };
+    expect(isPastEvent(past, now)).toBe(true);
+    expect(isPastEvent(weekly, now)).toBe(false);
+    expect(isPastEvent(tonight, now)).toBe(false);
+    const paths = buildRouteTable(routeMeta, [past, weekly, tonight], [], ACTIVE)
+      .filter((route) => route.type === "event")
+      .map((route) => route.path);
+    expect(paths).toEqual(["/events/weekly-social", "/events/tonight"]);
   });
 
   it("uses the metro's own title and description, not the homepage's", () => {

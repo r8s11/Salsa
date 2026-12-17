@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../../contexts/useAuth";
+import { useNoindex } from "../../../shared/seo/useNoindex";
 import AuthChecking from "./AuthChecking";
 
 /**
@@ -12,6 +13,7 @@ import AuthChecking from "./AuthChecking";
 export default function RequireAdmin({ children }: { children: ReactNode }) {
   const { user, loading, isAdmin } = useAuth();
   const location = useLocation();
+  useNoindex();
 
   if (loading) return <AuthChecking />;
   if (!user) return <Navigate to="/signin" state={{ from: location.pathname }} replace />;

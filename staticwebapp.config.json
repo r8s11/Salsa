@@ -5,7 +5,16 @@
     { "route": "/feeds/*", "rewrite": "/api/ics-feed" },
     { "route": "/submit", "headers": { "X-Robots-Tag": "noindex, follow" } },
     { "route": "/lessons", "headers": { "X-Robots-Tag": "noindex, follow" } },
-    { "route": "/embed/*", "headers": { "X-Robots-Tag": "noindex, follow", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors *" } }
+    { "route": "/embed/*", "headers": { "X-Robots-Tag": "noindex, follow", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors *" } },
+    { "route": "/signin", "headers": { "X-Robots-Tag": "noindex, follow" } },
+    { "route": "/auth/*", "headers": { "X-Robots-Tag": "noindex, follow" } },
+    { "route": "/onboarding", "headers": { "X-Robots-Tag": "noindex, follow" } },
+    { "route": "/profile", "headers": { "X-Robots-Tag": "noindex, follow" } },
+    { "route": "/profile/*", "headers": { "X-Robots-Tag": "noindex, follow" } },
+    { "route": "/account/*", "headers": { "X-Robots-Tag": "noindex, follow" } },
+    { "route": "/founders/*", "headers": { "X-Robots-Tag": "noindex, follow" } },
+    { "route": "/admin/*", "headers": { "X-Robots-Tag": "noindex, follow" } },
+    { "route": "/host/*", "headers": { "X-Robots-Tag": "noindex, follow" } }
   ],
   "navigationFallback": {
     "rewrite": "/index.html",

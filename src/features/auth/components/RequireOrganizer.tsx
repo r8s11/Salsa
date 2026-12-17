@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../../contexts/useAuth";
 import { useHostCapabilities } from "../../host/hooks/useHostCapabilities";
+import { useNoindex } from "../../../shared/seo/useNoindex";
 
 /**
  * Protects the Host area by requiring an authenticated session. The /host
@@ -17,6 +18,7 @@ export default function RequireOrganizer({ children }: { children: ReactNode }) 
   const { user, role, loading } = useAuth();
   const location = useLocation();
   const { hasHostAccess, isLoading: capabilitiesLoading } = useHostCapabilities();
+  useNoindex();
 
   if (loading || capabilitiesLoading) {
     return (

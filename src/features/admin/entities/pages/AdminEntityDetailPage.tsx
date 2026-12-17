@@ -267,7 +267,7 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
           </footer>}
         </aside>}
         <div className="admin-entity-page__main">
-          {!creating && current && (kind === "series" || MANAGED_KINDS.includes(kind as ManagedKind)) && <AdminAccessInvitePanel kind={kind as ManagedKind} id={current.id} />}
+          {!creating && current && (kind === "series" || MANAGED_KINDS.includes(kind as ManagedKind)) && <AdminAccessInvitePanel kind={kind} id={current.id} />}
           {creating && <AdminEntityQueue items={queue.staged} onRemove={queue.remove} onClear={queue.clear} />}
           {queuedError && <p className="admin-field__error" role="alert">{queuedError}</p>}
           {editing ? <AdminEntityForm formRef={formRef} submit={submit} savingEntity={savingEntity} validationError={validationError} setValidationError={setValidationError} fieldError={fieldError} labels={labels} nameInput={nameInput} form={form} update={update} creating={creating} current={current} kind={kind} setForm={setForm} unregisteredCity={unregisteredCity} cityOptions={cityOptions} located={located} venues={venues} organizers={organizers} duplicates={candidates} schools={kind === "instructor" ? schools : undefined} entityPath={basePath} image={image} setImageError={setImageError} pendingAction={pendingAction} imageError={imageError} onStage={creating ? stageEntity : undefined} stagedCount={queue.staged.length} onCreateAll={creating && queue.staged.length ? () => void createQueued() : undefined} actions={actions} cancelEdit={cancelEdit} /> : current && <AdminRecordBody fields={fields} kind={kind} current={current} labels={labels} />}

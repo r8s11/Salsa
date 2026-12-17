@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { MANAGED_KIND_LABELS, type ManagedKind } from "../../../workspaces/model";
+import { MANAGED_KIND_LABELS } from "../../../workspaces/model";
 import {
   ACCESS_INVITE_STATE_LABELS,
+  type AccessInviteKind,
   inviteWhen,
   useAccessInviteActions,
   useAdminAccessInvite,
@@ -12,7 +13,9 @@ import {
  * single-use access invite. The token is shown once; only its hash is stored,
  * so an existing link can only be replaced, never re-displayed.
  */
-export default function AdminAccessInvitePanel({ kind, id }: { kind: ManagedKind; id: string }) {
+const INVITE_KIND_LABELS: Record<AccessInviteKind, string> = { ...MANAGED_KIND_LABELS, series: "Series", organizer: "Organizer" };
+
+export default function AdminAccessInvitePanel({ kind, id }: { kind: AccessInviteKind; id: string }) {
   const invite = useAdminAccessInvite(kind, id);
   const actions = useAccessInviteActions(kind, id);
   const [token, setToken] = useState<string | null>(null);
@@ -35,7 +38,7 @@ export default function AdminAccessInvitePanel({ kind, id }: { kind: ManagedKind
     <section className="admin-card admin-entity-page__review" aria-labelledby="access-invite-title">
       <h2 id="access-invite-title">Access invite</h2>
       <p className="admin-field__helper">
-        One link per listing, for a {MANAGED_KIND_LABELS[kind].toLowerCase()}. Paste it in a private DM:
+        One link per listing, for a {INVITE_KIND_LABELS[kind].toLowerCase()}. Paste it in a private DM:
         whoever has it can redeem it once.
       </p>
       {invite.isPending ? (

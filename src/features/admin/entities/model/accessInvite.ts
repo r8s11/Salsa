@@ -1,11 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../../../lib/supabase";
-import type { ManagedKind } from "../../../workspaces/model";
+import type { MembershipKind } from "../../../workspaces/model";
+
+/** Listing kinds an access invite can name, as the RPCs accept them. */
+export type AccessInviteKind = MembershipKind | "organizer";
 
 /** The newest access invite for one listing, as the admin panel reads it. */
 export type AccessInviteState = {
   id: string;
-  entity_kind: ManagedKind;
+  entity_kind: AccessInviteKind;
   entity_id: string;
   state: "created" | "opened" | "redeemed" | "revoked";
   first_opened_at: string | null;
@@ -23,7 +26,7 @@ export async function call<T>(fn: string, args?: Record<string, unknown>): Promi
   return data as T;
 }
 
-export function useAdminAccessInvite(kind: ManagedKind, id: string | null) {
+export function useAdminAccessInvite(kind: AccessInviteKind, id: string | null) {
   return useQuery({
     queryKey: ["admin", "access-invite", kind, id],
     queryFn: () => call<AccessInviteState | null>("admin_entity_access_invite", { p_kind: kind, p_id: id }),
@@ -31,7 +34,7 @@ export function useAdminAccessInvite(kind: ManagedKind, id: string | null) {
   });
 }
 
-export function useAccessInviteActions(kind: ManagedKind, id: string) {
+export function useAccessInviteActions(kind: AccessInviteKind, id: string) {
   const queryClient = useQueryClient();
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["admin", "access-invite", kind, id] });
   return {

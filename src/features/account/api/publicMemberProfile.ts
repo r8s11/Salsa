@@ -1,4 +1,13 @@
 import { supabase } from "../../../lib/supabase";
+import type { MemberConnectionKind } from "../../workspaces/model";
+
+/** One listing the member chose to show: public fields only, never an id. */
+export interface PublicMemberConnection {
+  kind: MemberConnectionKind;
+  name: string;
+  slug: string;
+  imageUrl: string | null;
+}
 
 /**
  * What /u/:username may show. Mirrors the allowlist built by
@@ -22,6 +31,53 @@ export interface PublicMemberProfile {
   memberSince: string | null;
   /** Present only when the member's activity switch is on. */
   activity: { eventsHosted: number } | null;
+  /** Connected listings, in connection order. Empty when none or none public. */
+  connections: PublicMemberConnection[];
+  /** The member's own photos, in position order. Empty when none. */
+  gallery: PublicMemberGalleryPhoto[];
+}
+
+export interface PublicMemberGalleryPhoto {
+  url: string;
+  alt: string;
+  position: number;
+}
+
+/** Keeps only rows the rail can render: an image URL and its alt text. */
+function gallery(value: unknown): PublicMemberGalleryPhoto[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((row, index) => {
+    if (!row || typeof row !== "object") return [];
+    const record = row as Record<string, unknown>;
+    const url = text(record.url);
+    const alt = text(record.alt);
+    if (!url || !alt) return [];
+    const position = typeof record.position === "number" ? record.position : index;
+    return [{ url, alt, position }];
+  });
+}
+
+const CONNECTION_KINDS: readonly MemberConnectionKind[] = [
+  "school",
+  "venue",
+  "instructor",
+  "dj",
+  "series",
+  "organizer",
+];
+
+/** Keeps only well-formed rows; a kind or name the UI cannot render is dropped. */
+function connections(value: unknown): PublicMemberConnection[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((row) => {
+    if (!row || typeof row !== "object") return [];
+    const record = row as Record<string, unknown>;
+    const kind = record.kind;
+    const name = text(record.name);
+    const slug = text(record.slug);
+    if (!CONNECTION_KINDS.includes(kind as MemberConnectionKind) || !name || !slug) return [];
+    return [{ kind: kind as MemberConnectionKind, name, slug, imageUrl: text(record.image_url) }];
+  });
 }
 
 function text(value: unknown): string | null {
@@ -67,6 +123,8 @@ export function parsePublicMemberProfile(payload: unknown): PublicMemberProfile 
       typeof eventsHosted === "number" && Number.isFinite(eventsHosted)
         ? { eventsHosted }
         : null,
+    connections: connections(row.connections),
+    gallery: gallery(row.gallery),
   };
 }
 

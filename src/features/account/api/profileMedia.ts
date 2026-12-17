@@ -224,6 +224,55 @@ export async function removeLogoFile(ownerId: string): Promise<void> {
   await removeProfileMediaByPath(logoPath(ownerId));
 }
 
+/** Gallery photos keep their own numbered objects so a replace never overwrites another row. */
+export function galleryPath(ownerId: string, photoId: string): string {
+  return `${ownerId}/gallery/${photoId}.webp`;
+}
+
+export const GALLERY_MAX = 3;
+export const GALLERY_WIDTH = 1200;
+export const GALLERY_HEIGHT = 900;
+
+export function normalizeGalleryPhoto(file: File): Promise<Blob> {
+  return normalizeToWebp(file, GALLERY_WIDTH, GALLERY_HEIGHT);
+}
+
+/**
+ * Validate → normalize → upload one gallery photo under
+ * {ownerId}/gallery/<photoId>.webp. Returns the versioned public URL the
+ * metadata RPC stores.
+ */
+export async function uploadGalleryPhoto(
+  file: File,
+  ownerId: string,
+  photoId: string = crypto.randomUUID()
+): Promise<string> {
+  const validationError = validateProfileImage(file);
+  if (validationError) throw new Error(validationError);
+  const blob = await normalizeGalleryPhoto(file);
+  const path = galleryPath(ownerId, photoId);
+  const { error } = await supabase.storage.from(PROFILE_MEDIA_BUCKET).upload(path, blob, {
+    contentType: "image/webp",
+    upsert: true,
+  });
+  if (error) throw new Error(error.message);
+  return withCacheBust(profileMediaPublicUrl(path));
+}
+
+/**
+ * Remove a gallery object. Only accepts an object under the caller's own
+ * {ownerId}/gallery/ prefix, so a stored URL can never delete another
+ * member's file.
+ */
+export async function removeGalleryPhoto(ownerId: string, url: string): Promise<void> {
+  const path = parseProfileMediaPath(url);
+  if (!path) return;
+  const prefix = `${ownerId}/gallery/`;
+  if (!path.startsWith(prefix) || path.includes("../")) return;
+  const { error } = await supabase.storage.from(PROFILE_MEDIA_BUCKET).remove([path]);
+  if (error) throw new Error(error.message);
+}
+
 /**
  * Extract a storage path from a public `profile-media` object URL, or null
  * when the URL is not a same-origin object inside the bucket. Query params

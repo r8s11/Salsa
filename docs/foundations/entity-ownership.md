@@ -63,6 +63,7 @@ generic relationship table may replace them.
 | Artist–DJ identity link | `artists.dj_id` (unique), requests in `artist_dj_link_requests` | One directory row describes one DJ page | Either listing's team, ownership or settings | `artist_dj_link_request()`, `artist_dj_link_decide()`, `artist_dj_link_unlink()` |
 | DJ page control | `entity_members` with `entity_kind = 'dj'`, `member_role = 'owner'` | The DJ page, its private inbox, guestbook and stats | Any other listing, any event | Claim approval only; removal by `admin_revoke_dj_owner()` only |
 | Inquiry delegation | `instructor_inquiry_assignments` | Answering another owner's inquiries | The listing, its team or its profile | `instructor_inquiry_assign()` |
+| Public connection | `member_connections` on `(member_id, entity_kind, entity_id)` | One listing shown on the member's public page, while the member holds active `owner` or `manager` access | Any workspace permission, any team row, any event. No policy or function reads it for authorization | `member_connection_set()`; rows cascade from `profiles` |
 
 Request records grant nothing while they are open. They are `entity_claims`,
 `listing_requests`, `organizer_requests`, `artist_dj_link_requests` and

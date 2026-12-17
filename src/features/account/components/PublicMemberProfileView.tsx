@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import type { Dispatch, SetStateAction } from "react";
 import { initials } from "../../../shared/utils/initials";
 import MemberFriendControl from "../../../pages/MemberFriendControl";
+import { MEMBERSHIP_KIND_LABELS, connectionPublicPath } from "../../workspaces/membership";
 import type { ResolvedIdentity } from "../model/account";
 import type { PublicMemberProfile } from "../api/publicMemberProfile";
 
@@ -107,6 +108,65 @@ export function PublicMemberProfileView({
             </a>
           )}
         </div>
+      )}
+
+      {member.gallery.length > 0 && (
+        <section className="profile-gallery" aria-labelledby="member-gallery-heading">
+          <h2 id="member-gallery-heading" className="profile-subsection-title">
+            Photos
+          </h2>
+          <ul className="profile-gallery-rail" aria-label="Photo gallery">
+            {member.gallery.map((photo) => (
+              <li key={photo.url} className="profile-gallery-item">
+                <img
+                  src={photo.url}
+                  alt={photo.alt}
+                  loading="lazy"
+                  width={320}
+                  height={240}
+                  referrerPolicy="no-referrer"
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {member.connections.length > 0 && (
+        <section className="profile-connections" aria-labelledby="member-connections-heading">
+          <h2 id="member-connections-heading" className="profile-subsection-title">
+            Professional pages
+          </h2>
+          <ul className="profile-connection-list">
+            {member.connections.map((connection) => (
+              <li key={`${connection.kind}:${connection.slug}`}>
+                <Link
+                  to={connectionPublicPath(connection.kind, connection.slug)}
+                  className="profile-connection"
+                >
+                  {connection.imageUrl ? (
+                    <img
+                      src={connection.imageUrl}
+                      alt=""
+                      width={40}
+                      height={40}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : null}
+                  <span className="profile-connection__text">
+                    <span className="profile-connection__name">{connection.name}</span>
+                    <span className="profile-connection__kind">
+                      {connection.kind === "organizer"
+                        ? "Organizer"
+                        : MEMBERSHIP_KIND_LABELS[connection.kind]}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {member.activity && (

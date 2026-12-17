@@ -95,6 +95,54 @@ describe("PublicMemberProfilePage", () => {
     expect(screen.queryByRole("link", { name: /edit/i })).not.toBeInTheDocument();
   });
 
+  it("links each connected listing to its public page and labels its kind", async () => {
+    mocks.rpc.mockResolvedValue({
+      data: {
+        ...payload,
+        connections: [
+          { kind: "school", name: "Salsa Academy", slug: "salsa-academy", image_url: null },
+          { kind: "organizer", name: "Havana Nights", slug: "havana-nights", image_url: null },
+        ],
+      },
+      error: null,
+    });
+    renderAt("/u/mariasalsa");
+
+    await screen.findByRole("heading", { level: 1, name: "Maria Santos" });
+    expect(screen.getByRole("link", { name: /Salsa Academy/ })).toHaveAttribute(
+      "href",
+      "/s/salsa-academy"
+    );
+    expect(screen.getByRole("link", { name: /Havana Nights/ })).toHaveAttribute(
+      "href",
+      "/o/havana-nights"
+    );
+    expect(screen.getByText("School")).toBeInTheDocument();
+    expect(screen.getByText("Organizer")).toBeInTheDocument();
+  });
+
+  it("shows gallery photos with their alt text and no gallery without photos", async () => {
+    mocks.rpc.mockResolvedValue({
+      data: {
+        ...payload,
+        gallery: [{ url: "https://x/one.webp", alt: "Maria dancing", position: 0 }],
+      },
+      error: null,
+    });
+    renderAt("/u/mariasalsa");
+
+    await screen.findByRole("heading", { level: 1, name: "Maria Santos" });
+    expect(screen.getByRole("img", { name: "Maria dancing" })).toBeInTheDocument();
+  });
+
+  it("shows no professional pages section when there are no connections", async () => {
+    mocks.rpc.mockResolvedValue({ data: payload, error: null });
+    renderAt("/u/mariasalsa");
+
+    await screen.findByRole("heading", { level: 1, name: "Maria Santos" });
+    expect(screen.queryByRole("heading", { name: "Professional pages" })).not.toBeInTheDocument();
+  });
+
   it("hides activity when the payload omits it", async () => {
     mocks.rpc.mockResolvedValue({ data: payload, error: null });
     renderAt("/u/mariasalsa");

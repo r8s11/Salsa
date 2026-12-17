@@ -10,6 +10,13 @@ import type { EntityMembership } from "../../workspaces/model";
 const { useAuth } = vi.hoisted(() => ({ useAuth: vi.fn() }));
 const { useMySubmissions } = vi.hoisted(() => ({ useMySubmissions: vi.fn() }));
 const { useMyOrganizers } = vi.hoisted(() => ({ useMyOrganizers: vi.fn() }));
+const { useMyMemberConnections, useSetMemberConnection, useMyGallery, useSaveGallery } =
+  vi.hoisted(() => ({
+    useMyMemberConnections: vi.fn(),
+    useSetMemberConnection: vi.fn(),
+    useMyGallery: vi.fn(),
+    useSaveGallery: vi.fn(),
+  }));
 
 vi.mock("../../../contexts/useAuth", () => ({ useAuth }));
 const { useMyOrganizerEvents } = vi.hoisted(() => ({ useMyOrganizerEvents: vi.fn() }));
@@ -19,6 +26,12 @@ vi.mock("../hooks/useMyOrganizers", () => ({ useMyOrganizers }));
 vi.mock("../hooks/useMyOrganizerEvents", () => ({ useMyOrganizerEvents }));
 vi.mock("../../workspaces/hooks/useMyEntityMemberships", () => ({
   useMyEntityMemberships: vi.fn(),
+}));
+vi.mock("../../workspaces/hooks/useMemberConnections", () => ({
+  useMyMemberConnections,
+  useSetMemberConnection,
+  useMyGallery,
+  useSaveGallery,
 }));
 
 function daysFromNow(days: number): string {
@@ -107,6 +120,29 @@ function mockEntityMemberships(data: EntityMembership[]) {
   } as unknown as ReturnType<typeof useMyEntityMemberships>);
 }
 
+function mockConnections(data: { kind: string; id: string }[] = []) {
+  vi.mocked(useMyMemberConnections).mockReturnValue({
+    data,
+    isLoading: false,
+    isError: false,
+    refetch: vi.fn(),
+  } as unknown as ReturnType<typeof useMyMemberConnections>);
+  vi.mocked(useSetMemberConnection).mockReturnValue({
+    mutate: vi.fn(),
+    isPending: false,
+    error: null,
+  } as unknown as ReturnType<typeof useSetMemberConnection>);
+  vi.mocked(useMyGallery).mockReturnValue({
+    data: [],
+    isLoading: false,
+    isError: false,
+  } as unknown as ReturnType<typeof useMyGallery>);
+  vi.mocked(useSaveGallery).mockReturnValue({
+    mutateAsync: vi.fn(),
+    isPending: false,
+  } as unknown as ReturnType<typeof useSaveGallery>);
+}
+
 function renderDashboard() {
   return render(
     <MemoryRouter initialEntries={["/host"]}>
@@ -129,6 +165,7 @@ describe("HostDashboard", () => {
     mockOwnerEvents();
     mockMyOrganizers();
     mockEntityMemberships([]);
+    mockConnections();
   });
 
   it("sets a Los Angeles post-midnight event into the previous dance night", () => {
@@ -284,6 +321,7 @@ describe("HostDashboard organizer access foundation", () => {
     vi.mocked(useAuth).mockReturnValue({ user: { id: "user-1" }, role: "organizer" });
     mockOwnerEvents();
     mockEntityMemberships([]);
+    mockConnections();
     vi.mocked(useMyOrganizerEvents).mockReturnValue({
       events: [],
       isLoading: false,
@@ -342,6 +380,7 @@ describe("RequireOrganizer", () => {
     mockOwnerEvents();
     mockMyOrganizers();
     mockEntityMemberships([]);
+    mockConnections();
     vi.mocked(useMyOrganizerEvents).mockReturnValue({
       events: [],
       isLoading: false,
@@ -431,7 +470,7 @@ describe("HostDashboard listings", () => {
     ]);
     renderDashboard();
 
-    const listings = await screen.findByRole("region", { name: "Your listings" });
+    const listings = await screen.findByRole("region", { name: "My Entities" });
     const schoolLink = within(listings).getByRole("link", { name: /Salsa Academy/ });
     expect(schoolLink).toHaveAttribute("href", "/host/schools/school-1");
     expect(schoolLink).toHaveTextContent("School");
@@ -446,7 +485,7 @@ describe("HostDashboard listings", () => {
     mockEntityMemberships([school]);
     renderDashboard();
 
-    expect(await screen.findByRole("region", { name: "Your listings" })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "My Entities" })).toBeInTheDocument();
     expect(screen.queryByText(/No organizer access yet/)).not.toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Your organizers" })).not.toBeInTheDocument();
   });
@@ -466,16 +505,60 @@ describe("HostDashboard listings", () => {
     });
     renderDashboard();
 
-    expect(await screen.findByRole("region", { name: "Your listings" })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "My Entities" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Your organizers" })).toBeInTheDocument();
   });
 
-  it("shows no listings division for someone who manages none", async () => {
+  it("shows an empty entities list for someone who manages none", async () => {
     mockEntityMemberships([]);
+    mockConnections();
     renderDashboard();
 
     expect(await screen.findByText(/No organizer access yet/)).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Your listings" })).not.toBeInTheDocument();
+    const entities = screen.getByRole("region", { name: "My Entities" });
+    expect(within(entities).getByText(/No listings yet/)).toBeInTheDocument();
+  });
+
+  it("offers the connection toggle only to owners and managers", async () => {
+    mockEntityMemberships([
+      school,
+      { ...school, kind: "dj", id: "dj-2", name: "DJ Sol", slug: "dj-sol", member_role: "editor" },
+    ]);
+    renderDashboard();
+
+    const listings = await screen.findByRole("region", { name: "My Entities" });
+    const managerRow = within(listings).getByText("Salsa Academy").closest("li") as HTMLElement;
+    expect(
+      within(managerRow).getByRole("button", { name: "Show on my member page" })
+    ).toHaveAttribute("aria-pressed", "false");
+    const editorRow = within(listings).getByText("DJ Sol").closest("li") as HTMLElement;
+    expect(within(editorRow).queryByRole("button", { name: /member page/ })).not.toBeInTheDocument();
+  });
+
+  it("reads the toggle state from the loaded connections", async () => {
+    mockEntityMemberships([school]);
+    mockConnections([{ kind: "school", id: "school-1" }]);
+    renderDashboard();
+
+    const listings = await screen.findByRole("region", { name: "My Entities" });
+    const row = within(listings).getByText("Salsa Academy").closest("li") as HTMLElement;
+    const toggle = within(row).getByRole("button", { name: "Remove from my member page" });
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(row).toHaveTextContent(/does not change/i);
+  });
+
+  it("lists My Profile and Settings as their own sections", async () => {
+    renderDashboard();
+
+    const profile = await screen.findByRole("region", { name: "My Profile" });
+    expect(within(profile).getByRole("link", { name: "Edit profile" })).toHaveAttribute(
+      "href",
+      "/profile/edit"
+    );
+    expect(within(profile).getByRole("link", { name: "Open settings" })).toHaveAttribute(
+      "href",
+      "/account"
+    );
   });
 });
 
@@ -504,6 +587,7 @@ describe("HostDashboard task-first next actions", () => {
     mockOwnerEvents({ submissions: [], approvedEvents: [] });
     mockMyOrganizers();
     mockEntityMemberships([]);
+    mockConnections();
     vi.mocked(useMyOrganizerEvents).mockReturnValue({
       events: [],
       isLoading: false,
@@ -593,7 +677,7 @@ describe("HostDashboard task-first next actions", () => {
     ]);
     renderDashboard();
 
-    const listings = await screen.findByRole("region", { name: "Your listings" });
+    const listings = await screen.findByRole("region", { name: "My Entities" });
     const schoolRow = within(listings).getByText("Salsa Academy").closest("li") as HTMLElement;
     expect(within(schoolRow).getByRole("link", { name: "Open workspace" })).toHaveAttribute(
       "href",

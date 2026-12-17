@@ -7,13 +7,14 @@ import { useMyOrganizers } from "../hooks/useMyOrganizers";
 import { useMyOrganizerEvents } from "../hooks/useMyOrganizerEvents";
 import { useMyEntityMemberships } from "../../workspaces/hooks/useMyEntityMemberships";
 import { ContextHelp } from "../../help/ContextHelp";
-import { MEMBER_ROLE_LABELS, canEditProfile, postingPath } from "../../workspaces/model";
-import { MEMBERSHIP_KIND_LABELS, membershipPath } from "../../workspaces/membership";
+import { postingPath } from "../../workspaces/model";
+import { MEMBERSHIP_KIND_LABELS } from "../../workspaces/membership";
 import PostingStart from "../../workspaces/components/PostingStart";
+import MemberEntitiesList from "../../workspaces/components/MemberEntitiesList";
+import GalleryEditor from "../../account/components/GalleryEditor";
 import type { OrganizerMemberRole } from "../api/organizerAccessRepo";
 import type { DatabaseEvent } from "../../events/model/types";
 import { deriveHostEventRows, isUpcomingHostEvent } from "../model/hostEvents";
-import MarginMark from "../../../components/desk/MarginMark";
 import {
   Desk,
   DeskColumn,
@@ -53,7 +54,6 @@ export default function HostDashboard() {
     data: entityMemberships = [],
     isLoading: membershipsLoading,
     isError: membershipsError,
-    refetch: refetchMemberships,
   } = useMyEntityMemberships();
   const hasListings = entityMemberships.length > 0;
   const membershipsSettled = !membershipsLoading && !membershipsError;
@@ -221,63 +221,50 @@ export default function HostDashboard() {
 
       {dashboardError && <DeskError message="We couldn't load your events." onRetry={refetchAll} />}
 
-      {(membershipsLoading || membershipsError || hasListings) && (
-        <section className="host-desk__listings" aria-labelledby="host-listings">
-          <h2 id="host-listings" className="desk__measure-title">
-            Your listings
-          </h2>
-          {!organizersLoading && !membershipsLoading && !organizersError && !membershipsError && (
-            <ContextHelp context={{
-              surface: "host-desk",
-              hasOrganizerAccess: organizers.length > 0,
-              canCreateEvents: canCreate,
-              hasListings,
-            }} />
-          )}
+      <section className="host-desk__profile" aria-labelledby="host-profile">
+        <h2 id="host-profile" className="desk__measure-title">My Profile</h2>
+        <ul className="desk__list" role="list">
+          <li className="host-desk__listing">
+            <div className="host-desk__listing-main">
+              <Link to="/profile">
+                <span className="host-desk__listing-name">Your member profile</span>
+                <span className="host-desk__listing-role">Public page, photos, bio</span>
+              </Link>
+            </div>
+            <div className="host-desk__listing-actions">
+              <Link to="/profile" className="host-desk__row-action">View profile</Link>
+              <Link to="/profile/edit" className="host-desk__row-action">Edit profile</Link>
+            </div>
+          </li>
+          <li className="host-desk__listing">
+            <div className="host-desk__listing-main">
+              <Link to="/account">
+                <span className="host-desk__listing-name">Account settings</span>
+                <span className="host-desk__listing-role">Username, privacy, notifications</span>
+              </Link>
+            </div>
+            <div className="host-desk__listing-actions">
+              <Link to="/account" className="host-desk__row-action">Open settings</Link>
+            </div>
+          </li>
+        </ul>
+        <GalleryEditor />
+      </section>
 
-          {membershipsLoading ? (
-            <DeskSkeleton rows={2} />
-          ) : membershipsError ? (
-            <DeskError
-              message="We couldn't load your listings."
-              onRetry={() => void refetchMemberships()}
-            />
-          ) : (
-            <ul className="desk__list" role="list">
-              {entityMemberships.map((membership) => (
-                <li key={`${membership.kind}:${membership.id}`} className="host-desk__listing">
-                  <div className="host-desk__listing-main">
-                    <Link to={membershipPath(membership.kind, membership.id)}>
-                      <span className="host-desk__listing-kind">
-                        {MEMBERSHIP_KIND_LABELS[membership.kind]}
-                      </span>
-                      <span className="host-desk__listing-name">{membership.name}</span>
-                      {membership.status === "needs_review" && (
-                        <span className="host-desk__listing-flag">
-                          <MarginMark state="unset" /> Awaiting review
-                        </span>
-                      )}
-                      <span className="host-desk__listing-role">
-                        {MEMBER_ROLE_LABELS[membership.member_role]}
-                      </span>
-                    </Link>
-                  </div>
-                  <div className="host-desk__listing-actions">
-                    <Link to={membershipPath(membership.kind, membership.id)} className="host-desk__row-action">
-                      Open workspace
-                    </Link>
-                    {canEditProfile(membership.member_role) && membership.kind !== "series" && (
-                      <Link to={`${membershipPath(membership.kind, membership.id)}/profile`} className="host-desk__row-action">
-                        Edit profile
-                      </Link>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
+      <section className="host-desk__listings" aria-labelledby="host-listings">
+        <h2 id="host-listings" className="desk__measure-title">
+          My Entities
+        </h2>
+        {!organizersLoading && !membershipsLoading && !organizersError && !membershipsError && (
+          <ContextHelp context={{
+            surface: "host-desk",
+            hasOrganizerAccess: organizers.length > 0,
+            canCreateEvents: canCreate,
+            hasListings,
+          }} />
+        )}
+        <MemberEntitiesList />
+      </section>
 
       <DeskMeasures>
         <DeskMeasure title="Your entries" link={{ to: "/host/events", label: "All my events" }}>
@@ -317,14 +304,6 @@ export default function HostDashboard() {
           <h2 id="host-organizers" className="desk__measure-title">
             Your organizers
           </h2>
-          {!organizersLoading && !membershipsLoading && !organizersError && !membershipsError && (
-            <ContextHelp context={{
-              surface: "host-desk",
-              hasOrganizerAccess: organizers.length > 0,
-              canCreateEvents: canCreate,
-              hasListings,
-            }} />
-          )}
 
           {organizersLoading ? (
             <DeskSkeleton rows={2} />

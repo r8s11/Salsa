@@ -1,4 +1,4 @@
-import type { MembershipKind } from "./model";
+import type { MemberConnectionKind, MembershipKind } from "./model";
 
 /** People-facing name of a membership kind; series are their own listing type. */
 export const MEMBERSHIP_KIND_LABELS: Record<MembershipKind, string> = {
@@ -29,4 +29,9 @@ export function membershipPublicPath(kind: MembershipKind, slug: string): string
     case "instructor": return `/i/${slug}`;
     case "dj": return `/dj/${slug}`;
   }
+}
+
+/** Public URL of any connectable kind, organizer included. */
+export function connectionPublicPath(kind: MemberConnectionKind, slug: string): string {
+  return kind === "organizer" ? `/o/${slug}` : membershipPublicPath(kind, slug);
 }

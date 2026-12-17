@@ -383,3 +383,27 @@
     from { opacity: 0; translate: 0 6px; }
   }
 }
+
+/* Connection toggle: the control and its statement of the two rules. */
+.ws-connection {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.ws-connection__rule {
+  flex-basis: 100%;
+  font-size: var(--desk-label);
+  color: var(--admin-text-muted, var(--text-muted));
+}
+
+.ws-connection__error {
+  flex-basis: 100%;
+  font-size: var(--desk-label);
+  color: var(--admin-danger, #b3261e);
+}
+
+.ws-connection .host-desk__row-action[aria-pressed="true"] {
+  border-color: var(--admin-brand);
+}

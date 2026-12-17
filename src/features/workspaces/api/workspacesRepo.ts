@@ -12,6 +12,8 @@ import type {
   EntityClaim,
   EntityMemberRole,
   EntityMembership,
+  MemberConnection,
+  MemberConnectionKind,
   EntityWorkspace,
   ManagedKind,
   SeriesTeamMember,
@@ -64,6 +66,24 @@ async function call<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
 
 export function fetchMyEntityMemberships(): Promise<EntityMembership[]> {
   return call<EntityMembership[]>("my_entity_memberships");
+}
+
+/** The caller's own public connections, kind and id only. */
+export function fetchMyMemberConnections(): Promise<MemberConnection[]> {
+  return call<MemberConnection[]>("my_member_connections");
+}
+
+/**
+ * Connects or disconnects one listing on the public member page and returns
+ * the resulting state. The RPC checks the caller's active owner/manager
+ * membership: 42501 refuses, 22023 rejects an unknown kind or a null state.
+ */
+export function setMemberConnection(
+  kind: MemberConnectionKind,
+  id: string,
+  connected: boolean
+): Promise<boolean> {
+  return call<boolean>("member_connection_set", { p_kind: kind, p_id: id, p_connected: connected });
 }
 
 export function fetchEntityWorkspace(kind: ManagedKind, id: string): Promise<EntityWorkspace> {

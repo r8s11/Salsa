@@ -234,6 +234,21 @@ export type EntityMembership = {
   member_role: EntityMemberRole;
 };
 
+/** Kinds a member can connect to their public member page (member_connections.entity_kind). */
+export type MemberConnectionKind = MembershipKind | "organizer";
+
+/** One public connection: a listing the member chose to show on /u/:username. */
+export type MemberConnection = { kind: MemberConnectionKind; id: string };
+
+/** Whether the member connected this listing. */
+export function connectionFor(
+  connections: readonly MemberConnection[],
+  kind: MemberConnectionKind,
+  id: string
+): boolean {
+  return connections.some((connection) => connection.kind === kind && connection.id === id);
+}
+
 export type WorkspaceMember = {
   user_id: string;
   email: string;

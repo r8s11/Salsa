@@ -1,4 +1,6 @@
 import { StrictMode, type ReactNode } from "react";
+import { Toaster } from "sonner";
+import "sonner/dist/styles.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { CityProvider } from "../contexts/CityContext";
 import { AuthProvider } from "../contexts/AuthContext";
@@ -19,7 +21,10 @@ export function Providers({ children }: { children: ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <AuthProvider>
-            <CityProvider>{children}</CityProvider>
+            <CityProvider>
+              {children}
+              <Toaster richColors />
+            </CityProvider>
           </AuthProvider>
         </ThemeProvider>
       </QueryClientProvider>

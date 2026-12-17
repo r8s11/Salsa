@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import type { FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
@@ -158,9 +159,11 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
       });
       if (entityId) setEditing(false);
       navigate(`${basePath}/${saved.id}`, { replace: true });
+      toast.success(creating ? `Created ${kind}.` : `Saved ${kind}.`);
       return null;
     } catch {
       // The mutation exposes its own save error to the form and confirmation.
+      toast.error(`Couldn't save ${kind}.`);
       return "save";
     } finally {
       setSavingImage(false);

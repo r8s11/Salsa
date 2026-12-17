@@ -765,12 +765,14 @@ const runs: Record<string, Run> = {
       h.hooks.useAuth.mockReturnValue(authValue({ user: { id: 'user-1' }, role: 'organizer', isOrganizer: true }));
       h.hooks.useMyOrganizers.mockReturnValue({ data: [organizerMembership], isLoading: false, error: null, refetch: vi.fn() });
       render(
-        <MemoryRouter initialEntries={['/host']}>
-          <Routes>
-            <Route path="/host" element={<HostDashboard />} />
-            <Route path="/host/events/new" element={<p>Create event page</p>} />
-          </Routes>
-        </MemoryRouter>
+        withQuery(
+          <MemoryRouter initialEntries={['/host']}>
+            <Routes>
+              <Route path="/host" element={<HostDashboard />} />
+              <Route path="/host/events/new" element={<p>Create event page</p>} />
+            </Routes>
+          </MemoryRouter>
+        )
       );
     },
     async drive(locate) {

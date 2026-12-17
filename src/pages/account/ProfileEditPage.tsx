@@ -480,7 +480,7 @@ export default function ProfileEditPage() {
               </label>
               <select
                 id={cityId}
-                className="profile-edit-page__input"
+                className="profile-edit-page__input profile-edit-page__select"
                 value={form.city}
                 onChange={(event) => patchForm({ city: event.target.value as City | "" })}
               >

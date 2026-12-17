@@ -196,16 +196,6 @@
   z-index: 1;
 }
 
-.profile-edit-page__media-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.profile-edit-page__media-controls .profile-edit-page__btn {
-  min-height: 44px;
-}
 
 .profile-edit-page__identity-fields {
   flex: 1;
@@ -230,12 +220,6 @@
   color: var(--text);
 }
 
-.profile-edit-page__input--readonly {
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--text-dim);
-  cursor: not-allowed;
-  opacity: 0.85;
-}
 
 .profile-edit-page__label > span[aria-hidden="true"] {
   color: var(--red-bright);
@@ -263,6 +247,23 @@
 
 .profile-edit-page__input[aria-invalid="true"] {
   border-color: var(--red-bright);
+}
+
+/* A select ignores the shared field padding (24px tall, browser chrome), so
+   it restates the box and 44px touch height in phone/coarse pointers. */
+.profile-edit-page__select {
+  appearance: none;
+  min-height: 44px;
+  padding-inline-end: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238A8580' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  cursor: pointer;
+}
+
+.profile-edit-page__select option {
+  background: var(--surface);
+  color: var(--text);
 }
 
 /* Bio — same field treatment as inputs, but growable. */
@@ -322,6 +323,17 @@
 .profile-edit-page__chip:hover {
   border-color: var(--red);
   color: var(--text);
+}
+
+.profile-edit-page__chip:focus-visible {
+  outline: 2px solid var(--red-bright);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767.98px), (pointer: coarse) {
+  .profile-edit-page__chip {
+    min-height: 44px;
+  }
 }
 
 .profile-edit-page__chip--on {
@@ -391,6 +403,11 @@
 
 .profile-edit-page__switch--on .profile-edit-page__switch-knob {
   left: 22px;
+}
+
+.profile-edit-page__switch:focus-visible {
+  outline: 2px solid var(--red-bright);
+  outline-offset: 2px;
 }
 
 .profile-edit-page__hint {
@@ -604,71 +621,9 @@
   .profile-edit-page__actions .profile-edit-page__btn {
     width: 100%;
   }
-}
 
-/* ── Avatar crop overlay ── */
-
-.profile-edit-page__crop-overlay {
-  align-items: center;
-  background: rgba(11, 19, 38, 0.82);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  inset: 0;
-  justify-content: center;
-  padding: var(--space-lg);
-  position: fixed;
-  z-index: 1200;
-}
-
-.profile-edit-page__crop-container {
-  position: relative;
-  width: 240px;
-  height: 240px;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--ink);
-  touch-action: none;
-  user-select: none;
-  cursor: grab;
-}
-
-.profile-edit-page__crop-container:active {
-  cursor: grabbing;
-}
-
-.profile-edit-page__crop-img {
-  display: block;
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  pointer-events: none;
-}
-
-.profile-edit-page__crop-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 3px solid rgba(255, 255, 255, 0.6);
-  box-shadow: inset 0 0 0 1px var(--shadow-soft);
-  pointer-events: none;
-}
-
-.profile-edit-page__crop-hint {
-  color: rgba(255, 255, 255, 0.7);
-  font-family: var(--font-display);
-  font-size: 0.8125rem;
-  letter-spacing: 0.03em;
-  text-align: center;
-  margin: 0;
-}
-
-.profile-edit-page__crop-actions {
-  display: flex;
-  gap: var(--space-sm);
-  justify-content: center;
-}
-
-.profile-edit-page__crop-actions .profile-edit-page__btn {
-  min-width: 120px;
+  .profile-edit-page__actions .profile-edit-page__btn,
+  .profile-edit-page__back {
+    min-height: 44px;
+  }
 }

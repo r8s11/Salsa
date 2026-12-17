@@ -1,12 +1,8 @@
 import { Link } from "react-router-dom";
 import { Building2, User } from "lucide-react";
 import { useMyEntityMemberships } from "../../../workspaces/hooks/useMyEntityMemberships";
-import {
-  MANAGED_KIND_LABELS,
-  MEMBER_ROLE_LABELS,
-  canEditProfile,
-  workspacePath,
-} from "../../../workspaces/model";
+import { MEMBERSHIP_KIND_LABELS, membershipPath } from "../../../workspaces/membership";
+import { MEMBER_ROLE_LABELS, canEditProfile } from "../../../workspaces/model";
 import "./EntitySwitcher.css";
 
 /**
@@ -29,7 +25,7 @@ export default function EntitySwitcher() {
         {memberships.map((membership) => (
           <li key={`${membership.kind}:${membership.id}`} className="entity-switcher__item">
             <Link
-              to={workspacePath(membership.kind, membership.id)}
+              to={membershipPath(membership.kind, membership.id)}
               className="entity-switcher__row"
               aria-label={`Open ${membership.name} workspace`}
             >
@@ -37,13 +33,13 @@ export default function EntitySwitcher() {
               <span className="entity-switcher__row-copy">
                 <strong className="entity-switcher__name">{membership.name}</strong>
                 <span className="entity-switcher__kind">
-                  {MANAGED_KIND_LABELS[membership.kind]} · {MEMBER_ROLE_LABELS[membership.member_role]}
+                  {MEMBERSHIP_KIND_LABELS[membership.kind]} · {MEMBER_ROLE_LABELS[membership.member_role]}
                 </span>
               </span>
             </Link>
-            {canEditProfile(membership.member_role) && (
+            {canEditProfile(membership.member_role) && membership.kind !== "series" && (
               <Link
-                to={workspacePath(membership.kind, membership.id, "profile")}
+                to={`${membershipPath(membership.kind, membership.id)}/profile`}
                 className="entity-switcher__row entity-switcher__row--profile"
                 aria-label={`Edit ${membership.name} profile`}
               >

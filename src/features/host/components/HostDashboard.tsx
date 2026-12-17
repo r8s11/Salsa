@@ -7,7 +7,8 @@ import { useMyOrganizers } from "../hooks/useMyOrganizers";
 import { useMyOrganizerEvents } from "../hooks/useMyOrganizerEvents";
 import { useMyEntityMemberships } from "../../workspaces/hooks/useMyEntityMemberships";
 import { ContextHelp } from "../../help/ContextHelp";
-import { MANAGED_KIND_LABELS, MEMBER_ROLE_LABELS, canEditProfile, postingPath, workspacePath } from "../../workspaces/model";
+import { MEMBER_ROLE_LABELS, canEditProfile, postingPath } from "../../workspaces/model";
+import { MEMBERSHIP_KIND_LABELS, membershipPath } from "../../workspaces/membership";
 import PostingStart from "../../workspaces/components/PostingStart";
 import type { OrganizerMemberRole } from "../api/organizerAccessRepo";
 import type { DatabaseEvent } from "../../events/model/types";
@@ -198,10 +199,10 @@ export default function HostDashboard() {
           />
         ) : firstListing ? (
           <PostingStart
-            kindLabel={MANAGED_KIND_LABELS[firstListing.kind]}
+            kindLabel={MEMBERSHIP_KIND_LABELS[firstListing.kind]}
             identity={firstListing.name}
             city={firstListing.city}
-            poster={postingPath(firstListing.kind, firstListing.id, firstListing.slug, firstListing.member_role)}
+            poster={firstListing.kind === "series" ? `/host/series/${firstListing.id}` : postingPath(firstListing.kind, firstListing.id, firstListing.slug, firstListing.member_role)}
           />
         ) : noAccess ? (
           <Link to="/contact" className="host-desk__next-card">
@@ -246,9 +247,9 @@ export default function HostDashboard() {
               {entityMemberships.map((membership) => (
                 <li key={`${membership.kind}:${membership.id}`} className="host-desk__listing">
                   <div className="host-desk__listing-main">
-                    <Link to={workspacePath(membership.kind, membership.id)}>
+                    <Link to={membershipPath(membership.kind, membership.id)}>
                       <span className="host-desk__listing-kind">
-                        {MANAGED_KIND_LABELS[membership.kind]}
+                        {MEMBERSHIP_KIND_LABELS[membership.kind]}
                       </span>
                       <span className="host-desk__listing-name">{membership.name}</span>
                       {membership.status === "needs_review" && (
@@ -262,11 +263,11 @@ export default function HostDashboard() {
                     </Link>
                   </div>
                   <div className="host-desk__listing-actions">
-                    <Link to={workspacePath(membership.kind, membership.id)} className="host-desk__row-action">
+                    <Link to={membershipPath(membership.kind, membership.id)} className="host-desk__row-action">
                       Open workspace
                     </Link>
-                    {canEditProfile(membership.member_role) && (
-                      <Link to={workspacePath(membership.kind, membership.id, "profile")} className="host-desk__row-action">
+                    {canEditProfile(membership.member_role) && membership.kind !== "series" && (
+                      <Link to={`${membershipPath(membership.kind, membership.id)}/profile`} className="host-desk__row-action">
                         Edit profile
                       </Link>
                     )}

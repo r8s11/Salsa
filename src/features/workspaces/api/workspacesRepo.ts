@@ -14,6 +14,9 @@ import type {
   EntityMembership,
   EntityWorkspace,
   ManagedKind,
+  SeriesTeamMember,
+  SeriesWorkspace,
+  WorkspaceRole,
   InstructorTeachingManage,
   InstructorProfileManage,
   InstructorMediaManage,
@@ -65,6 +68,18 @@ export function fetchMyEntityMemberships(): Promise<EntityMembership[]> {
 
 export function fetchEntityWorkspace(kind: ManagedKind, id: string): Promise<EntityWorkspace> {
   return call<EntityWorkspace>("entity_workspace", { p_kind: kind, p_id: id });
+}
+
+export function fetchSeriesTeam(id: string): Promise<{ role: WorkspaceRole; series: SeriesWorkspace; members: SeriesTeamMember[] }> {
+  return call("series_team", { p_series_id: id });
+}
+
+export function saveSeriesMember(id: string, principalKind: "user" | "entity", principalId: string, role: EntityMemberRole, remove = false): Promise<string> {
+  return call("series_member_save", { p_series_id: id, p_principal_kind: principalKind, p_principal_id: principalId, p_role: role, p_remove: remove });
+}
+
+export function addSeriesMemberByEmail(id: string, email: string, role: EntityMemberRole): Promise<string> {
+  return call("series_member_add_user", { p_series_id: id, p_email: email, p_role: role });
 }
 
 export function saveEntityProfile<K extends ManagedKind>(kind: K, id: string, patch: ProfilePatch[K]): Promise<void> {

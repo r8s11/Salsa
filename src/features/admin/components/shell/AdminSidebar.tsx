@@ -250,6 +250,8 @@ const WORKSPACE_SECTION_ICON: Record<WorkspaceSectionLink["key"], NavItem["icon"
 
 /** One section per listing the caller manages; items follow the member's role. */
 function entityNavItems({ kind, id, name, member_role: role }: EntityMembership): NavItem[] {
+  // A series membership has no Host editor yet; its workspace is reached from the account menu.
+  if (kind === "series") return [];
   const section = `${MANAGED_KIND_LABELS[kind]} · ${name}`;
   const sectionKey = `${kind}:${id}`;
   return workspaceSections(kind, id, role).map(({ key, label, to }) => ({

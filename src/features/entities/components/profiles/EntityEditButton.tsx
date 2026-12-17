@@ -22,7 +22,7 @@ export function EntityEditButton({ kind, id }: { kind: PublicEntityKind; id: str
 
   // Every workspace role opens the workspace; the workspace itself gates each section.
   const membership = memberships?.find((member) => member.kind === kind && member.id === id);
-  if (!membership) return null;
+  if (!membership || membership.kind === "series") return null;
   return (
     <ButtonLink to={workspacePath(membership.kind, id)} variant="secondary">
       <Pencil size={16} aria-hidden="true" />

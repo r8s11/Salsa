@@ -4,7 +4,7 @@ export type HelpContext =
   | {surface:'sign-in' | 'workspace-denied' | 'host-door' | 'profile' | 'account'}
   | {surface:'submit';signedIn:boolean;canSubmit:boolean;isOrganizer:boolean}
   | {surface:'claim';kind:ManagedKind;claim:'signed-out'|'none'|'pending'|'rejected'}
-  | {surface:'workspace';kind:ManagedKind;role:WorkspaceRole;published:boolean}
+  | {surface:'workspace';kind:ManagedKind | 'series';role:WorkspaceRole;published:boolean}
   | {surface:'host-desk';hasOrganizerAccess:boolean;canCreateEvents:boolean;hasListings:boolean}
   | {surface:'host-events';hasOrganizerAccess:boolean;canCreateEvents:boolean};
 export interface HelpItem {topic:HelpTopicId;message?:string}
@@ -17,7 +17,8 @@ export function selectHelp(context:HelpContext):HelpItem[] {
     case 'host-door': return [{topic:'door-attendees'}];
     case 'workspace-denied': return [{topic:'claim-listing',message:'Your access may have changed. If you have a pending claim, access has not been granted yet.'}];
     case 'workspace': {
-      const items:HelpItem[]=[{topic:workspaceTopics[context.kind]}];
+      // A series has no workspace guide of its own yet; the team and permission help still applies.
+      const items:HelpItem[]=context.kind==='series'?[{topic:'listing-team'}]:[{topic:workspaceTopics[context.kind]}];
       if(context.role==='editor') items.push({topic:'listing-permissions',message:'Your role is Editor, so Profile, Requests and Team are not shown.'});
       if(context.role==='manager') items.push({topic:'listing-team',message:'Your role is Manager, so Team is not shown. Only an Owner can add or remove people.'});
       if(!context.published) {

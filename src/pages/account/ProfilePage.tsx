@@ -14,7 +14,7 @@ import {
   profileTagline,
 } from "../../features/account/model/publicProfile";
 import { useMyEntityMemberships } from "../../features/workspaces/hooks/useMyEntityMemberships";
-import { MANAGED_KIND_LABELS, workspacePath } from "../../features/workspaces/model";
+import { MEMBERSHIP_KIND_LABELS, membershipPath } from "../../features/workspaces/membership";
 import { DANCE_STYLES } from "../../features/admin/model/eventsQuery";
 import { ArrowRight, Camera, Pencil } from "lucide-react";
 import ButtonLink from "../../components/ui/ButtonLink";
@@ -255,13 +255,13 @@ export default function ProfilePage() {
             {listings.map((listing) => (
               <Link
                 key={`${listing.kind}:${listing.id}`}
-                to={workspacePath(listing.kind, listing.id)}
+                to={membershipPath(listing.kind, listing.id)}
                 className="profile-hosting-row"
               >
                 <span className="profile-hosting-info">
                   <span className="profile-submission-title">{listing.name}</span>
                   <span className="profile-submission-meta">
-                    {MANAGED_KIND_LABELS[listing.kind]} · {listing.member_role}
+                    {MEMBERSHIP_KIND_LABELS[listing.kind]} · {listing.member_role}
                   </span>
                 </span>
                 <span className="profile-hosting-cta">

@@ -20,6 +20,14 @@ import type {
 
 export type ManagedKind = "school" | "venue" | "instructor" | "dj";
 export const MANAGED_KINDS: readonly ManagedKind[] = ["school", "venue", "instructor", "dj"];
+/** A series joins the membership list without the entity_members workspace paths. */
+export type MembershipKind = ManagedKind | "series";
+export const SERIES_WORKSPACE_SEGMENT = "series";
+/** The workspace URL of any membership row; series have their own segment. */
+export function membershipWorkspacePath(kind: MembershipKind, id: string, section?: WorkspaceSection): string {
+  const base = kind === "series" ? `/host/${SERIES_WORKSPACE_SEGMENT}/${id}` : workspacePath(kind, id);
+  return section ? `${base}/${section}` : base;
+}
 
 export type EntityMemberRole = "owner" | "manager" | "editor";
 /** The caller's standing on one listing; platform admins act as owner everywhere. */
@@ -216,7 +224,7 @@ export type SchoolRelationship = {
 };
 
 export type EntityMembership = {
-  kind: ManagedKind;
+  kind: MembershipKind;
   id: string;
   name: string;
   slug: string;
@@ -477,6 +485,32 @@ export type PublicSchoolClass = {
 };
 
 type WorkspaceBase = { role: WorkspaceRole; members: WorkspaceMember[]; upcoming: WorkspaceEvent[] };
+/** A series as its team sees it: the header plus who manages it. */
+export type SeriesWorkspace = {
+  id: string;
+  name: string;
+  slug: string;
+  status: string;
+  city: string | null;
+  image_url: string | null;
+  description: string | null;
+  organizer_id: string | null;
+  organizer_name: string | null;
+  venue_id: string | null;
+  venue_name: string | null;
+};
+/** One series team row; a principal is a person or another listing's team. */
+export type SeriesTeamMember = {
+  principal_kind: "user" | "entity";
+  principal_id: string;
+  member_role: EntityMemberRole;
+  status: string;
+  created_at: string;
+  email: string | null;
+  display_name: string | null;
+  entity_name: string | null;
+};
+export type SeriesTeam = { role: WorkspaceRole; series: SeriesWorkspace; members: SeriesTeamMember[] };
 export type EntityWorkspace =
   | (WorkspaceBase & { kind: "school"; entity: SchoolProfile; offerings: SchoolOfferings })
   | (WorkspaceBase & { kind: "venue"; entity: VenueProfile; offerings: null })

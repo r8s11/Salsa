@@ -1,0 +1,54 @@
+.access-invite {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-xxl) var(--space-sm);
+}
+
+.access-invite__shell {
+  max-width: 34rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  text-align: center;
+  align-items: center;
+}
+
+.access-invite__image {
+  width: 6rem;
+  height: 6rem;
+  object-fit: cover;
+  border-radius: var(--radius-full);
+}
+
+.access-invite__copy {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.access-invite__promise {
+  margin: 0;
+  padding: var(--space-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.access-invite__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  justify-content: center;
+  width: 100%;
+}
+
+.access-invite__error {
+  margin: 0;
+  width: 100%;
+  color: var(--red);
+}
+
+.access-invite__foot {
+  margin: 0;
+  font-size: 0.875rem;
+}

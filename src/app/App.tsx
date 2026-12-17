@@ -49,6 +49,7 @@ const AdminFounderRequestDetailPage = lazy(
   () => import("../features/admin/pages/AdminFounderRequestDetailPage")
 );
 const SignInPage = lazy(() => import("../pages/auth/SignInPage"));
+const AccessInvitePage = lazy(() => import("../features/access-invites/pages/AccessInvitePage"));
 const AuthCallback = lazy(() => import("../features/auth/pages/AuthCallback"));
 const ConfirmSignupPage = lazy(() => import("../features/auth/pages/ConfirmSignupPage"));
 const InviteActivationPage = lazy(() => import("../features/auth/pages/InviteActivationPage"));
@@ -103,6 +104,8 @@ const RequestListingPage = lazy(() => import("../features/listingRequests/pages/
 const EntityWorkspaceOverviewPage = lazy(() => import("../features/workspaces/pages/EntityWorkspaceOverviewPage"));
 const EntityWorkspaceProfilePage = lazy(() => import("../features/workspaces/pages/EntityWorkspaceProfilePage"));
 const EntityWorkspaceTeamPage = lazy(() => import("../features/workspaces/pages/EntityWorkspaceTeamPage"));
+const SeriesWorkspaceOverviewPage = lazy(() => import("../features/workspaces/pages/SeriesWorkspaceOverviewPage"));
+const SeriesWorkspaceTeamPage = lazy(() => import("../features/workspaces/pages/SeriesWorkspaceTeamPage"));
 const EntityWorkspaceRequestsPage = lazy(() => import("../features/workspaces/pages/EntityWorkspaceRequestsPage"));
 const SchoolTimetablePage = lazy(() => import("../features/workspaces/pages/SchoolTimetablePage"));
 const SchoolRosterPage = lazy(() => import("../features/workspaces/pages/SchoolRosterPage"));
@@ -144,6 +147,7 @@ function App() {
         <Suspense fallback={<div className="page-loading">Loading...</div>}>
           <Routes>
             <Route path="/signin" element={<SignInPage />} />
+            <Route path="/access/:token" element={<AccessInvitePage />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/auth/confirm" element={<ConfirmSignupPage />} />
             <Route path="/auth/invite" element={<InviteActivationPage />} />
@@ -349,6 +353,10 @@ function App() {
                   <Route path="team" element={<EntityWorkspaceTeamPage kind={kind} />} />
                 </Route>
               ))}
+              <Route path="series/:id">
+                <Route index element={<SeriesWorkspaceOverviewPage />} />
+                <Route path="team" element={<SeriesWorkspaceTeamPage />} />
+              </Route>
               <Route path="schools/:id/timetable" element={<SchoolTimetablePage />} />
               <Route path="schools/:id/privates" element={<SchoolPrivatesPage />} />
               <Route path="schools/:id/prices" element={<SchoolPricesPage />} />

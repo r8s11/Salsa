@@ -1,0 +1,138 @@
+/* Board: entities as cards grouped by status, a kanban view beside the directory table. */
+.admin-entity-board { display: flex; flex-direction: column; gap: 1rem; }
+.admin-entity-board__tally {
+  font-family: var(--font-ui);
+  font-size: .8125rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+  color: var(--admin-text-muted);
+}
+.admin-entity-board__columns {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 1rem;
+  overflow-x: auto;
+  padding-bottom: .5rem;
+  scrollbar-gutter: stable;
+}
+.admin-entity-board__column {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  width: min(22rem, 100%);
+  min-width: 16rem;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  background: var(--admin-surface-secondary);
+  flex: 0 0 auto;
+}
+.admin-entity-board__column-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .55rem .75rem;
+  border-bottom: 1px solid var(--admin-border);
+  background: var(--admin-surface-subtle);
+  border-radius: var(--admin-radius) var(--admin-radius) 0 0;
+}
+.admin-entity-board__column-label {
+  font-family: var(--font-ui);
+  font-size: .8125rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--admin-text-muted);
+}
+.admin-entity-board__column-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--admin-text-strong);
+}
+.admin-entity-board__cards {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  padding: .5rem .75rem;
+  overflow-y: auto;
+  max-height: 42rem;
+}
+.admin-entity-board__empty {
+  margin: 1.5rem 0;
+  color: var(--admin-text-muted);
+  font-size: .875rem;
+  text-align: center;
+}
+.admin-entity-board__card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .35rem;
+  padding: .55rem .65rem;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  background: var(--admin-surface);
+  cursor: pointer;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.admin-entity-board__card:hover {
+  border-color: var(--admin-brand-ring);
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+.admin-entity-board__card--busy { opacity: .6; pointer-events: none; }
+.admin-entity-board__name {
+  grid-column: 1;
+  min-width: 0;
+  color: var(--admin-text-strong);
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.admin-entity-board__name:hover { text-decoration: underline; }
+.admin-entity-board__slug {
+  grid-column: 1;
+  min-width: 0;
+  color: var(--admin-text-muted);
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  overflow-wrap: anywhere;
+}
+.admin-entity-board__meta {
+  grid-column: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .5rem;
+  color: var(--admin-text-muted);
+  font-size: .8125rem;
+  line-height: 1.35;
+}
+.admin-entity-board__city { min-width: 0; overflow-wrap: anywhere; }
+.admin-entity-board__events { font-variant-numeric: tabular-nums; }
+.admin-entity-board__flags {
+  font-variant-numeric: tabular-nums;
+  color: var(--admin-warning);
+  font-weight: 600;
+}
+.admin-entity-board__card .admin-select-wrap {
+  grid-column: 1;
+  min-width: 0;
+  margin-top: .35rem;
+}
+.admin-entity-board__card .admin-select-wrap > .admin-select {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  font-size: .8125rem;
+}
+.admin-entity-board__column--active { border-color: var(--admin-success-border); }
+.admin-entity-board__column--active .admin-entity-board__column-head { background: var(--admin-success-tint); }
+.admin-entity-board__column--needs_review { border-color: var(--admin-warning-border); }
+.admin-entity-board__column--needs_review .admin-entity-board__column-head { background: var(--admin-warning-tint); }
+.admin-entity-board__column--suspended { border-color: var(--admin-danger-border); }
+.admin-entity-board__column--suspended .admin-entity-board__column-head { background: var(--admin-danger-tint); }
+.admin-entity-board__column--archived { border-color: var(--admin-border); color: var(--admin-text-muted); }
+.admin-entity-board__column--archived .admin-entity-board__column-head { background: var(--admin-surface-subtle); }
+
+@media (max-width: 640px) {
+  .admin-entity-board__column { width: min(16rem, 100%); min-width: 14rem; }
+  .admin-entity-board__cards { max-height: 30rem; }
+}

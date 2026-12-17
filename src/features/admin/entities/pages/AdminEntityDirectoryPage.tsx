@@ -1,5 +1,8 @@
 import { Link, useSearchParams } from "react-router-dom";
+import { useState } from "react";
 import AdminEntitySelect from "../components/AdminEntitySelect";
+import AdminViewTabs from "../../components/shell/AdminViewTabs";
+import AdminEntityBoard from "../components/AdminEntityBoard";
 import { useAdminEntityDirectory } from "../hooks/useAdminEntities";
 import { ENTITY_LABELS, entityAdminPath, qualityIssueLabel, statusText, type EntityKind, type EntityStatus } from "../model";
 import AdminPageHeader from "../../components/shell/AdminPageHeader";
@@ -41,6 +44,7 @@ export default function AdminEntityDirectoryPage({ kind }: { kind: EntityKind })
   const clearFilters = () => setParams(new URLSearchParams(), { replace: true });
   const filtered = Boolean(query || status);
   const list = rows ?? [];
+  const [view, setView] = useState<"table" | "board">("table");
   const needsReview = list.filter((row) => row.status === "needs_review").length;
   const flagged = list.filter((row) => row.quality_issues.length > 0).length;
   const tally = !isLoading && !error && list.length > 0
@@ -71,6 +75,18 @@ export default function AdminEntityDirectoryPage({ kind }: { kind: EntityKind })
           </label>
           <button type="submit" className="admin-btn admin-btn--secondary">Search</button>
         </form>
+        <AdminViewTabs
+          views={[
+            { view: "table", label: "List" },
+            { view: "board", label: "Board" },
+          ]}
+          active={view}
+          counts={{ table: list.length, board: list.length }}
+          ariaLabel={`View ${plural} as a list or board`}
+          selectId="admin-entity-view-select"
+          selectLabel={`View ${plural} as`}
+          onChange={setView}
+        />
         {isLoading ? <AdminTableSkeleton label={`Loading ${plural}…`} /> : null}
         {!isLoading && !error && list.length === 0 ? (
           filtered ? (
@@ -89,41 +105,50 @@ export default function AdminEntityDirectoryPage({ kind }: { kind: EntityKind })
           )
         ) : null}
         {list.length > 0 ? (
-          <table className="admin-entity-page__table">
-            <caption className="admin-visually-hidden">{labels.plural}</caption>
-            <thead>
-              <tr>
-                <th scope="col">Name</th>
-                <th scope="col">City</th>
-                <th scope="col">Events</th>
-                <th scope="col">Quality</th>
-                <th scope="col">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.map((row) => (
-                <tr key={row.id} className={`admin-entity-page__row admin-entity-page__row--${row.status}`}>
-                  <th scope="row" className="admin-entity-page__cell-name">
-                    <Link className="admin-entity-page__name" to={`${basePath}/${row.id}`}>{row.name}</Link>
-                    <span className="admin-entity-page__slug">{row.slug ? `/${row.slug}` : "No public URL"}</span>
-                  </th>
-                  <td className="admin-entity-page__cell-city">{row.city ?? <span className="admin-entity-page__none">No city</span>}</td>
-                  <td className="admin-entity-page__cell-events">
-                    {row.linked_events.length}
-                    <span className="admin-entity-page__unit"> {row.linked_events.length === 1 ? "event" : "events"}</span>
-                  </td>
-                  <td className="admin-entity-page__cell-quality">
-                    {row.quality_issues.length > 0
-                      ? <ul className="admin-entity-page__flags" aria-label="Quality issues">{row.quality_issues.map((issue) => <li key={issue}>{qualityIssueLabel(issue)}</li>)}</ul>
-                      : <span className="admin-entity-page__none">Complete</span>}
-                  </td>
-                  <td className="admin-entity-page__cell-status">
-                    <span className={`admin-entity-page__status admin-entity-page__status--${row.status}`}>{statusText(row.status)}</span>
-                  </td>
+          view === "board" ? (
+            <AdminEntityBoard
+              kind={kind}
+              rows={list}
+              basePath={basePath}
+              labels={labels}
+            />
+          ) : (
+            <table className="admin-entity-page__table">
+              <caption className="admin-visually-hidden">{labels.plural}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">City</th>
+                  <th scope="col">Events</th>
+                  <th scope="col">Quality</th>
+                  <th scope="col">Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {list.map((row) => (
+                  <tr key={row.id} className={`admin-entity-page__row admin-entity-page__row--${row.status}`}>
+                    <th scope="row" className="admin-entity-page__cell-name">
+                      <Link className="admin-entity-page__name" to={`${basePath}/${row.id}`}>{row.name}</Link>
+                      <span className="admin-entity-page__slug">{row.slug ? `/${row.slug}` : "No public URL"}</span>
+                    </th>
+                    <td className="admin-entity-page__cell-city">{row.city ?? <span className="admin-entity-page__none">No city</span>}</td>
+                    <td className="admin-entity-page__cell-events">
+                      {row.linked_events.length}
+                      <span className="admin-entity-page__unit"> {row.linked_events.length === 1 ? "event" : "events"}</span>
+                    </td>
+                    <td className="admin-entity-page__cell-quality">
+                      {row.quality_issues.length > 0
+                        ? <ul className="admin-entity-page__flags" aria-label="Quality issues">{row.quality_issues.map((issue) => <li key={issue}>{qualityIssueLabel(issue)}</li>)}</ul>
+                        : <span className="admin-entity-page__none">Complete</span>}
+                    </td>
+                    <td className="admin-entity-page__cell-status">
+                      <span className={`admin-entity-page__status admin-entity-page__status--${row.status}`}>{statusText(row.status)}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )
         ) : null}
       </section>
     </div>

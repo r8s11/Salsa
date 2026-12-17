@@ -21,6 +21,7 @@ import "./DjEditor.css";
 import WorkspaceField from "../components/WorkspaceField";
 import { ImagePositionPicker } from "../components/ImagePositionPicker";
 import WorkspaceFrame from "../components/WorkspaceFrame";
+import MemberConnectPromptSlot from "../components/MemberConnectPromptSlot";
 import WorkspaceStatus from "../components/WorkspaceStatus";
 import InstructorTeachingEditor from "../components/InstructorTeachingEditor";
 import { errorMessage, useSaveProfile } from "../hooks/useEntityWorkspace";
@@ -430,6 +431,7 @@ function ProfileBody({ workspace }: { workspace: EntityWorkspace }) {
   return (
     <div className={`ws-body ${kind === "dj" ? "ws-dj-editor" : "ws-body--measure"}`}>
       {leaveDialog}
+      <MemberConnectPromptSlot kind={kind} id={entity.id} name={entity.name} role={role} />
       <dl className="ws-identity">
         <dt>Name</dt>
         <dd>{entity.name}</dd>

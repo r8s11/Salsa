@@ -35,3 +35,8 @@ export function membershipPublicPath(kind: MembershipKind, slug: string): string
 export function connectionPublicPath(kind: MemberConnectionKind, slug: string): string {
   return kind === "organizer" ? `/o/${slug}` : membershipPublicPath(kind, slug);
 }
+
+/** Where a connection's workspace lives; organizers are managed outside the workspace pages. */
+export function connectionWorkspacePath(kind: MemberConnectionKind, id: string): string | null {
+  return kind === "organizer" ? null : membershipPath(kind, id);
+}

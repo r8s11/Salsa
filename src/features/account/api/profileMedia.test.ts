@@ -7,7 +7,9 @@ import {
   mediaPathFor,
   parseProfileMediaPath,
   profileMediaErrorMessage,
+  galleryPath,
   removeAvatarFile,
+  removeGalleryPhoto,
   removeProfileMediaByPath,
   uploadProfileMedia,
   validateProfileImage,
@@ -127,6 +129,24 @@ describe("profile media storage", () => {
     await removeProfileMediaByPath("user-1/avatar.png");
     await removeProfileMediaByPath(null);
     expect(mocks.remove).toHaveBeenCalledTimes(1);
+  });
+
+  it("names each gallery object under the owner's gallery prefix", () => {
+    expect(galleryPath("user-1", "photo-a")).toBe("user-1/gallery/photo-a.webp");
+  });
+
+  it("removes a gallery object only from the caller's own gallery prefix", async () => {
+    mocks.remove.mockResolvedValue({ error: null });
+    const base = "https://project.supabase.co/storage/v1/object/public/profile-media";
+
+    await removeGalleryPhoto("user-1", `${base}/user-1/gallery/a.webp?v=12`);
+    expect(mocks.remove).toHaveBeenCalledWith(["user-1/gallery/a.webp"]);
+
+    mocks.remove.mockClear();
+    await removeGalleryPhoto("user-1", `${base}/user-2/gallery/a.webp`);
+    await removeGalleryPhoto("user-1", `${base}/user-1/avatar.webp`);
+    await removeGalleryPhoto("user-1", "https://example.com/x.webp");
+    expect(mocks.remove).not.toHaveBeenCalled();
   });
 
   it("parses only same-origin profile-media URLs (query stripped)", () => {

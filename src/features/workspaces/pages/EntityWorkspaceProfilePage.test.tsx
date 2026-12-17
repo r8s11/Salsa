@@ -7,6 +7,7 @@ import type { EntityWorkspace } from "../model";
 
 const rpc = vi.hoisted(() => vi.fn());
 vi.mock("../../../lib/supabase", () => ({ supabase: { rpc } }));
+vi.mock("../../../contexts/useAuth", () => ({ useAuth: () => ({ user: { id: "user-1" } }) }));
 vi.mock("../../metros/hooks/useMetros", () => ({
   useMetros: () => ({ metros: [{ slug: "boston", name: "Boston" }], loading: false, error: null }),
 }));
@@ -67,7 +68,7 @@ describe("EntityWorkspaceProfilePage", () => {
     rpc.mockImplementation((fn: string) =>
       fn === "entity_profile_save"
         ? pending.promise
-        : Promise.resolve({ data: schoolWorkspace(), error: null })
+        : Promise.resolve({ data: fn === "my_member_connections" ? [] : schoolWorkspace(), error: null })
     );
     renderProfile();
 

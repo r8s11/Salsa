@@ -1,0 +1,53 @@
+/* Post-creation connect prompt: one question, ruled like the desk. */
+
+.member-connect-prompt {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--admin-border);
+  border-left: 3px solid var(--admin-brand);
+  border-radius: var(--admin-radius);
+  background: var(--admin-surface-subtle);
+  color: var(--admin-text-primary);
+}
+
+.member-connect-prompt__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.member-connect-prompt__rule {
+  margin: 0;
+  color: var(--admin-text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  max-width: 65ch;
+}
+
+.member-connect-prompt__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.member-connect-prompt__actions .host-desk__row-action {
+  min-height: 44px;
+}
+
+.member-connect-prompt__done {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.member-connect-prompt__done a {
+  color: var(--admin-brand-text);
+}
+
+.member-connect-prompt__error {
+  margin: 0;
+  color: var(--admin-danger-strong);
+  font-size: 0.8125rem;
+}

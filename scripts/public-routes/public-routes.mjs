@@ -141,16 +141,17 @@ export const isIndexable = (route) => !/noindex/i.test(route.robots ?? "");
 /**
  * Every public route, deduplicated by path. Stable routes win over dynamic
  * ones (the app's router resolves a metro name before an event slug), and the
- * first record wins among dynamic ones.
+ * first record wins among dynamic ones. `now` is the clock past events are
+ * judged against; tests pin it instead of faking global time.
  */
-export function buildRouteTable(meta, events = [], entities = [], activeMetros = []) {
+export function buildRouteTable(meta, events = [], entities = [], activeMetros = [], now = Date.now()) {
   const routes = new Map(publicRoutes(meta, activeMetros, events).map((route) => [route.path, route]));
   for (const event of events) {
     const path = eventPath(event);
     if (path && !routes.has(path)) routes.set(path, { path, type: "event", event });
   }
   for (const [path, route] of routes) {
-    if (route.type === "event" && isPastEvent(route.event)) routes.delete(path);
+    if (route.type === "event" && isPastEvent(route.event, now)) routes.delete(path);
   }
   for (const entity of entities) {
     const path = entityPath(entity);

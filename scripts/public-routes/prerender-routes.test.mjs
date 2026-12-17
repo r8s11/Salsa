@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { buildEntityStructuredData } from "../../src/shared/seo/entityStructuredData.mjs";
 import { buildPage, renderPage } from "./prerender-routes.mjs";
 import { buildRouteTable, routeMeta } from "./public-routes.mjs";
@@ -9,12 +9,9 @@ const template = await readFile("index.html", "utf8");
 const builtAt = new Date("2026-10-28T16:00:00Z");
 const EVENT_ID = "123e4567-e89b-12d3-a456-426614174000";
 
-// This snapshot is dated Oct 28 2026 and its event night is Oct 31: pin the
-// clock so the past-event filter in buildRouteTable judges it as then, not as today.
-vi.useFakeTimers({ toFake: ["Date"], now: builtAt });
-afterAll(() => {
-  vi.useRealTimers();
-});
+// This snapshot is dated Oct 28 2026 and its event night is Oct 31, so the
+// route table is asked for routes as of that build, not as of today.
+const tableNow = builtAt.getTime();
 
 const data = (overrides = {}) => ({
   loaded: true,
@@ -33,7 +30,7 @@ const METROS = [
   { slug: "miami", name: "Miami" },
 ].map((metro) => ({ ...metro, upcoming_event_count: 3, next_event_at: FUTURE }));
 const route = (path) =>
-  buildRouteTable(routeMeta, [], [], METROS).find((item) => item.path === path);
+  buildRouteTable(routeMeta, [], [], METROS, tableNow).find((item) => item.path === path);
 const render = (page) => renderPage(template, page, routeMeta.titleSuffix);
 const appContent = (html) => html.match(/<div id="app">([\s\S]*?)<\/div>\s*<noscript>/)?.[1] ?? "";
 
@@ -146,7 +143,7 @@ describe("prerendered metro page", () => {
 describe("prerendered event page", () => {
   const html = render(
     buildPage(
-      buildRouteTable(routeMeta, [event]).find((item) => item.type === "event"),
+      buildRouteTable(routeMeta, [event], [], [], tableNow).find((item) => item.type === "event"),
       data()
     )
   );
@@ -226,7 +223,7 @@ describe("prerendered event page", () => {
     };
     const page = render(
       buildPage(
-        buildRouteTable(routeMeta, [bare]).find((item) => item.type === "event"),
+        buildRouteTable(routeMeta, [bare], [], [], tableNow).find((item) => item.type === "event"),
         data()
       )
     );
@@ -259,7 +256,7 @@ describe("prerendered event page", () => {
       title: "Next Night",
       event_date: "2099-01-02T01:00:00Z",
     };
-    const eventRoute = buildRouteTable(routeMeta, [event, next]).find(
+    const eventRoute = buildRouteTable(routeMeta, [event, next], [], [], tableNow).find(
       (item) => item.type === "event" && item.path === "/events/noche-latina"
     );
 
@@ -494,7 +491,7 @@ describe("stable routes", () => {
 
 describe("route table", () => {
   it("keeps a metro without approved upcoming events out of the build", () => {
-    const table = buildRouteTable(routeMeta, [], [], [METROS[0]]);
+    const table = buildRouteTable(routeMeta, [], [], [METROS[0]], tableNow);
     expect(table.find((item) => item.path === "/events/boston")?.type).toBe("metro");
     expect(table.some((item) => item.path === "/events/miami")).toBe(false);
   });
@@ -507,7 +504,8 @@ describe("route table", () => {
         { ...event, id: "423e4567-e89b-12d3-a456-426614174000", slug: "Bad Slug" },
       ],
       [{ kind: "venue", name: "x", slug: "../etc" }],
-      METROS
+      METROS,
+      tableNow
     );
     expect(table.find((item) => item.path === "/events/boston").type).toBe("metro");
     expect(table.some((item) => item.path.includes(".."))).toBe(false);
@@ -521,7 +519,7 @@ describe("prerendered classes near me page", () => {
   const classEvent = { ...event, id: "423e4567-e89b-12d3-a456-426614174000", slug: "beginner-salsa", title: "Beginner Salsa", event_type: "class", event_types: ["class"], event_date: FUTURE };
   const social = { ...event, id: "523e4567-e89b-12d3-a456-426614174000", slug: "salsa-social", title: "Salsa Social", event_type: "social", event_types: ["social"], event_date: FUTURE };
   const classesRoute = (events) =>
-    buildRouteTable(routeMeta, events, [], METROS).find((item) => item.path === "/events/boston/classes");
+    buildRouteTable(routeMeta, events, [], METROS, tableNow).find((item) => item.path === "/events/boston/classes");
 
   it("lists only classes and workshops with their venue", () => {
     const html = render(
@@ -537,6 +535,6 @@ describe("prerendered classes near me page", () => {
 
   it("has no route, and so no indexable page, for a metro without classes", () => {
     expect(classesRoute([social])).toBeUndefined();
-    expect(buildRouteTable(routeMeta, [], [], METROS).some((item) => item.path === "/events/boston/classes")).toBe(false);
+    expect(buildRouteTable(routeMeta, [], [], METROS, tableNow).some((item) => item.path === "/events/boston/classes")).toBe(false);
   });
 });

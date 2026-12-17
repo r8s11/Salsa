@@ -64,6 +64,7 @@ generic relationship table may replace them.
 | DJ page control | `entity_members` with `entity_kind = 'dj'`, `member_role = 'owner'` | The DJ page, its private inbox, guestbook and stats | Any other listing, any event | Claim approval only; removal by `admin_revoke_dj_owner()` only |
 | Inquiry delegation | `instructor_inquiry_assignments` | Answering another owner's inquiries | The listing, its team or its profile | `instructor_inquiry_assign()` |
 | Public connection | `member_connections` on `(member_id, entity_kind, entity_id)` | One listing shown on the member's public page, while the member holds active `owner` or `manager` access | Any workspace permission, any team row, any event. No policy or function reads it for authorization | `member_connection_set()`; rows cascade from `profiles` |
+| Member gallery | `profile_gallery_photos` on `(user_id, position)` | Up to three photos on the member's public page, alt text required | Any listing, any team, any event | `profile_gallery_save()` is the only writer; storage objects live under `profile-media/{user_id}/gallery/` |
 
 Request records grant nothing while they are open. They are `entity_claims`,
 `listing_requests`, `organizer_requests`, `artist_dj_link_requests` and

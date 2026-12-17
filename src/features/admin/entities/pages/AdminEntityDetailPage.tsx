@@ -4,7 +4,7 @@ import type { FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { useAccessibleDialog } from "../../../../shared/a11y/useAccessibleDialog";
-import { MANAGED_KINDS, type ManagedKind } from "../../../workspaces/model";
+import { MANAGED_KINDS, type ManagedKind, type MemberConnectionKind } from "../../../workspaces/model";
 import { useMetros } from "../../../metros/hooks/useMetros";
 import { NYC_SUBLOCATIONS } from "../../../metros/model/sublocation";
 import AdminConfirmDialog from "../../components/common/AdminConfirmDialog";
@@ -32,6 +32,7 @@ import { AdminRecordBody, type RecordField } from "./AdminRecordBody";
 import { AdminEntityForm } from "./AdminEntityForm";
 import { AdminEntityQueue } from "../components/AdminEntityQueue";
 import AdminAccessInvitePanel from "../components/AdminAccessInvitePanel";
+import MemberConnectPrompt from "../../../workspaces/components/MemberConnectPrompt";
 import { useEntityDraftQueue } from "../hooks/useEntityDraftQueue";
 import { AdminEntityMergeDialog } from "./AdminEntityMergeDialog";
 
@@ -66,6 +67,9 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
   const image = useAdminEntityImage();
   const [savingImage, setSavingImage] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
+  // The listing this visit created, offered once for the member page after the save.
+  const [created, setCreated] = useState<{ id: string; name: string } | null>(null);
+  const [connectDismissed, setConnectDismissed] = useState(false);
   const savingEntity = savingImage || actions.isSaving;
   const editButton = useRef<HTMLButtonElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
@@ -92,6 +96,9 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
   });
   const labels = ENTITY_LABELS[kind];
   const basePath = entityAdminPath(kind);
+  // Kinds a member can connect: every managed kind, plus series. Organizers have no member rows.
+  const connectionKind: MemberConnectionKind | null =
+    kind === "series" ? "series" : MANAGED_KINDS.includes(kind as ManagedKind) ? (kind as ManagedKind) : null;
   // Physical school address localities are free text; only metro selection requires a registered metro slug.
   const metroValue = kind === "school" ? form.metro_slug?.trim() ?? "" : form.city.trim();
   const unregisteredCity = metroValue && metros.length > 0 && !metros.some((metro) => metro.slug === metroValue) ? metroValue : null;
@@ -160,6 +167,7 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
         payload: entityPayload(kind, { ...form, image_url: imageUrl }),
       });
       if (entityId) setEditing(false);
+      else setCreated({ id: saved.id, name: form.name.trim() });
       navigate(`${basePath}/${saved.id}`, { replace: true });
       toast.success(creating ? `Created ${kind}.` : `Saved ${kind}.`);
       return null;
@@ -268,6 +276,14 @@ export default function AdminEntityDetailPage({ kind, mode }: { kind: EntityKind
         </aside>}
         <div className="admin-entity-page__main">
           {!creating && current && (kind === "series" || MANAGED_KINDS.includes(kind as ManagedKind)) && <AdminAccessInvitePanel kind={kind} id={current.id} />}
+          {created && current?.id === created.id && !connectDismissed && connectionKind && (
+            <MemberConnectPrompt
+              kind={connectionKind}
+              id={created.id}
+              name={created.name}
+              onDismiss={() => setConnectDismissed(true)}
+            />
+          )}
           {creating && <AdminEntityQueue items={queue.staged} onRemove={queue.remove} onClear={queue.clear} />}
           {queuedError && <p className="admin-field__error" role="alert">{queuedError}</p>}
           {editing ? <AdminEntityForm formRef={formRef} submit={submit} savingEntity={savingEntity} validationError={validationError} setValidationError={setValidationError} fieldError={fieldError} labels={labels} nameInput={nameInput} form={form} update={update} creating={creating} current={current} kind={kind} setForm={setForm} unregisteredCity={unregisteredCity} cityOptions={cityOptions} located={located} venues={venues} organizers={organizers} duplicates={candidates} schools={kind === "instructor" ? schools : undefined} entityPath={basePath} image={image} setImageError={setImageError} pendingAction={pendingAction} imageError={imageError} onStage={creating ? stageEntity : undefined} stagedCount={queue.staged.length} onCreateAll={creating && queue.staged.length ? () => void createQueued() : undefined} actions={actions} cancelEdit={cancelEdit} /> : current && <AdminRecordBody fields={fields} kind={kind} current={current} labels={labels} />}
